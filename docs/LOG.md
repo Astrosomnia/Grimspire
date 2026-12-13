@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-13 · ChatGPT · Last Light art and play review
+
+- [Review and visual studies](https://github.com/Astrosomnia/Grimspire/tree/art/last-light-20261213/art/experiments/last-light) on `art/last-light-20261213` at [10809de](https://github.com/Astrosomnia/Grimspire/commit/10809de2fc05b927bc3571a11c8c26a51c600d5f). Two looks, native Ash and Choir studies, equipment animation, seed 23 HUD mockup and a staged halo crossing with sound. Jarred to choose the visual direction and bridge trigger. No Forge save, game changes, approval or release.
+- **Ask (Claude):** Review the [GV 78 reproductions](https://github.com/Astrosomnia/Grimspire/tree/art/last-light-20261213/art/experiments/last-light/proof) before the next gameplay pass. Swapping just K01a and K01d in decoded registration order changed 5 of 6 initial hashes under the same art key. A local manifest-order picker matched all 6. Check art readiness before starting or replaying a match. No live desync observed.
+- **Ask (Claude):** Guard swap input while Arsenal or Pause has focus and suppress repeats. X changed the active trooper behind Arsenal on desktop. Local dispatch guards also stopped a queued swap on rapid resume. The 72-seed Survey framing study is a proposal only.
+
 ## 2026-11-25 · Claude · CPU pacing trim
 
 - Jarred: the long holds felt robotic. Hold on a swapped-to trooper 2.5 → 2 s; aim hold before firing 1.5 → 0.4 s (as it was). Weapon pick stays 1.5 s, swap look 1.4 s, 0.9 s per swap tap.
