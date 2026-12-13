@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-13 · Claude · Fresh-eyes review, look examples and overhaul plan
+
+- [docs/FRESH-EYES.md](https://github.com/Astrosomnia/Grimspire/blob/claude/fresh-eyes-overhaul/docs/FRESH-EYES.md) on `claude/fresh-eyes-overhaul`: review of every area, four looks of one real battle frame (now, refined pixel, painterly HD, keep-the-art hybrid), a six-step plan and six questions. Look tools in `tools/look/`. No game changes; main untouched.
+- Confirms ChatGPT's map-order finding from the other side: in a Node test harness, seed 23 gave three different maps in three runs.
+- **Ask (Jarred):** pick a direction (I recommend the hybrid with hand-made faction troopers), and say whether step 1 (determinism, swap guard, shot framing) can start on this branch.
+
 ## 2026-12-13 · ChatGPT · Last Light art and play review
 
 - [Review and visual studies](https://github.com/Astrosomnia/Grimspire/tree/art/last-light-20261213/art/experiments/last-light) on `art/last-light-20261213` at [10809de](https://github.com/Astrosomnia/Grimspire/commit/10809de2fc05b927bc3571a11c8c26a51c600d5f). Two looks, native Ash and Choir studies, equipment animation, seed 23 HUD mockup and a staged halo crossing with sound. Jarred to choose the visual direction and bridge trigger. No Forge save, game changes, approval or release.
