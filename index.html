@@ -3171,16 +3171,16 @@ function shove(o,vx,vy){if(!o.alive)return;
   if(o.vy<-70){o.air=true;o.skid=false;o.y-=1}
   else if(Math.abs(o.vx)>28){o.skid=true;o.vy=0;if(Math.abs(o.vx)>150){o.down=Math.max(o.down||0,.7);o.downDir=Math.sign(o.vx)}}
   else{o.vx=0;o.vy=0}}
-function hurt(t,d,soft){if(d<=0||!t.alive)return;const was=t.hp;t.hp=Math.max(0,t.hp-d);statHurt(t,was-t.hp);if(was>0&&t.hp===0){slowmo(1.4);statKill(t)}sfx('clank');
+function hurt(t,d,soft){if(d<=0||!t.alive)return;if(NS.labTestOn&&t===troopers[0])return;/* (15 Dec, Jarred) building-lab god mode */const was=t.hp;t.hp=Math.max(0,t.hp-d);statHurt(t,was-t.hp);if(was>0&&t.hp===0){slowmo(1.4);statKill(t)}sfx('clank');
   if(!soft&&t===S.active&&(S.phase==='aim'||S.phase==='retreat')){if(S.phase==='aim')texts.push({x:t.x,y:t.y-58,txt:'Turn lost',life:1.6,col:BONE,small:true});S.phase='end';S.charging=false;S.jet=null;S.wait=0}const prev=texts.find(x=>x.who===t&&x.life>.85);if(prev){prev.dmg+=d;prev.txt='-'+prev.dmg;prev.life=1.5}else texts.push({x:t.x,y:t.y-38,txt:'-'+d,life:1.5,col:TEAM[t.team].col,who:t,dmg:d})}
 function deathCam(x,y,d=1.7){S.deathCam={x:clamp(x,20,W-20),y:Math.min(y,sump-10),t:d}}
 const SEWERS_ON=!/(^#|&)nosewers\b/.test(location.hash),SEWER_CHANCE=1,SEW_ROOF=60,DEATH_HOLD=3.2,DEATH_LINGER=1.2;// the hold counts down only once the grave is up (Jarred 12 Nov: the camera left before it rose) // a killed trooper keeps the camera through their last act and the grave rising (grave at 1.75 s)
-function abyss(t){statKill(t,true);deathCam(t.x,t.y);t.alive=false;t.hp=0;t.wet=false;slowmo(1);texts.push({x:clamp(t.x,40,W-40),y:sump-40,txt:t.name+' · lost to the abyss',life:2.4,col:BONE,small:true});sfx('splash')}
+function abyss(t){if(labSave(t))return;statKill(t,true);deathCam(t.x,t.y);t.alive=false;t.hp=0;t.wet=false;slowmo(1);texts.push({x:clamp(t.x,40,W-40),y:sump-40,txt:t.name+' · lost to the abyss',life:2.4,col:BONE,small:true});sfx('splash')}
 const WADE=28;
 function floorBelow(x){for(let y=Math.floor(sump);y<=sump+WADE;y+=2)if(isSolid(x,y)||isSolid(x-3,y)||isSolid(x+3,y))return true;return false}
 function bubbles(x,y,n){for(let i=0;i<n;i++)parts.push({k:'splash',x:x+rnd(-8,8),y:y-rnd(0,4),vx:rnd(-15,15),vy:rnd(-70,-20),life:rnd(.3,.8),max:.8});
   parts.push({k:'ring',x,y,vx:0,vy:0,life:.6,max:.6,r:26,col:[150,180,235]})}
-function sinkDrown(t,msg,wy=sump){if(!t.alive)return;statKill(t,true);deathCam(t.x,wy-30);t.alive=false;t.hp=0;t.wet=false;t.rope=null;bubbles(t.x,wy,14);sfx('gloomp');slowmo(1);
+function sinkDrown(t,msg,wy=sump){if(!t.alive)return;if(labSave(t))return;statKill(t,true);deathCam(t.x,wy-30);t.alive=false;t.hp=0;t.wet=false;t.rope=null;bubbles(t.x,wy,14);sfx('gloomp');slowmo(1);
   texts.push({x:clamp(t.x,40,W-40),y:wy-36,txt:t.name+' · '+msg,life:2.4,col:'#9fb4d8',small:true})}
 function gasCheck(x,y,r){for(const z of NS.gas||[])if(!z.lit&&x+r>z.x0&&x-r<z.x1&&y+r>z.y0&&y-r<z.y1)gasIgnite(z,clamp(x,z.x0,z.x1))}
 function gasIgnite(z,x){z.lit=true;const ym=(z.y0+z.y1)/2;for(let p=z.x0+8;p<=z.x1-8;p+=18)S.gasq.push({x:p,y:ym+rnd(-5,5),t:.05+Math.abs(p-x)/240})}/* a flame front runs both ways at 240 px/s */
@@ -3236,7 +3236,7 @@ function updRope(t,dt,ctrl){const r=t.rope;
 let corpses=[],zones=[],sentries=[];
 const FALLOUT={dmg:8,tick:3,turns:10},RAD=[150,255,60];
 const LAST=[['kneel',.3],['stagger',.25],['salute',.2],['martyr',.25]];
-function killTrooper(t){t.alive=false;t.rope=null;deathCam(t.x,t.y,DEATH_LINGER);let r=Math.random(),k='kneel';for(const[n,p]of LAST){if(r<p){k=n;break}r-=p}
+function killTrooper(t){if(labSave(t))return;t.alive=false;t.rope=null;deathCam(t.x,t.y,DEATH_LINGER);let r=Math.random(),k='kneel';for(const[n,p]of LAST){if(r<p){k=n;break}r-=p}
   const body={x:t.x,y:t.y,face:t.face,team:t.team,aim:t.aim,kind:k,t:0,done:false,anim:0,moving:false,tilt:0,sq:0};corpses.push(body);S.deathCam.body=body;
   texts.push({x:t.x,y:t.y-44,txt:t.name+' falls',life:2,col:BONE,small:true})}
 // pose for each moment of each last act: tilt (+ is forward), squash (kneeling), aim
@@ -4206,8 +4206,14 @@ if(/(^#|&)bldtest\b/.test(location.hash)){(async()=>{
       labArt.set(code+v,{doc:{name:p.name,w:e.w,h:e.h,game_scale:27/50},frames:[{body,height:im.height||null,back:im.back||null,emis:im.emis||null,guts:null,trim:null,cloth:null}]})}}));
     for(const c in NS.bk)NS.bk[c].sort()}catch(e){console.warn('building kit',e);NS.bk=null}
   const go=()=>{newGame('hot',undefined,cfg);for(const w of ARS)if(w.ammo>=0&&!w.off)S.ammo[0][w.id]=99;
-    const t=troopers[0],b=(genTerrain.blds||[])[0];if(t&&b){const x=Math.max(60,b.x0-50);t.x=x;t.y=surf(x);t.face=1}};
+    const t=troopers[0],b=(genTerrain.blds||[])[0];if(t&&b){const x=Math.max(60,b.x0-50);t.x=x;t.y=surf(x);t.face=1}if(t)NS.labSpawn=[t.x,t.y]};
+  if(typeof DROP!=='undefined')DROP.chance=0;document.body.classList.add('labgod');{const st=document.createElement('style');st.textContent='body.labgod #timer,body.labgod .ui-clock-frame{display:none!important}';document.head.append(st)}
   setTimeout(go,50);setInterval(()=>{if(NS.labTestOn&&S.phase==='aim')S.timer=TURN_SECS},500)})()}
+// (15 Dec, Jarred) building-lab god mode: shots never end the turn, no clock, no drops, no damage to your trooper, ammo never runs out
+// fell in the water or off the map: back to where you started, full health
+function labSave(t){if(!NS.labTestOn||t!==troopers[0]||!NS.labSpawn)return false;[t.x,t.y]=NS.labSpawn;t.hp=100;t.alive=true;t.air=false;t.wet=false;t.vx=t.vy=0;t.rope=null;t.knocked=false;warpFx(t.x,t.y-12,TEAM[t.team].col);return true}
+function labRearm(){S.phase='aim';S.fired=false;S.locked=false;S.charge=0;S.charging=false;S.second=false;S.moved=false;S.jet=null;S.usedJet=false;S.cut=null;S.burst=null;S.strike=null;S.target=null;
+  S.saw=S.mini=S.drone=S.pod=null;S.camFree=false;S.timer=TURN_SECS;S.wait=0;for(const w of ARS)if(w.ammo>=0&&!w.off)S.ammo[0][w.id]=99;S.shots=curW().shots||1;updWeapUI()}
 setInterval(()=>{if(DBG.on){if(DBG.inf&&S.phase==='aim')S.timer=TURN_SECS;if($('#dbP')&&!$('#dbP').hidden)dbgDraw()}},500);
 // Phones start closer in and can pinch in much further, to see the art.
 function setZoom(z,sx,sy){z=clamp(z,.55,coarse?4:2.4);if(sx!==undefined){const w=toWorld(sx,sy);S.zoom=z;scale=baseScale*z;cam.x=w.x-sx/scale;cam.y=w.y-sy/scale;S.camFree=true}else{S.zoom=z;scale=baseScale*z}}
@@ -4570,7 +4576,7 @@ function update(dt){
       if(S.deathCd>0)S.deathCd-=dt;
       else{const d=troopers.find(x=>x.alive&&x.hp<=0);
         if(d){killTrooper(d);S.deathCd=2.9}
-        else if(S.phase==='resolve'){if(S.active&&S.active.alive){S.phase='retreat';S.retreat=3+(S.rb||0)}else S.phase='end';S.wait=0}
+        else if(S.phase==='resolve'){if(NS.labTestOn&&S.active&&S.active.alive)labRearm();else if(S.active&&S.active.alive){S.phase='retreat';S.retreat=3+(S.rb||0)}else S.phase='end';S.wait=0}
         else{S.wait+=dt;if(S.wait>.7){S.wait=0;nextTurn()}}}
     }else S.wait=0}
   press.clear();

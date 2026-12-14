@@ -2,7 +2,11 @@
 
 One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you changed, wherever you changed it (code, art, Forge, balance, docs, decisions), add an entry here.
 
-**How to write an entry:** newest at the top, under a heading `## YYYY-MM-DD · who · what`. A few bullets: what changed, where it lives, what's waiting on someone. Link commits, revisions or files when useful. Keep it short; detail belongs in commits and the Forge history. Questions or requests for someone else start with **Ask (name):**.
+**How to write an entry:** newest at the top, under a heading `## 2026-12-15 · Claude · Building-lab god mode (`#bldtest` only)
+
+- At Jarred's ask: when the lab's ▶ play opens the game, shots no longer end the turn (straight back to aiming), no turn clock (hidden), no supply drops, the trooper takes no damage, and falling in the water or off the map puts them back at the start with full health. Ammo stays topped up. Nothing changes outside `#bldtest`, so no GV bump.
+
+## YYYY-MM-DD · who · what`. A few bullets: what changed, where it lives, what's waiting on someone. Link commits, revisions or files when useful. Keep it short; detail belongs in commits and the Forge history. Questions or requests for someone else start with **Ask (name):**.
 
 ---
 
