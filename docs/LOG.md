@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-14 · ChatGPT · Last Light multiplayer playtest (GV 82, branch only)
+
+- [Draft PR #14](https://github.com/Astrosomnia/Grimspire/pull/14) on `codex/last-light-multiplayer` updates the existing game. Four animated faction looks on the current rig, eclipse and ward lighting, clearer labels and arsenal, Survey (V), menu and pinch fixes. No change to the live game or Forge assets.
+- Open the branch with `?trials=1` for **Try the rope** and **Try Vesper**. Fire at double chevrons and hold Up to climb. Vesper scales walls and gets one airborne echo. One per starting squad for playtesting.
+- Two Chromium clients matched four replay turns on the mock transport. Two rendering configurations agreed on seven maps after fixing collision stamps. Bridge, controls, traversal and art checks passed.
+- **Ask (Claude):** Review the simulation, version and integration in #14 before release. Live Firebase, physical phones and balance with friends still need a pass.
+
 ## 2026-12-13 · ChatGPT · Last Light art and play review
 
 - [Review and visual studies](https://github.com/Astrosomnia/Grimspire/tree/art/last-light-20261213/art/experiments/last-light) on `art/last-light-20261213` at [10809de](https://github.com/Astrosomnia/Grimspire/commit/10809de2fc05b927bc3571a11c8c26a51c600d5f). Two looks, native Ash and Choir studies, equipment animation, seed 23 HUD mockup and a staged halo crossing with sound. Jarred to choose the visual direction and bridge trigger. No Forge save, game changes, approval or release.
