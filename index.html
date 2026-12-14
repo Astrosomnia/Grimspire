@@ -492,7 +492,7 @@ body.intitle #dbg{display:none}
 <div class="modal" id="ov">
   <div id="copy">© Jarred Powell 2026</div>
   <div class="card">
-    <h1 class="logo"><img src="/Grimspire/assets/branding/grimspire-logo-v4.png" width="2172" height="724" alt="Grimspire" decoding="async"></h1>
+    <h1 class="logo"><img src="assets/branding/grimspire-logo-v4.png" width="2172" height="724" alt="Grimspire" decoding="async"></h1>
     <p class="result" id="result" hidden></p>
     <div class="lede" id="lede"><p class="omen">The flood is gone. This is what it left.</p><p>Up to four squads, a drowned cathedral‑stack and a sump of black water. Blow the ground out from under them. Last trooper standing holds the spire.</p></div>
     <div class="btns">
@@ -3017,9 +3017,9 @@ function statFlings(){const st=S.stats;if(!st)return;for(let i=0;i<troopers.leng
   if(t._fl){const d=Math.hypot(t.x-t._fl[0],t.y-t._fl[1]);if(d>40&&(!st.fling||d>st.fling.d))st.fling={i,d:Math.round(d),by:t._fl[2]};t._fl=null}}}
 function statTurnEnd(){const st=S.stats;if(!st||st.lastN===S.turnN)return;st.lastN=S.turnN;const a=S.active;
   if(a){st.turns++;if(S.fired){st.shots[a.team]++;if(st.turn>0&&st.hits)st.hits[a.team]++}if(st.turn>0&&(!st.best||st.turn>st.best.d))st.best={i:troopers.indexOf(a),d:st.turn}}st.turn=0}
-// Victory / loss art: drop images in assets/end/ and map them here, e.g. '0-win':'/Grimspire/assets/end/ash-win.jpg', '0-loss':...
+// Victory / loss art: drop images in assets/end/ and map them here, e.g. '0-win':'assets/end/ash-win.jpg', '0-loss':...
 // Keys are faction index (0 Ash Legion, 1 Neon Choir, 2 The Hollow, 3 Halo Guard) and win or loss. Missing ones fall back to the battlefield behind.
-const END_ART={win:'/Grimspire/assets/end/ash-win.jpg',loss:'/Grimspire/assets/end/ash-loss.jpg','1-win':'/Grimspire/assets/end/choir-win.jpg','1-loss':'/Grimspire/assets/end/choir-loss.jpg','2-win':'/Grimspire/assets/end/hollow-win.jpg','2-loss':'/Grimspire/assets/end/hollow-loss.jpg','3-win':'/Grimspire/assets/end/halo-win.jpg','3-loss':'/Grimspire/assets/end/halo-loss.jpg'};/* (14 Nov) every faction has its own pair; win / loss are Ash Legion's, the fallback */
+const END_ART={win:'assets/end/ash-win.jpg',loss:'assets/end/ash-loss.jpg','1-win':'assets/end/choir-win.jpg','1-loss':'assets/end/choir-loss.jpg','2-win':'assets/end/hollow-win.jpg','2-loss':'assets/end/hollow-loss.jpg','3-win':'assets/end/halo-win.jpg','3-loss':'assets/end/halo-loss.jpg'};/* (14 Nov) every faction has its own pair; win / loss are Ash Legion's, the fallback */
 const endArt=k=>END_ART[k]||END_ART[/win$/.test(k)?'win':'loss'];
 const endPre={};function preloadEnd(){const fs=S.order||[];for(const u of[...fs.flatMap(f=>[endArt(f+'-win'),endArt(f+'-loss')])])if(u&&!endPre[u]){const i=new Image();i.decoding='async';i.src=u;endPre[u]=i}}/* only the squads in this battle */
 // whose eyes the end screen looks through: you online, the human against the machine, nobody when passing the device
