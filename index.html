@@ -491,10 +491,11 @@ body.intitle #dbg{display:none}
 <div class="modal" id="ov">
   <div id="copy">© Jarred Powell 2026</div>
   <div class="card">
-    <h1 class="logo"><img src="/Grimspire/assets/branding/grimspire-logo-v4.png" width="2172" height="724" alt="Grimspire" decoding="async"></h1>
+    <h1 class="logo"><img src="assets/branding/grimspire-logo-v4.png" width="2172" height="724" alt="Grimspire" decoding="async"></h1>
     <p class="result" id="result" hidden></p>
     <div class="lede" id="lede"><p class="omen">The flood is gone. This is what it left.</p><p>Up to four squads, a drowned cathedral‑stack and a sump of black water. Blow the ground out from under them. Last trooper standing holds the spire.</p></div>
-    <div class="btns">
+    <p id="loadingWard" role="status">Lighting the ward…</p>
+    <div class="btns" inert>
       <button class="go" id="goCpu" type="button">Fight the machine<span>Pick your squad, face 1 to 3 machines</span></button>
       <button class="go alt" id="goHot" type="button">Commanders<span>2 to 4 players, pass the device</span></button>
       <button class="go alt" id="goRematch" type="button" hidden>Rematch<span>Same players, fresh ward</span></button>
@@ -793,7 +794,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0
   // the open X-frame shaft, X-truss span and scaffold cloister read as shipyard, not gothic: kept rare
   const KW_CAP={K01c:.06,K05c:.08,K07c:.2,K01d:.35};
   const kW=n=>{const m=String(kD(n).notes||'').match(/^\s*weight\s*:\s*([\d.]+)/im),w=m?Math.max(0,+m[1]):1;return n in KW_CAP?Math.min(w,KW_CAP[n]):w};
-  const pickK=k=>{const v=[...labArt.keys()].filter(n=>n===k||(n.length===4&&n.startsWith(k)&&/[a-z]$/.test(n)));let sum=0;for(const n of v)sum+=kW(n);let u=Math.random()*sum;for(const n of v){u-=kW(n);if(u<=0)return n}return v[0]};
+  const pickK=k=>{const v=[...labDocs.keys()].filter(n=>labArt.has(n)&&(n===k||(n.length===4&&n.startsWith(k)&&/[a-z]$/.test(n))));let sum=0;for(const n of v)sum+=kW(n);let u=Math.random()*sum;for(const n of v){u-=kW(n);if(u<=0)return n}return v[0]};
   const put=(k,x,yb,flip,vid)=>{const id=vid||pickK(k),a=labArt.get(id),d=kD(id),f=a.frames[0],w=d.w*z,h=d.h*z,y=yb-((Number.isFinite(d.base)?d.base:d.h-1)+1)*z;
     const draw=(c,img)=>{if(!img)return;c.save();c.imageSmoothingEnabled=false;if(flip){c.translate(x+w,y);c.scale(-1,1);c.drawImage(img,0,0,w,h)}else c.drawImage(img,x,y,w,h);c.restore()};
     // stacked tower shafts would make columns of glass: only some windows are lit, and only the big glass casts light
@@ -2937,7 +2938,9 @@ const TURN_SECS=45;/* (13 Nov, Balance Sheet: was 40) */
 function mkCfg(mode,facs,teams,cpuFrom){const n=facs.length,ally=[0,1,2,3],ctl=[null,null,null,null];
   facs.forEach((f,i)=>{ally[f]=teams&&n===4?i%2:f;ctl[f]=mode==='cpu'&&i>=(cpuFrom||1)?'c':'h'});
   return{order:facs.slice(),ally,ctl,squad:n<=2?5:4,/* (13 Nov, Jarred) a fifth trooper each; 3-4 squads get four */teams:!!(teams&&n===4)}}
-function newGame(mode,seed,cfg){if(seed===undefined)seed=(RR()*2147483647)|0;S.seed=seed;SR.seed(seed);
+function newGame(mode,seed,cfg){
+  if(!window.GRIMSPIRE_ART_READY)return labReady.then(()=>{if(window.GRIMSPIRE_ART_READY)newGame(mode,seed,cfg)});
+  if(seed===undefined)seed=(RR()*2147483647)|0;S.seed=seed;SR.seed(seed);
   setMapW(mode==='online'?rollMapW(seed):(DBG.mapW??urlMapW??rollMapW(seed)));
   S.cfg=cfg||S.cfg&&S.cfg.mode===mode&&S.cfg||Object.assign(mkCfg(mode,[0,1]),{mode});S.cfg.mode=mode;
   S.order=S.cfg.order.slice();S.ally=S.cfg.ally.slice();S.ctl=S.cfg.ctl.slice();S.squad=S.cfg.squad;S.gone=[];
@@ -3010,9 +3013,9 @@ function statFlings(){const st=S.stats;if(!st)return;for(let i=0;i<troopers.leng
   if(t._fl){const d=Math.hypot(t.x-t._fl[0],t.y-t._fl[1]);if(d>40&&(!st.fling||d>st.fling.d))st.fling={i,d:Math.round(d),by:t._fl[2]};t._fl=null}}}
 function statTurnEnd(){const st=S.stats;if(!st||st.lastN===S.turnN)return;st.lastN=S.turnN;const a=S.active;
   if(a){st.turns++;if(S.fired){st.shots[a.team]++;if(st.turn>0&&st.hits)st.hits[a.team]++}if(st.turn>0&&(!st.best||st.turn>st.best.d))st.best={i:troopers.indexOf(a),d:st.turn}}st.turn=0}
-// Victory / loss art: drop images in assets/end/ and map them here, e.g. '0-win':'/Grimspire/assets/end/ash-win.jpg', '0-loss':...
+// Victory / loss art: drop images in assets/end/ and map them here, e.g. '0-win':'assets/end/ash-win.jpg', '0-loss':...
 // Keys are faction index (0 Ash Legion, 1 Neon Choir, 2 The Hollow, 3 Halo Guard) and win or loss. Missing ones fall back to the battlefield behind.
-const END_ART={win:'/Grimspire/assets/end/ash-win.jpg',loss:'/Grimspire/assets/end/ash-loss.jpg','1-win':'/Grimspire/assets/end/choir-win.jpg','1-loss':'/Grimspire/assets/end/choir-loss.jpg','2-win':'/Grimspire/assets/end/hollow-win.jpg','2-loss':'/Grimspire/assets/end/hollow-loss.jpg','3-win':'/Grimspire/assets/end/halo-win.jpg','3-loss':'/Grimspire/assets/end/halo-loss.jpg'};/* (14 Nov) every faction has its own pair; win / loss are Ash Legion's, the fallback */
+const END_ART={win:'assets/end/ash-win.jpg',loss:'assets/end/ash-loss.jpg','1-win':'assets/end/choir-win.jpg','1-loss':'assets/end/choir-loss.jpg','2-win':'assets/end/hollow-win.jpg','2-loss':'assets/end/hollow-loss.jpg','3-win':'assets/end/halo-win.jpg','3-loss':'assets/end/halo-loss.jpg'};/* (14 Nov) every faction has its own pair; win / loss are Ash Legion's, the fallback */
 const endArt=k=>END_ART[k]||END_ART[/win$/.test(k)?'win':'loss'];
 const endPre={};function preloadEnd(){const fs=S.order||[];for(const u of[...fs.flatMap(f=>[endArt(f+'-win'),endArt(f+'-loss')])])if(u&&!endPre[u]){const i=new Image();i.decoding='async';i.src=u;endPre[u]=i}}/* only the squads in this battle */
 // whose eyes the end screen looks through: you online, the human against the machine, nobody when passing the device
@@ -3121,7 +3124,7 @@ function buildArsenal(){
       b.addEventListener('click',()=>{act('w',w.id);closeArsenal()});grid.append(b)}
     sec.append(grid);root.append(sec)}
 }
-function openArsenal(){if(!canPick()||!localTurn())return;buildArsenal();$('#arsenal').hidden=false;act('a',1);LH.clear();LS.x=0;LS.y=0;
+function openArsenal(){if(!canPick()||!localTurn())return;buildArsenal();$('#arsenal').hidden=false;clearLocalButtons();act('a',1);
   const sel=$('#agrid .tile[aria-pressed="true"]')||$('#agrid .tile:not(:disabled)');if(sel&&!coarse)sel.focus({preventScroll:true})}
 function navArsenal(code){const tiles=[...document.querySelectorAll('#agrid .tile:not(:disabled)')];if(!tiles.length)return;
   const cur=tiles.includes(document.activeElement)?document.activeElement:(tiles.find(b=>b.getAttribute('aria-pressed')==='true')||tiles[0]);
@@ -3133,7 +3136,8 @@ function navArsenal(code){const tiles=[...document.querySelectorAll('#agrid .til
     if(sc<bs){bs=sc;best=b}}
   if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
 function closeArsenal(){const was=!$('#arsenal').hidden;$('#arsenal').hidden=true;if(was&&S.phase==='aim'&&localTurn())act('a',0)}
-function setPause(p){if(S.phase==='title'||S.phase==='over')return;$('#pRestart').hidden=S.mode==='online';$('#pForfeit').hidden=S.mode!=='online';$('#pause').querySelector('h2').textContent=S.mode==='online'?'Match '+fmtCode(NET.code):'Paused';if(S.mode==='online'){$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}return}S.paused=p;$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}}
+function clearLocalButtons(){LH.clear();LP.clear();LS.x=LS.y=0;for(let i=LA.length-1;i>=0;i--)if(LA[i][0]==='s')LA.splice(i,1)}
+function setPause(p){if(p)clearLocalButtons();if(S.phase==='title'||S.phase==='over')return;$('#pRestart').hidden=S.mode==='online';$('#pForfeit').hidden=S.mode!=='online';$('#pause').querySelector('h2').textContent=S.mode==='online'?'Match '+fmtCode(NET.code):'Paused';if(S.mode==='online'){$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}return}S.paused=p;$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}}
 
 /* ================= actions ================= */
 function dropDepth(x,y){let k=0;while(k<300&&!isSolid(x,y+k+1))k++;return k}
@@ -4006,9 +4010,13 @@ const held=new Set(),press=new Set(),stick={x:0,y:0};      // what the simulatio
 const LH=new Set(),LP=new Set(),LS={x:0,y:0},LA=[];         // what this device's player is doing
 const KBIT=['left','right','up','down','fire','jump','rotl','rotr'];
 // UI actions that change the game go through a queue so they land on a step, in order, on every device
-function act(k,v){if(k==='t'||k==='f'||k==='g'){for(let i=LA.length-1;i>=0;i--)if(LA[i][0]===k)LA.splice(i,1)}LA.push([k,v])}
+function menuUp(){return S.paused||!$('#pause').hidden||!$('#keys').hidden||!$('#arsenal').hidden||!$('#rep').hidden}
+function act(k,v){
+  if(k==='s'&&(menuUp()||!localTurn()||!canSwitch()))return;
+  if(k==='t'&&menuUp())return;
+  if(k==='t'||k==='f'||k==='g'){for(let i=LA.length-1;i>=0;i--)if(LA[i][0]===k)LA.splice(i,1)}LA.push([k,v])}
 function applyAct(a){const[k,v]=a;if(k==='a'){S.ars=!!v&&S.phase==='aim';return}if(k==='k'){cutChutes();return}if(k==='q'){withdraw(v);return}if(k==='w')selectWeapon(v);else if(k==='f'){if(!S.charging){S.fuse=v;if(S.fuseT)S.fuseT[S.team]=v}}else if(k==='g'){S.span=v===2?2:1}
-  else if(k==='s')switchTo(v<0?undefined:troopers[v]);
+  else if(k==='s'&&!S.ars)switchTo(v<0?undefined:troopers[v]);
   else if(k==='t'){const w=curW();if(S.phase==='aim'&&!isCPU()&&(w.kind==='target'||w.kind==='build'||w.kind==='warp'))S.target={x:v[0],y:v[1]}}}
 /* (21 Nov, Lyra) a key still held when the turn changes hands is ignored until it's let go, so the last player's jump
    can't throw the next player's trooper into the water */
@@ -4025,15 +4033,16 @@ const axY=()=>clamp((key('down')?1:0)-(key('up')?1:0)+stick.y,-1,1);
 addEventListener('keydown',e=>{
   if(S.phase==='title'||S.phase==='over')return;
   if(!$('#keys').hidden){if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();$('#kClose').click()}return}
-  if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(!$('#arsenal').hidden)closeArsenal();else setPause(!S.paused);return}
+  if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(!$('#arsenal').hidden)closeArsenal();else setPause($('#pause').hidden);return}
+  if(!$('#pause').hidden||!$('#rep').hidden)return
   const ka=KEYMAP[e.code];
   if(ka==='arsenal'||(e.code==='Tab'&&!KEYMAP.Tab)){e.preventDefault();$('#arsenal').hidden?openArsenal():closeArsenal();return}
   if(!$('#arsenal').hidden){const nav={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'}[ka]||(/^Arrow/.test(e.code)?e.code:null);
     if(nav){e.preventDefault();navArsenal(nav);return}
-    if((ka==='fire'||ka==='jump')&&e.code!=='Space'&&e.code!=='Enter'){e.preventDefault();const b=document.activeElement;if(b&&b.closest&&b.closest('#agrid'))b.click();return}}
+    if((ka==='fire'||ka==='jump')&&e.code!=='Space'&&e.code!=='Enter'){e.preventDefault();const b=document.activeElement;if(b&&b.closest&&b.closest('#agrid'))b.click();return}return}
   if(ka==='center'){S.camFree=false;S.camSnap=true;return}
   if(e.code==='KeyL'&&!ka){nsToggle();return}
-  if(ka==='swap'){e.preventDefault();act('s',-1);return}
+  if(ka==='swap'){e.preventDefault();if(!e.repeat)act('s',-1);return}
   if((ka==='rotl'||ka==='rotr')&&!e.repeat&&curW().kind!=='build'&&$('#arsenal').hidden&&!S.paused){e.preventDefault();cycleWeapon(ka==='rotl'?-1:1);return}
   if(/^Digit[1-5]$/.test(e.code)&&curW().kind==='grenade'&&!S.charging){act('f',+e.code.slice(5));return}
   if(/^Digit[12]$/.test(e.code)&&curW().kind==='build'){act('g',+e.code.slice(5));return}
@@ -4217,12 +4226,13 @@ addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse.x=e.clientX
 document.addEventListener('mouseout',e=>{if(!e.relatedTarget)mouse.in=false});addEventListener('blur',()=>{mouse.in=false});
 let mdown=null;
 cv.addEventListener('pointerdown',e=>{initAudio();if(DBG.placing&&e.pointerType==='mouse'){dbgPlace(e.clientX,e.clientY);return}if(e.pointerType==='mouse'){mdown={x:e.clientX,y:e.clientY};return}try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});
-  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:S.zoom}}});
+  if(ptrs.size>1)for(const p of ptrs.values())p.moved=true;
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z:S.zoom,anchor:toWorld((a.x+b.x)/2,(a.y+b.y)/2)}}});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);
   if(!p){if(e.pointerType==='mouse'&&curW().kind==='target'&&S.phase==='aim'&&!isCPU())targetAt(e.clientX,e.clientY);return}
   if(e.pointerType==='mouse')return;
   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-  if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);setZoom(pinch.z*d/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);return}
+  if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);setZoom(pinch.z*d/pinch.d);cam.x=pinch.anchor.x-(a.x+b.x)/2/scale;cam.y=pinch.anchor.y-(a.y+b.y)/2/scale;S.camFree=true;return}
   if(!p.moved&&Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>8)p.moved=true;
   if(p.moved){cam.x-=dx/scale;cam.y-=dy/scale;S.camFree=true;cv.classList.add('dragging')}});
 const pend=e=>{if(e.pointerType==='mouse'){if(mdown&&e.type==='pointerup'&&Math.hypot(e.clientX-mdown.x,e.clientY-mdown.y)<6)tapAt(e.clientX,e.clientY);mdown=null;return}
@@ -5236,7 +5246,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=78;// bump on every release that changes the sim
+const GV=79;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -5370,8 +5380,11 @@ const labOriginalProp = prop;
 const labImage = src => src ? new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error('Weapon image failed to load'));i.src=src}) : Promise.resolve(null);
 const labReady = Promise.all(Object.entries(LAB_PAYLOAD.assets).map(async ([slot,doc])=>{
   const frames=await Promise.all(doc.frames.map(async f=>({body:await labImage(f.body),trim:await labImage(f.trim),emis:await labImage(f.emis),cloth:await labImage(f.cloth),guts:await labImage(f.guts),height:await labImage(f.height).catch(e=>{console.warn('Height map unavailable:',e.message);return null}),back:await labImage(f.back).catch(e=>{console.warn('Back layer unavailable:',e.message);return null})})));
-  const k=labSlots[slot]||slot;labArt.set(k,{doc,frames});
-})).then(()=>{labComposeCrates();if(typeof busterArt==='function')busterArt();window.GRIMSPIRE_ART_READY=true}).catch(e=>{window.GRIMSPIRE_ART_ERROR=e.message;console.error(e)});
+  return [labSlots[slot]||slot,{doc,frames}];
+})).then(entries=>{
+  // Promise.all preserves manifest order. Never let decoder timing pick map variants.
+  for(const [key,value] of entries)labArt.set(key,value);
+  labComposeCrates();if(typeof busterArt==='function')busterArt();window.GRIMSPIRE_ART_READY=true}).catch(e=>{window.GRIMSPIRE_ART_ERROR=e.message;console.error(e)});
 // Crates are a casing plus a category symbol. A crate slot may hold a whole crate (36×18, symbol drawn in) or
 // just the symbol mask (an 8×8 state of C01, as the Forge released on 5 Nov). A symbol is set into a casing taken
 // from a whole-crate slot: the casing's centre glyph is cleared, its side lamps take the category colour, and the
@@ -5890,6 +5903,11 @@ window.GRIMSPIRE_ART_SIM=labSimKey;
 {const o0=origin;origin=function(t){const r=o0(t),cx=t.x,cy=t.y-12,L=Math.hypot(r[0]-cx,r[1]-cy);
   if(L>.5)for(let d=0;d<=L;d++){const x=cx+(r[0]-cx)*d/L,y=cy+(r[1]-cy)*d/L;if(troopers.some(o=>o.alive&&o!==t&&Math.abs(o.x-x)<5.5&&y>o.y-BH&&y<o.y+1))return[x,y,r[2],r[3]]}
   return r}}
+labReady.then(()=>{
+  const status=$('#loadingWard');
+  if(!window.GRIMSPIRE_ART_READY){status.textContent='The ward could not load. Refresh to try again.';return}
+  status.hidden=true;$('#goCpu').parentElement.removeAttribute('inert');
+});
 requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
 window.__G={get W(){return W},S,AID,get carvBoxes(){return carvBoxes},gameOver:w=>gameOver(w),NET,stateHash,dress:()=>({tags,scan:(c,x,y,r)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;const d=g.getImageData(x-r|0,y-r|0,2*r,2*r).data;let m=0,n=0;for(let j=0;j<2*r;j++)for(let i=0;i<2*r;i++){if((i-r)**2+(j-r)**2>(r-2)**2)continue;const a=d[(j*2*r+i)*4+3];if(a>m)m=a;if(a>40)n++}return [m,n]},px:(c,x,y)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;return [...g.getImageData(x|0,y|0,1,1).data]}}),simStep:f=>simStep(f),DROP,OW,MINI,kill:t=>killTrooper(t),get corpses(){return corpses},get graves(){return graves},AI,mines:()=>mines,blds:()=>genTerrain.blds||[],maskURL:()=>{const c=mk(W/2,H/2),x=c.getContext("2d");x.fillStyle="#123";x.fillRect(0,0,W/2,H/2);x.drawImage(back,0,0,W/2,H/2);x.drawImage(terr,0,0,W/2,H/2);x.fillStyle="rgba(60,120,255,.5)";x.fillRect(0,sump/2,W/2,H);return c.toDataURL()},bus:()=>bus(),camSet:(x,y)=>{cam.x=x;cam.y=y},scr:(x,y)=>[(x-cam.x)*scale,(y-cam.y)*scale],base:()=>baseScale,setSump:v=>{sump=v},dropSpot:a=>dropSpot(a||[]),spawnShell:(x,y)=>projs.push({w:WP.mortar,x,y,vx:0,vy:200,owner:null,age:1,fuse:0,rest:false}),MUS,get AC(){return AC},initAudio,setMusicMode,ammo:(tm,id)=>S.ammo[tm][id],surfY:surf,press:k=>{press.add(k);held.add(k)},release:k=>held.delete(k),dropRopeT:t=>dropRope(t),isSolid,explode,shove,switchTo,addFire,hurtT:(t,d)=>hurt(t,d),labFlush:()=>labFlush(),jumpT:t=>jump(t),get projs(){return projs},get troopers(){return troopers},get barrels(){return barrels},get crates(){return crates},get fires(){return fires},get puddles(){return puddles},sump:()=>sump,newGame,update,render,tryFire,launch,selectWeapon,WP,blowBarrel,sky,mkCfg,get order(){return S.order},testWall:(x,y0,y1)=>{for(let yy=y0;yy<y1;yy++)for(let xx=x;xx<x+4;xx++)solid[yy*W+xx]=1},testSet:(x,y,v)=>{solid[(y|0)*W+(x|0)]=v?1:0},testFlat:(x0,x1,y)=>{for(let yy=y-140;yy<y+30;yy++)for(let x=x0;x<x1;x++)solid[yy*W+x]=yy>=y?1:0},get sentries(){return sentries},get zones(){return zones},get texts(){return texts},cutChutes,nextTurn};
