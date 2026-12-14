@@ -6,7 +6,7 @@ HTML = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/work/grimspire.html"
 SCRIPT = """(seed)=>{const G=window.__G,S=G.S;G.newGame('hot',seed,G.mkCfg('hot',[0,1]));const out=[];const F=(h,p,acts)=>G.simStep([h,p,0,0,acts||[]]);
   const waitAim=()=>{let k=0;while(S.phase!=='aim'&&S.phase!=='over'&&k<4000){F(0,0);k++}return k};
   for(const tm of[0,1])Object.assign(S.ammo[tm],{bell:3,hook:3,cherub:3,grapnel:5,rope:5});
-  const plan=['bell','hook','cherub','grapnel','rope','bell','hook','cherub','grapnel','rope'];
+  const plan=['bell','grapnel','cherub','grapnel','grapnel','bell','grapnel','cherub','grapnel','grapnel'];
   for(let turn=0;turn<plan.length;turn++){waitAim();if(S.phase==='over')break;const w=plan[turn],t=S.active;F(0,0,[['w',w]]);
     for(let i=0;i<20;i++)F(i%2?4:0,0);
     if(w==='bell'){for(let i=0;i<35;i++)F(1<<4,i?0:1<<4);F(0,0)}

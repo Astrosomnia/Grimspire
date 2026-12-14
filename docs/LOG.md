@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-15 · Claude · Grapnel v2 replaces the Rappel Wire; Penitent Hook cut (GV 82, branch `claude/overnight-polish-20261214`)
+
+- **Jarred's calls:** Grapnel is a straight swap for the Rappel Wire (wire marked `off`, now ×5 Grapnel); Penitent Hook cut (`off`, CPU no longer plans it). Weapons marked `off` now start with 0 ammo and are skipped by Q/E cycling.
+- **The line drapes:** `ropePath` pulls the line taut over whatever it crosses (upper hull of the stone it would cut), so it bends over roofs and corners and never passes through a building. Drawn through each bend.
+- **The hook has to catch:** after landing it's dragged back along the line toward the last bend (or you). It slides along floors and up walls it's pulled up; reaching a bend, or snagging a lip while dragged sideways, is a catch. Dragged all the way back is a miss ("No purchase"). Hitting a wall within 12 px of its top goes over the lip. A catch with nothing above you to climb to is also a miss, so no free zips along flat ground.
+- **Haul:** follows the line bend to bend (up the near face, across the roof) to a standing spot by the catch.
+- **Tests:** clean scenes: open ground 9/9 misses; over a low block and twin blocks, full lobs land on the roof, including over-the-top throws that catch the far lip; never inside stone. Random throws on 8 real maps: 11 catches, 37 misses, 0 frames inside stone. `dsimnew` (grapnel-heavy) and `dsim` identical.
+
 ## 2026-12-14 · Claude · Overnight pass: rope, Grapnel, three new armaments, feel polish (GV 81, branch `claude/overnight-polish-20261214`)
 
 Built from `main` on its own branch, separately from ChatGPT's `codex/last-light-multiplayer` (which also reworks the Rappel Wire and drone, at GV 79–80). The two are alternatives for Jarred to compare; nothing here is merged and `main` is untouched.
