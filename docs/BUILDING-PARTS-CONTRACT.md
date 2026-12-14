@@ -301,3 +301,47 @@ Roofs carry the skyline, so they get more ornament than the walls below them. Th
 | ID | Part | Size | Shape |
 |---|---|---|---|
 | BK127 | Long arch span · a 2 bays, b 3 bays | a 256 × 56, b 384 × 78 | Like BK08, but one arch across a room whose inner piers are open (only a back column). It hangs under the slab from pier centre to pier centre: solid from row 0 down to the curve, 56 (a) or 78 (b) deep at the ends and 10 (a) or 14 (b) at the crown. Draw it as a real arch, with a visible ring and springers that land on the end piers |
+
+## 13. Interiors and more roofs (15 Dec)
+
+Jarred, after playing lab buildings in the game: rooms are too dark, too many window types, statues and graves don't belong inside, and he wants more roofs. Claude has fixed the rules (one window style per building, no statue niches indoors, one rose window at most, a warm light in every other room bay). What's missing is art. Same contract as above: 1× on the grid, kit-tier restraint, Body + Height (+ Emissive for flames and lamps), 2–3 variants each, judged skinned in the lab.
+
+### Furnishings (rooms get these instead of statues)
+
+Draw the four already briefed first: **BK140 low wall, BK141 pews, BK142 altar, BK143 crates**. Then:
+
+| ID | Part | Size | Notes |
+|---|---|---|---|
+| BK144 | Wall sconce | 12 × 20 | Back, on a pier face. Emissive flame. The room's light source |
+| BK145 | Candle stand | 16 × 40 | On a floor, decoration (walk through). Emissive. Chapels and crypts |
+| BK146 | Hanging lamp / censer on a chain | 16 × 48 | Hangs from a slab underside. Emissive. Halls |
+| BK147 | Chandelier | 48 × 40 | Hangs in a double-height hall. Emissive |
+| BK148 | Lectern | 20 × 28 | Cover-height prop, solid. Chapels, galleries |
+| BK149 | Bookshelf | 48 × 64 | Back, against the rear wall. Galleries |
+| BK150 | Table with benches | 64 × 22 | Walk-over height (under 19 for the benches, table top 22 is a step). Halls, houses |
+| BK151 | Barrels · a one, b two stacked | 24 × 28 / 24 × 52 | Cover, solid. Works, cellars |
+| BK152 | Workbench / forge | 56 × 30 | Cover, solid; forge glow in Emissive. Works |
+| BK153 | Cot / pallet | 48 × 12 | Walk over. Houses, barracks |
+| BK154 | Tapestry | 40 × 64 | Back. Replaces the statue niche as the "something on the wall" |
+| BK155 | Reliquary chest | 28 × 20 | Cover. Chapels, crypts |
+| BK156 | Cables and pipes on the wall | 128 × 32, tiles | Back. Works; neon tech crossing old stone |
+
+Rule of thumb for the generator: one or two furnishings per room, chosen by the room's purpose (chapel: pews, altar, candles, lectern; hall: table, lamp, tapestry; gallery: shelves, lectern; crypt: reliquary, candles; works: workbench, barrels, cables; house: cot, table). Statues and graves stay outdoors.
+
+### More roofs
+
+Each building picks one roof family that suits its character. The current set (BK50–55, BK110, BK120–123) needs company, 2–3 variants each, plain and `+`:
+
+| ID | Roof | Notes |
+|---|---|---|
+| BK160 a/b/c | Conical turret roof | 1 bay and half bay; candle-snuffer cap for turrets and stair turrets |
+| BK161 a/b | Hip roof with dormers | 2 and 3 bays; dormers are where a trooper can stand at a window |
+| BK162 a/b | Stepped (crow-step) gable | 1 and 2 bays; reads well in silhouette |
+| BK163 | Flèche | A thin spire riding a gable ridge |
+| BK164 a/b | Bartizan corners | Corner turrets on a crenellated roof, left and right |
+| BK165 | Lantern tower top | Open arcaded lantern, glass Emissive |
+| BK166 a/b | Ruined roof, rafters showing | 1 and 2 bays; broken tiles, exposed timbers, sky through it |
+| BK167 | Clock or bell tower top | Clock face in Emissive |
+| BK168 a/b | Mansard / tech roof | Works buildings: plated roof with vents, antennas, a neon sign mount |
+
+Roofs carry the skyline: busy roofs over quiet walls, as in §12.

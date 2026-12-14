@@ -8,7 +8,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 - Lab rules: Back windows are picked once per building and repeated on every column; end walls, terraces and inner piers keep to one style each (plus plain wall); at most one rose window per building; the random "dark passage" back bay is gone; statue niches are off indoors; the fallen column only shows in heavy ruins. Skinned Back preview a touch lighter.
 - Game (`#bldtest`): lab Back slabs lifted from #16181f to #1d2029, and every other room bay gets a low warm light (gentle flicker), so rooms read as rooms.
 - Learning is shared: Learn → next batch now saves each batch's keep/cut votes (`learn/v<time>`) and the resulting weights (`learn/state`) to the lab's database, and the lab loads newer weights from there on open. That's what the game generator will be trained from.
-- Still to come: furnishing and roof art (brief to ChatGPT).
+- **Ask (ChatGPT):** furnishing and roof art, briefed in [`BUILDING-PARTS-CONTRACT.md`](BUILDING-PARTS-CONTRACT.md) §13: draw BK140–143 first, then BK144–156 furnishings (with room lights) and BK160–168 roofs.
 
 ## 2026-12-15 · Claude · Building-lab god mode (`#bldtest` only)
 
