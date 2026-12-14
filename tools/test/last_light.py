@@ -1,5 +1,6 @@
 """Run the branch against two real browser pages on the game's mock transport.
 python tools/test/last_light.py    # CHROMIUM can point at a system Chromium.
+Set CROSS_RASTER=1 to also compare CPU and accelerated Chromium collision grids.
 The regression fixtures never touch a production lobby or alter the shipped page.
 """
 import os
@@ -8,9 +9,9 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = (ROOT/'index.html').read_text().replace(
-    'window.__G={get W()', 'window.__G={netCreate,netJoin,netTick,act,LH,LP,localFrame,wireCast,updHud,get W()'
+    'window.__G={get W()', 'window.__G={solid,netCreate,netJoin,netTick,act,LH,LP,localFrame,wireCast,updHud,get W()'
 ).replace("seats:[f],seed:(RR()*2147483647)|0", "seats:[f],seed:23")
-URL = 'http://127.0.0.1:8111/index.html?mock=1'
+URL = 'http://127.0.0.1:8111/index.html?mock=1&trials=1'
 ERRORS = []
 
 
@@ -59,6 +60,65 @@ def replay(a, b):
         assert entry and entry[1]==entry[2]==state[-1], (state,entry)
 
 
+def controls(p):
+    p.evaluate("""()=>{g.newGame('hot',23,g.mkCfg('hot',[0,1]));window.original=s.active;
+        window.tick=()=>g.simStep(g.localFrame());tick();g.updHud()}""")
+    p.keyboard.press('Tab')
+    p.keyboard.press('x')
+    p.evaluate('tick()')
+    assert p.evaluate('s.ars && s.active===original')
+    p.keyboard.press('Escape')
+    p.evaluate('tick()')
+    p.keyboard.press('Escape')
+    p.keyboard.press('x')
+    p.keyboard.press('Escape')
+    p.evaluate('tick()')
+    assert p.evaluate('!s.ars && !s.paused && s.active===original')
+    p.keyboard.press('v')
+    assert p.evaluate("document.querySelector('#survey').getAttribute('aria-pressed')==='true'")
+    p.keyboard.press('v')
+    p.keyboard.down('x')
+    p.keyboard.down('x')
+    p.keyboard.up('x')
+    p.evaluate('tick()')
+    assert p.evaluate('s.active===g.troopers[1]')
+    p.keyboard.press('x')
+    p.evaluate('tick()')
+    # An actual bridge on the Drowned map has only two solid pixels of
+    # decorative trim. A three-pixel probe used to detach on the firing tick.
+    result=p.evaluate("""()=>{
+      g.selectWeapon('rope');const t=s.active;
+      // Fixed approach to this cornice, independent of where a squad spawns.
+      Object.assign(t,{x:1019.82,y:339,face:-1,aim:-.91});
+      if(!g.isSolid(991,263)||!g.isSolid(991,264)||g.isSolid(991,265))throw Error('bridge changed');
+      const h=g.wireCast(t);f(16,16);
+      for(let i=0;i<12;i++)f();
+      const held=!!t.rope;
+      for(let i=0;i<90;i++)f(4);
+      return [h?.lip?.x,h?.lip?.y,held,t.x,t.y,t.air,!!t.rope,s.ammo[s.team].rope]
+    }""")
+    print('Bridge after 12 ticks at rest, then Up',result,flush=True)
+    assert result==[984,262,True,984,262,False,False,4],result
+
+
+def trials(p):
+    p.evaluate("document.querySelector('#tryWire').click();tick();tick()")
+    p.keyboard.press('Space')
+    p.evaluate('tick()')
+    p.keyboard.down('ArrowUp')
+    p.evaluate('for(let i=0;i<95;i++)tick()')
+    p.keyboard.up('ArrowUp')
+    result=p.evaluate('[s.active.x,s.active.y,s.active.air,!!s.active.rope]')
+    print('Climb via controls',result,flush=True)
+    assert result==[984,262,False,False]
+    p.evaluate("document.querySelector('#tryVesper').click();tick();tick()")
+    p.keyboard.press('Space')
+    p.evaluate('for(let i=0;i<35;i++)tick()')
+    assert p.evaluate('s.drone.wall===1')
+    p.evaluate('for(let i=0;i<44;i++)tick()')
+    assert p.evaluate('!s.drone.wall && s.drone.x>370 && s.drone.y<635')
+
+
 def climbing(p):
     p.evaluate("""()=>{g.newGame('hot',23,g.mkCfg('hot',[0,1]));g.setSump(850);
       window.t=s.active;g.troopers.forEach(q=>{if(q!==t&&q.x<750)q.x+=700})}""")
@@ -94,6 +154,27 @@ def climbing(p):
     assert drone==[[d,True,True,True,True] for d in (1,-1)]
 
 
+def raster(playwright):
+    # Inspect every mask cell, including the six of seven skipped by stateHash.
+    reference=None
+    for flags in (['--disable-accelerated-2d-canvas'],
+                  ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']):
+        browser=playwright.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=flags)
+        p=client(browser.new_context())
+        runs=[]
+        for seed in (23,5,20,49,17,64,22):
+            runs.append(p.evaluate("""seed=>{
+              g.newGame('hot',seed,g.mkCfg('hot',[0,1]));
+              let hash=0;for(const v of g.solid)hash=(Math.imul(hash,31)+v)|0;
+              return [seed,s.layout,hash,g.stateHash()]
+            }""",seed))
+        browser.close()
+        print('Raster', flags[0],runs,flush=True)
+        if reference is not None:
+            assert reference==runs
+        reference=runs
+
+
 if __name__=='__main__':
     with sync_playwright() as playwright:
         browser=playwright.chromium.launch(executable_path=os.getenv('CHROMIUM'))
@@ -101,6 +182,11 @@ if __name__=='__main__':
         a=client(context)
         b=client(context,True)
         replay(a,b)
-        climbing(client(context))
+        fixture=client(context)
+        controls(fixture)
+        trials(fixture)
+        climbing(fixture)
         browser.close()
+        if os.getenv('CROSS_RASTER'):
+            raster(playwright)
         assert not ERRORS,ERRORS

@@ -402,6 +402,12 @@ body:has(#netTxt:not([hidden])):has(#netBar:not([hidden])) #uiContext{visibility
 #goRematch{grid-column:1/-1;grid-row:2}
 #goReport,#loadingWard{justify-self:center;color:#b0a6b9;letter-spacing:.09em;font-size:11px}
 #loadingWard{text-align:center;margin:0}
+#trials{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#trials[hidden]{display:none}
+#trials button{border:1px solid #56435e;background:#110f1dbb;color:#f3eaff;font:600 13px 'Chakra Petch',sans-serif;letter-spacing:.045em;padding:8px 12px;cursor:pointer}
+#trials button:first-child{border-left:3px solid #ff2e88}
+#trials button:last-child{border-left:3px solid #3ff3ff}
+#trials button:is(:hover,:focus-visible){background:#39273e;border-color:#fff}
 #survey,#recenter,#hintToggle{display:flex;align-items:center;justify-content:center;gap:7px;font:600 10px/1.1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:#ded9e3;background:#080912cc;border:1px solid #c7bbd348;height:36px;padding:0 12px;z-index:3;position:fixed}
 #survey,#recenter{top:calc(var(--hudh,80px) + 8px);left:max(16px,env(safe-area-inset-left,0px));right:auto}
 #survey svg{width:15px;height:15px}
@@ -621,6 +627,7 @@ body.intitle #survey,body.intitle #recenter,body.intitle #hintToggle,body.coarse
       <button class="go alt" id="goRematch" type="button" hidden>Rematch<span>Same players, fresh ward</span></button>
       <button class="go alt" id="goNet" type="button">Online<span>Make a match, share the code</span></button>
     </div>
+    <div id="trials" hidden><button id="tryWire" type="button">Try the rope</button><button id="tryVesper" type="button">Try Vesper</button></div>
     <button class="lnk" id="goReport" type="button">Found a bug? File a field report</button>
   </div>
 </div>
@@ -693,8 +700,12 @@ document.body.classList.add('intitle');
 /* ================= canvases ================= */
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const cv=$('#cv'),ctx=cv.getContext('2d');
-const mask=mk(W,H),mctx=mask.getContext('2d');
-const struct=mk(1,1),sctx=struct.getContext('2d');
+// Ground generation reads pixels into the simulation. Request software raster
+// for the collision mask AND its sources. A single GPU-backed stamp can
+// change coverage on a thin ledge, then change every subsequent spawn.
+function mkMask(w,h){const c=mk(w,h);c.getContext('2d',{willReadFrequently:true});return c}
+const mask=mkMask(W,H),mctx=mask.getContext('2d');
+const struct=mkMask(1,1),sctx=struct.getContext('2d');
 const carv=mk(1,1),cctx=carv.getContext('2d');let eyes=[],carvBoxes=[];/* (14 Nov) each carved figure's box and finish, for its relief and tint */ // gargoyle stone, kept apart from the brickwork
 const terr=mk(W,H),tctx=terr.getContext('2d');
 const back=mk(W,H),bctx=back.getContext('2d'); // non-solid back walls and ruined facades, drawn behind the play layer
@@ -929,7 +940,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0
     const cuts=[];if(brokeL)bite(x0,-1);if(brokeR)bite(x1,1);for(let q=k0;q<NS.kit.length;q++)NS.kit[q].cuts=cuts;hangs.push({cx:(x0+x1)/2,cy:deck})};
   // a piece's top surface per column (first solid row, -1 if empty) and its occupied columns; canvases can have
   // empty margins, so joins use these, never the canvas rectangle
-  const kTop=id=>{const b=labArt.get(id).frames[0].body;if(b._top)return b._top;const c=mk(b.width,b.height),cg=c.getContext('2d');cg.drawImage(b,0,0);
+  const kTop=id=>{const b=labArt.get(id).frames[0].body;if(b._top)return b._top;const c=mkMask(b.width,b.height),cg=c.getContext('2d');cg.drawImage(b,0,0);
     const d=cg.getImageData(0,0,b.width,b.height).data,t=new Int16Array(b.width).fill(-1);let x0=-1,x1=-1;
     for(let x=0;x<b.width;x++)for(let y=0;y<b.height;y++)if(d[(y*b.width+x)*4+3]>127){t[x]=y;if(x0<0)x0=x;x1=x;break}
     const s=kS(id);return b._top=s===1?{t,x0,x1,w:b.width}:{t:kRes(t,s),x0:Math.floor(x0*s),x1:Math.floor(x1*s),w:Math.round(b.width*s)}};
@@ -943,7 +954,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0
   const kTower=(x,foot,top)=>{let yb=foot;while(yb-SHk>top){put('K01',x,yb);yb-=SHk}const r=Math.random();put(r<.5?'K02':r<.75?'K03':'K04',x,yb+Jk,Math.random()<.5);genT.push({x,top:yb});occ.push([x,x+TW]);seats.push({x0:x,x1:x+TW,bot:()=>H});return yb};
   // Seating pieces on generated ground: a piece's bottom per column (the lowest solid row in its bottom third, so
   // arches stay open), and the list of placed pieces to seat once the ground is done (see seatAll)
-  const seats=[],kBot=id=>{const b=labArt.get(id).frames[0].body;if(b._bot)return b._bot;const c=mk(b.width,b.height),cg=c.getContext('2d');cg.drawImage(b,0,0);
+  const seats=[],kBot=id=>{const b=labArt.get(id).frames[0].body;if(b._bot)return b._bot;const c=mkMask(b.width,b.height),cg=c.getContext('2d');cg.drawImage(b,0,0);
     const d=cg.getImageData(0,0,b.width,b.height).data,t=new Int16Array(b.width).fill(-1),lim=Math.floor(b.height*.7);
     for(let x=0;x<b.width;x++)for(let y=b.height-1;y>=lim;y--)if(d[(y*b.width+x)*4+3]>127){t[x]=y;break}{const s=kS(id);return b._bot=s===1?t:kRes(t,s)}};
   const seatPiece=(id,r,flip,full)=>{const t=kBot(id),k=kTop(id),dw=t.length,col=x=>{const c=Math.floor((x-r.x)/z);return flip?dw-1-c:c};
@@ -1442,7 +1453,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0
       // hillside, its crown standing proud of the slope until the floor reaches open air. Half of slope outlets
       for(const [e,dd] of[[e0,-1],[e1,1]])if(e.t==='portal'){let k0=0;while(k0<120&&roofAt(e.x-dd*k0,cy,60)<12)k0+=2;let sky=k0>=8&&k0<120;for(let j=4;sky&&j<k0;j+=6)if(!outside(e.x-dd*j,cy-14))sky=false;/* thin because it's a slope, not a cave overhead */if(sky&&R()<.5){e.t='spipe';e.k0=k0}}
       if(e0.t==='mshaft'){midSh.push({x:e0.x,p:e0.p,d:-1});e0=Object.assign({},e0.m)}if(e1.t==='mshaft'){midSh.push({x:e1.x,p:e1.p,d:1});e1=Object.assign({},e1.m)}
-      const cm=mk(W,H),cg=cm.getContext('2d'),sk=mk(W,H),sg=sk.getContext('2d');cg.fillStyle='#fff';sg.fillStyle='#fff';
+      const cm=mkMask(W,H),cg=cm.getContext('2d'),sk=mkMask(W,H),sg=sk.getContext('2d');cg.fillStyle='#fff';sg.fillStyle='#fff';
       let bx0=W,bx1=0,by0=H,by1=0;const grow=(a,b,c,d)=>{bx0=Math.min(bx0,a,c);bx1=Math.max(bx1,a,c);by0=Math.min(by0,b,d);by1=Math.max(by1,b,d)};
       const box=(a,b,c,d)=>{cg.fillRect(Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b));grow(a,b,c,d)};
       const sky=(a,b,c,d)=>{box(a,b,c,d);sg.fillRect(Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b))};// a cut open to the sky: no back wall behind it
@@ -1598,7 +1609,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0
         if(e.t==='pipe'||e.t==='spipe'){// an outlet pipe standing out of the wall: a collar over and under the mouth, banded, dripping off its lip
           // (12 Nov, pass 2) a round pipe seen side-on, not two collars: walls shaded round, a flange where it leaves the rock
           // and at the lip, a dark bore and the rim of the opening. Walls and flange ends are solid; bore and rim are decoration
-          const ef=e.t==='spipe'?e.x-d*e.k0:e.x,po=e.t==='spipe'?e.k0+6:26,pl=po+8,PH=TH+20,/* ef: where it leaves the rock */c=mk(pl,PH),q=c.getContext('2d'),dc=mk(pl,PH),dq=dc.getContext('2d'),L=x=>d>0?x:pl-x;// L: local x measured from the rock face outward
+          const ef=e.t==='spipe'?e.x-d*e.k0:e.x,po=e.t==='spipe'?e.k0+6:26,pl=po+8,PH=TH+20,/* ef: where it leaves the rock */c=mkMask(pl,PH),q=c.getContext('2d'),dc=mk(pl,PH),dq=dc.getContext('2d'),L=x=>d>0?x:pl-x;// L: local x measured from the rock face outward
           const wall=(y,h,top)=>{const gr=q.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,top?'rgb(78,70,104)':'rgb(52,46,70)');gr.addColorStop(.4,'rgb(40,36,56)');gr.addColorStop(1,'rgb(15,14,22)');q.fillStyle=gr;q.fillRect(0,y,pl,h)};
           wall(2,8,1);wall(TH+10,8,0);
           {const bw=pl,bx0=0;dq.fillStyle='#07090e';dq.fillRect(bx0,10,bw,TH);const bg=dq.createLinearGradient(0,10,0,TH+10);bg.addColorStop(0,'rgba(40,52,64,.35)');bg.addColorStop(.25,'rgba(0,0,0,0)');bg.addColorStop(1,'rgba(30,40,48,.3)');dq.fillStyle=bg;dq.fillRect(bx0,10,bw,TH)}
@@ -1610,24 +1621,24 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0
             dq.strokeStyle='rgba(140,150,170,.18)';dq.beginPath();dq.ellipse(rx,10+TH/2,3,TH/2,0,d>0?-Math.PI/2:Math.PI/2,d>0?Math.PI/2:Math.PI*1.5);dq.stroke()}// the rim, its near edge catching the light
           const px=d>0?ef+po-pl:ef-po;piece('SEWER_PIPE',c,px,cy-10,true);hollow.getContext('2d').drawImage(dc,px,cy-10);// the bore goes on the interior layer, dark like the tunnel's back wall (deco would take a stone texture)
           NS.falls.push({x:ef+d*(po-2),y0:fy+10,drip:1,ph:rr(0,9)});if(R()<.4)NS.falls.push({x:ef+d*(po+1),y0:fy-1,w:4,thin:1})}
-        else if(k===closed){const gw=5,GH=e.gh+2,c=mk(gw,GH),q=c.getContext('2d');q.fillStyle='rgb(40,44,56)';for(let y=5;y<GH;y+=11)q.fillRect(0,y,gw,2);q.fillStyle='rgb(58,64,78)';for(const bx of[0,2,4])q.fillRect(bx,0,1,GH);
+        else if(k===closed){const gw=5,GH=e.gh+2,c=mkMask(gw,GH),q=c.getContext('2d');q.fillStyle='rgb(40,44,56)';for(let y=5;y<GH;y+=11)q.fillRect(0,y,gw,2);q.fillStyle='rgb(58,64,78)';for(const bx of[0,2,4])q.fillRect(bx,0,1,GH);
           piece('SEWER_GRATE',c,e.gx-d*4-gw/2,e.gy,true);rec.gate=e.gx}
         else if(e.gx!==null){// an open gate: the portcullis drawn up into the roof, its spikes hanging in the opening. Decoration only
           // (pass 2) bigger, so the gate line reads: a header beam with bolts, the portcullis drawn up under it, spikes hanging
-          const c=mk(17,16),q=c.getContext('2d');q.fillStyle='rgb(30,32,42)';q.fillRect(0,0,17,4);q.fillStyle='rgb(78,84,102)';q.fillRect(0,0,17,1);q.fillRect(2,2,1,1);q.fillRect(14,2,1,1);
+          const c=mkMask(17,16),q=c.getContext('2d');q.fillStyle='rgb(30,32,42)';q.fillRect(0,0,17,4);q.fillStyle='rgb(78,84,102)';q.fillRect(0,0,17,1);q.fillRect(2,2,1,1);q.fillRect(14,2,1,1);
           for(const bx of[2,6,10,14]){q.fillStyle='rgb(58,64,80)';q.fillRect(bx,4,2,bx===6||bx===10?11:9);q.fillStyle='rgb(92,100,120)';q.fillRect(bx,4,1,bx===6||bx===10?10:8)}
           q.fillStyle='rgb(40,44,56)';q.fillRect(1,8,15,2);
           piece('SEWER_GATE',c,e.gx-d*8-8,e.gy,false)}});
       // catwalks over chasms: an iron deck (solid, blastable) with a rail and posts (decoration)
-      for(const k of rec.cat||[]){const w=k.r-k.l,c=mk(w,4),q=c.getContext('2d'),dc=mk(w,16),dq=dc.getContext('2d');q.fillStyle='rgb(36,40,52)';q.fillRect(0,0,w,4);q.fillStyle='rgb(88,96,118)';q.fillRect(0,0,w,1);
+      for(const k of rec.cat||[]){const w=k.r-k.l,c=mkMask(w,4),q=c.getContext('2d'),dc=mk(w,16),dq=dc.getContext('2d');q.fillStyle='rgb(36,40,52)';q.fillRect(0,0,w,4);q.fillStyle='rgb(88,96,118)';q.fillRect(0,0,w,1);
         q.fillStyle='rgb(20,22,30)';for(let x=6;x<w;x+=10)q.fillRect(x,1,1,3);dq.fillStyle='rgb(58,64,80)';dq.fillRect(0,2,w,1);for(let x=2;x<w;x+=18)dq.fillRect(x,2,2,14);
         if(k.gap!==null){const gx=k.gap-k.l-14;q.clearRect(gx,0,28,4);dq.clearRect(gx-2,0,32,16);q.fillStyle='rgb(88,96,118)';q.fillRect(gx-3,3,3,3);q.fillRect(gx+28,2,2,4)}// broken through, the ends bent down
         piece('SEWER_CATWALK',c,k.l,k.y,true);piece('SEWER_RAIL',dc,k.l,k.y-16,false)}
       // grates: an iron grille in the floor, solid to walk on, marked so shells, grenades and flames fall through
-      for(const k of rec.grates||[]){const w=k.r-k.l,c=mk(w,3),q=c.getContext('2d');q.fillStyle='rgb(44,48,62)';q.fillRect(0,0,w,3);q.fillStyle='rgb(96,104,128)';q.fillRect(0,0,w,1);
+      for(const k of rec.grates||[]){const w=k.r-k.l,c=mkMask(w,3),q=c.getContext('2d');q.fillStyle='rgb(44,48,62)';q.fillRect(0,0,w,3);q.fillStyle='rgb(96,104,128)';q.fillRect(0,0,w,1);
         q.fillStyle='rgb(10,12,18)';for(let x=3;x<w-2;x+=4)q.fillRect(x,1,2,2);piece('SEWER_GRATE',c,k.l,k.y,true);for(let yy=k.y;yy<k.y+3;yy++)for(let xx=k.l;xx<k.r;xx++)if(xx>=0&&xx<W)gratM[yy*W+xx]=1}
       // rungs: an iron bar on a bracket, 11 wide and 2 thick, marked so a rising trooper passes up through
-      {const rc=mk(11,3),rq=rc.getContext('2d');rq.fillStyle='rgb(60,66,84)';rq.fillRect(0,0,11,2);rq.fillStyle='rgb(104,112,136)';rq.fillRect(0,0,11,1);rq.fillStyle='rgb(30,33,44)';rq.fillRect(0,2,11,1);
+      {const rc=mkMask(11,3),rq=rc.getContext('2d');rq.fillStyle='rgb(60,66,84)';rq.fillRect(0,0,11,2);rq.fillStyle='rgb(104,112,136)';rq.fillRect(0,0,11,1);rq.fillStyle='rgb(30,33,44)';rq.fillRect(0,2,11,1);
         const hq=hollow.getContext('2d');hq.fillStyle='rgba(40,44,58,.9)';
         for(const[x,y]of rec.rungs||[]){piece('SEWER_RUNG',rc,x,y,true);for(let yy=y;yy<y+3;yy++)for(let xx=x;xx<x+11;xx++)if(xx>=0&&xx<W)rungM[yy*W+xx]=1;hq.fillRect(x+1,y-20,1,22);hq.fillRect(x+9,y-20,1,22)}}/* the stiles on the back wall */
       resolid();
@@ -1638,7 +1649,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0
           while(q.length){const i=q.pop(),xx=i%W,yy=(i-xx)/W;v++;for(const j of[i-1,i+1,i-W,i+W]){const jx=j%W,jy=(j-jx)/W;if(jx<X0||jx>=X1||jy<Y0||jy>=Y1||seen.has(j)||sol(jx,jy))continue;seen.add(j);q.push(j)}}
           if(v<6)continue;const b={id:NS.water.length+1,px:[],ver:0,bx0:Math.max(0,X0-260),bx1:Math.min(W-1,X1+260),seed:[x,yb],flow:p.flow||0,vol:v,level:Y0,x0:X0,x1:X1,y1:Y1};
           if(b.id>250)break;NS.water.push(b);wSettle(b);b.pour=null}}
-      if(xm!==null){const lx=xm+(R()<.5?-22:22);let ly=upTop(xm-12,cy)-24;while(ly<cy&&!sol(lx,ly))ly++;const lc=mk(18,4),lq=lc.getContext('2d');lq.fillStyle='rgb(48,44,60)';lq.fillRect(0,0,18,4);lq.fillStyle='rgb(26,24,34)';for(let k=2;k<18;k+=4)lq.fillRect(k,1,2,2);
+      if(xm!==null){const lx=xm+(R()<.5?-22:22);let ly=upTop(xm-12,cy)-24;while(ly<cy&&!sol(lx,ly))ly++;const lc=mkMask(18,4),lq=lc.getContext('2d');lq.fillStyle='rgb(48,44,60)';lq.fillRect(0,0,18,4);lq.fillStyle='rgb(26,24,34)';for(let k=2;k<18;k+=4)lq.fillRect(k,1,2,2);
         if(sol(lx,ly)&&!sol(lx,ly-6)&&!kitHit(/./,lx-9,ly-6,lx+9,ly))piece('SEWER_LID',lc,lx-9,ly-4,false)}
       // ---- one or two lights, not a row of them; the lamp at the head of a stair
       {const spots=feats.map(f=>f.off?[f.x+(R()<.5?-1:1)*f.off,cy+12]:[f.x,f.y+12]);if(!spots.length)spots.push([(xa+xb)/2,cy+12]);if(spots.length<2||len>420)spots.push([R()<.5?xa+44:xb-44,cy+12]);
@@ -2574,7 +2585,7 @@ function kitSplit(img,k,doc){if(img._split)return img._split;const w=img.width,h
     for(let y=0;y<h;y++){let n=0;for(let x=x0;x<x1;x++)if(d[(y*w+x)*4+3]>127)n++;full.push(n>=(x1-x0)*.85)}
     const ds=+doc?.game_scale>0?1/+doc.game_scale:1,bt=Math.round(8*ds);// finer art: the same band, counted in its own rows
     for(let y=0;y<h-bt&&y<Math.min(h*.4,40*ds);y++){let ok=true;for(let q=0;q<bt;q++)if(!full[y+q]){ok=false;break}if(ok){deck=y;break}}}
-  const solidC=mk(w,h),sg=solidC.getContext('2d');sg.drawImage(img,0,0);sg.clearRect(0,0,w,deck);
+  const solidC=mkMask(w,h),sg=solidC.getContext('2d');sg.drawImage(img,0,0);sg.clearRect(0,0,w,deck);
   const deco=deck?mk(w,h):null;if(deco){const dg=deco.getContext('2d');dg.drawImage(img,0,0);dg.clearRect(0,deck,w,h-deck)}
   return img._split={solid:solidC,deco,deck}}
 function nsToggle(on){NS.on=on===undefined?!NS.on:on;rimDirty=true;toplAll=true}
@@ -3510,7 +3521,7 @@ function wirePreview(t,s){
 }
 function grapple(t,hx,hy,paid,lip){const L=Math.max(12,Math.min(ROPE_MAX,Math.hypot(t.x-hx,t.y-18-hy)-4)),a=Math.atan2(t.x-hx,t.y-18-hy);
   // caught mid-air: the flight carries on as a swing
-  const r={x:hx,y:hy,L,a,v:t.air?clamp((t.vx*Math.cos(a)-t.vy*Math.sin(a))/L,-4,4):0,g:true};if(lip){r.lip=lip;r.L=Math.hypot(t.x-hx,t.y-18-hy)}
+  const r={x:hx,y:hy,L,a,v:t.air?clamp((t.vx*Math.cos(a)-t.vy*Math.sin(a))/L,-4,4):0,g:true};if(lip){r.lip=lip;r.L=Math.hypot(t.x-hx,t.y-18-hy);r.braced=!t.air}
   else if(ropeHits(r,a,L)){r.L=L+4}
   if(!paid&&t===S.active&&curW().kind==='rope'){useAmmo(curW());updWeapUI()}
   t.wire=null;t.rope=r;t.air=false;t.skid=false;t.crouch=0;t.vx=t.vy=0;S.moved=true;if(!lip)[t.x,t.y]=ropePos(r,r.a,r.L);sfx('rope');sparks(hx,hy,5)}
@@ -3523,9 +3534,19 @@ function ropeHop(t,x,y,dir){t.ropeHop={x,y,dir,t:0};t.air=true;t.crouch=0;t.vx=d
 function dropRope(t){t.rope=null;t.air=true;t.y-=1;if(t===S.active&&curW().kind==='rope'&&!hasAmmo(curW())){S.weapon[S.team]=S.lastAtk[S.team];S.shots=curW().shots||1;updWeapUI()}}
 function ropeRelease(t){const r=t.rope;t.vx=r.L*Math.cos(r.a)*r.v;t.vy=-r.L*Math.sin(r.a)*r.v;dropRope(t);sfx('zap')}
 function ropeJump(t){const r=t.rope;t.vx=clamp(r.L*Math.cos(r.a)*r.v+axX()*108,-310,310);t.vy=Math.min(-90,-r.L*Math.sin(r.a)*r.v-224);dropRope(t);sfx('jump')}
+// A cast stores the last *empty* pixel. Probe the adjacent mask first:
+// the ornamental lip on the seed 23 bridge is only two pixels thick.
+function wireAnchor(r){
+  for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)if(isSolid(r.x+x,r.y+y))return true;
+  return isSolid(r.x,r.y-3)||isSolid(r.x,r.y+3)||isSolid(r.x-3,r.y)||isSolid(r.x+3,r.y)
+}
 function updRope(t,dt,ctrl){const r=t.rope;
-  if(r.g?!(isSolid(r.x,r.y-3)||isSolid(r.x,r.y+3)||isSolid(r.x-3,r.y)||isSolid(r.x+3,r.y)||isSolid(r.x,r.y)):(!isSolid(r.x,r.y+1)&&!isSolid(r.x-3,r.y+1)&&!isSolid(r.x+3,r.y+1)&&!isSolid(r.x,r.y+4))){dropRope(t);return}
+  if(r.g?!wireAnchor(r):(!isSolid(r.x,r.y+1)&&!isSolid(r.x-3,r.y+1)&&!isSolid(r.x+3,r.y+1)&&!isSolid(r.x,r.y+4))){dropRope(t);return}
   const ax=ctrl?axX():0,ay=ctrl?axY():0;
+  if(r.braced){
+    if(!ax&&!ay&&isSolid(t.x,t.y+1))return;
+    r.braced=false
+  }
   if(r.lip&&(r.over||ay<-.25)&&wireClimb(t,r,dt))return;
   r.route=null;
   if(ay){
@@ -3598,7 +3619,7 @@ function tryFire(){
     case'jet':if(S.usedJet)return;useAmmo(w);S.jet={fuel:3,age:0};S.usedJet=true;t.air=true;t.vy=Math.min(t.vy,-80);t.y-=1;updWeapUI();return;
     case'target':if(!S.target)return;useAmmo(w);S.strike={x:S.target.x,t:0,fired:false};S.lastAtk[S.team]='mortar';finish();sfx('lance');return;
     case'build':if(!fabValid())return;useAmmo(w);builds.push({x:S.target.x,y:S.target.y,rot:S.rot,len:S.span||1,t:0});finish();sfx('fab');return;
-    case'rope':{const[gx,gy]=aimVec(t);if(t.wire)return;
+    case'rope':{const gy=aimVec(t)[1];if(t.wire)return;
       // (14 Nov, Jarred) mid-jump, aimed down: the wire bites below and pays out; it catches as a swing once you drop past the anchor
       if(t.air||gy<-.3){
         const h=wireCast(t);
@@ -3945,7 +3966,7 @@ function updTrooper(t,dt){
       t.y=ny}
     else{if(isSolid(t.x,ny-BH+2)&&!isRung(t.x,ny-BH+2)){if(t.clawed&&t.vy<-220){t.clawed=false;clawMoment(t.x,t.y-BH)}if(t.knocked&&t.vy<-200){shake=Math.min(14,shake+3);sfx('thud');puff(t.x,t.y-BH);t.vy*=-.35;break}else t.vy=0}else t.y=ny}
   }
-  if(t.wire){const w=t.wire,bit=isSolid(w.x,w.y)||isSolid(w.x,w.y-3)||isSolid(w.x,w.y+3)||isSolid(w.x-3,w.y)||isSolid(w.x+3,w.y);
+  if(t.wire){const w=t.wire,bit=wireAnchor(w);
     if(!t.air||!bit||t.knocked)t.wire=null;else{const dy=t.y-18-w.y;if(dy>0&&Math.hypot(t.x-w.x,dy)>=w.L){grapple(t,w.x,w.y,true);return}}}
   if(t.y>sump-2)enterWater(t);
 }
@@ -5823,7 +5844,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=81;// bump on every release that changes the sim
+const GV=82;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -6484,6 +6505,20 @@ labReady.then(()=>{
   const status=$('#loadingWard');
   if(!window.GRIMSPIRE_ART_READY){status.textContent='The ward could not load. Refresh to try again.';return}
   status.hidden=true;$('#goCpu').parentElement.removeAttribute('inert');
+  // Local playtest shortcuts. Ordinary Commanders games on unmodified
+  // terrain, already swapped to the trooper standing at the demonstration.
+  if(location.protocol==='file:'||new URLSearchParams(location.search).has('trials')){
+    $('#trials').hidden=false;
+    const trial=rope=>{
+      newGame('hot',rope?23:13,mkCfg('hot',[0,1]));
+      switchTo(troopers[rope?2:6]);
+      S.active.face=rope?-1:1;
+      if(rope)S.active.aim=-1.18;
+      selectWeapon(rope?'rope':'drone');updHud()
+    };
+    $('#tryWire').onclick=()=>trial(true);
+    $('#tryVesper').onclick=()=>trial(false)
+  }
 });
 requestAnimationFrame(frame);
 if(UI_ICON_BASE)$('.logo img').src=UI_ICON_BASE+'assets/branding/grimspire-logo-v4.png';
