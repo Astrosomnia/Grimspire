@@ -546,9 +546,9 @@ const ARS=[
   {id:'buster',name:'Bunker Buster',cat:'Heavy',kind:'shell',ammo:1,charge:true,speed:820,wind:true,r:46,dmg:62,bore:true,desc:'Bores straight down through stone before it blows. Nowhere underground is safe.'},
   {id:'minigun',name:'Minigun',cat:'Heavy',kind:'mini',ammo:0,dmg:1,desc:'Seventy-five rounds that spray and riddle. Climbs a little, so keep it down.'},
   {id:'sentry',name:'Sentry Turret',cat:'Heavy',kind:'sentry',ammo:0,off:true,dmg:4,desc:'Overwatch. Each turn: one burst at the nearest enemy in sight, and one at anyone who walks into it.'},
-  {id:'drone',name:'Tracked Drone',cat:'Heavy',kind:'drone',ammo:0,r:62,dmg:65,desc:'Rolls on its own for 8s. Steer it, jump to hop. Fire to detonate.'},
+  {id:'drone',name:'Vesper Drone',cat:'Heavy',kind:'drone',ammo:1,r:62,dmg:65,desc:'Climbs walls automatically for 8s. Jump off a wall or across a gap. Jump again mid-air for one resonant leap. Fire to detonate.'},
   {id:'pod',name:'Godfall',cat:'Heavy',kind:'pod',ammo:0,r:70,dmg:55,desc:'Climb in. A slow rocket launch at high angles, then a hard fall. Land on them.'},
-  {id:'rope',name:'Rappel Wire',cat:'Tools',kind:'rope',ammo:5,desc:'Aim up and fire to grapple stone overhead, or face a ledge and fire to rappel off it. Reel, swing, fire to release.'},
+  {id:'rope',name:'Rappel Wire',cat:'Tools',kind:'rope',ammo:5,desc:'Aim up. Double chevrons mark a climbable roof. Fire, then hold up to climb. Swing sideways, jump to leap or fire to release. Aim level at a drop to rappel.'},
   {id:'jet',name:'Jump Pack',cat:'Tools',kind:'jet',ammo:2,desc:'Hold fire to thrust. Does not end your turn.'},
   {id:'cutter',name:'Plasma Cutter',cat:'Tools',kind:'cutter',ammo:5,desc:'Bores a tunnel in the aim direction. Burns anyone in front of the torch.'},
   {id:'fab',name:'Fabricator',cat:'Tools',kind:'build',ammo:3,desc:'Prints a girder anywhere within reach. Span sets one or two lengths (keys 1–2).'},
@@ -3213,11 +3213,122 @@ function ropePos(r,a,L){return[r.x+L*Math.sin(a),r.y+L*Math.cos(a)+18]}
 function ropeHits(r,a,L){const[px,py]=ropePos(r,a,L);return isSolid(px,py-2)||isSolid(px,py-11)||isSolid(px-4,py-11)||isSolid(px+4,py-11)}
 const GRAPPLE=230,STAG_SLAM=430;/* (14 Nov, Jarred) slammed into a wall at this speed or more: staggered, no moving next turn (sheet: wallStagger) */
 // the wire bites into stone at (hx,hy); the trooper hangs from it at the length it flew
-function grapple(t,hx,hy,paid){const L=Math.max(12,Math.min(ROPE_MAX,Math.hypot(t.x-hx,t.y-18-hy)-4)),a=Math.atan2(t.x-hx,t.y-18-hy);
+// The Rappel Wire has two catches. A ring is a pendulum, a double chevron
+// is an exposed lip. Both the preview and the fixed-step sim use this trace.
+function wireClear(x,y){
+  if(x<5||x>=W-5||y<BH||y>=sump-2)return false;
+  for(let j=0;j<BH;j++)for(let i=-4;i<=4;i++)if(isSolid(x+i,y-j))return false;
+  return true
+}
+function wireLanding(x,y,dir){
+  if(!isSolid(x,y+1)||!isSolid(x+dir*3,y+1)||!wireClear(x,y))return false;
+  return !troopers.some(o=>o!==S.active&&o.alive&&Math.abs(o.x-x)<11&&Math.abs(o.y-y)<BH)
+}
+function wireLine(x,y,X,Y){
+  const n=Math.max(1,Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y))));
+  for(let i=1;i<=n;i++)if(isSolid(x+(X-x)*i/n,y+(Y-y)*i/n))return false;
+  return true
+}
+function wireLip(t,x,y){
+  const dir=t.face,oy=t.y-20;
+  // Follow only the exposed face we actually touched. Don't skip gaps,
+  // thread an overhang or reach round the far edge of a roof.
+  let edge=Math.floor(x),row=Math.floor(y);
+  for(;row>BH&&row>=oy-GRAPPLE;row--){
+    let k=0;
+    while(isSolid(edge-dir,row)&&k++<7)edge-=dir;
+    if(isSolid(edge-dir,row)||(edge-t.x)*dir<1)return null;
+    if(!isSolid(edge,row)){
+      const lx=edge+dir*7,ly=row;
+      if(oy-ly>=8&&Math.hypot(edge-t.x,ly-oy)<=GRAPPLE&&wireLanding(lx,ly,dir)){
+        for(let gap=8;gap<=24;gap+=4){
+          const hang=edge-dir*gap;
+          if(!wireClear(hang,ly)||!wireLine(t.x,oy,hang,ly-2)||!wireLine(hang,ly-2,edge,ly))continue;
+          // A rim behind a thick ceiling must never appear as climbable.
+          if(!wireLine(t.x,oy,edge-dir,ly))continue;
+          let ok=true;
+          for(let i=1;i<=gap+7;i++)if(!wireClear(hang+i*dir,ly-3)){ok=false;break}
+          if(ok)return {x:edge,y:ly,lip:{x:lx,y:ly,hang,dir}}
+        }
+      }
+      // Continue up a chipped or sloping face, but never search through empty space.
+      let i=1;while(i<=3&&!isSolid(edge+dir*i,row))i++;
+      if(i>3)return null;edge+=dir*i
+    }
+  }
+  return null
+}
+function wireCast(t){
+  const [dx,dy]=aimVec(t),oy=t.y-20;
+  let lastX=t.x,lastY=oy;
+  for(let d=1;d<=GRAPPLE;d++){
+    const x=t.x+dx*d,y=oy+dy*d;
+    if(x<2||x>W-2||y<2||y>=sump)break;
+    if(isSolid(x,y)){
+      const lip=dy<-.30&&wireLip(t,x,y);
+      if(lip)return lip;
+      if(d<8)return null;
+      return {x:lastX,y:lastY,d}
+    }
+    lastX=x;lastY=y
+  }
+  // Almost vertical at the foot of a tower, the ray can just miss the corner.
+  if(dy<-.82)for(let i=1;i<=26;i++){
+    const x=t.x+i*t.face;
+    if(isSolid(x,oy))return wireLip(t,x,oy)
+  }
+  return null
+}
+function wireClimb(t,r,dt){
+  const l=r.lip;
+  if(!wireLanding(l.x,l.y,l.dir)){r.lip=null;return false}
+  // Sweep the full body one pixel at a time. A snag leaves a working
+  // swing. Pulling through masonry or landing on another unit is forbidden.
+  // The walking collider can stand one pixel off stone. Ease away
+  // from it before lifting the wider hanging silhouette.
+  if(!r.over&&(r.x-t.x)*l.dir<5){
+    const x=r.x-l.dir*5;
+    if(!wireClear(x,t.y)||!wireLine(t.x,t.y-10,x,t.y-10))return false;
+    t.x=x
+  }
+  const X=r.over?l.x:l.hang,Y=l.y-3;
+  const dx=X-t.x,dy=Y-t.y,D=Math.hypot(dx,dy),travel=Math.min(D,(r.over?92:144)*dt);
+  const n=Math.max(1,Math.ceil(travel));
+  for(let i=1;i<=n;i++){
+    const u=travel*i/n/(D||1);
+    if(!wireClear(t.x+dx*u,t.y+dy*u)){
+      if(r.over){r.over=false;dropRope(t);return true}
+      return false
+    }
+  }
+  t.x+=dx*travel/(D||1);t.y+=dy*travel/(D||1);
+  r.L=Math.hypot(t.x-r.x,t.y-18-r.y);r.a=Math.atan2(t.x-r.x,t.y-18-r.y);r.v=0;
+  t.face=l.dir;t.moving=true;t.anim+=dt*11;
+  if(D<=travel){
+    if(!r.over){r.over=true;return true}
+    dropRope(t);t.x=l.x;t.y=l.y;t.air=false;t.vx=t.vy=0;t.sq=.26;t.crest=true;S.camSnap=true;sfx('step')
+  }
+  return true
+}
+function wirePreview(t,s,col){
+  const h=wireCast(t),[dx,dy]=aimVec(t),x=h?h.x:t.x+dx*GRAPPLE,y=h?h.y:t.y-20+dy*GRAPPLE;
+  ctx.save();ctx.lineWidth=1.5*s;ctx.strokeStyle=h?'#9bfbff':'#efb6b5';ctx.globalAlpha=h?.8:.45;
+  ctx.setLineDash([3*s,5*s]);ctx.beginPath();ctx.moveTo(t.x,t.y-20);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+  ctx.translate(x,y);ctx.scale(s,s);ctx.lineWidth=2;ctx.globalAlpha=1;ctx.shadowColor='#050811';ctx.shadowBlur=4;
+  ctx.beginPath();
+  if(h&&h.lip){
+    ctx.moveTo(-8,0);ctx.lineTo(8,0);
+    for(let i=0;i<2;i++){ctx.moveTo(-6,-5-i*5);ctx.lineTo(0,-10-i*5);ctx.lineTo(6,-5-i*5)}
+  }else if(h)ctx.arc(0,0,5,0,Math.PI*2);
+  else{ctx.moveTo(-4,-4);ctx.lineTo(4,4);ctx.moveTo(-4,4);ctx.lineTo(4,-4)}
+  ctx.stroke();ctx.restore()
+}
+function grapple(t,hx,hy,paid,lip){const L=Math.max(12,Math.min(ROPE_MAX,Math.hypot(t.x-hx,t.y-18-hy)-4)),a=Math.atan2(t.x-hx,t.y-18-hy);
   // caught mid-air: the flight carries on as a swing
-  const r={x:hx,y:hy,L,a,v:t.air?clamp((t.vx*Math.cos(a)-t.vy*Math.sin(a))/L,-4,4):0,g:true};if(ropeHits(r,a,L)){r.L=Math.max(12,L-6)}
+  const r={x:hx,y:hy,L,a,v:t.air?clamp((t.vx*Math.cos(a)-t.vy*Math.sin(a))/L,-4,4):0,g:true};if(lip){r.lip=lip;r.L=Math.hypot(t.x-hx,t.y-18-hy)}
+  else if(ropeHits(r,a,L)){r.L=L+4}
   if(!paid&&t===S.active&&curW().kind==='rope'){useAmmo(curW());updWeapUI()}
-  t.wire=null;t.rope=r;t.air=false;t.skid=false;t.crouch=0;t.vx=t.vy=0;S.moved=true;[t.x,t.y]=ropePos(r,r.a,r.L);sfx('rope');sparks(hx,hy,5)}
+  t.wire=null;t.rope=r;t.air=false;t.skid=false;t.crouch=0;t.vx=t.vy=0;S.moved=true;if(!lip)[t.x,t.y]=ropePos(r,r.a,r.L);sfx('rope');sparks(hx,hy,5)}
 function attachRope(t,ax,ay,dir){
   const r={x:ax,y:ay,L:16,a:dir*.5,v:dir*1.4};let k=0;while(ropeHits(r,r.a,r.L)&&k<30){r.a+=dir*.05;k++}
   if(t===S.active&&curW().kind==='rope'){useAmmo(curW());updWeapUI()}
@@ -3226,13 +3337,21 @@ function attachRope(t,ax,ay,dir){
 function ropeHop(t,x,y,dir){t.ropeHop={x,y,dir,t:0};t.air=true;t.crouch=0;t.vx=dir*115;t.vy=-115;t.y-=1;t.face=dir;S.moved=true;puff(t.x,t.y);sfx('jump')}
 function dropRope(t){t.rope=null;t.air=true;t.y-=1;if(t===S.active&&curW().kind==='rope'&&!hasAmmo(curW())){S.weapon[S.team]=S.lastAtk[S.team];S.shots=curW().shots||1;updWeapUI()}}
 function ropeRelease(t){const r=t.rope;t.vx=r.L*Math.cos(r.a)*r.v;t.vy=-r.L*Math.sin(r.a)*r.v;dropRope(t);sfx('zap')}
-function ropeJump(t){const r=t.rope;t.vx=r.L*Math.cos(r.a)*r.v;t.vy=-r.L*Math.sin(r.a)*r.v-200;dropRope(t);sfx('jump')}
+function ropeJump(t){const r=t.rope;t.vx=clamp(r.L*Math.cos(r.a)*r.v+axX()*108,-310,310);t.vy=Math.min(-90,-r.L*Math.sin(r.a)*r.v-224);dropRope(t);sfx('jump')}
 function updRope(t,dt,ctrl){const r=t.rope;
   if(r.g?!(isSolid(r.x,r.y-3)||isSolid(r.x,r.y+3)||isSolid(r.x-3,r.y)||isSolid(r.x+3,r.y)||isSolid(r.x,r.y)):(!isSolid(r.x,r.y+1)&&!isSolid(r.x-3,r.y+1)&&!isSolid(r.x+3,r.y+1)&&!isSolid(r.x,r.y+4))){dropRope(t);return}
   const ax=ctrl?axX():0,ay=ctrl?axY():0;
-  if(ay){const nL=clamp(r.L+ay*90*dt,12,ROPE_MAX);if(!ropeHits(r,r.a,nL))r.L=nL;
-}
-  r.v+=(-(G*.9/Math.max(r.L,18))*Math.sin(r.a)+ax*3.4)*dt;r.v*=Math.pow(.55,dt);
+  if(r.lip&&(r.over||ay<-.25)&&wireClimb(t,r,dt))return;
+  if(ay){
+    const nL=clamp(r.L+ay*112*dt,12,ROPE_MAX);
+    if(!ropeHits(r,r.a,nL))r.L=nL;
+    else if(ay<0&&Math.abs(r.a)<1.55){
+      // Along a wall, shortening the line also has to increase the angle.
+      const a=Math.sign(r.a||-t.face)*Math.asin(Math.min(.999,Math.abs(r.L*Math.sin(r.a))/nL));
+      if(!ropeHits(r,a,nL)){r.L=nL;r.a=a;r.v=0}
+    }
+  }
+  r.v+=(-(G*.9/Math.max(r.L,18))*Math.sin(r.a)+ax*clamp(540/Math.max(r.L,36),4.6,12))*dt;r.v*=1-.46*dt;
   const na=r.a+r.v*dt;if(!ropeHits(r,na,r.L))r.a=na;else r.v*=-.3;
   if(ax)t.face=Math.sign(ax);t.anim+=Math.abs(r.v)*dt*3;
   [t.x,t.y]=ropePos(r,r.a,r.L);
@@ -3295,13 +3414,14 @@ function tryFire(){
     case'build':if(!fabValid())return;useAmmo(w);builds.push({x:S.target.x,y:S.target.y,rot:S.rot,len:S.span||1,t:0});finish();sfx('fab');return;
     case'rope':{const[gx,gy]=aimVec(t);if(t.wire)return;
       // (14 Nov, Jarred) mid-jump, aimed down: the wire bites below and pays out; it catches as a swing once you drop past the anchor
-      if(t.air&&gy>=.25){const ox=t.x,oy=t.y-20;let hit=null;for(let d=8;d<=GRAPPLE;d+=2){const x=ox+gx*d,y=oy+gy*d;if(x<2||x>W-2||y>=sump)break;if(isSolid(x,y)){hit=[ox+gx*(d-2),oy+gy*(d-2),d];break}}
-        if(!hit){texts.push({x:t.x,y:t.y-50,txt:'Nothing to grab',life:1.2,col:BONE,small:true});return}
-        useAmmo(w);updWeapUI();t.wire={x:hit[0],y:hit[1],L:clamp(hit[2]*.55,34,ROPE_MAX)};S.moved=true;sfx('rope');sparks(hit[0],hit[1],5);return}
-      if(gy<-.3||(t.air&&gy<.25)){const ox=t.x,oy=t.y-20;let hx=0,hy=0,hit=false;
-        for(let d=8;d<=GRAPPLE;d+=2){const x=ox+gx*d,y=oy+gy*d;if(x<2||x>W-2||y<2)break;if(isSolid(x,y)){hx=ox+gx*(d-2);hy=oy+gy*(d-2);hit=true;break}}
-        if(!hit){texts.push({x:t.x,y:t.y-50,txt:'Nothing to grab',life:1.2,col:BONE,small:true});return}
-        grapple(t,hx,hy);return}
+      if(t.air||gy<-.3){
+        const h=wireCast(t);
+        if(!h){texts.push({x:t.x,y:t.y-50,txt:'Nothing to grab',life:1.2,col:BONE,small:true});return}
+        if(t.air&&gy>=.25){
+          useAmmo(w);updWeapUI();t.wire={x:h.x,y:h.y,L:clamp(h.d*.55,34,ROPE_MAX)};S.moved=true;sfx('rope');sparks(h.x,h.y,5);return
+        }
+        grapple(t,h.x,h.y,false,h.lip);return
+      }
       if(t.air)return;for(let k=4;k<=30;k+=2){const x=t.x+t.face*k;if(isSolid(x,t.y+1)||isSolid(x,t.y-6))continue;
         if(!isSolid(x,t.y+10)&&!isSolid(x,t.y+18)){ropeHop(t,x-t.face*2,t.y,t.face);return}}
       texts.push({x:t.x,y:t.y-50,txt:'No ledge here',life:1.2,col:BONE,small:true});return}
@@ -3311,7 +3431,7 @@ function tryFire(){
     case'mini':{if(t.air)return;useAmmo(w);S.mini={spin:.45,n:MINI.n,cd:0,owner:t};S.fired=true;S.locked=true;S.moved=true;updWeapUI();return}
     case'sentry':{if(t.air)return;const sx=t.x+t.face*14;if(isSolid(sx,t.y-10))return;useAmmo(w);
       sentries.push({x:sx,y:t.y,vy:0,team:t.team,hp:30,ammo:20,a:t.face>0?0:Math.PI,lock:0,burst:0,bt:0,age:0,turn:-1,queue:[],seen:[]});sfx('mineDrop');S.mobile=true;S.rb=2;finish();return}
-    case'drone':{if(t.air)return;useAmmo(w);S.drone={x:t.x+t.face*12,y:t.y,vy:0,dir:t.face,t:8,anim:0};S.fired=true;S.locked=true;S.moved=true;sfx('mineDrop');updWeapUI();return}
+    case'drone':{if(t.air)return;useAmmo(w);S.drone=deployVesper(t);S.fired=true;S.locked=true;S.moved=true;sfx('mineDrop');updWeapUI();return}
     case'warp':{if(!S.target||!warpValid())return;useAmmo(w);const a={x:t.x,y:t.y};warpFx(a.x,a.y-12,TEAM[t.team].col);
       t.x=S.target.x;t.y=S.target.y;t.vx=0;t.vy=0;t.air=!isSolid(t.x,t.y+1);t.rope=null;t.wet=false;warpFx(t.x,t.y-12,TEAM[t.team].col);sfx('lance');finish();return}
     case'pod':{if(t.air)return;useAmmo(w);const[ox,oy,dx,dy]=origin(t);
@@ -3480,20 +3600,62 @@ function updMini(dt){const m=S.mini;if(!m)return;const t=m.owner;if(!t.alive||t!
   if(m.n<=0){S.mini=null;finish()}}
 // the arming light blinks faster as the fuel runs out
 const droneBlink=d=>Math.sin(d.anim*(6+(8-Math.max(0,d.t))*2.2)*Math.PI)>-.2;
-function droneHop(){const d=S.drone;if(!d||d.hop>0||!isSolid(d.x,d.y+1))return;d.vy=-260;d.y-=1;d.hop=.55;sfx('jump');for(let i=0;i<5;i++)parts.push({k:'smoke',x:d.x+rnd(-5,5),y:d.y,vx:rnd(-30,30),vy:rnd(-20,0),life:.4,max:.4,s:2,c:70})}
+// Vesper keeps its tracks on the exposed face. Steering away peels it off.
+// One resonant hop per deployment also works in mid-air, even over the sump.
+function deployVesper(t){
+  let x=t.x;
+  for(let i=1;i<=12;i++){
+    const u=t.x+t.face*i;if(!droneClear(u,t.y))break;x=u
+  }
+  return {x,y:t.y,vy:0,dir:t.face,t:8,anim:0,wall:0,echo:1,pulse:0,hop:0}
+}
+function droneClear(x,y){
+  for(let i=0;i<=8;i++)if(isSolid(x,y-i))return false;
+  return true
+}
+function droneHop(){
+  const d=S.drone;if(!d||d.hop>0)return;
+  const mid=!d.wall&&!isSolid(d.x,d.y+1);
+  if(mid&&!d.echo)return;
+  if(mid){d.echo=0;d.pulse=.55;tone(370,366,.85,.14);tone(742,730,.55,.06);tone(1100,1114,.38,.04)}
+  else sfx('jump');
+  if(d.wall){d.dir=-d.wall;d.wall=0}
+  d.vy=mid?-285:-260;d.hop=.22
+}
 function droneBlow(){const d=S.drone;if(!d)return;S.drone=null;explode(d.x,d.y-5,WP.drone.r,WP.drone.dmg);finish()}
-function updDrone(dt){const d=S.drone;if(!d)return;d.t-=dt;d.anim+=dt;
+function updDrone(dt){
+  const d=S.drone;if(!d)return;
+  d.t-=dt;d.anim+=dt;d.hop=Math.max(0,d.hop-dt);d.pulse=Math.max(0,d.pulse-dt);
   if(d.t<=0){droneBlow();return}
-  d.hop=Math.max(0,(d.hop||0)-dt);
-  if(!isSolid(d.x,d.y+1)||d.vy<0){d.vy=Math.min(d.vy+G*dt,600);
-    // keeps rolling forward through a hop or off a ledge
-    if(d.vy<0||d.hop>0){const nx=d.x+d.dir*68*dt;if(!isSolid(nx,d.y-2)&&!isSolid(nx,d.y-8))d.x=nx}
-    const n=Math.max(1,Math.ceil(Math.abs(d.vy)*dt));for(let k=0;k<n;k++){if(d.vy>=0&&isSolid(d.x,d.y+1)){d.vy=0;break}if(d.vy<0&&isSolid(d.x,d.y-9)){d.vy=0;break}d.y+=d.vy*dt/n}}
-  else{const nx=d.x+d.dir*68*dt;let ny=d.y,k=0;while(isSolid(nx,ny)&&k<7){ny--;k++}
-    if(k<7&&!isSolid(nx,ny-8)){d.x=nx;d.y=ny;let f=0;while(!isSolid(d.x,d.y+1)&&f<3){d.y++;f++}}}
-  if(d.y>sump){splash(d.x,sump);S.drone=null;texts.push({x:d.x,y:sump-30,txt:'Drone drowned',life:1.6,col:BONE,small:true});finish();return}
+  if(d.wall!==d.dir)d.wall=0;
+  const supported=isSolid(d.x,d.y+1)&&d.vy>=0;
+  // Two substeps per tick so the tread cannot skip a thin platform.
+  for(let i=0;i<2;i++){
+    const nx=d.x+d.dir*(supported?43:59)*dt;
+    let rise=0;
+    if(!droneClear(nx,d.y)){
+      while(rise<6&&isSolid(nx,d.y-rise))rise++;
+      if(!droneClear(nx,d.y-rise)||rise===6){
+        if(!d.hop&&isSolid(nx,d.y)&&!isSolid(d.x,d.y-9)){d.wall=d.dir;d.vy=0;d.y-=52*dt}
+        else d.wall=0;
+        continue
+      }
+    }
+    d.x=nx;d.y-=rise;d.wall=0;
+    if(supported)for(let j=0;j<2&&!isSolid(d.x,d.y+1);j++)d.y++
+  }
+  if(!d.wall){
+    d.vy=Math.min(d.vy+G*dt,600);
+    const n=Math.max(1,Math.ceil(Math.abs(d.vy)*dt));
+    for(let i=0;i<n;i++){
+      if(d.vy>=0?isSolid(d.x,d.y+1):isSolid(d.x,d.y-9)){d.vy=0;break}
+      d.y+=d.vy*dt/n
+    }
+  }
+  if(d.y>sump){splash(d.x,sump);S.drone=null;texts.push({x:d.x,y:sump-30,txt:'Vesper drowned',life:1.6,col:BONE,small:true});finish();return}
   if(d.x<0||d.x>W){S.drone=null;finish();return}
-  if(Math.random()<.3)parts.push({k:'smoke',x:d.x-d.dir*6,y:d.y-3,vx:-d.dir*10,vy:rnd(-12,-4),life:.5,max:.5,s:2,c:60})}
+  if(RR()<.35)parts.push({k:'mote',x:d.x-d.dir*5,y:d.y-4,vx:-d.dir*17,vy:d.wall?35:-9,life:.32,max:.32,col:TEAM[S.team].col})
+}
 const POD={v0:150,thrust:800,burn:1,up:.5,down:1.8,out:1.4,build:.7,hold:.4,foot:20,bury:9,unbuild:.8};
 function updPod(dt){const p=S.pod;if(!p)return;const t=p.owner;p.age+=dt;const col=TEAM[t.team].col;
   if(p.stage==='build'){p.t+=dt;
@@ -3844,7 +4006,7 @@ function* planGen(t,quick){
         consider({w:'minigun',face:A.face,aim:A.aim,target:e,s:scoreAcc(acc,true)},P,extra)}
     if(hasAmmo(WP.sentry))for(const face of[-1,1]){const sx=P.x+face*14,acc=newAcc();for(const e of foes)if(Math.hypot(e.x-sx,e.y-P.y)<300&&los(sx,P.y-11,e.x,e.y-11))hitEst(acc,e,t,15,0);
         if(acc.en>0)consider({w:'sentry',face,aim:t.aim,s:scoreAcc(acc,true)-8},P,extra)}
-    if(hasAmmo(WP.drone))for(const e of foes){const dx=e.x-P.x;if(Math.abs(e.y-P.y)<50&&Math.abs(dx)>40&&Math.abs(dx)<480){const acc=newAcc();hitEst(acc,e,t,65,0);consider({w:'drone',face:Math.sign(dx),aim:t.aim,target:e,s:scoreAcc(acc,true)*.6},P,extra)}}
+    if(hasAmmo(WP.drone))for(const e of foes){const dx=e.x-P.x;if(Math.abs(e.y-P.y)<150&&Math.abs(dx)>40&&Math.abs(dx)+Math.abs(e.y-P.y)<460){const acc=newAcc();hitEst(acc,e,t,65,0);consider({w:'drone',face:Math.sign(dx),aim:t.aim,target:e,s:scoreAcc(acc,true)*.6},P,extra)}}
     if(hasAmmo(WP.pod)){let b=null;for(const face of[-1,1])for(let a=-1.5;a<=-.87;a+=.07){const hit=simPod(t,face,a);if(!hit)continue;const acc=newAcc();estBlast(acc,hit.x,hit.y,60,45,t);acc.sf=0;acc.selfDie=0;
         const sc=scoreAcc(acc,true)-5;if(!b||sc>b.s)b={w:'pod',face,aim:a,s:sc,hx:hit.x,hy:hit.y}}if(b)consider(b,P,extra)}
     if(hasAmmo(WP.mine)){let v=0;for(const o of troopers)if(o.alive&&o!==t&&Math.hypot(o.x-(t.x+t.face*9),o.y-t.y)<75)v+=!foe(o.team,t.team)?-25:32;if(v>0)consider({w:'mine',face:t.face,aim:t.aim,s:v-20},P,extra)}
@@ -3892,7 +4054,10 @@ function aiWalk(t,x,dt){const dx=x-t.x;if(Math.abs(dx)<3)return true;if(t.air||t
 function aiRetreat(t,dt){if(!t.alive||t.wet)return;AI.ct=(AI.ct||0)+dt;if(!AI.cover||(AI.ct>.3&&projs.some(p=>p.w.kind==='grenade'))){AI.ct=0;AI.cover=pickCover(t)||{x:t.x}}aiWalk(t,AI.cover.x,dt)}
 function landDir(t){for(let k=10;k<700;k+=10){for(const d of[-1,1]){const x=t.x+d*k;if(x>10&&x<W-10&&surf(x)<sump-2)return d}}return t.face}
 function aiDrone(dt){const d=S.drone;let best=null,bd=1e9;for(const e of foesOf(S.active)){const k=Math.hypot(e.x-d.x,e.y-d.y);if(k<bd){bd=k;best=e}}
-  if(!best){droneBlow();return}d.dir=Math.sign(best.x-d.x)||d.dir;
+  if(!best){droneBlow();return}
+  if(!d.wall||best.y>d.y-10)d.dir=Math.sign(best.x-d.x)||d.dir;
+  if(d.wall){d.prog=0;d.lx=d.x;return}
+  if(d.echo&&d.vy>125&&d.y>best.y+24)droneHop();
   if(Math.abs(best.x-d.x)<16&&Math.abs(best.y-d.y)<30){droneBlow();return}
   d.prog=(d.prog||0)+dt;if(d.prog>.6&&Math.abs(d.x-(d.lx||0))<3&&!d.hopped){d.hopped=true;droneHop()}
   if(d.prog>1){if(Math.abs(d.x-(d.lx||0))<4){droneBlow();return}d.lx=d.x;d.prog=0;d.hopped=false}}
@@ -4385,8 +4550,16 @@ function drawWave2(){
     if(q.hp<30){ctx.fillStyle='rgba(255,60,60,.7)';ctx.fillRect(q.x-8,q.y+3,16*q.hp/30,1.4)}}
   const d=S.drone;if(d){if(!(SPR_DRAW&&SPR_DRAW.drone&&SPR_DRAW.drone(d))){ctx.save();ctx.translate(d.x,d.y);ctx.scale(d.dir,1);ctx.fillStyle=INK;ctx.strokeStyle=EDGE;ctx.lineWidth=1.1;
       ctx.beginPath();ctx.rect(-7,-5,14,3.5);ctx.rect(-8,-2,16,2.5);ctx.fill();ctx.stroke();ctx.fillStyle='#4d525e';for(let i=0;i<4;i++)ctx.fillRect(-7+((i*4+d.anim*40)%16),-.6,1.5,1);ctx.restore()}
-    const on=Math.sin(time*(8+(8-d.t)*3))>0;ctx.save();ctx.shadowColor='#ff3b3b';ctx.shadowBlur=on?12:0;ctx.fillStyle=on?'#ff3b3b':'#5a1414';ctx.fillRect(d.x+d.dir*4-1,d.y-8,2,2);ctx.restore();
-    ctx.font=`700 ${11/scale}px "Chakra Petch",monospace`;ctx.textAlign='center';ctx.fillStyle=BONE;ctx.fillText(Math.ceil(d.t),d.x,d.y-14)}
+    const col=TEAM[S.team].col;
+    ctx.save();ctx.translate(d.x,d.y-5);ctx.lineWidth=1.3/scale;
+    ctx.strokeStyle=d.t<2?'#ff554b':col;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=6;
+    ctx.beginPath();ctx.arc(0,0,14,-Math.PI/2,Math.PI*(d.t/4-.5));ctx.stroke();
+    if(d.echo){ctx.fillStyle=col;ctx.fillRect(-2,-16,4,4)}
+    if(d.pulse>0){
+      ctx.globalAlpha=d.pulse/.55;
+      for(const r of[18,25]){ctx.beginPath();ctx.arc(0,0,r+(.55-d.pulse)*110,0,Math.PI*2);ctx.stroke()}
+    }
+    ctx.restore()}
   const p=S.pod;if(p){if(!(SPR_DRAW&&SPR_DRAW.pod&&SPR_DRAW.pod(p))){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle=INK;ctx.strokeStyle=EDGE;ctx.lineWidth=1.2;
       ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(4,-5);ctx.lineTo(-9,-5);ctx.lineTo(-9,5);ctx.lineTo(4,5);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.shadowColor=TEAM[p.owner.team].col;ctx.shadowBlur=10;ctx.fillStyle=TEAM[p.owner.team].col;ctx.fillRect(-6,-1,10,2);ctx.restore()}}
@@ -4395,7 +4568,7 @@ function drawWave2(){
 let SPR_DRAW={
   sentry(q){if(!SPR.ready)return false;const pv=SPR.P.sentry.p;ctx.save();ctx.translate(q.x,q.y);prop('sentry',artW('sentry')/2,artH('sentry'),.8,true);
     ctx.translate((pv[0]-artW('sentry')/2)*PX*.8,(pv[1]-artH('sentry'))*PX*.8);ctx.rotate(q.a);if(Math.cos(q.a)<0)ctx.scale(1,-1);prop('sentry_head',pv[0],pv[1],.8);ctx.restore();return true},
-  drone(d){if(!SPR.ready)return false;ctx.save();ctx.translate(d.x,d.y+.5);ctx.scale(d.dir,1);prop('drone',artW('drone')/2,artH('drone'),1.3,droneBlink(d));ctx.restore();return true},
+  drone(d){if(!SPR.ready)return false;ctx.save();ctx.translate(d.x,d.y+.5);ctx.scale(d.dir,1);if(d.wall)ctx.rotate(-Math.PI/2);prop('drone',artW('drone')/2,artH('drone'),1.3,droneBlink(d));ctx.restore();return true},
   pod(p){drawPod(p);return true}};
 function drawMines(){for(const m0 of mines){const m=SPR.ready?Object.assign({},m0,{y:m0.y-2.4}):m0;if(SPR.ready){ctx.save();ctx.translate(m0.x,m0.y);prop('mine',artW('mine')/2,artH('mine'),1.25);ctx.restore()}const blink=m.trig>=0?Math.sin(time*40)>0:m.armed?Math.sin(time*5)>.6:Math.sin(time*14)>0,col=m.trig>=0||m.armed?'#ff3b3b':'#ffb21e';
   // Forge mine art carries its own body and lamp: only the arming ring is drawn over it.
@@ -4539,7 +4712,7 @@ function update(dt){
   const held_=!!(S.deathCam&&S.phase==='aim');
   if(t&&t.alive&&!held_){t.moving=false;
     if(!isCPU()){
-      const ax=axX(),ay=axY();if(ax&&!t.rope)S.camFree=false;
+      const ax=axX(),ay=axY();if(ax&&!t.rope)S.camFree=false;if(t.crest&&ay>=0)t.crest=false;
       if(t.rope){if(pressed('jump'))ropeJump(t);else if(pressed('fire'))ropeRelease(t)}
       else if(t.wet&&(S.phase==='aim'||S.phase==='retreat'||(S.phase==='resolve'&&S.mobile))){if(ax)swim(t,ax,dt);if(pressed('jump'))jump(t);
         if(S.phase==='aim'){if(ay)t.aim=clamp(t.aim+ay*1.6*dt,-1.52,1.45);if(pressed('fire')&&!S.charging)tryFire();
@@ -4560,7 +4733,7 @@ function update(dt){
         if(S.phase==='aim'){
           if(tgt&&S.target){S.target.x=clamp(S.target.x+ax*320*dt,10,W-10);if(w.kind==='warp')S.target.y=clamp(S.target.y+ay*320*dt,-200,sump-4);
             if(w.kind==='build'){S.rot+=ay*1.6*dt+((key('rotr')?1:0)-(key('rotl')?1:0))*1.6*dt;if(key('up')||key('down')){}}}
-          else if(ay)t.aim=clamp(t.aim+ay*(S.mini?1.1:1.6)*dt,-1.52,1.45);
+          else if(ay&&!(t.crest&&ay<0))t.aim=clamp(t.aim+ay*(S.mini?1.1:1.6)*dt,-1.52,1.45);
           if(w.kind==='pod')t.aim=Math.min(t.aim,-.87);
           if(pressed('fire')&&!S.charging&&!t.skid&&!(t.crouch>0))tryFire();
           if(S.charging){S.charge+=dt*.8;if(!key('fire')||S.charge>=1){S.charge=Math.min(1,S.charge);launch()}}
@@ -4618,7 +4791,7 @@ function updCamera(dt){
   else if(S.pod&&!S.pod.landed&&S.pod.stage!=='build'){const p=S.pod;fx=p.x+p.vx*.12;fy=p.y+clamp(p.vy*.2,-100,150);fast=true;snap=true}
   else if(S.pod){fx=S.pod.x;fy=S.pod.y;fast=true}
   else if(S.camFree){}
-  else if(S.drone){fx=S.drone.x;fy=S.drone.y-10}
+  else if(S.drone){fx=S.drone.x+S.drone.dir*36;fy=S.drone.y-(S.drone.wall?62:20);fast=true}
   else if(S.active&&(curW().kind==='target'||curW().kind==='build'||curW().kind==='warp')&&S.target&&S.phase==='aim'){fx=S.target.x;fy=S.target.y||S.active.y-20}
   else if(S.active){fx=S.active.x;fy=S.active.y-12;snap=S.camSnap}
   if(fx!==null){let tx,ty;
@@ -5025,7 +5198,8 @@ function render(dt){
         ctx.save();ctx.translate(S.target.x,S.target.y);ctx.rotate(S.rot);ctx.strokeStyle=`rgba(${c},.9)`;ctx.shadowColor=`rgb(${c})`;ctx.shadowBlur=10;ctx.lineWidth=1.3;{const hl=48*(S.span||1);ctx.strokeRect(-hl,-5,hl*2,10);
         ctx.fillStyle=`rgba(${c},.12)`;ctx.fillRect(-hl,-5,hl*2,10)}ctx.restore()}
       else if((w.kind==='melee'||w.kind==='saw')&&!S.saw){ctx.strokeStyle=col;ctx.globalAlpha=.5;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(t.x+t.face*14,t.y-12,16,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}
-      else if(w.kind!=='jet'){const[dx,dy]=aimVec(t),[ox,oy]=['mortar','rail','scatter','bolter','las','flamer'].includes(w.id)?origin(t):[t.x,t.y-12],cx=ox+dx*RET,cy=oy+dy*RET;
+      else if(w.kind==='rope'&&!t.rope&&!t.wire&&(t.air||aimVec(t)[1]<-.3))wirePreview(t,s,col);
+      else if(w.kind!=='jet'&&!t.rope&&!t.wire&&!S.drone){const[dx,dy]=aimVec(t),[ox,oy]=['mortar','rail','scatter','bolter','las','flamer'].includes(w.id)?origin(t):[t.x,t.y-12],cx=ox+dx*RET,cy=oy+dy*RET;
         if(w.charge){ctx.strokeStyle='rgba(230,228,222,.06)';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ox+dx*14,oy+dy*14);ctx.lineTo(cx,cy);ctx.stroke();
           for(const q of[.25,.5,.75]){const qx=ox+dx*(14+(RET-14)*q),qy=oy+dy*(14+(RET-14)*q);ctx.fillStyle='rgba(230,228,222,.16)';ctx.beginPath();ctx.arc(qx,qy,1.1,0,Math.PI*2);ctx.fill()}
           const lp=t.lastPow[w.id];if(lp!==undefined&&!S.charging){const qx=ox+dx*(14+(RET-14)*lp),qy=oy+dy*(14+(RET-14)*lp);ctx.strokeStyle=col;ctx.globalAlpha=.3;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(qx-dy*5,qy+dx*5);ctx.lineTo(qx+dy*5,qy-dx*5);ctx.stroke();ctx.globalAlpha=1}
@@ -5082,7 +5256,7 @@ function updHud(){netHud();{const tc=S.phase==='aim'||S.phase==='retreat'?TEAM[S
   if(S.phase==='aim'){setT('timer',String(Math.max(0,Math.ceil(S.timer))));
     const rl=SD_ROUND-(S.rnd||0),sd=rl<=0?' · sudden death':rl<=2?` · sump rises in ${rl} round${rl>1?'s':''}`:'';
     // no trooper or weapon name (Jarred: too much on screen); only cues the player needs
-    const cue=t&&t.rope?['Rappel wire','↑↓ reel','←→ swing','fire to release','jump to leap']:t&&t.wet?['In the sump','swim to shore']:S.second?['Second shot']:S.jet?[]:[S.shots>1&&S.fired?'1 shot left':'',w.kind==='target'||w.kind==='build'?(coarse?'Tap to place':'Click to place'):w.kind==='rope'?'Aim up to grapple · level at a ledge to rappel':''];
+    const cue=S.drone?['Vesper',S.drone.echo?'jump twice to echo':'echo spent','fire to detonate']:t&&t.rope?[t.rope.lip?'↑ climb':'↑↓ reel','←→ swing','jump to leap','fire to release']:t&&t.wet?['In the sump','swim to shore']:S.second?['Second shot']:S.jet?[]:[S.shots>1&&S.fired?'1 shot left':'',w.kind==='target'||w.kind==='build'?(coarse?'Tap to place':'Click to place'):w.kind==='rope'?(t.aim<-.3?'⇈ Climbable roof · ○ Swing':'Aim up to grapple · level to rappel'):''];
     if(sd)cue.push(sd.slice(3));const ct=cue.filter(Boolean).join(' · ');setT('turn',ct&&ct[0].toUpperCase()+ct.slice(1))}
   else if(S.phase==='retreat'){setT('timer',String(Math.ceil(S.retreat)));setT('turn','Get to cover')}
   else{setT('timer','—');setT('turn',S.cut&&!isCPU()?'Cutting · aim to steer · fire to stop':S.mobile&&S.phase==='resolve'&&!isCPU()?'Get clear':'')}
@@ -5096,7 +5270,7 @@ function updHud(){netHud();{const tc=S.phase==='aim'||S.phase==='retreat'?TEAM[S
   setT('wlab','WIND');
   const mid=$('#hud .mid'),retreat=S.phase==='retreat';mid.classList.toggle('ui-retreat',retreat);mid.style.setProperty('--ui-faction',S.phase==='aim'||retreat?TEAM[S.team].col:'var(--ash)');$('#uiWind').setAttribute('aria-hidden',String(retreat));$('#uiRetreat').setAttribute('aria-hidden',String(!retreat));
   if(hc.windVisual!==wd){hc.windVisual=wd;hudEls.wfill.style.setProperty('--ui-wind-speed',(1.9-Math.min(1,Math.abs(wd))*1.55).toFixed(2)+'s');hudEls.wfill.style.setProperty('--ui-wind-direction',wd<0?'reverse':'normal');hudEls.wfill.classList.toggle('ui-left',wd<0);$('#uiWind').setAttribute('aria-label',wd===0?'Wind calm':`Wind ${wd<0?'left':'right'}, ${Math.abs(wd)<.35?'light':Math.abs(wd)<.7?'moderate':'strong'}`)}
-  if(retreat||(S.phase==='aim'&&!(t&&t.rope)&&!(t&&t.wet)&&!S.second&&!S.jet&&!['target','build','rope'].includes(w.kind)&&SD_ROUND-(S.rnd||0)>2))setT('turn','');
+  if(retreat||(S.phase==='aim'&&!S.drone&&!(t&&t.rope)&&!(t&&t.wet)&&!S.second&&!S.jet&&!['target','build','rope'].includes(w.kind)&&SD_ROUND-(S.rnd||0)>2))setT('turn','');
   // multiplayer: "Your turn" under the clock until the player first moves, aims or fires
   if(S.phase==='aim'&&!S.armed&&(S.mode==='online'?S.team===NET.me&&NET.role:S.mode==='hot'&&!isCPU()))setT('turn','Your turn');
   const rc=$('#recenter'),rv=S.camFree&&S.phase!=='title'&&S.phase!=='over';if(rc.hidden===rv)rc.hidden=!rv;
@@ -5246,7 +5420,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=79;// bump on every release that changes the sim
+const GV=80;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
