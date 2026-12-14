@@ -2,7 +2,15 @@
 
 One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you changed, wherever you changed it (code, art, Forge, balance, docs, decisions), add an entry here.
 
-**How to write an entry:** newest at the top, under a heading `## 2026-12-15 · Claude · Building-lab god mode (`#bldtest` only)
+**How to write an entry:** newest at the top, under a heading `## 2026-12-15 · Claude · Building lab: one window style per building, no statues indoors, lit rooms, shared learning
+
+- Jarred (15 Dec): buildings too dark inside, too many window types, statues and graves don't belong indoors, roofs need more variety.
+- Lab rules: Back windows are picked once per building and repeated on every column; end walls, terraces and inner piers keep to one style each (plus plain wall); at most one rose window per building; the random "dark passage" back bay is gone; statue niches are off indoors; the fallen column only shows in heavy ruins. Skinned Back preview a touch lighter.
+- Game (`#bldtest`): lab Back slabs lifted from #16181f to #1d2029, and every other room bay gets a low warm light (gentle flicker), so rooms read as rooms.
+- Learning is shared: Learn → next batch now saves each batch's keep/cut votes (`learn/v<time>`) and the resulting weights (`learn/state`) to the lab's database, and the lab loads newer weights from there on open. That's what the game generator will be trained from.
+- Still to come: furnishing and roof art (brief to ChatGPT).
+
+## 2026-12-15 · Claude · Building-lab god mode (`#bldtest` only)
 
 - At Jarred's ask: when the lab's ▶ play opens the game, shots no longer end the turn (straight back to aiming), no turn clock (hidden), no supply drops, the trooper takes no damage, and falling in the water or off the map puts them back at the start with full health. Ammo stays topped up. Nothing changes outside `#bldtest`, so no GV bump.
 

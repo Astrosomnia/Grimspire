@@ -749,7 +749,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0
   struct.width=W;struct.height=H;carv.width=W;carv.height=H;eyes=[];carvBoxes=[];NS.carvH=[];
   const g=mctx;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);sctx.clearRect(0,0,W,H);
   g.fillStyle='#fff';sctx.fillStyle='#fff';bctx.clearRect(0,0,W,H);
-  genTerrain.blds=[];NS.labRungs=[];const LABT=/(^#|&)bldtest\b/.test(location.hash);// (16 Nov) storey-height test: #bldtest
+  genTerrain.blds=[];NS.labRungs=[];NS.roomLights=[];const LABT=/(^#|&)bldtest\b/.test(location.hash);// (16 Nov) storey-height test: #bldtest
   // counts were tuned on the 2000 px map: scale them with the width, so a narrower map has less, not the same crammed in
   const MK=W/W0,nW=(n,min=0)=>Math.max(min,Math.round(n*MK));
   // half of all maps are the drowned district; the rest share the generated layouts as before
@@ -978,7 +978,9 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0
   const labLots=lots=>{const k=27/50,gap=40;let tot=0;for(const L of lots)tot+=(L.x1-L.x0)*k+gap;let cx=W/2-tot/2+gap/2;
     for(const L of lots){const w=(L.x1-L.x0)*k;if(cx+w>W-60)break;const ox=cx-L.x0*k,y0=hAt(cx+w/2),oy=y0-L.gy*k;
       const tx=(x,y)=>[ox+x*k,oy+y*k],shape=(gg,o)=>{gg.beginPath();if(o.k==='r'){const[a,b]=tx(o.x,o.y);gg.rect(a,b,o.w*k,o.h*k)}else if(o.k==='c'){const[a,b]=tx(o.x,o.y);gg.arc(a,b,o.r*k,0,7)}else{o.p.forEach((q,i)=>{const[a,b]=tx(q[0],q[1]);i?gg.lineTo(a,b):gg.moveTo(a,b)});gg.closePath()}gg.fill()};
-      bctx.fillStyle='#16181f';for(const o of L.back||[])shape(bctx,o);bctx.globalCompositeOperation='destination-out';for(const o of L.backCut||[])shape(bctx,o);bctx.globalCompositeOperation='source-over';
+      bctx.fillStyle='#1d2029';for(const o of L.back||[])shape(bctx,o);
+      // (15 Dec, Jarred: too dark inside) every other room bay gets a low warm light so the rooms read as rooms
+      {let i=0;for(const o of L.back||[]){if(o.k!=='r'||o.sk==='BK72')continue;if(i++%2)continue;const[a,b]=tx(o.x+o.w/2,o.y+o.h*.38);(NS.roomLights=NS.roomLights||[]).push({x:a,y:b,r:o.w*k*1.05,c:[255,186,120],i:.5,h:.04,ph:i})}}bctx.globalCompositeOperation='destination-out';for(const o of L.backCut||[])shape(bctx,o);bctx.globalCompositeOperation='source-over';
       both(gg=>{for(const o of L.body||[])shape(gg,o);gg.globalCompositeOperation='destination-out';for(const o of L.cut||[])shape(gg,o);gg.globalCompositeOperation='source-over';for(const o of L.rub||[])shape(gg,o);
         for(const o of L.rung||[]){const[a,b]=tx(o.x,o.y),rx=Math.round(a),ry=Math.round(b),rw=Math.max(8,Math.round(o.w*k));gg.fillRect(rx,ry,rw,3);NS.labRungs.push([rx,ry,rw])}});
       if(NS.bk)labSkin(L,tx,k);
@@ -4638,6 +4640,7 @@ function gatherLights(){
   for(const f of fixtures){if(!f.alive)continue;let i=.95;const ep=Math.sin(time*.31+f.ph*3.1)*Math.sin(time*.17+f.ph*1.9);if(ep>(f.faulty?.72:.9)&&Math.sin(time*29+f.ph*5)+Math.sin(time*11.3+f.ph)>.4)i=.18;
     f.i=i;const nk=NS.on&&f.k!=='eye'?(f.sw?.7:.45):1,cb=f.sw&&f.c==='cyan'?1.05:1;// sewer cyan a touch brighter (Jarred 12 Nov); sewer lamps cast further (pass 2)
     L.push({x:f.x,y:f.y,r:(f.k==='eye'?42:f.k==='strip'?92:f.k==='post'||f.k==='lamp'?150:175)*(NS.on&&f.k!=='eye'?(f.sw?.85:.55):1)*cb,c:NEON[f.c],i:(f.k==='eye'?i*.8:i)*nk*cb,h:(f.k==='eye'?.05:.09)*(NS.on?.8:1)})}
+  for(const l of NS.roomLights||[])L.push({x:l.x,y:l.y,r:l.r,c:l.c,i:l.i*(.9+.1*Math.sin(time*2.3+l.ph*1.7)),h:l.h});
   for(const t of troopers)if(t.alive)L.push({x:t.x+t.face*3,y:t.y-21,r:46,c:TEAM[t.team].rgb,i:.45,h:0});
   wardLights(L);tagLights(L);
   for(const m of mines){const hot=m.trig>=0;L.push({x:m.x,y:m.y-8,r:hot?90:40,c:hot||m.armed?[255,60,60]:[255,178,30],i:hot?.9:.5,h:hot?.08:0})}
