@@ -6,6 +6,19 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-14 · Claude · Overnight pass: rope, Grapnel, three new armaments, feel polish (GV 81, branch `claude/overnight-polish-20261214`)
+
+Built from `main` on its own branch, separately from ChatGPT's `codex/last-light-multiplayer` (which also reworks the Rappel Wire and drone, at GV 79–80). The two are alternatives for Jarred to compare; nothing here is merged and `main` is untouched.
+
+- **Rappel Wire swing:** reel keeps momentum (a shorter wire spins faster), pumping is a push along the swing so it works at any length, much lighter drag, swing can go past level (`ROPE` tunables). Wire reach 230 → 300 px, rope max 240 → 300. Fires at shallow forward angles (was: steeply up only). After you let go, up to two free re-grabs before you land (`ROPE_CHAIN`). Reel right up to a lip and you mantle over it. Aiming shows a dashed line and a ring where it will bite (an X when it won't). Bot test: highest point reached 216 → 58 px from the top of the map.
+- **Grapnel (new tool, ×3, also in tool crates):** the arc option. Hold to lob a hook; the arc and bite point are previewed. Lands on a roof or ledge: it hauls you up the face and over. Bites a wall face within 90 px of the lip: same. Bites a ceiling: you swing from it like the wire. Jump or fire lets go. Doesn't end the turn.
+- **Tolling Bell (Artillery, ×2):** a lobbed bell. No crater: a ring of force that throws everyone near it hard (20 dmg max). Made for ringing troopers off roofs and towers. The shooter braces (60% of the force).
+- **Penitent Hook (Guns, ×2):** straight barbed chain, 440 px. Hooks the first trooper it hits for 12 and drags them to you, off whatever they were standing on.
+- **Cherub (Heavy, ×1, replaces the Tracked Drone in the arsenal and heavy crates):** a winged reliquary bomb you fly in any direction for 7 s; bumps off stone, blows on touching a trooper, fire to detonate. The CPU uses it now and then (and the Hook when the shot is clear).
+- **Feel:** camera frames a shell and where it's headed instead of chasing it into empty sky; guns kick back on firing; the aim reticle hides while you fly a Cherub; the keyboard hint line fades after your first six turns on a device (? or F1 brings it back); `newGame` clears a leftover death cam.
+- **Tests:** new `tools/test/dsimnew.py` (bell, hook, cherub, grapnel, rope turns, twice per seed): identical. `dsim`, `dsim2`, `dsimart` identical; `det` maps match. `aitest2`: 35.1 vs 30.4 dmg/turn (noise range), no errors.
+- **Ask (Jarred):** play the branch and pick per item: the swing feel, Grapnel vs ChatGPT's lip-climb wire (or both), and which of the three armaments stay. Balance numbers are in `ROPE`, `HOOK`, `CHERUB` and the arsenal entries; the Balance Sheet hasn't been updated for them yet.
+
 ## 2026-12-13 · ChatGPT · Last Light art and play review
 
 - [Review and visual studies](https://github.com/Astrosomnia/Grimspire/tree/art/last-light-20261213/art/experiments/last-light) on `art/last-light-20261213` at [10809de](https://github.com/Astrosomnia/Grimspire/commit/10809de2fc05b927bc3571a11c8c26a51c600d5f). Two looks, native Ash and Choir studies, equipment animation, seed 23 HUD mockup and a staged halo crossing with sound. Jarred to choose the visual direction and bridge trigger. No Forge save, game changes, approval or release.

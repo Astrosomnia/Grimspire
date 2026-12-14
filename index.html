@@ -113,6 +113,7 @@ body.chatting #chatFeed p.old{opacity:1}
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.75))}
 .coarse #desk{display:none}
+#keyHint{transition:opacity .6s}#keyHint.faded{opacity:0}
 .wchip{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid var(--fire);background:rgba(0,0,0,.6);
   color:var(--fire);font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 0 16px rgba(255,178,30,.15)}
 .wchip em{font-style:normal;color:var(--bone);opacity:.75}
@@ -383,7 +384,7 @@ body.intitle #dbg{display:none}
 
 <div id="desk">
   <div class="drow"><button class="wchip" id="dArs" type="button">Plasma Mortar <em>∞</em></button><button class="wchip fz" id="dFuse" type="button" hidden>Fuse 3s</button></div>
-  <div class="keys" id="keyHint"><b>← →</b> move · <b>↑ ↓</b> aim · hold <b>Space</b> to charge · <b>Enter</b> jump · <b>Tab</b> arsenal · <b>X</b> switch trooper · <b>1–5</b> fuse · mouse to the edge pans · scroll to zoom · <b>C</b> recenter · <b>Esc</b> pause</div>
+  <div class="keys" id="keyHint"><b>← →</b> move · <b>↑ ↓</b> aim · hold <b>Space</b> to charge · <b>Enter</b> jump · <b>Tab</b> arsenal · <b>X</b> switch trooper · <b>1–5</b> fuse · mouse to the edge pans · scroll to zoom · <b>C</b> recenter · <b>Esc</b> pause · <b>?</b> keys</div>
 </div>
 
 <div id="touch">
@@ -2982,7 +2983,9 @@ function nextTurn(){
   if(ev.length){S.events=ev;S.ev=null;S.phase='event';S.active=null;S.camFree=false;return}
   beginTurn();
 }
-function beginTurn(){
+function hintFade(){const el=document.getElementById('keyHint');if(!el)return;let n=0;try{n=+localStorage.getItem('gs-turnsSeen')||0}catch(e){}
+  el.classList.toggle('faded',n>=6&&!el.dataset.pin)}
+function beginTurn(){try{if(localTurn&&localTurn()&&!isCPU()){const n=(+localStorage.getItem('gs-turnsSeen')||0)+1;localStorage.setItem('gs-turnsSeen',n)}}catch(e){}hintFade();
   if(winCheck())return;
   S.team=nextSide(S.team);S.active=pickNext(S.team);S.timer=TURN_SECS;S.phase='aim';S.charge=0;S.charging=false;S.locked=false;S.fired=false;
   S.jet=null;S.usedJet=false;S.cut=null;S.burst=null;S.strike=null;S.target=null;S.rot=0;S.camFree=false;S.camSnap=true;
@@ -3220,6 +3223,11 @@ function bodyClear(x,y){for(let j=1;j<=BH;j+=2)for(const i of[-3,0,3])if(isSolid
 function mantlePath(x0,y0,x1,y1){x0=Math.round(x0);y0=Math.round(y0);for(let y=y0;y>=y1;y-=2)if(!bodyClear(x0,y))return false;const d=Math.sign(x1-x0);for(let x=x0;x!==x1;x+=d)if(!bodyClear(x,y1-1))return false;return true}
 function ropeMantle(t,r){for(let dy=0;dy<=26;dy++){const y=Math.round(r.y)-dy;for(const k of[0,6,10,14,-6,-10,-14]){const x=Math.round(r.x)+k*(t.face||1);
   if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)&&mantlePath(t.x,t.y,x,y)){t.rope=null;t.x=x;t.y=y;t.air=false;t.vx=t.vy=0;t.sq=.3;S.moved=true;puff(x,y);sfx('step');return true}}}return false}
+// cosmetic: where a shell or grenade is heading (no wind, refreshed a few times a second), for the camera only
+const SHOTL=new WeakMap();
+function shotLand(p){const c=SHOTL.get(p);if(c&&time-c.t<.25)return c.L;let x=p.x,y=p.y,vx=p.vx,vy=p.vy,L=null;
+  for(let i=0;i<120;i++){const q=1/30;vy+=G*q;const nx=x+vx*q,ny=y+vy*q;if(ny>sump){L=[nx,sump];break}if(isSolid(nx,ny)||isSolid((x+nx)/2,(y+ny)/2)){L=[nx,ny];break}x=nx;y=ny}
+  SHOTL.set(p,{t:time,L});return L}
 function ropePos(r,a,L){return[r.x+L*Math.sin(a),r.y+L*Math.cos(a)+18]}
 function ropeHits(r,a,L){const[px,py]=ropePos(r,a,L);return isSolid(px,py-2)||isSolid(px,py-11)||isSolid(px-4,py-11)||isSolid(px+4,py-11)}
 const GRAPPLE=300,STAG_SLAM=430;/* (14 Nov, Jarred) slammed into a wall at this speed or more: staggered, no moving next turn (sheet: wallStagger) */
@@ -3517,8 +3525,8 @@ function updDrone(dt){const d=S.drone;if(!d)return;d.t-=dt;d.anim+=dt;
   if(Math.random()<.3)parts.push({k:'smoke',x:d.x-d.dir*6,y:d.y-3,vx:-d.dir*10,vy:rnd(-12,-4),life:.5,max:.5,s:2,c:60})}
 /* ================= (14 Dec, Claude) new armaments: Tolling Bell, Penitent Hook, Cherub, Grapnel ================= */
 // Tolling Bell: no crater. A ring of force that throws anyone near it, hard. Built for knocking troopers off the vertical stuff.
-function toll(x,y,w){const R=w.r*3;let hits=0;
-  for(const t of troopers){if(!t.alive||t.podded)continue;const cy=t.y-11,d=Math.hypot(t.x-x,cy-y);if(d>=R)continue;const f=1-d/R;
+function toll(x,y,w,owner){const R=w.r*3;let hits=0;
+  for(const t of troopers){if(!t.alive||t.podded)continue;const cy=t.y-11,d=Math.hypot(t.x-x,cy-y);if(d>=R)continue;const self=t===owner,f=(1-d/R)*(self?.6:1);/* the bell-ringer braces for it */
     const h=Math.round(w.dmg*Math.min(1,f*1.25));if(h>0){hurt(t,h);hits++}
     const a=Math.atan2(cy-y,t.x-x),imp=220+360*f;shove(t,Math.cos(a)*imp*1.1,Math.min(-70,Math.sin(a)*imp*.55)-150*f)}
   for(const q of sentries){const d=Math.hypot(q.x-x,q.y-8-y);if(d<R*.6)hurtSentry(q,Math.round(w.dmg*(1-d/(R*.6))))}
@@ -3621,7 +3629,8 @@ function podLand(p){const t=p.owner;S.pod=null;
   hurt(t,5,true);shake=Math.min(32,shake+24);for(let i=0;i<10;i++)debris(p.x,y-2,1.3);
   // stay in the pod for a beat, then climb out through the steam
   {const sp=Math.hypot(p.vx,p.vy)||1,ux=p.vx/sp,uy=p.vy/sp;S.pod={landed:true,x:p.x-ux*POD.bury,y:p.y-uy*POD.bury,ang:Math.atan2(uy,ux),vx:0,vy:1,t:POD.out,age:0,owner:t}}}
-function muzzle(x,y,col){for(let i=0;i<8;i++){const a=rnd(0,6.283),s=rnd(30,140);parts.push({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.1,.25),max:.25,col})}
+const RECOIL=new WeakMap();/* (14 Dec, Claude) cosmetic recoil: the gun kicks back along the barrel when it fires */
+function muzzle(x,y,col){{const a=S.active;if(a&&Math.abs(a.x-x)<34&&Math.abs(a.y-12-y)<34)RECOIL.set(a,time)}for(let i=0;i<8;i++){const a=rnd(0,6.283),s=rnd(30,140);parts.push({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.1,.25),max:.25,col})}
   flashes.push({x,y,r:80,c:FIRE,life:.12,max:.12,i:.9})}
 function sparks(x,y,n){for(let i=0;i<n;i++){const a=rnd(0,6.283),s=rnd(60,220);parts.push({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:rnd(.15,.4),max:.4,col:'#ffd27a'})}}
 function debris(x,y,k=1){const a=rnd(3.4,6.0),s=rnd(120,380)*k;parts.push({k:'debris',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(1,2),max:2,s:rnd(1.5,3.6),col:Math.random()<.5?'#3a3d45':'#6d717b'})}
@@ -3734,7 +3743,7 @@ function detonate(p){const w=p.w;
     flash=1.6;if((S.rnd||0)<SD_ROUND){S.rnd=SD_ROUND;sdBanner()||banner('The sump rises','Sudden death','#9fb4d8')}else texts.push({x:p.x,y:p.y-60,txt:'The sump rises',life:2.4,col:BONE,small:true});
     sump-=13*S.order.length;sfx('rise')}
   else if(w.id==='sun'){explode(p.x,p.y,w.r,w.dmg,{col:[170,150,255],ring:[220,210,255],hot:true,v:[p.vx,p.vy],am:true});AMX=AM_FLASH}
-  else if(w.toll)toll(p.x,p.y,w);
+  else if(w.toll)toll(p.x,p.y,w,p.owner);
   else explode(p.x,p.y,w.r,w.dmg,{v:[p.vx,p.vy]})}
 /* (21 Nov, Lyra) troopers block each other, so lobbed grenades bounce off them too: off the top with a roll away, off the side back out */
 function gBounce(p,nx,ny){const o=troopers.find(t=>t.alive&&!(t===p.owner&&p.age<.3)&&Math.abs(t.x-nx)<6&&ny>t.y-BH&&ny<t.y+1);if(!o)return false;
@@ -4108,7 +4117,7 @@ let KEYS=(()=>{try{const k=JSON.parse(localStorage.getItem('gs-keys')||'null');i
 let KEYMAP={};
 function keysChanged(save){KEYMAP={};for(const a in KEYS)for(const c of KEYS[a])if(c)KEYMAP[c]=a;if(save)try{localStorage.setItem('gs-keys',JSON.stringify(KEYS))}catch(e){}
   const el=document.getElementById('keyHint');if(el){const k=a=>KEYS[a].filter(Boolean).map(keyName).join('/')||'—';
-    el.innerHTML=`<b>${k('left')} ${k('right')}</b> move · <b>${k('up')} ${k('down')}</b> aim · hold <b>${k('fire')}</b> to charge · <b>${k('jump')}</b> jump · <b>${k('rotl')} ${k('rotr')}</b> weapon · <b>${k('arsenal')}</b> arsenal · <b>${k('swap')}</b> switch trooper · <b>1–5</b> fuse · mouse to the edge pans · <b>${k('zoomIn')} ${k('zoomOut')}</b> or scroll to zoom · <b>${k('center')}</b> recenter · <b>Esc</b> pause`}}
+    el.innerHTML=`<b>${k('left')} ${k('right')}</b> move · <b>${k('up')} ${k('down')}</b> aim · hold <b>${k('fire')}</b> to charge · <b>${k('jump')}</b> jump · <b>${k('rotl')} ${k('rotr')}</b> weapon · <b>${k('arsenal')}</b> arsenal · <b>${k('swap')}</b> switch trooper · <b>1–5</b> fuse · mouse to the edge pans · <b>${k('zoomIn')} ${k('zoomOut')}</b> or scroll to zoom · <b>${k('center')}</b> recenter · <b>Esc</b> pause · <b>?</b> show or hide this`}}
 
 const held=new Set(),press=new Set(),stick={x:0,y:0};      // what the simulation sees this step
 const LH=new Set(),LP=new Set(),LS={x:0,y:0},LA=[];         // what this device's player is doing
@@ -4132,6 +4141,7 @@ const axX=()=>clamp((key('left')?-1:0)+(key('right')?1:0)+stick.x,-1,1);
 const axY=()=>clamp((key('down')?1:0)-(key('up')?1:0)+stick.y,-1,1);
 addEventListener('keydown',e=>{
   if(S.phase==='title'||S.phase==='over')return;
+  if(e.key==='?'||e.code==='F1'){e.preventDefault();const el=document.getElementById('keyHint');if(el){el.dataset.pin=el.dataset.pin?'':'1';hintFade()}return}
   if(!$('#keys').hidden){if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();$('#kClose').click()}return}
   if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(!$('#arsenal').hidden)closeArsenal();else setPause(!S.paused);return}
   const ka=KEYMAP[e.code];
@@ -4725,7 +4735,9 @@ function updCamera(dt){
   else if(S.punch&&punchZ>.04){fx=S.punch.x;fy=S.punch.y;snap=true;fast=true}
   else if(S.deathCam){fx=S.deathCam.x;fy=S.deathCam.y-16;snap=true;fast=true}
   else if((()=>{if(flung&&!(flung.alive&&(flung.air||flung.skid)))flung=null;if(!flung){let b=null,bv=0;for(const t of troopers)if(flingWorthy(t)){const v=Math.hypot(t.vx,t.vy);if(v>bv){bv=v;b=t}}flung=b}return!!flung})()){fx=flung.x+clamp(flung.vx*.28,-200,200);fy=flung.y-14+clamp(flung.vy*.18,-120,120);fast=true;snap=true}
-  else if(projs.length){const p=projs[projs.length-1];fx=p.x;fy=p.y;fast=true}
+  else if(projs.length){const p=projs[projs.length-1],L=shotLand(p);fx=p.x;fy=p.y;fast=true;
+    // (14 Dec, Claude) look ahead to where it's headed so the landing is on screen before it gets there
+    if(L){const d=Math.hypot(L[0]-p.x,L[1]-p.y),k=d<vw*.8?.5:clamp(.5*vw*.8/d,.2,.5);fx=p.x+(L[0]-p.x)*k;fy=p.y+(L[1]-p.y)*k}}
   else if(ships.length){const sh=ships[0];fx=sh.dropped?(crates.length?crates[crates.length-1].x:sh.x):sh.x;fy=Math.max(sh.y+160,crates.length?crates[crates.length-1].y:0);snap=true}
   else if(crates.some(c=>!c.landed)){const c=crates.find(c=>!c.landed);fx=c.x;fy=c.y}
   else if(S.phase==='event'&&S.ev&&S.ev.k==='rise'){fx=cam.x+vw/2;fy=sump-120;snap=true}
@@ -4946,7 +4958,7 @@ function drawTrooper(t){if(!SPR.ready)return drawTrooperProc(t);
   if(posed||t.wet){ctx.restore();return}
   // the jump pack needs no hand: the arm hangs at the side
   if(act&&t.kind===undefined&&(curW().kind==='jet'||curW().id==='drone'||curW().id==='pod')){/* (13 Nov, Jarred) the drone and Godfall need no hand either */if(typeof labDrawRestArm==='function')labDrawRestArm();ctx.restore();return}
-  ctx.translate(1.5,-12);ctx.rotate(t.aim);
+  ctx.translate(1.5,-12);ctx.rotate(t.aim);{const kk=RECOIL.get(t);if(kk!==undefined){const a=(time-kk)/.16;if(a>=0&&a<1)ctx.translate(-3.4*(1-a)*(1-a),0)}}
   if(t.kind==='martyr'){prop('martyr',artW('martyr')/2,artH('martyr')*.7,1.6,Math.sin(t.t*(10+t.t*14))>0);ctx.restore();return}
   const k=act?curW():null,id=k?HELD[k.id]:'rail';
   if(id&&SPR.P[id]){for(const i of[0,1])if(rimSet(i,.5))drawWeapSpr(id,true);ctx.shadowColor='transparent';ctx.shadowOffsetX=ctx.shadowOffsetY=0}
@@ -4978,7 +4990,7 @@ function drawTrooperProc(t){
   ctx.shadowColor=col;ctx.shadowBlur=10;ctx.fillStyle=col;ctx.fillRect(1.6,-19.7-b,3.6,1.6);ctx.fillRect(-1,-15-b,5.5,1);ctx.fillRect(-8,-15-b,1.6,1.6);ctx.shadowBlur=0;
   if(act&&S.jet&&S.jet.fuel>0&&(key('fire')||axY()<-.3)){ctx.fillStyle='#ffd27a';ctx.beginPath();ctx.moveTo(-8.5,-8);ctx.lineTo(-4.5,-8);ctx.lineTo(-6.5,-1+Math.random()*4);ctx.fill()}
   if(act&&t.kind===undefined&&(curW().kind==='jet'||curW().id==='drone'||curW().id==='pod')){/* (13 Nov, Jarred) the drone and Godfall need no hand either */ctx.restore();return}
-  ctx.save();ctx.translate(1,-11-b);ctx.rotate(t.aim);
+  ctx.save();ctx.translate(1,-11-b);ctx.rotate(t.aim);{const kk=RECOIL.get(t);if(kk!==undefined){const a=(time-kk)/.16;if(a>=0&&a<1)ctx.translate(-3.4*(1-a)*(1-a),0)}}
   const k=act?curW():null;ctx.strokeStyle=EDGE;ctx.lineWidth=1.4;ctx.fillStyle=INK;
   if(t.kind==='martyr'){ctx.beginPath();ctx.rect(-1,-1.5,10,3);ctx.stroke();ctx.fill();ctx.beginPath();ctx.arc(11.5,0,3,0,Math.PI*2);ctx.stroke();ctx.fill();const on=Math.sin(t.t*(10+t.t*14))>0;ctx.shadowColor='#ff2a2a';ctx.shadowBlur=on?12:0;ctx.fillStyle=on?'#ff3b3b':'#5a1414';ctx.fillRect(10.7,-.8,1.6,1.6);ctx.shadowBlur=0;ctx.restore();ctx.restore();return}
   if(k&&k.id==='chain'){ctx.beginPath();ctx.rect(-2,-1.6,20,3.2);ctx.stroke();ctx.fill();ctx.fillStyle='#ffd27a';for(let i=0;i<18;i+=3)ctx.fillRect(i+((time*40)%3),-2.6,1.4,1)}
@@ -5136,7 +5148,7 @@ function render(dt){
     const t=S.active,w=curW();
     if(t&&t.alive&&(S.phase==='aim'||S.phase==='retreat')){const col=TEAM[t.team].col,y=t.y-30-22*s+Math.sin(time*6)*2*s;
       ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(t.x-5*s,y-6*s);ctx.lineTo(t.x+5*s,y-6*s);ctx.lineTo(t.x,y);ctx.fill()}
-    if(t&&t.alive&&S.phase==='aim'&&!S.jet){const col=TEAM[t.team].col;
+    if(t&&t.alive&&S.phase==='aim'&&!S.jet&&!S.cherub&&!S.drone){const col=TEAM[t.team].col;
       if(w.kind==='target'&&S.target){const gy=surf(S.target.x);ctx.strokeStyle='rgba(255,60,60,.8)';ctx.lineWidth=1.2;ctx.setLineDash([5,7]);ctx.beginPath();ctx.moveTo(S.target.x,cam.y);ctx.lineTo(S.target.x,gy);ctx.stroke();ctx.setLineDash([]);
         ctx.beginPath();ctx.arc(S.target.x,gy,12,0,Math.PI*2);ctx.moveTo(S.target.x-20,gy);ctx.lineTo(S.target.x+20,gy);ctx.stroke()}
       else if(w.kind==='warp'&&S.target){const ok=warpValid(),c=ok?'150,230,255':'255,60,60';ctx.strokeStyle=`rgba(${c},.25)`;ctx.setLineDash([4,6]);ctx.beginPath();ctx.arc(t.x,t.y-12,520,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
