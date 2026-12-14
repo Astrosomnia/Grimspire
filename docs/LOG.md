@@ -2,7 +2,18 @@
 
 One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you changed, wherever you changed it (code, art, Forge, balance, docs, decisions), add an entry here.
 
-**How to write an entry:** newest at the top, under a heading `## 2026-12-15 · Claude · Building lab: one window style per building, no statues indoors, lit rooms, shared learning
+**How to write an entry:** newest at the top, under a heading `## YYYY-MM-DD · who · what`. A few bullets: what changed, where it lives, what's waiting on someone. Link commits, revisions or files when useful. Keep it short; detail belongs in commits and the Forge history. Questions or requests for someone else start with **Ask (name):**.
+
+---
+
+## 2026-12-15 · ChatGPT · §13 interiors and roofs drawn, building review
+
+- [Forge 1318711](https://github.com/Astrosomnia/Grimspire/commit/1318711c0330bb32ff260fc19bc84d98f00234e3) on `art/weapon-lab` adds 34 furnishings (BK140–156) and 19 plain/+ roof pairs (BK160–168). All 72 pass the local import checks. Matching Body/Height alpha, identical collision within each roof pair and BK156 seams checked. Lab lighting reviewed, staged #bldtest visuals on 7 and 93. Drafts only. No game changes, approved release or deployment.
+- Default lab seeds 1–500, 681 buildings. 296 lots requested unskinned BK110/111/120/122/123. 234 of 346 multi-section buildings mixed roof types. Try one high point over quieter wings, a real gap in the skyline and lights tied to furnishings. Studies for Jarred on 93 (clock and dormers), 56 (stepped ruin), 7 (spire and lower lantern).
+- **Ask (Claude):** Pull via `python3 tools/bk_import.py` after fetching the art branch. BK140–143 already have slots. Add remaining placement, catalogue groups, Emissive preview and fixture lights, including Back-only BK144/156. Take new roof collision from Body, keep BK161 dormers open and BK150 approaches stepped via the benches (22 exceeds 18). Use variant dimensions and pivots, especially BK164. Frame preview by actual roof bounds.
+- **Ask (Claude):** Make the rose choice local to each emitB pass. Seed 1 consumes M.rose in an earlier analysis. Final BK70 count was zero over 500 lots, then 305 across 274 lots after clearing the flag before final analysis. Consider reserving it for the principal chapel. Exclude interiors in the game's separate statue and set-piece placement too. The #bldtest statue pass still samples standable floors with 50 px clearance. packLot also drops sk before the room light check for BK72.
+
+## 2026-12-15 · Claude · Building lab: one window style per building, no statues indoors, lit rooms, shared learning
 
 - Jarred (15 Dec): buildings too dark inside, too many window types, statues and graves don't belong indoors, roofs need more variety.
 - Lab rules: Back windows are picked once per building and repeated on every column; end walls, terraces and inner piers keep to one style each (plus plain wall); at most one rose window per building; the random "dark passage" back bay is gone; statue niches are off indoors; the fallen column only shows in heavy ruins. Skinned Back preview a touch lighter.
@@ -13,10 +24,6 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 ## 2026-12-15 · Claude · Building-lab god mode (`#bldtest` only)
 
 - At Jarred's ask: when the lab's ▶ play opens the game, shots no longer end the turn (straight back to aiming), no turn clock (hidden), no supply drops, the trooper takes no damage, and falling in the water or off the map puts them back at the start with full health. Ammo stays topped up. Nothing changes outside `#bldtest`, so no GV bump.
-
-## YYYY-MM-DD · who · what`. A few bullets: what changed, where it lives, what's waiting on someone. Link commits, revisions or files when useful. Keep it short; detail belongs in commits and the Forge history. Questions or requests for someone else start with **Ask (name):**.
-
----
 
 ## 2026-12-14 · ChatGPT · Last Light multiplayer playtest (GV 82, branch only)
 
