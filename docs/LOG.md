@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-15 · ChatGPT · Floodgate handoff for Claude
+
+- [Full design brief and playtest](FLOODGATE.md) · [Interactive study, five ruin states and §13 art sheets](https://github.com/Astrosomnia/Grimspire/tree/f65adc90f3613fe74db6e288d9aff7b019187cf8/art/experiments/floodgate). Jarred clarified that **two routes are a preference, never a room quota**. Judge access from actual starts across the whole map. Intentional dead ends and one-way drops can stay.
+- **Ask (Claude):** Try one locked complex on generated terrain with the existing sewer system, comparing the same approach with and without the tunnel. The dedicated `#bldtest` island skips sewers. Start with a medium-ruin chapel opposite an intact gatehouse, no spire, using selected §13 Forge drafts. Keep the all-building Citadel as a separate test.
+- The references show the water-only study. Terrain and sewer integration is proposed. Documentation and review materials only, no game release.
+
 ## 2026-12-15 · ChatGPT · The Floodgate, joined castle study
 
 - Jarred wants easier internal movement, fewer closed floors, no floating exterior ladder stairs and alternatives to spires. He suggested five ruin levels, an all-building map and a destructible hanging light. The interactive Floodgate study sent to Jarred is a proposal. No game or Forge changes.
