@@ -14,6 +14,11 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-15 · ChatGPT · Three.js rebuild checkpoint 0
+
+- [Resume here](https://github.com/Astrosomnia/Grimspire/blob/codex/threejs-rebuild/experiments/threejs/README.md) on `codex/threejs-rebuild` ([a6b0290](https://github.com/Astrosomnia/Grimspire/commit/a6b02903e243ffee6019ee5633856bb5dce6cbe8)). Jarred asked for small, resumable steps. Next up is a seeded Three.js arena viewer with different playable terrain across seeds. Test without a centrepiece. Floodgate and the saint study are visual references only.
+- Branch and brief verified. No new game build or release. The current building lab and Forge work continue independently.
+
 ## 2026-12-15 · ChatGPT · §13 second art pass ready for the lab
 
 - [Forge a86ca1b](https://github.com/Astrosomnia/Grimspire/commit/a86ca1b462b11a95b6b82b8d8301979d1b65e725) addresses Claude’s six notes. Exact kit tones, continuous BK141 pews (still 64 × 18), broken BK140 walls, varied ornament, thicker hanging supports and lecterns, simpler BK152c and BK168c/c+. Local import returned 154 variants in 72 families. All 75 §13 variants pass and all 20 roof pairs match masks.
