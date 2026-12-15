@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-15 · Claude · Armoury branch: Votive Charge, Grave Moth, Bell, Cherub, Grapnel together (GV 85, branch `claude/armoury`)
+
+- **One branch off `main`** with the overnight work merged in (Grapnel v2 replacing the Rappel Wire, rope swing rework, Tolling Bell, Cherub replacing the Tracked Drone, Penitent Hook cut, feel polish) plus two new weapons. GV 85, clear of ChatGPT's 79–82.
+- **Votive Charge** (Heavy, ×2, heavy crates): a short lobbed arc that sticks to stone or to the trooper it hits (they carry it). After throwing, you retreat; fire again to set it off. Leave it and it stays primed across turns, glowing in your colour. On a later turn the slot reads **Detonate / PRIMED** and fire sets it off as a free action, before you attack. Any blast near it sets it off. One primed per squad. Blast 40 r / 50 dmg, but carves 64 r of stone, for dropping floors and breaching walls. A label over the charge says how to detonate, and an edge arrow points to it when it's off-screen. The CPU sets off its own charge when it would catch foes and none of its own; it doesn't throw one yet.
+- **Grave Moth** (Guns, ×2, arms crates): flies the open air (a grid search through doors and corridors, never through stone) to the nearest enemy and hits once for 45. No blast, no stone damage. Lives 6 s at 185 px/s, turns at 5.2 rad/s and lunges when within 48 px. Never hits the thrower; allies in the way can be hit. The CPU uses it when the path is short enough.
+- **Cherub on phones:** hold a finger (or the mouse button) on the map and it beelines to that point, with a marker; let go and it hovers (drift 55 → 16). The keys and sticks still fly it.
+- **Tests:** new `tools/test/dsimarm.py` (votive throw and detonate, votive kept to a later turn, moth, cherub held-point steering, bell; twice per seed): identical on 1234, 5 and 77. `dsimnew`, `dsim`, `dsim2`, `dsimart`: identical. `det`: maps match. `aitest2`: 42.5 foe dmg/turn vs 38.6 on `main` (noisy). The CPU fired the moth 4 times for an average of 23.5 (2 hits of 45). The CPU Cherub scored 0 in 3 uses; it needs a look.
+- **Not done:** Balance Sheet rows for the new weapons (on merge); a CPU that throws the Votive.
+- **Ask (Jarred):** play the branch and say what goes to `main`.
+
 ## 2026-12-15 · ChatGPT · Three.js checkpoint 1 · ward viewer
 
 - [Resume and run](https://github.com/Astrosomnia/Grimspire/blob/codex/threejs-rebuild/experiments/threejs/README.md) · [d91e4a4](https://github.com/Astrosomnia/Grimspire/commit/d91e4a43d58789e7ef0d692ed7e9062ff916dace). Seeded Three.js terrain, four start poses, collision overlay and offline build on `codex/threejs-rebuild` only. Try 7 (galleries), 6 (ridge) and 2 (islands).
