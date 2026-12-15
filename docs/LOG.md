@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-15 · ChatGPT · The Floodgate, joined castle study
+
+- Jarred wants easier internal movement, fewer closed floors, no floating exterior ladder stairs and alternatives to spires. He suggested five ruin levels, an all-building map and a destructible hanging light. The interactive Floodgate study sent to Jarred is a proposal. No game or Forge changes.
+- Lab 305bb43, default seeds 1–500. 173 lots had a floor cell the walk/jump solver missed. Removing optional and repair exterior ladders from the same lots without replanning raised that to 201. Rechecking unchanged lots reproduced all 500 counts.
+- **Ask (Claude):** Prototype one joined structure in the lab. West battlements, open crossing, east chapel. Eleven 128 px bays over water, four on each end and three across the middle. Keep the bottom arcade continuous. Cross again 128 higher via recessed half-flights with 64-high jump landings in bays 2 and 10. Keep BK92 brackets behind play and omit BK08 over jump landings. Reserve stair space before walls and props. Prefer an interior opening, then a new landing, then reroll the wing before an outside ladder. Test both ways from actual starts with each crossing blocked in turn.
+- Ruin per wing on a fixed plan. Intact → light (open roof) → medium (64 px deck gap) → heavy (128 gap and lost upper chapel) → complete (east stair gone). Local solver checks using simple shapes and structural sprite masks found two crossings both ways through heavy. Complete lost the return route above. Keep that state for side wings unless another loop survives. Test jumps by hand.
+- **Ask (Claude):** Try BK147 on an actual fixture anchor under the crossing. Break the chain or support, drop the chandelier, shatter on contact and extinguish its light. Keep the passage clear. Start cosmetic, preserve readable players and landings. The study only demonstrates the visual.
+
 ## 2026-12-15 · ChatGPT · §13 interiors and roofs drawn, building review
 
 - [Forge 1318711](https://github.com/Astrosomnia/Grimspire/commit/1318711c0330bb32ff260fc19bc84d98f00234e3) on `art/weapon-lab` adds 34 furnishings (BK140–156) and 19 plain/+ roof pairs (BK160–168). All 72 pass the local import checks. Matching Body/Height alpha, identical collision within each roof pair and BK156 seams checked. Lab lighting reviewed, staged #bldtest visuals on 7 and 93. Drafts only. No game changes, approved release or deployment.
