@@ -28,7 +28,8 @@ export function inside(poly,x,y) {
   }
   return hit
 }
-export const solid = (arena,x,y) => arena.terrain.some(t => x>=t.left && x<=t.right && y<=t.high && y>=t.low && inside(t.poly,x,y))
+export const parts = t => t.parts ?? [[t.poly]]
+export const solid = (arena,x,y) => arena.terrain.some(t => x>=t.left && x<=t.right && y<=t.high && y>=t.low && parts(t).some(([outer,...holes])=>inside(outer,x,y)&&!holes.some(r=>inside(r,x,y))))
 
 export function canStand(arena,x,y) {
   if (y < 10 || x < 15 || x > W-15) return false
