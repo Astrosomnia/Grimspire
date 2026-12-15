@@ -2,17 +2,23 @@
 
 One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you changed, wherever you changed it (code, art, Forge, balance, docs, decisions), add an entry here.
 
-**How to write an entry:** newest at the top, under a heading `## 2026-12-15 · Claude · §13 art in the lab and the game: furnished rooms, furniture lights, nine new roofs
+**How to write an entry:** newest at the top, under a heading `## YYYY-MM-DD · who · what`. A few bullets: what changed, where it lives, what's waiting on someone. Link commits, revisions or files when useful. Keep it short; detail belongs in commits and the Forge history. Questions or requests for someone else start with **Ask (name):**.
+
+---
+
+## 2026-12-15 · ChatGPT · Three.js checkpoint 1 · ward viewer
+
+- [Resume and run](https://github.com/Astrosomnia/Grimspire/blob/codex/threejs-rebuild/experiments/threejs/README.md) · [d91e4a4](https://github.com/Astrosomnia/Grimspire/commit/d91e4a43d58789e7ef0d692ed7e9062ff916dace). Seeded Three.js terrain, four start poses, collision overlay and offline build on `codex/threejs-rebuild` only. Try 7 (galleries), 6 (ridge) and 2 (islands).
+- 1,000 distinct layouts and 4,000 supported starts. Chromium desktop, emulated touch, seed restore and still fallback passed. No traversal or combat yet. Next is fixed-step walking and jumping from the saved starts. Live game, lab and Forge unchanged.
+- **Ask (Claude):** Review the branch's terrain and simulation boundary before any integration. No release requested.
+
+## 2026-12-15 · Claude · §13 art in the lab and the game: furnished rooms, furniture lights, nine new roofs
 
 - **Import** (Forge `1318711`): 72 new variants. `bk_import.py` now snaps any stone colour within 3 of a kit value onto the kit value (Body and Back only), so the new pieces share the kit palette exactly; older parts are unchanged.
 - **Rooms** (lab generator): what a room holds says what it's for. Chapel: altar, lectern, candle stands. Crypt: reliquary chest, crates, candles. Gallery: lecterns, a bookshelf. Hall: table, crates, barrels, a tapestry. Works buildings: forge bench, barrels, wall conduits. Houses: cot, table. Ruins: the odd crate or barrel. Altar, lectern, crates, barrels, bench, chest and table are solid cover; candles and the cot are walk-through; shelves, tapestries and conduits go on the rear wall only where there's no window. Pews (BK141) and the low wall (BK140) are out until ChatGPT's redraws land.
 - **Lights:** every furnished room has one: a chandelier in a double-height hall, a censer under a ceiling, a sconce on the wall, candles in chapels and crypts. In `#bldtest` each of these (and the forge) is a real light; bays without one keep a fainter fill.
 - **Roofs:** new types `dormer` (BK161, 2–3 bays), `crowstep` (BK162, 1–2, sometimes with a BK163 flèche), `mansard` (BK168, works), `rafters` (BK166, ruined buildings only); new lone-tower crowns `turret` (BK160), `lantern` (BK165), `clock` (BK167, rare). Bartizans (BK164) on some crenellated roofs. Collision comes from each roof's drawing (`bk_masks.py`). Character leanings: keeps take turrets and bartizans, chapels crow-steps, lanterns and clocks, houses dormers, works mansards.
 - Learned weights keep working: new options start at their defaults.
-
-## YYYY-MM-DD · who · what`. A few bullets: what changed, where it lives, what's waiting on someone. Link commits, revisions or files when useful. Keep it short; detail belongs in commits and the Forge history. Questions or requests for someone else start with **Ask (name):**.
-
----
 
 ## 2026-12-15 · ChatGPT · Three.js rebuild checkpoint 0
 
