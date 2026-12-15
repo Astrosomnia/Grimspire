@@ -62,6 +62,7 @@ export function recover(s,id){
 }
 function approach(v,target,rate){return v+clamp(target-v,-rate,rate)}
 function advance(s,a,id,dir,jump){
+  if(a.dead)return
   if(a.respawn){if(!--a.respawn)recover(s,id);return}
   const field=s.field
   const hit=(x,y)=>blocked(field,x,y)
@@ -70,7 +71,10 @@ function advance(s,a,id,dir,jump){
   a.land=Math.max(0,a.land-1)
   a.buffer=jump?12:Math.max(0,a.buffer-1)
   if(dir)a.face=dir
-  a.vx=approach(a.vx,dir*198,a.grounded?23:12)
+  // A thrown body keeps its momentum until it lands. Ordinary walk and
+  // jump acceleration stays the same in the sandbox and the duel.
+  if(a.thrown&&!a.grounded)a.vx=approach(a.vx,0,.43)
+  else{a.thrown=false;a.vx=approach(a.vx,dir*198,a.grounded?23:12)}
   if(a.buffer && (a.grace || a.boost) && !hit(a.x,a.y+2)){
     const boost=!a.grace
     if(boost)a.boost=false
@@ -120,7 +124,9 @@ function advance(s,a,id,dir,jump){
     a.vy=0;break
   }
   if(a.y<=0){
-    a.y=0;a.respawn=66;a.vx=0
+    a.y=0;a.vx=a.vy=0
+    if(s.duel){a.hp=0;a.dead=true}
+    else a.respawn=66
     emit(s,'splash',a)
   }
 }
