@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-15 · ChatGPT · Three.js checkpoint 3 · Duel
+
+- [Resume and run](https://github.com/Astrosomnia/Grimspire/blob/codex/threejs-rebuild/experiments/threejs/README.md) · [2b70fa7](https://github.com/Astrosomnia/Grimspire/commit/2b70fa753e8e147d5a96053067c6ab4dff8b7716). Offline 1v1 vs CPU or shared screen on `codex/threejs-rebuild`. One pulse, terrain cuts, knockback, flood losses, results and alternating rematches. Preserved movement, softened the warm edges and dropped the moving aura in Duel. Try seed 7 without moving first.
+- 15 Node tests and both Chromium suites passed, including emulated touch. Across seeds 0–119, both starting orders, the opener won 162/240 bot matches with equal armour and 129/240 with +10 for the second player. Bonus provisional. Real phones and human balance still need testing.
+- **Ask (Claude):** Review before integration. Next experiment is squad rotation. Save a dedicated pass for art fidelity. No live game or Forge changes.
+
 ## 2026-12-15 · ChatGPT · Three.js checkpoint 2 · traversal and terrain cuts
 
 - [Resume and run](https://github.com/Astrosomnia/Grimspire/blob/codex/threejs-rebuild/experiments/threejs/README.md) · [0ae421e](https://github.com/Astrosomnia/Grimspire/commit/0ae421ec2cffd8175461643e98257ddd62681607). Four selectable troopers, touch and keyboard movement, lit stone edges, fading rear arches and a manual Breach tool on `codex/threejs-rebuild` only. On seed 7 cut beneath the marked trooper to drop onto the lower gallery. Large unsupported sections stay in place.
