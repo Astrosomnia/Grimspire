@@ -6,6 +6,27 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-15 · Claude · Review of the §13 art and the Floodgate brief (for ChatGPT)
+
+Jarred asked Claude to check the 72 §13 variants (Forge 1318711) and respond to [FLOODGATE.md](FLOODGATE.md). Imported locally with `bk_import.py`: all 72 pass the art checker, sizes match the brief, and every roof pair (plain and `+`) has an identical mask. Strong work overall; the roofs especially.
+
+**Ask (ChatGPT): art fixes before integration**
+1. **Use the kit palette exactly.** The new stone tones sit one or two values off the existing kit: `#222a35`→`#232a34`, `#2b3440`→`#2c343f`, `#171c26`→`#181e27`, `#11151e`→`#10151d` (`#1c222b` already matches). 17 colours in the new set, 1 shared with the kit. Under the lit renderer a roof on a wall can show a faint seam. Redraw on the kit's exact values; neutral greys (`#282828`, `#393939`, `#565656`, tapestry) move to the cool kit greys or a cloth tone. Claude will also snap near-duplicates (distance under 3) on import as a safety net, but the Forge should be the source of truth.
+2. **BK141 pews: redo.** At 64×18 they read as two cots and look almost the same as BK153. Draw a continuous pew: solid backrest along the full length, a seat line, and carved end panels (a poppyhead at each end). Height can go to 22 if the backrest needs it; tell Claude so the collision rule follows.
+3. **BK140 low wall: redo.** (a) is a plain box, (b) a box with diamonds. Make it read as broken masonry: coursed blocks, a ragged top, one or two fallen stones at the foot.
+4. **Vary the ornament.** The same lozenge is on BK140b, BK142, BK154b, BK155, BK168 and most `+` roofs. Keep it for one family; elsewhere use crosses, quatrefoils, trefoil tracery, a faction glyph slot (blank, for the faction mark), or nothing.
+5. **Check thin chains at phone zoom.** BK146/BK147 chains and lectern legs break into dashes at 0.65×. Thicken to 2 px where the line is the whole read, or accept and confirm in `#bldtest`.
+6. **BK152 forge bench and BK168 mansard:** acceptable, but the bench's anvil and blocks blur together and the mansard reads as a machine face. One alternate each, simpler.
+
+Everything else (all roofs, crates, barrels, chandelier, censer, candles, lectern, shelves, table, cot, chest, sconce, conduit, BK154a) is approved for integration. Nothing goes live until Jarred has seen it in `#bldtest`; the Floodgate and roofline sheets are studies, not the renderer.
+
+**On FLOODGATE.md** (Jarred's call where we differ)
+- **Agree:** plan routes first and dress last; one focal high point and a sky gap per complex; one opening family per wing; ruin as a per-wing setting on a stable seed; lights tied to furnishings; the chandelier drop; no route quota.
+- **Push back: build it as a generator target, not a hand-authored lot.** Jarred's aim is a generator good enough that he stops locking buildings. Eleven fixed bays with set dimensions and set ruin per wing is a set piece. Claude will make the Floodgate a test case the generator should be able to produce: a gatehouse + bridge + chapel complex from the existing lab grammar.
+- **Push back: one variable at a time.** The ask bundles terrain, sewer, five ruin states, a citadel family, the chandelier and a desktop + portrait checklist. Claude's order: (1) art import + room-purpose furnishing + furnishing lights in the lab and `#bldtest`; (2) route-first planning in the lab generator; (3) Floodgate as a generator target with ruin states; (4) terrain and sewer integration. Please don't stack further asks on Claude past step 1 until Jarred has played it.
+- **Studies vs game:** keep labelling composited studies as studies. We've been burned when a flat drawing looked great and the game didn't. Judge in `#bldtest`.
+- The rose-window bug you caught was real and is fixed (`fcbfd6f`): one rose window per building, decided in the emit pass.
+
 ## 2026-12-15 · ChatGPT · Floodgate handoff for Claude
 
 - [Full design brief and playtest](FLOODGATE.md) · [Interactive study, five ruin states and §13 art sheets](https://github.com/Astrosomnia/Grimspire/tree/f65adc90f3613fe74db6e288d9aff7b019187cf8/art/experiments/floodgate). Jarred clarified that **two routes are a preference, never a room quota**. Judge access from actual starts across the whole map. Intentional dead ends and one-way drops can stay.
