@@ -1,22 +1,23 @@
 # Grimspire · Three.js rebuild
 
-**Resume here · 15 December 2026 · checkpoint 2**
+**Resume here · 15 December 2026 · checkpoint 3 · Duel**
 
-**Done** — Four selectable, animated troopers can walk, climb steps, jump and boost once in the air. Movement uses a 120 Hz simulation in `motion.mjs`. Breach cuts the actual polygons. Both the Three.js meshes and the one-unit collision columns use the surviving shapes. The terrain overlay and overview update after a cut. This sandbox lives in `experiments/threejs/` on `codex/threejs-rebuild`. The live game is unchanged.
+**Done** — One trooper per side. Play against the CPU or pass one screen back and forth. Free timing, a movement bar per turn and one pulse. Hits cut the geometry, displace both sides and can knock a trooper into the flood. Results track hits and damage. Rematching alternates the opener. The original walking, jumping and midair boost speeds remain. The moving aura is absent from Duel. Worn edges have softer highlights and fresh cuts catch light in broken flecks on their upward faces. No live or Forge changes.
 
-**Run** — From this folder run `npm ci`, `npm test`, then `npm run build`. Open `dist/Grimspire-Traverse.html` locally. Use `#seed=7` for Mercy Crossing, `#seed=6` for Harrow Bastion or `#seed=2` for Martyr’s Isles. The last seed can persist locally. Damage resets on reload, seed change or R.
+**Run** — Check out `codex/threejs-rebuild` and work in `experiments/threejs/`. Run `npm ci`, `npm test`, then `npm run build`. Open `dist/Grimspire-Duel.html` offline. The separate `dist/Grimspire-Traverse.html` still has the free-roam Breach tool. Neither build needs a server.
 
-**First check** — On seed 7, select Breach (lightning bolt or B) and tap just below the marked trooper. The upper floor breaks at x 472 and the trooper drops from y 428 to y 268. Tap Breach again to leave the tool. Walk through the gallery below, then use T to compare your read of the scene with the solid outlines.
+**First check** — Fire without moving on Mercy Crossing, seed 7. The first pulse cuts the opposite gallery and displaces the Choir. The CPU then moves, drops through the hole, returns fire and sends Ash down a storey. See if you can boost back up. Try seed 6 (ridge), 2 (islands) and 78 or 109 (cover). For shared play choose **vs CPU → 2 players → Start new duel** or open with `#seed=7&mode=local`.
 
-- A/D or left/right to walk. Space, W or up to jump. Tap again for the air boost. X or tap a trooper to switch. On a phone use the bottom controls and drag the overview to explore.
-- R restores the ward. N rerolls. [ and ] browse seeds. H hides controls. 0 resets the camera. Scroll or pinch to zoom.
-- Look for warm lit edges at foot level. Rear piers and windows fade near the selected trooper under cover in WebGL. Glowing conduits, damaged strip lights, ash and chipped faces are visual cues. Keep checking legibility without the overlay.
+- A/D walk, Space or W jump, tap again to boost. Drag across the scene in the direction of the pulse. Longer drags add power. Fine-tune on the sliders or use ↑/↓ for angle, ←/→ for power. Shift increases the step. F reverses aim, Enter fires, T shows solids, M toggles audio, Esc opens settings.
+- Touch has the same controls and a portrait overview you can drag to inspect the other side. Each match starts with a fresh ward. The seed and mode are in the URL. The match itself does not persist.
 
-**Evidence** — Nine Node checks include 1,000 distinct layouts, movement from all twelve saved starts, stair travel, water recovery, repeated cuts and replay. Offline Chromium checks cover keyboard, emulated multitouch, desktop and phone layouts, seed history, zoom, terrain and a 2D fallback. Run `python3 test/smoke.py` with Python Playwright and Chromium installed. Optionally set `CHROMIUM` to the browser executable.
+**Evidence** — 15 Node tests. The two optional browser checks use Playwright Python with Chromium installed. Run `python3 test/duel_smoke.py` and `python3 test/smoke.py`. Set `CHROMIUM` to a local executable if needed. Duel checks cover a five-turn local win, alternating rematch, keyboard, touch including simultaneous movement and jumping, CPU response, changing seed, the offline 2D fallback and layout.
 
-**Known gaps** — No combat, turns or networking. The tool can remove stone anywhere. Large unsupported pieces can hang in place. No solid doors or structural collapse. The rear artwork has no collision. Water returns troopers to safe ground for testing. The 2D fallback omits the moving cutaway and animated reflections. Route balance, performance on real phones and agreement across clients remain unproven.
+**Balance experiment** — Run `node test/duel_sweep.mjs 120 0` then `node test/duel_sweep.mjs 120 10`. Same bot on both sides, seeds 0–119 in both starting orders. The opener won 162/240 with even armour and 129/240 with 10 extra armour for the second player. Both sets finished within 16 turns. Keep the bonus provisional pending human games. The computer tests alternative routes when its immediate shot looks poor. Its path search has limited depth.
 
-**Next** — 3a. Keep this sandbox available. Build a shared-screen duel with one active trooper per side, one terrain-changing action, displacement, turn handoff, a win condition and rematch. Compare what players try first on the same three maps. Watch for shots and routes that look open but are blocked. Review with Jarred and Claude before integrating.
+**Known gaps** — One pulse type. No squads, rope, rising water, Journey or networking yet. Large unsupported pieces can hang. Rear piers and windows remain scenery. Browser results are from Chromium with software WebGL and emulated touch. Real phone performance and human balance remain open. Jarred likes the fluid movement. Preserve it. A separate fidelity pass should break up repeated bays, polish poses and make the stonework feel crafted.
+
+**Next** — 4a. Keep Duel. Try two troopers per side with squad rotation, spectators and clear outcomes after falls. Prove a complete local round and rematch on the three saved seeds before introducing more actions. Keep the simulation in `motion.mjs` and `duel.mjs` separate from input and effects. Check with Jarred and Claude before any integration.
 
 ## Intent
 
@@ -30,7 +31,7 @@ Explore painterly 2.5D with sculpted black stone, luminous sky, drowned industri
 
 1. **Generate** — reproducible, visibly different terrain layouts with standable starts. Complete.
 2. **Move** — walk, jump and traverse those seeds on keyboard and touch. Complete as a traversal sandbox with manual breaching.
-3. **Play a duel** — two local players can take turns, reshape terrain, displace each other, win and rematch on the same or a new seed.
+3. **Play a duel** — two local players can take turns, reshape terrain, displace each other, win and rematch on the same or a new seed. Complete with an optional computer opponent.
 4. **Play a squad match** — restore the multiplayer rhythm in small passes. Compare movement, rope, turn pacing, supplies and rising water to the reference.
 5. **Art and variety** — build modular architecture, lighting, water, animated factions and destruction in separate passes. Compare the same seeds before and after. Try unfamiliar seeds too.
 6. **Online** — prove replay agreement on two clients, then test joining, reconnecting and finishing a match. Measure phone and desktop performance.

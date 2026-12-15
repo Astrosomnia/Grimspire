@@ -1,6 +1,6 @@
 import {W,TOP,DEEP,parts,clamp,MAX_SEED} from './arena.mjs'
 import {STEP} from './motion.mjs'
-import {duel,step,active,aim,setAim,fire,ready,plan,STRIDE,TEAMS} from './duel.mjs'
+import {duel,step,active,aim,setAim,fire,ready,strategy,STRIDE,TEAMS,SECOND_BONUS} from './duel.mjs'
 import {viewer} from './view.mjs'
 import {spectacle} from './spectacle.mjs'
 import {score} from './sound.mjs'
@@ -42,6 +42,7 @@ async function main(){
     $('stage').style.transform=''
     document.activeElement?.blur()
     actors.clear();scene.set(s.arena)
+    $('seed').value=String(seed)
     text('name',s.arena.name);text('district',s.arena.family+'  /  Seed '+seed)
     text('mode',cpu?'vs CPU':'2 players')
     $('mode').title='Opponent and settings · '+s.arena.name+' · Seed '+seed
@@ -93,12 +94,12 @@ async function main(){
     lastUI=statusKey
     document.body.classList.toggle('choir',s.active===1)
     for(const t of s.actors){
-      text('hp'+t.team,String(t.hp));$('bar'+t.team).style.width=t.hp+'%'
+      text('hp'+t.team,String(t.hp));$('bar'+t.team).style.width=(100*t.hp/(t.team===s.first?100:100+SECOND_BONUS))+'%'
       $('side'+t.team).classList.toggle('go',s.active===t.team)
     }
     text('turn',pad(s.turn))
     text('whose',phase==='won'?'Duel over':(isCPU()?'Neon Choir · CPU':TEAMS[s.active]))
-    text('notice',phase==='flight'?'Pulse in flight':phase==='settle'?s.reason:isCPU()?'Aiming…':note)
+    text('notice',phase==='flight'?'Pulse in flight':phase==='settle'?s.reason:isCPU()?(cpuPlan?.route.length>clock?'Moving…':'Aiming…'):note)
     $('fuel').style.width=100*s.left/STRIDE+'%'
     for(const id of ['left','right','jump','flip','angle','power'])$(id).disabled=!play
     $('jump').classList.toggle('spent',!a.boost)
@@ -197,7 +198,7 @@ async function main(){
   function resume(){
     if(!paused)return
     paused=false;last=0;$('pause').hidden=true;document.activeElement?.blur()
-    if(s.phase==='won')$('end').hidden=false
+    if(s.phase==='won'){wonAt=null;results()}
     sync()
   }
   $('close').onclick=$('return').onclick=resume
@@ -231,7 +232,7 @@ async function main(){
     const winner=s.winner
     text('summary',s.arena.name+'  /  '+s.turn+' turn'+(s.turn===1?'':'s'))
     text('result',winner<0?'Mutual ruin':TEAMS[winner]+' wins')
-    text('finish',s.reason==='Claimed by the flood'?'The flood claimed the last fall.':(winner<0?'Neither trooper survived.':'The opposing armour broke.'))
+    text('finish',s.reason==='Claimed by the flood'?'Lost beneath the flood.':(winner<0?'Neither trooper survived.':'The opposing armour broke.'))
     const table=$('scores');table.replaceChildren()
     for(const [tag,values] of [['b',[TEAMS[0],'',TEAMS[1]]],...['shots','hits','damage'].map((k,i)=>['span',[s.stats[0][k],['Pulses','Hits','Damage'][i],s.stats[1][k]]])]){
       values.forEach((value,i)=>{const t=document.createElement(i===1?'small':tag);t.textContent=value;table.appendChild(t)})
@@ -272,11 +273,12 @@ async function main(){
   window.addEventListener('blur',resetKeys)
   document.addEventListener('visibilitychange',()=>{last=0;resetKeys()})
   function computer(){
-    if(!cpuPlan)cpuPlan={from:{...aim(s)},target:plan(s)}
-    const {from,target}=cpuPlan
-    const f=clamp((clock-29)/72,0,1),k=f*f*(3-2*f)
+    if(!cpuPlan)cpuPlan={from:{...aim(s)},...strategy(s)}
+    const {from,target,route}=cpuPlan
+    if(clock<route.length)return route[clock]
+    const f=clamp((clock-route.length-29)/72,0,1),k=f*f*(3-2*f)
     setAim(s,from.angle+(target.angle-from.angle)*k,from.power+(target.power-from.power)*k,target.dir)
-    if(clock>=147)fire(s)
+    if(clock>=route.length+147)fire(s)
   }
   function frame(now){
     const dt=last?clamp((now-last)*.001,0,.12):0
@@ -285,11 +287,14 @@ async function main(){
       time+=dt;bank+=dt
       const move=Array.from(contacts.values())
       const axis=Number(held.has('d')||move.includes('right'))-Number(held.has('a')||move.includes('left'))
-      const cuts=s.cuts.length
+      const cuts=s.cuts.length,startTurn=s.turn
       while(bank>=STEP){
-        if(s.phase==='play'&&isCPU())computer()
-        step(s,enabled()?axis:0,enabled()&&queued)
+        const bot=s.phase==='play'&&isCPU()?computer():null
+        if(bot)step(s,bot[0],bot[1])
+        else step(s,enabled()?axis:0,enabled()&&queued)
         queued=false;clock++;bank-=STEP
+        // Consume the handoff before taking input for the new turn.
+        if(s.turn!==startTurn)break
       }
       if(cuts!==s.cuts.length){
         scene.set(s.arena)
@@ -325,7 +330,7 @@ async function main(){
   start(valid(params.get('seed'))?Number(params.get('seed')):7,params.get('mode')!=='local')
   new ResizeObserver(()=>{focus(true);overview()}).observe(world)
   $('busy').hidden=true
-  window.addEventListener('webglcontextlost',e=>{e.preventDefault()})
+  world.addEventListener('webglcontextlost',e=>{e.preventDefault()})
   world.addEventListener('webglcontextrestored',()=>{scene.set(s.arena);focus(true)})
   requestAnimationFrame(frame)
 }

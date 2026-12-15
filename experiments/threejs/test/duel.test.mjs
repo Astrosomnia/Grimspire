@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {duel,step,fire,plan,aim,setAim,active,castPath,STRIDE} from '../duel.mjs'
+import {duel,step,fire,plan,aim,setAim,active,castPath,STRIDE,strategy} from '../duel.mjs'
 import {blocked} from '../motion.mjs'
 
 function resolve(s){
@@ -19,7 +19,7 @@ test('pulse, prediction, cut, damage, impulse and a single handoff',()=>{
   resolve(s)
   assert.equal(s.last.x,path.x);assert.equal(s.last.y,path.y)
   assert.equal(s.cuts.length,1);assert.equal(s.stats[0].damage,35)
-  assert.equal(s.actors[1].hp,65);assert.ok(active(s).x>start)
+  assert.equal(s.actors[1].hp,75);assert.ok(active(s).x>start)
   assert.equal(s.active,1);assert.equal(s.turn,2);assert.equal(s.left,STRIDE)
   assert.equal(s.actors[0].x,472)
 })
@@ -38,7 +38,7 @@ test('loss in water is final, the same ward can start clean with the other playe
   resolve(s);assert.equal(s.phase,'won');assert.equal(s.winner,1)
   assert.equal(fire(s),false)
   const copy=duel(7,1);assert.equal(copy.active,1);assert.equal(copy.cuts.length,0)
-  assert.equal(copy.actors[0].hp,100)
+  assert.equal(copy.actors[0].hp,110)
 })
 test('mutual elimination is a draw',()=>{
   const s=duel(7)
@@ -61,5 +61,22 @@ test('repeatable matches with computer decisions on all three saved wards',()=>{
       return [s.winner,s.turn,s.stats,s.cuts,s.actors]
     }
     assert.deepEqual(match(),match())
+  }
+})
+test('the computer finds a way through cover without changing the board while planning',()=>{
+  for(const seed of [78,109]){
+    const s=duel(seed)
+    let moved=false
+    while(s.turn<=16 && s.phase!=='won'){
+      const before=JSON.stringify([s.actors,s.cuts,s.aims,s.turn,s.stats])
+      const {target,route}=strategy(s)
+      assert.equal(JSON.stringify([s.actors,s.cuts,s.aims,s.turn,s.stats]),before)
+      moved||=route.length>0
+      for(const [dir,jump] of route)step(s,dir,jump)
+      setAim(s,target.angle,target.power,target.dir)
+      assert.ok(fire(s));resolve(s)
+    }
+    assert.ok(moved)
+    assert.equal(s.phase,'won')
   }
 })

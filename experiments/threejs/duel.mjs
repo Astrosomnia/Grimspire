@@ -4,7 +4,7 @@ import {generate,clamp,random,W} from './arena.mjs'
 import {trial,STEP,tick,breach} from './motion.mjs'
 
 export const TEAMS=['Ash Legion','Neon Choir'], STRIDE=380
-export const GRACE=72
+export const GRACE=72, SECOND_BONUS=10
 // Degree lookup, scaled by 100000. Aim is quantised once at input.
 const sin=[0,1745,3490,5234,6976,8716,10453,12187,13917,15643,17365,19081,20791,22495,24192,25882,27564,29237,30902,32557,34202,35837,37461,39073,40674,42262,43837,45399,46947,48481,50000,51504,52992,54464,55919,57358,58779,60182,61566,62932,64279,65606,66913,68200,69466,70711,71934,73135,74314,75471,76604,77715,78801,79864,80902,81915,82904,83867,84805,85717,86603,87462,88295,89101,89879,90631,91355,92050,92718,93358,93969,94552,95106,95630,96126,96593,97030,97437,97815,98163,98481,98769,99027,99255,99452,99619,99756,99863,99939,99985,100000]
 export const vector=({angle,dir})=>[dir*sin[90-Math.abs(angle)]/100000,Math.sign(angle)*sin[Math.abs(angle)]/100000]
@@ -14,7 +14,7 @@ export function duel(seed,first=0){
   const arena=generate(seed)
   const s=trial(arena)
   s.actors=[s.actors[0],s.actors[2]]
-  for(const a of s.actors)Object.assign(a,{hp:100,dead:false,thrown:false})
+  for(const a of s.actors)Object.assign(a,{hp:a.team===first?100:100+SECOND_BONUS,dead:false,thrown:false})
   arena.actors=s.actors;arena.cuts=s.cuts
   return Object.assign(s,{duel:true,active:first,first,turn:1,phase:'play',left:STRIDE,wait:0,
     winner:null,aims:[{angle:33,power:81,dir:1},{angle:33,power:81,dir:-1}],
@@ -157,4 +157,37 @@ export function plan(s){
   if(!best)return {angle:36,dir,power:75}
   const spread=s.stats[s.active].shots%3===2?1:3
   return {angle:clamp(best.angle+r.int(-spread,spread),-85,90),power:clamp(best.power+r.int(-spread,spread),10,100),dir}
+}
+
+// Look for safe repositioning only if a shot from here looks unpromising.
+// A preview gets its own bodies and event list. It shares read-only terrain,
+// and executes the exact same fixed steps as the live turn.
+export function strategy(s){
+  function evaluate(state,route){
+    const target=plan(state)
+    const o=castPath(state,target,601,0)
+    const enemy=state.actors[1-state.active],a=active(state)
+    const risk=Math.max(0,124-distance(o,a))
+    const miss=(o.hit==='water'||o.hit==='wide')?240:0
+    const score=distance(o,enemy)+risk*4+miss+route.length*.08
+    return {target,route,score}
+  }
+  let best=evaluate(s,[])
+  if(best.score<140)return best
+  const forward=Math.sign(s.actors[1-s.active].x-active(s).x)||1
+  for(const [dir,pace,leap] of [[forward,48,false],[forward,110,true],[-forward,53,false],[forward,183,true],[-forward,99,true]]){
+    const test={...s,events:[],actors:s.actors.map(a=>({...a}))}
+    const route=[]
+    for(let i=0;i<320;i++){
+      const axis=i<pace?dir:0,jump=leap&&(i===4||i===56)
+      step(test,axis,jump);route.push([axis,jump])
+      if(test.phase!=='play'||(!axis&&active(test).grounded&&active(test).vx===0))break
+    }
+    const a=active(test)
+    if(!ready(test)||Math.abs(a.x-active(s).x)<24&&a.y===active(s).y)continue
+    const alt=evaluate(test,route)
+    if(alt.score<best.score-16)best=alt
+    if(best.score<90)break
+  }
+  return best
 }
