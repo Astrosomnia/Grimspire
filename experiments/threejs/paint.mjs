@@ -1,6 +1,5 @@
 import {W,random} from "./arena.mjs"
-import {sheet,gothic} from "./stage.mjs"
-export {backdrop} from "./stage.mjs"
+import {sheet,gothic,backdrop,expose} from "./stage.mjs"
 const iron="#100e1b", seam="#090c16"
 
 const stone=['#242438','#262538','#171a27','#2c2938','#211e2e','#201d2d','#191827','#22202f']
@@ -79,7 +78,88 @@ function cliff(p,r,t){
   line(top,edge(left)+'68',3.6)
   line(top,'#f6d4c9ca',1.3)
 }
-export function surfaces(arena,scale) {
+// Keep the gold glint for actual tread. Cold running lights live on the
+// vertical face, below the playable lip, with gaps where fittings have failed.
+function patina(p,t,r,team) {
+  const {rect,line,poly,glow,oval}=p
+  const neon=team?'#17def9':'#ff1d63', hi=team?'#9ffaff':'#ff94b4'
+  const edges=t.kind==='rock'?t.top:t.kind==='stairs'?t.poly.slice(0,-2):t.poly.slice(0,2)
+  for(let j=1;j<edges.length;j++){
+    const a=edges[j-1],b=edges[j],span=b[0]-a[0],rise=b[1]-a[1]
+    if(!span||Math.abs(rise/span)>2)continue
+    line([[a[0],a[1]-2.7],[b[0],b[1]-2.7]],'#120e18',4)
+    line([a,b],'#fbd39b',4.6)
+    line([a,b],'#fff4d9',1.65)
+    for(let k=0;k<Math.abs(span)/8;k++){
+      const f=r(),x=a[0]+span*f,y=a[1]+rise*f, size=r.int(1,5)
+      poly([[x-size,y+1],[x,y-r.int(1,4)],[x+size*.2,y]],'#372434a0')
+    }
+  }
+  if(t.kind==='gallery'){
+    const y=t.y
+    for(let i=t.left+7;i<t.right-14;i+=27) {
+      const w=Math.min(23,t.right-6-i)
+      rect(i-1,y-10,w+2,5,'#080813')
+      if(r()<.25)continue
+      rect(i,y-8.8,w,2.6,neon)
+      rect(i+1,y-8,w-2,1,hi)
+      glow(i+w/2,y-8,30,16,neon+'58')
+    }
+    for(const x of t.cuts){
+      rect(x-6,y-31,12,24,'#10101c')
+      line([[x-6,y-24],[x-6,y-7],[x+5,y-7]],'#564956',1.7)
+      for(let k=0;k<3;k++)rect(x-2,y-14-k*4,4,2,k===0?hi:neon)
+      glow(x,y-14,24,26,neon+'4d')
+    }
+  }
+  // Hairline fractures follow gravity across mortar. Soot collects below them.
+  for(let j=0;j<(t.right-t.left)/17;j++){
+    const x=r.int(t.left,t.right),y=t.kind==='rock'?r.int(2,t.high):t.high
+    const k=r.int(-9,9),d=r.int(12,35)
+    const trail=[[x,y-2],[x+k,y-7],[x+k-3,y-11],[x+2*k,y-d]]
+    line(trail.map(([u,v])=>[u+1,v]),'#a5a2a332',1.2)
+    line(trail,'#0004149c',r()*.9+.6)
+    if(r()<.5)line([trail[1],[x+k+6,y-14],[x+11,y-21]],'#06040d9b',1)
+    rect(x,y-d,1+r()*4,d*.7,'#0506104a')
+  }
+  if(t.kind==='rock'){
+    for(let j=0;j<t.top.length-1;j++){
+      const [x,y]=t.top[j], [u,v]=t.top[j+1]
+      if(v!==y||u-x<38||y<61||r()<.62)continue
+      const tint=x<W/2?'#ff1c65':'#19dffc'
+      const a=x+6,b=y-21
+      line([[a,b],[a,b-19],[a+14,b-31],[a+14,b-63]],'#050715',9)
+      line([[a,b],[a,b-19],[a+14,b-31],[a+14,b-63]],'#676071',3)
+      rect(a-5,b-13,11,18,'#0d0e1f')
+      for(let u=0;u<3;u++)rect(a-3,b-10+4*u,7,2,tint)
+      glow(a,b-4,36,28,tint+'70')
+    }
+  }
+}
+function brokenRim(p,cuts){
+  const {line,g}=p
+  g.save()
+  g.globalCompositeOperation='source-atop'
+  for(const {ring,x,y} of cuts){
+    // A burned fracture has different material from old weathered masonry.
+    const loop=[...ring,ring[0]]
+    line(loop,'#090611b0',19)
+    line(loop,'#5c3c40',10)
+    line(loop,x<W/2?'#ff572e':'#29c4f4',4)
+    line(loop,'#ffeecf',1.5)
+    const r=random(Math.imul(x,29)^y)
+    for(const [u,v] of ring){
+      const dx=(u-x)/62,dy=(v-y)/62
+      const length=r.int(6,24), k=r.int(-5,5)
+      const end=[u+dx*length,v+dy*length]
+      line([[u,v],[u+dx*4,v+dy*4],[u+dx*8+k,v+dy*8+k],end],'#080512b5',r()*2+.6)
+      if(dy<-.6)line([[u,v],[u+dx*2,v+dy*2]],'#ffe7b9',2.5)
+    }
+  }
+  g.restore()
+}
+
+function surfaces(arena,scale) {
   const p=sheet(scale), {g,rect,line,path,poly,gradient}=p
   const r=random(arena.seed^0x333b)
   for(const t of arena.terrain){
@@ -127,17 +207,50 @@ export function surfaces(arena,scale) {
         line([pts[j],pts[j+1]],edge(x),3.2)
       }
     }
+    patina(p,t,random(arena.seed^Math.imul(t.left+51,333)^t.high),t.left+t.right>=W)
     g.restore()
   }
-  return p.c
+  return p
 }
 
-// These drawn silhouettes mark the actual spawn poses. Their feet are at (0,0).
-function trooper(p,x,y,team) {
+// Keep the painted sheets through a sequence of edits. Only the new scar
+// needs ink. Both renderers clip the sheet with the surviving terrain.
+export function painter(scale){
+  let current,rear,stone,count
+  return (arena,images)=>{
+    const cuts=arena.cuts||[]
+    if(arena!==current || cuts.length<count){
+      rear=backdrop(arena,images,scale)
+      stone=surfaces(arena,scale)
+      current=arena;count=0
+    }
+    if(count<cuts.length){
+      const fresh=cuts.slice(count)
+      expose(rear,fresh);brokenRim(stone,fresh)
+      count=cuts.length
+    }
+    return {rear:rear.c,faces:stone.c}
+  }
+}
+
+// The pose is drawn from the feet. Animation never changes collision.
+export function trooper(p,a,time) {
+  const {x,y,team,face,walk,grounded,vx,vy,kick,land}=a
   const {g,poly,line,rect,glow,oval,gradient}=p, c=team?'#16eaff':'#ff2266'
-  g.save();g.translate(x,y);g.scale(team?-.94:.94,.94)
+  g.save();g.translate(x,y);g.scale(face*.94,.94)
+  const run=Math.min(1,Math.abs(vx)/180),phase=walk*.15
+  const dip=land>0?Math.sin(Math.PI*land/13)*.12:0
+  if(grounded)oval(0,0,19,2,'#00000aba')
+  g.scale(1+dip*.34,1-dip)
+  g.transform(1,0,.065*run,1,0,0)
+  if(kick>0){
+    const len=kick*1.5
+    poly([[-13,25],[-8,27],[-14,18-len]],c)
+    poly([[-12,24],[-9,25],[-13,18-len*.68]],'#fff6da')
+    glow(-12,16,25,27,c+'84')
+  }
   const dark='#070917', bevel='#757390', plate='#252536'
-  oval(0,0,19,2,'#000009a6')
+
   const cloth=team?'#122341':'#721638'
   const bright=team?'#497193':'#d33a54'
   if(team){
@@ -153,23 +266,27 @@ function trooper(p,x,y,team) {
       g.lineWidth=1.8;g.strokeStyle=dark;g.stroke()
     }
   } else {
+    g.save();g.translate(-5,34);g.rotate(-.045*Math.sin(time*3)-.17*run-.00028*vy);g.translate(5,-34)
     poly([[-4,38],[-22,34],[-36,24],[-43,22],[-35,21],[-49,12],[-30,17],[-33,11],[-15,15],[-22,9],[-6,12],[0,24]],dark)
     poly([[-4,38],[-22,34],[-36,24],[-43,22],[-31,24],[-45,14],[-26,20],[-29,14],[-13,19],[-22,12],[-4,18]],cloth)
     poly([[-5,37],[-22,33],[-41,22],[-23,28]],bright)
     line([[-40,22],[-22,34],[-4,38]],'#ffabb0',1)
-    line([[-30,18],[-18,25],[-4,29]],'#350e29',2)
+    line([[-30,18],[-18,25],[-4,29]],'#350e29',2);g.restore()
   }
   for (const k of [-1,1]){
-    const a=k*10
-    line([[k*3,23],[k*8,12],[a,3]],dark,8)
-    line([[k*4,20],[k*8,13],[a,4]],plate,4)
-    rect(a-4,0,11,4,dark)
-    line([[a-3,11],[a,13],[a+3,12]],bevel)
+    const foot=k*(grounded?10*(1-run)+Math.cos(phase)*run*11:10)
+    const lift=grounded?Math.max(0,k*Math.sin(phase))*7*run:k>0?9:2
+    const knee=foot*.58+lift*.85
+    line([[k*3,23],[knee,12+lift*.75],[foot,3+lift]],dark,8)
+    line([[k*4,20],[knee,13+lift*.75],[foot,4+lift]],plate,4)
+    rect(foot-4,lift,11,4,dark)
+    line([[knee-3,11+lift*.75],[knee,13+lift*.75],[knee+3,12+lift*.75]],bevel)
   }
   if(team){
     poly([[-8,27],[-18,5],[-4,1],[3,18],[8,5],[13,6],[7,27]],cloth)
     line([[-9,24],[-15,6],[-8,3]],bright,1.2)
   }
+  g.translate(0,grounded?Math.sin(time*2)*.6+run*1.35*Math.cos(phase*2):0)
   poly([[-12,37],[-5,39],[8,36],[9,26],[5,18],[-7,18],[-12,27]],dark)
   poly([[-9,34],[6,35],[8,28],[2,25],[-6,28]],plate)
   line([[-9,21],[4,20]],'#745359',2)
@@ -189,14 +306,4 @@ function trooper(p,x,y,team) {
   rect(12,25,2.4,2,c)
   glow(7,30,13,11,c+'4e')
   g.restore()
-}
-
-export function cast(arena,scale) {
-  const p=sheet(scale)
-  for(const {team,x,y} of arena.starts) {
-    const color=team?'#06dcff':'#ff2364'
-    p.glow(x,y+17,89,68,color+'57')
-    trooper(p,x,y,team)
-  }
-  return p.c
 }

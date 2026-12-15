@@ -64,3 +64,18 @@ test('interior holes, repeated cuts and mixed movement stay valid',()=>{
     run(s,35,r.pick([-1,1]),[3])
   }
 })
+
+test('the lip in the touch demo breaks away and repeated cuts replay exactly',()=>{
+  function replay(){
+    const s=trial(generate(7))
+    assert.ok(breach(s,472,420))
+    assert.ok(!solid(s.arena,424,376))
+    assert.equal(run(s,100,0).y,268)
+    assert.equal(breach(s,472,420),false)
+    assert.ok(breach(s,472,263))
+    assert.ok(breach(s,515,252))
+    run(s,160,0)
+    return [s.actors,s.cuts,s.arena.terrain.map(parts)]
+  }
+  assert.deepEqual(replay(),replay())
+})

@@ -154,13 +154,14 @@ export const RADIUS=61
 export function breach(s,px,py){
   const x=Math.round(px),y=Math.round(py),r=RADIUS+5
   if(!Number.isFinite(x+y)||x<0||x>W||y<0||y>TOP)return false
-  const ring=fracture(x,y,RADIUS,s.arena.seed^Math.imul(x,13)^Math.imul(y,71)^s.cuts.length)
+  const ring=fracture(x,y,RADIUS,s.arena.seed^Math.imul(x,13)^Math.imul(y,71))
   const edits=[]
   for(const t of s.arena.terrain){
     if(x+r<t.left||x-r>t.right||y+r<t.low||y-r>t.high)continue
     const before=parts(t)
     if(!before.length)continue
-    const after=clip.difference(before,[ring]).filter(p=>area([p])>5)
+    // Clear small chips instead of leaving floating slivers of collision.
+    const after=clip.difference(before,[ring]).filter(p=>area([p])>96)
     if(area(before)-area(after)>.01)edits.push([t,after])
   }
   if(!edits.length)return false

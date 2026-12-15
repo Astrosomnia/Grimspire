@@ -1,11 +1,22 @@
 # Grimspire · Three.js rebuild
 
-**Resume here · 15 December 2026 · checkpoint 1**  
-**Done** — Offline Three.js arena viewer in `experiments/threejs/` on `codex/threejs-rebuild`. Five terrain families, four starting poses, seed history, pan, zoom and a solid terrain overlay. Static ground and stairs are extruded from the same polygons used by the simulation. The original sky assets and logo are embedded at build time. Keep the live game separate.  
-**Run** — From this folder run `npm ci`, `npm test`, then `npm run build`. Open `dist/Grimspire-Wards.html` locally. Add `#seed=7` for Mercy Crossing (long galleries), `#seed=6` for Harrow Bastion (central ridge), `#seed=2` for Martyr’s Isles (water gaps). R rerolls, arrows browse history, T shows solids, H hides controls, 0 resets zoom. On a phone drag the overview map.  
-**Evidence** — 1,000 distinct terrain layouts for seeds 0–999. Four supported starts each. Chromium offline checks in `test/smoke.py` cover WebGL, seed return, reload, terrain, zoom, desktop, emulated touch and the still fallback. Optional with Python Playwright and Chromium installed. Run `python3 test/smoke.py` and optionally set `CHROMIUM` to a browser executable.  
-**Known gaps** — The four troopers are static. No movement, destruction, turns or networking yet. Piers, glass, hanging objects and roof remnants are rear artwork. Arches can look like cover even where only the deck is solid. No claims about route quality, balance or physical phones.  
-**Next** — 2a. Move one trooper on the three saved seeds. In a new fixed-step module, use `arena.mjs` geometry, walk, jump, step up short stairs and reset on water. Separate the actor from the static geometry cache in `view.mjs`. Check actual journeys from each start before adjusting generation. Keep touch controls and camera follow for 2b if needed.
+**Resume here · 15 December 2026 · checkpoint 2**
+
+**Done** — Four selectable, animated troopers can walk, climb steps, jump and boost once in the air. Movement uses a 120 Hz simulation in `motion.mjs`. Breach cuts the actual polygons. Both the Three.js meshes and the one-unit collision columns use the surviving shapes. The terrain overlay and overview update after a cut. This sandbox lives in `experiments/threejs/` on `codex/threejs-rebuild`. The live game is unchanged.
+
+**Run** — From this folder run `npm ci`, `npm test`, then `npm run build`. Open `dist/Grimspire-Traverse.html` locally. Use `#seed=7` for Mercy Crossing, `#seed=6` for Harrow Bastion or `#seed=2` for Martyr’s Isles. The last seed can persist locally. Damage resets on reload, seed change or R.
+
+**First check** — On seed 7, select Breach (lightning bolt or B) and tap just below the marked trooper. The upper floor breaks at x 472 and the trooper drops from y 428 to y 268. Tap Breach again to leave the tool. Walk through the gallery below, then use T to compare your read of the scene with the solid outlines.
+
+- A/D or left/right to walk. Space, W or up to jump. Tap again for the air boost. X or tap a trooper to switch. On a phone use the bottom controls and drag the overview to explore.
+- R restores the ward. N rerolls. [ and ] browse seeds. H hides controls. 0 resets the camera. Scroll or pinch to zoom.
+- Look for warm lit edges at foot level. Rear piers and windows fade near the selected trooper under cover in WebGL. Glowing conduits, damaged strip lights, ash and chipped faces are visual cues. Keep checking legibility without the overlay.
+
+**Evidence** — Nine Node checks include 1,000 distinct layouts, movement from all twelve saved starts, stair travel, water recovery, repeated cuts and replay. Offline Chromium checks cover keyboard, emulated multitouch, desktop and phone layouts, seed history, zoom, terrain and a 2D fallback. Run `python3 test/smoke.py` with Python Playwright and Chromium installed. Optionally set `CHROMIUM` to the browser executable.
+
+**Known gaps** — No combat, turns or networking. The tool can remove stone anywhere. Large unsupported pieces can hang in place. No solid doors or structural collapse. The rear artwork has no collision. Water returns troopers to safe ground for testing. The 2D fallback omits the moving cutaway and animated reflections. Route balance, performance on real phones and agreement across clients remain unproven.
+
+**Next** — 3a. Keep this sandbox available. Build a shared-screen duel with one active trooper per side, one terrain-changing action, displacement, turn handoff, a win condition and rematch. Compare what players try first on the same three maps. Watch for shots and routes that look open but are blocked. Review with Jarred and Claude before integrating.
 
 ## Intent
 
@@ -18,7 +29,7 @@ Explore painterly 2.5D with sculpted black stone, luminous sky, drowned industri
 ## Small playable steps
 
 1. **Generate** — reproducible, visibly different terrain layouts with standable starts. Complete.
-2. **Move** — walk, jump and traverse those seeds on keyboard and touch. Check reachability, camera and legibility.
+2. **Move** — walk, jump and traverse those seeds on keyboard and touch. Complete as a traversal sandbox with manual breaching.
 3. **Play a duel** — two local players can take turns, reshape terrain, displace each other, win and rematch on the same or a new seed.
 4. **Play a squad match** — restore the multiplayer rhythm in small passes. Compare movement, rope, turn pacing, supplies and rising water to the reference.
 5. **Art and variety** — build modular architecture, lighting, water, animated factions and destruction in separate passes. Compare the same seeds before and after. Try unfamiliar seeds too.

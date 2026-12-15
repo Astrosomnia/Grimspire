@@ -1,9 +1,8 @@
 import {W,TOP,DEEP,random} from './arena.mjs'
 
 // Layer artwork is drawn once per arena with positive Y up.
-export function sheet(scale) {
-  const c=document.createElement('canvas')
-  c.width=W*scale;c.height=(TOP+DEEP)*scale
+export function sheet(scale,c=document.createElement('canvas')) {
+  if(scale){c.width=W*scale;c.height=(TOP+DEEP)*scale}
   const g=c.getContext('2d')
   g.setTransform(scale,0,0,-scale,0,TOP*scale)
   g.lineJoin='round'
@@ -342,6 +341,40 @@ function dress(p,a,r) {
 export function backdrop(arena,images,scale) {
   const p=sheet(scale)
   sky(p,arena,images)
+  // Keep a light, undressed view of the rear plane for the moving cutaway.
+  const air=sheet(1)
+  air.stamp(p.c,0,-DEEP,W,TOP+DEEP)
+  p.c.air=air.c
   dress(p,arena,random(arena.seed^0xc1cb25))
-  return p.c
+  // A thin veil of atmospheric colour pushes pass-through supports back.
+  p.stamp(air.c,0,-DEEP,W,TOP+DEEP,.215)
+  const r=random(arena.seed^0xcac3)
+  const {g,glow,rect,line}=p
+  for(const t of arena.terrain)if(t.kind==='gallery'){
+    const neon=t.left+t.right<W?'#ff1352':'#00ceff'
+    for(const x of t.cuts){
+      glow(x,t.y-26,62,86,neon+'63')
+      if(r()<.57){
+        rect(x-2,t.y-84,3,34,'#15142c90')
+        rect(x-1,t.y-82,1.5,29,neon+'aa')
+        for(let j=0;j<3;j++)rect(x-3,t.y-90-j*6,6,2,neon+'ac')
+      }
+      for(let j=0;j<8;j++){
+        const xx=x+r.int(-7,7),y=t.y-r.int(24,108)
+        line([[xx,y],[xx+1,y-8],[xx-2,y-10]],'#13112072',r()*1.6)
+      }
+      if(t.level===1)glow(x,10,100,72,neon+'4c')
+    }
+  }
+  return p
+}
+
+export function expose(p,cuts){
+  const {g}=p
+  for(const {ring} of cuts){
+    g.save()
+    p.path(ring);g.closePath();g.clip()
+    p.stamp(p.c.air,0,-DEEP,W,TOP+DEEP,.9)
+    g.restore()
+  }
 }

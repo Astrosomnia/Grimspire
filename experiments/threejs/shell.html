@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090a11">
-<title>Grimspire · Ward survey</title>
+<title>Grimspire · Traversal</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#f1e7d6;--dim:#a3a0a7;--accent:#e6c594;--hair:#f3e8d02a;--pad:clamp(18px,3.2vw,56px);--edge:clamp(14px,3.5vh,40px)}
@@ -101,34 +101,127 @@ body.clean :is(header,footer,.shade,#scenePanel){display:none}
  .shade{background:linear-gradient(#08091383,transparent 16%,transparent 80%,#060813bd)}
 }
 @media(min-aspect-ratio:6/5) and (max-width:670px){label,#roll span,#terrain span{display:none}#roll{padding:0 6px}h1{font-size:21px}}
+#actors{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}
+#pad{position:absolute;left:43%;transform:translateX(-50%);bottom:max(var(--edge),env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+#pad button{touch-action:none;min-height:49px;min-width:50px;padding:0 13px;gap:8px;color:var(--paper);font-size:13px}
+#pad button.pressed,#pad button:active{background:#e3c49338;color:#ffdd9f}
+#pad .group{background:#0a0a13c9}
+#pad kbd{font:12px monospace;padding:2px 4px;border:1px solid #fdf3d64f;border-radius:3px}
+#pad svg{width:21px;height:21px}
+#boost{position:relative}
+#boost:after{content:'';position:absolute;left:12px;right:12px;bottom:4px;height:2px;background:#fbe2aa;box-shadow:0 0 6px #ffac39;transition:opacity .12s}
+#boost.empty:after{opacity:.12}
+#cut{font-size:13px}
+#cut[aria-pressed=true]{box-shadow:inset 0 -2px 0 var(--accent)}
+#rebuild{border-left:1px solid var(--hair)}
+#walkhint{position:absolute;bottom:calc(var(--edge) + 71px);left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;color:#fff2d9;text-shadow:0 1px 3px #03030a,0 0 10px #09070c;font-size:12px;pointer-events:none}
+#walkhint b{color:var(--accent)}
+body.clean :is(#pad,#walkhint){display:none}
+body.cutting #world{cursor:crosshair}
+@media(max-width:1175px) and (min-aspect-ratio:6/5){
+ #pad button{padding:0 8px;min-width:42px}
+ #pad span, #pad kbd{display:none}
+ #pad{left:39%}
+ #roll{padding:0 10px} label{display:none}
+}
+@media(max-width:960px) and (min-aspect-ratio:6/5){
+ #pad{left:max(var(--pad),env(safe-area-inset-left));transform:none}
+ #title{display:none}
+ footer{justify-content:flex-end}
+ #pad button{min-height:40px;min-width:47px}
+ #walkhint{display:none}
+ #terrain span{display:none}
+ .tools{gap:6px}
+ .tools button{min-width:36px;min-height:36px;padding:0 7px}
+}
+@media(max-width:715px) and (min-aspect-ratio:6/5){
+ #roll span,#cut span{display:none}
+ #roll{padding:0 7px}
+ #pad button{min-width:38px;padding:0 5px}
+ #pad{gap:4px}
+}
+@media(max-width:565px) and (min-aspect-ratio:6/5){
+ #seed{width:80px}
+ .controls button{min-width:30px;padding:0 2px}
+ form{margin:0 1px;padding:0 2px}
+ #pad button{min-width:32px}
+ .logo{width:19vw}
+ #hide{display:none}
+}
+@media(max-aspect-ratio:6/5){
+ #stage{height:min(45dvh,99vw);top:38%}
+ .shade{inset:calc(38% - min(22.5dvh,49.5vw)) 0 calc(62% - min(22.5dvh,49.5vw))}
+ #scenePanel{top:calc(38% + min(22.5dvh,49.5vw) + .65dvh)}
+ #map{height:8dvh}
+ #prompt{margin-bottom:6px;font-size:11px}
+ #title{top:calc(38% - min(22.5dvh,49.5vw) - 6.2dvh)}
+ #title .label{display:none}
+ #pad{left:var(--pad);right:var(--pad);bottom:max(13dvh,calc(env(safe-area-inset-bottom) + 64px));transform:none;justify-content:space-between}
+ #pad button{min-height:min(8.2dvh,60px);min-width:clamp(55px,17vw,92px);font-size:12px;padding:0 11px}
+ #pad kbd,#walkhint,#cut span{display:none}
+ #pad .group:first-child{background:#1b1c29}
+ #boost{background:#302d31}
+ .logo{width:clamp(68px,22vw,130px)}
+ .tools button{min-width:34px;min-height:36px}
+ footer{bottom:max(1.8dvh,env(safe-area-inset-bottom))}
+ #feedback{top:16%;white-space:normal;max-width:92%;font-size:12px;padding:7px 12px}
+}
+@media(max-width:440px) and (max-aspect-ratio:6/5){
+  #pad button{padding:0 10px;gap:5px}
+  .tools button{min-width:32px}
+  #scale{width:36px}
+}
+@media(max-width:374px) and (max-aspect-ratio:6/5){
+  #pad span{display:none}
+  #pad button{min-width:20vw}
+  #hide{display:none}
+}
+@media(max-height:630px) and (max-aspect-ratio:6/5){
+  .controls button,#roll{min-height:35px}
+  #pad{bottom:12.3dvh}
+  #title h1{font-size:21px}
+  #title{top:9%}
+  #map{height:7dvh}
+}
+@media(max-height:800px) and (min-aspect-ratio:6/5){#walkhint{display:none}}
+
 </style>
 </head>
 <body>
 <div hidden><img id="far" alt="" src="@far@"><img id="moon" alt="" src="@moon@"><img id="clouds" alt="" src="@clouds@"></div>
 <div id="stage">
  <canvas id="world" aria-label="Generated battlefield. Drag to pan and pinch or scroll to zoom."></canvas>
+ <canvas id="actors" aria-hidden="true"></canvas>
  <canvas id="mask" hidden></canvas>
 </div>
 <div class="shade"></div>
 <header>
  <img class="logo" src="@logo@" alt="Grimspire">
  <div class="tools">
+  <div class="group"><button id="cut" aria-label="Breach terrain" title="Breach terrain (B), then tap the ground" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M13 2 8 11l6-1-4 12M8 4C1 7 1 15 6 19m10 1c7-4 7-12 1-16"/></svg><span>Breach</span></button>
+  <button id="rebuild" title="Restore terrain and starts (R)" aria-label="Reset ward"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.5 8.5 0 1 1 2 7"/></svg></button></div>
   <div class="group"><button id="terrain" aria-pressed="false" title="Show solid terrain (T)" aria-label="Show solid terrain"><svg viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>Terrain</span></button></div>
   <div class="group"><button id="out" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="scale" title="Reset view (0)" aria-label="Reset view">100%</button><button id="in" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
   <div class="group"><button id="hide" title="Hide controls (H)" aria-label="Hide controls"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
  </div>
 </header>
-<div id="scenePanel"><div id="prompt"><span>Drag to explore</span><span>Pinch to zoom</span></div><canvas id="map" aria-label="Full terrain overview. Drag here to navigate."></canvas></div>
+<div id="scenePanel"><div id="prompt"><span>Walk on lit edges</span><span>Jump twice to boost</span></div><canvas id="map" aria-label="Full terrain overview. Drag here to navigate."></canvas></div>
 <footer>
  <div id="title" aria-live="polite"><div class="label" id="type"></div><h1 id="place"></h1></div>
  <div class="controls">
-  <button id="back" title="Previous seed (←)" aria-label="Previous seed"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button id="back" title="Previous seed ([)" aria-label="Previous seed"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
   <form><label for="seed">Seed</label><input id="seed" maxlength="10" autocomplete="off" inputmode="numeric" aria-label="Arena seed"><button title="Load seed (Enter)" id="jump" aria-label="Load seed"><svg viewBox="0 0 24 24"><path d="M19 5v8H5m5-5-5 5 5 5"/></svg></button></form>
-  <button id="forward" title="Next seed (→)" aria-label="Next seed"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-  <button id="roll" title="Generate a random ward (R)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path stroke-width="3.3" d="M8 8h.01M12 12h.01M16 16h.01M8 16h.01M16 8h.01"/></svg><span>Reroll</span></button>
+  <button id="forward" title="Next seed (])" aria-label="Next seed"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  <button id="roll" title="Generate a random ward (N)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path stroke-width="3.3" d="M8 8h.01M12 12h.01M16 16h.01M8 16h.01M16 8h.01"/></svg><span>Reroll</span></button>
  </div>
 </footer>
 <button hidden id="restore" aria-label="Restore controls" title="Restore controls (H)"><svg viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></svg></button>
+<div id="walkhint">Walk on <b>lit edges</b> &nbsp; · &nbsp; Pass through arches &nbsp; · &nbsp; Jump twice to boost</div>
+<nav id="pad" aria-label="Trooper controls">
+ <div class="group"><button id="left" title="Move left (A / ←)" aria-label="Move left"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button id="right" title="Move right (D / →)" aria-label="Move right"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+ <div class="group"><button id="boost" title="Jump (Space / Enter / ↑), again in air to boost" aria-label="Jump or boost"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 11l7-7 7 7M6 21h12"/></svg><span>Jump</span></button></div>
+ <div class="group"><button id="swap" title="Next trooper (X)" aria-label="Switch trooper"><svg viewBox="0 0 24 24"><path d="M3 8h17l-4-4m5 12H4l4 4"/></svg><span>Switch</span><kbd>X</kbd></button></div>
+</nav>
 <div id="feedback" role="status" hidden></div>
 <div id="busy" role="status">Surveying the ward…</div>
 <script>/*@app@*/</script>
