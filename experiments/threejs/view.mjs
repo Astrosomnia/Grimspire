@@ -204,7 +204,7 @@ export function viewer(canvas,mask,images) {
   const render=gpu?stage(canvas):flat(canvas)
   let world,zoom=1,center=[W/2,TOP-H/2],view=[0,-DEEP,W,H],last=0,dirty=true
   const overlay=mask.getContext('2d')
-  let spot=[0,0,0,0]
+  let spot=[-9999,-9999,0,0]
   function drawMask(){
     const g=overlay
     g.resetTransform();g.clearRect(0,0,mask.width,mask.height)
@@ -221,6 +221,7 @@ export function viewer(canvas,mask,images) {
     }
     g.strokeStyle='#5fcfe9';g.lineWidth=1.4/s;g.beginPath();g.moveTo(0,0);g.lineTo(W,0);g.stroke()
     for(const p of world.actors||world.starts){
+      if(p.dead)continue
       g.strokeStyle=p.team?'#40f2ff':'#ff3978'
       g.strokeRect(p.x-8,p.y,16,45)
       g.fillStyle=g.strokeStyle;g.beginPath();g.arc(p.x,p.y,4/s,0,Math.PI*2);g.fill()

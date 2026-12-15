@@ -88,8 +88,8 @@ function patina(p,t,r,team) {
     const a=edges[j-1],b=edges[j],span=b[0]-a[0],rise=b[1]-a[1]
     if(!span||Math.abs(rise/span)>2)continue
     line([[a[0],a[1]-2.7],[b[0],b[1]-2.7]],'#120e18',4)
-    line([a,b],'#fbd39b',4.6)
-    line([a,b],'#fff4d9',1.65)
+    line([a,b],'#d9ad80cf',3.4)
+    line([a,b],'#fae6c9cc',1.35)
     for(let k=0;k<Math.abs(span)/8;k++){
       const f=r(),x=a[0]+span*f,y=a[1]+rise*f, size=r.int(1,5)
       poly([[x-size,y+1],[x,y-r.int(1,4)],[x+size*.2,y]],'#372434a0')
@@ -144,16 +144,23 @@ function brokenRim(p,cuts){
     // A burned fracture has different material from old weathered masonry.
     const loop=[...ring,ring[0]]
     line(loop,'#090611b0',19)
-    line(loop,'#5c3c40',10)
-    line(loop,x<W/2?'#ff572e':'#29c4f4',4)
-    line(loop,'#ffeecf',1.5)
+    line(loop,'#423140',9)
+    line(loop,x<W/2?'#8e5857':'#537489',2.5)
     const r=random(Math.imul(x,29)^y)
-    for(const [u,v] of ring){
+    for(let i=0;i<ring.length;i++){
+      const [u,v]=loop[i],[b,h]=loop[i+1]
       const dx=(u-x)/62,dy=(v-y)/62
       const length=r.int(6,24), k=r.int(-5,5)
       const end=[u+dx*length,v+dy*length]
       line([[u,v],[u+dx*4,v+dy*4],[u+dx*8+k,v+dy*8+k],end],'#080512b5',r()*2+.6)
-      if(dy<-.6)line([[u,v],[u+dx*2,v+dy*2]],'#ffe7b9',2.5)
+      // The empty contour runs anticlockwise. Only a facet that catches
+      // light from above gets the old stone highlight. Break it into chips.
+      if(b-u>0 && Math.abs(h-v)<(b-u)*1.8){
+        const f=.42+r()*.56, chip=[u+(b-u)*f,v+(h-v)*f]
+        line([[u,v],[b,h]],'#a88468',3.7)
+        line([[u,v],chip],'#f8e3c4',2.2)
+        p.poly([chip,[chip[0]+2,chip[1]+1],[chip[0]-1,chip[1]-4]],'#352534')
+      }
     }
   }
   g.restore()
@@ -234,7 +241,7 @@ export function painter(scale){
 }
 
 // The pose is drawn from the feet. Animation never changes collision.
-export function trooper(p,a,time) {
+export function trooper(p,a,time,casting=null) {
   const {x,y,team,face,walk,grounded,vx,vy,kick,land}=a
   const {g,poly,line,rect,glow,oval,gradient}=p, c=team?'#16eaff':'#ff2266'
   g.save();g.translate(x,y);g.scale(face*.94,.94)
@@ -301,9 +308,21 @@ export function trooper(p,a,time) {
   line([[-13,33],[-7,36],[-2,34]],bevel,1.5)
   line([[-11,29],[-7,23],[5,28]],dark,5)
   line([[-11,30],[-7,25],[1,28]],'#4d465f',1.7)
-  line([[1,31],[17,24],[25,19]],dark,4.5)
-  line([[6,31],[18,25]],'#726880',1.3)
-  rect(12,25,2.4,2,c)
+  if(casting){
+    g.save();g.translate(1,31);g.rotate(casting.angle*Math.PI/180)
+    line([[0,0],[13,-3],[25,0]],dark,8)
+    line([[2,1],[13,-1],[22,1]],'#645767',2)
+    poly([[14,3],[22,5],[27,3],[25,0],[27,-3],[18,-5],[13,-2]],dark)
+    line([[18,3],[21,2],[22,-3]],c,2)
+    const n=Math.sin(time*5)*.5+3.1
+    glow(30,0,21,21,c+'cc')
+    oval(30,0,n+1,n+1,c);oval(30,0,n-1,n-1,'#fff9e9')
+    g.restore()
+  }else{
+    line([[1,31],[17,24],[25,19]],dark,4.5)
+    line([[6,31],[18,25]],'#726880',1.3)
+    rect(12,25,2.4,2,c)
+  }
   glow(7,30,13,11,c+'4e')
   g.restore()
 }
