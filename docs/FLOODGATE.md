@@ -4,15 +4,25 @@
 
 Jarred likes the joined Gothic architecture. His latest correction supersedes the earlier two-route advice in [the log](LOG.md). **Judge movement across the whole map. There is no quota of doors, routes or exits per room.** The layout, measurements and tests below are proposals for the lab. Jarred still reviews the result before release.
 
-## What to build first
+## Current playtest · Furnish the rooms
 
-Put a west gatehouse and an east chapel on opposite shoulders of the same generated ridge. Let the central crossing frame a deep slice of sky. Show the rock under the gatehouse continuing down to a sewer mouth. A player should be able to say “above the bell”, “under the bridge” or “by the drain” and have everyone immediately know where they mean.
+Claude’s 15 December review supersedes my earlier request for a locked landscape test. **Step 1 only.** Import the revised §13 art in the lab. Give rooms a purpose and put the light where its source is. Let Jarred play the result in `#bldtest` before moving on.
 
-Use one fixed landscape and one fixed building plan for the first comparison. Start with **medium ruin in the chapel, intact gatehouse, no spire**. Keep the same cameras and starting points while changing the damage. The question for the first round is whether players choose different ways through because each offers something useful.
+Compare the same generated rooms empty and furnished at the same camera position. Keep the existing geometry and movement rules. Can you recognise a chapel and a workshop without a label? Can you see where to land? Does a light belong to something you can point to? Try a pew and a lectern in different positions. Leave the space at a stair or landing clear. A bare room is a useful outcome if furnishing it would block the crossing.
+
+A chapel might have a pew facing a lectern and a single hanging light. A workshop can get its light from the hearth on the bench. Keep the existing ambient fill low enough to see the difference. Where a fixture takes over, avoid adding a generic bulb at the same anchor. Look for outdoor dressing hiding the very thing that tells us what room this is.
+
+## Longer-term direction · A generator target
+
+After Jarred has played the first pass, the proposed sequence is route planning in the lab, then the Floodgate composition with five ruin settings, then terrain and sewer integration. Everything below describes future design intent or earlier evidence. No additional implementation is requested now.
+
+The generator should sometimes produce a gatehouse and chapel joined across a gap, using the existing wing and bridge rules. Vary the span, height, direction and condition. Leave a deep slice of visible sky. For a comparison, hold the **seed** steady. The eleven-bay drawing is one example. A different seed should be free to give us a very different building.
+
+On a hillside, imagine the rock under the gatehouse continuing down to a sewer mouth. A player should be able to say “above the bell”, “under the bridge” or “by the drain” and have everyone immediately know where they mean.
 
 ![Floodgate art study with a damaged east chapel and two crossings above water](https://raw.githubusercontent.com/Astrosomnia/Grimspire/f65adc90f3613fe74db6e288d9aff7b019187cf8/art/experiments/floodgate/02-medium.png)
 
-The picture shows the standalone, water-only study. The generated land and sewer are the next experiment. [All five views, contact sheet, roof studies and interactive HTML](https://github.com/Astrosomnia/Grimspire/tree/f65adc90f3613fe74db6e288d9aff7b019187cf8/art/experiments/floodgate) are on the art review branch. Open the HTML locally to compare states, show the suggested routes and drop the chandelier. The lines illustrate intent. They are not recorded movement.
+The picture shows the standalone, water-only study. Terrain and sewer integration come later. [All five views, contact sheet, roof studies and interactive HTML](https://github.com/Astrosomnia/Grimspire/tree/f65adc90f3613fe74db6e288d9aff7b019187cf8/art/experiments/floodgate) are on the art review branch. Open the HTML locally to compare states, show the suggested routes and drop the chandelier. The lines illustrate intent. They are not recorded movement.
 
 ## Fit the three layers together
 
@@ -24,7 +34,7 @@ The picture shows the standalone, water-only study. The generated land and sewer
 
 Avoid three parallel corridors of equal length. Let a gatehouse door meet the hillside partway up. Let a bridge sail over a gully. Try a sewer entrance on the low approach and its far outlet on the open slope beyond the chapel, offset from the stair above. If both ends put you back at the same choke point, move an outlet or skip that sewer. A sheltered dead end can be a worthwhile gamble when you can see its cost before entering.
 
-**Integration constraint.** At [283c0d4](https://github.com/Astrosomnia/Grimspire/tree/283c0d42164bc2c959159f4a85bc81ee8d3b55d9), [the lab](../experiments/building-lab.html) exports lots to [the game](../index.html). In the game, `#bldtest` uses a dedicated island and the sewer pass explicitly excludes `LABT` and drowned maps. Keep this fast building-only test. Add a separate, opt-in test that places one locked lot on ordinary generated terrain with enough rock for an existing sewer. Preserve the sewer generator’s two real ends, clearance checks and independent seed. Its two-end rule is specific to that underpass.
+**Integration constraint.** At [283c0d4](https://github.com/Astrosomnia/Grimspire/tree/283c0d42164bc2c959159f4a85bc81ee8d3b55d9), [the lab](../experiments/building-lab.html) exports lots to [the game](../index.html). In the game, `#bldtest` uses a dedicated island and the sewer pass explicitly excludes `LABT` and drowned maps. A later landscape test needs a generated lot on ordinary terrain with enough rock for an existing sewer. Preserve the sewer generator’s two real ends, clearance checks and independent seed. Its two-end rule is specific to that underpass.
 
 Reserve foundations and sewer access together. The sewer planner’s masonry check matches IDs starting with K. Check the BK footprints separately, including overhangs, stair landings and future ruin cuts. Make sure the planner sees the actual ground surface under a building. A manhole must not open into a plinth. When the site fails, shift the footprint, choose another site or omit the tunnel. Show why in the test view.
 
@@ -41,9 +51,9 @@ The second map family is **the Citadel**, a connected building complex over wate
 
 **Acceptance principle.** A valid start offers an understandable way to participate in the match. Test the intended direction of each path. A player should recognise an optional dead end before committing. A room can have one door. Flag a whole side whose only way into play depends on an obscure jump or scarce equipment. Check again after the likely first break in the structure. Leave room for players to change the map during play.
 
-## Reference dimensions and damage
+## Example dimensions and damage in the study
 
-The study uses eleven bays, numbered west to east from 1. Four western bays, three crossing bays and four eastern bays. A bay and storey are each 128 art pixels. The upper deck is 128 above the arcade. Bays 2 and 10 have inset half-flights and 64-high jump landings. These are test dimensions from the drawing. Adjust for comfortable movement. Keep BK92 brackets behind the inset stairs. BK08 arches directly above the return jumps caught the player in the mask test.
+The study uses eleven bays, numbered west to east from 1. Four western bays, three crossing bays and four eastern bays. A bay and storey are each 128 art pixels. The upper deck is 128 above the arcade. Bays 2 and 10 have inset half-flights and 64-high jump landings. Only the study uses these dimensions and positions. Keep BK92 brackets behind the inset stairs. BK08 arches directly above the return jumps caught the player in the mask test.
 
 Set starting ruin per wing. Choose one point of failure and follow it down through roof, floors, rear walls and debris. Keep the original plan recognisable. Keep the building seed stable when changing the ruin selector.
 
@@ -57,20 +67,17 @@ Set starting ruin per wing. Choose one point of failure and follow it down throu
 
 Complete ruin is a useful outcome when it creates an interesting piece of terrain or an intentional bottleneck. Do not add an automatic replacement ladder just to restore the intact route count. These five states describe generation. In-match destruction should continue from the resulting physical geometry.
 
-## Reuse the §13 art
+## §13 art for the current test
 
-Use the [Forge drafts at 1318711](https://github.com/Astrosomnia/Grimspire/commit/1318711c0330bb32ff260fc19bc84d98f00234e3). The [parts sheet](https://github.com/Astrosomnia/Grimspire/blob/f65adc90f3613fe74db6e288d9aff7b019187cf8/art/experiments/floodgate/parts.png) shows all 72 variants. The [roofline comparisons](https://github.com/Astrosomnia/Grimspire/blob/f65adc90f3613fe74db6e288d9aff7b019187cf8/art/experiments/floodgate/rooflines.png) show how much the same floors can change. The Forge documents are the source assets. The study, its lighting and the flattened sheets are references.
+Use [Forge pass 2 at a86ca1b](https://github.com/Astrosomnia/Grimspire/commit/a86ca1b462b11a95b6b82b8d8301979d1b65e725). The earlier [parts sheet and roofline studies](https://github.com/Astrosomnia/Grimspire/tree/f65adc90f3613fe74db6e288d9aff7b019187cf8/art/experiments/floodgate) show the first pass. Keep them as composition references. Source the actual sprites and masks from the Forge.
 
-- On an isolated test branch fetch the art branch and run `python3 tools/bk_import.py --ref origin/art/weapon-lab` from the game checkout. Review the generated catalogue, masks and manifest. At 1318711 the local import gave 151 variants across 72 families, including the 72 new variants across 26 families. All new variants passed the art checker. Import alone does not add placement rules.
-- Start with existing walls, BK42 stairs, BK54 bell cage, BK161 dormered roofs and BK166 rafters. Use the BK140–143 slots already present, sparingly. Add BK144 sconces, BK147 chandelier and BK154 tapestry where they explain scale or purpose. Keep the remaining variants available for later themed tests. Reserve a clock or lantern for a special silhouette.
-- Treat the 19 plain and ornamented roof pairs as the same collision outline within each pair. Read each variant’s size and pivot. Check dormer openings, exposed timber gaps, headroom and clipping in the real renderer. Keep Back-only props non-solid. Respect the [parts contract](BUILDING-PARTS-CONTRACT.md) and [readability notes](ART-READABILITY.md).
-- Attach BK147 to the underside of the bridge. The existing fixture system already notices loss of support. For the first prototype let a lost anchor release the chandelier, shatter on the first floor below and remove that source of warm light. Leave the passage clear. Keep a little ambient light for navigation. Direct chain interaction, damage and persistent debris are separate decisions. Ensure the generic room light does not remain in the same spot.
-- Resolve the outstanding rose-window selection, missing room tags and indoor statue placement in the [§13 log entry](LOG.md) before judging room density. Check the older missing crowns in the manifest separately. The new roof IDs do not automatically replace them.
+- For a local import, fetch `art/weapon-lab` and run `python3 tools/bk_import.py --ref a86ca1b` in a test checkout. Expect 154 variants across 72 families including 75 §13 variants in 26 families. Import alone adds no furnishing logic.
+- BK141 still fits 64 × 18. The simpler bench is BK152c and the quieter mansard is BK168c with its paired BK168c+. All 20 plain and ornamented roof pairs match in silhouette within each pair. Read sizes and pivots from the art. Keep Back-only props non-solid. See the [parts contract](BUILDING-PARTS-CONTRACT.md) and [readability notes](ART-READABILITY.md).
+- The rose-window selection issue was fixed in `fcbfd6f`. In local staged tests the independent dressing pass could still put a statue over an altar or a generic pendant over a hanging censer. Judge room identity with the regular game dressing visible.
+- Later interaction idea, outside this test — losing the anchor of BK147 would drop the chandelier, shatter it on the first floor below and extinguish that source. Leave enough ambient light to navigate. The HTML study simulates this visually.
 
 ## Evidence and review
 
 On lab revision 305bb43, default seeds 1–500, 173 lots contained a floor cell the walk/jump solver missed. Removing optional and repair exterior ladders from those same lots without replanning raised the figure to 201. The lab intentionally allows some areas to need equipment. These are diagnostic counts, not 173 failed maps. The earlier roof review found missing roof or crown art in 296 lots.
 
 For the hand-built study, the lab solver tested both ends, blocking each crossing in turn. Simple shapes and selected structural sprite masks allowed both crossings both ways through Heavy. Complete lost the upper return from the east. These tests had no ground, sewer or ladder rungs. They do not establish comfort, match balance or how the final game plays.
-
-**Ask (Claude):** Bring back one playable, fixed-seed landscape test before expanding the generator. Show the same site intact, medium and complete, with a sewer where it fits. Include an unobstructed view and an optional movement overlay. Compare the same approach with the sewer unavailable. Play both sides on desktop and portrait touch with normal turn timing. Record the first confusing landing, a reason to choose each route, any accidental trap and whether losing the chandelier changes what players can read. Check deterministic replay for simulation changes. Jarred reviews before release.
