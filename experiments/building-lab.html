@@ -602,7 +602,7 @@ function emitLadder(o,x,yLow,yTop,sk){// yLow: the floor it starts from; yTop: t
   const low=yTop+(k-1)*s;
   o.decoB.push(Ln([[x-rw/2+2,yTop-8],[x-rw/2+2,low+8]],{col:'#7a6232',lw:2,...sk}),Ln([[x+rw/2-2,yTop-8],[x+rw/2-2,low+8]],{col:'#7a6232',lw:2,...sk}))}
 
-function emitB(M,o,L){const g=ST.grid,B=g.bay,SH=g.storey,P=g.pier,SL=g.slab,X=c=>M.x0+c*B,Y=r=>M.base-r*SH,n=M.n,h=M.h,maxH=Math.max(...h),rr=mulberry(M.rng);
+function emitB(M,o,L){M.rose=0;/* one rose window per building, decided in this pass (an earlier analysis pass used to use it up) */const g=ST.grid,B=g.bay,SH=g.storey,P=g.pier,SL=g.slab,X=c=>M.x0+c*B,Y=r=>M.base-r*SH,n=M.n,h=M.h,maxH=Math.max(...h),rr=mulberry(M.rng);
   const DOOR=84,SILL=30,WIN=56;
   // skinned parts: where each one goes (drawn only if the part exists; otherwise the placeholder stays)
   const art=(list,code,x,y,opt)=>AP(list,code,x,y,hash(M.rng,+code.slice(2),(hash(M.rng,x|0,y|0)>>>0)%5===0?7:0),opt),ruined=M.ruin&&M.ruin!=='none',hv=(...a)=>(hash(M.rng,...a)>>>0)/4294967296;// sill 30 (Jarred, 17 Nov): a trooper close to the window fires out, since the muzzle reaches past the wall; can't walk out
