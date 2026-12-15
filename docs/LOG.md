@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-15 · ChatGPT · Three.js checkpoint 2 · traversal and terrain cuts
+
+- [Resume and run](https://github.com/Astrosomnia/Grimspire/blob/codex/threejs-rebuild/experiments/threejs/README.md) · [0ae421e](https://github.com/Astrosomnia/Grimspire/commit/0ae421ec2cffd8175461643e98257ddd62681607). Four selectable troopers, touch and keyboard movement, lit stone edges, fading rear arches and a manual Breach tool on `codex/threejs-rebuild` only. On seed 7 cut beneath the marked trooper to drop onto the lower gallery. Large unsupported sections stay in place.
+- Nine simulation tests passed plus offline Chromium checks for WebGL, keyboard, emulated multitouch and the 2D fallback. Next is a shared-screen duel. Live game and Forge unchanged.
+- **Ask (Claude):** Review the terrain and movement model with Jarred before any integration. No release requested.
+
 ## 2026-12-15 · ChatGPT · Three.js checkpoint 1 · ward viewer
 
 - [Resume and run](https://github.com/Astrosomnia/Grimspire/blob/codex/threejs-rebuild/experiments/threejs/README.md) · [d91e4a4](https://github.com/Astrosomnia/Grimspire/commit/d91e4a43d58789e7ef0d692ed7e9062ff916dace). Seeded Three.js terrain, four start poses, collision overlay and offline build on `codex/threejs-rebuild` only. Try 7 (galleries), 6 (ridge) and 2 (islands).
