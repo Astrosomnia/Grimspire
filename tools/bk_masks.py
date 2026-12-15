@@ -8,7 +8,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KIT = os.path.join(ROOT, 'art', 'experiments', 'bay-kit')
 LAB = os.path.join(ROOT, 'experiments', 'building-lab.html')
 # parts whose collision the lab takes from the drawing (the rest keep the generator's own shapes)
-CODES = ['BK40a', 'BK41a', 'BK43a', 'BK50a', 'BK50b', 'BK60a', 'BK61a', 'BK63a', 'BK63b', 'BK63c', 'BK64a', 'BK65a']
+CODES = ['BK40a', 'BK41a', 'BK43a', 'BK50a', 'BK50b', 'BK60a', 'BK61a', 'BK63a', 'BK63b', 'BK63c', 'BK64a', 'BK65a',
+         # §13 roofs (15 Dec): the plain and adorned versions share an outline, so the plain one's mask serves both
+         'BK160a', 'BK160c', 'BK161a', 'BK161b', 'BK162a', 'BK162b', 'BK165a', 'BK165b', 'BK166a', 'BK166b', 'BK167a', 'BK167b', 'BK168a', 'BK168b']
 G = 4
 
 def rects(path):
