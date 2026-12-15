@@ -1,8 +1,11 @@
 # Grimspire · Three.js rebuild
 
-**Resume here · 15 December 2026**  
-**Done** — 0. Isolated branch `codex/threejs-rebuild` from [main at 5610914](https://github.com/Astrosomnia/Grimspire/commit/56109140fd8a09b87b87e8f89cbf6d67a91950e2). Brief only. No new build, dependencies or playtests yet.  
-**Next** — 1. Build a seeded arena viewer under `experiments/threejs/`. Start by rendering one generated cross-section with a Three.js orthographic camera. Add a seed field, reroll and a way to reopen a seed. Check that changing the seed changes the playable shape and returning to it reproduces the ground and starts. Save three contrasting seeds and the run command here. Stop there.
+**Resume here · 15 December 2026 · checkpoint 1**  
+**Done** — Offline Three.js arena viewer in `experiments/threejs/` on `codex/threejs-rebuild`. Five terrain families, four starting poses, seed history, pan, zoom and a solid terrain overlay. Static ground and stairs are extruded from the same polygons used by the simulation. The original sky assets and logo are embedded at build time. Keep the live game separate.  
+**Run** — From this folder run `npm ci`, `npm test`, then `npm run build`. Open `dist/Grimspire-Wards.html` locally. Add `#seed=7` for Mercy Crossing (long galleries), `#seed=6` for Harrow Bastion (central ridge), `#seed=2` for Martyr’s Isles (water gaps). R rerolls, arrows browse history, T shows solids, H hides controls, 0 resets zoom. On a phone drag the overview map.  
+**Evidence** — 1,000 distinct terrain layouts for seeds 0–999. Four supported starts each. Chromium offline checks in `test/smoke.py` cover WebGL, seed return, reload, terrain, zoom, desktop, emulated touch and the still fallback. Optional with Python Playwright and Chromium installed. Run `python3 test/smoke.py` and optionally set `CHROMIUM` to a browser executable.  
+**Known gaps** — The four troopers are static. No movement, destruction, turns or networking yet. Piers, glass, hanging objects and roof remnants are rear artwork. Arches can look like cover even where only the deck is solid. No claims about route quality, balance or physical phones.  
+**Next** — 2a. Move one trooper on the three saved seeds. In a new fixed-step module, use `arena.mjs` geometry, walk, jump, step up short stairs and reset on water. Separate the actor from the static geometry cache in `view.mjs`. Check actual journeys from each start before adjusting generation. Keep touch controls and camera follow for 2b if needed.
 
 ## Intent
 
@@ -14,7 +17,7 @@ Explore painterly 2.5D with sculpted black stone, luminous sky, drowned industri
 
 ## Small playable steps
 
-1. **Generate** — reproducible, visibly different terrain layouts with standable starts. See Next above.
+1. **Generate** — reproducible, visibly different terrain layouts with standable starts. Complete.
 2. **Move** — walk, jump and traverse those seeds on keyboard and touch. Check reachability, camera and legibility.
 3. **Play a duel** — two local players can take turns, reshape terrain, displace each other, win and rematch on the same or a new seed.
 4. **Play a squad match** — restore the multiplayer rhythm in small passes. Compare movement, rope, turn pacing, supplies and rising water to the reference.

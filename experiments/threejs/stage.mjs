@@ -36,8 +36,8 @@ export function sheet(scale) {
 function sky(p,a,images) {
   const {g,rect,stamp,poly,line,gradient,oval,glow}=p
   const r=random(a.seed^0xa73f), mx=r.int(500,1240), my=r.int(513,600), rad=r.int(106,148)
-  const hue=r.pick(['#e73557','#e12555','#b93864','#d03850','#c92658'])
-  rect(0,-160,W,TOP+170,gradient(0,-80,0,TOP,'#7ca8b3','#b27991','#f48b85',hue,'#261630'))
+  const hue=r.pick(['#d82053','#e21550','#963567','#b53652','#c01553'])
+  rect(0,-160,W,TOP+170,gradient(0,-80,0,TOP,'#7ca8b3','#b27991','#db7083',hue,'#19172d'))
   glow(mx,my,580,460,'#ff394c7a')
   const flip=r()<.5
   stamp(images.clouds,0,100,W,785,.5,flip)
@@ -45,16 +45,17 @@ function sky(p,a,images) {
   g.beginPath();g.arc(mx,my,rad,0,Math.PI*2);g.clip()
   rect(mx-rad,my-rad,2*rad,rad*2,'#bc143e')
   g.globalCompositeOperation='screen'
-  stamp(images.moon,mx-rad-4,my-rad-4,2*rad+8,2*rad+8)
+  stamp(images.moon,mx-rad-11,my-rad-11,2*rad+22,2*rad+22)
   g.globalCompositeOperation='lighter'
-  stamp(images.moon,mx-rad-4,my-rad-4,2*rad+8,2*rad+8,.51)
+  stamp(images.moon,mx-rad-11,my-rad-11,2*rad+22,2*rad+22,.51)
   g.restore()
+  glow(mx,my,rad*1.42,rad*1.42,'#ff003b1d')
   stamp(images.clouds,-20,r.int(65,160),W+50,650,.46,!flip)
   function tower(x,y,w,col){
     rect(x-w/2,-8,w,y+8,col)
     for(let j=-2;j<=2;j++){
       const tx=x+j*w*.24, ty=y+(2-Math.abs(j))*w*.56+r()*w*.44
-      rect(tx-w*.063,y-w,w*.126,ty-y+w,col)
+      rect(tx-w*.063,y,w*.126,ty-y,col)
       poly([[tx-w*.084,ty],[tx,ty+w*(j===0?1.3:.54)],[tx+w*.084,ty]],col)
     }
     for(let j=0;j<12;j++)rect(x+r()*(w-6)-w/2+2,y-r()*104,1+r(),r.int(2,16),'#ff659860')
@@ -64,7 +65,7 @@ function sky(p,a,images) {
   g.restore()
   stamp(images.far,-85,15,W+175,610,.95,flip)
   rect(0,0,W,420,gradient(0,0,0,420,'#68b2c2','#4f718a7e','#ac496900'))
-  g.save();g.globalAlpha=.5
+  g.save();g.globalAlpha=.37
   for(let k=0;k<4;k++){
     const x=r.int(-90,1530), y=r.int(208,343), n=r.int(3,7), s=r.int(42,64), col='#29273e'
     for(let j=0;j<n;j++){
@@ -142,7 +143,7 @@ function rose(p,x,y,w,tint) {
   oval(0,0,w-3,w-3,tint+'75',1.5)
   for(let i=0;i<12;i++){
     g.rotate(Math.PI/6)
-    oval(0,w*.62,w*.147,w*.276,tint+'94')
+    oval(0,w*.62,w*.147,w*.276,tint+'71')
     oval(0,w*.62,w*.147,w*.276,'#090c18',1.65)
     line([[0,0],[w*.18,w*.78]],seam,1.2)
   }
@@ -172,7 +173,72 @@ function machinery(p,x,y,w,h,team) {
   g.restore()
 }
 
+// Small remnants on the far side of a gallery. These never change a standing point.
+function remnant(p,r,kind,l,b,y,team){
+  const {poly,line,rect,oval,gradient,glow}=p
+  const x=(l+b)/2,w=b-l,tint=team?'#28d6fc':'#fa245b'
+  const trim=team?'#6e8ba2':'#997181'
+  if(kind==='bell'){
+    const peak=y+r.int(98,127)
+    const a=gothic(x,y,w*.62,peak-y)
+    line(a,iron,18);line(a,'#483441',10);line(a,'#171421',7);line(a,trim,1.4)
+    for(const d of [-1,1]){
+      const u=x+d*w*.33
+      pillar(p,u,y,peak-12,13)
+      poly([[u-8,peak-13],[u,peak+8],[u+8,peak-13]],iron)
+      line([[u-8,peak-13],[u,peak+8]],trim)
+    }
+    const v=peak-60
+    line([[x,peak],[x,v+17]],iron,3)
+    oval(x,v-9,4,5,'#130f1b')
+    poly([[-18,-7],[-16,-4],[-12,2],[-9,18],[-4,22],[4,22],[9,18],[12,2],[16,-4],[18,-7]].map(([a,b])=>[x+a,v+b]),
+      gradient(x-16,v,x+16,v,'#926251','#4c3032','#150f1b','#241928','#0b0914'))
+    for(const j of [-6,-3,15])line([[x-(j<0?17:9),v+j],[x+(j<0?17:9),v+j]],'#856255',1.4)
+    line([[x-15,v-3],[x-9,v+4],[x-6,v+16]],'#d0a181',1.1)
+  } else if(kind==='kiln'){
+    for(let i=0;i<3;i++){
+      const u=x+(i-1)*w*.227, h=(i===1?r.int(79,124):r.int(29,73)),v=y+h,s=r.int(9,14)
+      const pipe=gradient(u-s,y,u+s,y,trim,'#403546','#15101f','#0b0d17','#352734')
+      poly([[u-s-3,y],[u-s+1,v],[u+s-1,v],[u+s+3,y]],pipe)
+      for(const j of [y+6,v-15,v-5]){
+        rect(u-s-2,j,s*2+4,5,pipe);rect(u-s-2,j+4,s*2+4,1,trim)
+      }
+      oval(u,v,s+2,2,iron)
+      for(let j=-1;j<=1;j++)rect(u+5*j-1,v-12,2,5,tint)
+      glow(u,v-8,30,24,tint+'3f')
+    }
+    chain(p,l,y+8,x,y+28,10)
+  } else if(kind==='spire'){
+    const peak=y+r.int(128,179)
+    pillar(p,x,y,peak-54,23)
+    for(const d of [-1,1]){
+      const a=x+d*17
+      pillar(p,a,y,peak-81,11)
+      poly([[a-7,peak-80],[a,peak-43],[a+7,peak-80]],iron)
+      line([[a-7,peak-80],[a,peak-44]],trim)
+    }
+    poly([[x-16,peak-55],[x,peak+8],[x+16,peak-55]],iron)
+    poly([[x-13,peak-52],[x,peak+7],[x-4,peak-51]],'#675466')
+    flag(p,x,y+72,team,r,.63)
+  } else {
+    // Masonry continuing up one side of a breached wall.
+    const left=r()<.5
+    for(let j=0;j<5;j++){
+      const h=r.int(6,14)+Math.max(0,3-j)*r.int(8,17)
+      const u=left?l+j*15:b-j*15-15
+      rect(u,y,15,h,'#171625')
+      for(let k=0;k<h;k+=10){
+        rect(u+1,y+k,13,9,r.pick(['#262330','#30283a','#201e2f']))
+        rect(u,y+k+9,14,1,'#554051')
+      }
+      line([[u,y+h],[u+5,y+h+3],[u+14,y+h]],trim,1.4)
+    }
+  }
+}
+
 function dress(p,a,r) {
+  const details=random(a.seed^0x3c02a)
+  const roofTypes=['rose','kiln','bell','spire','ruin']
   const {g,rect,poly,line,gradient,glow,path,oval}=p
   const galleries=a.terrain.filter(t=>t.kind==='gallery')
   function highest(x,g) {
@@ -199,7 +265,7 @@ function dress(p,a,r) {
           for(let k=-1;k<=1;k++){
             const wx=m+k*ww*1.5, bot=base+5, height=Math.max(24,rise*.67-(k?24:8))
             const slit=gothic(wx,bot,ww,height)
-            poly(slit,gradient(wx,bot,wx,bot+height,color+'23',color+'c5',color+'90'))
+            poly(slit,gradient(wx,bot,wx,bot+height,color+'23',color+'9c',color+'90'))
             line(slit,seam,2.3);rect(wx-1,bot,2,height,iron)
             for(let v=bot+14;v<bot+height-12;v+=18)rect(wx-ww/2,v,ww,1.5,seam)
           }
@@ -216,18 +282,25 @@ function dress(p,a,r) {
           line([[x+d*7,y-97],[x+d*8,y-69],[x+d*13,y-51],[x+d*25,y-31],[x+d*41,y-20]],iron,6)
         }
       }
-      if(r()<.26 && rise>113)lantern(p,m,y-68,54)
-      else if(r()<.26)chain(p,l+5,y-27,b-5,y-29,r.int(44,72))
+      const occupied=a.starts.some(u=>u.x>l&&u.x<b&&u.y===base)
+      if(r()<.22 && rise>113 && !occupied)lantern(p,m,y-68,54)
+      else if(r()<.26){
+        const sag=r.int(44,72)
+        if(!occupied || rise-sag>104)chain(p,l+5,y-27,b-5,y-29,sag)
+      }
       if(r()<.25)flag(p,l+5,y-16,team,r,.87)
     }
     const slots=cuts.slice(1).map((v,j)=>[cuts[j],v]).filter(([l,b])=>
       !galleries.some(g=>g.y>y&&g.left<b&&g.right>l)&&!a.starts.some(u=>u.y===y&&u.x>l&&u.x<b))
     if(slots.length && r()<.82 && y<500){
       const [l,b]=r.pick(slots),x=(l+b)/2,w=b-l-15,h=r.int(110,162)
+      const kind=roofTypes.length?roofTypes.splice(details.int(0,roofTypes.length-1),1)[0]:'ruin'
+      if(kind!=='rose')remnant(p,details,kind,l,b,y,team)
+      else{
       const arc=gothic(x,y,w,h)
       g.save()
       const broken=r()<.42
-      if(broken){path([[l-25,y-8],[b+30,y-8],[b+15,y+h*.27],[x+14,y+h*.52],[x+24,y+h*.6],[l+36,y+h+20],[l-25,y+h+45]]);g.closePath();g.clip()}
+      if(broken){path([[l-25,y-8],[b+30,y-8],[b+15,y+h*.27],[b-8,y+h*.28],[b-5,y+h*.34],[x+20,y+h*.41],[x+21,y+h*.52],[x+11,y+h*.51],[x+14,y+h*.58],[x+7,y+h*.65],[x+2,y+h*.64],[x-7,y+h*.81],[x-17,y+h*.8],[l+36,y+h+20],[l-25,y+h+45]]);g.closePath();g.clip()}
       line(arc,seam,18);line(arc,'#382f41',12);line(arc,'#150f20',5);line(arc,'#8c6576',1.2)
       const rr=w*.31
       rose(p,x,y+h-rr-13,rr,color)
@@ -244,6 +317,7 @@ function dress(p,a,r) {
       }
       g.restore()
       if(!broken && r()<.7) flag(p,l+6,y+h-26,team,r,.86)
+      }
     }
     for(const x of cuts) if(!galleries.some(g=>g.y>y&&x>=g.left&&x<=g.right)&&r()<.5){
       const h=r.int(14,36)
@@ -252,6 +326,9 @@ function dress(p,a,r) {
       oval(x,y+h+11,2.7,3.5,'#1a1123')
     }
   }
+  // Faint cold reflected light near the water and a dark storm ceiling.
+  rect(0,0,W,95,gradient(0,0,0,95,'#4492bc45','#4492bc00'))
+  rect(0,TOP-112,W,112,gradient(0,TOP-112,0,TOP,'#100d1e00','#190f22af'))
   const lower=galleries.filter(t=>t.level===1)
   for(let i=1;i<lower.length;i++){
     const a=lower[i-1],b=lower[i],gap=b.left-a.right

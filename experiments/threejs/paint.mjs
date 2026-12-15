@@ -1,8 +1,7 @@
 import {W,random} from "./arena.mjs"
-import {sheet} from "./stage.mjs"
+import {sheet,gothic} from "./stage.mjs"
 export {backdrop} from "./stage.mjs"
 const iron="#100e1b", seam="#090c16"
-import {gothic} from "./stage.mjs"
 
 const stone=['#242438','#262538','#171a27','#2c2938','#211e2e','#201d2d','#191827','#22202f']
 const rock=['#191827','#161929','#131625','#232132','#262132','#141725','#1e1d2b','#221f2e','#1a1725']
@@ -27,7 +26,7 @@ function rubble(p,r,x,y,w,h) {
   line([ridge[0],ridge[1],ridge[2]],'#ac8ca446',1.1)
 }
 function cliff(p,r,t){
-  const {g,line,poly,gradient,rect,glow}=p
+  const {line,poly,gradient,rect,glow}=p
   const {left,right,top,high}=t
   rect(left,-60,right-left,high+80,'#131320')
   // Offset the fracture courses to break the grid. Cut with the actual skyline.
@@ -70,6 +69,12 @@ function cliff(p,r,t){
       for(let j=-2;j<=2;j++)rect(cx+j*9-2,0,3,h-12-Math.abs(j)*6,'#2a2736')
       glow(cx,0,58,42,col+'3f')
     }
+  }
+  // Fractures and smaller scree break up the broad rock planes.
+  for(let q=0;q<(right-left)*high/510;q++){
+    const x=left+r()*(right-left),y=r()*high
+    rubble(p,r,x,y,r.int(3,14),r.int(2,7))
+    if(r()<.27)line([[x-6,y+13],[x+7,y],[x+4,y-6],[x+12,y-20]],'#090a18ab',1.7)
   }
   line(top,edge(left)+'68',3.6)
   line(top,'#f6d4c9ca',1.3)
@@ -190,7 +195,7 @@ export function cast(arena,scale) {
   const p=sheet(scale)
   for(const {team,x,y} of arena.starts) {
     const color=team?'#06dcff':'#ff2364'
-    p.glow(x,y+17,93,70,color+'48')
+    p.glow(x,y+17,89,68,color+'57')
     trooper(p,x,y,team)
   }
   return p.c

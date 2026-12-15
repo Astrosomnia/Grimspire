@@ -33,7 +33,7 @@ void main(){
    vec3 mirror=ink(vec2(x,y));
    vec3 deep=vec3(.012,.031,.072)+vec3(.025,.081,.106)*exp(-.05*d);
    float dapple=hash(vec2(floor(p.x*.017+offset*7.+time*.09),band));
-   col=mix(mirror*(.68+.32*dapple),deep,min(.87,.34+d*.0045));
+   col=mix(mirror*(.76+.36*dapple),deep,min(.87,.34+d*.0045));
    col+=smoothstep(.72,1.,w*w2)*vec3(.25,.36,.44)*(.16+.62*dapple)*exp(-.018*d);
    col+=step(.95,dapple)*vec3(.12,.34,.44)*.34*exp(-.01*d);
    col+=vec3(.24,.39,.52)*exp(-d*.93);
@@ -47,11 +47,11 @@ void main(){
    loc.x+=.07*sin(time*.9+rnd*60.);
    float dist=length(loc*vec2(1.,.78));
    col+=mix(vec3(1.,.46,.33),vec3(.21,.89,1.),smoothstep(650.,1350.,p.x))*
-       intensity*(smoothstep(.016,.003,dist)+.23*exp(-dist*13.));
+       intensity*((1.-smoothstep(.003,.016,dist))+.23*exp(-dist*13.));
  }
  vec2 edge=(local-.5)*2.;
  col*=1.-.185*pow(dot(edge,edge)*.55,2.);
- col+=(hash(floor(gl_FragCoord.xy))-.5)*.017;
+ col+=(hash(floor(gl_FragCoord.xy))-.5)*.013;
  gl_FragColor=vec4(col,1.);
 }`
 
@@ -86,7 +86,7 @@ function stage(canvas) {
       mesh.position.set(W/2,TOP-H/2,z);mesh.renderOrder=z
       world.add(mesh)
     }
-    // Opaque scene planes are explicitly ordered against the projected faces.
+    // Flat layers and the projected faces share one explicit render order.
     layer(backdrop(arena,images,scale),-120)
     const stone=tex(surfaces(arena,scale))
     const material=own(new THREE.ShaderMaterial({
@@ -122,7 +122,7 @@ function stage(canvas) {
             c*=.66+.34*seam;
             c+=rim*top*(.42*exp(-abs(depth+28.)*.54)+.19*exp(-abs(depth)*.34));
           }
-          c+=rim*.19*exp(-abs(world.y)*.045);
+          c+=rim*.24*exp(-abs(world.y)*.043);
           float grainA=grain(floor(world*1.7+depth));
           c+=(grainA-.5)*.037;
           gl_FragColor=vec4(c,1.);
