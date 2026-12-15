@@ -980,7 +980,11 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0
       const tx=(x,y)=>[ox+x*k,oy+y*k],shape=(gg,o)=>{gg.beginPath();if(o.k==='r'){const[a,b]=tx(o.x,o.y);gg.rect(a,b,o.w*k,o.h*k)}else if(o.k==='c'){const[a,b]=tx(o.x,o.y);gg.arc(a,b,o.r*k,0,7)}else{o.p.forEach((q,i)=>{const[a,b]=tx(q[0],q[1]);i?gg.lineTo(a,b):gg.moveTo(a,b)});gg.closePath()}gg.fill()};
       bctx.fillStyle='#1d2029';for(const o of L.back||[])shape(bctx,o);
       // (15 Dec, Jarred: too dark inside) every other room bay gets a low warm light so the rooms read as rooms
-      {let i=0;for(const o of L.back||[]){if(o.k!=='r'||o.sk==='BK72')continue;if(i++%2)continue;const[a,b]=tx(o.x+o.w/2,o.y+o.h*.38);(NS.roomLights=NS.roomLights||[]).push({x:a,y:b,r:o.w*k*1.05,c:[255,186,120],i:.5,h:.04,ph:i})}}bctx.globalCompositeOperation='destination-out';for(const o of L.backCut||[])shape(bctx,o);bctx.globalCompositeOperation='source-over';
+      // (15 Dec) the room's own light comes from its furnishing: sconce, candles, censer, chandelier, forge; where a bay has none,
+      // a faint fill so the room still reads
+      {const LT={BK144:[6,4,70,.55],BK145:[8,3,64,.5],BK146:[8,42,80,.5],BK147:[24,30,130,.65],BK152:[28,14,70,.45]},lit=[];NS.roomLights=NS.roomLights||[];
+       for(const a of[...(L.art||[]),...(L.artBack||[])]){const q=LT[a.code];if(!q)continue;const[x,y]=tx(a.x+q[0],a.y+q[1]);lit.push([a.x+q[0],a.y+q[1]]);NS.roomLights.push({x,y,r:q[2]*k,c:[255,178,100],i:q[3],h:.05,ph:NS.roomLights.length})}
+       let i=0;for(const o of L.back||[]){if(o.k!=='r'||o.sk==='BK72'||o.w<60)continue;if(lit.some(([x,y])=>x>=o.x&&x<=o.x+o.w&&y>=o.y-40&&y<=o.y+o.h+10))continue;if(i++%2)continue;const[a,b]=tx(o.x+o.w/2,o.y+o.h*.38);NS.roomLights.push({x:a,y:b,r:o.w*k*.9,c:[255,186,120],i:.3,h:.04,ph:i})}}bctx.globalCompositeOperation='destination-out';for(const o of L.backCut||[])shape(bctx,o);bctx.globalCompositeOperation='source-over';
       both(gg=>{for(const o of L.body||[])shape(gg,o);gg.globalCompositeOperation='destination-out';for(const o of L.cut||[])shape(gg,o);gg.globalCompositeOperation='source-over';for(const o of L.rub||[])shape(gg,o);
         for(const o of L.rung||[]){const[a,b]=tx(o.x,o.y),rx=Math.round(a),ry=Math.round(b),rw=Math.max(8,Math.round(o.w*k));gg.fillRect(rx,ry,rw,3);NS.labRungs.push([rx,ry,rw])}});
       if(NS.bk)labSkin(L,tx,k);

@@ -18,6 +18,32 @@ OUT = os.path.join(ROOT, 'art', 'experiments', 'bay-kit')
 LAYERS = ('body', 'height', 'back', 'guts', 'emis', 'cloth', 'trim')
 
 
+# (15 Dec) The kit's stone values. A colour within 3 of one of these is the same stone drawn a shade off: snap it, so a
+# roof on a wall doesn't show a seam under the lights. Anything further away is a deliberate colour and is left alone.
+KIT = [(0x1c,0x22,0x2b),(0x14,0x1a,0x22),(0x18,0x1e,0x27),(0x1f,0x26,0x2f),(0x10,0x15,0x1d),(0x2c,0x34,0x3f),(0x27,0x2f,0x39),(0x23,0x2a,0x34),(0x31,0x3a,0x46),(0x0c,0x11,0x18)]
+
+
+def snap_kit(raw):
+    import io
+    from PIL import Image
+    im = Image.open(io.BytesIO(raw)).convert('RGBA')
+    cols = {c[:3] for n, c in (im.getcolors(1 << 20) or []) if c[3]}
+    m = {}
+    for c in cols:
+        k = min(KIT, key=lambda q: sum((a - b) ** 2 for a, b in zip(c, q)))
+        if 0 < sum((a - b) ** 2 for a, b in zip(c, k)) <= 9:
+            m[c] = k
+    if not m:
+        return raw
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, al = px[x, y]
+            if al and (r, g, b) in m:
+                px[x, y] = m[(r, g, b)] + (al,)
+    out = io.BytesIO(); im.save(out, 'PNG'); return out.getvalue()
+
+
 def git_show(ref, path):
     return subprocess.run(['git', '-C', ROOT, 'show', f'{ref}:{path}'], check=True, capture_output=True).stdout
 
@@ -50,6 +76,8 @@ def main():
             if not v or not str(v).startswith('data:image/png;base64,'):
                 continue
             raw = base64.b64decode(v.split(',', 1)[1])
+            if ly in ('body', 'back'):
+                raw = snap_kit(raw)
             if ly == 'body' and len(raw) < 200 and fr.get('back'):
                 pass  # an empty Body on a Back-only part is still written; the lab ignores it
             fn = f'{vid}_{ly}.png'
