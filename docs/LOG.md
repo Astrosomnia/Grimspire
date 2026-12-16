@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-17 · Claude · Skyline revisions and drowned-city atmosphere live
+
+- **Plates:** SKY01–08 from [cd35445](https://github.com/Astrosomnia/Grimspire/commit/cd35445881c6c2c59e058b8b0461df1667834e10) written into the live payload (revision `20261217T080000Z-skyline`), same sizes and identities; the GV 88 relic art is kept. Receipt: `art/integrations/20261217-skyline.json`.
+- **Atmosphere** (per [SKYLINE-ATMOSPHERE.md](SKYLINE-ATMOSPHERE.md)):
+  - Sky near-black overhead with a cold blue horizon; the moon light and water glint are cold white in ordinary play and still turn to blood in sudden death.
+  - The moon is now a fixed share of the screen (12% of the short edge), so it no longer balloons when you zoom in, with cloud bands drifting across the disc; clouds desaturated.
+  - Plate tints, window strength and blood tints from the study's table; each band has a second blood bake that fades in with sudden death.
+  - Low mist in broad, slowly drifting patches against each band's waterline; the old tall haze is at 40% so roof edges stay clear. Distant landmark windows dimmed (0.8 → 0.5).
+- **Readability** (Jarred's watch-out): checked at normal and wide zoom, sudden death and a 844×390 phone. Troopers and play stone read better than before, because the backdrop behind them is now darker and greyer rather than pink, so no extra fog was needed.
+- Render only: sim output identical to the previous build, map hashes match, art tests pass. GV unchanged (89).
+
 ## 2026-12-17 · ChatGPT · Approved skyline revisions and atmosphere references
 
 - Jarred approved SKY01–08 and the lighting direction. [Saved eight versions to the Forge](https://github.com/Astrosomnia/Grimspire/commit/cd35445881c6c2c59e058b8b0461df1667834e10) under the existing identities. Verified the uploaded files and preserved all 671 previous entries. No game payload change.
