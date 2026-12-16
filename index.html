@@ -3387,7 +3387,7 @@ function tryFire(){
     case'grapnel':if(t.air){S.charging=true;S.charge=t.lastPow.grapnel??.75;launch();return}S.charging=true;S.charge=0;return;
     case'votive':{const v=votiveOf(S.team);if(v){if(S.fired)return;votiveBlow(v);if(!(ammoOf(S.team,w)>0)){S.weapon[S.team]=S.lastAtk[S.team]||'mortar';S.shots=curW().shots||1}updWeapUI();return}
       if(t.air)return;S.charging=true;S.charge=0;return}
-    case'moth':{if(t.air)return;useAmmo(w);let[ox,oy,dx,dy]=origin(t);if(isSolid(ox,oy)){ox=t.x;oy=t.y-14}S.moth={x:ox,y:oy,h:Math.atan2(dy,dx),t:MOTH.life,age:0,anim:0,owner:t,f:null,ft:0};
+    case'moth':{if(t.air)return;useAmmo(w);let[ox,oy]=lanternAt(t);if(isSolid(ox,oy)){ox=t.x;oy=t.y-14}S.moth={x:ox,y:oy,h:Math.atan2(-1,t.face*.6),t:MOTH.life,age:0,anim:0,owner:t,f:null,ft:0};
       S.lastAtk[S.team]=S.lastAtk[S.team]||'mortar';sfx('zap');finish();return}
     case'hook':{if(t.air)return;useAmmo(w);hookShot(t);finish();return}
     case'cherub':{if(t.air)return;useAmmo(w);cherubGiggle();S.cherub={x:t.x+t.face*12,y:t.y-24,vx:t.face*70,vy:-70,t:CHERUB.fuel,anim:0,dir:t.face,ax:0,ay:0,owner:t,stuck:0,lx:t.x,ly:t.y};
@@ -3749,7 +3749,8 @@ function drawRisen(t){const k=scale*DPR,bw=44,bh=44,pw=Math.ceil(bw*k),ph=Math.c
   ctx.save();ctx.globalAlpha=.22*fk;ctx.drawImage(RZ.b,x0,y0,sw,sh);ctx.globalAlpha=fk;ctx.shadowColor='#ff2b3d';ctx.shadowBlur=6;ctx.drawImage(RZ.c,x0,y0,sw,sh);ctx.shadowBlur=0;
   ctx.globalAlpha=.3*fk;ctx.fillStyle='#ff4a5a';for(let y=t.y-BH-2;y<t.y;y+=2.2)ctx.fillRect(t.x-7,y+((time*12)%2.2),14,.5);ctx.restore()}
 // (17 Dec, Jarred) holding the Moth: a small lantern held out in front, lit, with the moth looping round it. Fire and it peels off.
-const lanternAt=t=>{const[dx,dy]=aimVec(t);return[t.x+dx*9,t.y-12+dy*9+4]};
+// (17 Dec, Jarred) the lantern isn't aimed: it's held aloft, the arm at a fixed angle
+const LANTERN_ARM=-1.05,lanternAt=t=>[t.x+Math.cos(LANTERN_ARM)*t.face*9,t.y-12+Math.sin(LANTERN_ARM)*9+4];
 function drawLanternMoth(){const t=S.active;if(!t||!t.alive||S.moth||t.haul||curW().id!=='moth'||!(S.phase==='aim'||S.phase==='retreat'))return;
   const[lx,ly]=lanternAt(t),a=time*5.2,rx=7+1.5*Math.sin(time*1.7),ry=4.5+1.2*Math.sin(time*2.3),mx=lx+Math.cos(a)*rx+Math.sin(time*11)*.8,my=ly-1+Math.sin(a)*ry+Math.cos(time*13)*.8;
   drawMothAt(mx,my,Math.atan2(Math.cos(a)*ry,-Math.sin(a)*rx),time*1.3,.75)}
@@ -5372,11 +5373,12 @@ function drawTrooper(t){if(!SPR.ready)return drawTrooperProc(t);
   if(posed||t.wet){ctx.restore();return}
   // the jump pack needs no hand: the arm hangs at the side
   if(act&&t.kind===undefined&&(curW().kind==='jet'||curW().id==='drone'||curW().id==='pod')){/* (13 Nov, Jarred) the drone and Godfall need no hand either */if(typeof labDrawRestArm==='function')labDrawRestArm();ctx.restore();return}
-  ctx.translate(1.5,-12);ctx.rotate(hl?-Math.PI/2:t.aim);{const kk=RECOIL.get(t);if(kk!==undefined){const a=(time-kk)/.16;if(a>=0&&a<1)ctx.translate(-3.4*(1-a)*(1-a),0)}}
+  const armA=hl?-Math.PI/2:(act&&!t.kind&&curW().id==='moth')?LANTERN_ARM:t.aim;
+  ctx.translate(1.5,-12);ctx.rotate(armA);{const kk=RECOIL.get(t);if(kk!==undefined){const a=(time-kk)/.16;if(a>=0&&a<1)ctx.translate(-3.4*(1-a)*(1-a),0)}}
   if(t.kind==='martyr'){prop('martyr',artW('martyr')/2,artH('martyr')*.7,1.6,Math.sin(t.t*(10+t.t*14))>0);ctx.restore();return}
   const k=act?curW():null,id=k?HELD[k.id]:'rail';
   // the Moth's lantern (placeholder until the W25 art): hangs from the hand, upright whatever the aim
-  if(k&&k.id==='moth'){ctx.translate(9,0);ctx.rotate(-(hl?-Math.PI/2:t.aim));ctx.strokeStyle='#3a3530';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(0,1.5);ctx.stroke();
+  if(k&&k.id==='moth'){ctx.translate(9,0);ctx.rotate(-armA);ctx.strokeStyle='#3a3530';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(0,1.5);ctx.stroke();
     const on=!S.moth;ctx.fillStyle='#1c1a1f';ctx.fillRect(-2.6,1.5,5.2,1.2);ctx.fillRect(-2.2,7.3,4.4,1.2);ctx.shadowColor='#cbbcff';ctx.shadowBlur=on?9:0;ctx.fillStyle=on?'#efe6ff':'#5a5266';ctx.fillRect(-1.8,2.7,3.6,4.6);
     ctx.shadowBlur=0;ctx.fillStyle='#2a2630';ctx.fillRect(-2.4,2.7,.8,4.6);ctx.fillRect(1.6,2.7,.8,4.6);ctx.restore();return}
   if(id&&SPR.P[id]){for(const i of[0,1])if(rimSet(i,.5))drawWeapSpr(id,true);ctx.shadowColor='transparent';ctx.shadowOffsetX=ctx.shadowOffsetY=0}
@@ -5568,7 +5570,7 @@ function render(dt){
     const t=S.active,w=curW();
     if(t&&t.alive&&(S.phase==='aim'||S.phase==='retreat')){const col=TEAM[t.team].col,y=t.y-30-22*s+Math.sin(time*6)*2*s;
       ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(t.x-5*s,y-6*s);ctx.lineTo(t.x+5*s,y-6*s);ctx.lineTo(t.x,y);ctx.fill()}
-    if(t&&t.alive&&S.phase==='aim'&&!S.jet&&!S.cherub&&!S.drone&&!S.moth&&!t.haul&&!S.hook){const col=TEAM[t.team].col;
+    if(t&&t.alive&&S.phase==='aim'&&!S.jet&&!S.cherub&&!S.drone&&!S.moth&&!t.haul&&!S.hook&&curW().id!=='moth'){const col=TEAM[t.team].col;
       if(w.kind==='target'&&S.target){const gy=surf(S.target.x);ctx.strokeStyle='rgba(255,60,60,.8)';ctx.lineWidth=1.2;ctx.setLineDash([5,7]);ctx.beginPath();ctx.moveTo(S.target.x,cam.y);ctx.lineTo(S.target.x,gy);ctx.stroke();ctx.setLineDash([]);
         ctx.beginPath();ctx.arc(S.target.x,gy,12,0,Math.PI*2);ctx.moveTo(S.target.x-20,gy);ctx.lineTo(S.target.x+20,gy);ctx.stroke()}
       else if(w.kind==='warp'&&S.target){const ok=warpValid(),c=ok?'150,230,255':'255,60,60';ctx.strokeStyle=`rgba(${c},.25)`;ctx.setLineDash([4,6]);ctx.beginPath();ctx.arc(t.x,t.y-12,520,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
@@ -5815,7 +5817,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=87;// bump on every release that changes the sim
+const GV=88;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

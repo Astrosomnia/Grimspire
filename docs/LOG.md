@@ -6,6 +6,11 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-17 · Claude · The Moth's lantern is held aloft, not aimed (GV 88)
+
+- Jarred: "you can't aim it; it's just held aloft in the hand". With the Moth selected the arm holds the lantern up at a fixed angle whatever the aim, and the aim reticle is hidden. The moth now leaves from the lantern, heading up and forward, then hunts as before.
+- `dsimarm`, `dsim2` identical; `dsim` no differences.
+
 ## 2026-12-17 · Claude · Training Grounds (Free Fire / Tactical Sim), the Doomsday flood, Grapnel mid-jump, the Moth's lantern, new bell and giggle (GV 87)
 
 - **Live on `main`** (Jarred: "Push live when ready").
