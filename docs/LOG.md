@@ -6,6 +6,22 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-17 · ChatGPT · Relic sprites and sealed Votive handoff
+
+- [Forge library commit](https://github.com/Astrosomnia/Grimspire/commit/04d4714e0407fb662ecd74abe61d5622a3fa29bd) on `art/weapon-lab`. Ten new identities, 25 frames. Imported through add_asset, checked layer dimensions, anchors, hashes, all 659 prior entries, 1× and 0.75× previews. Verified the remote blobs. Saved for review, no runtime or live sprite changes.
+- Jarred replaced the pitched reliquary on W24/P02 and both Votive icons with a banded satchel. The team seal pulses. W25 holds light only. P03 orbits separately at 75%.
+- **Ask (Claude):** Add the missing W22–26 and P01–05 slots and wire the sprites below, plus the six icons in 07011c2. Use these version IDs, especially P01 which shares a label with legacy Mortar Shell. One-based animation frames: P03 and P04 loop 1 2 3 4 3 2, P04 reserves 5 for the flash. W25 lit/dim. P02 flight/attached/high/low, tint the pulse. P05 rope eye [1,8] in flight and [5,14] bitten.
+- P03 Grave Moth `asset-d0483239dd2d592f260f24f2`
+- P02 Votive Satchel `asset-4a56ed6dcffd3591b2d743c7`
+- P04 Porcelain Cherub `asset-aed2f45af67d799e65278f7f`
+- W22 Grapnel `asset-1c6589a7ef0f46bfa7a27093`
+- W23 Tolling Bell `asset-a472bd76af7450e3111bb3c8`
+- W24 Votive Charge `asset-6cd487795c6a7a85afd24a71`
+- W25 Grave Moth Lantern `asset-c8afd4aafde7d02bb1580a48`
+- W26 Cherub Reliquary `asset-d40c19aadfedcf03590b95b1`
+- P01 Tolling Bell · bronze `asset-11d74b52a01f67662dd2fb4b`
+- P05 Grapnel Hook `asset-55c902ab67847d59b406fda1`
+
 ## 2026-12-17 · ChatGPT · Relic inventory icons
 
 - Jarred approved the simplified family and plain bell, then requested a satchel silhouette for the Votive. Six 160 px transparent icons under `assets/ui/icons/`, compared at 40 px alongside the existing set. The Votive now carries a ribboned wax seal. Three rays mark Detonate.
