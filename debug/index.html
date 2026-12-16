@@ -257,6 +257,7 @@ body.intitle #copy{display:block}
 #dbHp{width:62px}
 body.intitle #dbg{display:none}
 #setup{z-index:8}
+#trainM{z-index:8}
 #rep{z-index:9}
 .lnk{justify-self:start;background:none;border:0;padding:0;margin-top:2px;font:inherit;font-size:11px;letter-spacing:.06em;color:var(--ash);text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.75}
 .lnk:hover{opacity:1;color:var(--bone)}
@@ -433,6 +434,17 @@ body.intitle #dbg{display:none}
   </div>
 </div>
 
+<div class="modal" id="trainM" hidden>
+  <div class="apanel" style="max-width:420px" role="dialog" aria-label="Training Grounds">
+    <div class="ahead"><h2>Training Grounds</h2><button id="tgClose" type="button">Close</button></div>
+    <div class="pbtns">
+      <p class="how">A simulated run on the Ark. The Risen are the sim's own soldiers: down them and they build themselves again.</p>
+      <button class="go" id="tgFree" type="button">Free Fire<span>God mode. Every weapon, no clock, no turns, no limits</span></button>
+      <button class="go alt" id="tgTac" type="button">Tactical Sim<span>Real time. Weapons cool down, heavies set up, the Risen shoot back</span></button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="net" hidden>
   <div class="apanel" style="max-width:420px" role="dialog" aria-label="Online">
     <div class="ahead"><h2>Online</h2><button id="nClose" type="button">Close</button></div>
@@ -502,6 +514,7 @@ body.intitle #dbg{display:none}
       <button class="go alt" id="goHot" type="button">Commanders<span>2 to 4 players, pass the device</span></button>
       <button class="go alt" id="goRematch" type="button" hidden>Rematch<span>Same players, fresh ward</span></button>
       <button class="go alt" id="goNet" type="button">Online<span>Make a match, share the code</span></button>
+      <button class="go alt" id="goTrain" type="button">Training Grounds<span>Drills on the Ark, against the Risen</span></button>
     </div>
     <button class="lnk" id="goReport" type="button">Found a bug? File a field report</button>
   </div>
@@ -2902,21 +2915,33 @@ function tone(f0,f1,dur,gain,type){if(!AC||!soundOn())return;const o=AC.createOs
 // (16 Dec, Jarred) the Tolling Bell: a real bell's partials (hum, prime, minor-third tierce, quint, nominal), each a
 // beating pair, about 3 s. And the Cherub's giggle: sung "hee" syllables through two vowel formants, with a voice an
 // octave down under it and a short room on it, so it sounds a little wrong.
-function bellToll(){if(!AC||!soundOn())return;const t=AC.currentTime,F=98,out=AC.createGain();out.gain.value=1;out.connect(bus());
-  for(const[r,g,d]of[[.5,.26,3],[1,.3,2.6],[1.19,.12,2],[1.5,.07,1.6],[2,.15,1.8],[2.52,.05,1.1],[3,.035,.7]])for(const dt of[0,.7]){
-    const o=AC.createOscillator(),gn=AC.createGain();o.type='sine';o.frequency.value=F*r+dt*r;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g*.6,t+.006);gn.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(gn).connect(out);o.start(t);o.stop(t+d+.05)}
-  noise(.06,1800,.12,'bandpass')}
+let bellRev=null;
+function bellToll(){if(!AC||!soundOn())return;const t=AC.currentTime+.005,F=104,out=AC.createGain();out.gain.value=.8;out.connect(bus());
+  // a stone room on it: the toll hangs in the air
+  if(!bellRev){const n=AC.sampleRate*2.6|0,ir=AC.createBuffer(2,n,AC.sampleRate);let q=4242;for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++){q=(q*1103515245+12345)&0x7fffffff;d[i]=(q/0x3fffffff-1)*Math.pow(1-i/n,2.4)}}bellRev=AC.createConvolver();bellRev.buffer=ir;const w=AC.createGain();w.gain.value=.32;bellRev.connect(w).connect(bus())}
+  out.connect(bellRev);
+  const part=(f,g,d,typ)=>{const o=AC.createOscillator(),gn=AC.createGain();o.type=typ||'sine';o.frequency.value=f;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+.004);gn.gain.exponentialRampToValueAtTime(.0006,t+d);o.connect(gn).connect(out);o.start(t);o.stop(t+d+.05)};
+  // a church bell's partials (hum, prime, minor-third tierce, quint, nominal and the upper ones), each slightly off true and
+  // doubled a hair apart so they beat; the low ones ring longest
+  for(const[r,g,d]of[[.5,.3,3.2],[1,.26,2.9],[1.19,.15,2.3],[1.505,.08,1.8],[2.003,.17,2.1],[2.51,.07,1.3],[2.67,.06,1.1],[3.02,.05,.9],[4.17,.04,.6],[5.43,.025,.4]])
+    for(const dt of[0,.55]){part(F*r+dt*r,g*.55,d)}
+  // the brass: an FM clang (carrier to modulator 1 : 1.4) whose brightness falls away over a second and a half
+  {const c=AC.createOscillator(),m=AC.createOscillator(),mg=AC.createGain(),g=AC.createGain();c.frequency.value=F*2;m.frequency.value=F*2*1.4;
+    mg.gain.setValueAtTime(F*2*5,t);mg.gain.exponentialRampToValueAtTime(F*2*.2,t+1.6);m.connect(mg).connect(c.frequency);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.004);g.gain.exponentialRampToValueAtTime(.0006,t+2.4);c.connect(g).connect(out);c.start(t);m.start(t);c.stop(t+2.5);m.stop(t+2.5)}
+  // the strike
+  noise(.05,2600,.1,'bandpass')}
 let giggleRev=null;
-function cherubGiggle(soft){if(!AC||!soundOn())return;const t0=AC.currentTime,out=AC.createGain();out.gain.value=soft?1:2;/* the formant filters take most of the level */
+function cherubGiggle(soft){if(!AC||!soundOn())return;const t0=AC.currentTime+.01,out=AC.createGain(),lv=soft?1:2;/* the formant filters take most of the level */out.gain.setValueAtTime(0,t0-.01);out.gain.linearRampToValueAtTime(lv,t0+.04);/* (17 Dec) eased in: the first syllable started with a click */
   if(!giggleRev){const n=AC.sampleRate*1.1|0,ir=AC.createBuffer(2,n,AC.sampleRate);let q=12345;for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++){q=(q*1103515245+12345)&0x7fffffff;d[i]=(q/0x3fffffff-1)*Math.pow(1-i/n,3)}}/* no Math.random here: sounds run inside the sim */giggleRev=AC.createConvolver();giggleRev.buffer=ir;const w=AC.createGain();w.gain.value=.5;giggleRev.connect(w).connect(bus())}
   out.connect(bus());out.connect(giggleRev);
-  const f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter();f1.type=f2.type='bandpass';f1.frequency.value=320;f2.frequency.value=2600;f1.Q.value=4;f2.Q.value=6;f1.connect(out);f2.connect(out);
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3400;lp.connect(out);const f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter();f1.type=f2.type='bandpass';f1.frequency.value=320;f2.frequency.value=2600;f1.Q.value=4;f2.Q.value=6;f1.connect(lp);f2.connect(lp);
   const n=soft?3:5,base=soft?760:840;
   for(let k=0;k<n;k++){const ts=t0+k*.115,p=base*(1-k*.035)*(1+[.01,-.015,.02,-.005,.012][k]);
     for(const[mul,gv,typ]of[[1,.5,'sawtooth'],[.5,.18,'triangle']]){const o=AC.createOscillator(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();o.type=typ;
       o.frequency.setValueAtTime(p*mul*1.06,ts);o.frequency.exponentialRampToValueAtTime(p*mul*.9,ts+.08);lfo.frequency.value=23;lg.gain.value=p*mul*.03;lfo.connect(lg).connect(o.frequency);
-      g.gain.setValueAtTime(0,ts);g.gain.linearRampToValueAtTime(gv,ts+.012);g.gain.exponentialRampToValueAtTime(.001,ts+.085);o.connect(g);g.connect(f1);g.connect(f2);o.start(ts);o.stop(ts+.1);lfo.start(ts);lfo.stop(ts+.1)}}
-  noise(.04,5200,.05,'highpass')}
+      g.gain.setValueAtTime(0,ts);g.gain.linearRampToValueAtTime(gv,ts+.028);g.gain.exponentialRampToValueAtTime(.001,ts+.085);o.connect(g);g.connect(f1);g.connect(f2);o.start(ts);o.stop(ts+.1);lfo.start(ts);lfo.stop(ts+.1)}}
+  }
 function sfx(k,r){
   const gap={mineBeep:.09,zap:.18,clink:.1,jet:.09,cut:.08,fizz:.1,bolt:.03,flame:1.2,skid:.09,clank:.12,thud:.12,step:.1}[k];if(gap){if(time-(sfxT[k]||-9)<gap)return;sfxT[k]=time}
   switch(k){
@@ -2948,6 +2973,13 @@ function sfx(k,r){
     case'lance':tone(80,1200,.95,.12,'sawtooth');break;
     case'flame':noise(1.7,1400,.35,'bandpass');noise(1.7,500,.25);break;
     case'rise':tone(55,38,2.4,.35,'sawtooth');noise(2.4,200,.3);break;
+    // the flood: a rumble that swallows the music and cuts out dead when the water stops
+    case'flood':{if(!AC||!soundOn())break;const t0=AC.currentTime,D=FLOOD.dur;
+      if(MUS.out){const m=MUS.out.gain;m.cancelScheduledValues(t0);m.setTargetAtTime(MVOL*VOL.mus*.05,t0,.25);m.setTargetAtTime(MVOL*VOL.mus,t0+D+1.2,1.2)}
+      const g=AC.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.55,t0+D*.85);g.gain.setValueAtTime(.55,t0+D);g.gain.linearRampToValueAtTime(0,t0+D+.08);g.connect(bus());
+      const n=AC.sampleRate*(D+.2)|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let q=99;for(let i=0;i<n;i++){q=(q*1103515245+12345)&0x7fffffff;d[i]=q/0x3fffffff-1}
+      const src=AC.createBufferSource();src.buffer=b;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(90,t0);lp.frequency.linearRampToValueAtTime(260,t0+D);src.connect(lp).connect(g);src.start(t0);
+      const o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(34,t0);o.frequency.linearRampToValueAtTime(52,t0+D);const og=AC.createGain();og.gain.value=.35;const ol=AC.createBiquadFilter();ol.type='lowpass';ol.frequency.value=180;o.connect(ol).connect(og).connect(g);o.start(t0);o.stop(t0+D+.1);break}
     case'geiger':for(let i=0;i<5;i++)setTimeout(()=>noise(.012,5200,.22,'highpass'),i*38+RR()*30);break;
     case'ship':noise(3.2,300,.35);tone(90,70,3,.12,'sawtooth');break;
     case'pickup':tone(520,1040,.18,.08,'triangle');setTimeout(()=>tone(780,1560,.2,.06,'triangle'),90);break;
@@ -2980,6 +3012,7 @@ function newGame(mode,seed,cfg){if(seed===undefined)seed=(RR()*2147483647)|0;S.s
   inSim(()=>newGameInner(mode));buildHud()}
 function newGameInner(mode){
   setMusicMode('battle');
+  S.train=(S.cfg&&S.cfg.train)||null;if(!NS.labTestOn&&!S.train)document.body.classList.remove('labgod');
   S.mode=mode;sump=H-40;genTerrain();
   troopers=[];projs=[];corpses=[];parts=[];texts=[];tracers=[];graves=[];builds=[];beams=[];flashes=[];
   const xs=[],roll=TEAM.map(T=>{const a=T.names.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a});
@@ -2994,7 +3027,7 @@ function newGameInner(mode){
     xs.push(x);troopers.push({team,name:roll[team][i],x,y,vx:0,vy:0,hp:100,alive:true,face:x<W/2?1:-1,aim:-.45,air:false,anim:0,moving:false,lastPow:{}});
   }
   for(let tm=0;tm<4;tm++){S.ammo[tm]={};for(const w of ARS)if(w.ammo>=0)S.ammo[tm][w.id]=w.off?0:w.ammo}
-  crates=[];for(const w of NS.sewers||[])if(w.loot)crates.push({x:w.loot.x,y:w.loot.y,vy:0,type:'heavy',landed:false,para:false});ships=[];fires=[];flames=[];mines=[];votives=[];girders=[];zones=[];sentries=[];S.saw=S.mini=S.drone=S.pod=S.hook=S.cherub=S.moth=null;S.stag=false;S.turnN=0;S.rnd=0;statsReset();S.events=[];S.ev=null;S.slow=null;S.cine=0;S.punch=null;S.deathCam=null;S.hitstop=0;S.flame=null;
+  crates=[];for(const w of NS.sewers||[])if(w.loot)crates.push({x:w.loot.x,y:w.loot.y,vy:0,type:'heavy',landed:false,para:false});ships=[];fires=[];flames=[];mines=[];votives=[];girders=[];zones=[];sentries=[];S.saw=S.mini=S.drone=S.pod=S.hook=S.cherub=S.moth=S.flood=null;S.stag=false;S.turnN=0;S.rnd=0;statsReset();S.events=[];S.ev=null;S.slow=null;S.cine=0;S.punch=null;S.deathCam=null;S.hitstop=0;S.flame=null;
   const n0=S.order.length,first=Math.floor(Math.random()*n0);S.team=S.order[(first+n0-1)%n0];S.ptr=[-1,-1,-1,-1];SDSHOWN=false;SDT=-1e9;S.swapsLeft=[SWAPS,SWAPS,SWAPS,SWAPS];S.swapFrom=-1;S.fuseT=[3,3,3,3];S.weapon=['mortar','mortar','mortar','mortar'];S.lastAtk=['mortar','mortar','mortar','mortar'];S.deathCd=0;S.paused=false;
   $('#ov').hidden=true;$('#end').hidden=true;$('#end').classList.remove('reveal');document.querySelectorAll('.endEdge').forEach(e=>e.remove());$('#pause').hidden=true;document.body.classList.remove('intitle');preloadEnd();
   dressSeed=null;dressWard();if(window.GRIMSPIRE_SET_PIECES)setPiecesPlace();
@@ -3004,7 +3037,7 @@ function newGameInner(mode){
 function pickNext(team){const list=troopers.filter(t=>t.team===team);
   for(let k=1;k<=list.length;k++){const i=(S.ptr[team]+k)%list.length;if(list[i].alive){S.ptr[team]=i;return list[i]}}return null}
 function aliveGroups(){return new Set(troopers.filter(t=>t.alive).map(t=>S.ally?S.ally[t.team]:t.team))}
-function winCheck(){if(NS.labTestOn)return false;const g=aliveGroups();if(g.size<=1){gameOver(g.size?[...g][0]:-1);return true}return false}
+function winCheck(){if(NS.labTestOn||S.train)return false;const g=aliveGroups();if(g.size<=1){gameOver(g.size?[...g][0]:-1);return true}return false}
 function nextSide(f){const o=S.order,n=o.length,i=o.indexOf(f);for(let k=1;k<=n;k++){const g=o[(i+k+n)%n];if(troopers.some(t=>t.alive&&t.team===g))return g}return f}
 function nextTurn(){
   statTurnEnd();if(winCheck())return;
@@ -3102,6 +3135,7 @@ const canPick=()=>S.phase==='aim'&&!isCPU()&&!S.fired&&(!S.jet||S.jet.parked)&&!
 function selectWeapon(id){
   const w=WP[id];if(S.jet&&S.jet.parked&&w.kind==='jet'){S.weapon[S.team]=id;updWeapUI();return}
   if(!canPick()||!hasAmmo(w))return;if(w.kind==='jet'&&S.usedJet)return;if(S.jet&&S.jet.parked)S.jet=null;
+  if(S.train==='tac'&&S.weapon[S.team]!==id)S.setupT=TRAIN.setup[id]||0;
   S.weapon[S.team]=id;S.shots=w.shots||1;const t=S.active;if(t)t.wpn=id;
   if(w.kind==='target'){const foes=troopers.filter(o=>o.alive&&foe(o.team,t.team)).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x));S.target={x:foes[0]?foes[0].x:t.x+t.face*150,y:0}}
   else if(w.kind==='build')S.target={x:t.x+t.face*70,y:t.y-30};else if(w.kind==='warp')S.target={x:t.x+t.face*120,y:t.y-40};else S.target=null;
@@ -3215,8 +3249,8 @@ function shove(o,vx,vy){if(!o.alive)return;
   if(o.vy<-70){o.air=true;o.skid=false;o.y-=1}
   else if(Math.abs(o.vx)>28){o.skid=true;o.vy=0;if(Math.abs(o.vx)>150){o.down=Math.max(o.down||0,.7);o.downDir=Math.sign(o.vx)}}
   else{o.vx=0;o.vy=0}}
-function hurt(t,d,soft){if(d<=0||!t.alive)return;if(NS.labTestOn&&t===troopers[0])return;/* (15 Dec, Jarred) building-lab god mode */const was=t.hp;t.hp=Math.max(0,t.hp-d);statHurt(t,was-t.hp);if(was>0&&t.hp===0){slowmo(1.4);statKill(t)}sfx('clank');
-  if(!soft&&t===S.active&&(S.phase==='aim'||S.phase==='retreat')){if(S.phase==='aim')texts.push({x:t.x,y:t.y-58,txt:'Turn lost',life:1.6,col:BONE,small:true});S.phase='end';S.charging=false;S.jet=null;S.wait=0}const prev=texts.find(x=>x.who===t&&x.life>.85);if(prev){prev.dmg+=d;prev.txt='-'+prev.dmg;prev.life=1.5}else texts.push({x:t.x,y:t.y-38,txt:'-'+d,life:1.5,col:TEAM[t.team].col,who:t,dmg:d})}
+function hurt(t,d,soft){if(d<=0||!t.alive)return;if((NS.labTestOn||S.train==='free')&&t===troopers[0])return;/* (15 Dec, Jarred) building-lab god mode */const was=t.hp;t.hp=Math.max(0,t.hp-d);statHurt(t,was-t.hp);if(was>0&&t.hp===0){slowmo(1.4);statKill(t)}sfx('clank');
+  if(!soft&&!S.train&&t===S.active&&(S.phase==='aim'||S.phase==='retreat')){if(S.phase==='aim')texts.push({x:t.x,y:t.y-58,txt:'Turn lost',life:1.6,col:BONE,small:true});S.phase='end';S.charging=false;S.jet=null;S.wait=0}const prev=texts.find(x=>x.who===t&&x.life>.85);if(prev){prev.dmg+=d;prev.txt='-'+prev.dmg;prev.life=1.5}else texts.push({x:t.x,y:t.y-38,txt:'-'+d,life:1.5,col:TEAM[t.team].col,who:t,dmg:d})}
 function deathCam(x,y,d=1.7){S.deathCam={x:clamp(x,20,W-20),y:Math.min(y,sump-10),t:d}}
 const SEWERS_ON=!/(^#|&)nosewers\b/.test(location.hash),SEWER_CHANCE=1,SEW_ROOF=60,DEATH_HOLD=3.2,DEATH_LINGER=1.2;// the hold counts down only once the grave is up (Jarred 12 Nov: the camera left before it rose) // a killed trooper keeps the camera through their last act and the grave rising (grave at 1.75 s)
 function abyss(t){if(labSave(t))return;statKill(t,true);deathCam(t.x,t.y);t.alive=false;t.hp=0;t.wet=false;slowmo(1);texts.push({x:clamp(t.x,40,W-40),y:sump-40,txt:t.name+' · lost to the abyss',life:2.4,col:BONE,small:true});sfx('splash')}
@@ -3340,14 +3374,16 @@ function origin(t){const[dx,dy]=aimVec(t);return[t.x+dx*13,t.y-12+dy*13,dx,dy]}
 
 function tryFire(){
   const t=S.active,w=curW();
+  if(S.train&&!trainReady(w)){if(t)texts.push({x:t.x,y:t.y-52,txt:S.setupT>0?'Setting up':'Cooling',life:.7,col:BONE,small:true});return}
   // a parked jump pack lights up again on fire, using the fuel it has left
   if(t&&S.jet&&S.jet.parked&&w.kind==='jet'&&S.phase==='aim'){S.jet.parked=false;S.jet.age=0;t.air=true;t.vy=Math.min(t.vy,-80);t.y-=1;return}
   if(!t||!t.alive||S.phase!=='aim'||(!hasAmmo(w)&&!S.second&&!(w.kind==='rope'&&t.air&&t.ropeFree>0))||(S.jet&&!S.jet.parked)||t.rope||t.haul||S.hook||S.saw||S.mini||S.drone||S.pod||S.cherub||S.moth)return;
-  if(w.kind!=='jet'&&w.kind!=='build'&&w.kind!=='target'&&w.kind!=='rope'&&t.air)return;
+  if(w.kind!=='jet'&&w.kind!=='build'&&w.kind!=='target'&&w.kind!=='rope'&&w.kind!=='grapnel'&&t.air)return;
   S.camFree=false;
   switch(w.kind){
     case'shell':case'grenade':S.charging=true;S.charge=0;return;
-    case'grapnel':S.charging=true;S.charge=0;return;
+    // (17 Dec, Jarred) mid-jump there's no time to charge: it throws at once, at the strength you last used (the preview shows it)
+    case'grapnel':if(t.air){S.charging=true;S.charge=t.lastPow.grapnel??.75;launch();return}S.charging=true;S.charge=0;return;
     case'votive':{const v=votiveOf(S.team);if(v){if(S.fired)return;votiveBlow(v);if(!(ammoOf(S.team,w)>0)){S.weapon[S.team]=S.lastAtk[S.team]||'mortar';S.shots=curW().shots||1}updWeapUI();return}
       if(t.air)return;S.charging=true;S.charge=0;return}
     case'moth':{if(t.air)return;useAmmo(w);let[ox,oy,dx,dy]=origin(t);if(isSolid(ox,oy)){ox=t.x;oy=t.y-14}S.moth={x:ox,y:oy,h:Math.atan2(dy,dx),t:MOTH.life,age:0,anim:0,owner:t,f:null,ft:0};
@@ -3984,8 +4020,9 @@ function fizzle(p){const big=p.w.nuke||p.w.id==='sun';splash(p.x,sump);bubbles(p
 function detonate(p){const w=p.w;
   if(w.nuke){explode(p.x,p.y,w.r,w.dmg,{big:true,col:[255,230,180]});for(let i=0;i<40;i++)parts.push({k:'smoke',x:p.x+rnd(-40,40),y:p.y-rnd(0,60),vx:rnd(-30,30),vy:rnd(-140,-40),life:rnd(2,4),max:4,s:rnd(14,30),c:rnd(28,60)|0});
     {const R=w.r*1.45;zones.push({x:p.x,y:p.y+R*.25,r0:R,left:FALLOUT.turns})}
-    flash=1.6;if((S.rnd||0)<SD_ROUND){S.rnd=SD_ROUND;sdBanner()||banner('The sump rises','Sudden death','#9fb4d8')}else texts.push({x:p.x,y:p.y-60,txt:'The sump rises',life:2.4,col:BONE,small:true});
-    sump-=13*S.order.length;sfx('rise')}
+    flash=1.6;if(!S.train&&(S.rnd||0)<SD_ROUND){S.rnd=SD_ROUND;sdBanner()||banner('The sump rises','Sudden death','#9fb4d8')}
+    // (17 Dec, Jarred) the Doomsday flood: far more water than a round's rise, and you watch it come: slow, then faster
+    S.flood={x:p.x,t:0,from:sump,to:Math.max(60,sump-34*S.order.length)};sfx('flood')}
   else if(w.id==='sun'){explode(p.x,p.y,w.r,w.dmg,{col:[170,150,255],ring:[220,210,255],hot:true,v:[p.vx,p.vy],am:true});AMX=AM_FLASH}
   else if(w.toll)toll(p.x,p.y,w,p.owner);
   else explode(p.x,p.y,w.r,w.dmg,{v:[p.vx,p.vy]})}
@@ -4071,7 +4108,7 @@ function updParts(dt){
   for(let i=graves.length-1;i>=0;i--){const g=graves[i];if(g.body){g.dt=(g.dt||0)+dt;const u=(g.dt-1.1)/1.8;if(u>0&&u<1&&Math.random()<.7)parts.push({k:'mote',x:g.x+rnd(-11,11),y:g.y-rnd(0,8)*(1-u),vx:rnd(-8,8),vy:rnd(-30,-8),life:rnd(.6,1.4),max:1.4,col:TEAM[g.team].col});if(u>=1)g.body=null}if(g.rise!==undefined&&g.rise<1)g.rise=Math.min(1,g.rise+dt*1.6);if(!isSolid(g.x,g.y+1)){g.vy+=G*dt;g.y+=g.vy*dt;if(g.y>sump)graves.splice(i,1)}else g.vy=0}
   shake=Math.max(0,shake-dt*30);flash=Math.max(0,flash-dt*2.6);boom.t-=dt;
 }
-const settled=()=>!S.saw&&!S.mini&&!S.drone&&!S.pod&&!S.hook&&!S.cherub&&!S.moth&&votives.every(v=>v.stuck&&v.trig<0)&&sentries.every(q=>!q.burst&&!(q.queue&&q.queue.length))&&projs.length===0&&mines.every(m=>m.trig<0&&isSolid(m.x,m.y+1))&&!S.burst&&!S.cut&&!S.strike&&!S.flame&&flames.length===0&&builds.length===0&&ships.length===0&&crates.every(c=>c.landed)
+const settled=()=>!S.flood&&!S.saw&&!S.mini&&!S.drone&&!S.pod&&!S.hook&&!S.cherub&&!S.moth&&votives.every(v=>v.stuck&&v.trig<0)&&sentries.every(q=>!q.burst&&!(q.queue&&q.queue.length))&&projs.length===0&&mines.every(m=>m.trig<0&&isSolid(m.x,m.y+1))&&!S.burst&&!S.cut&&!S.strike&&!S.flame&&flames.length===0&&builds.length===0&&ships.length===0&&crates.every(c=>c.landed)
   &&!(S.gasq&&S.gasq.length)&&barrels.every(b=>!b.alive||(b.fuse<0&&isSolid(b.x,b.y+1)))&&troopers.every(t=>!t.alive||(!t.air&&!t.skid&&!(t.crouch>0)));
 
 /* ================= AI ================= */
@@ -4513,6 +4550,11 @@ $('#sGo').addEventListener('click',()=>{const cpu=SU.mode==='cpu';let facs;
 $('#goCpu').addEventListener('click',()=>openSetup('cpu'));
 for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>{if(!AC)initAudio()},{capture:true});
 $('#goHot').addEventListener('click',()=>openSetup('hot'));
+// (17 Dec, Jarred) Training Grounds: your faction against the Risen (drawn in the next faction's colours)
+$('#goTrain').addEventListener('click',()=>{initAudio();$('#trainM').hidden=false});$('#tgClose').addEventListener('click',()=>{$('#trainM').hidden=true});
+function goTrain(kind){const me=(PREF.su&&PREF.su.me&&PREF.su.me[0])??0,cfg=Object.assign(mkCfg('hot',[me],false),{mode:'hot',train:kind,trainFoe:(me+2)%4});cfg.squad=1;
+  $('#trainM').hidden=true;newGame('hot',undefined,cfg);trainStart(kind)}
+$('#tgFree').addEventListener('click',()=>goTrain('free'));$('#tgTac').addEventListener('click',()=>goTrain('tac'));
 // canvas pan / pinch / tap
 const ptrs=new Map();let pinch=null;
 const toWorld=(sx,sy)=>({x:sx/scale+cam.x,y:sy/scale+cam.y});
@@ -4554,6 +4596,66 @@ function dbgBuild(){if(!DBG.on||$('#dbg'))return;const d=document.createElement(
   on('#dbUp',()=>{sump=Math.max(80,sump-20)});on('#dbDn',()=>{sump=Math.min(H-10,sump+20)});
   on('#dbWind',()=>{S.wind=Math.round((S.wind<=-.95?1:S.wind-.5)*10)/10})}
 
+/* ================= (17 Dec, Jarred) Training Grounds: drills on the Ark =================
+   A simulated run. Two settings from the menu:
+   - Free Fire: full-auto god mode. One trooper who can't be hurt, every weapon, no clock, no turns, no waiting for a shot to
+     land. Risen (simulated troopers) stand about as targets and re-form when downed.
+   - Tactical Sim: the realtime test bed. You move and fire freely, but every weapon has a cooldown and the heavy ones a
+     setup, shown as a pie that fills. The Risen shoot back in real time (carbine with a clear line, mortar lobs without).
+     You can be downed: you re-form at the start. The question it's built to answer: does the mortar still matter when
+     the carbine is always ready? */
+const TRAIN={foes:4,reform:2.2,
+  // seconds before you can fire that weapon again
+  cool:{rail:1.1,scatter:1.6,bolter:3,las:3,flamer:3.5,minigun:6,chain:3,fist:2.5,mortar:3.5,frag:3,bell:5,sun:9,buster:9,moth:7,cherub:12,votive:7,mine:7,lance:18,pod:18,nuke:30,grapnel:1.2,jet:5,cutter:4,fab:3,warp:5},
+  // seconds to set up after you pick it before it will fire
+  setup:{mortar:.8,bell:.8,sun:1,buster:1.2,nuke:2,lance:1.5,minigun:.8,flamer:.4,cherub:.6,pod:1},
+  risen:{rail:[4.5,6.5],lob:[6,8.5],sight:620,reach:950,err:.06}};
+const trainOn=()=>!!S.train,trainMe=()=>troopers[0];
+function trainSpot(avoid){let best=null,bd=-1;for(let k=0;k<160;k++){const x=rnd(80,W-80);const ys=[];for(let y=70;y<sump-50;y+=2)if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y))ys.push(y);if(!ys.length)continue;
+  const y=ys[Math.floor(rnd(0,ys.length))],d=avoid.reduce((m,o)=>Math.min(m,Math.hypot(o.x-x,o.y-y)),1e9);if(d>bd){bd=d;best=[x,y]}if(d>260)break}return best}
+function trainStart(kind){S.train=kind;S.trainT0=time;S.tk=0;S.td=0;S.cd={};S.setupT=0;S.wind=0;if(typeof DROP!=='undefined')DROP.chance=0;
+  document.body.classList.add('labgod');if(!document.getElementById('labgodcss')){const st=document.createElement('style');st.id='labgodcss';st.textContent='body.labgod #timer,body.labgod .ui-clock-frame{display:none!important}';document.head.append(st)}
+  const me=trainMe();NS.trainSpawn=[me.x,me.y];for(const w of ARS)if(w.ammo>=0&&!w.off)S.ammo[me.team][w.id]=99;
+  const ft=S.cfg.trainFoe,roll=TEAM[ft].names.slice();
+  for(let i=0;i<TRAIN.foes;i++){const p=trainSpot(troopers);if(!p)break;troopers.push({team:ft,name:roll[i%roll.length],x:p[0],y:p[1],vx:0,vy:0,hp:100,alive:true,face:p[0]<me.x?1:-1,aim:-.3,air:false,anim:0,moving:false,lastPow:{},risen:true,rcd:rnd(2,4)})}
+  updWeapUI()}
+// downed: the sim takes them apart and builds them again somewhere else (you: back at the start)
+function trainReform(t){const me=t===trainMe();if(me){S.td++;[t.x,t.y]=NS.trainSpawn}else{S.tk++;const p=trainSpot(troopers.filter(o=>o!==t));if(p){t.x=p[0];t.y=p[1]}t.rcd=rnd(2.5,4)}
+  warpFx(t.x,t.y-12,me?TEAM[t.team].col:'#7ff6ff');t.hp=100;t.alive=true;t.air=false;t.wet=false;t.vx=t.vy=0;t.rope=null;t.haul=null;t.knocked=false;t.down=0;t.fy=undefined;
+  texts.push({x:t.x,y:t.y-50,txt:me?'Re-formed':'Risen',life:1.2,col:me?BONE:'#7ff6ff',small:true})}
+function trainRearm(){const w=curW();if(S.train==='tac'&&TRAIN.cool[w.id])S.cd[w.id]=TRAIN.cool[w.id];
+  S.phase='aim';S.fired=false;S.locked=false;S.charge=0;S.charging=false;S.second=false;S.moved=false;S.target=null;S.wait=0;S.mobile=false;S.timer=TURN_SECS;
+  if(w.kind==='jet'){S.usedJet=false}for(const x of ARS)if(x.ammo>=0&&!x.off)S.ammo[S.team][x.id]=99;S.shots=w.shots||1;
+  if(['target','build','warp'].includes(w.kind))selectWeapon(w.id);updWeapUI()}
+const trainBusy=()=>S.saw||S.mini||S.drone||S.pod||S.hook||S.cherub||S.moth||S.burst||S.flame||S.cut||S.strike||S.swing||(S.jet&&!S.jet.parked);
+const trainReady=w=>S.train!=='tac'||(!(S.cd[w.id]>0)&&!(S.setupT>0));
+// a Risen's own shot: the carbine if it can see you, otherwise a lobbed mortar
+function risenFire(t,me){const R=TRAIN.risen,ox=t.x,oy=t.y-12,px=me.x,py=me.y-12,dx=px-ox,dy=py-oy,D=Math.hypot(dx,dy);t.face=Math.sign(dx)||t.face;
+  if(D<R.sight&&segClear(ox+Math.sign(dx)*8,oy,px,py)){const a=Math.atan2(dy,dx)+rnd(-R.err,R.err)*(D/300);t.aim=Math.atan2(Math.sin(a),Math.abs(Math.cos(a)));
+    railShot(t,ox+Math.cos(a)*13,oy+Math.sin(a)*13,Math.cos(a),Math.sin(a));sfx('rail');t.rcd=rnd(...R.rail);return}
+  if(D>R.reach){t.rcd=1;return}
+  // the high arc of the two that reach you, a little off
+  const v=WP.mortar.speed*.82,g=G,X=Math.abs(dx),Y=-dy,disc=v**4-g*(g*X*X+2*Y*v*v);if(disc<0){t.rcd=1.5;return}
+  const th=Math.atan((v*v+Math.sqrt(disc))/(g*X))*(1+rnd(-.03,.03)),sv=v*(1+rnd(-.04,.04)),vx=Math.cos(th)*sv*Math.sign(dx),vy=-Math.sin(th)*sv;t.aim=-th;
+  projs.push({w:WP.mortar,x:ox+Math.sign(dx)*10,y:oy-6,vx,vy,owner:t,age:0,fuse:0,rest:false});muzzle(ox+Math.sign(dx)*10,oy-6,'#7ff6ff');sfx('launch');t.rcd=rnd(...R.lob)}
+function trainUpdate(dt){if(!S.train)return;const me=trainMe();S.timer=TURN_SECS;S.rnd=0;
+  for(const k in S.cd)if(S.cd[k]>0)S.cd[k]=Math.max(0,S.cd[k]-dt);if(S.setupT>0)S.setupT=Math.max(0,S.setupT-dt);
+  for(const t of troopers)if(t.alive&&t.hp<=0)trainReform(t);
+  // no waiting for a shot to land: the moment the action itself is over you have your trooper back
+  if((S.phase==='resolve'||S.phase==='retreat'||S.phase==='end')&&me.alive&&!trainBusy())trainRearm();
+  if(S.train==='tac'&&me.alive)for(const t of troopers)if(t.risen&&t.alive&&!t.air&&!t.knocked){t.rcd-=dt;if(t.rcd<=0)risenFire(t,me)}}
+// the sim building itself in: a grid that sweeps down the screen and fills in
+function drawTrainFx(){if(!S.train)return;const u=clamp((time-S.trainT0)/1.7,0,1);
+  if(u<1){const e=u*ch;ctx.save();ctx.fillStyle='rgba(3,10,14,.94)';ctx.fillRect(0,e,cw,ch-e);ctx.strokeStyle='rgba(63,243,255,.28)';ctx.lineWidth=1;ctx.beginPath();
+    for(let x=(-(cam.x*scale)%32+32)%32;x<cw;x+=32){ctx.moveTo(x,e);ctx.lineTo(x,ch)}for(let y=e+((-(cam.y*scale)-e)%32+32)%32;y<ch;y+=32){ctx.moveTo(0,y);ctx.lineTo(cw,y)}ctx.stroke();
+    ctx.fillStyle='rgba(160,255,255,.9)';ctx.shadowColor='#3ff3ff';ctx.shadowBlur=14;ctx.fillRect(0,e-1.5,cw,3);ctx.restore()}
+  const me=trainMe();ctx.save();ctx.font=`600 ${coarse?10:11}px "Chakra Petch",monospace`;ctx.textAlign='center';ctx.fillStyle='rgba(127,246,255,.85)';ctx.shadowColor='#000';ctx.shadowBlur=4;
+  ctx.fillText(`TRAINING GROUNDS · ${S.train==='tac'?'TACTICAL SIM':'FREE FIRE'} · RISEN DOWNED ${S.tk}`+(S.train==='tac'?` · YOU DOWNED ${S.td}`:''),cw/2,(coarse?62:88));ctx.restore()}
+// the cooldown / setup pie over your trooper
+function drawTrainPie(){if(S.train!=='tac')return;const me=trainMe();if(!me||!me.alive)return;const w=curW(),cd=S.cd[w.id]||0,su=S.setupT||0;if(!(cd>0||su>0))return;
+  const tot=su>0?(TRAIN.setup[w.id]||1):(TRAIN.cool[w.id]||1),f=1-(su>0?su:cd)/tot,x=me.x+me.face*-14,y=me.y-40,r=6;ctx.save();ctx.globalAlpha=.9;
+  ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.arc(x,y,r+1.5,0,Math.PI*2);ctx.fill();ctx.fillStyle=su>0?'#ffb21e':'#7ff6ff';ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,r,-Math.PI/2,-Math.PI/2+f*Math.PI*2);ctx.closePath();ctx.fill();ctx.restore()}
+
 // (16 Nov) building test from the lab: #bldtest (the 128/160 comparison) or #bldtest=<deflated JSON of lots>. One trooper,
 // no turn clock, every weapon. Off unless the hash asks for it.
 if(/(^#|&)bldtest\b/.test(location.hash)){(async()=>{
@@ -4573,7 +4675,7 @@ if(/(^#|&)bldtest\b/.test(location.hash)){(async()=>{
   setTimeout(go,50);setInterval(()=>{if(NS.labTestOn&&S.phase==='aim')S.timer=TURN_SECS},500)})()}
 // (15 Dec, Jarred) building-lab god mode: shots never end the turn, no clock, no drops, no damage to your trooper, ammo never runs out
 // fell in the water or off the map: back to where you started, full health
-function labSave(t){if(!NS.labTestOn||t!==troopers[0]||!NS.labSpawn)return false;[t.x,t.y]=NS.labSpawn;t.hp=100;t.alive=true;t.air=false;t.wet=false;t.vx=t.vy=0;t.rope=null;t.knocked=false;warpFx(t.x,t.y-12,TEAM[t.team].col);return true}
+function labSave(t){if(S.train){trainReform(t);return true}if(!NS.labTestOn||t!==troopers[0]||!NS.labSpawn)return false;[t.x,t.y]=NS.labSpawn;t.hp=100;t.alive=true;t.air=false;t.wet=false;t.vx=t.vy=0;t.rope=null;t.knocked=false;warpFx(t.x,t.y-12,TEAM[t.team].col);return true}
 function labRearm(){S.phase='aim';S.fired=false;S.locked=false;S.charge=0;S.charging=false;S.second=false;S.moved=false;S.jet=null;S.usedJet=false;S.cut=null;S.burst=null;S.strike=null;S.target=null;
   S.saw=S.mini=S.drone=S.pod=S.moth=null;S.camFree=false;S.timer=TURN_SECS;S.wait=0;for(const w of ARS)if(w.ammo>=0&&!w.off)S.ammo[0][w.id]=99;S.shots=curW().shots||1;updWeapUI()}
 setInterval(()=>{if(DBG.on){if(DBG.inf&&S.phase==='aim')S.timer=TURN_SECS;if($('#dbP')&&!$('#dbP').hidden)dbgDraw()}},500);
@@ -4685,6 +4787,11 @@ function startEvent(k){
     ships.push({x:dir>0?-160:W+160,y:rnd(40,90),vx:dir*640,dropX:drops[0].x,dropped:false,type:drops[0].type,drops:drops.slice(1),big});
     S.ev={k};banner(big?'Supply run':'Supply drop',big?'Four crates on the way':'Grab it before they do','#ffb21e');sfx('ship')}
 }
+const FLOOD={dur:2.6};
+function updFlood(dt){const f=S.flood;if(!f)return;f.t+=dt;const u=Math.min(1,f.t/FLOOD.dur);sump=f.from+(f.to-f.from)*Math.pow(u,2.2);
+  // the new shoreline churns as it climbs
+  if(u<1){shake=Math.max(shake,3+u*5);for(let i=0;i<3;i++){const x=rnd(0,W);if(!isSolid(x,sump-2))parts.push({k:'splash',x,y:sump,vx:rnd(-30,30),vy:rnd(-90,-30),life:.5,max:.5})}}
+  else{S.flood=null;texts.push({x:f.x,y:sump-60,txt:'The sump rises',life:2.4,col:BONE,small:true})}}
 function runEvent(dt){
   const e=S.ev;
   if(e.k==='rise'){e.t+=dt;sump=e.from+(e.to-e.from)*Math.min(1,e.t/1.8);if(e.t>1.8&&settled())S.ev=null}
@@ -4912,6 +5019,7 @@ function update(dt){
   if(S.phase==='title'||S.phase==='over'){updParts(dt);press.clear();return}
   wSettleDirty();
   if(S.paused&&S.mode!=='online'){press.clear();return}
+  trainUpdate(dt);
   const t=S.active,w=curW();
   if((S.phase==='aim'||S.phase==='retreat')&&(!t||!t.alive||t.hp<=0)){S.phase='end';S.charging=false;S.jet=null}
   if(S.phase==='event'){if(!S.ev){const k=S.events.shift();if(k)startEvent(k);else beginTurn()}else runEvent(dt)}
@@ -4956,7 +5064,7 @@ function update(dt){
   if(S.phase==='aim'&&!held_&&S.armed&&!S.ars){S.timer-=dt;/* (14 Nov) the clock stops while the weapon picker is open */if(S.timer<=0){if(S.charging)launch();else if(!(S.saw||S.mini||S.drone||S.pod||S.cherub||S.moth)){S.phase='end';S.jet=null}}}
   else if(S.phase==='retreat'){S.retreat-=dt;if(S.retreat<=0)S.phase='end'}
   for(const tr of troopers)updTrooper(tr,dt);bumpTroopers();statFlings();
-  updProjs(dt);updEffects(dt);updWard(dt);updZones(dt);updSentries(dt);updSaw(dt);updMini(dt);updDrone(dt);updPod(dt);updHook(dt);updCherub(dt);updMoth(dt);updVotives(dt);updCorpses(dt);updParts(dt);
+  updFlood(dt);updProjs(dt);updEffects(dt);updWard(dt);updZones(dt);updSentries(dt);updSaw(dt);updMini(dt);updDrone(dt);updPod(dt);updHook(dt);updCherub(dt);updMoth(dt);updVotives(dt);updCorpses(dt);updParts(dt);
   if(S.phase==='aim'&&S.second&&settled()){if(S.deathCd>0)S.deathCd-=dt;else{const d=troopers.find(x=>x.alive&&x.hp<=0&&x!==S.active);if(d){killTrooper(d);S.deathCd=2.9}}}
   if(S.phase==='resolve'||S.phase==='end'){
     if(settled()){
@@ -4981,7 +5089,7 @@ let camPull=1,punchZ=0,flung=null;
 const flingWorthy=t=>t.alive&&t.knocked&&t.air&&(Math.hypot(t.vx,t.vy)>420||t.vy<-380||t.hp<=0);
 function updCamera(dt){
   {const P=S.punch,pk=P?(P.t<.24?1:Math.max(0,1-(P.t-.24)/.95)):0;punchZ+=(pk-punchZ)*Math.min(1,dt*(pk>punchZ?30:5))}
-  S.cine+=((S.slow?1:0)-S.cine)*Math.min(1,dt*5);{const flying=S.pod&&!S.pod.landed&&S.pod.stage!=='build';camPull+=((flying?.68:1)-camPull)*Math.min(1,dt*(flying?2:1.4))}scale=baseScale*S.zoom*(1+S.cine*.14)*camPull*(1+punchZ*2.4);
+  S.cine+=((S.slow?1:0)-S.cine)*Math.min(1,dt*5);{const flying=S.pod&&!S.pod.landed&&S.pod.stage!=='build',fl=!!S.flood;camPull+=((fl?.6:flying?.68:1)-camPull)*Math.min(1,dt*(flying||fl?2:1.4))}scale=baseScale*S.zoom*(1+S.cine*.14)*camPull*(1+punchZ*2.4);
   const vw=cw/scale,vh=ch/scale,top=70/scale,bot=(coarse?40:70)/scale,live=S.phase!=='title'&&S.phase!=='over';
   // desktop: push the mouse against a screen edge to pan
   if(!coarse&&mouse.in&&live&&!S.paused&&$('#arsenal').hidden){const E=26;
@@ -4991,12 +5099,13 @@ function updCamera(dt){
   if(!live){fx=W/2+Math.sin(time*.08)*W*.33;fy=H*.6;snap=true}
   else if(S.punch&&punchZ>.04){fx=S.punch.x;fy=S.punch.y;snap=true;fast=true}
   else if(S.deathCam){fx=S.deathCam.x;fy=S.deathCam.y-16;snap=true;fast=true}
-  else if((()=>{if(flung&&!(flung.alive&&(flung.air||flung.skid)))flung=null;if(!flung){let b=null,bv=0;for(const t of troopers)if(flingWorthy(t)){const v=Math.hypot(t.vx,t.vy);if(v>bv){bv=v;b=t}}flung=b}return!!flung})()){fx=flung.x+clamp(flung.vx*.28,-200,200);fy=flung.y-14+clamp(flung.vy*.18,-120,120);fast=true;snap=true}
-  else if(projs.length){const p=projs[projs.length-1],L=shotLand(p);fx=p.x;fy=p.y;fast=true;
+  else if(S.train!=='tac'&&(()=>{if(flung&&!(flung.alive&&(flung.air||flung.skid)))flung=null;if(!flung){let b=null,bv=0;for(const t of troopers)if(flingWorthy(t)){const v=Math.hypot(t.vx,t.vy);if(v>bv){bv=v;b=t}}flung=b}return!!flung})()){fx=flung.x+clamp(flung.vx*.28,-200,200);fy=flung.y-14+clamp(flung.vy*.18,-120,120);fast=true;snap=true}
+  else if(projs.length&&!(S.train&&projs[projs.length-1].owner!==troopers[0])){const p=projs[projs.length-1],L=shotLand(p);fx=p.x;fy=p.y;fast=true;
     // (14 Dec, Claude) look ahead to where it's headed so the landing is on screen before it gets there
     if(L){const d=Math.hypot(L[0]-p.x,L[1]-p.y),k=d<vw*.8?.5:clamp(.5*vw*.8/d,.2,.5);fx=p.x+(L[0]-p.x)*k;fy=p.y+(L[1]-p.y)*k}}
   else if(ships.length){const sh=ships[0];fx=sh.dropped?(crates.length?crates[crates.length-1].x:sh.x):sh.x;fy=Math.max(sh.y+160,crates.length?crates[crates.length-1].y:0);snap=true}
   else if(crates.some(c=>!c.landed)){const c=crates.find(c=>!c.landed);fx=c.x;fy=c.y}
+  else if(S.flood){fx=S.flood.x;fy=sump-150;snap=true}
   else if(S.phase==='event'&&S.ev&&S.ev.k==='rise'){fx=cam.x+vw/2;fy=sump-120;snap=true}
   else if(S.strike){fx=S.strike.x;fy=S.strike.end||(S.active?S.active.y:H/2)}
   else if(boom.t>0){fx=boom.x;fy=boom.y}
@@ -5334,7 +5443,7 @@ function render(dt){
   for(const g of graves)drawGrave(g);
   for(const c of corpses)drawTrooper(c);
   drawWard(lights);
-  drawMines();drawVotives();drawMoth();
+  drawMines();drawVotives();drawMoth();drawTrainPie();
   for(const p of parts){const a=p.life/p.max;
     if(p.k==='smoke'){ctx.fillStyle=`rgba(${p.c},${p.c},${p.c+6},${a*.6})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,Math.PI*2);ctx.fill()}
     else if(p.k==='debris'){ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,p.s,p.s)}
@@ -5351,7 +5460,10 @@ function render(dt){
     for(let i=1;i<n;i++){const f=i/n,j=(Math.random()-.5)*2.6;ctx.lineTo(r.x+(hx-r.x)*f+nx*j,r.y+(hy-r.y)*f+ny*j)}ctx.lineTo(hx,hy);ctx.stroke();
     ctx.shadowBlur=10;ctx.fillStyle='#bffcff';ctx.fillRect(r.x-2.5,r.y-3,5,4);ctx.fillStyle='#2a2d34';ctx.fillRect(r.x-1,r.y-6,2,3);ctx.restore();
     if(Math.random()<.25){const f=Math.random();parts.push({k:'spark',x:r.x+(hx-r.x)*f,y:r.y+(hy-r.y)*f,vx:rnd(-50,50),vy:rnd(-60,10),life:rnd(.1,.25),max:.25,col:'#9ffbff'});sfx('zap')}}
-  for(const t of troopers)if(t.alive&&!t.podded)drawTrooper(t);
+  for(const t of troopers)if(t.alive&&!t.podded){if(!t.risen){drawTrooper(t);continue}
+    // a Risen: hard light, flickering, with scanlines
+    ctx.save();ctx.globalAlpha=.72+.2*Math.sin(time*23+t.x)*Math.sin(time*7);drawTrooper(t);ctx.restore();
+    ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#7ff6ff';for(let y=t.y-BH-2;y<t.y;y+=2.2)ctx.fillRect(t.x-7,y+((time*12)%2.2),14,.7);ctx.restore()}
   drawWave2();
   for(const p of projs){
     if(p.w.toll){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(time*14)*.5);ctx.shadowColor='#ffd69a';ctx.shadowBlur=14;ctx.fillStyle='#e9d6a8';ctx.strokeStyle='#3a2c18';ctx.lineWidth=1;
@@ -5459,7 +5571,7 @@ function render(dt){
   for(const r of rain){r.y+=dt*r.s*1.4;r.x+=dt*wx*.4;if(r.y>1)r.y-=1;if(r.x>1)r.x-=1;if(r.x<0)r.x+=1;const x=r.x*cw,y=r.y*ch;ctx.moveTo(x,y);ctx.lineTo(x+wx*r.l,y+r.l)}ctx.stroke();
   if(S.cine>.01&&punchZ<.02){const bh=ch*.07*S.cine;ctx.fillStyle='#000';ctx.fillRect(0,0,cw,bh);ctx.fillRect(0,ch-bh,cw,bh)}
   punchBars(Math.max(punchZ,0));
-  drawVotiveArrow();
+  drawVotiveArrow();drawTrainFx();
   if(AMX>0){if(!LITF){ctx.save();ctx.setTransform(1,0,0,1,0,0);const k=Math.min(1,AMX/(AM_FLASH-AM_BW));ctx.globalCompositeOperation='saturation';ctx.fillStyle=`rgba(128,128,128,${k})`;ctx.fillRect(0,0,cv.width,cv.height);ctx.globalCompositeOperation='color';ctx.fillStyle=`rgba(110,60,255,${k*k*.5})`;ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}AMX=Math.max(0,AMX-dt)}
   if(flash>0){ctx.fillStyle=flash>1?`rgba(255,250,240,${Math.min(1,(flash-1)*1.5)})`:`rgba(255,140,30,${flash*.16})`;ctx.fillRect(0,0,cw,ch)}
   if(!LITF){const vg=ctx.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.35,cw/2,ch/2,Math.max(cw,ch)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.72)');ctx.fillStyle=vg;ctx.fillRect(0,0,cw,ch);
@@ -5554,7 +5666,7 @@ function loadState(str){LIT.key=null;const d=JSON.parse(str);
   fixtures.forEach((f,i)=>{f.alive=d.fx[i]==='1'});dressWard();if(window.GRIMSPIRE_SET_PIECES)setPiecesPlace();gfx.globalCompositeOperation='destination-in';gfx.drawImage(mask,0,0);gfx.globalCompositeOperation='source-over';
   projs=[];flames=[];builds=[];beams=[];tracers=[];ships=[];
   for(const k of SKEYS)S[k]=d.S[k];sump=d.sump;time=d.time;SR.s=d.rng;S.active=troopers[d.act]||null;
-  S.jet=S.cut=S.burst=S.strike=S.flame=S.swing=S.ev=S.saw=S.mini=S.drone=S.pod=S.hook=S.cherub=S.moth=null;S.charging=false;S.charge=0;S.paused=false;S.camSnap=true;S.camFree=false;
+  S.jet=S.cut=S.burst=S.strike=S.flame=S.swing=S.ev=S.saw=S.mini=S.drone=S.pod=S.hook=S.cherub=S.moth=S.flood=null;S.charging=false;S.charge=0;S.paused=false;S.camSnap=true;S.camFree=false;
   updWeapUI();
   if(S.phase==='over'){const g=aliveGroups();gameOver.quiet=true;gameOver(g.size===1?[...g][0]:-1);gameOver.quiet=false}}
 // a cheap fingerprint of everything that matters, for checking two devices agree
@@ -5659,7 +5771,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=86;// bump on every release that changes the sim
+const GV=87;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -6315,7 +6427,7 @@ window.GRIMSPIRE_ART_SIM=labSimKey;
   return r}}
 requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
-window.__G={get W(){return W},get votives(){return votives},S,AID,get carvBoxes(){return carvBoxes},gameOver:w=>gameOver(w),NET,stateHash,dress:()=>({tags,scan:(c,x,y,r)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;const d=g.getImageData(x-r|0,y-r|0,2*r,2*r).data;let m=0,n=0;for(let j=0;j<2*r;j++)for(let i=0;i<2*r;i++){if((i-r)**2+(j-r)**2>(r-2)**2)continue;const a=d[(j*2*r+i)*4+3];if(a>m)m=a;if(a>40)n++}return [m,n]},px:(c,x,y)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;return [...g.getImageData(x|0,y|0,1,1).data]}}),simStep:f=>simStep(f),DROP,OW,MINI,kill:t=>killTrooper(t),get corpses(){return corpses},get graves(){return graves},AI,mines:()=>mines,blds:()=>genTerrain.blds||[],maskURL:()=>{const c=mk(W/2,H/2),x=c.getContext("2d");x.fillStyle="#123";x.fillRect(0,0,W/2,H/2);x.drawImage(back,0,0,W/2,H/2);x.drawImage(terr,0,0,W/2,H/2);x.fillStyle="rgba(60,120,255,.5)";x.fillRect(0,sump/2,W/2,H);return c.toDataURL()},bus:()=>bus(),camSet:(x,y)=>{cam.x=x;cam.y=y},scr:(x,y)=>[(x-cam.x)*scale,(y-cam.y)*scale],base:()=>baseScale,setSump:v=>{sump=v},dropSpot:a=>dropSpot(a||[]),spawnShell:(x,y)=>projs.push({w:WP.mortar,x,y,vx:0,vy:200,owner:null,age:1,fuse:0,rest:false}),MUS,get AC(){return AC},initAudio,setMusicMode,ammo:(tm,id)=>S.ammo[tm][id],surfY:surf,press:k=>{press.add(k);held.add(k)},release:k=>held.delete(k),dropRopeT:t=>dropRope(t),isSolid,explode,shove,switchTo,addFire,hurtT:(t,d)=>hurt(t,d),labFlush:()=>labFlush(),jumpT:t=>jump(t),get projs(){return projs},get troopers(){return troopers},get barrels(){return barrels},get crates(){return crates},get fires(){return fires},get puddles(){return puddles},sump:()=>sump,newGame,update,render,tryFire,launch,selectWeapon,WP,blowBarrel,sky,mkCfg,get order(){return S.order},testWall:(x,y0,y1)=>{for(let yy=y0;yy<y1;yy++)for(let xx=x;xx<x+4;xx++)solid[yy*W+xx]=1},testSet:(x,y,v)=>{solid[(y|0)*W+(x|0)]=v?1:0},testFlat:(x0,x1,y)=>{for(let yy=y-140;yy<y+30;yy++)for(let x=x0;x<x1;x++)solid[yy*W+x]=yy>=y?1:0},get sentries(){return sentries},get zones(){return zones},get texts(){return texts},testSolid:(x,y)=>isSolid(x,y),testClear:()=>{barrels=[];mines.length=0;fires=[];crates=[];zones=[]},testBox:(x0,y0,x1,y1,v)=>{for(let yy=y0|0;yy<y1;yy++)for(let xx=x0|0;xx<x1;xx++)solid[yy*W+xx]=v?1:0},cutChutes,nextTurn};
+window.__G={get W(){return W},trainStart:k=>trainStart(k),get votives(){return votives},S,AID,get carvBoxes(){return carvBoxes},gameOver:w=>gameOver(w),NET,stateHash,dress:()=>({tags,scan:(c,x,y,r)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;const d=g.getImageData(x-r|0,y-r|0,2*r,2*r).data;let m=0,n=0;for(let j=0;j<2*r;j++)for(let i=0;i<2*r;i++){if((i-r)**2+(j-r)**2>(r-2)**2)continue;const a=d[(j*2*r+i)*4+3];if(a>m)m=a;if(a>40)n++}return [m,n]},px:(c,x,y)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;return [...g.getImageData(x|0,y|0,1,1).data]}}),simStep:f=>simStep(f),DROP,OW,MINI,kill:t=>killTrooper(t),get corpses(){return corpses},get graves(){return graves},AI,mines:()=>mines,blds:()=>genTerrain.blds||[],maskURL:()=>{const c=mk(W/2,H/2),x=c.getContext("2d");x.fillStyle="#123";x.fillRect(0,0,W/2,H/2);x.drawImage(back,0,0,W/2,H/2);x.drawImage(terr,0,0,W/2,H/2);x.fillStyle="rgba(60,120,255,.5)";x.fillRect(0,sump/2,W/2,H);return c.toDataURL()},bus:()=>bus(),camSet:(x,y)=>{cam.x=x;cam.y=y},scr:(x,y)=>[(x-cam.x)*scale,(y-cam.y)*scale],base:()=>baseScale,setSump:v=>{sump=v},dropSpot:a=>dropSpot(a||[]),spawnShell:(x,y)=>projs.push({w:WP.mortar,x,y,vx:0,vy:200,owner:null,age:1,fuse:0,rest:false}),MUS,get AC(){return AC},initAudio,setMusicMode,ammo:(tm,id)=>S.ammo[tm][id],surfY:surf,press:k=>{press.add(k);held.add(k)},release:k=>held.delete(k),dropRopeT:t=>dropRope(t),isSolid,explode,shove,switchTo,addFire,hurtT:(t,d)=>hurt(t,d),labFlush:()=>labFlush(),jumpT:t=>jump(t),get projs(){return projs},get troopers(){return troopers},get barrels(){return barrels},get crates(){return crates},get fires(){return fires},get puddles(){return puddles},sump:()=>sump,newGame,update,render,tryFire,launch,selectWeapon,WP,blowBarrel,sky,mkCfg,get order(){return S.order},testWall:(x,y0,y1)=>{for(let yy=y0;yy<y1;yy++)for(let xx=x;xx<x+4;xx++)solid[yy*W+xx]=1},testSet:(x,y,v)=>{solid[(y|0)*W+(x|0)]=v?1:0},testFlat:(x0,x1,y)=>{for(let yy=y-140;yy<y+30;yy++)for(let x=x0;x<x1;x++)solid[yy*W+x]=yy>=y?1:0},get sentries(){return sentries},get zones(){return zones},get texts(){return texts},testSolid:(x,y)=>isSolid(x,y),testClear:()=>{barrels=[];mines.length=0;fires=[];crates=[];zones=[]},testBox:(x0,y0,x1,y1,v)=>{for(let yy=y0|0;yy<y1;yy++)for(let xx=x0|0;xx<x1;xx++)solid[yy*W+xx]=v?1:0},cutChutes,nextTurn};
 })();
 </script>
 

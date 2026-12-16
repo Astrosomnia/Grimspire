@@ -46,6 +46,7 @@ Prototype in HTML/canvas to nail the loop, weapons and feel, then rebuild in **G
 - The roguelike prototype (expect big changes to core systems)
 
 ## Done
+- **Training Grounds (17 Dec, GV 87):** Free Fire (god mode) and Tactical Sim (realtime, cooldowns, Risen shoot back); Doomsday flood plays out; Grapnel mid-jump. See LOG.
 - **The relic armoury (17 Dec, GV 86):** Grapnel v3 (wrapping line, body-safe haul, free misses) replaces the Rappel Wire; Votive Charge, Grave Moth, Tolling Bell, Cherub; Relics and Wrath tabs; height-based fall damage; jump pack landing fix. See LOG.
 - **The machine with foresight (25 Nov, GV 78):** CPU swaps to well-placed troopers (2 a game, stepping through turn order), gets above the next sump rise, advances on purpose when there's no shot; human-scale pauses. See LOG.
 - **Select the Worms way + fuse per squad (22 Nov, GV 77).** See LOG.
