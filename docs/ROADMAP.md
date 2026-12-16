@@ -46,6 +46,7 @@ Prototype in HTML/canvas to nail the loop, weapons and feel, then rebuild in **G
 - The roguelike prototype (expect big changes to core systems)
 
 ## Done
+- **The relic armoury (17 Dec, GV 86):** Grapnel v3 (wrapping line, body-safe haul, free misses) replaces the Rappel Wire; Votive Charge, Grave Moth, Tolling Bell, Cherub; Relics and Wrath tabs; height-based fall damage; jump pack landing fix. See LOG.
 - **The machine with foresight (25 Nov, GV 78):** CPU swaps to well-placed troopers (2 a game, stepping through turn order), gets above the next sump rise, advances on purpose when there's no shot; human-scale pauses. See LOG.
 - **Select the Worms way + fuse per squad (22 Nov, GV 77).** See LOG.
 - **Field reports 21 Nov (GV 75):** no scaling rough walls or running up lip cliffs, fair turn rotation with swaps, grenades bounce off troopers, point-blank shots hit, stagger survives a swap, per-trooper weapon, held keys don't carry across turns, Q/E weapon cycle and WASD arsenal, desktop key remap, Hollow green yellower, crates 25% rarer and doubled, off-turn troopers hop out of fire, walk out of fallout and swim for the bank. See LOG 21 Nov.

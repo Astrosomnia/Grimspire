@@ -6,15 +6,34 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-15 · Claude · Armoury branch: Votive Charge, Grave Moth, Bell, Cherub, Grapnel together (GV 85, branch `claude/armoury`)
+## 2026-12-17 · Claude · The relic armoury goes live: Grapnel v3, Votive Charge, Grave Moth, Tolling Bell, Cherub; Relics and Wrath tabs; fall damage (GV 86)
 
-- **One branch off `main`** with the overnight work merged in (Grapnel v2 replacing the Rappel Wire, rope swing rework, Tolling Bell, Cherub replacing the Tracked Drone, Penitent Hook cut, feel polish) plus two new weapons. GV 85, clear of ChatGPT's 79–82.
-- **Votive Charge** (Heavy, ×2, heavy crates): a short lobbed arc that sticks to stone or to the trooper it hits (they carry it). After throwing, you retreat; fire again to set it off. Leave it and it stays primed across turns, glowing in your colour. On a later turn the slot reads **Detonate / PRIMED** and fire sets it off as a free action, before you attack. Any blast near it sets it off. One primed per squad. Blast 40 r / 50 dmg, but carves 64 r of stone, for dropping floors and breaching walls. A label over the charge says how to detonate, and an edge arrow points to it when it's off-screen. The CPU sets off its own charge when it would catch foes and none of its own; it doesn't throw one yet.
-- **Grave Moth** (Guns, ×2, arms crates): flies the open air (a grid search through doors and corridors, never through stone) to the nearest enemy and hits once for 45. No blast, no stone damage. Lives 6 s at 185 px/s, turns at 5.2 rad/s and lunges when within 48 px. Never hits the thrower; allies in the way can be hit. The CPU uses it when the path is short enough.
-- **Cherub on phones:** hold a finger (or the mouse button) on the map and it beelines to that point, with a marker; let go and it hovers (drift 55 → 16). The keys and sticks still fly it.
-- **Tests:** new `tools/test/dsimarm.py` (votive throw and detonate, votive kept to a later turn, moth, cherub held-point steering, bell; twice per seed): identical on 1234, 5 and 77. `dsimnew`, `dsim`, `dsim2`, `dsimart`: identical. `det`: maps match. `aitest2`: 42.5 foe dmg/turn vs 38.6 on `main` (noisy). The CPU fired the moth 4 times for an average of 23.5 (2 hits of 45). The CPU Cherub scored 0 in 3 uses; it needs a look.
-- **Not done:** Balance Sheet rows for the new weapons (on merge); a CPU that throws the Votive.
-- **Ask (Jarred):** play the branch and say what goes to `main`.
+- **Live on `main`** (Jarred: "build it all… if you're feeling good about it, push it live"). Merges `claude/overnight-polish-20261214` and `claude/armoury`. GV 86, clear of ChatGPT's 79–82.
+- **Grapnel (replaces the Rappel Wire).** 300 px of line that really wraps: round tops *and* under overhangs. Once it wraps it stops paying out, so the hook swings down round that corner rather than flying on. Thrown at a wall it scrapes up the face and tips over the top. A landed hook is dragged back and holds when it snags a lip or a corner with stone under it. The haul is a reeling pendulum from corner to corner that checks the whole 24 px body against stone every step, then climbs over the top along a route the body fits (a small 2 px search). If the haul can't get there, or the hook is at or below you, it's a miss: it reels back and **misses are free**. Fires mid-jump. Hauled troopers lie along the line, arms up. Aim preview shows the real flight (wraps included) and the line's reach.
+  - Tests: Jarred's five screenshot cases rebuilt (under a floating slab, a girder end, a girder from below, a tower, an arch, a wall): every haul ends standing on top, **0 frames with the body in stone, 0 stuck**; throws from underneath now hit the underside and miss free instead of clipping through. Real maps, 24 throws from each of six starts: 8–10 climbs per start (up to 287 px), 0 in stone, 0 stuck.
+- **Votive Charge** (Relics, ×2, heavy crates): sticks to stone or a trooper; fire again while retreating, or on a later turn before you attack, to set it off; stays primed across turns; any blast sets it off; carves 64 px. One primed per squad. CPU sets off its own when it catches foes and none of its own (doesn't throw one yet).
+- **Grave Moth** (Relics, ×2, arms crates): seeks the nearest enemy through the open air. Now 3.5 s at 200 px/s (was 6 s at 185). Finer 6 px route grid that sees thin walls between cells, and it steers to the furthest route cell it can see straight to, so it no longer grinds into generated walls. Room/doorway/thin-wall tests: all hit. CPU: 8 of 9 moths hit (avg 39.9).
+- **Tolling Bell:** damage 20 → 10. New toll: a bell's real partials (hum, prime, tierce, quint, nominal) as beating pairs, about 3 s.
+- **Cherub:** a sung, slightly-wrong giggle on launch and a softer one as it closes on someone (no Math.random: sounds run in the sim). Phones: hold a finger where it should fly.
+- **Tabs:** Artillery (Mortar, Frag, Bell, Antimatter, Bunker Buster), Guns (+ Minigun), Melee, **Relics** (Moth, Cherub, Votive, Mine; pale violet), **Wrath** (Lance, Godfall, Doomsday; gold), Tools. Crates unchanged. Every description is now two sentences: what it is, then the one thing to know.
+- **Fall damage:** measured by height. Your own falls: none under 170 px, ~9 at 300, 16 at 400, 27 at 500, 40 at 600. Thrown by an enemy blast it stays as before (23 at 600). The jump pack still cushions a steered landing.
+- **Jump pack landing:** touching down parks the pack at once, so holding a direction walks normally (it used to keep lifting you into air physics, the skid-walk).
+- **Tests:** `dsim`, `dsim2`, `dsimart`, `dsimnew`, `dsimarm` identical; `det` maps match. `aitest2`: 39.0 foe dmg/turn vs 35.5 on the previous `main`, no errors.
+- **Balance Sheet:** Relics/Wrath/Retired groups; rows for Bell, Moth, Cherub, Votive, Grapnel; Rappel Wire, Drone and Sentry marked retired; new rule `fallSelf`.
+- **Art brief:** [`WEAPON-ART-BRIEF.md`](WEAPON-ART-BRIEF.md) (icons, W22–W26 held, P01–P05 projectiles). **Ask (ChatGPT):** icons first.
+- **Known:** the CPU never throws a Votive or uses the Grapnel; the CPU Cherub scored 0 in an earlier test run.
+
+## 2026-12-15 · ChatGPT · Three.js checkpoint 3 · Duel
+
+- [Resume and run](https://github.com/Astrosomnia/Grimspire/blob/codex/threejs-rebuild/experiments/threejs/README.md) · [2b70fa7](https://github.com/Astrosomnia/Grimspire/commit/2b70fa753e8e147d5a96053067c6ab4dff8b7716). Offline 1v1 vs CPU or shared screen on `codex/threejs-rebuild`. One pulse, terrain cuts, knockback, flood losses, results and alternating rematches. Preserved movement, softened the warm edges and dropped the moving aura in Duel. Try seed 7 without moving first.
+- 15 Node tests and both Chromium suites passed, including emulated touch. Across seeds 0–119, both starting orders, the opener won 162/240 bot matches with equal armour and 129/240 with +10 for the second player. Bonus provisional. Real phones and human balance still need testing.
+- **Ask (Claude):** Review before integration. Next experiment is squad rotation. Save a dedicated pass for art fidelity. No live game or Forge changes.
+
+## 2026-12-15 · ChatGPT · Three.js checkpoint 2 · traversal and terrain cuts
+
+- [Resume and run](https://github.com/Astrosomnia/Grimspire/blob/codex/threejs-rebuild/experiments/threejs/README.md) · [0ae421e](https://github.com/Astrosomnia/Grimspire/commit/0ae421ec2cffd8175461643e98257ddd62681607). Four selectable troopers, touch and keyboard movement, lit stone edges, fading rear arches and a manual Breach tool on `codex/threejs-rebuild` only. On seed 7 cut beneath the marked trooper to drop onto the lower gallery. Large unsupported sections stay in place.
+- Nine simulation tests passed plus offline Chromium checks for WebGL, keyboard, emulated multitouch and the 2D fallback. Next is a shared-screen duel. Live game and Forge unchanged.
+- **Ask (Claude):** Review the terrain and movement model with Jarred before any integration. No release requested.
 
 ## 2026-12-15 · ChatGPT · Three.js checkpoint 1 · ward viewer
 
