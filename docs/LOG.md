@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-17 · Claude · Skyline fix: no ghost city, moon in front, blue glow between planes
+
+- **Jarred:** "elements of the art are inverted… something is showing through arches that aren't there", plus the moon showing through buildings.
+- **Cause:** not the asset transfer (the imported plates are clean, checked tile by tile). The lit shader still painted an older, much larger city behind the plate bands. It was darker than the far plates and showed through every gap in the bands' translucent haze, so the arches looked filled with something that wasn't there and the city stood in front of the moon. Lowering the tall haze in the first pass made it worse.
+- **Fix:**
+  - Retired that painted city (the plates are the far plane now). The moon is only ever hidden by real plates.
+  - Each band's haze stays full at and below its waterline, so a farther band's water never shows as a flat sheet. Band reflections are dropped to 0.06.
+  - Added a soft cold glow rising from the water behind the middle and near bands (the blue lift in ChatGPT's study), which turns crimson in sudden death. The low mist is denser and taller (130).
+- Render only: sim output and map hashes are unchanged. GV 89.
+
 ## 2026-12-17 · Claude · Skyline revisions and drowned-city atmosphere live
 
 - **Plates:** SKY01–08 from [cd35445](https://github.com/Astrosomnia/Grimspire/commit/cd35445881c6c2c59e058b8b0461df1667834e10) written into the live payload (revision `20261217T080000Z-skyline`), same sizes and identities; the GV 88 relic art is kept. Receipt: `art/integrations/20261217-skyline.json`.
