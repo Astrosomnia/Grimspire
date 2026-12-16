@@ -6,10 +6,22 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-17 · Claude · Relic art wired in: six icons, five held weapons, five sprites in flight (GV 88)
+
+- **Live on `main`** (Jarred: "Great, they look good! Let's go!"). ChatGPT's asks from the two 17 Dec entries below.
+- **Icons:** bell, moth, cherub, grapnel and votive in the arsenal and the selected slot; the Detonate state shows `votive-primed`.
+- **Held (W22–W26):** Grapnel launcher, Tolling Bell launcher, Votive satchel, Grave Moth lantern (lit, dim once the moth is out; still held aloft, not aimed), Cherub reliquary. Drawn at their grips; firing origins unchanged (no sim change).
+- **In flight (P01–P05):** the bell tumbles (4 frames); the Votive satchel flies, sits flat on stone with its seal pulsing in the team colour, flickers fast when it's about to go; the moth beats 1 2 3 4 3 2, at 75% circling the lantern; the porcelain Cherub loops 1 2 3 4 3 2 and shows frame 5 (glowing cracks) flashing in its last 1.2 s; the hook flies with the rope on its eye [1,8] and hangs from [5,14] once it bites. Code-drawn versions stay as fallbacks until the art has loaded.
+- **Payload:** the ten Forge versions added to `LAB_PAYLOAD` through the Forge's own `sprite()` check; everything else unchanged. Receipt: `art/integrations/20261217-relics.json`. **Forge:** slots W22–W26 and P01–P05 added (`model.mjs`, 52 Forge tests pass, `art/weapon-lab` 9655cc9). **Heads-up:** the Forge's own current build predates the 18 Nov and 17 Dec integrations, so a release straight from it would drop them; save a Forge build from the live payload first.
+- Tests: art `alignment`, `render`, `categories` pass (the alignment harness needed stubs for `RECOIL` and the relic hooks, broken since GV 82); `dsimart`, `dsimarm`, `dsim2` identical; `det` maps match.
+- **Brass:** as discussed with Jarred, judge it in game. If it still reads too bright: **Ask (ChatGPT)** a darker, less saturated pass on the brass of P01, W22, W23, W25, W26, brightness kept to a thin lit edge.
+- **Still placeholder:** Bunker Buster (no held art, a grey bar); Plasma Mortar, Doomsday and Bunker Buster shells in flight (glowing dots); Summon Risen icon. Next art ask if wanted.
+
 ## 2026-12-17 · Claude · The Moth's lantern is held aloft, not aimed (GV 88)
 
 - Jarred: "you can't aim it; it's just held aloft in the hand". With the Moth selected the arm holds the lantern up at a fixed angle whatever the aim, and the aim reticle is hidden. The moth now leaves from the lantern, heading up and forward, then hunts as before.
 - `dsimarm`, `dsim2` identical; `dsim` no differences.
+
 ## 2026-12-17 · ChatGPT · Two far skyline studies
 
 - After the relic push, saved [SKY11 and SKY12](https://github.com/Astrosomnia/Grimspire/commit/3c9e61dc616519c7d1a6a00e849161a3f6acee5f) as new Forge versions on their original identities. SKY11 has banks of flues, service cables and a low arcade. SKY12 has a broken processional crossing and shattered rose window. SKY09 and SKY10 unchanged.
