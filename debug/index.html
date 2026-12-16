@@ -573,6 +573,7 @@ const ARS=[
   {id:'jet',name:'Jump Pack',cat:'Tools',kind:'jet',ammo:2,desc:'Hold fire to fly. Doesn\'t end your turn.'},
   {id:'cutter',name:'Plasma Cutter',cat:'Tools',kind:'cutter',ammo:5,desc:'Bores a tunnel where you aim. Burns whoever\'s in front.'},
   {id:'fab',name:'Fabricator',cat:'Tools',kind:'build',ammo:3,desc:'Prints a girder within reach. Keys 1 and 2 set the span.'},
+  {id:'risen',name:'Summon Risen',short:'Risen',cat:'Tools',kind:'warp',ammo:0,train:true,desc:'Training only. Pick a spot anywhere and a Risen builds itself there.'},
   {id:'warp',name:'Teleporter',cat:'Tools',kind:'warp',ammo:0,desc:'Pick an open spot in range. Blink there.'}
 ];
 const WP=Object.fromEntries(ARS.map(w=>[w.id,w]));
@@ -595,7 +596,7 @@ document.body.classList.add('intitle');
 
 /* ================= canvases ================= */
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-const cv=$('#cv'),ctx=cv.getContext('2d');
+const cv=$('#cv'),CTX0=cv.getContext('2d');let ctx=CTX0;/* (17 Dec) let, so a Risen can be drawn into a small canvas and outlined */
 const mask=mk(W,H),mctx=mask.getContext('2d');
 const struct=mk(1,1),sctx=struct.getContext('2d');
 const carv=mk(1,1),cctx=carv.getContext('2d');let eyes=[],carvBoxes=[];/* (14 Nov) each carved figure's box and finish, for its relief and tint */ // gargoyle stone, kept apart from the brickwork
@@ -3180,6 +3181,7 @@ const ICONS={
   bell:'<path d="M6 17c0-6 1.5-11 6-11s6 5 6 11z"/><path d="M4.5 17h15"/><path d="M12 6V3.5"/><circle cx="12" cy="19.2" r="1.4"/><path d="M2 9c1-2 2-3 3-3.5M22 9c-1-2-2-3-3-3.5"/>',
   votive:'<path d="M7 8h10v11H7z"/><path d="M9 8V5.5h6V8"/><circle cx="12" cy="13.5" r="2.4"/><path d="M12 5.5V3M10 3h4"/>',
   moth:'<path d="M12 7v11"/><path d="M12 9C9 4 3 4 3.5 9S9 13 12 11.5M12 9c3-5 9-5 8.5 0S15 13 12 11.5"/><path d="M12 13c-2 1-5 3-4 5.5S11 17 12 15M12 13c2 1 5 3 4 5.5S13 17 12 15"/><path d="M11 7L9.5 4.5M13 7l1.5-2.5"/>',
+  risen:'<circle cx="12" cy="6" r="3" stroke-dasharray="2 1.4"/><path d="M8 21v-6l-2-4 3-2h6l3 2-2 4v6" stroke-dasharray="2 1.4"/><path d="M3 21h18"/>',
   cherub:'<circle cx="12" cy="12" r="3.6"/><path d="M10.5 12h.01M13.5 12h.01"/><path d="M8.5 11L2 6.5l1.5 6 5 1M15.5 11L22 6.5l-1.5 6-5 1"/><ellipse cx="12" cy="5.5" rx="4" ry="1.2"/><path d="M10.5 15.5v2h3v-2"/>'
 };
 // UI-only raster inventory icons; independent of Forge weapon/simulation assets.
@@ -3192,7 +3194,7 @@ function buildArsenal(){
   const root=$('#agrid');root.innerHTML='';
   for(const cat of CATS){const sec=document.createElement('div');sec.className='acat c-'+cat.toLowerCase();const h=document.createElement('h3');h.textContent=cat;sec.append(h);
     const grid=document.createElement('div');grid.className='agrid';
-    for(const w of ARS.filter(x=>x.cat===cat&&!x.off)){const a=ammoOf(S.team,w);const b=document.createElement('button');b.type='button';b.className='tile';
+    for(const w of ARS.filter(x=>x.cat===cat&&!x.off&&(!x.train||S.train))){const a=ammoOf(S.team,w);const b=document.createElement('button');b.type='button';b.className='tile';
       b.setAttribute('aria-pressed',String(S.weapon[S.team]===w.id));const pv=w.kind==='votive'&&votiveOf(S.team);b.disabled=(a<=0&&!pv)||(w.kind==='jet'&&S.usedJet);if(pv)b.classList.add('primed');
       const n=document.createElement('b');n.textContent=pv?'Detonate Votive':w.name;const em=document.createElement('em');em.textContent=pv?'primed':a===Infinity?'∞':'×'+a;n.append(em);
       const d=document.createElement('span');d.textContent=w.desc;b.insertAdjacentHTML('afterbegin',icon(w.id));b.append(n,d);
@@ -3413,7 +3415,7 @@ function tryFire(){
     case'sentry':{if(t.air)return;const sx=t.x+t.face*14;if(isSolid(sx,t.y-10))return;useAmmo(w);
       sentries.push({x:sx,y:t.y,vy:0,team:t.team,hp:30,ammo:20,a:t.face>0?0:Math.PI,lock:0,burst:0,bt:0,age:0,turn:-1,queue:[],seen:[]});sfx('mineDrop');S.mobile=true;S.rb=2;finish();return}
     case'drone':{if(t.air)return;useAmmo(w);S.drone={x:t.x+t.face*12,y:t.y,vy:0,dir:t.face,t:8,anim:0};S.fired=true;S.locked=true;S.moved=true;sfx('mineDrop');updWeapUI();return}
-    case'warp':{if(!S.target||!warpValid())return;useAmmo(w);const a={x:t.x,y:t.y};warpFx(a.x,a.y-12,TEAM[t.team].col);
+    case'warp':{if(!S.target||!warpValid())return;if(w.id==='risen'){trainSummon(S.target.x,S.target.y);finish();return}useAmmo(w);const a={x:t.x,y:t.y};warpFx(a.x,a.y-12,TEAM[t.team].col);
       t.x=S.target.x;t.y=S.target.y;t.vx=0;t.vy=0;t.air=!isSolid(t.x,t.y+1);t.rope=null;t.wet=false;warpFx(t.x,t.y-12,TEAM[t.team].col);sfx('lance');finish();return}
     case'pod':{if(t.air)return;useAmmo(w);const[ox,oy,dx,dy]=origin(t);
       // a rocket, not a cannon: leaves the ground slowly, burns for a second, hangs at the top, then falls hard
@@ -3530,7 +3532,7 @@ function explode(x,y,r,dmg,o={}){
 /* ---- wave 2 weapons ---- */
 function warpFx(x,y,col){for(let i=0;i<22;i++){const a=rnd(0,6.283),s=rnd(20,160);parts.push({k:'mote',x:x+rnd(-4,4),y:y+rnd(-14,14),vx:Math.cos(a)*s*.4,vy:Math.sin(a)*s-30,life:rnd(.4,.9),max:.9,col})}
   flashes.push({x,y,r:110,c:[150,230,255],life:.35,max:.35,i:1});beams.push({x0:x,y0:y-60,x1:x,y1:y+14,life:.35,max:.35,c:[150,230,255]})}
-function warpValid(){const t=S.active,b=S.target;if(!t||!b)return false;if(Math.hypot(b.x-t.x,b.y-t.y)>520||b.y>sump-4)return false;
+function warpValid(){const t=S.active,b=S.target;if(!t||!b)return false;if((curW().id!=='risen'&&Math.hypot(b.x-t.x,b.y-t.y)>520)||b.y>sump-4)return false;
   for(let y=b.y-20;y<=b.y-1;y+=3)for(const dx of[-4,0,4])if(isSolid(b.x+dx,y))return false;return true}
 function hurtSentry(q,d){if(q.hp<=0||d<=0)return;q.hp-=d;sparks(q.x,q.y-10,4);if(q.hp<=0){explode(q.x,q.y-8,22,18,{col:[255,90,60]});for(let i=0;i<8;i++)debris(q.x,q.y-8)}}
 function sentryRay(q,a){const ox=q.x+Math.cos(a)*9,oy=q.y-11+Math.sin(a)*9;return ray(q,ox,oy,Math.cos(a),Math.sin(a),300)}
@@ -3731,7 +3733,29 @@ function updMoth(dt){const m=S.moth;if(!m)return;m.t-=dt;m.age+=dt;m.anim+=dt;m.
   if(m.y>sump-2){splash(m.x,sump);mothBurn(m,'The moth drowned');return}
   if(m.x<-100||m.x>W+100||m.y<-500){mothBurn(m,null);return}
   if(Math.random()<.6)parts.push({k:'mote',x:m.x+rnd(-2,2),y:m.y+rnd(-2,2),vx:-Math.cos(m.h)*20+rnd(-8,8),vy:rnd(-6,10),life:.5,max:.5,col:'#a99fc4'})}
-function drawMoth(){const m=S.moth;if(!m)return;const fl=Math.abs(Math.sin(m.anim*26));ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.h+Math.PI/2);ctx.scale(1.35,1.35);
+// (17 Dec, Jarred) a Risen: a trooper made of light and code. Drawn into a small canvas, turned into a red outline with a
+// faint dark-red body, then laid down with a glow, a flicker and scanlines. No canvas filters (too slow on phones)
+const RZ={a:null,b:null,c:null};
+function drawRisen(t){const k=scale*DPR,bw=44,bh=44,pw=Math.ceil(bw*k),ph=Math.ceil(bh*k);
+  for(const n of['a','b','c']){if(!RZ[n])RZ[n]=document.createElement('canvas');if(RZ[n].width<pw||RZ[n].height<ph){RZ[n].width=pw;RZ[n].height=ph}}
+  const A=RZ.a.getContext('2d'),B=RZ.b.getContext('2d'),C=RZ.c.getContext('2d'),W2=RZ.a.width,H2=RZ.a.height;
+  A.setTransform(1,0,0,1,0,0);A.clearRect(0,0,W2,H2);A.setTransform(k,0,0,k,-(t.x-bw/2)*k,-(t.y-bh+8)*k);
+  const keep=ctx;ctx=A;try{drawTrooper(t)}finally{ctx=keep}A.setTransform(1,0,0,1,0,0);
+  // B: the silhouette in red
+  B.setTransform(1,0,0,1,0,0);B.clearRect(0,0,W2,H2);B.globalCompositeOperation='source-over';B.drawImage(RZ.a,0,0);B.globalCompositeOperation='source-in';B.fillStyle='#ff2b3d';B.fillRect(0,0,W2,H2);B.globalCompositeOperation='source-over';
+  // C: the outline (the silhouette nudged four ways, minus itself)
+  const o=Math.max(1,Math.round(DPR*1.1));C.setTransform(1,0,0,1,0,0);C.clearRect(0,0,W2,H2);C.globalCompositeOperation='source-over';
+  for(const[dx,dy]of[[o,0],[-o,0],[0,o],[0,-o]])C.drawImage(RZ.b,dx,dy);C.globalCompositeOperation='destination-out';C.drawImage(RZ.b,0,0);C.globalCompositeOperation='source-over';
+  const fk=.8+.18*Math.sin(time*23+t.x)*Math.sin(time*7),x0=t.x-bw/2,y0=t.y-bh+8,sw=W2/k,sh=H2/k;
+  ctx.save();ctx.globalAlpha=.22*fk;ctx.drawImage(RZ.b,x0,y0,sw,sh);ctx.globalAlpha=fk;ctx.shadowColor='#ff2b3d';ctx.shadowBlur=6;ctx.drawImage(RZ.c,x0,y0,sw,sh);ctx.shadowBlur=0;
+  ctx.globalAlpha=.3*fk;ctx.fillStyle='#ff4a5a';for(let y=t.y-BH-2;y<t.y;y+=2.2)ctx.fillRect(t.x-7,y+((time*12)%2.2),14,.5);ctx.restore()}
+// (17 Dec, Jarred) holding the Moth: a small lantern held out in front, lit, with the moth looping round it. Fire and it peels off.
+const lanternAt=t=>{const[dx,dy]=aimVec(t);return[t.x+dx*9,t.y-12+dy*9+4]};
+function drawLanternMoth(){const t=S.active;if(!t||!t.alive||S.moth||t.haul||curW().id!=='moth'||!(S.phase==='aim'||S.phase==='retreat'))return;
+  const[lx,ly]=lanternAt(t),a=time*5.2,rx=7+1.5*Math.sin(time*1.7),ry=4.5+1.2*Math.sin(time*2.3),mx=lx+Math.cos(a)*rx+Math.sin(time*11)*.8,my=ly-1+Math.sin(a)*ry+Math.cos(time*13)*.8;
+  drawMothAt(mx,my,Math.atan2(Math.cos(a)*ry,-Math.sin(a)*rx),time*1.3,.75)}
+function drawMoth(){const m=S.moth;if(!m)return;drawMothAt(m.x,m.y,m.h,m.anim,1.35)}
+function drawMothAt(x,y,h,anim,sc){const fl=Math.abs(Math.sin(anim*26));ctx.save();ctx.translate(x,y);ctx.rotate(h+Math.PI/2);ctx.scale(sc,sc);
   ctx.shadowColor='#cbbcff';ctx.shadowBlur=10;ctx.fillStyle='#bdb6c9';ctx.strokeStyle=INK;ctx.lineWidth=.6;
   for(const sd of[-1,1]){ctx.beginPath();ctx.moveTo(0,-1);ctx.quadraticCurveTo(sd*(3+6*fl),-6,sd*(2+5*fl),1);ctx.quadraticCurveTo(sd*(1.5+3*fl),3.5,0,2);ctx.fill();ctx.stroke()}
   ctx.shadowBlur=0;ctx.fillStyle='#3a3340';ctx.fillRect(-.9,-3,1.8,6.5);ctx.fillStyle='#efe6ff';ctx.fillRect(-.5,-3.6,1,1);ctx.restore()}
@@ -4618,11 +4642,19 @@ function trainStart(kind){S.train=kind;S.trainT0=time;S.tk=0;S.td=0;S.cd={};S.se
   const me=trainMe();NS.trainSpawn=[me.x,me.y];for(const w of ARS)if(w.ammo>=0&&!w.off)S.ammo[me.team][w.id]=99;
   const ft=S.cfg.trainFoe,roll=TEAM[ft].names.slice();
   for(let i=0;i<TRAIN.foes;i++){const p=trainSpot(troopers);if(!p)break;troopers.push({team:ft,name:roll[i%roll.length],x:p[0],y:p[1],vx:0,vy:0,hp:100,alive:true,face:p[0]<me.x?1:-1,aim:-.3,air:false,anim:0,moving:false,lastPow:{},risen:true,rcd:rnd(2,4)})}
-  updWeapUI()}
+  trainEdges();updWeapUI()}
+// every stone edge, for the load-in: points 3 px apart, each with the distance from you (it builds outward from you)
+let TRE=null;
+function trainEdges(){const me=trainMe(),xs=[],ys=[],ds=[],st=3;for(let y=0;y<Math.min(H,sump+6);y+=st)for(let x=0;x<W;x+=st){if(!isSolid(x,y))continue;
+  if(isSolid(x+st,y)&&isSolid(x-st,y)&&isSolid(x,y-st)&&isSolid(x,y+st))continue;xs.push(x);ys.push(y);ds.push(Math.hypot(x-me.x,(y-me.y)*1.3)+((x*7919+y*104729)%97))}
+  let mx=1;for(const d of ds)mx=Math.max(mx,d);TRE={x:Float32Array.from(xs),y:Float32Array.from(ys),d:Float32Array.from(ds),mx}}
 // downed: the sim takes them apart and builds them again somewhere else (you: back at the start)
 function trainReform(t){const me=t===trainMe();if(me){S.td++;[t.x,t.y]=NS.trainSpawn}else{S.tk++;const p=trainSpot(troopers.filter(o=>o!==t));if(p){t.x=p[0];t.y=p[1]}t.rcd=rnd(2.5,4)}
-  warpFx(t.x,t.y-12,me?TEAM[t.team].col:'#7ff6ff');t.hp=100;t.alive=true;t.air=false;t.wet=false;t.vx=t.vy=0;t.rope=null;t.haul=null;t.knocked=false;t.down=0;t.fy=undefined;
-  texts.push({x:t.x,y:t.y-50,txt:me?'Re-formed':'Risen',life:1.2,col:me?BONE:'#7ff6ff',small:true})}
+  warpFx(t.x,t.y-12,me?TEAM[t.team].col:'#ff2b3d');t.hp=100;t.alive=true;t.air=false;t.wet=false;t.vx=t.vy=0;t.rope=null;t.haul=null;t.knocked=false;t.down=0;t.fy=undefined;
+  texts.push({x:t.x,y:t.y-50,txt:me?'Re-formed':'Risen',life:1.2,col:me?BONE:'#ff5a6a',small:true})}
+function trainSummon(x,y){if(troopers.filter(o=>o.risen&&o.alive).length>=16){texts.push({x,y:y-30,txt:'The sim is full',life:1.2,col:BONE,small:true});return}
+  const ft=S.cfg.trainFoe,names=TEAM[ft].names,me=trainMe();troopers.push({team:ft,name:names[(S.tk+troopers.length)%names.length],x,y,vx:0,vy:0,hp:100,alive:true,face:x<me.x?1:-1,aim:-.3,air:!isSolid(x,y+1),anim:0,moving:false,lastPow:{},risen:true,rcd:rnd(3,5)});
+  warpFx(x,y-12,'#ff2b3d');sfx('lance')}
 function trainRearm(){const w=curW();if(S.train==='tac'&&TRAIN.cool[w.id])S.cd[w.id]=TRAIN.cool[w.id];
   S.phase='aim';S.fired=false;S.locked=false;S.charge=0;S.charging=false;S.second=false;S.moved=false;S.target=null;S.wait=0;S.mobile=false;S.timer=TURN_SECS;
   if(w.kind==='jet'){S.usedJet=false}for(const x of ARS)if(x.ammo>=0&&!x.off)S.ammo[S.team][x.id]=99;S.shots=w.shots||1;
@@ -4637,18 +4669,28 @@ function risenFire(t,me){const R=TRAIN.risen,ox=t.x,oy=t.y-12,px=me.x,py=me.y-12
   // the high arc of the two that reach you, a little off
   const v=WP.mortar.speed*.82,g=G,X=Math.abs(dx),Y=-dy,disc=v**4-g*(g*X*X+2*Y*v*v);if(disc<0){t.rcd=1.5;return}
   const th=Math.atan((v*v+Math.sqrt(disc))/(g*X))*(1+rnd(-.03,.03)),sv=v*(1+rnd(-.04,.04)),vx=Math.cos(th)*sv*Math.sign(dx),vy=-Math.sin(th)*sv;t.aim=-th;
-  projs.push({w:WP.mortar,x:ox+Math.sign(dx)*10,y:oy-6,vx,vy,owner:t,age:0,fuse:0,rest:false});muzzle(ox+Math.sign(dx)*10,oy-6,'#7ff6ff');sfx('launch');t.rcd=rnd(...R.lob)}
+  projs.push({w:WP.mortar,x:ox+Math.sign(dx)*10,y:oy-6,vx,vy,owner:t,age:0,fuse:0,rest:false});muzzle(ox+Math.sign(dx)*10,oy-6,'#ff2b3d');sfx('launch');t.rcd=rnd(...R.lob)}
 function trainUpdate(dt){if(!S.train)return;const me=trainMe();S.timer=TURN_SECS;S.rnd=0;
   for(const k in S.cd)if(S.cd[k]>0)S.cd[k]=Math.max(0,S.cd[k]-dt);if(S.setupT>0)S.setupT=Math.max(0,S.setupT-dt);
   for(const t of troopers)if(t.alive&&t.hp<=0)trainReform(t);
   // no waiting for a shot to land: the moment the action itself is over you have your trooper back
   if((S.phase==='resolve'||S.phase==='retreat'||S.phase==='end')&&me.alive&&!trainBusy())trainRearm();
   if(S.train==='tac'&&me.alive)for(const t of troopers)if(t.risen&&t.alive&&!t.air&&!t.knocked){t.rcd-=dt;if(t.rcd<=0)risenFire(t,me)}}
-// the sim building itself in: a grid that sweeps down the screen and fills in
-function drawTrainFx(){if(!S.train)return;const u=clamp((time-S.trainT0)/1.7,0,1);
-  if(u<1){const e=u*ch;ctx.save();ctx.fillStyle='rgba(3,10,14,.94)';ctx.fillRect(0,e,cw,ch-e);ctx.strokeStyle='rgba(63,243,255,.28)';ctx.lineWidth=1;ctx.beginPath();
-    for(let x=(-(cam.x*scale)%32+32)%32;x<cw;x+=32){ctx.moveTo(x,e);ctx.lineTo(x,ch)}for(let y=e+((-(cam.y*scale)-e)%32+32)%32;y<ch;y+=32){ctx.moveTo(0,y);ctx.lineTo(cw,y)}ctx.stroke();
-    ctx.fillStyle='rgba(160,255,255,.9)';ctx.shadowColor='#3ff3ff';ctx.shadowBlur=14;ctx.fillRect(0,e-1.5,cw,3);ctx.restore()}
+// (17 Dec, Jarred) loading into the sim: black, then the stone is traced in red and cyan wireframe outward from you, the
+// troopers appear as outlines, and the real world fades up through the lines
+const TRAIN_IN={trace:1.5,fade:1.1};
+function drawTrainFx(){if(!S.train)return;const tt=time-S.trainT0,T=TRAIN_IN;
+  if(TRE&&tt<T.trace+T.fade){const fade=clamp((tt-T.trace)/T.fade,0,1),r=clamp(tt/T.trace,0,1)*TRE.mx*1.02,k=scale;
+    ctx.save();ctx.fillStyle=`rgba(2,4,8,${1-fade})`;ctx.fillRect(0,0,cw,ch);
+    // faint floor grid while it builds
+    ctx.globalAlpha=.18*(1-fade);ctx.strokeStyle='#3ff3ff';ctx.lineWidth=1;ctx.beginPath();const g=48*k;for(let x=(-(cam.x*k)%g+g)%g;x<cw;x+=g){ctx.moveTo(x,0);ctx.lineTo(x,ch)}for(let y=(-(cam.y*k)%g+g)%g;y<ch;y+=g){ctx.moveTo(0,y);ctx.lineTo(cw,y)}ctx.stroke();
+    const sz=Math.max(1.2,2.2*k),x0=cam.x-4,x1=cam.x+cw/k+4,y0=cam.y-4,y1=cam.y+ch/k+4,red=new Path2D(),cyan=new Path2D(),hot=new Path2D();
+    for(let i=0;i<TRE.x.length;i++){const d=TRE.d[i];if(d>r)continue;const x=TRE.x[i],y=TRE.y[i];if(x<x0||x>x1||y<y0||y>y1)continue;const sx=(x-cam.x)*k,sy=(y-cam.y)*k;
+      if(r-d<40){hot.rect(sx-sz/2,sy-sz/2,sz,sz)}else{const off=Math.max(1.2,sz*.9);cyan.rect(sx-sz/2-off*.5,sy-sz/2,sz,sz);red.rect(sx-sz/2+off,sy-sz/2+off*.3,sz,sz)}}
+    ctx.globalAlpha=.75*(1-fade);ctx.fillStyle='#ff2b3d';ctx.fill(red);ctx.fillStyle='#3ff3ff';ctx.fill(cyan);ctx.globalAlpha=1-fade;ctx.fillStyle='#e9feff';ctx.shadowColor='#3ff3ff';ctx.shadowBlur=8;ctx.fill(hot);ctx.shadowBlur=0;
+    // the troopers: a bracket and a line where each will stand
+    for(const t of troopers)if(t.alive&&Math.hypot(t.x-trainMe().x,(t.y-trainMe().y)*1.3)<r){const sx=(t.x-cam.x)*k,sy=(t.y-cam.y)*k,h=BH*k,w=7*k;ctx.strokeStyle=t.risen?'#ff2b3d':'#3ff3ff';ctx.lineWidth=1.2;ctx.globalAlpha=1-fade;ctx.strokeRect(sx-w,sy-h,w*2,h)}
+    ctx.restore()}
   const me=trainMe();ctx.save();ctx.font=`600 ${coarse?10:11}px "Chakra Petch",monospace`;ctx.textAlign='center';ctx.fillStyle='rgba(127,246,255,.85)';ctx.shadowColor='#000';ctx.shadowBlur=4;
   ctx.fillText(`TRAINING GROUNDS · ${S.train==='tac'?'TACTICAL SIM':'FREE FIRE'} · RISEN DOWNED ${S.tk}`+(S.train==='tac'?` · YOU DOWNED ${S.td}`:''),cw/2,(coarse?62:88));ctx.restore()}
 // the cooldown / setup pie over your trooper
@@ -5156,6 +5198,7 @@ function gatherLights(){
   if(S.pod){const p=S.pod,a=p.stage==='build'?Math.atan2(p.dy,p.dx):p.landed?p.ang:Math.atan2(p.vy,p.vx);L.push({x:p.x,y:p.y,r:55,c:TEAM[p.owner.team].rgb,i:.35,h:0});
     if((p.stage==='build'&&p.t>=POD.build)||(!p.landed&&p.stage!=='build'&&p.burn>0))L.push({x:p.x-Math.cos(a)*26,y:p.y-Math.sin(a)*26,r:130,c:FIRE,i:.85,h:.1})}
   if(S.moth)L.push({x:S.moth.x,y:S.moth.y,r:60,c:[200,185,255],i:.6,h:.04});
+  if(S.active&&S.active.alive&&!S.moth&&curW().id==='moth'&&(S.phase==='aim'||S.phase==='retreat')){const[lx,ly]=lanternAt(S.active);L.push({x:lx,y:ly+3,r:70,c:[205,190,255],i:.5,h:.03})}
   for(const v of votives)L.push({x:v.x,y:v.y-3,r:v.trig>=0?90:36,c:TEAM[v.team].rgb||[255,200,120],i:v.trig>=0?.9:.45,h:.02});
   if(S.cherub){const c=S.cherub;L.push({x:c.x,y:c.y-6,r:80,c:TEAM[c.owner.team].rgb||[255,255,255],i:.7,h:.05})}
   if(S.drone){const d=S.drone,on=droneBlink(d);L.push({x:d.x+d.dir*4,y:d.y-9,r:on?95:45,c:[255,50,50],i:on?.85:.25,h:on?.07:0})}
@@ -5333,6 +5376,10 @@ function drawTrooper(t){if(!SPR.ready)return drawTrooperProc(t);
   ctx.translate(1.5,-12);ctx.rotate(hl?-Math.PI/2:t.aim);{const kk=RECOIL.get(t);if(kk!==undefined){const a=(time-kk)/.16;if(a>=0&&a<1)ctx.translate(-3.4*(1-a)*(1-a),0)}}
   if(t.kind==='martyr'){prop('martyr',artW('martyr')/2,artH('martyr')*.7,1.6,Math.sin(t.t*(10+t.t*14))>0);ctx.restore();return}
   const k=act?curW():null,id=k?HELD[k.id]:'rail';
+  // the Moth's lantern (placeholder until the W25 art): hangs from the hand, upright whatever the aim
+  if(k&&k.id==='moth'){ctx.translate(9,0);ctx.rotate(-(hl?-Math.PI/2:t.aim));ctx.strokeStyle='#3a3530';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(0,1.5);ctx.stroke();
+    const on=!S.moth;ctx.fillStyle='#1c1a1f';ctx.fillRect(-2.6,1.5,5.2,1.2);ctx.fillRect(-2.2,7.3,4.4,1.2);ctx.shadowColor='#cbbcff';ctx.shadowBlur=on?9:0;ctx.fillStyle=on?'#efe6ff':'#5a5266';ctx.fillRect(-1.8,2.7,3.6,4.6);
+    ctx.shadowBlur=0;ctx.fillStyle='#2a2630';ctx.fillRect(-2.4,2.7,.8,4.6);ctx.fillRect(1.6,2.7,.8,4.6);ctx.restore();return}
   if(id&&SPR.P[id]){for(const i of[0,1])if(rimSet(i,.5))drawWeapSpr(id,true);ctx.shadowColor='transparent';ctx.shadowOffsetX=ctx.shadowOffsetY=0}
   if(!(id&&drawWeapSpr(id))){ctx.strokeStyle=EDGE;ctx.lineWidth=1.2;ctx.fillStyle=INK;
     ctx.beginPath();ctx.rect(-1,-1.6,9,3.2);ctx.fill();ctx.stroke()}
@@ -5443,7 +5490,7 @@ function render(dt){
   for(const g of graves)drawGrave(g);
   for(const c of corpses)drawTrooper(c);
   drawWard(lights);
-  drawMines();drawVotives();drawMoth();drawTrainPie();
+  drawMines();drawVotives();drawMoth();drawLanternMoth();drawTrainPie();
   for(const p of parts){const a=p.life/p.max;
     if(p.k==='smoke'){ctx.fillStyle=`rgba(${p.c},${p.c},${p.c+6},${a*.6})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,Math.PI*2);ctx.fill()}
     else if(p.k==='debris'){ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,p.s,p.s)}
@@ -5461,9 +5508,7 @@ function render(dt){
     ctx.shadowBlur=10;ctx.fillStyle='#bffcff';ctx.fillRect(r.x-2.5,r.y-3,5,4);ctx.fillStyle='#2a2d34';ctx.fillRect(r.x-1,r.y-6,2,3);ctx.restore();
     if(Math.random()<.25){const f=Math.random();parts.push({k:'spark',x:r.x+(hx-r.x)*f,y:r.y+(hy-r.y)*f,vx:rnd(-50,50),vy:rnd(-60,10),life:rnd(.1,.25),max:.25,col:'#9ffbff'});sfx('zap')}}
   for(const t of troopers)if(t.alive&&!t.podded){if(!t.risen){drawTrooper(t);continue}
-    // a Risen: hard light, flickering, with scanlines
-    ctx.save();ctx.globalAlpha=.72+.2*Math.sin(time*23+t.x)*Math.sin(time*7);drawTrooper(t);ctx.restore();
-    ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#7ff6ff';for(let y=t.y-BH-2;y<t.y;y+=2.2)ctx.fillRect(t.x-7,y+((time*12)%2.2),14,.7);ctx.restore()}
+    drawRisen(t)}
   drawWave2();
   for(const p of projs){
     if(p.w.toll){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(time*14)*.5);ctx.shadowColor='#ffd69a';ctx.shadowBlur=14;ctx.fillStyle='#e9d6a8';ctx.strokeStyle='#3a2c18';ctx.lineWidth=1;
@@ -5520,7 +5565,7 @@ function render(dt){
     ctx.textAlign='center';
     for(const t of troopers){if(!t.alive)continue;ctx.font=`600 ${11*s}px "Chakra Petch",monospace`;
       const txt=`${t.name.toUpperCase()} ${t.hp}`,w=ctx.measureText(txt).width+8*s,y=t.y-30-6*s;
-      ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(t.x-w/2,y-11*s,w,14.5*s);ctx.fillStyle=TEAM[t.team].col;ctx.fillText(txt,t.x,y)}
+      ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(t.x-w/2,y-11*s,w,14.5*s);ctx.fillStyle=t.risen?'#ff5a6a':TEAM[t.team].col;ctx.fillText(txt,t.x,y)}
     const t=S.active,w=curW();
     if(t&&t.alive&&(S.phase==='aim'||S.phase==='retreat')){const col=TEAM[t.team].col,y=t.y-30-22*s+Math.sin(time*6)*2*s;
       ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(t.x-5*s,y-6*s);ctx.lineTo(t.x+5*s,y-6*s);ctx.lineTo(t.x,y);ctx.fill()}

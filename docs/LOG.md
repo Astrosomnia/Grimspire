@@ -6,16 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-17 · Claude · Training Grounds (Free Fire / Tactical Sim), the Doomsday flood, Grapnel mid-jump, new bell and giggle (GV 87, branch `claude/training`)
+## 2026-12-17 · Claude · Training Grounds (Free Fire / Tactical Sim), the Doomsday flood, Grapnel mid-jump, the Moth's lantern, new bell and giggle (GV 87)
 
-- **Training Grounds** (title menu → Training Grounds). A simulated run on the Ark: the level builds in as a cyan grid sweeping down the screen; the enemies are **Risen** (flickering hard-light troopers with scanlines) that re-form somewhere else when downed. One trooper, your saved faction; the Risen wear the faction two along. No clock, no turns, no drops, no sudden death, no win screen.
+- **Live on `main`** (Jarred: "Push live when ready").
+- **Training Grounds** (title menu → Training Grounds). A simulated run on the Ark: it loads like a VR sim: black, then every stone edge is traced in cyan and red wireframe outward from you, troopers appear as outline brackets, and the real world fades up through the lines (~2.6 s). The enemies are **Risen**: troopers made of light and code, a red outline over a faint dark-red body, flickering, with scanlines, red name tags. They re-form somewhere else when downed. **Summon Risen** (Tools, training only): pick any spot, click or tap, and one builds itself there (up to 16). One trooper, your saved faction; the Risen wear the faction two along. No clock, no turns, no drops, no sudden death, no win screen.
   - **Free Fire:** god mode. You can't be hurt (fall in the sump or off the map and you re-form at the start), 99 of everything, and you get your trooper back the moment the action is over, without waiting for shells to land. The Risen stand as targets.
   - **Tactical Sim:** the realtime test bed from `claude/realtime-and-training-grounds.md`. You move and fire freely; every weapon has a cooldown and the heavies a setup when picked, shown as a pie over your trooper (amber = setting up, cyan = cooling). The four Risen fight back on their own timers: a carbine shot if they can see you (4.5–6.5 s), otherwise a lobbed mortar on the high arc (6–8.5 s), a little off. You can be downed; you re-form at the start. Header shows Risen downed / you downed. Idle, you lose about 3 HP a second. Numbers in `TRAIN` (cooldowns, setups, Risen timers) are first guesses for feel testing.
   - Camera in training follows only your own shots (Tactical Sim also ignores flung Risen).
 - **Doomsday flood:** the sump now rises 34 px per squad in play (68 in a 1v1, was 26), over 2.6 s, slow then faster, with the shoreline churning and the camera pulling back. A rumble swallows the music and cuts out dead when the water stops; "The sump rises" lands after. No Sudden Death banner in training.
 - **Grapnel mid-jump:** works now. In the air there's no time to charge, so it throws at once at the strength you last used (the preview shows that arc).
 - **Sounds:** the toll is now a low, brassy bell (bell partials plus an FM clang that dulls over 1.5 s, in a stone room). The giggle eases in (no click at the start) and is filtered softer. No suitable licensed file could be fetched from here; if Jarred finds one, it can replace the synth.
-- **Art brief:** W25 (the Moth's held piece) is now something you open and it flies out: a palm bell jar first, a tiny crypt or reliquary box as alternatives. Not a lantern.
+- **The Moth's lantern:** holding the Moth, your trooper holds out a small lit lantern (a light in the world) and the moth loops round it; fire and it peels off. The lantern is a code placeholder until W25 lands. **Art brief:** W25 is now that lantern (no moth inside); P03 (the moth) is first in line, since the code moth is a placeholder.
 - Tests: `dsim`, `dsim2`, `dsimart`, `dsimnew`, `dsimarm` identical; `det` maps match. Flood: 860 → 792 eased, then the next turn's events run. Training: 40 s headless in both settings, no errors.
 - **Next:** Jarred to play Tactical Sim and say whether the mortar still earns its place; then tune `TRAIN`.
 

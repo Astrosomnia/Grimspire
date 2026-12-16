@@ -41,7 +41,7 @@ These are held like the frag (W12) or carried like the mortar (W01), with **grip
 | **W22** | Grapnel | A short iron launcher: a stubby crossbow-like stock with the three-pronged hook seated in its mouth and a coil of rope slung under the barrel. | 34×18 | The hook should be visible in the mouth before firing. Rope in dull hemp, not neon. |
 | **W23** | Tolling Bell | A squat bronze mortar tube with a small bell seated in its mouth like a shell. A bell-rope tassel hangs from the breech. | 42×20 | The same weight class as the Plasma Mortar, so it reads as artillery. |
 | **W24** | Votive Charge | The reliquary held in the hand, like the frag. Lit wick on top. | 14×16 | Emissive: the wick ember. Trim: the seal. |
-| **W25** | Grave Moth | **Something you open and it flies out** (Jarred, 17 Dec). Lead option: a tiny glass **bell jar** on a dark wooden or iron base, held in the palm, a pale moth resting inside. Alternatives worth a sketch: a palm-sized **crypt** (a little stone tomb with a sliding lid) or a plain **reliquary box** with a hinged lid. Draw it held in front of the trooper, the opening facing the muzzle side. | 14×16 | Emissive: a faint violet-white glow from the moth inside (game moth colour `#cbbcff`). 2 frames: shut, and open (jar lifted or lid back) for the release. Must not read as a lantern or a gun. |
+| **W25** | Grave Moth | **A small iron lantern held out in front** (Jarred, 17 Dec). Open sides so the light shows, a ring on top, hangs from the hand. **No moth inside**: the game draws the moth looping round it, and on fire it peels off and hunts. Smaller than the frag in the hand; it must read as a lantern, not a gun. | 10×14 | Emissive: the light inside, violet-white (game moth colour `#cbbcff`), on its own layer so it can dim after the moth leaves. 2 frames: lit, and dim. |
 | **W26** | Cherub | A held reliquary box with its lid ajar and a wing tip poking out. | 18×18 | Released from the box, so it can share materials with W24. |
 
 ## 3. Projectiles (P codes)
@@ -63,7 +63,7 @@ The game currently draws these in code. Once the sprites land I'll wire P art in
 ## Priorities
 
 1. Icons (6). They're the cheapest and fix the most visible gap.
-2. P03 Moth, P02 Votive and P04 Cherub: on screen every time these weapons are used.
+2. **P03 Moth first** (Jarred, 17 Dec: the code-drawn one is a placeholder and a poor in-game asset; it's now on screen whenever the Moth is held, circling the lantern, so it also needs a small 0.75× read), then P02 Votive and P04 Cherub.
 3. W22–W26 held weapons.
 4. P01 Bell and P05 hook.
 
