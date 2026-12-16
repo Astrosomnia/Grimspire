@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-17 · Claude · Relics in the hand, Grapnel from the muzzle, bell camera, moth flutter, starting ammo (GV 89, branch `claude/fit`)
+
+- **Held in the hand** (Jarred: "just floating in front"): the relics (Grapnel launcher, bell launcher, Votive satchel, Cherub reliquary, Moth lantern) and the Bunker Buster now hang from the shoulder like the guns, grip at the arm's hand, the arm drawn over them. New runtime hooks `relicHold` and `relicPoint` (payload metadata only, so deterministic).
+- **Grapnel:** the hook leaves the launcher's mouth (art point [22,8]), not your chest, and the aim preview starts there too; once it's thrown (or you're on the line) the hook is clipped off the launcher so it reads as gone.
+- **Tolling Bell:** the camera holds on the toll for 1.4 s instead of snapping back to the ringer.
+- **Moth on the lantern:** drawn in front of the trooper, smaller (0.6×), on an uneven fluttering path instead of a circle; the lantern light is denser (intensity .5 → .85, same reach). The moth now leaves from the lantern's actual position.
+- **Votive:** the satchel is drawn 1.45× until the art is redrawn bigger. **Ask (ChatGPT):** P02 larger next round.
+- **Starting ammo** (Jarred, to make crates tempting): Cherub 0, Grave Moth 1, Scatter Gun / Dakka Bolter / Las Burner / Promethium Flamer 1, Votive Charge 1. Rail Carbine still unlimited; Minigun stays 0 (crate only). Balance Sheet updated.
+- Tests: `dsim`, `dsim2`, `dsimart`, `dsimnew`, `dsimarm` identical; `det` maps match; art `alignment` passes.
+
 ## 2026-12-17 · Claude · Relic art wired in: six icons, five held weapons, five sprites in flight (GV 88)
 
 - **Live on `main`** (Jarred: "Great, they look good! Let's go!"). ChatGPT's asks from the two 17 Dec entries below.

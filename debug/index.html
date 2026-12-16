@@ -549,11 +549,11 @@ const ARS=[
   {id:'frag',name:'Frag Charge',cat:'Artillery',kind:'grenade',ammo:-1,charge:true,speed:620,fuse:3,r:44,dmg:52,desc:'A bouncing grenade. Set the fuse from 1 to 5 seconds.'},
   {id:'bell',name:'Tolling Bell',cat:'Artillery',kind:'shell',ammo:2,charge:true,speed:780,wind:true,r:40,dmg:10,toll:true,desc:'Rings out, breaks nothing. Throws anyone near it off their feet.'},
   {id:'rail',name:'Rail Carbine',cat:'Guns',kind:'rail',ammo:-1,shots:2,desc:'Two dead-straight slugs. Each ends in a small blast.'},
-  {id:'scatter',name:'Scatter Gun',cat:'Guns',kind:'scatter',ammo:2,shots:2,desc:'Two blasts of buckshot. Brutal up close.'},
-  {id:'bolter',name:'Dakka Bolter',cat:'Guns',kind:'burst',ammo:2,desc:'Fourteen rounds of spray. Keep it on them.'},
-  {id:'las',name:'Las Burner',cat:'Guns',kind:'beam',ammo:2,desc:'A burning beam. Cuts straight through cover.'},
-  {id:'flamer',name:'Promethium Flamer',short:'Flamer',cat:'Guns',kind:'flame',ammo:2,desc:'A hose of burning promethium. Washes over groups and leaves the ground alight.'},
-  {id:'moth',name:'Grave Moth',short:'Moth',cat:'Relics',kind:'moth',ammo:2,dmg:45,desc:'Hunts the nearest enemy through the open air. One hard hit, no blast.'},
+  {id:'scatter',name:'Scatter Gun',cat:'Guns',kind:'scatter',ammo:1,shots:2,desc:'Two blasts of buckshot. Brutal up close.'},
+  {id:'bolter',name:'Dakka Bolter',cat:'Guns',kind:'burst',ammo:1,desc:'Fourteen rounds of spray. Keep it on them.'},
+  {id:'las',name:'Las Burner',cat:'Guns',kind:'beam',ammo:1,desc:'A burning beam. Cuts straight through cover.'},
+  {id:'flamer',name:'Promethium Flamer',short:'Flamer',cat:'Guns',kind:'flame',ammo:1,desc:'A hose of burning promethium. Washes over groups and leaves the ground alight.'},
+  {id:'moth',name:'Grave Moth',short:'Moth',cat:'Relics',kind:'moth',ammo:1,dmg:45,desc:'Hunts the nearest enemy through the open air. One hard hit, no blast.'},
   {id:'hook',name:'Penitent Hook',short:'Hook',cat:'Guns',kind:'hook',ammo:2,off:true,/* (15 Dec, Jarred) cut */dmg:12,desc:'A barbed chain, dead straight. Hooks the first trooper it hits and drags them to you, off whatever they were standing on.'},
   {id:'chain',name:'Chainblade',cat:'Melee',kind:'saw',ammo:-1,dmg:4,desc:'Revs for 3 seconds while you walk. The last bite staggers.'},
   {id:'fist',name:'Thunder Fist',cat:'Melee',kind:'melee',ammo:-1,dmg:30,knock:620,desc:'An uppercut. Launches them skyward.'},
@@ -564,8 +564,8 @@ const ARS=[
   {id:'buster',name:'Bunker Buster',cat:'Artillery',kind:'shell',ammo:1,charge:true,speed:820,wind:true,r:46,dmg:62,bore:true,desc:'Bores down through stone, then blows. Nowhere underground is safe.'},
   {id:'minigun',name:'Minigun',cat:'Guns',kind:'mini',ammo:0,dmg:1,desc:'Seventy-five rounds. It climbs, so hold it down.'},
   {id:'sentry',name:'Sentry Turret',cat:'Relics',kind:'sentry',ammo:0,off:true,dmg:4,desc:'Keeps watch. Fires at the nearest enemy each turn, and at anyone who walks into it.'},
-  {id:'cherub',name:'Cherub',cat:'Relics',kind:'cherub',ammo:1,r:56,dmg:58,desc:'Fly it anywhere for 7 seconds. It blows on the first trooper it touches, or when you fire.'},
-  {id:'votive',name:'Votive Charge',short:'Votive',cat:'Relics',kind:'votive',ammo:2,charge:true,speed:520,r:40,dmg:50,carve:64,desc:'Sticks to stone or skin. Set it off now, or on a later turn.'},
+  {id:'cherub',name:'Cherub',cat:'Relics',kind:'cherub',ammo:0,r:56,dmg:58,desc:'Fly it anywhere for 7 seconds. It blows on the first trooper it touches, or when you fire.'},
+  {id:'votive',name:'Votive Charge',short:'Votive',cat:'Relics',kind:'votive',ammo:1,charge:true,speed:520,r:40,dmg:50,carve:64,desc:'Sticks to stone or skin. Set it off now, or on a later turn.'},
   {id:'drone',name:'Tracked Drone',cat:'Relics',kind:'drone',ammo:0,off:true,/* (14 Dec, Claude) retired for the Cherub: the levels are too vertical for tracks */r:62,dmg:65,desc:'Rolls on its own for 8s. Steer it, jump to hop. Fire to detonate.'},
   {id:'pod',name:'Godfall',cat:'Wrath',kind:'pod',ammo:0,r:70,dmg:55,desc:'Climb in and launch. Come down on top of them.'},
   {id:'rope',name:'Rappel Wire',cat:'Tools',kind:'rope',ammo:5,off:true,/* (15 Dec, Jarred) the Grapnel replaces it */desc:'Aim up and fire to grapple stone overhead, or face a ledge and fire to rappel off it. Reel, swing, fire to release.'},
@@ -3440,7 +3440,7 @@ function launch(){
   const[ox,oy,dx,dy]=origin(t),sp=w.speed*Math.max(.08,S.charge);
   if(w.kind==='votive'){useAmmo(w);t.lastPow[w.id]=S.charge;votives.push({x:ox,y:oy,vx:dx*sp,vy:dy*sp,team:t.team,ow:troopers.indexOf(t),on:-1,ox:0,oy:0,nx:0,ny:-1,stuck:false,trig:-1,age:0,turn:S.turnN});
     S.moved=true;S.charge=0;sfx('launch');finish();S.mobile=true;S.rb=2;return}
-  if(w.kind==='grapnel'){t.lastPow[w.id]=S.charge;{const[hx,hy]=hand(t);S.hook={x:hx,y:hy,vx:dx*sp+(t.air?t.vx*.5:0),vy:dy*sp+(t.air?t.vy*.5:0),age:0,owner:t,pv:[],Lc:null,st:'fly'}}S.moved=true;S.charging=false;S.charge=0;sfx('rope');updWeapUI();return}
+  if(w.kind==='grapnel'){t.lastPow[w.id]=S.charge;{let[hx,hy]=hand(t);{const m=relicPoint(t,'w_grapnel',[22,8]);if(m&&!isSolid(m[0],m[1])&&segClear(hx,hy,m[0],m[1])){hx=m[0];hy=m[1]}}S.hook={x:hx,y:hy,vx:dx*sp+(t.air?t.vx*.5:0),vy:dy*sp+(t.air?t.vy*.5:0),age:0,owner:t,pv:[],Lc:null,st:'fly'}}S.moved=true;S.charging=false;S.charge=0;sfx('rope');updWeapUI();return}
   useAmmo(w);t.lastPow[w.id]=S.charge;if(w.ammo<0){S.lastAtk[S.team]=w.id;t.atk=w.id};
   projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false});S.moved=true;
   muzzle(ox,oy,TEAM[t.team].col);sfx('launch');S.charge=0;finish();if(w.kind==='grenade')S.mobile=true;
@@ -3603,7 +3603,7 @@ function updDrone(dt){const d=S.drone;if(!d)return;d.t-=dt;d.anim+=dt;
   if(Math.random()<.3)parts.push({k:'smoke',x:d.x-d.dir*6,y:d.y-3,vx:-d.dir*10,vy:rnd(-12,-4),life:.5,max:.5,s:2,c:60})}
 /* ================= (14 Dec, Claude) new armaments: Tolling Bell, Penitent Hook, Cherub, Grapnel ================= */
 // Tolling Bell: no crater. A ring of force that throws anyone near it, hard. Built for knocking troopers off the vertical stuff.
-function toll(x,y,w,owner){const R=w.r*3;let hits=0;
+function toll(x,y,w,owner){const R=w.r*3;let hits=0;boom={x,y,t:1.4};/* (17 Dec) hold the camera on the toll, not snap back to the ringer */
   for(const t of troopers){if(!t.alive||t.podded)continue;const cy=t.y-11,d=Math.hypot(t.x-x,cy-y);if(d>=R)continue;const self=t===owner,f=(1-d/R)*(self?.6:1);/* the bell-ringer braces for it */
     const h=Math.round(w.dmg*Math.min(1,f*1.25));if(h>0){hurt(t,h);hits++}
     const a=Math.atan2(cy-y,t.x-x),imp=220+360*f;shove(t,Math.cos(a)*imp*1.1,Math.min(-70,Math.sin(a)*imp*.55)-150*f)}
@@ -3689,7 +3689,7 @@ function aiVotive(t){const v=votiveOf(t.team);if(!v||!v.stuck||S.fired)return;co
   if(f&&!own)votiveBlow(v)}
 function drawVotives(){for(const v of votives){const col=TEAM[v.team].col,mine=S.active&&v.team===S.team,pulse=.55+.45*Math.sin(time*(v.trig>=0?40:3.2));
     {const va=relicArt('p_votive');if(va){ctx.save();ctx.translate(v.x,v.y);if(v.stuck&&v.on<0)ctx.rotate(Math.atan2(v.ny,v.nx)+Math.PI/2);else if(!v.stuck)ctx.rotate(Math.atan2(v.vy,v.vx)*.25);
-      const fi=!v.stuck?0:(v.trig>=0?(Math.sin(time*40)>0?2:3):(pulse>.55?2:pulse>.3?1:3));relicDraw(va,[va.doc.w/2,v.stuck?va.doc.h-1:va.doc.h/2],1,col,fi);ctx.restore()}
+      const fi=!v.stuck?0:(v.trig>=0?(Math.sin(time*40)>0?2:3):(pulse>.55?2:pulse>.3?1:3));relicDraw(va,[va.doc.w/2,v.stuck?va.doc.h-1:va.doc.h/2],1.45,col,fi);ctx.restore()}
     else{
     ctx.shadowColor=col;ctx.shadowBlur=8*pulse;ctx.fillStyle='#2a2320';ctx.strokeStyle=col;ctx.lineWidth=.8;ctx.fillRect(-3.2,-5,6.4,5.4);ctx.strokeRect(-3.2,-5,6.4,5.4);
     ctx.shadowBlur=0;ctx.fillStyle='#b8322a';ctx.beginPath();ctx.arc(0,-2.4,1.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d9cfb5';ctx.fillRect(-1.8,-6.6,3.6,1.6);
@@ -3737,7 +3737,7 @@ function updMoth(dt){const m=S.moth;if(!m)return;m.t-=dt;m.age+=dt;m.anim+=dt;m.
   if(Math.random()<.6)parts.push({k:'mote',x:m.x+rnd(-2,2),y:m.y+rnd(-2,2),vx:-Math.cos(m.h)*20+rnd(-8,8),vy:rnd(-6,10),life:.5,max:.5,col:'#a99fc4'})}
 // (17 Dec) relic art from the Forge payload (set by the art runtime once it has loaded): relicArt(key) -> {doc,frames} or
 // undefined, relicDraw(art,anchor,size,glow,frameIndex). Until the art loads (or if a slot is empty) the code-drawn pieces stand in.
-let relicArt=()=>null,relicDraw=()=>{};
+let relicArt=()=>null,relicDraw=()=>{},relicHold=null,relicPoint=()=>null;
 const RELIC_HELD={grapnel:'w_grapnel',bell:'w_bell',votive:'w_votive',cherub:'w_reliquary'};
 const pingpong=(t,fps,n)=>{const i=Math.floor(t*fps)%(2*n-2);return i<n?i:2*n-2-i};
 // (17 Dec, Jarred) a Risen: a trooper made of light and code. Drawn into a small canvas, turned into a red outline with a
@@ -3758,10 +3758,12 @@ function drawRisen(t){const k=scale*DPR,bw=44,bh=44,pw=Math.ceil(bw*k),ph=Math.c
   ctx.globalAlpha=.3*fk;ctx.fillStyle='#ff4a5a';for(let y=t.y-BH-2;y<t.y;y+=2.2)ctx.fillRect(t.x-7,y+((time*12)%2.2),14,.5);ctx.restore()}
 // (17 Dec, Jarred) holding the Moth: a small lantern held out in front, lit, with the moth looping round it. Fire and it peels off.
 // (17 Dec, Jarred) the lantern isn't aimed: it's held aloft, the arm at a fixed angle
-const LANTERN_ARM=-1.05,lanternAt=t=>[t.x+Math.cos(LANTERN_ARM)*t.face*9,t.y-12+Math.sin(LANTERN_ARM)*9+4];
+const LANTERN_ARM=-1.05,lanternAt=t=>{const p=relicPoint({...t,aim:LANTERN_ARM},'w_lantern',[5,1]);return p?[p[0],p[1]+6*PX*1.2]:[t.x+Math.cos(LANTERN_ARM)*t.face*9,t.y-12+Math.sin(LANTERN_ARM)*9+4]};
 function drawLanternMoth(){const t=S.active;if(!t||!t.alive||S.moth||t.haul||curW().id!=='moth'||!(S.phase==='aim'||S.phase==='retreat'))return;
-  const[lx,ly]=lanternAt(t),a=time*5.2,rx=7+1.5*Math.sin(time*1.7),ry=4.5+1.2*Math.sin(time*2.3),mx=lx+Math.cos(a)*rx+Math.sin(time*11)*.8,my=ly-1+Math.sin(a)*ry+Math.cos(time*13)*.8;
-  drawMothAt(mx,my,Math.atan2(Math.cos(a)*ry,-Math.sin(a)*rx),time*1.3,relicArt('p_moth')?1.01:.75)}
+  // (17 Dec, Jarred) fluttering round the light, not a circle: a few uneven wobbles on top of each other, in front of the lantern
+  const[lx,ly]=lanternAt(t),T=time,P=u=>[lx+5.5*Math.sin(u*2.3+Math.sin(u*1.1))+1.8*Math.sin(u*7.7),ly+1+3.8*Math.sin(u*3.1+1.7*Math.sin(u*.9))+1.4*Math.sin(u*9.3)],
+    [mx,my]=P(T),[nx,ny]=P(T+.02);
+  drawMothAt(mx,my,Math.atan2(ny-my,nx-mx),T*1.3,relicArt('p_moth')?.81:.6)}
 function drawMoth(){const m=S.moth;if(!m)return;drawMothAt(m.x,m.y,m.h,m.anim,1.35)}
 function drawMothAt(x,y,h,anim,sc){{const ma=relicArt('p_moth');if(ma){ctx.save();ctx.translate(x,y);ctx.rotate(h);relicDraw(ma,[ma.doc.w/2,ma.doc.h/2],sc/1.35*(sc<1?1:1),true,pingpong(anim+x*.001,16,4));ctx.restore();return}}const fl=Math.abs(Math.sin(anim*26));ctx.save();ctx.translate(x,y);ctx.rotate(h+Math.PI/2);ctx.scale(sc,sc);
   ctx.shadowColor='#cbbcff';ctx.shadowBlur=10;ctx.fillStyle='#bdb6c9';ctx.strokeStyle=INK;ctx.lineWidth=.6;
@@ -3896,7 +3898,7 @@ function updHaul(t,dt){const s=t.haul,ctrl=t===S.active&&!isCPU()&&localTurn();s
   if(r==='hang'){const A=s.pv[0];t.haul=null;t.rope={x:A.x,y:A.y,L:Math.max(12,s.L),a:s.a,v:s.v,g:true};[t.x,t.y]=ropePos(t.rope,t.rope.a,t.rope.L);return}
   if(r==='fail'){haulDrop(t);texts.push({x:t.x,y:t.y-46,txt:'Lost the line',life:1.2,col:BONE,small:true})}}
 // preview: the hook's flight with the line wrapping, run ahead (cosmetic, a copy)
-function hookPreview(t,ox,oy,vx,vy){const h={x:ox,y:oy,vx,vy,pv:[],Lc:null,st:'fly'},pts=[];let end=null;
+function hookPreview(t,ox,oy,vx,vy,sx,sy){const h={x:sx??ox,y:sy??oy,vx,vy,pv:[],Lc:null,st:'fly'},pts=[];let end=null;
   for(let i=0;i<150;i++){const r=hookFly(h,1/60,ox,oy);if(i%2===0)pts.push([h.x,h.y]);if(r==='hit'){end=[h.x,h.y];break}if(r==='out'){end=null;break}if(h.taut&&Math.hypot(h.vx,h.vy)<40)break}
   return{pts,end,pv:h.pv}}
 // the line, drawn through every corner it bends over
@@ -5208,7 +5210,7 @@ function gatherLights(){
   if(S.pod){const p=S.pod,a=p.stage==='build'?Math.atan2(p.dy,p.dx):p.landed?p.ang:Math.atan2(p.vy,p.vx);L.push({x:p.x,y:p.y,r:55,c:TEAM[p.owner.team].rgb,i:.35,h:0});
     if((p.stage==='build'&&p.t>=POD.build)||(!p.landed&&p.stage!=='build'&&p.burn>0))L.push({x:p.x-Math.cos(a)*26,y:p.y-Math.sin(a)*26,r:130,c:FIRE,i:.85,h:.1})}
   if(S.moth)L.push({x:S.moth.x,y:S.moth.y,r:60,c:[200,185,255],i:.6,h:.04});
-  if(S.active&&S.active.alive&&!S.moth&&curW().id==='moth'&&(S.phase==='aim'||S.phase==='retreat')){const[lx,ly]=lanternAt(S.active);L.push({x:lx,y:ly+3,r:70,c:[205,190,255],i:.5,h:.03})}
+  if(S.active&&S.active.alive&&!S.moth&&curW().id==='moth'&&(S.phase==='aim'||S.phase==='retreat')){const[lx,ly]=lanternAt(S.active);L.push({x:lx,y:ly+3,r:70,c:[205,190,255],i:.85,h:.03})/* (17 Dec, Jarred) denser, same reach */}
   for(const v of votives)L.push({x:v.x,y:v.y-3,r:v.trig>=0?90:36,c:TEAM[v.team].rgb||[255,200,120],i:v.trig>=0?.9:.45,h:.02});
   if(S.cherub){const c=S.cherub;L.push({x:c.x,y:c.y-6,r:80,c:TEAM[c.owner.team].rgb||[255,255,255],i:.7,h:.05})}
   if(S.drone){const d=S.drone,on=droneBlink(d);L.push({x:d.x+d.dir*4,y:d.y-9,r:on?95:45,c:[255,50,50],i:on?.85:.25,h:on?.07:0})}
@@ -5387,14 +5389,17 @@ function drawTrooper(t){if(!SPR.ready)return drawTrooperProc(t);
   ctx.translate(1.5,-12);ctx.rotate(armA);{const kk=RECOIL.get(t);if(kk!==undefined){const a=(time-kk)/.16;if(a>=0&&a<1)ctx.translate(-3.4*(1-a)*(1-a),0)}}
   if(t.kind==='martyr'){prop('martyr',artW('martyr')/2,artH('martyr')*.7,1.6,Math.sin(t.t*(10+t.t*14))>0);ctx.restore();return}
   const k=act?curW():null,id=k?HELD[k.id]:'rail';
-  {const ra=k&&relicArt(RELIC_HELD[k.id]);if(ra){const g=ra.doc.markers.grip||ra.doc.markers.pivot||[0,0];relicDraw(ra,g,1,true);ctx.restore();return}}
+  {const ra=k&&relicArt(RELIC_HELD[k.id]);if(ra){const g=ra.doc.markers.grip||ra.doc.markers.pivot||[0,0],
+    // the Grapnel's hook sits in its mouth until it's thrown: once it's out (or you're on the line) only the launcher shows
+    out=k.id==='grapnel'&&(S.hook||t.haul||t.rope),draw=()=>{if(out){ctx.save();const z=PX*(ra.doc.game_scale??1);ctx.beginPath();ctx.rect(-50,-50,(22-g[0])*z+50,100);ctx.clip()}relicDraw(ra,g,1,true);if(out)ctx.restore()};
+    if(relicHold)relicHold(armA,draw);else draw();ctx.restore();return}}
   // the Moth's lantern (placeholder until the W25 art): hangs from the hand, upright whatever the aim
-  if(k&&k.id==='moth'){ctx.translate(9,0);ctx.rotate(-armA);{const la=relicArt('w_lantern');if(la){const g=la.doc.markers.grip||[5,1];relicDraw(la,g,1,true,S.moth?1:0);ctx.restore();return}}ctx.strokeStyle='#3a3530';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(0,1.5);ctx.stroke();
+  if(k&&k.id==='moth'){{const la=relicArt('w_lantern');if(la&&relicHold){const g=la.doc.markers.grip||[5,1];relicHold(armA,()=>{ctx.rotate(-armA);relicDraw(la,g,1,true,S.moth?1:0)});ctx.restore();return}}ctx.translate(9,0);ctx.rotate(-armA);ctx.strokeStyle='#3a3530';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(0,1.5);ctx.stroke();
     const on=!S.moth;ctx.fillStyle='#1c1a1f';ctx.fillRect(-2.6,1.5,5.2,1.2);ctx.fillRect(-2.2,7.3,4.4,1.2);ctx.shadowColor='#cbbcff';ctx.shadowBlur=on?9:0;ctx.fillStyle=on?'#efe6ff':'#5a5266';ctx.fillRect(-1.8,2.7,3.6,4.6);
     ctx.shadowBlur=0;ctx.fillStyle='#2a2630';ctx.fillRect(-2.4,2.7,.8,4.6);ctx.fillRect(1.6,2.7,.8,4.6);ctx.restore();return}
   if(id&&SPR.P[id]){for(const i of[0,1])if(rimSet(i,.5))drawWeapSpr(id,true);ctx.shadowColor='transparent';ctx.shadowOffsetX=ctx.shadowOffsetY=0}
-  if(!(id&&drawWeapSpr(id))){ctx.strokeStyle=EDGE;ctx.lineWidth=1.2;ctx.fillStyle=INK;
-    ctx.beginPath();ctx.rect(-1,-1.6,9,3.2);ctx.fill();ctx.stroke()}
+  if(!(id&&drawWeapSpr(id))){const ph=()=>{ctx.strokeStyle=EDGE;ctx.lineWidth=1.2;ctx.fillStyle=INK;ctx.beginPath();ctx.rect(-3,-2.2,13,4.4);ctx.fill();ctx.stroke()};
+    if(relicHold)relicHold(armA,ph);else ph()}
   ctx.restore();
 }
 // Jump pack exhaust, drawn in the trooper's body space from the torso's Thrust point (a Forge point on TORSO).
@@ -5502,7 +5507,7 @@ function render(dt){
   for(const g of graves)drawGrave(g);
   for(const c of corpses)drawTrooper(c);
   drawWard(lights);
-  drawMines();drawVotives();drawMoth();drawLanternMoth();drawTrainPie();
+  drawMines();drawVotives();drawMoth();drawTrainPie();
   for(const p of parts){const a=p.life/p.max;
     if(p.k==='smoke'){ctx.fillStyle=`rgba(${p.c},${p.c},${p.c+6},${a*.6})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,Math.PI*2);ctx.fill()}
     else if(p.k==='debris'){ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,p.s,p.s)}
@@ -5521,6 +5526,7 @@ function render(dt){
     if(Math.random()<.25){const f=Math.random();parts.push({k:'spark',x:r.x+(hx-r.x)*f,y:r.y+(hy-r.y)*f,vx:rnd(-50,50),vy:rnd(-60,10),life:rnd(.1,.25),max:.25,col:'#9ffbff'});sfx('zap')}}
   for(const t of troopers)if(t.alive&&!t.podded){if(!t.risen){drawTrooper(t);continue}
     drawRisen(t)}
+  drawLanternMoth();
   drawWave2();
   for(const p of projs){
     if(p.w.toll){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(time*14)*.5);ctx.shadowColor='#ffd69a';ctx.shadowBlur=14;ctx.fillStyle='#e9d6a8';ctx.strokeStyle='#3a2c18';ctx.lineWidth=1;
@@ -5593,7 +5599,7 @@ function render(dt){
         ctx.fillStyle=`rgba(${c},.12)`;ctx.fillRect(-hl,-5,hl*2,10)}ctx.restore()}
       else if(w.kind==='grapnel'&&!t.haul&&!S.hook){const[ox,oy,dx,dy]=origin(t),pw=S.charging?S.charge:(t.lastPow.grapnel??.55),sp=w.speed*Math.max(.08,pw);
         // (14 Dec, Claude) the grapnel's arc is shown: it's a climbing tool, not a weapon to be guessed
-        const[hx0,hy0]=hand(t),PV=hookPreview(t,hx0,hy0,dx*sp+(t.air?t.vx*.5:0),dy*sp+(t.air?t.vy*.5:0)),hit=PV.end;ctx.save();ctx.fillStyle=col;
+        const[hx0,hy0]=hand(t),m0=relicPoint(t,'w_grapnel',[22,8]),PV=hookPreview(t,hx0,hy0,dx*sp+(t.air?t.vx*.5:0),dy*sp+(t.air?t.vy*.5:0),m0&&!isSolid(m0[0],m0[1])?m0[0]:undefined,m0&&!isSolid(m0[0],m0[1])?m0[1]:undefined),hit=PV.end;ctx.save();ctx.fillStyle=col;
         PV.pts.forEach((p,i)=>{ctx.globalAlpha=.25+.5*(1-i/PV.pts.length);ctx.fillRect(p[0]-1,p[1]-1,2,2)});
         ctx.globalAlpha=.5;for(const p of PV.pv){ctx.fillRect(p.x-1.5,p.y-1.5,3,3)}
         // how far the line reaches
@@ -5829,7 +5835,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=88;// bump on every release that changes the sim
+const GV=89;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -6144,6 +6150,14 @@ function labDrawGunHand(k){
   ctx.fillStyle='#8995a3';ctx.fillRect(-2,-2,1,2);
   ctx.restore();
 }
+// (17 Dec, Jarred) relics and other held pieces without an atlas sprite sit in the hand like the guns: the arm hangs from the
+// shoulder, the piece's grip at the arm's hand, the arm drawn over it. a = the angle the arm space is already rotated by.
+function relicHandLocal(){const arm=labDocs.get('ARM'),m=arm?.markers||{},sh=m.shoulder||m.pivot||[0,3],hd=m.hand||[14,3],z=PX*(arm?labAssetScale(arm):1);return[(hd[0]-sh[0])*z,(hd[1]-sh[1])*z]}
+relicHold=(a,drawAtHand)=>{const arm=labArt.get('ARM'),hand=relicHandLocal(),dx=labBodyShoulder[0]-1.5,dy=labBodyShoulder[1]+12;
+  ctx.save();ctx.translate(dx*Math.cos(a)+dy*Math.sin(a),-dx*Math.sin(a)+dy*Math.cos(a));ctx.save();ctx.translate(hand[0],hand[1]);drawAtHand();ctx.restore();
+  if(arm){const am=arm.doc.markers;labDraw(arm,am.shoulder||am.pivot||[0,3],1,false)}ctx.restore()};
+// a point on a held relic, in the world (deterministic: payload metadata only)
+relicPoint=(t,code,pt)=>{const d=labDocs.get(code);if(!d)return null;const g=d.markers.grip||d.markers.pivot||[0,0],z=PX*labAssetScale(d),h=relicHandLocal();return labAimWorldPoint(t,[h[0]+(pt[0]-g[0])*z,h[1]+(pt[1]-g[1])*z])};
 // Existing chain animation belongs to the old blade silhouette.
 const labOriginalWeapon=drawWeapSpr;
 drawWeapSpr=function(k,rimOnly){
@@ -6488,7 +6502,7 @@ window.GRIMSPIRE_ART_SIM=labSimKey;
   return r}}
 requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
-window.__G={get W(){return W},trainStart:k=>trainStart(k),get votives(){return votives},S,AID,get carvBoxes(){return carvBoxes},gameOver:w=>gameOver(w),NET,stateHash,dress:()=>({tags,scan:(c,x,y,r)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;const d=g.getImageData(x-r|0,y-r|0,2*r,2*r).data;let m=0,n=0;for(let j=0;j<2*r;j++)for(let i=0;i<2*r;i++){if((i-r)**2+(j-r)**2>(r-2)**2)continue;const a=d[(j*2*r+i)*4+3];if(a>m)m=a;if(a>40)n++}return [m,n]},px:(c,x,y)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;return [...g.getImageData(x|0,y|0,1,1).data]}}),simStep:f=>simStep(f),DROP,OW,MINI,kill:t=>killTrooper(t),get corpses(){return corpses},get graves(){return graves},AI,mines:()=>mines,blds:()=>genTerrain.blds||[],maskURL:()=>{const c=mk(W/2,H/2),x=c.getContext("2d");x.fillStyle="#123";x.fillRect(0,0,W/2,H/2);x.drawImage(back,0,0,W/2,H/2);x.drawImage(terr,0,0,W/2,H/2);x.fillStyle="rgba(60,120,255,.5)";x.fillRect(0,sump/2,W/2,H);return c.toDataURL()},bus:()=>bus(),camSet:(x,y)=>{cam.x=x;cam.y=y},scr:(x,y)=>[(x-cam.x)*scale,(y-cam.y)*scale],base:()=>baseScale,setSump:v=>{sump=v},dropSpot:a=>dropSpot(a||[]),spawnShell:(x,y)=>projs.push({w:WP.mortar,x,y,vx:0,vy:200,owner:null,age:1,fuse:0,rest:false}),MUS,get AC(){return AC},initAudio,setMusicMode,ammo:(tm,id)=>S.ammo[tm][id],surfY:surf,press:k=>{press.add(k);held.add(k)},release:k=>held.delete(k),dropRopeT:t=>dropRope(t),isSolid,explode,shove,switchTo,addFire,hurtT:(t,d)=>hurt(t,d),labFlush:()=>labFlush(),jumpT:t=>jump(t),get projs(){return projs},get troopers(){return troopers},get barrels(){return barrels},get crates(){return crates},get fires(){return fires},get puddles(){return puddles},sump:()=>sump,newGame,update,render,tryFire,launch,selectWeapon,WP,blowBarrel,sky,mkCfg,get order(){return S.order},testWall:(x,y0,y1)=>{for(let yy=y0;yy<y1;yy++)for(let xx=x;xx<x+4;xx++)solid[yy*W+xx]=1},testSet:(x,y,v)=>{solid[(y|0)*W+(x|0)]=v?1:0},testFlat:(x0,x1,y)=>{for(let yy=y-140;yy<y+30;yy++)for(let x=x0;x<x1;x++)solid[yy*W+x]=yy>=y?1:0},get sentries(){return sentries},get zones(){return zones},get texts(){return texts},testSolid:(x,y)=>isSolid(x,y),testClear:()=>{barrels=[];mines.length=0;fires=[];crates=[];zones=[]},testBox:(x0,y0,x1,y1,v)=>{for(let yy=y0|0;yy<y1;yy++)for(let xx=x0|0;xx<x1;xx++)solid[yy*W+xx]=v?1:0},cutChutes,nextTurn};
+window.__G={get W(){return W},rp:(t,c,p)=>relicPoint(t,c,p),trainStart:k=>trainStart(k),get votives(){return votives},S,AID,get carvBoxes(){return carvBoxes},gameOver:w=>gameOver(w),NET,stateHash,dress:()=>({tags,scan:(c,x,y,r)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;const d=g.getImageData(x-r|0,y-r|0,2*r,2*r).data;let m=0,n=0;for(let j=0;j<2*r;j++)for(let i=0;i<2*r;i++){if((i-r)**2+(j-r)**2>(r-2)**2)continue;const a=d[(j*2*r+i)*4+3];if(a>m)m=a;if(a>40)n++}return [m,n]},px:(c,x,y)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;return [...g.getImageData(x|0,y|0,1,1).data]}}),simStep:f=>simStep(f),DROP,OW,MINI,kill:t=>killTrooper(t),get corpses(){return corpses},get graves(){return graves},AI,mines:()=>mines,blds:()=>genTerrain.blds||[],maskURL:()=>{const c=mk(W/2,H/2),x=c.getContext("2d");x.fillStyle="#123";x.fillRect(0,0,W/2,H/2);x.drawImage(back,0,0,W/2,H/2);x.drawImage(terr,0,0,W/2,H/2);x.fillStyle="rgba(60,120,255,.5)";x.fillRect(0,sump/2,W/2,H);return c.toDataURL()},bus:()=>bus(),camSet:(x,y)=>{cam.x=x;cam.y=y},scr:(x,y)=>[(x-cam.x)*scale,(y-cam.y)*scale],base:()=>baseScale,setSump:v=>{sump=v},dropSpot:a=>dropSpot(a||[]),spawnShell:(x,y)=>projs.push({w:WP.mortar,x,y,vx:0,vy:200,owner:null,age:1,fuse:0,rest:false}),MUS,get AC(){return AC},initAudio,setMusicMode,ammo:(tm,id)=>S.ammo[tm][id],surfY:surf,press:k=>{press.add(k);held.add(k)},release:k=>held.delete(k),dropRopeT:t=>dropRope(t),isSolid,explode,shove,switchTo,addFire,hurtT:(t,d)=>hurt(t,d),labFlush:()=>labFlush(),jumpT:t=>jump(t),get projs(){return projs},get troopers(){return troopers},get barrels(){return barrels},get crates(){return crates},get fires(){return fires},get puddles(){return puddles},sump:()=>sump,newGame,update,render,tryFire,launch,selectWeapon,WP,blowBarrel,sky,mkCfg,get order(){return S.order},testWall:(x,y0,y1)=>{for(let yy=y0;yy<y1;yy++)for(let xx=x;xx<x+4;xx++)solid[yy*W+xx]=1},testSet:(x,y,v)=>{solid[(y|0)*W+(x|0)]=v?1:0},testFlat:(x0,x1,y)=>{for(let yy=y-140;yy<y+30;yy++)for(let x=x0;x<x1;x++)solid[yy*W+x]=yy>=y?1:0},get sentries(){return sentries},get zones(){return zones},get texts(){return texts},testSolid:(x,y)=>isSolid(x,y),testClear:()=>{barrels=[];mines.length=0;fires=[];crates=[];zones=[]},testBox:(x0,y0,x1,y1,v)=>{for(let yy=y0|0;yy<y1;yy++)for(let xx=x0|0;xx<x1;xx++)solid[yy*W+xx]=v?1:0},cutChutes,nextTurn};
 })();
 </script>
 
