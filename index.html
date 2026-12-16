@@ -211,7 +211,7 @@ body.intitle #hud,body.intitle #desk,body.intitle #touch,body.intitle #recenter{
 .acat{display:grid;gap:8px}
 .acat{--c:var(--bone);--g:rgba(230,228,222,.4)}
 .acat h3{margin:0;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--c);font-weight:600;opacity:.85}
-.acat.c-artillery{--c:#ff7a45;--g:rgba(255,90,40,.55)}.acat.c-guns{--c:#a9c8ff;--g:rgba(120,165,255,.5)}.acat.c-melee{--c:#ff3d93;--g:rgba(200,20,100,.6)}.acat.c-heavy{--c:#ffb21e;--g:rgba(255,150,20,.55)}.acat.c-tools{--c:#3ff3ff;--g:rgba(30,200,230,.5)}
+.acat.c-artillery{--c:#ff7a45;--g:rgba(255,90,40,.55)}.acat.c-guns{--c:#a9c8ff;--g:rgba(120,165,255,.5)}.acat.c-melee{--c:#ff3d93;--g:rgba(200,20,100,.6)}.acat.c-heavy,.acat.c-wrath{--c:#ffb21e;--g:rgba(255,150,20,.55)}.acat.c-relics{--c:#c9b6ff;--g:rgba(170,140,255,.5)}.acat.c-tools{--c:#3ff3ff;--g:rgba(30,200,230,.5)}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .tile{text-align:left;border:1px solid var(--line);padding:10px;display:grid;grid-template-columns:34px 1fr;column-gap:10px;row-gap:3px;align-items:center;background:rgba(255,255,255,.02);min-width:0}
 .tile .ico{grid-row:1/3;width:34px;height:34px;color:var(--c);filter:drop-shadow(0 0 4px var(--g))}
@@ -532,37 +532,39 @@ const NEON={cyan:[63,243,255],mag:[255,46,136],amber:[255,165,40],acid:[160,255,
 const FIRE=[255,160,60];
 const ARS=[
   {id:'mortar',name:'Plasma Mortar',cat:'Artillery',kind:'shell',ammo:-1,charge:true,speed:900,wind:true,r:40,dmg:48,desc:'Lobbed plasma shell. Wind bends it.'},
-  {id:'frag',name:'Frag Charge',cat:'Artillery',kind:'grenade',ammo:-1,charge:true,speed:620,fuse:3,r:44,dmg:52,desc:'Bounces around. Set the fuse from 1 to 5 seconds.'},
-  {id:'bell',name:'Tolling Bell',cat:'Artillery',kind:'shell',ammo:2,charge:true,speed:780,wind:true,r:40,dmg:20,toll:true,desc:'A lobbed bell. It doesn\'t break stone, it rings: anyone near the toll is thrown hard. Ring them off the roof.'},
-  {id:'rail',name:'Rail Carbine',cat:'Guns',kind:'rail',ammo:-1,shots:2,desc:'Two dead-straight slugs with a small blast.'},
-  {id:'scatter',name:'Scatter Gun',cat:'Guns',kind:'scatter',ammo:2,shots:2,desc:'Two blasts of buckshot. Nasty up close.'},
-  {id:'bolter',name:'Dakka Bolter',cat:'Guns',kind:'burst',ammo:2,desc:'Fourteen-round burst with plenty of spray.'},
-  {id:'las',name:'Las Burner',cat:'Guns',kind:'beam',ammo:2,desc:'A beam that burns straight through cover.'},
-  {id:'flamer',name:'Promethium Flamer',short:'Flamer',cat:'Guns',kind:'flame',ammo:2,desc:'A wide hose of burning promethium. Washes over groups and sets the ground alight.'},
-  {id:'moth',name:'Grave Moth',short:'Moth',cat:'Guns',kind:'moth',ammo:2,dmg:45,desc:'A moth of ash that follows the scent of the living. Flies the open air, through doors and down halls, to the nearest enemy. One hard hit, no blast. Burns out after 6s.'},
+  {id:'frag',name:'Frag Charge',cat:'Artillery',kind:'grenade',ammo:-1,charge:true,speed:620,fuse:3,r:44,dmg:52,desc:'A bouncing grenade. Set the fuse from 1 to 5 seconds.'},
+  {id:'bell',name:'Tolling Bell',cat:'Artillery',kind:'shell',ammo:2,charge:true,speed:780,wind:true,r:40,dmg:10,toll:true,desc:'Rings out, breaks nothing. Throws anyone near it off their feet.'},
+  {id:'rail',name:'Rail Carbine',cat:'Guns',kind:'rail',ammo:-1,shots:2,desc:'Two dead-straight slugs. Each ends in a small blast.'},
+  {id:'scatter',name:'Scatter Gun',cat:'Guns',kind:'scatter',ammo:2,shots:2,desc:'Two blasts of buckshot. Brutal up close.'},
+  {id:'bolter',name:'Dakka Bolter',cat:'Guns',kind:'burst',ammo:2,desc:'Fourteen rounds of spray. Keep it on them.'},
+  {id:'las',name:'Las Burner',cat:'Guns',kind:'beam',ammo:2,desc:'A burning beam. Cuts straight through cover.'},
+  {id:'flamer',name:'Promethium Flamer',short:'Flamer',cat:'Guns',kind:'flame',ammo:2,desc:'A hose of burning promethium. Washes over groups and leaves the ground alight.'},
+  {id:'moth',name:'Grave Moth',short:'Moth',cat:'Relics',kind:'moth',ammo:2,dmg:45,desc:'Hunts the nearest enemy through the open air. One hard hit, no blast.'},
   {id:'hook',name:'Penitent Hook',short:'Hook',cat:'Guns',kind:'hook',ammo:2,off:true,/* (15 Dec, Jarred) cut */dmg:12,desc:'A barbed chain, dead straight. Hooks the first trooper it hits and drags them to you, off whatever they were standing on.'},
-  {id:'chain',name:'Chainblade',cat:'Melee',kind:'saw',ammo:-1,dmg:4,desc:'Revs for 3s while you walk. Corner them. Last bite staggers.'},
-  {id:'fist',name:'Thunder Fist',cat:'Melee',kind:'melee',ammo:-1,dmg:30,knock:620,desc:'An uppercut that launches them skyward.'},
-  {id:'sun',name:'Antimatter Grenade',cat:'Heavy',kind:'grenade',ammo:1,charge:true,speed:560,fuse:4,r:88,dmg:72,desc:'Collapses in on itself, then bursts. Same adjustable fuse.'},
-  {id:'mine',name:'Fusion Mine',cat:'Heavy',kind:'mine',ammo:1,r:88,dmg:72,desc:'Drop it and run. Arms in 3s, then blows when anyone comes close.'},
-  {id:'lance',name:'Orbital Lance',cat:'Heavy',kind:'target',ammo:0,r:52,dmg:55,desc:'Pick a spot. The sky answers.'},
-  {id:'nuke',name:'Doomsday Shell',cat:'Heavy',kind:'shell',ammo:0,charge:true,speed:760,wind:true,r:125,dmg:80,nuke:true,desc:'Ends arguments. Raises the sump and poisons the crater.'},
-  {id:'buster',name:'Bunker Buster',cat:'Heavy',kind:'shell',ammo:1,charge:true,speed:820,wind:true,r:46,dmg:62,bore:true,desc:'Bores straight down through stone before it blows. Nowhere underground is safe.'},
-  {id:'minigun',name:'Minigun',cat:'Heavy',kind:'mini',ammo:0,dmg:1,desc:'Seventy-five rounds that spray and riddle. Climbs a little, so keep it down.'},
-  {id:'sentry',name:'Sentry Turret',cat:'Heavy',kind:'sentry',ammo:0,off:true,dmg:4,desc:'Overwatch. Each turn: one burst at the nearest enemy in sight, and one at anyone who walks into it.'},
-  {id:'cherub',name:'Cherub',cat:'Heavy',kind:'cherub',ammo:1,r:56,dmg:58,desc:'A winged reliquary with a charge in its ribs. Fly it for 7s, any direction, through windows and down shafts. Blows when it touches a trooper, or fire to detonate.'},
-  {id:'votive',name:'Votive Charge',short:'Votive',cat:'Heavy',kind:'votive',ammo:2,charge:true,speed:520,r:40,dmg:50,carve:64,desc:'A wax-sealed reliquary packed with charge. Sticks to stone or to whoever it hits. Run, then fire again to set it off, or leave it primed and set it off on a later turn before you act. Any blast near it sets it off. One primed per squad.'},
-  {id:'drone',name:'Tracked Drone',cat:'Heavy',kind:'drone',ammo:0,off:true,/* (14 Dec, Claude) retired for the Cherub: the levels are too vertical for tracks */r:62,dmg:65,desc:'Rolls on its own for 8s. Steer it, jump to hop. Fire to detonate.'},
-  {id:'pod',name:'Godfall',cat:'Heavy',kind:'pod',ammo:0,r:70,dmg:55,desc:'Climb in. A slow rocket launch at high angles, then a hard fall. Land on them.'},
+  {id:'chain',name:'Chainblade',cat:'Melee',kind:'saw',ammo:-1,dmg:4,desc:'Revs for 3 seconds while you walk. The last bite staggers.'},
+  {id:'fist',name:'Thunder Fist',cat:'Melee',kind:'melee',ammo:-1,dmg:30,knock:620,desc:'An uppercut. Launches them skyward.'},
+  {id:'sun',name:'Antimatter Grenade',cat:'Artillery',kind:'grenade',ammo:1,charge:true,speed:560,fuse:4,r:88,dmg:72,desc:'Collapses in on itself, then bursts. Same fuse as the Frag.'},
+  {id:'mine',name:'Fusion Mine',cat:'Relics',kind:'mine',ammo:1,r:88,dmg:72,desc:'Drop it and run. Arms in 3 seconds, then blows when anyone comes close.'},
+  {id:'lance',name:'Orbital Lance',cat:'Wrath',kind:'target',ammo:0,r:52,dmg:55,desc:'Pick a spot. The sky answers.'},
+  {id:'nuke',name:'Doomsday Shell',cat:'Wrath',kind:'shell',ammo:0,charge:true,speed:760,wind:true,r:125,dmg:80,nuke:true,desc:'Ends arguments. Raises the sump and poisons the crater.'},
+  {id:'buster',name:'Bunker Buster',cat:'Artillery',kind:'shell',ammo:1,charge:true,speed:820,wind:true,r:46,dmg:62,bore:true,desc:'Bores down through stone, then blows. Nowhere underground is safe.'},
+  {id:'minigun',name:'Minigun',cat:'Guns',kind:'mini',ammo:0,dmg:1,desc:'Seventy-five rounds. It climbs, so hold it down.'},
+  {id:'sentry',name:'Sentry Turret',cat:'Relics',kind:'sentry',ammo:0,off:true,dmg:4,desc:'Keeps watch. Fires at the nearest enemy each turn, and at anyone who walks into it.'},
+  {id:'cherub',name:'Cherub',cat:'Relics',kind:'cherub',ammo:1,r:56,dmg:58,desc:'Fly it anywhere for 7 seconds. It blows on the first trooper it touches, or when you fire.'},
+  {id:'votive',name:'Votive Charge',short:'Votive',cat:'Relics',kind:'votive',ammo:2,charge:true,speed:520,r:40,dmg:50,carve:64,desc:'Sticks to stone or skin. Set it off now, or on a later turn.'},
+  {id:'drone',name:'Tracked Drone',cat:'Relics',kind:'drone',ammo:0,off:true,/* (14 Dec, Claude) retired for the Cherub: the levels are too vertical for tracks */r:62,dmg:65,desc:'Rolls on its own for 8s. Steer it, jump to hop. Fire to detonate.'},
+  {id:'pod',name:'Godfall',cat:'Wrath',kind:'pod',ammo:0,r:70,dmg:55,desc:'Climb in and launch. Come down on top of them.'},
   {id:'rope',name:'Rappel Wire',cat:'Tools',kind:'rope',ammo:5,off:true,/* (15 Dec, Jarred) the Grapnel replaces it */desc:'Aim up and fire to grapple stone overhead, or face a ledge and fire to rappel off it. Reel, swing, fire to release.'},
-  {id:'grapnel',name:'Grapnel',cat:'Tools',kind:'grapnel',ammo:5,charge:true,speed:560,desc:'Hold to lob a hook up and over. The line bends over whatever it crosses and the hook is dragged back until it catches a lip; then it hauls you up along the line. Nothing to catch and it comes back empty. Doesn\'t end your turn.'},
-  {id:'jet',name:'Jump Pack',cat:'Tools',kind:'jet',ammo:2,desc:'Hold fire to thrust. Does not end your turn.'},
-  {id:'cutter',name:'Plasma Cutter',cat:'Tools',kind:'cutter',ammo:5,desc:'Bores a tunnel in the aim direction. Burns anyone in front of the torch.'},
-  {id:'fab',name:'Fabricator',cat:'Tools',kind:'build',ammo:3,desc:'Prints a girder anywhere within reach. Span sets one or two lengths (keys 1–2).'},
-  {id:'warp',name:'Teleporter',cat:'Tools',kind:'warp',ammo:0,desc:'Pick an open spot within range. Blink there.'}
+  {id:'grapnel',name:'Grapnel',cat:'Tools',kind:'grapnel',ammo:5,charge:true,speed:640,desc:'Lob a hook over a ledge. It hauls you up, and a miss costs nothing.'},
+  {id:'jet',name:'Jump Pack',cat:'Tools',kind:'jet',ammo:2,desc:'Hold fire to fly. Doesn\'t end your turn.'},
+  {id:'cutter',name:'Plasma Cutter',cat:'Tools',kind:'cutter',ammo:5,desc:'Bores a tunnel where you aim. Burns whoever\'s in front.'},
+  {id:'fab',name:'Fabricator',cat:'Tools',kind:'build',ammo:3,desc:'Prints a girder within reach. Keys 1 and 2 set the span.'},
+  {id:'warp',name:'Teleporter',cat:'Tools',kind:'warp',ammo:0,desc:'Pick an open spot in range. Blink there.'}
 ];
 const WP=Object.fromEntries(ARS.map(w=>[w.id,w]));
-const CATS=['Artillery','Guns','Melee','Heavy','Tools'];
+const CATS=['Artillery','Guns','Melee','Relics','Wrath','Tools'];
+// the old Heavy set: rare, crate-only things the machine shouldn't waste on a poor shot
+const RARE=new Set(['sun','mine','votive','lance','nuke','buster','minigun','sentry','cherub','drone','pod']);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -2896,6 +2898,24 @@ function noise(dur,f,gain,type){if(!AC||!soundOn())return;const n=Math.floor(AC.
 function tone(f0,f1,dur,gain,type){if(!AC||!soundOn())return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||'sine';
   o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
   o.connect(g).connect(bus());o.start(t);o.stop(t+dur+.02)}
+// (16 Dec, Jarred) the Tolling Bell: a real bell's partials (hum, prime, minor-third tierce, quint, nominal), each a
+// beating pair, about 3 s. And the Cherub's giggle: sung "hee" syllables through two vowel formants, with a voice an
+// octave down under it and a short room on it, so it sounds a little wrong.
+function bellToll(){if(!AC||!soundOn())return;const t=AC.currentTime,F=98,out=AC.createGain();out.gain.value=1;out.connect(bus());
+  for(const[r,g,d]of[[.5,.26,3],[1,.3,2.6],[1.19,.12,2],[1.5,.07,1.6],[2,.15,1.8],[2.52,.05,1.1],[3,.035,.7]])for(const dt of[0,.7]){
+    const o=AC.createOscillator(),gn=AC.createGain();o.type='sine';o.frequency.value=F*r+dt*r;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g*.6,t+.006);gn.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(gn).connect(out);o.start(t);o.stop(t+d+.05)}
+  noise(.06,1800,.12,'bandpass')}
+let giggleRev=null;
+function cherubGiggle(soft){if(!AC||!soundOn())return;const t0=AC.currentTime,out=AC.createGain();out.gain.value=soft?1:2;/* the formant filters take most of the level */
+  if(!giggleRev){const n=AC.sampleRate*1.1|0,ir=AC.createBuffer(2,n,AC.sampleRate);let q=12345;for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++){q=(q*1103515245+12345)&0x7fffffff;d[i]=(q/0x3fffffff-1)*Math.pow(1-i/n,3)}}/* no Math.random here: sounds run inside the sim */giggleRev=AC.createConvolver();giggleRev.buffer=ir;const w=AC.createGain();w.gain.value=.5;giggleRev.connect(w).connect(bus())}
+  out.connect(bus());out.connect(giggleRev);
+  const f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter();f1.type=f2.type='bandpass';f1.frequency.value=320;f2.frequency.value=2600;f1.Q.value=4;f2.Q.value=6;f1.connect(out);f2.connect(out);
+  const n=soft?3:5,base=soft?760:840;
+  for(let k=0;k<n;k++){const ts=t0+k*.115,p=base*(1-k*.035)*(1+[.01,-.015,.02,-.005,.012][k]);
+    for(const[mul,gv,typ]of[[1,.5,'sawtooth'],[.5,.18,'triangle']]){const o=AC.createOscillator(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();o.type=typ;
+      o.frequency.setValueAtTime(p*mul*1.06,ts);o.frequency.exponentialRampToValueAtTime(p*mul*.9,ts+.08);lfo.frequency.value=23;lg.gain.value=p*mul*.03;lfo.connect(lg).connect(o.frequency);
+      g.gain.setValueAtTime(0,ts);g.gain.linearRampToValueAtTime(gv,ts+.012);g.gain.exponentialRampToValueAtTime(.001,ts+.085);o.connect(g);g.connect(f1);g.connect(f2);o.start(ts);o.stop(ts+.1);lfo.start(ts);lfo.stop(ts+.1)}}
+  noise(.04,5200,.05,'highpass')}
 function sfx(k,r){
   const gap={mineBeep:.09,zap:.18,clink:.1,jet:.09,cut:.08,fizz:.1,bolt:.03,flame:1.2,skid:.09,clank:.12,thud:.12,step:.1}[k];if(gap){if(time-(sfxT[k]||-9)<gap)return;sfxT[k]=time}
   switch(k){
@@ -3087,7 +3107,7 @@ function selectWeapon(id){
   if(w.kind==='pod')t.aim=Math.min(t.aim,-.87);
   updWeapUI();
 }
-const CATCOL={Artillery:'#ff7a45',Guns:'#a9c8ff',Melee:'#ff3d93',Heavy:'#ffb21e',Tools:'#3ff3ff'};
+const CATCOL={Artillery:'#ff7a45',Guns:'#a9c8ff',Melee:'#ff3d93',Relics:'#c9b6ff',Wrath:'#ffb21e',Heavy:'#ffb21e',Tools:'#3ff3ff'};
 function updWeapUI(){
   const w0=curW(),pv=w0.kind==='votive'&&votiveOf(S.team),w=pv?Object.assign({},w0,{short:'Detonate'}):w0,a=ammoOf(S.team,w0),txt=pv?'PRIMED':a===Infinity?'∞':'×'+a;
   for(const id of['#dArs','#bArs'])$(id).style.setProperty('--wc',CATCOL[w.cat]);
@@ -3326,13 +3346,13 @@ function tryFire(){
   S.camFree=false;
   switch(w.kind){
     case'shell':case'grenade':S.charging=true;S.charge=0;return;
-    case'grapnel':if(t.air)return;S.charging=true;S.charge=0;return;
+    case'grapnel':S.charging=true;S.charge=0;return;
     case'votive':{const v=votiveOf(S.team);if(v){if(S.fired)return;votiveBlow(v);if(!(ammoOf(S.team,w)>0)){S.weapon[S.team]=S.lastAtk[S.team]||'mortar';S.shots=curW().shots||1}updWeapUI();return}
       if(t.air)return;S.charging=true;S.charge=0;return}
     case'moth':{if(t.air)return;useAmmo(w);let[ox,oy,dx,dy]=origin(t);if(isSolid(ox,oy)){ox=t.x;oy=t.y-14}S.moth={x:ox,y:oy,h:Math.atan2(dy,dx),t:MOTH.life,age:0,anim:0,owner:t,f:null,ft:0};
       S.lastAtk[S.team]=S.lastAtk[S.team]||'mortar';sfx('zap');finish();return}
     case'hook':{if(t.air)return;useAmmo(w);hookShot(t);finish();return}
-    case'cherub':{if(t.air)return;useAmmo(w);S.cherub={x:t.x+t.face*12,y:t.y-24,vx:t.face*70,vy:-70,t:CHERUB.fuel,anim:0,dir:t.face,ax:0,ay:0,owner:t,stuck:0,lx:t.x,ly:t.y};
+    case'cherub':{if(t.air)return;useAmmo(w);cherubGiggle();S.cherub={x:t.x+t.face*12,y:t.y-24,vx:t.face*70,vy:-70,t:CHERUB.fuel,anim:0,dir:t.face,ax:0,ay:0,owner:t,stuck:0,lx:t.x,ly:t.y};
       S.fired=true;S.locked=true;S.moved=true;sfx('jet');warpFx(t.x+t.face*12,t.y-24,TEAM[t.team].col);updWeapUI();return}
     case'jet':if(S.usedJet)return;useAmmo(w);S.jet={fuel:3,age:0};S.usedJet=true;t.air=true;t.vy=Math.min(t.vy,-80);t.y-=1;updWeapUI();return;
     case'target':if(!S.target)return;useAmmo(w);S.strike={x:S.target.x,t:0,fired:false};S.lastAtk[S.team]='mortar';finish();sfx('lance');return;
@@ -3381,7 +3401,7 @@ function launch(){
   const[ox,oy,dx,dy]=origin(t),sp=w.speed*Math.max(.08,S.charge);
   if(w.kind==='votive'){useAmmo(w);t.lastPow[w.id]=S.charge;votives.push({x:ox,y:oy,vx:dx*sp,vy:dy*sp,team:t.team,ow:troopers.indexOf(t),on:-1,ox:0,oy:0,nx:0,ny:-1,stuck:false,trig:-1,age:0,turn:S.turnN});
     S.moved=true;S.charge=0;sfx('launch');finish();S.mobile=true;S.rb=2;return}
-  if(w.kind==='grapnel'){useAmmo(w);t.lastPow[w.id]=S.charge;S.hook={x:ox,y:oy,vx:dx*sp,vy:dy*sp,age:0,owner:t};S.moved=true;S.charging=false;S.charge=0;sfx('rope');updWeapUI();return}
+  if(w.kind==='grapnel'){t.lastPow[w.id]=S.charge;{const[hx,hy]=hand(t);S.hook={x:hx,y:hy,vx:dx*sp+(t.air?t.vx*.5:0),vy:dy*sp+(t.air?t.vy*.5:0),age:0,owner:t,pv:[],Lc:null,st:'fly'}}S.moved=true;S.charging=false;S.charge=0;sfx('rope');updWeapUI();return}
   useAmmo(w);t.lastPow[w.id]=S.charge;if(w.ammo<0){S.lastAtk[S.team]=w.id;t.atk=w.id};
   projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false});S.moved=true;
   muzzle(ox,oy,TEAM[t.team].col);sfx('launch');S.charge=0;finish();if(w.kind==='grenade')S.mobile=true;
@@ -3554,7 +3574,7 @@ function toll(x,y,w,owner){const R=w.r*3;let hits=0;
   for(let i=0;i<3;i++)parts.push({k:'ring',x,y,vx:0,vy:0,life:.5+i*.22,max:.5+i*.22,r:R*(1.05+i*.32),col:[255,214,150]});
   for(let i=0;i<18;i++){const a=i/18*6.283;parts.push({k:'mote',x:x+Math.cos(a)*6,y:y+Math.sin(a)*6,vx:Math.cos(a)*rnd(140,260),vy:Math.sin(a)*rnd(140,260),life:rnd(.3,.6),max:.6,col:'#ffd69a'})}
   sparks(x,y,10);shake=Math.min(16,shake+7);flash=Math.max(flash,.35);
-  tone(196,192,2.4,.34);tone(392,386,1.7,.16);tone(587,578,1.2,.08,'triangle');tone(98,96,1.4,.22);
+  bellToll();
   if(y>sump-50)steam(x,sump,6);if(hits>=2)slowmo(.9)}
 // Penitent Hook: a straight chain. Hooks the first trooper it touches and drags them back to the shooter.
 const HOOK={range:440,pull:1.2,maxPull:520,lift:240};
@@ -3572,6 +3592,8 @@ const CHERUB={fuel:7,speed:150,drift:16,acc:3.2,r:10};
 function cherubBlow(){const c=S.cherub;if(!c)return;S.cherub=null;explode(c.x,c.y,WP.cherub.r,WP.cherub.dmg,{v:[c.vx,c.vy]});finish()}
 function updCherub(dt){const c=S.cherub;if(!c)return;c.t-=dt;c.anim+=dt;
   if(c.t<=0){cherubBlow();return}
+  // a softer giggle when it closes on someone
+  if(!c.gig&&troopers.some(o=>o.alive&&o!==c.owner&&foe(o.team,c.owner.team)&&Math.hypot(o.x-c.x,o.y-12-c.y)<70)){c.gig=true;cherubGiggle(true)}
   // (15 Dec, Jarred) on a phone: hold a finger where you want it and it beelines there; let go and it hovers
   if(c.goal&&!(c.ax||c.ay)){const gx=c.goal[0]-c.x,gy=c.goal[1]-c.y,gm=Math.hypot(gx,gy);if(gm>4){c.ax=gx/gm*Math.min(1,gm/40);c.ay=gy/gm*Math.min(1,gm/40)}}
   let tx,ty;if(c.ax||c.ay){const m=Math.hypot(c.ax,c.ay)||1,k=Math.min(1,m);tx=c.ax/m*k*CHERUB.speed;ty=c.ay/m*k*CHERUB.speed;if(c.ax)c.dir=Math.sign(c.ax)}
@@ -3642,22 +3664,22 @@ function drawVotiveArrow(){if(!S.active||!(S.phase==='aim'||S.phase==='retreat')
   ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-6,-7);ctx.lineTo(-2,0);ctx.lineTo(-6,7);ctx.closePath();ctx.fill();ctx.restore()}
 
 // Grave Moth: a seeker. Follows the open air (not the straight line) to the nearest enemy and hits them once.
-const MOTH={life:6,speed:185,turn:5.2,cell:8,look:5};
+const MOTH={life:3.5,speed:200,turn:5.6,cell:6,look:6};
 function mothField(team){const C=MOTH.cell,gw=Math.ceil(W/C),gh=Math.ceil(Math.min(H,sump)/C),N=gw*gh,open=new Uint8Array(N),dist=new Int32Array(N).fill(-1),src=new Int16Array(N).fill(-1),q=new Int32Array(N);
-  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const x=i*C+4,y=j*C+4;open[j*gw+i]=!isSolid(x,y)&&!isSolid(x-3,y)&&!isSolid(x+3,y)&&!isSolid(x,y-3)&&!isSolid(x,y+3)?1:0}
-  let qh=0,qt=0;troopers.forEach((o,k)=>{if(!o.alive||o.podded||!foe(o.team,team))return;for(const dy of[4,11,18]){const i=clamp(o.x/C|0,0,gw-1),j=(o.y-dy)/C|0;if(j<0||j>=gh)continue;const c=j*gw+i;if(dist[c]<0){open[c]=1;dist[c]=0;src[c]=k;q[qt++]=c}}});
+  const h2=C/2;for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const x=i*C+h2,y=j*C+h2;open[j*gw+i]=!isSolid(x,y)&&!isSolid(x-2,y)&&!isSolid(x+2,y)&&!isSolid(x,y-2)&&!isSolid(x,y+2)?1:0}
+  let qh=0,qt=0;troopers.forEach((o,k)=>{if(!o.alive||o.podded||!foe(o.team,team))return;for(const dy of[4,8,12,16,20]){const i=clamp(o.x/C|0,0,gw-1),j=(o.y-dy)/C|0;if(j<0||j>=gh)continue;const c=j*gw+i;if(dist[c]<0){open[c]=1;dist[c]=0;src[c]=k;q[qt++]=c}}});
   while(qh<qt){const c=q[qh++],i=c%gw,j=c/gw|0,d=dist[c]+1;
     for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=gw||nj>=gh)continue;const n=nj*gw+ni;if(!open[n]||dist[n]>=0)continue;
-      if(di&&dj&&(!open[j*gw+ni]||!open[nj*gw+i]))continue;dist[n]=d;src[n]=src[c];q[qt++]=n}}
+      if(di&&dj&&(!open[j*gw+ni]||!open[nj*gw+i]))continue;{const ax=i*C+h2,ay=j*C+h2;let blk=false;for(const f of[.25,.5,.75])if(isSolid(ax+di*C*f,ay+dj*C*f)){blk=true;break}if(blk)continue}/* a thin wall between two open cells */dist[n]=d;src[n]=src[c];q[qt++]=n}}
   return{gw,gh,dist,src,C}}
 function mothCell(F,x,y){const i=x/F.C|0,j=y/F.C|0;if(i<0||j<0||i>=F.gw||j>=F.gh)return-1;return j*F.gw+i}
-function mothStep(F,c){const i=c%F.gw,j=c/F.gw|0;let best=-1,bd=1e9;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=F.gw||nj>=F.gh)continue;const n=nj*F.gw+ni,d=F.dist[n];if(d>=0&&d<bd){bd=d;best=n}}return best}
+function mothStep(F,c){const i=c%F.gw,j=c/F.gw|0,C=F.C,ax=i*C+C/2,ay=j*C+C/2;let best=-1,bd=1e9;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=F.gw||nj>=F.gh)continue;const n=nj*F.gw+ni,d=F.dist[n];if(d>=0&&d<bd&&!isSolid(ax+di*C*.5,ay+dj*C*.5)){bd=d;best=n}}return best}
 function mothBurn(m,txt){S.moth=null;for(let i=0;i<10;i++)parts.push({k:'smoke',x:m.x,y:m.y,vx:rnd(-20,20),vy:rnd(-30,0),life:rnd(.5,1),max:1,s:rnd(2,4),c:90});if(txt)texts.push({x:m.x,y:m.y-20,txt,life:1.4,col:BONE,small:true})}
 function updMoth(dt){const m=S.moth;if(!m)return;m.t-=dt;m.age+=dt;m.anim+=dt;m.ft-=dt;
   if(m.t<=0){mothBurn(m,'The moth burns out');return}
   if(!m.f||m.ft<=0){m.f=mothField(m.owner.team);m.ft=.4}
   const F=m.f;let c=mothCell(F,m.x,m.y),gx=null,gy=null;if(c>=0&&F.dist[c]<0){const s=mothStep(F,c);if(s>=0)c=s}
-  if(c>=0&&F.dist[c]>=0){const tg=troopers[F.src[c]];if(F.dist[c]<=3&&tg&&tg.alive){gx=tg.x;gy=tg.y-11}else{let w=c;for(let k=0;k<MOTH.look;k++){const s=mothStep(F,w);if(s<0||F.dist[s]>=F.dist[w])break;w=s}gx=(w%F.gw)*F.C+4;gy=(w/F.gw|0)*F.C+4}}
+  if(c>=0&&F.dist[c]>=0){const tg=troopers[F.src[c]];if(F.dist[c]<=3&&tg&&tg.alive){gx=tg.x;gy=tg.y-11}else{/* the furthest cell down the path it can see straight to: no cutting corners into stone */let w=c,v=c;for(let k=0;k<MOTH.look;k++){const s=mothStep(F,w);if(s<0||F.dist[s]>=F.dist[w])break;w=s;if(segClear(m.x,m.y,(w%F.gw)*F.C+F.C/2,(w/F.gw|0)*F.C+F.C/2))v=w}gx=(v%F.gw)*F.C+F.C/2;gy=(v/F.gw|0)*F.C+F.C/2}}
   if(gx!==null){let d=Math.atan2(gy-m.y,gx-m.x)-m.h;d=Math.atan2(Math.sin(d),Math.cos(d));const mx=MOTH.turn*dt*(Math.hypot(gx-m.x,gy-m.y)<48?3:1);/* close in: it lunges rather than circles */m.h+=clamp(d,-mx,mx)}
   const sp=MOTH.speed*Math.min(1,.45+m.age*2),vx=Math.cos(m.h)*sp,vy=Math.sin(m.h)*sp+Math.sin(m.anim*18)*14,n=Math.max(1,Math.ceil(sp*dt/2));
   for(let k=0;k<n;k++){const nx=m.x+vx*dt/n,ny=m.y+vy*dt/n;
@@ -3677,71 +3699,137 @@ function drawMoth(){const m=S.moth;if(!m)return;const fl=Math.abs(Math.sin(m.ani
   for(const sd of[-1,1]){ctx.beginPath();ctx.moveTo(0,-1);ctx.quadraticCurveTo(sd*(3+6*fl),-6,sd*(2+5*fl),1);ctx.quadraticCurveTo(sd*(1.5+3*fl),3.5,0,2);ctx.fill();ctx.stroke()}
   ctx.shadowBlur=0;ctx.fillStyle='#3a3340';ctx.fillRect(-.9,-3,1.8,6.5);ctx.fillStyle='#efe6ff';ctx.fillRect(-.5,-3.6,1,1);ctx.restore()}
 // Grapnel: lobbed in an arc. Bites a top surface: hauls you up the face and over. Bites anything else: you swing from it.
-// (15 Dec, Claude) Grapnel v2: the line wraps over corners, and the hook only holds if it catches on something.
-// After it lands it's dragged back toward you (or the last corner the line bends over). Reaching a corner, or
-// snagging on a lip while dragged sideways, is a catch: you're hauled along the line, corner to corner. Dragged
-// all the way back to you is a miss.
-const GRAPNEL={drag:300,haul:200,face:24,lip:12};
-const hand=t=>[t.x+t.face*2,t.y-16];
-function segClear(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/2);for(let i=1;i<n;i++){const f=i/n;if(isSolid(ax+(bx-ax)*f,ay+(by-ay)*f))return false}return true}
-// the line pulled taut over whatever lies between: the upper hull of the stone it would cut through
-function ropePath(ax,ay,bx,by){if(segClear(ax,ay,bx,by))return[[ax,ay],[bx,by]];
-  const pts=[[ax,ay]],x0=Math.min(ax,bx),x1=Math.max(ax,bx);
-  for(let x=Math.ceil(x0)+1;x<x1;x+=2){const f=(x-ax)/((bx-ax)||1e-6),cy=ay+(by-ay)*f;if(!isSolid(x,cy))continue;let y=cy;const lim=Math.min(ay,by)-400;while(y>lim&&isSolid(x,y))y--;pts.push([x,y-2])}
-  pts.push([bx,by]);pts.sort((p,q)=>p[0]-q[0]);
-  const H=[];for(const p of pts){while(H.length>=2){const a=H[H.length-2],b=H[H.length-1];if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])<=0)H.pop();else break}H.push(p)}
-  if(ax>bx)H.reverse();
-  // keep only real bends
-  const out=[H[0]];for(let k=1;k<H.length-1;k++){const a=out[out.length-1],b=H[k],c=H[k+1];const cr=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));if(cr>Math.hypot(c[0]-a[0],c[1]-a[1])*1.5)out.push([Math.round(b[0]),Math.round(b[1])])}
-  out.push(H[H.length-1]);return out}
-function hookPath(h){const a=hand(h.owner);return ropePath(a[0],a[1],h.x,h.y)}
-function hookMiss(t,txt){S.hook=null;texts.push({x:t.x,y:t.y-50,txt:txt||'No purchase',life:1.3,col:BONE,small:true});sfx('clink')}
-function updHook(dt){const h=S.hook;if(!h)return;const t=h.owner;if(!t.alive||t.knocked||t.wet){S.hook=null;return}
-  h.age+=dt;
-  if(h.st!=='drag'){h.vy=Math.min(h.vy+G*dt,900);const n=Math.max(1,Math.ceil(Math.hypot(h.vx,h.vy)*dt/2));
-    for(let i=0;i<n;i++){const nx=h.x+h.vx*dt/n,ny=h.y+h.vy*dt/n;
-      if(nx<2||nx>W-2||ny>sump||h.age>3.5){hookMiss(t,'Nothing to bite');return}
-      if(isSolid(nx,ny)){
-        // struck a wall just under its top: the prongs go over the lip
-        if(isSolid(nx,h.y)&&!isSolid(h.x,ny)){const sx=Math.sign(h.vx)||1;for(let up=1;up<=GRAPNEL.lip;up++)if(!isSolid(nx+sx*2,h.y-up)&&!isSolid(h.x,h.y-up)){h.x=Math.round(nx+sx*2);h.y=Math.round(h.y-up);h.wp=hookPath(h).slice(1,-1);hookCatch(t,h);return}}
-        h.st='drag';h.dt=0;sparks(h.x,h.y,4);sfx('clink');break}
-      h.x=nx;h.y=ny}
+// (16 Dec, Claude) Grapnel v3: a real line. It wraps round any corner it swings past (over tops AND under
+// overhangs), and once it has wrapped it stops paying out, so the hook swings down round that corner rather than
+// flying on. A hook that lands is dragged back along the line and holds when it snags a lip or reaches a corner it
+// is hooked over. You're then hauled along the line, corner to corner, as a reeling pendulum that never puts your
+// body inside stone; at the top you climb over. If the haul can't get you there, it counts as a miss: the hook comes
+// back and the charge is not spent.
+const GRAPNEL={drag:300,haul:190,len:300,lip:12,face:24};
+const hand=t=>[t.x+t.face*1.5,t.y-18];
+function segClear(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/1.5);for(let i=1;i<n;i++){const f=i/n;if(isSolid(ax+(bx-ax)*f,ay+(by-ay)*f))return false}return true}
+const crs=(ax,ay,bx,by,cx,cy)=>(bx-ax)*(cy-by)-(by-ay)*(cx-bx);
+// the hook moved from P0 to P1 and the line from A to it now cuts stone: find the corner it caught on
+function wrapCorner(ax,ay,x0,y0,x1,y1){let lo=0,hi=1;for(let i=0;i<12;i++){const m=(lo+hi)/2;if(segClear(ax,ay,x0+(x1-x0)*m,y0+(y1-y0)*m))lo=m;else hi=m}
+  const bx=x0+(x1-x0)*hi,by=y0+(y1-y0)*hi,cx=x0+(x1-x0)*lo,cy=y0+(y1-y0)*lo,d=Math.hypot(bx-ax,by-ay);let C=null;
+  for(let s=1;s<d;s+=.75){const x=ax+(bx-ax)*s/d,y=ay+(by-ay)*s/d;if(isSolid(x,y)){C=[x,y];break}}if(!C)return null;
+  // step off the stone toward the clear side of the sweep
+  const ox=cx-bx,oy=cy-by,ol=Math.hypot(ox,oy)||1;let best=null,bd=1e9;
+  for(let r=1.5;r<=5&&!best;r+=1)for(let k=0;k<16;k++){const a=k/16*6.283,px=C[0]+Math.cos(a)*r,py=C[1]+Math.sin(a)*r;if(isSolid(px,py)||isSolid(px+Math.cos(a),py+Math.sin(a)))continue;
+    const side=(Math.cos(a)*ox+Math.sin(a)*oy)/ol;const sc=-side*2+r;if(sc<bd&&segClear(ax,ay,px,py)){bd=sc;best=[px,py]}}
+  return best}
+// the line: owner's hand, every corner, the hook
+function hookAnchor(h,ox,oy){return h.pv.length?h.pv[h.pv.length-1]:{x:ox,y:oy}}
+function lineLen(h,ox,oy){let L=0,px=ox,py=oy;for(const p of h.pv){L+=Math.hypot(p.x-px,p.y-py);px=p.x;py=p.y}return L}
+function rewrap(h,ox,oy,x0,y0){
+  for(let k=0;k<4;k++){const A=hookAnchor(h,ox,oy);if(segClear(A.x,A.y,h.x,h.y))break;const c=wrapCorner(A.x,A.y,x0,y0,h.x,h.y);if(!c)break;
+    if(Math.hypot(c[0]-A.x,c[1]-A.y)<2)break;
+    // round stone (a dome, a broken top) would leave a string of corners a few px apart: keep one
+    if(h.pv.length&&Math.hypot(c[0]-A.x,c[1]-A.y)<7){const B=h.pv.length>1?h.pv[h.pv.length-2]:{x:ox,y:oy};if(segClear(B.x,B.y,c[0],c[1])){A.x=c[0];A.y=c[1];continue}}
+    h.pv.push({x:c[0],y:c[1],s:Math.sign(crs(A.x,A.y,c[0],c[1],h.x,h.y))||1});if(h.Lc===null)h.Lc=Math.min(GRAPNEL.len,lineLen(h,ox,oy)+Math.hypot(h.x-c[0],h.y-c[1])+2)}
+  // unwrap a corner the line has swung back off
+  while(h.pv.length){const P=h.pv[h.pv.length-1],B=h.pv.length>1?h.pv[h.pv.length-2]:{x:ox,y:oy};if(Math.sign(crs(B.x,B.y,P.x,P.y,h.x,h.y))===-P.s&&segClear(B.x,B.y,h.x,h.y))h.pv.pop();else break}}
+// one step of the hook in the air: ballistic, held to the length of line paid out. Returns 'hit' on stone, 'out' if lost
+function hookFly(h,dt,ox,oy){h.vy=Math.min(h.vy+G*dt,900);const n=Math.max(1,Math.ceil(Math.hypot(h.vx,h.vy)*dt/1.5));
+  for(let i=0;i<n;i++){const x0=h.x,y0=h.y,nx=h.x+h.vx*dt/n,ny=h.y+h.vy*dt/n;
+    if(nx<2||nx>W-2||ny>sump)return'out';
+    if(isSolid(nx,ny)){
+      // a wall: it scrapes along the face (up it, if it's still rising) and tips over the top when the face ends
+      if(!isSolid(h.x,ny)&&isSolid(nx,h.y)){h.wall=Math.sign(h.vx)||h.wall||1;h.vx=0;if(h.vy>0)return'hit';continue}
+      // a ceiling: it skids along under it and drops
+      if(!isSolid(nx,h.y)&&isSolid(h.x,ny)&&h.vy<0){h.vy=0;continue}
+      return'hit'}
+    if(h.wall&&!isSolid(nx+h.wall*3,ny)&&!isSolid(nx+h.wall*3,ny+4)){if(h.vy<0)h.vx=h.wall*70;h.wall=0}
+    h.x=nx;h.y=ny;rewrap(h,ox,oy,x0,y0);
+    const A=hookAnchor(h,ox,oy),R=Math.max(4,(h.Lc??GRAPNEL.len)-lineLen(h,ox,oy)),dx=h.x-A.x,dy=h.y-A.y,D=Math.hypot(dx,dy);
+    if(D>R){const ux=dx/D,uy=dy/D,px=A.x+ux*R,py=A.y+uy*R;if(!isSolid(px,py)){h.x=px;h.y=py}const vr=h.vx*ux+h.vy*uy;if(vr>0){h.vx-=vr*ux;h.vy-=vr*uy}h.taut=true}else h.taut=false}
+  return null}
+function hookMiss(t,txt){S.hook=null;texts.push({x:t.x,y:t.y-50,txt:txt||'Nothing to bite',life:1.3,col:BONE,small:true});sfx('clink')}
+function updHook(dt){const h=S.hook;if(!h)return;const t=h.owner;if(!t.alive||t.knocked||t.wet||t.rope){S.hook=null;return}
+  const[ox,oy]=hand(t);h.age+=dt;if(h.age>5){hookMiss(t);return}
+  if(h.st==='fly'){const x0=h.x,y0=h.y,r=hookFly(h,dt,ox,oy);
+    if(r==='out'){hookMiss(t);return}
+    if(r==='hit'){const nx=h.x+h.vx*dt,ny=h.y+h.vy*dt;
+      // struck a wall just under its top: the prongs go over the lip
+      if(isSolid(nx,h.y)&&!isSolid(h.x,ny)){const sx=Math.sign(h.vx)||1;for(let up=1;up<=GRAPNEL.lip;up++)if(!isSolid(nx+sx*2,h.y-up)&&!isSolid(h.x,h.y-up)){h.x=Math.round(nx+sx*2);h.y=Math.round(h.y-up);rewrap(h,ox,oy,x0,y0);hookCatch(t,h);return}}
+      h.st='drag';h.dt=0;h.vx=h.vy=0;h.reel=false;sparks(h.x,h.y,4);sfx('clink');return}
+    // hanging off the end of the line, barely moving: it gets reeled in
+    if(h.taut&&Math.hypot(h.vx,h.vy)<40){h.hang=(h.hang||0)+dt;if(h.hang>.35){h.st='drag';h.dt=0;h.vx=h.vy=0;h.reel=true}}else h.hang=0;
     return}
-  // dragged back along the line
-  h.dt+=dt;if(h.dt>3){hookMiss(t);return}
+  // dragged back along the line toward the last corner (or you)
+  h.dt+=dt;if(h.dt>3.5){hookMiss(t);return}
   const steps=Math.max(1,Math.round(GRAPNEL.drag*dt/1.5));
-  const P=hookPath(h),bent=P.length>2,T=P[P.length-2];h.wp=P.slice(1,-1);
-  for(let i=0;i<steps;i++){const dx=T[0]-h.x,dy=T[1]-h.y,D=Math.hypot(dx,dy);
-    if(D<4){if(bent){h.x=T[0];h.y=T[1];h.wp=P.slice(1,-2);hookCatch(t,h);return}hookMiss(t);return}
-    const ux=dx/D*1.5,uy=dy/D*1.5;
+  for(let i=0;i<steps;i++){const A=hookAnchor(h,ox,oy),dx=A.x-h.x,dy=A.y-h.y,D=Math.hypot(dx,dy);
+    if(D<(h.pv.length?3:20)){if(!h.pv.length){hookMiss(t);return}
+      // reached the corner: held if the corner has stone under it to hook over, otherwise it slips round
+      if(isSolid(A.x,A.y+3)||isSolid(A.x-2,A.y+3)||isSolid(A.x+2,A.y+3)){h.x=A.x;h.y=A.y;h.pv.pop();hookCatch(t,h);return}
+      h.pv.pop();continue}
+    const ux=dx/D*1.5,uy=dy/D*1.5,x0=h.x,y0=h.y;
+    // off the edge with nothing under it: it falls and swings on the line again
+    if(!nearSolid(h.x,h.y,2)&&!nearSolid(h.x,h.y,3)&&!h.reel){h.st='fly';h.vx=ux*40;h.vy=0;h.hang=0;h.reel=false;return}
     const face=isSolid(h.x+Math.sign(dx)*2,h.y),up=dy<-.5;
-    // lying on something and pulled up-and-across: it slides along the surface rather than lifting off
-    if(up&&!face&&isSolid(h.x,h.y+2)&&Math.abs(dx)>2){const sx=Math.sign(dx)*1.5;if(!isSolid(h.x+sx,h.y)){h.x+=sx;continue}}
-    if(!isSolid(h.x+ux,h.y+uy)){h.x+=ux;h.y+=uy;continue}
-    if(up&&!isSolid(h.x,h.y-1.5)){h.y-=1.5;if(!isSolid(h.x+ux,h.y))h.x+=ux;continue}                    // pulled up along a wall: slides up it
-    {const sx=Math.sign(dx)*1.5;if(!isSolid(h.x+sx,h.y-3)&&!isSolid(h.x,h.y-3)){h.x+=sx;h.y-=3;continue}}           // a pebble: rides over it
-    h.wp=hookPath(h).slice(1,-1);hookCatch(t,h);return}}                                                       // a lip: the prongs bite
-function hookCatch(t,h){S.hook=null;const hx=Math.round(h.x),hy=Math.round(h.y);let best=null;
-  for(let dy=-4;dy<=24&&!best;dy++){const y=hy-dy;for(const k of[0,3,-3,6,-6,9,-9,12,-12]){const x=hx+k;if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)){best=[x,y];break}}}
-  const ceil=isSolid(hx,hy-3)&&!isSolid(hx,hy+3);
-  if(!best&&!ceil)for(let dy=25;dy<=GRAPNEL.face&&!best;dy++){const y=hy-dy;for(const k of[0,4,-4,8,-8,12,-12]){const x=hx+k;if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)){best=[x,y];break}}}
-  sparks(hx,hy,7);sfx('rope');shake=Math.min(6,shake+2);
-  if(!best){if(!(h.wp&&h.wp.length)&&ceil){grapple(t,hx,hy,true);return}hookMiss(t);return}
-  if(Math.abs(best[0]-t.x)<40&&best[1]>t.y-12){hookMiss(t);return}   // nothing above you to climb to
-  t.haul={x:hx,y:hy,sx:best[0],sy:best[1],wp:(h.wp||[]).map(p=>[p[0],p[1]]),stuck:0,t:0};t.air=false;t.vx=t.vy=0;t.skid=false;t.crouch=0;S.moved=true}
-function haulDrop(t){t.haul=null;t.air=true;t.vx=t.vy=0;t.y-=1}
+    if(up&&!face&&isSolid(h.x,h.y+2)&&Math.abs(dx)>2){const sx=Math.sign(dx)*1.5;if(!isSolid(h.x+sx,h.y)){h.x+=sx;rewrap(h,ox,oy,x0,y0);continue}}
+    if(!isSolid(h.x+ux,h.y+uy)){h.x+=ux;h.y+=uy;rewrap(h,ox,oy,x0,y0);continue}
+    if(up&&!isSolid(h.x,h.y-1.5)){h.y-=1.5;if(!isSolid(h.x+ux,h.y))h.x+=ux;rewrap(h,ox,oy,x0,y0);continue}
+    {const sx=Math.sign(dx)*1.5;if(!isSolid(h.x+sx,h.y-3)&&!isSolid(h.x,h.y-3)){h.x+=sx;h.y-=3;rewrap(h,ox,oy,x0,y0);continue}}
+    hookCatch(t,h);return}}                                                                                   // a lip: the prongs bite
+// ---- the haul: a reeling pendulum hung from the next corner of the line ----
 const nearSolid=(x,y,r)=>isSolid(x,y+r)||isSolid(x,y-r)||isSolid(x+r,y)||isSolid(x-r,y)||isSolid(x+r,y+r)||isSolid(x-r,y+r);
-function updHaul(t,dt){const h=t.haul;h.t+=dt;
-  if(!(nearSolid(h.x,h.y,2)||nearSolid(h.x,h.y,4))||h.t>7){haulDrop(t);return}
-  while(h.wp.length&&!nearSolid(h.wp[0][0],h.wp[0][1]-2,4))h.wp.shift();     // the corner it bent over was blown away
-  const tx=h.wp.length?h.wp[0][0]:h.sx,ty=h.wp.length?h.wp[0][1]:h.sy;
-  const dx=tx-t.x,dy=ty-t.y,D=Math.hypot(dx,dy),st=Math.min(D,GRAPNEL.haul*dt);
-  if(h.wp.length&&D<5){h.wp.shift();return}
-  if(!h.wp.length&&D<=st+.5&&bodyClear(h.sx,h.sy)){t.x=h.sx;t.y=h.sy;t.haul=null;t.air=false;t.sq=.3;puff(t.x,t.y);sfx('step');return}
-  if(dx)t.face=Math.sign(dx);t.moving=true;t.anim+=dt*10;
-  const tries=[[dx/D*st,dy/D*st],[0,-st],[Math.sign(dx)*st,0],[0,Math.sign(dy)*st],[-Math.sign(dx)*1,0]];
-  for(const[mx,my]of tries){if(!mx&&!my)continue;const nx=t.x+mx,ny=t.y+my;if(!isSolid(nx,ny)&&bodyClear(nx,ny)){t.x=nx;t.y=ny;h.stuck=0;return}}
-  h.stuck+=dt;if(h.stuck>.5)haulDrop(t)}
+const haulPos=(A,a,L)=>[A.x+L*Math.sin(a),A.y+L*Math.cos(a)+18];
+function haulAim(s){const A=s.pv[0],hx=s.x,hy=s.y-18;s.L=Math.max(4,Math.hypot(hx-A.x,hy-A.y));s.a=Math.atan2(hx-A.x,hy-A.y)}
+// can a trooper's body get from (x0,y0) to (x1,y1) without passing through stone? (a small search on a 2 px grid)
+function bodyRoute(x0,y0,x1,y1){const X0=Math.min(x0,x1)-24,Y0=Math.min(y0,y1)-12,gw=((Math.max(x0,x1)+24-X0)>>1)+1,gh=((Math.max(y0,y1)+12-Y0)>>1)+1;if(gw*gh>9000)return false;
+  const seen=new Uint8Array(gw*gh),q=[],ci=(x,y)=>{const i=Math.round((x-X0)/2),j=Math.round((y-Y0)/2);return i<0||j<0||i>=gw||j>=gh?-1:j*gw+i},tx=Math.round((x1-X0)/2),ty=Math.round((y1-Y0)/2);
+  const s0=ci(x0,y0);if(s0<0)return false;seen[s0]=1;q.push(s0);
+  for(let h=0;h<q.length;h++){const c=q[h],i=c%gw,j=c/gw|0;if(Math.abs(i-tx)<=1&&Math.abs(j-ty)<=1)return true;
+    for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=gw||nj>=gh)continue;const n=nj*gw+ni;if(seen[n])continue;seen[n]=1;if(bodyClear(X0+ni*2,Y0+nj*2))q.push(n)}}
+  return false}
+// somewhere to stand at a corner: on top of the stone, that your body can get to from where you hang
+function haulStand(s,A,dir){for(let dy=-4;dy<=26;dy++){const y=Math.round(A.y)-dy;for(const k of[0,4,8,12,16,-4,-8]){const x=Math.round(A.x)+k*dir;
+  if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)&&bodyRoute(s.x,s.y,x,y))return[x,y]}}return null}
+// one step for a haul state s={x,y,pv,a,L,v,t,stuck,face}: 'go', 'done' (standing), 'hang' (holding at the hook), 'fail'
+function haulStep(s,dt,pump){s.t+=dt;if(s.t>9)return'fail';const A=s.pv[0];
+  if(!nearSolid(A.x,A.y,3)&&!nearSolid(A.x,A.y,5))return'fail';                 // the stone it bit was blown away
+  const ok=(a,L)=>{const[x,y]=haulPos(A,a,L);return bodyClear(x,y)&&!isSolid(x,y)},moved0=[s.x,s.y];
+  // reel in
+  const nL=Math.max(6,s.L-GRAPNEL.haul*dt);let reeled=false;
+  if(ok(s.a,nL)){const k=s.L/nL;s.v*=Math.min(1.25,k*k);s.L=nL;reeled=true}
+  else for(const da of[.04,-.04,.1,-.1,.2,-.2,.35,-.35]){if(ok(s.a+da,nL)){s.a+=da;s.L=nL;reeled=true;break}}
+  // swing
+  const Lr=Math.max(s.L,14);s.v+=(-(G*.9/Lr)*Math.sin(s.a)+(pump||0)*300/Lr)*dt;s.v*=1-.6*dt;s.v=clamp(s.v,-650/Lr,650/Lr);
+  const na=s.a+s.v*dt;if(ok(na,s.L))s.a=na;else s.v*=-.25;
+  [s.x,s.y]=haulPos(A,s.a,s.L);
+  // at the corner: climb over the top if the line goes over it, otherwise on to the next corner
+  if(s.L<=12||(!reeled&&s.L<20)){const nx=s.pv[1],last=!nx,dir=Math.sign((last?A.x-s.x:nx.x-A.x))||s.face||1;
+    if(last||nx.y>=A.y-6){const st=haulStand(s,A,dir);if(st){s.x=st[0];s.y=st[1];return'done'}}
+    if(last)return'hang';
+    s.pv.shift();haulAim(s);s.stuck=0;return'go'}
+  if(Math.hypot(s.x-moved0[0],s.y-moved0[1])<.15&&!reeled){s.stuck+=dt;if(s.stuck>1){const st=haulStand(s,A,s.face||1);if(st){s.x=st[0];s.y=st[1];return'done'}return'fail'}}else s.stuck=0;
+  return'go'}
+// would the haul get you there? (run it ahead, deterministic, no side effects)
+function haulWorks(t,pv){const s={x:t.x,y:t.y,pv:pv.map(p=>({x:p.x,y:p.y})),v:0,t:0,stuck:0,face:t.face};haulAim(s);
+  for(let i=0;i<600;i++){const r=haulStep(s,1/60,0);if(r==='done'||r==='hang')return true;if(r==='fail')return false}return false}
+function hookCatch(t,h){S.hook=null;const hx=Math.round(h.x),hy=Math.round(h.y),pv=h.pv.map(p=>({x:Math.round(p.x),y:Math.round(p.y)})).concat([{x:hx,y:hy}]);
+  sparks(hx,hy,7);sfx('rope');shake=Math.min(6,shake+2);
+  // nothing to climb to (the hook is down at your own level, close by), or no way up that your body fits: it comes back
+  if(hy>t.y-24||(Math.abs(hx-t.x)<34&&hy>t.y-14)){hookMiss(t,'Nothing above to climb');return}   // it's a climbing tool: never hauls you down
+  if(!haulWorks(t,pv)){hookMiss(t,'No way up');return}
+  const w=WP.grapnel;if(t===S.active){useAmmo(w);updWeapUI()}
+  const s={x:t.x,y:t.y,pv,v:0,t:0,stuck:0,face:t.face};haulAim(s);
+  // already moving through the air: that carries into the swing
+  if(t.air)s.v=clamp((t.vx*Math.cos(s.a)-t.vy*Math.sin(s.a))/Math.max(s.L,14),-3,3);
+  t.haul=s;t.air=false;t.vx=t.vy=0;t.skid=false;t.crouch=0;S.moved=true}
+function haulDrop(t){const s=t.haul;t.haul=null;t.air=true;t.vy=0;t.vx=s?clamp(s.L*Math.cos(s.a)*s.v,-200,200):0;t.y-=1}
+function updHaul(t,dt){const s=t.haul,ctrl=t===S.active&&!isCPU()&&localTurn();s.face=t.face;
+  const r=haulStep(s,dt,ctrl?axX():0);t.x=s.x;t.y=s.y;t.moving=true;t.anim+=dt*8;
+  {const A=s.pv[0];if(Math.abs(A.x-t.x)>2)t.face=Math.sign(A.x-t.x)}
+  if(r==='done'){t.haul=null;t.air=false;t.sq=.3;puff(t.x,t.y);sfx('step');return}
+  if(r==='hang'){const A=s.pv[0];t.haul=null;t.rope={x:A.x,y:A.y,L:Math.max(12,s.L),a:s.a,v:s.v,g:true};[t.x,t.y]=ropePos(t.rope,t.rope.a,t.rope.L);return}
+  if(r==='fail'){haulDrop(t);texts.push({x:t.x,y:t.y-46,txt:'Lost the line',life:1.2,col:BONE,small:true})}}
+// preview: the hook's flight with the line wrapping, run ahead (cosmetic, a copy)
+function hookPreview(t,ox,oy,vx,vy){const h={x:ox,y:oy,vx,vy,pv:[],Lc:null,st:'fly'},pts=[];let end=null;
+  for(let i=0;i<150;i++){const r=hookFly(h,1/60,ox,oy);if(i%2===0)pts.push([h.x,h.y]);if(r==='hit'){end=[h.x,h.y];break}if(r==='out'){end=null;break}if(h.taut&&Math.hypot(h.vx,h.vy)<40)break}
+  return{pts,end,pv:h.pv}}
 // the line, drawn through every corner it bends over
 function drawCable(pts,ang){if(pts.length<2)return;ctx.save();ctx.lineCap=ctx.lineJoin='round';
   ctx.strokeStyle='rgba(63,243,255,.22)';ctx.lineWidth=3.5;ctx.shadowColor='#3ff3ff';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))ctx.lineTo(p[0],p[1]);ctx.stroke();
@@ -3797,6 +3885,7 @@ function updTrooper(t,dt){
   t.tilt=(t.tilt||0)+(tt-(t.tilt||0))*Math.min(1,dt*(t.down>0?12:6));
   if(S.cut&&S.cut.dig&&t===S.active){t.moving=true;t.anim+=dt*9;return}
   const ctrl=t===S.active&&(S.phase==='aim'||S.phase==='retreat'||(S.phase==='resolve'&&S.mobile))&&!isCPU();
+  if(!t.air||t.rope||t.haul||t.wet)t.fy=undefined;
   if(t.haul){updHaul(t,dt);return}
   if(t.rope){updRope(t,dt,ctrl);return}
   if(t.ropeLink&&!t.air&&!t.wire){t.ropeLink=0;t.ropeFree=0;if(t===S.active&&curW().kind==='rope'&&!hasAmmo(curW())){S.weapon[S.team]=S.lastAtk[S.team];S.shots=curW().shots||1;updWeapUI()}}
@@ -3828,6 +3917,7 @@ function updTrooper(t,dt){
   if(ctrl&&!t.knocked){const ax=axX();if(ax)t.face=Math.sign(ax)}/* (13 Nov, Jarred) turn in the air: face the other way mid-jump, momentum untouched */
   if(t.hopOut){if(t.knocked)t.hopOut=0;else t.vx=t.hopOut*90}/* (21 Nov) a fleeing hop keeps pushing toward the way out */
   t.vy+=G*1.08*dt;t.vx*=Math.pow(t.knocked?.85:.6,dt);
+  t.fy=Math.min(t.fy??t.y,t.y);/* the highest point of this fall, for fall damage */
   const n=Math.max(1,Math.ceil(Math.max(Math.abs(t.vx),Math.abs(t.vy))*dt)),sx=t.vx*dt/n,sy=t.vy*dt/n;
   for(let i=0;i<n;i++){
     if(sx){const nx=t.x+sx,s=Math.sign(sx);
@@ -3843,7 +3933,11 @@ function updTrooper(t,dt){
     if(sy>0){if(isSolid(t.x,ny)||footing(t.x,ny,-1)||footing(t.x,ny,1)){const v=t.vy;
         // the pack only cushions a landing you're steering: after JET_GRACE s of free fall without thrust, falls hurt again (Jarred 4 Nov)
         const jetting=S.jet&&!S.jet.parked&&t===S.active&&!((S.jet.free||0)>JET_GRACE);
-        if(v>480&&!jetting)hurt(t,Math.round((v-480)*.055));
+        // (16 Dec, Jarred) falls hurt by height and climb steeply: about 7 at 300 px, 16 at 400, 27 at 500, 40 at 600.
+        // Thrown by an enemy blast it stays the old, gentler speed-based amount.
+        {const old=v>480?Math.round((v-480)*.055):0,drop=t.y-(t.fy??t.y),self=drop>170?Math.round(4.5*Math.pow((drop-170)/100,1.5)):0;
+          if(!jetting){const h=t.knocked?old:Math.max(old,self);if(h>0)hurt(t,h)}}
+        t.fy=undefined;
         t.sq=Math.min(.6,v/700);puff(t.x,t.y);
         if(v>360){shake=Math.min(16,shake+v/140);sfx('thud')}
         if(t.knocked&&v>220){t.down=Math.max(t.down||0,.8);t.downDir=Math.sign(t.vx)||t.downDir||1}
@@ -4113,7 +4207,7 @@ function* planGen(t,quick){
     t.x=sx;t.y=sy;yield}
   t.x=sx;t.y=sy;
   // don't burn a limited weapon on a weak shot
-  const wasteful=c=>WP[c.w].ammo>=0&&WP[c.w].cat==='Heavy'&&c.s<45&&!!bestNH;
+  const wasteful=c=>WP[c.w].ammo>=0&&RARE.has(c.w)&&c.s<45&&!!bestNH;
   let pick=best&&wasteful(best)?bestNH:best;if(!pick)return null;
   // standing where the water will be and nothing safe in walking reach: jump pack up first, then plan again from there
   if(danger&&!quick&&!spots.some(P=>!drowns(P,fl))&&hasAmmo(WP.jet)&&!S.usedJet){const J=jetSpot(t,foes,fl);if(J)return{w:'jet',jet:J,P:{x:t.x},s:0}}
@@ -4652,7 +4746,7 @@ function drawWave2(){
       ctx.save();ctx.translate(hx,hy);ctx.rotate(q.a);ctx.beginPath();ctx.rect(-5,-3.5,10,7);ctx.rect(5,-1.2,7,2.4);ctx.fill();ctx.stroke();ctx.restore()}
     const on=q.burst||Math.sin(time*6+q.x)>0;ctx.save();ctx.shadowColor=TEAM[q.team].col;ctx.shadowBlur=on?10:0;ctx.fillStyle=on?TEAM[q.team].col:'#333';ctx.fillRect(hx-1.2,hy-1.2,2.4,2.4);ctx.restore();
     if(q.hp<30){ctx.fillStyle='rgba(255,60,60,.7)';ctx.fillRect(q.x-8,q.y+3,16*q.hp/30,1.4)}}
-  if(S.hook){const h=S.hook,o=h.owner,P=hookPath(h),L=P[P.length-2];drawCable(P,h.st==='drag'?Math.atan2(h.y-L[1],h.x-L[0])+Math.PI:Math.atan2(h.vy,h.vx))}
+  if(S.hook){const h=S.hook,P=[hand(h.owner),...h.pv.map(p=>[p.x,p.y]),[h.x,h.y]],L=P[P.length-2];drawCable(P,h.st==='drag'?Math.atan2(h.y-L[1],h.x-L[0])+Math.PI:Math.atan2(h.vy,h.vx))}
   chainFx=chainFx.filter(c=>time-c.t0<.45);
   for(const c of chainFx){const a=(time-c.t0)/.45,v=c.v,x1=v&&v.alive?v.x:c.x1,y1=v&&v.alive?v.y-12:c.y1,o=c.owner,x0=o.alive?o.x+o.face*12:c.x0,y0=o.alive?o.y-12:c.y0,
       len=Math.hypot(x1-x0,y1-y0),n=Math.max(2,len/6|0),rx=v?x1:x0+(x1-x0)*(1-a),ry=v?y1:y0+(y1-y0)*(1-a);
@@ -4837,9 +4931,9 @@ function update(dt){
       else if(S.jet&&!S.jet.parked&&S.phase==='aim'){const j=S.jet;j.age+=dt;const thrust=(key('fire')||ay<-.3)&&j.fuel>0;j.free=thrust||!t.air?0:(j.free||0)+dt;
         if(thrust){j.fuel-=dt;t.vy=Math.max(t.vy-1150*dt,-230);if(!t.air){t.air=true;t.y-=1}
           for(let i=0;i<2;i++)parts.push({k:'fire',x:t.x-t.face*7,y:t.y-8,vx:rnd(-20,20),vy:rnd(80,160),life:rnd(.15,.3),max:.7,s:rnd(2,4)});sfx('jet')}
-        if(ax){t.vx=clamp(t.vx+ax*520*dt,-170,170);t.face=Math.sign(ax);if(!t.air&&j.age>.1){t.air=true;t.y-=1}}
+        if(ax&&t.air){t.vx=clamp(t.vx+ax*520*dt,-170,170);t.face=Math.sign(ax)}
         if(j.fuel<=0){S.jet=null;S.weapon[S.team]=S.lastAtk[S.team];S.shots=curW().shots||1;updWeapUI()}
-        else if(!t.air&&j.age>.4&&!thrust){j.parked=true;t.vx=0}}
+        else if(!t.air&&j.age>.15&&!thrust){j.parked=true;t.vx=0}}/* (16 Dec, Jarred) touched down: the pack parks at once, so holding a direction walks normally instead of hopping along in air physics */
       else{
         const tgt=S.phase==='aim'&&(w.kind==='target'||w.kind==='build'||w.kind==='warp')&&!S.fired;
         const canMove=((S.phase==='aim'&&!S.locked&&!S.charging)||S.phase==='retreat'||(S.phase==='resolve'&&S.mobile))&&!tgt;
@@ -5099,7 +5193,9 @@ function drawTrooper(t){if(!SPR.ready)return drawTrooperProc(t);
   const col=TEAM[t.team].col,act=t===S.active,[fw,fh]=SPR.M.frame,K=SPR.k,fr=SPR.T.torso[0],posed=false,R=typeof labLegRig==='function'?labLegRig():RIG;
   const sq=t.sq||0,bob=t.wet?Math.sin(time*2.4+t.x)*1.2:0,lay=Math.min(1,Math.abs(t.tilt||0)/1.45),dx=-SPR.ax*K,dy=-SPR.ay*K;
   const[an,af,bn,bf]=legPose(t),ext=(a,b)=>R.thH*Math.cos(a)+(R.shH-R.ov)*Math.cos(a-b),drop=(R.thH+R.shH-R.ov-Math.max(ext(an,bn),ext(af,bf)))*K;
-  ctx.save();ctx.translate(t.x,t.y+bob-lay*3);ctx.rotate(t.tilt||0);ctx.scale(t.face*(1+sq*.22),1-sq*.3);ctx.translate(0,drop);
+  // (16 Dec, Jarred) hauled on the Grapnel: the body lies along the line, arms up holding it
+  const hl=t.haul&&t.haul.pv&&t.haul.pv[0],hRot=hl?Math.atan2(hl.x-t.x,(t.y-18)-hl.y):0;
+  ctx.save();if(hl){ctx.translate(t.x,t.y-18);ctx.rotate(hRot);ctx.translate(0,18)}else{ctx.translate(t.x,t.y+bob-lay*3);ctx.rotate(t.tilt||0)}ctx.scale(t.face*(1+sq*.22),1-sq*.3);ctx.translate(0,drop);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   const LG=typeof labLegsOn==='function'&&labLegsOn();
   const leg=(a,b,off,far)=>{const sx=far?R.farX:0;ctx.save();ctx.translate(dx+(R.hip[0]+off)*K,dy+R.hip[1]*K);ctx.rotate(-a);if(LG){labLegDraw(t,b,far);ctx.restore();return}
@@ -5124,7 +5220,7 @@ function drawTrooper(t){if(!SPR.ready)return drawTrooperProc(t);
   if(posed||t.wet){ctx.restore();return}
   // the jump pack needs no hand: the arm hangs at the side
   if(act&&t.kind===undefined&&(curW().kind==='jet'||curW().id==='drone'||curW().id==='pod')){/* (13 Nov, Jarred) the drone and Godfall need no hand either */if(typeof labDrawRestArm==='function')labDrawRestArm();ctx.restore();return}
-  ctx.translate(1.5,-12);ctx.rotate(t.aim);{const kk=RECOIL.get(t);if(kk!==undefined){const a=(time-kk)/.16;if(a>=0&&a<1)ctx.translate(-3.4*(1-a)*(1-a),0)}}
+  ctx.translate(1.5,-12);ctx.rotate(hl?-Math.PI/2:t.aim);{const kk=RECOIL.get(t);if(kk!==undefined){const a=(time-kk)/.16;if(a>=0&&a<1)ctx.translate(-3.4*(1-a)*(1-a),0)}}
   if(t.kind==='martyr'){prop('martyr',artW('martyr')/2,artH('martyr')*.7,1.6,Math.sin(t.t*(10+t.t*14))>0);ctx.restore();return}
   const k=act?curW():null,id=k?HELD[k.id]:'rail';
   if(id&&SPR.P[id]){for(const i of[0,1])if(rimSet(i,.5))drawWeapSpr(id,true);ctx.shadowColor='transparent';ctx.shadowOffsetX=ctx.shadowOffsetY=0}
@@ -5247,7 +5343,7 @@ function render(dt){
     ctx.strokeStyle=`rgba(95,244,255,${.4+.6*pr})`;const hl=48*(b.len||1);ctx.lineWidth=1.2;ctx.strokeRect(-hl,-5,hl*2,10);ctx.shadowBlur=0;
     for(let y=-5;y<5;y+=2){if(Math.random()<pr){ctx.fillStyle=`rgba(150,250,255,${.25+pr*.5})`;ctx.fillRect(-hl,y,hl*2,1)}}
     ctx.fillStyle='rgba(220,255,255,.9)';ctx.fillRect(-hl+hl*2*pr-1,-7,2,14);ctx.restore()}
-  for(const t of troopers)if(t.alive&&t.haul){const h=t.haul;{const P=ropePath(...hand(t),h.x,h.y),L=P[P.length-2];drawCable(P,Math.atan2(h.y-L[1],h.x-L[0]))}}
+  for(const t of troopers)if(t.alive&&t.haul){const h=t.haul,P=[hand(t),...h.pv.map(p=>[p.x,p.y])],L=P[P.length-2],e=P[P.length-1];drawCable(P,Math.atan2(e[1]-L[1],e[0]-L[0]))}
   for(const t of troopers)if(t.alive&&(t.rope||t.wire)){const r=t.rope||t.wire,hx=t.x+t.face*1.5,hy=t.y-18,len=Math.hypot(hx-r.x,hy-r.y),n=Math.max(3,len/9|0),nx=-(hy-r.y)/(len||1),ny=(hx-r.x)/(len||1);
     ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(63,243,255,.25)';ctx.lineWidth=4;ctx.shadowColor='#3ff3ff';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.lineTo(hx,hy);ctx.stroke();
     ctx.shadowBlur=6;ctx.strokeStyle='rgba(190,255,255,.95)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(r.x,r.y);
@@ -5315,7 +5411,7 @@ function render(dt){
     const t=S.active,w=curW();
     if(t&&t.alive&&(S.phase==='aim'||S.phase==='retreat')){const col=TEAM[t.team].col,y=t.y-30-22*s+Math.sin(time*6)*2*s;
       ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(t.x-5*s,y-6*s);ctx.lineTo(t.x+5*s,y-6*s);ctx.lineTo(t.x,y);ctx.fill()}
-    if(t&&t.alive&&S.phase==='aim'&&!S.jet&&!S.cherub&&!S.drone&&!S.moth){const col=TEAM[t.team].col;
+    if(t&&t.alive&&S.phase==='aim'&&!S.jet&&!S.cherub&&!S.drone&&!S.moth&&!t.haul&&!S.hook){const col=TEAM[t.team].col;
       if(w.kind==='target'&&S.target){const gy=surf(S.target.x);ctx.strokeStyle='rgba(255,60,60,.8)';ctx.lineWidth=1.2;ctx.setLineDash([5,7]);ctx.beginPath();ctx.moveTo(S.target.x,cam.y);ctx.lineTo(S.target.x,gy);ctx.stroke();ctx.setLineDash([]);
         ctx.beginPath();ctx.arc(S.target.x,gy,12,0,Math.PI*2);ctx.moveTo(S.target.x-20,gy);ctx.lineTo(S.target.x+20,gy);ctx.stroke()}
       else if(w.kind==='warp'&&S.target){const ok=warpValid(),c=ok?'150,230,255':'255,60,60';ctx.strokeStyle=`rgba(${c},.25)`;ctx.setLineDash([4,6]);ctx.beginPath();ctx.arc(t.x,t.y-12,520,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
@@ -5326,9 +5422,11 @@ function render(dt){
         ctx.fillStyle=`rgba(${c},.12)`;ctx.fillRect(-hl,-5,hl*2,10)}ctx.restore()}
       else if(w.kind==='grapnel'&&!t.haul&&!S.hook){const[ox,oy,dx,dy]=origin(t),pw=S.charging?S.charge:(t.lastPow.grapnel??.55),sp=w.speed*Math.max(.08,pw);
         // (14 Dec, Claude) the grapnel's arc is shown: it's a climbing tool, not a weapon to be guessed
-        let x=ox,y=oy,vx=dx*sp,vy=dy*sp,hit=null;ctx.save();ctx.fillStyle=col;
-        for(let i=0;i<200&&!hit;i++){const q=1/60;vy+=G*q;const n=Math.max(1,Math.ceil(Math.hypot(vx,vy)*q/2));for(let k=0;k<n;k++){const nx=x+vx*q/n,ny=y+vy*q/n;if(isSolid(nx,ny)){hit=[x,y];break}if(ny>sump||nx<0||nx>W){hit=0;break}x=nx;y=ny}if(hit!==null)break;
-          if(i%3===0){ctx.globalAlpha=.25+.5*(1-i/200);ctx.fillRect(x-1,y-1,2,2)}}
+        const[hx0,hy0]=hand(t),PV=hookPreview(t,hx0,hy0,dx*sp+(t.air?t.vx*.5:0),dy*sp+(t.air?t.vy*.5:0)),hit=PV.end;ctx.save();ctx.fillStyle=col;
+        PV.pts.forEach((p,i)=>{ctx.globalAlpha=.25+.5*(1-i/PV.pts.length);ctx.fillRect(p[0]-1,p[1]-1,2,2)});
+        ctx.globalAlpha=.5;for(const p of PV.pv){ctx.fillRect(p.x-1.5,p.y-1.5,3,3)}
+        // how far the line reaches
+        ctx.globalAlpha=.13;ctx.strokeStyle=col;ctx.lineWidth=1/scale;ctx.setLineDash([3/scale,5/scale]);ctx.beginPath();ctx.arc(hx0,hy0,GRAPNEL.len,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
         ctx.globalAlpha=1;if(hit){ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=8;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(hit[0],hit[1],4,0,Math.PI*2);ctx.moveTo(hit[0]-6,hit[1]+5);ctx.lineTo(hit[0],hit[1]+1);ctx.lineTo(hit[0]+6,hit[1]+5);ctx.stroke()}
         if(S.charging){ctx.font=`700 ${11*s}px "Chakra Petch",monospace`;ctx.fillStyle=col;ctx.fillText(Math.round(S.charge*100)+'%',t.x+t.face*24,t.y-40)}ctx.restore()}
       else if(w.kind==='rope'&&!t.rope&&!t.wire){const[dx,dy]=aimVec(t),ox=t.x,oy=t.y-20,up=dy<-.12||t.air;
@@ -5560,7 +5658,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=85;// bump on every release that changes the sim
+const GV=86;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
