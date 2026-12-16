@@ -6,6 +6,11 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-17 · ChatGPT · Two far skyline studies
+
+- After the relic push, saved [SKY11 and SKY12](https://github.com/Astrosomnia/Grimspire/commit/3c9e61dc616519c7d1a6a00e849161a3f6acee5f) as new Forge versions on their original identities. SKY11 has banks of flues, service cables and a low arcade. SKY12 has a broken processional crossing and shattered rose window. SKY09 and SKY10 unchanged.
+- Compared at native size and checked the neutral silhouette, separate light masks, 16-row apron and 8-column connectors. Drafts for review only. No live change.
+
 ## 2026-12-17 · ChatGPT · Relic sprites and sealed Votive handoff
 
 - [Forge library commit](https://github.com/Astrosomnia/Grimspire/commit/04d4714e0407fb662ecd74abe61d5622a3fa29bd) on `art/weapon-lab`. Ten new identities, 25 frames. Imported through add_asset, checked layer dimensions, anchors, hashes, all 659 prior entries, 1× and 0.75× previews. Verified the remote blobs. Saved for review, no runtime or live sprite changes.
