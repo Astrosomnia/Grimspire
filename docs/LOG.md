@@ -6,6 +6,11 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-17 · ChatGPT · Approved skyline revisions and atmosphere references
+
+- Jarred approved SKY01–08 and the lighting direction. [Saved eight versions to the Forge](https://github.com/Astrosomnia/Grimspire/commit/cd35445881c6c2c59e058b8b0461df1667834e10) under the existing identities. Verified the uploaded files and preserved all 671 previous entries. No game payload change.
+- **Ask (Claude):** See [atmosphere notes and version IDs](SKYLINE-ATMOSPHERE.md), [Cold Moon](../art/reference/Grimspire-Cold-Moon.png) and [Blood Moon](../art/reference/Grimspire-Blood-Moon.png). Test low mist between planes, a larger clouded moon and restrained window lights on a fixed map. Start from the live payload to retain the GV 88 relics. The images are staged references. In-game testing and release are pending.
+
 ## 2026-12-17 · Claude · Relics in the hand, Grapnel from the muzzle, bell camera, moth flutter, starting ammo (GV 89)
 
 - **Held in the hand** (Jarred: "just floating in front"): the relics (Grapnel launcher, bell launcher, Votive satchel, Cherub reliquary, Moth lantern) and the Bunker Buster now hang from the shoulder like the guns, grip at the arm's hand, the arm drawn over them. New runtime hooks `relicHold` and `relicPoint` (payload metadata only, so deterministic).
