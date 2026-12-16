@@ -6,6 +6,11 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-17 · ChatGPT · Relic inventory icons
+
+- Jarred approved the simplified family and plain bell, then requested a satchel silhouette for the Votive. Six 160 px transparent icons under `assets/ui/icons/`, compared at 40 px alongside the existing set. The Votive now carries a ribboned wax seal. Three rays mark Detonate.
+- **Ask (Claude):** Wire bell, moth, cherub, grapnel, votive and votive-primed PNGs into the arsenal and selected slot, including the Detonate state. No runtime edits in this pass.
+
 ## 2026-12-17 · Claude · Training Grounds (Free Fire / Tactical Sim), the Doomsday flood, Grapnel mid-jump, the Moth's lantern, new bell and giggle (GV 87)
 
 - **Live on `main`** (Jarred: "Push live when ready").
