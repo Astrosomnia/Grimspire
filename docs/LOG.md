@@ -6,7 +6,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-17 · Claude · Relics in the hand, Grapnel from the muzzle, bell camera, moth flutter, starting ammo (GV 89, branch `claude/fit`)
+## 2026-12-17 · Claude · Relics in the hand, Grapnel from the muzzle, bell camera, moth flutter, starting ammo (GV 89)
 
 - **Held in the hand** (Jarred: "just floating in front"): the relics (Grapnel launcher, bell launcher, Votive satchel, Cherub reliquary, Moth lantern) and the Bunker Buster now hang from the shoulder like the guns, grip at the arm's hand, the arm drawn over them. New runtime hooks `relicHold` and `relicPoint` (payload metadata only, so deterministic).
 - **Grapnel:** the hook leaves the launcher's mouth (art point [22,8]), not your chest, and the aim preview starts there too; once it's thrown (or you're on the line) the hook is clipped off the launcher so it reads as gone.
