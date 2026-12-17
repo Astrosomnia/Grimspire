@@ -1689,6 +1689,7 @@ float brick(vec2 w,out float tone){float row=floor(w.y/7.);vec2 p=vec2(w.x+mod(r
 const vec2 AT=vec2(1774.,1215.);
 float mr(float x){float f=fract(x*.5)*2.;return f<1.?f:2.-f;}
 vec3 LMs(vec2 w){return textureLod(uLM,w/WH,0.).rgb*uLMs;}
+float gFa=0.;
 vec3 sky(vec2 w){
   // painted sky: fixed to the screen, so it never slides
   vec2 sp=(w-uCam)*uScale/uRes;
@@ -1713,14 +1714,14 @@ vec3 sky(vec2 w){
       vec3 FH=mix(vec3(.34,.43,.54),vec3(.5,.15,.22),uBleed);fc=mix(mix(fc,FH,.75),c0,.3+.3*smoothstep(.5,.0,fy));fca=t.a*(1.-below);c=mix(c,fc,fca*.55);}
     c=mix(c,mix(c0,mix(vec3(.3,.38,.48),vec3(.5,.15,.22),uBleed),.6),below);fca=max(fca,below);}
   // the game's skyline, haze, sky ships, far war and searchlights, drawn by the game as on the live site
-  float fa=0.;if(sp.x>0.&&sp.x<1.&&sp.y>0.&&sp.y<1.){vec4 f=textureLod(uFx,sp,0.);c=mix(c,f.rgb,f.a);fa=f.a;}
+  float fa=0.;if(sp.x>0.&&sp.x<1.&&sp.y>0.&&sp.y<1.){vec4 f=textureLod(uFx,sp,0.);c=mix(c,f.rgb,f.a);fa=f.a;}gFa=fa;
   // the moon's light carries through the haze in front of it, but not through buildings
   c+=(1.-smoothstep(.5,.9,fa))*(1.-fca)*MOONC*(.2*smoothstep(56.,50.,md)+.12*exp(-max(md-54.,0.)/34.)+.05*exp(-max(md-54.,0.)/140.));
   return c;
 }
 vec3 backdrop(vec2 w){
   vec3 c=sky(w);
-  c+=vec3(.015,.075,.095)*exp(-abs(w.y-uSump+24.)/58.);
+  c+=vec3(.015,.075,.095)*exp(-abs(w.y-uSump+24.)/58.)*(1.-.8*smoothstep(.6,1.,gFa));
   return c;
 }
 float spot(vec2 p,vec3 N,float sh){float s=0.;
@@ -1872,6 +1873,7 @@ void bricks(vec2 t,vec2 sz,out float tone,out vec3 N,out float joint){
 const vec2 AT=vec2(1774.,1215.);
 float mr(float x){float f=fract(x*.5)*2.;return f<1.?f:2.-f;}
 vec3 LMs(vec2 w){return textureLod(uLM,w/WH,0.).rgb*uLMs;}
+float gFa=0.;
 vec3 sky(vec2 w){
   // painted sky: fixed to the screen, so it never slides
   vec2 sp=(w-uCam)*uDS;
@@ -1896,14 +1898,14 @@ vec3 sky(vec2 w){
       vec3 FH=mix(vec3(.34,.43,.54),vec3(.5,.15,.22),uBleed);fc=mix(mix(fc,FH,.75),c0,.3+.3*smoothstep(.5,.0,fy));fca=t.a*(1.-below);c=mix(c,fc,fca*.55);}
     c=mix(c,mix(c0,mix(vec3(.3,.38,.48),vec3(.5,.15,.22),uBleed),.6),below);fca=max(fca,below);}
   // the game's skyline, haze, sky ships, far war and searchlights, drawn by the game as on the live site
-  float fa=0.;if(sp.x>0.&&sp.x<1.&&sp.y>0.&&sp.y<1.){vec4 f=textureLod(uFx,sp,0.);c=mix(c,f.rgb,f.a);fa=f.a;}
+  float fa=0.;if(sp.x>0.&&sp.x<1.&&sp.y>0.&&sp.y<1.){vec4 f=textureLod(uFx,sp,0.);c=mix(c,f.rgb,f.a);fa=f.a;}gFa=fa;
   // the moon's light carries through the haze in front of it, but not through buildings
   c+=(1.-smoothstep(.5,.9,fa))*(1.-fca)*MOONC*(.2*smoothstep(56.,50.,md)+.12*exp(-max(md-54.,0.)/34.)+.05*exp(-max(md-54.,0.)/140.));
   return c;
 }
 vec3 backdrop(vec2 w){
   vec3 c=sky(w);
-  c+=vec3(.015,.075,.095)*exp(-abs(w.y-uSump+24.)/58.);
+  c+=vec3(.015,.075,.095)*exp(-abs(w.y-uSump+24.)/58.)*(1.-.8*smoothstep(.6,1.,gFa));
   return c;
 }
 float spot(vec2 p,vec3 N,float sh){float s=0.;
@@ -2500,8 +2502,8 @@ function nsLayers(){const plates=!!window.GRIMSPIRE_ART_READY&&typeof labArt!=='
   if(plates){const ks=a=>a.map(n=>'SKY'+String(n).padStart(2,'0')).filter(k=>labArt.has(k)&&labArt.get(k).frames[0]?.body);
     // tints, mist and window strength from the approved atmosphere study (docs/SKYLINE-ATMOSPHERE.md)
     const far=plateLayer({seed:sd,par:.12,col:'#526c8e',bcol:'#9d2d46',fog:.82,winA:.35,size:.8,ground:.8,horizon:190,water:'#38445a',haze:'#62718b',ha:.66,mc:'#81adc7',mb:'#ee4557',ma:.46,mist:130},ks([9,10,11,12])),
-      mid=plateLayer({seed:sd+1,par:.28,col:'#2f4260',bcol:'#561a38',fog:.72,winA:.46,size:.95,ground:.84,horizon:130,water:'#283246',haze:'#4d5a72',ha:.56,mc:'#4d7999',mb:'#bb234d',ma:.48,mist:130,glow:.3},ks([5,6,7,8])),
-      near=plateLayer({seed:sd+2,par:.5,col:'#161c32',bcol:'#1c122c',fog:.62,winA:.63,size:1.1,ground:.88,horizon:72,water:'#182030',haze:'#3a465b',ha:.58,mc:'#31486d',mb:'#621e45',ma:.59,mist:130,glow:.2},ks([1,2,3,4]));
+      mid=plateLayer({seed:sd+1,par:.28,col:'#2f4260',bcol:'#561a38',fog:.72,winA:.46,size:.95,ground:.84,horizon:130,water:'#283246',haze:'#4d5a72',ha:.46,mc:'#4d7999',mb:'#bb234d',ma:.44,mist:130,glow:.3},ks([5,6,7,8])),
+      near=plateLayer({seed:sd+2,par:.5,col:'#161c32',bcol:'#1c122c',fog:.62,winA:.63,size:1.1,ground:.88,horizon:72,water:'#182030',haze:'#3a465b',ha:.22,mc:'#31486d',mb:'#621e45',ma:.32,mist:130,glow:.2},ks([1,2,3,4]));
     return NS.layers=[far,mid,near]}
   const far=gothicLayer({seed:sd,par:.12,col:'#4a5870',dark:'#3e4b62',size:1.2,top:[170,340],ground:.8,horizon:190,water:'#38445a',lit:.05,winA:[.28,.45],glow:3,cyan:.15,cath:.24,gaps:.55,haze:'#62718b',ha:.66}),
     mid=gothicLayer({seed:sd+1,par:.28,col:'#323d52',dark:'#27314a',size:1,top:[130,270],ground:.84,horizon:130,glows:4,water:'#283246',lit:.1,winA:[.45,.7],glow:5,cyan:.2,cath:.2,gaps:.5,haze:'#4d5a72',ha:.56}),

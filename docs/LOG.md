@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-18 · Claude · Skyline depth order: nearest band darkest
+
+- **Jarred:** the closest background band read lighter than the ones behind it.
+- **Cause:** the plates were baked in the right order (far lightest, near darkest). Two things lifted the near band at runtime. The lit shader's teal glow off the water (a 58 px falloff from the waterline) lit the near band most, because it sits nearest the water. On top of that, the near band carried as much haze and mist as the farther ones.
+- **Fix:**
+  - The water glow now lights open water and sky but not the skyline's buildings (it is scaled down where the background layer is solid).
+  - The near band's haze is 0.58 → 0.22 and its mist 0.59 → 0.32; the middle band's haze is 0.56 → 0.46 and its mist 0.48 → 0.44.
+  - Checked each band alone and together: far is lightest, then middle, then near.
+- Render only: sim and map hashes are unchanged. GV 89.
+
 ## 2026-12-17 · Claude · Skyline fix: no ghost city, moon in front, blue glow between planes
 
 - **Jarred:** "elements of the art are inverted… something is showing through arches that aren't there", plus the moon showing through buildings.
