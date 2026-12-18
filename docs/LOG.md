@@ -6,6 +6,10 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-18 · Claude · Presents toned down (branch `festive/xmas`)
+
+- **Jarred:** less ribbon glow, no icon on the front, a more standard present.
+- Ribbon now crosses through the middle with the bow centred on top; ribbon glow cut from 8 to 2.5 blur; the crate halo behind a present drawn at 30%; category symbol removed (the ribbon colour still says which kind it is).
 ## 2026-12-18 · Claude · Festive title screen (branch `festive/xmas`)
 
 - **Jarred:** anything for the menu? Snow falling?
