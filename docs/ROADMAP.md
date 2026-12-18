@@ -46,6 +46,7 @@ Prototype in HTML/canvas to nail the loop, weapons and feel, then rebuild in **G
 - The roguelike prototype (expect big changes to core systems)
 
 ## Done
+- 18 Dec: trooper reactions (flinch, flail with the arm bent at the elbow, tumble, get-up push, landing knees, teeter, stagger sway, squash-turn); stagger lasts the whole turn; machine grenades plan with the real bounce rules; chainblade no longer slides victims up walls.
 - **Drowned-city atmosphere (17 Dec):** approved skyline plates SKY01–08, cold sky and screen-sized clouded moon, low waterline mist, restrained windows, blood bake for sudden death. See LOG and docs/SKYLINE-ATMOSPHERE.md.
 - **Training Grounds (17 Dec, GV 87):** Free Fire (god mode) and Tactical Sim (realtime, cooldowns, Risen shoot back); Doomsday flood plays out; Grapnel mid-jump. See LOG.
 - **The relic armoury (17 Dec, GV 86):** Grapnel v3 (wrapping line, body-safe haul, free misses) replaces the Rappel Wire; Votive Charge, Grave Moth, Tolling Bell, Cherub; Relics and Wrath tabs; height-based fall damage; jump pack landing fix. See LOG.

@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-18 · Claude · Reactions: flinch, flail, get-up, landing, teeter, stagger sway, squash-turn (visual only, no GV change)
+
+- **Jarred:** fix stagger (done on `main`), then more robust movement animations and reactions; use the existing arm cut at the elbow; the far arm can be the near one darkened.
+- **Built (`animPose`, `freeArm`, `legPose`):** flinch on any hit (`HITFX`, set in `hurt`); flail when knocked (gun put away, both arms loose at the elbow, legs kicking) with a tumble above 520 px/s that unwinds on landing; limp arms on the floor, then a planted-hand push-up as they rise (rising tilt eases slower than falling); knee bend while recovering; deep knees on a hard landing; teeter at a ledge (windmilling arms when not the active trooper, a sway when aiming); staggered sway and wobbly knees; a 0.09 s squash-turn.
+- **Arm:** the Forge ARM is split at its `elbow` marker across the shoulder-to-hand line with a 1.2 px overlap; the far arm is the same art at `brightness(.45)`, behind the body. Gun aiming is unchanged.
+- **Live on `main`** (18 Dec, Jarred: push it). **Checks:** dsim identical (nothing in the sim reads these). Isolated pose renders checked. Test artifact was: https://claude.ai/artifact/3fLdJpsJPH1FPtT6cSPJU8 (no bay-kit building skins in it).
 ## 2026-12-18 · ChatGPT · Neutral faction parts for code posing
 
 - [Art handoff](https://github.com/Astrosomnia/Grimspire/tree/c4b7b2e545586021ab2cf0fa3a7940362a690519/art/trooper-parts) on `art/trooper-parts-20261218`. Unzip Grimspire-Trooper-Parts.zip for 57 straight parts across four factions, full-cell body/cloth/emis PNGs, pivots.json and standing checks. The floating Guard ring follows the new brief.
