@@ -3242,7 +3242,7 @@ function dropDepth(x,y){let k=0;while(k<300&&!isSolid(x,y+k+1))k++;return k}
 /* (21 Nov, field reports) walking climbs at most CLIMB.rate px/s once past a CLIMB.burst px spurt, so a cliff of little
    lips can't be run up at 250 px/s any more. Stairs (about 40 px/s of rise) and slopes are unchanged. */
 const CLIMB={rate:60,burst:14};
-function walk(t,dir,dt,sp){if(t===S.active&&S.stag&&S.phase==='aim')return;
+function walk(t,dir,dt,sp){if(t===S.active&&S.stag&&(S.phase==='aim'||S.phase==='retreat'))return;/* (18 Dec, Jarred) a stagger lasts the whole turn, retreat included */
   if(S.saw&&t===S.active&&troopers.some(o=>o.alive&&o!==t&&(o.x-t.x)*dir>0&&(o.x-t.x)*dir<14&&Math.abs(o.y-t.y)<20)){t.face=dir;return}// press the blade into them
   sp*=wAt(t.x,t.y-6)?.55:wAt(t.x,t.y-2)?.8:1;/* wading */
   t.clA=Math.max(0,(t.clA||0)-CLIMB.rate*dt);if(t.clA>CLIMB.burst){t.moving=true;t.anim+=dt*6;return}/* (21 Nov) hauling up a cliff of lips */
@@ -3258,7 +3258,7 @@ function walk(t,dir,dt,sp){if(t===S.active&&S.stag&&S.phase==='aim')return;
     t.air=true;t.vx=dir*40;t.vy=0}
 }
 function jump(t){
-  if(t.rope){ropeJump(t);return}if(t===S.active&&S.stag&&S.phase==='aim')return;
+  if(t.rope){ropeJump(t);return}if(t===S.active&&S.stag&&(S.phase==='aim'||S.phase==='retreat'))return;/* (18 Dec, Jarred) a stagger lasts the whole turn, retreat included */
   if(t.wet){t.wet=false;t.air=true;t.vy=-235;t.vx=t.face*85;t.y-=2;splash(t.x,sump);S.moved=true;sfx('jet');JUMPFX.set(t,time);return}
   if(t.air||t.crouch>0||t.recover>0)return;t.crouch=.16;t.sq=.35;S.moved=true}
 function rungAbove(t){for(let y=t.y-26;y>t.y-58;y--)for(const dx of[-3,0,3])if(isRung(t.x+dx,y))return true;return false}/* (13 Nov) under a rung: climb */
@@ -5871,7 +5871,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=91;// bump on every release that changes the sim
+const GV=92;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

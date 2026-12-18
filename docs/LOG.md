@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-18 · Claude · Stagger lasts through the retreat (GV 92)
+
+- **Field report (Jarred, 25 Nov, GV 77):** a staggered trooper could still walk and jump in the retreat after their attack.
+- **Fix:** `walk` and the jump check now block a staggered active trooper in `retreat` as well as `aim`. dsim identical across runs.
+
+---
+
 ## 2026-12-18 · Claude · Machine grenades: real bounce physics, no backwards banks (GV 91)
 
 - **Jarred:** the Inquisitor still makes weird grenade throws, and lots of them are fired backwards to bank off a wall.
