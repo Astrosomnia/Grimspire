@@ -6,6 +6,10 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-18 · Claude · Festive title screen (branch `festive/xmas`)
+
+- **Jarred:** anything for the menu? Snow falling?
+- **Built (behind the same `XMAS` switch):** pixel snow in three depths falling behind the title card (a fixed canvas, square flakes, slow wind sway); snow slowly settling along the top edges of the logo letters (read from the logo's alpha; skipped quietly if the image can't be read); a Santa hat on the G; a small sleigh silhouette with a red nose crossing the sky every 25–45 s; snow caps on the menu buttons; the omen line reads "The flood is gone. Christmas came anyway." Reduced motion: fewer flakes, settled snow shown at once, no sleigh. Only runs while the title is up.
 ## 2026-12-18 · Claude · Festive build: Santa hats, presents, Santa's sleigh (branch `festive/xmas`, draw-only, no GV change)
 
 - **Jarred:** Santa hats for everyone, chests are presents, the dropship is Santa; build on a branch, merge in a couple of days.

@@ -275,6 +275,15 @@ body.intitle #dbg{display:none}
 .seg button:disabled{opacity:.3}
 #ov{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.35),rgba(0,0,0,.9) 75%);backdrop-filter:none;-webkit-backdrop-filter:none}
 .card{width:100%;max-width:540px;display:grid;gap:18px}
+body.xmas #ov .card{position:relative;z-index:1}
+.xsnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+body.xmas .logo{position:relative}
+.xcap{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
+.xhat{position:absolute;left:.5%;top:-1%;width:12%;transform:rotate(-16deg);pointer-events:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+.xhat svg{display:block;width:100%;height:auto}
+body.xmas .go{position:relative}
+body.xmas .go::before{content:"";position:absolute;left:-1px;right:-1px;top:-5px;height:7px;pointer-events:none;
+  background:radial-gradient(ellipse 14px 5px at 10% 100%,#eef1f6 98%,transparent) ,radial-gradient(ellipse 22px 6px at 38% 100%,#eef1f6 98%,transparent),radial-gradient(ellipse 18px 5px at 70% 100%,#eef1f6 98%,transparent),radial-gradient(ellipse 12px 4px at 93% 100%,#eef1f6 98%,transparent),linear-gradient(#eef1f6,#eef1f6) bottom/100% 2px no-repeat}
 .logo{margin:0;line-height:0}
 .logo img{display:block;width:100%;height:auto;max-width:100%}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -5065,6 +5074,52 @@ function xmasSleigh(sh,d){const run=time*14+sh.x*.02;
   // reins in a mitt
   ctx.strokeStyle='rgba(200,170,110,.75)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(-7,-6);ctx.quadraticCurveTo(10,-10,22,0);ctx.stroke();ctx.fillStyle='#1a1a1e';ctx.fillRect(-8,-7.5,3,3);
   ctx.restore()}
+// Festive title screen: pixel snow behind the card, snow settling on the logo, a Santa hat on the G,
+// a sleigh across the moon now and then, snow caps on the buttons and a seasonal omen line.
+if(XMAS)(()=>{const ov=document.getElementById('ov'),card=ov&&ov.querySelector('.card'),logo=ov&&ov.querySelector('.logo'),img=logo&&logo.querySelector('img');if(!card)return;
+  document.body.classList.add('xmas');
+  const om=ov.querySelector('.omen');if(om)om.textContent='The flood is gone. Christmas came anyway.';
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // the hat on the G: an inline SVG placed in logo space, so it scales with it
+  if(logo){const h=document.createElement('div');h.className='xhat';h.setAttribute('aria-hidden','true');
+    h.innerHTML='<svg viewBox="0 0 64 48" shape-rendering="crispEdges"><path d="M6 40 Q14 10 40 6 Q50 4 58 14 L54 18 Q48 12 40 14 Q30 18 30 40Z" fill="#b3122a"/><path d="M6 40 Q14 10 40 6 Q30 12 22 40Z" fill="#6e0a1b"/><path d="M40 6 Q50 4 58 14 L54 18 Q50 12 44 11Z" fill="#8e1424"/><rect x="2" y="36" width="34" height="9" rx="4" fill="#eef1f6"/><rect x="4" y="41" width="30" height="3" fill="#aab3c4"/><circle cx="56" cy="18" r="6" fill="#eef1f6"/><circle cx="55" cy="20" r="3" fill="#aab3c4"/></svg>';
+    logo.appendChild(h)}
+  // snow: a fixed canvas behind the card, square flakes on the pixel grid in three depths
+  const cv=document.createElement('canvas');cv.className='xsnow';cv.setAttribute('aria-hidden','true');ov.insertBefore(cv,ov.firstChild);
+  const cap=document.createElement('canvas');cap.className='xcap';cap.setAttribute('aria-hidden','true');if(logo)logo.appendChild(cap);
+  const g=cv.getContext('2d'),gc=cap.getContext('2d');let W=0,H=0,dpr=1,flakes=[],sleigh=null,nextSleigh=performance.now()+4000;
+  const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr|0;cv.height=H*dpr|0;
+    const n=calm?40:Math.round(Math.min(340,W*H/3800));flakes=Array.from({length:n},()=>mkF(Math.random()*H))};
+  const mkF=y=>{const d=Math.random(),z=d<.55?1:d<.85?2:3;return{x:Math.random()*W,y,z,v:(14+z*16)*(.8+Math.random()*.4),ph:Math.random()*6.3,a:.35+z*.18}};
+  addEventListener('resize',size);size();
+  // settled snow on the logo: a height per column, grown on the top edge of the letters (found from the image's alpha)
+  let edge=null,depth=null,cw=0;
+  const readEdge=()=>{if(!img||!img.complete||!img.naturalWidth)return;const r=img.getBoundingClientRect();if(r.width<10)return;
+    cw=Math.round(r.width);const ch=Math.round(r.height);try{const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,cw,ch);
+      const d=x.getImageData(0,0,cw,ch).data;edge=new Int16Array(cw).fill(-1);for(let i=0;i<cw;i++)for(let j=0;j<ch;j++)if(d[(j*cw+i)*4+3]>160){edge[i]=j;break}
+      depth=new Float32Array(cw)}catch(e){edge=null}};
+  if(img){img.complete?readEdge():img.addEventListener('load',readEdge);addEventListener('resize',()=>setTimeout(readEdge,50))}
+  let last=performance.now();
+  const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(!document.body.classList.contains('intitle')||ov.hidden||getComputedStyle(ov).display==='none'){return}
+    g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);const wind=Math.sin(now/4000)*10;
+    // the sleigh, small against the sky, every half a minute or so
+    if(!calm&&!sleigh&&now>nextSleigh)sleigh={x:-60,y:H*(.08+Math.random()*.12),v:70+Math.random()*30};
+    if(sleigh){sleigh.x+=sleigh.v*dt;const s={x:0,y:0,v:sleigh.v},b=Math.sin(now/300)*1.5;g.save();g.translate(Math.round(sleigh.x),Math.round(sleigh.y));g.scale(2,2);g.fillStyle='rgba(8,10,16,.85)';
+      for(let k=0;k<2;k++){const dx=s.x+30+k*14,dy=s.y-3+b+Math.sin(now/120+k)*1;g.fillRect(dx,dy,8,3);g.fillRect(dx+7,dy-3,2,3);g.fillRect(dx+8,dy-5,1,2);g.fillRect(dx+1,dy+3,1,2);g.fillRect(dx+6,dy+3,1,2)}
+      g.fillStyle='#ff3b3b';g.fillRect(s.x+52,s.y-5+b,2,2);g.fillStyle='rgba(8,10,16,.85)';
+      g.fillRect(s.x,s.y+b,16,5);g.fillRect(s.x+1,s.y-4+b,6,4);g.fillRect(s.x-1,s.y+5+b,20,1);g.fillStyle='rgba(200,170,110,.35)';g.fillRect(s.x+16,s.y+1+b,14,1);
+      g.restore();if(sleigh.x>W+80){sleigh=null;nextSleigh=now+25000+Math.random()*20000}}
+    for(const f of flakes){f.y+=f.v*dt;f.x+=(wind*f.z*.35+Math.sin(now/900+f.ph)*6)*dt;if(f.y>H+4){Object.assign(f,mkF(-4))}if(f.x<-4)f.x+=W+8;else if(f.x>W+4)f.x-=W+8;
+      g.fillStyle=`rgba(236,240,248,${f.a})`;g.fillRect(Math.round(f.x),Math.round(f.y),f.z,f.z)}
+    // settle on the logo
+    if(edge&&img){const r=img.getBoundingClientRect();if(Math.round(r.width)!==cw){readEdge();return}
+      cap.width=cw*dpr|0;cap.height=Math.round(r.height)*dpr|0;cap.style.width=cw+'px';cap.style.height=Math.round(r.height)+'px';
+      const max=Math.max(3,cw/90);if(!calm)for(let k=0;k<3;k++){const i=Math.random()*cw|0;if(edge[i]>=0&&depth[i]<max)for(let j=-2;j<=2;j++){const q=i+j;if(q>=0&&q<cw&&edge[q]>=0)depth[q]+=(.5-Math.abs(j)*.15)*dt*20}}
+      else depth.fill(max*.7);
+      gc.setTransform(dpr,0,0,dpr,0,0);gc.clearRect(0,0,cw,cap.height);gc.fillStyle='#eef1f6';
+      for(let i=0;i<cw;i++){const d=depth[i];if(d<.4||edge[i]<0)continue;const e=edge[i];gc.fillRect(i,e-d+1,1,d+.5)}}
+  };requestAnimationFrame(frame)})();
 function drawMines(){for(const m0 of mines){const m=SPR.ready?Object.assign({},m0,{y:m0.y-2.4}):m0;if(SPR.ready){ctx.save();ctx.translate(m0.x,m0.y);prop('mine',artW('mine')/2,artH('mine'),1.25);ctx.restore()}const blink=m.trig>=0?Math.sin(time*40)>0:m.armed?Math.sin(time*5)>.6:Math.sin(time*14)>0,col=m.trig>=0||m.armed?'#ff3b3b':'#ffb21e';
   // Forge mine art carries its own body and lamp: only the arming ring is drawn over it.
   if(!(SPR.ready&&typeof labArt!=='undefined'&&labArt.has('mine'))){
