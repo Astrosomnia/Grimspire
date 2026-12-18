@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-18 · Claude · Ask for ChatGPT: trooper parts for code posing
+
+- **Jarred:** the four faction concepts are great, but the pose sheets break down; rather than drawing rotations, provide robust separate limbs and parts and rotate them in code.
+- **Ask (ChatGPT):** [`TROOPER-PARTS-BRIEF.md`](TROOPER-PARTS-BRIEF.md). Unposed parts per faction (head + faction extra, torso, pauldron, upper arm/forearm/hand, thigh/shin/boot, 2–3 mantle panels, emission), pivots in JSON, rounded overlapping joints, thick outlined shapes, solid cloth panels, no baked light or rotation. Style target `img/trooper-parts/concepts-target.png`; what went wrong `img/trooper-parts/sheet-18dec-breaks-down.png`.
+- **Claude, after:** adapter into the Forge slots and the reactions rig (`anim/reactions` already bends the current ARM at its elbow).
+
+---
+
 ## 2026-12-18 · Claude · Stagger lasts through the retreat (GV 92)
 
 - **Field report (Jarred, 25 Nov, GV 77):** a staggered trooper could still walk and jump in the retreat after their attack.
