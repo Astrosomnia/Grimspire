@@ -3006,6 +3006,7 @@ function sfx(k,r){
     case'geiger':for(let i=0;i<5;i++)setTimeout(()=>noise(.012,5200,.22,'highpass'),i*38+RR()*30);break;
     case'ship':noise(3.2,300,.35);tone(90,70,3,.12,'sawtooth');break;
     case'pickup':tone(520,1040,.18,.08,'triangle');setTimeout(()=>tone(780,1560,.2,.06,'triangle'),90);break;
+    case'bells':for(let i=0;i<7;i++)setTimeout(()=>{tone(2350+(i%3)*260,2200+(i%3)*240,.16,.05,'triangle');tone(3500,3300,.08,.025,'sine')},i*95+(i%2)*30);break;
     case'chute':noise(.4,2500,.1,'highpass');break;
     case'gloomp':tone(150,36,.4,.45,'sine');noise(.3,280,.35);setTimeout(()=>noise(.7,5200,.12,'highpass'),120);break;
     case'mineDrop':tone(220,160,.08,.08,'square');noise(.08,1200,.15);break;
@@ -4872,6 +4873,7 @@ function startEvent(k){
   else{const big=Math.random()<DROP.superChance,dir=Math.random()<.5?1:-1,xs=[];
     for(let n=0;n<(big?DROP.superN:1);n++){const x=dropSpot(xs);if(x!==null)xs.push(x)}if(!xs.length)xs.push(W/2);
     xs.sort((a,b)=>(a-b)*dir);const drops=xs.map(x=>({x,type:crateType()}));
+    if(XMAS)sfx('bells');
     ships.push({x:dir>0?-160:W+160,y:rnd(40,90),vx:dir*640,dropX:drops[0].x,dropped:false,type:drops[0].type,drops:drops.slice(1),big});
     S.ev={k};banner(big?'Supply run':'Supply drop',big?'Four crates on the way':'Grab it before they do','#ffb21e');sfx('ship')}
 }
@@ -4974,6 +4976,96 @@ let SPR_DRAW={
     ctx.translate((pv[0]-artW('sentry')/2)*PX*.8,(pv[1]-artH('sentry'))*PX*.8);ctx.rotate(q.a);if(Math.cos(q.a)<0)ctx.scale(1,-1);prop('sentry_head',pv[0],pv[1],.8);ctx.restore();return true},
   drone(d){if(!SPR.ready)return false;ctx.save();ctx.translate(d.x,d.y+.5);ctx.scale(d.dir,1);prop('drone',artW('drone')/2,artH('drone'),1.3,droneBlink(d));ctx.restore();return true},
   pod(p){drawPod(p);return true}};
+// ---- Festive (Xmas 2026, Jarred 18 Dec) ----
+// Draw-only: Santa hats on every trooper, crates wrapped as presents, the dropship flown as Santa's rocket sleigh.
+// Nothing here touches the sim. On through the season (1 Dec – 6 Jan); #xmas forces it on, #noxmas off.
+const XMAS=(()=>{const h=location.hash||'';if(/noxmas/i.test(h))return false;if(/xmas/i.test(h))return true;const d=new Date(),m=d.getMonth(),day=d.getDate();return m===11||(m===0&&day<=6)})();
+const XMAS_RED='#b3122a',XMAS_RED_D='#6e0a1b',XMAS_FUR='#eef1f6',XMAS_FUR_D='#aab3c4';
+// the top of a trooper's helmet in the drawing space of a torso image, found once per image from its alpha
+const xmasHeads=new WeakMap();
+function xmasHead(img,sx,sy,sw,sh,dx,dy,dw,dh){if(!img)return null;let m=xmasHeads.get(img);
+  if(!m){m=new Map();xmasHeads.set(img,m)}const key=sx+','+sy;let r=m.get(key);
+  if(r===undefined){r=null;try{const c=mk(sw,sh),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);const px=g.getImageData(0,0,sw,sh).data,A=(x,y)=>px[(y*sw+x)*4+3]>40;
+    let top=-1;for(let y=0;y<sh&&top<0;y++)for(let x=0;x<sw;x++)if(A(x,y)){top=y;break}
+    if(top>=0){const band=Math.max(2,Math.round(sh*.06));let x0=sw,x1=-1;for(let y=top;y<Math.min(sh,top+band);y++)for(let x=0;x<sw;x++)if(A(x,y)){x0=Math.min(x0,x);x1=Math.max(x1,x)}
+      r={top:top/sh,x0:x0/sw,x1:(x1+1)/sw}}}catch(e){r=null}m.set(key,r)}
+  return r&&{top:dy+r.top*dh,x0:dx+r.x0*dw,x1:dx+r.x1*dw}}
+// a Santa hat sitting on the helmet; drawn in the trooper's own frame, so it faces, tilts and squashes with them
+function xmasHat(hd,t){if(!hd)return;const w=Math.max(6,(hd.x1-hd.x0)*1.12),cx=(hd.x0+hd.x1)/2-.2,by=hd.top+3.1,
+    flop=Math.sin(time*2.2+t.x*.13)*.6+(t.moving?1.1:0),tipX=cx-w*.95-flop,tipY=by-w*.62+flop*.3;
+  ctx.save();ctx.shadowColor='transparent';ctx.lineJoin='round';
+  const cone=()=>{ctx.beginPath();ctx.moveTo(cx+w*.5,by);ctx.quadraticCurveTo(cx+w*.32,by-w*1.05,tipX,tipY);ctx.quadraticCurveTo(cx-w*.3,by-w*.5,cx-w*.5,by);ctx.closePath()};
+  ctx.fillStyle=XMAS_RED;cone();ctx.fill();
+  // the back of the cone falls into shade
+  ctx.fillStyle=XMAS_RED_D;ctx.beginPath();ctx.moveTo(cx-w*.5,by);ctx.quadraticCurveTo(cx-w*.3,by-w*.5,tipX,tipY);ctx.quadraticCurveTo(cx-w*.02,by-w*.62,cx+w*.02,by);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(20,4,8,.9)';ctx.lineWidth=.5;cone();ctx.stroke();
+  // fur band
+  const bh=w*.3;ctx.fillStyle=XMAS_FUR;ctx.beginPath();ctx.roundRect?ctx.roundRect(cx-w*.62,by-bh*.55,w*1.24,bh,bh*.45):ctx.rect(cx-w*.62,by-bh*.55,w*1.24,bh);ctx.fill();
+  ctx.fillStyle=XMAS_FUR_D;ctx.fillRect(cx-w*.62+.4,by+bh*.15,w*1.24-.8,bh*.3);
+  // pom-pom
+  ctx.fillStyle=XMAS_FUR;ctx.beginPath();ctx.arc(tipX,tipY,w*.18,0,Math.PI*2);ctx.fill();ctx.fillStyle=XMAS_FUR_D;ctx.beginPath();ctx.arc(tipX-w*.04,tipY+w*.06,w*.09,0,Math.PI*2);ctx.fill();
+  ctx.restore()}
+// a crate wrapped as a present: dark festive paper, ribbon and bow glowing in the category colour, the
+// category symbol still on its face. Same footprint as the crate it replaces.
+function xmasPresent(c,col,sc){const w=artW('crate')*PX*sc*.8,h=artH('crate')*PX*sc*.98,x=-w/2,y=-h,red=(Math.floor(c.x/7)&1)===0,
+    paper=red?'#9c1630':'#17704a',paperL=red?'#c4243f':'#25945f',seam=Math.round(w*.28);
+  ctx.save();ctx.lineJoin='round';
+  ctx.fillStyle=paper;ctx.fillRect(x,y,w,h);ctx.fillStyle=paperL;ctx.fillRect(x,y,w,h*.22);
+  // paper print: little diamonds
+  ctx.fillStyle=red?'rgba(255,214,150,.22)':'rgba(220,255,230,.18)';for(let i=0;i<4;i++)for(let j=0;j<2;j++){const px=x+w*(.12+i*.25)+(j&1)*w*.12,py=y+h*(.42+j*.3);ctx.fillRect(px-.5,py-.5,1,1)}
+  ctx.strokeStyle='rgba(8,6,10,.9)';ctx.lineWidth=.8;ctx.strokeRect(x,y,w,h);
+  // ribbon: one band down, one across, glowing in the category colour
+  ctx.shadowColor=col;ctx.shadowBlur=8;ctx.fillStyle=col;ctx.fillRect(x+seam-1,y,2.2,h);ctx.fillRect(x,y+h*.22-1,w,2);
+  // bow
+  const bx=x+seam+.1,byy=y-.2;ctx.lineWidth=1.3;ctx.strokeStyle=col;ctx.beginPath();ctx.ellipse(bx-2.6,byy-1.6,2.6,1.6,-.45,0,Math.PI*2);ctx.ellipse(bx+2.6,byy-1.6,2.6,1.6,.45,0,Math.PI*2);ctx.stroke();
+  ctx.fillRect(bx-1,byy-2,2,2);ctx.shadowBlur=0;
+  // the category symbol on the wide face
+  const sx=x+seam+(w-seam)/2+.8,sy=y+h*.62;ctx.shadowColor=col;ctx.shadowBlur=6;ctx.strokeStyle=col;ctx.lineWidth=1.1;ctx.beginPath();
+  if(c.type==='med'){ctx.moveTo(sx,sy-3);ctx.lineTo(sx,sy+3);ctx.moveTo(sx-3,sy);ctx.lineTo(sx+3,sy)}
+  else if(c.type==='heavy'){ctx.moveTo(sx-3,sy+2.5);ctx.lineTo(sx,sy-3);ctx.lineTo(sx+3,sy+2.5);ctx.closePath()}
+  else if(c.type==='tool'){ctx.moveTo(sx-3,sy+3);ctx.lineTo(sx+3,sy-3);ctx.moveTo(sx+1,sy-3);ctx.lineTo(sx+3,sy-3);ctx.lineTo(sx+3,sy-1)}
+  else{ctx.rect(sx-3,sy-2,6,4)}ctx.stroke();
+  ctx.restore()}
+// Santa's rocket sleigh, in the dropship's frame (+x is forward, origin is the hatch the presents fall from)
+function xmasSleigh(sh,d){const run=time*14+sh.x*.02;
+  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+  // reindeer team, two pairs ahead, lead one with the nose
+  const deer=(ox,oy,k,lead)=>{ctx.save();ctx.translate(ox,oy);const g=Math.sin(run+k*1.7),g2=Math.sin(run+k*1.7+Math.PI);
+    ctx.fillStyle='#2a1d17';ctx.strokeStyle='#120c0a';ctx.lineWidth=.6;
+    ctx.strokeStyle='#2a1d17';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-5,1);ctx.lineTo(-7+g*3,7);ctx.moveTo(-3,1);ctx.lineTo(-4+g2*3,7);ctx.moveTo(4,1);ctx.lineTo(6+g2*3,7);ctx.moveTo(6,1);ctx.lineTo(8+g*3,6.5);ctx.stroke();
+    ctx.fillStyle='#3a2a20';ctx.beginPath();ctx.ellipse(0,0,8,3.6,-.08,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.moveTo(6,-1.5);ctx.lineTo(10,-6);ctx.lineTo(12.5,-5);ctx.lineTo(9,0);ctx.closePath();ctx.fill();// neck
+    ctx.beginPath();ctx.ellipse(12.2,-6.4,3,1.9,.25,0,Math.PI*2);ctx.fill();// head
+    ctx.strokeStyle='#8a7560';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(11,-8);ctx.lineTo(9.5,-12);ctx.lineTo(7.5,-13);ctx.moveTo(10,-10.5);ctx.lineTo(12,-12.5);ctx.moveTo(12,-8);ctx.lineTo(13.5,-11.5);ctx.lineTo(15.5,-12);ctx.stroke();
+    ctx.fillStyle='#d9c7a8';ctx.fillRect(-8,-1.2,1.2,1.4);// tail
+    if(lead){ctx.shadowColor='#ff2b2b';ctx.shadowBlur=10;ctx.fillStyle='#ff4040';ctx.beginPath();ctx.arc(15.2,-5.8,1.3,0,Math.PI*2);ctx.fill();ctx.fill();ctx.shadowBlur=0}
+    ctx.restore()};
+  // harness lines
+  ctx.strokeStyle='rgba(200,170,110,.7)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(44,-2);ctx.lineTo(70,-4);ctx.moveTo(22,1);ctx.lineTo(46,1);ctx.lineTo(72,-1);ctx.stroke();
+  deer(42,-2+Math.sin(run*.5)*1,0,false);deer(68,-4+Math.sin(run*.5+1)*1,1,true);
+  // rocket burners under the runners (the dropship's thrust, kept)
+  ctx.save();ctx.globalCompositeOperation='lighter';for(const nx of[-16,8]){const len=6+Math.random()*5,g=ctx.createLinearGradient(0,13,0,13+len);g.addColorStop(0,'rgba(255,200,110,.9)');g.addColorStop(1,'rgba(255,90,30,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(nx-2.2,13);ctx.quadraticCurveTo(nx,13+len,nx+2.2,13);ctx.fill()}ctx.restore();
+  // runners
+  ctx.strokeStyle='#c9a24a';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-26,12);ctx.lineTo(16,12);ctx.quadraticCurveTo(26,12,24,3);ctx.stroke();
+  ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-18,12);ctx.lineTo(-16,7);ctx.moveTo(8,12);ctx.lineTo(6,7);ctx.stroke();
+  // body: a gothic red sleigh with gold trim
+  ctx.fillStyle='#7a0f1f';ctx.strokeStyle='#1a0608';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-28,-10);ctx.quadraticCurveTo(-30,6,-20,7);ctx.lineTo(14,7);ctx.quadraticCurveTo(22,6,20,-3);ctx.quadraticCurveTo(14,-1,10,-2);ctx.lineTo(-18,-2);ctx.quadraticCurveTo(-22,-8,-28,-10);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#d8b25a';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-26,2);ctx.lineTo(16,2);ctx.stroke();
+  ctx.shadowColor='#ff2e88';ctx.shadowBlur=8;ctx.fillStyle='#ff2e88';ctx.fillRect(-12,3.4,10,1.4);ctx.shadowBlur=0;
+  // the sack of presents (until it's empty)
+  if(!sh.dropped){ctx.fillStyle='#6b5a44';ctx.strokeStyle='#2a2018';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(4,-6,8,6.5,.1,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle=CRATE[sh.type]?CRATE[sh.type].col:'#ffb21e';ctx.fillRect(0,-14,3,3);ctx.fillStyle='#0f3a26';ctx.fillRect(4,-13,3.5,3.5);ctx.fillStyle='#7a0f1f';ctx.fillRect(7,-12,3,3)}
+  // Santa: hooded bulk at the back, white beard, a red lamp for an eye
+  ctx.fillStyle='#8e1424';ctx.strokeStyle='#1a0608';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(-14,-7,7,7.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#eef1f6';ctx.beginPath();ctx.moveTo(-12,-12);ctx.quadraticCurveTo(-5,-9,-7,-3);ctx.quadraticCurveTo(-11,-2,-13,-6);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e8c4a8';ctx.fillRect(-11.5,-15,3.5,2.6);
+  ctx.fillStyle='#8e1424';ctx.beginPath();ctx.moveTo(-17,-15);ctx.quadraticCurveTo(-13,-24,-6,-15.5);ctx.closePath();ctx.fill();// hood
+  const fl=Math.sin(time*3+sh.x*.05);ctx.beginPath();ctx.moveTo(-16,-17);ctx.quadraticCurveTo(-20,-24,-25-fl,-20+fl);ctx.lineTo(-14,-18);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#eef1f6';ctx.fillRect(-17.5,-16.5,12,2.4);ctx.beginPath();ctx.arc(-25-fl,-20+fl,1.8,0,Math.PI*2);ctx.fill();
+  ctx.shadowColor='#ff2b2b';ctx.shadowBlur=6;ctx.fillStyle='#ff3b3b';ctx.fillRect(-9.2,-14.4,1.2,1.2);ctx.shadowBlur=0;
+  // reins in a mitt
+  ctx.strokeStyle='rgba(200,170,110,.75)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(-7,-6);ctx.quadraticCurveTo(10,-10,22,0);ctx.stroke();ctx.fillStyle='#1a1a1e';ctx.fillRect(-8,-7.5,3,3);
+  ctx.restore()}
 function drawMines(){for(const m0 of mines){const m=SPR.ready?Object.assign({},m0,{y:m0.y-2.4}):m0;if(SPR.ready){ctx.save();ctx.translate(m0.x,m0.y);prop('mine',artW('mine')/2,artH('mine'),1.25);ctx.restore()}const blink=m.trig>=0?Math.sin(time*40)>0:m.armed?Math.sin(time*5)>.6:Math.sin(time*14)>0,col=m.trig>=0||m.armed?'#ff3b3b':'#ffb21e';
   // Forge mine art carries its own body and lamp: only the arming ring is drawn over it.
   if(!(SPR.ready&&typeof labArt!=='undefined'&&labArt.has('mine'))){
@@ -5061,6 +5153,7 @@ function drawWard(lights){
     if(SPR.ready){ctx.save();ctx.translate(c.x,c.y);if(!c.landed&&c.para){const a=SPR.P.chute.a;ctx.save();ctx.translate(0,-11);prop('chute',a[0],a[1],.6);ctx.restore()}
       {const pu=.5+.5*Math.sin(time*3+c.x);ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(0,-7,1,0,-7,22);g.addColorStop(0,CRATE[c.type].col+'55');g.addColorStop(1,CRATE[c.type].col+'00');ctx.globalAlpha=.55+.45*pu;ctx.fillStyle=g;ctx.fillRect(-22,-29,44,44);ctx.restore()}
       const ck='crate_'+c.type,cart=typeof labArt!=='undefined'&&labArt.has(ck);
+      if(XMAS){xmasPresent(c,col,.92);ctx.restore();continue}
       prop(cart?ck:'crate',artW('crate')/2,artH('crate')-1,.92,cart?col:undefined);const sy=cart?null:SPR.sym[c.type],u=SPR.up,f=PX*.92/u;if(sy){ctx.scale(f,f);ctx.shadowColor=col;ctx.shadowBlur=14;ctx.drawImage(sy,-sy.width/2,-(artH('crate')-1)*u+(artH('crate')*u-sy.height)/2)}ctx.restore();continue}
     if(!c.landed&&c.para){ctx.strokeStyle='rgba(200,205,215,.6)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(c.x-7,c.y-12);ctx.lineTo(c.x-13,c.y-30);ctx.moveTo(c.x+7,c.y-12);ctx.lineTo(c.x+13,c.y-30);ctx.stroke();
       ctx.fillStyle='#1d2027';ctx.strokeStyle='rgba(200,205,215,.7)';ctx.beginPath();ctx.moveTo(c.x-15,c.y-29);ctx.quadraticCurveTo(c.x,c.y-46,c.x+15,c.y-29);ctx.closePath();ctx.fill();ctx.stroke()}
@@ -5071,6 +5164,7 @@ function drawWard(lights){
     else{ctx.rect(c.x-4,c.y-9,8,6)}ctx.stroke();ctx.shadowBlur=0}
   // dropships
   for(const sh of ships){const d=Math.sign(sh.vx);ctx.save();ctx.translate(sh.x,sh.y);ctx.scale(d,1);
+    if(XMAS){xmasSleigh(sh,d);ctx.restore();continue}
     if(SPR.ready){const g=ctx.createLinearGradient(0,0,0,300);g.addColorStop(0,'rgba(190,210,240,.16)');g.addColorStop(1,'rgba(190,210,240,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(6,8);ctx.lineTo(-30,300);ctx.lineTo(40,300);ctx.fill();
       const h=SPR.P.ship.hatch;prop('ship',h[0],h[1]-8,1,true);labShipFlames(sh,d);if(!sh.dropped){ctx.translate(4,17);prop('crate',artW('crate')/2,artH('crate')-1,.7)}ctx.restore();continue}
     const g=ctx.createLinearGradient(0,0,0,300);g.addColorStop(0,'rgba(190,210,240,.16)');g.addColorStop(1,'rgba(190,210,240,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(6,8);ctx.lineTo(-30,300);ctx.lineTo(40,300);ctx.fill();
@@ -5422,6 +5516,7 @@ function drawTrooper(t){if(!SPR.ready)return drawTrooperProc(t);
   // a blast nearby lights them up properly
   if(LT.blast>.02){ctx.globalAlpha=LT.blast;torso('lit');ctx.globalAlpha=1}
   ctx.save();ctx.shadowColor=col;ctx.shadowBlur=9;torso('emis');ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35;ctx.shadowBlur=0;torso('emis');ctx.restore();
+  if(XMAS)xmasHat(TT?xmasHead(TT.team,0,0,TT.team.width,TT.team.height,TT.x,TT.y,TT.w,TT.h):xmasHead(SPR.team[t.team],fr*fw,0,fw,fh,dx,dy+hs,fw*K,fh*K),t);
   ctx.restore();
   if(act&&S.jet&&S.jet.fuel>0&&(key('fire')||axY()<-.3))jetFlame(1);else{const p=jumpKick(t);if(p)jetFlame(p)}
   if(posed||t.wet){ctx.restore();return}
@@ -6590,7 +6685,7 @@ window.GRIMSPIRE_ART_SIM=labSimKey;
   return r}}
 requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
-window.__G={get W(){return W},rp:(t,c,p)=>relicPoint(t,c,p),trainStart:k=>trainStart(k),get votives(){return votives},S,AID,get carvBoxes(){return carvBoxes},gameOver:w=>gameOver(w),NET,stateHash,dress:()=>({tags,scan:(c,x,y,r)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;const d=g.getImageData(x-r|0,y-r|0,2*r,2*r).data;let m=0,n=0;for(let j=0;j<2*r;j++)for(let i=0;i<2*r;i++){if((i-r)**2+(j-r)**2>(r-2)**2)continue;const a=d[(j*2*r+i)*4+3];if(a>m)m=a;if(a>40)n++}return [m,n]},px:(c,x,y)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;return [...g.getImageData(x|0,y|0,1,1).data]}}),simStep:f=>simStep(f),DROP,OW,MINI,kill:t=>killTrooper(t),get corpses(){return corpses},get graves(){return graves},AI,mines:()=>mines,blds:()=>genTerrain.blds||[],maskURL:()=>{const c=mk(W/2,H/2),x=c.getContext("2d");x.fillStyle="#123";x.fillRect(0,0,W/2,H/2);x.drawImage(back,0,0,W/2,H/2);x.drawImage(terr,0,0,W/2,H/2);x.fillStyle="rgba(60,120,255,.5)";x.fillRect(0,sump/2,W/2,H);return c.toDataURL()},bus:()=>bus(),camSet:(x,y)=>{cam.x=x;cam.y=y},scr:(x,y)=>[(x-cam.x)*scale,(y-cam.y)*scale],base:()=>baseScale,setSump:v=>{sump=v},dropSpot:a=>dropSpot(a||[]),spawnShell:(x,y)=>projs.push({w:WP.mortar,x,y,vx:0,vy:200,owner:null,age:1,fuse:0,rest:false}),MUS,get AC(){return AC},initAudio,setMusicMode,ammo:(tm,id)=>S.ammo[tm][id],surfY:surf,press:k=>{press.add(k);held.add(k)},release:k=>held.delete(k),dropRopeT:t=>dropRope(t),isSolid,explode,shove,switchTo,addFire,hurtT:(t,d)=>hurt(t,d),labFlush:()=>labFlush(),jumpT:t=>jump(t),get projs(){return projs},get troopers(){return troopers},get barrels(){return barrels},get crates(){return crates},get fires(){return fires},get puddles(){return puddles},sump:()=>sump,newGame,update,render,tryFire,launch,selectWeapon,WP,blowBarrel,sky,mkCfg,get order(){return S.order},testWall:(x,y0,y1)=>{for(let yy=y0;yy<y1;yy++)for(let xx=x;xx<x+4;xx++)solid[yy*W+xx]=1},testSet:(x,y,v)=>{solid[(y|0)*W+(x|0)]=v?1:0},testFlat:(x0,x1,y)=>{for(let yy=y-140;yy<y+30;yy++)for(let x=x0;x<x1;x++)solid[yy*W+x]=yy>=y?1:0},get sentries(){return sentries},get zones(){return zones},get texts(){return texts},testSolid:(x,y)=>isSolid(x,y),testClear:()=>{barrels=[];mines.length=0;fires=[];crates=[];zones=[]},testBox:(x0,y0,x1,y1,v)=>{for(let yy=y0|0;yy<y1;yy++)for(let xx=x0|0;xx<x1;xx++)solid[yy*W+xx]=v?1:0},cutChutes,nextTurn};
+window.__G={get W(){return W},get crates(){return crates},get ships(){return ships},rp:(t,c,p)=>relicPoint(t,c,p),trainStart:k=>trainStart(k),get votives(){return votives},S,AID,get carvBoxes(){return carvBoxes},gameOver:w=>gameOver(w),NET,stateHash,dress:()=>({tags,scan:(c,x,y,r)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;const d=g.getImageData(x-r|0,y-r|0,2*r,2*r).data;let m=0,n=0;for(let j=0;j<2*r;j++)for(let i=0;i<2*r;i++){if((i-r)**2+(j-r)**2>(r-2)**2)continue;const a=d[(j*2*r+i)*4+3];if(a>m)m=a;if(a>40)n++}return [m,n]},px:(c,x,y)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;return [...g.getImageData(x|0,y|0,1,1).data]}}),simStep:f=>simStep(f),DROP,OW,MINI,kill:t=>killTrooper(t),get corpses(){return corpses},get graves(){return graves},AI,mines:()=>mines,blds:()=>genTerrain.blds||[],maskURL:()=>{const c=mk(W/2,H/2),x=c.getContext("2d");x.fillStyle="#123";x.fillRect(0,0,W/2,H/2);x.drawImage(back,0,0,W/2,H/2);x.drawImage(terr,0,0,W/2,H/2);x.fillStyle="rgba(60,120,255,.5)";x.fillRect(0,sump/2,W/2,H);return c.toDataURL()},bus:()=>bus(),camSet:(x,y)=>{cam.x=x;cam.y=y},scr:(x,y)=>[(x-cam.x)*scale,(y-cam.y)*scale],base:()=>baseScale,setSump:v=>{sump=v},dropSpot:a=>dropSpot(a||[]),spawnShell:(x,y)=>projs.push({w:WP.mortar,x,y,vx:0,vy:200,owner:null,age:1,fuse:0,rest:false}),MUS,get AC(){return AC},initAudio,setMusicMode,ammo:(tm,id)=>S.ammo[tm][id],surfY:surf,press:k=>{press.add(k);held.add(k)},release:k=>held.delete(k),dropRopeT:t=>dropRope(t),isSolid,explode,shove,switchTo,addFire,hurtT:(t,d)=>hurt(t,d),labFlush:()=>labFlush(),jumpT:t=>jump(t),get projs(){return projs},get troopers(){return troopers},get barrels(){return barrels},get crates(){return crates},get fires(){return fires},get puddles(){return puddles},sump:()=>sump,newGame,update,render,tryFire,launch,selectWeapon,WP,blowBarrel,sky,mkCfg,get order(){return S.order},testWall:(x,y0,y1)=>{for(let yy=y0;yy<y1;yy++)for(let xx=x;xx<x+4;xx++)solid[yy*W+xx]=1},testSet:(x,y,v)=>{solid[(y|0)*W+(x|0)]=v?1:0},testFlat:(x0,x1,y)=>{for(let yy=y-140;yy<y+30;yy++)for(let x=x0;x<x1;x++)solid[yy*W+x]=yy>=y?1:0},get sentries(){return sentries},get zones(){return zones},get texts(){return texts},testSolid:(x,y)=>isSolid(x,y),testClear:()=>{barrels=[];mines.length=0;fires=[];crates=[];zones=[]},testBox:(x0,y0,x1,y1,v)=>{for(let yy=y0|0;yy<y1;yy++)for(let xx=x0|0;xx<x1;xx++)solid[yy*W+xx]=v?1:0},cutChutes,nextTurn};
 })();
 </script>
 
