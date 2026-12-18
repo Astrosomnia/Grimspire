@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-18 · Claude · Reactions test (branch `anim/reactions`, visual only, no GV change)
+
+- **Jarred:** fix stagger (done on `main`), then more robust movement animations and reactions; use the existing arm cut at the elbow; the far arm can be the near one darkened.
+- **Built (`animPose`, `freeArm`, `legPose`):** flinch on any hit (`HITFX`, set in `hurt`); flail when knocked (gun put away, both arms loose at the elbow, legs kicking) with a tumble above 520 px/s that unwinds on landing; limp arms on the floor, then a planted-hand push-up as they rise (rising tilt eases slower than falling); knee bend while recovering; deep knees on a hard landing; teeter at a ledge (windmilling arms when not the active trooper, a sway when aiming); staggered sway and wobbly knees; a 0.09 s squash-turn.
+- **Arm:** the Forge ARM is split at its `elbow` marker across the shoulder-to-hand line with a 1.2 px overlap; the far arm is the same art at `brightness(.45)`, behind the body. Gun aiming is unchanged.
+- **Checks:** dsim identical to `main` (nothing in the sim reads these). Isolated pose renders checked. Private test artifact: https://claude.ai/artifact/3fLdJpsJPH1FPtT6cSPJU8 (no bay-kit building skins in it).
+
+---
+
 ## 2026-12-18 · Claude · Stagger lasts through the retreat (GV 92)
 
 - **Field report (Jarred, 25 Nov, GV 77):** a staggered trooper could still walk and jump in the retreat after their attack.
