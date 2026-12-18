@@ -365,6 +365,12 @@ body.intitle #dbg{display:none}
 #chatBtn.ping{box-shadow:none}#chatBtn.ping:before{border-color:var(--bone)}
 @media(max-width:640px){#tl .bar{margin-right:14px}#tr .bar{margin-left:14px}}
 /* END GRIMSPIRE_UI_PASS */
+/* (18 Dec, consultant) legibility floor: no HUD text under 9px on a phone or 10px on a desk. The squad count, wind and ammo
+   labels had gone to 6–8px, which reads as noise at arm's length. */
+.tcount,.team.sm .tcount{font-size:10px;letter-spacing:1px;color:#b9c1cc}
+.wind span{font-size:9px;line-height:11px;letter-spacing:1.5px;color:#c4ccd8}
+.ui-weapon-name{font-size:10px}.ui-weapon-ammo b{font-size:8px}
+@media(max-width:640px){.tcount,.team.sm .tcount{font-size:9px;letter-spacing:.4px}.wind span{font-size:8px;line-height:10px;letter-spacing:1px}#uiRetreat{font-size:9px}.ui-weapon-name,.coarse #bArs .ui-weapon-name{font-size:9px}}
 </style>
 
 <canvas id="cv" aria-label="Grimspire battlefield"></canvas>
@@ -3051,7 +3057,7 @@ function newGameInner(mode){
   }
   for(let tm=0;tm<4;tm++){S.ammo[tm]={};for(const w of ARS)if(w.ammo>=0)S.ammo[tm][w.id]=w.off?0:w.ammo}
   crates=[];for(const w of NS.sewers||[])if(w.loot)crates.push({x:w.loot.x,y:w.loot.y,vy:0,type:'heavy',landed:false,para:false});ships=[];fires=[];flames=[];mines=[];votives=[];girders=[];zones=[];sentries=[];S.saw=S.mini=S.drone=S.pod=S.hook=S.cherub=S.moth=S.flood=null;S.stag=false;S.turnN=0;S.rnd=0;statsReset();S.events=[];S.ev=null;S.slow=null;S.cine=0;S.punch=null;S.deathCam=null;S.hitstop=0;S.flame=null;
-  const n0=S.order.length,first=Math.floor(Math.random()*n0);S.team=S.order[(first+n0-1)%n0];S.ptr=[-1,-1,-1,-1];SDSHOWN=false;SDT=-1e9;S.swapsLeft=[SWAPS,SWAPS,SWAPS,SWAPS];S.swapFrom=-1;S.fuseT=[3,3,3,3];S.weapon=['mortar','mortar','mortar','mortar'];S.lastAtk=['mortar','mortar','mortar','mortar'];S.deathCd=0;S.paused=false;
+  const n0=S.order.length,roll0=Math.floor(Math.random()*n0),hum0=mode==='cpu'?S.order.findIndex(f=>S.ctl[f]!=='c'):-1,first=hum0>=0?hum0:roll0;/* (18 Dec, consultant) vs the machine you fire first instead of watching a machine turn */S.team=S.order[(first+n0-1)%n0];S.ptr=[-1,-1,-1,-1];SDSHOWN=false;SDT=-1e9;S.swapsLeft=[SWAPS,SWAPS,SWAPS,SWAPS];S.swapFrom=-1;S.fuseT=[3,3,3,3];S.weapon=['mortar','mortar','mortar','mortar'];S.lastAtk=['mortar','mortar','mortar','mortar'];S.deathCd=0;S.paused=false;
   $('#ov').hidden=true;$('#end').hidden=true;$('#end').classList.remove('reveal');document.querySelectorAll('.endEdge').forEach(e=>e.remove());$('#pause').hidden=true;document.body.classList.remove('intitle');preloadEnd();
   dressSeed=null;dressWard();if(window.GRIMSPIRE_SET_PIECES)setPiecesPlace();
   nextTurn();
@@ -3070,6 +3076,7 @@ function nextTurn(){
   if(ev.length){S.events=ev;S.ev=null;S.phase='event';S.active=null;S.camFree=false;return}
   beginTurn();
 }
+function coachN(){try{return +localStorage.getItem('gs-shots')||0}catch(e){return 9}}
 function hintFade(){const el=document.getElementById('keyHint');if(!el)return;let n=0;try{n=+localStorage.getItem('gs-turnsSeen')||0}catch(e){}
   el.classList.toggle('faded',n>=6&&!el.dataset.pin)}
 function beginTurn(){try{if(localTurn&&localTurn()&&!isCPU()){const n=(+localStorage.getItem('gs-turnsSeen')||0)+1;localStorage.setItem('gs-turnsSeen',n)}}catch(e){}hintFade();
@@ -3124,7 +3131,7 @@ function gameOver(w){
   {const key=mine?pov+(won?'-win':'-loss'):win.length?win[0]+'-win':'',src=key?endArt(key):null,a=$('#eArt');a.classList.toggle('on',!!src);E.classList.toggle('art',!!src);a.style.backgroundImage=src?`url("${src}")`:''}
   // highlights
   const st=S.stats||{},H=[],tn=i=>troopers[i]?troopers[i]:null,cell=(k,v,sub,c)=>{const d=document.createElement('div'),a=document.createElement('small'),b=document.createElement('b');a.textContent=k;b.textContent=v;if(c)b.style.color=c;d.append(a,b);if(sub){const e=document.createElement('i');for(const p of[].concat(sub)){const sp=document.createElement('span');if(Array.isArray(p)){sp.textContent=p[0];sp.style.color=p[1]}else sp.textContent=p;e.append(sp)}d.append(e)}H.push(d)};/* sub: text, or parts [text,colour] */
-  cell('Battle time',fmtDur(time-(st.t0||0)),(st.turns||0)+' turns');
+  cell('Battle time',fmtDur(time-(st.t0||0)),(st.turns||0)+((st.turns||0)===1?' turn':' turns'));
   if(st.best){const t=tn(st.best.i);if(t)cell('Biggest turn',st.best.d+' dmg',t.name+' · '+TEAM[t.team].name,TEAM[t.team].col)}
   {let bi=-1,bd=0;for(const k in st.tr||{})if(st.tr[k]>bd){bd=st.tr[k];bi=+k}const t=tn(bi);if(t)cell('Deadliest',t.name,bd+' dmg dealt',TEAM[t.team].col)}
   if(st.hit)cell('Hardest hit',st.hit+' dmg','in one blow');
@@ -4583,7 +4590,7 @@ function facChips(el,multi,sel,onChange,taken){el.innerHTML='';TEAM.forEach((T,f
     b.innerHTML=`<b>${T.name}</b><span>${FACDESC[f]}</span>`;b.setAttribute('aria-pressed',String(sel.includes(f)));b.disabled=!!(taken&&taken.includes(f));
     b.addEventListener('click',()=>{if(multi){const i=sel.indexOf(f);if(i>=0){if(sel.length>2)sel.splice(i,1)}else sel.push(f)}else sel.splice(0,sel.length,f);facChips(el,multi,sel,onChange,taken);onChange&&onChange()});el.append(b)})}
 function segBtns(el,vals,cur,onPick,label){el.innerHTML='';for(const v of vals){const b=document.createElement('button');b.type='button';b.textContent=label?label(v):v;b.setAttribute('aria-pressed',String(v===cur));b.addEventListener('click',()=>onPick(v));el.append(b)}}
-const SU={mode:'cpu',me:[0],hot:[0,1],cnt:1,rules:'ffa',diff:'inquisitor'};Object.assign(SU,PREF.su||{});
+const SU={mode:'cpu',me:[0],hot:[0,1],cnt:1,rules:'ffa',diff:'recruit'};/* (18 Dec, consultant) a first battle against the harder machine was a rout: new players start on Acolyte; a saved choice still wins */Object.assign(SU,PREF.su||{});
 function drawSetup(){const cpu=SU.mode==='cpu';$('#sTitle').textContent=cpu?'Fight the machine':'Commanders';
   $('#sFacH').textContent=cpu?'Your squad':'Squads in this battle (2 to 4)';$('#sCntG').hidden=!cpu;
   facChips($('#sFac'),!cpu,cpu?SU.me:SU.hot,drawSetup);
@@ -5156,7 +5163,7 @@ function update(dt){
 /* ================= render ================= */
 function resize(){DPR=Math.min(1.6,window.devicePixelRatio||1);cw=innerWidth;ch=innerHeight;cv.width=Math.round(cw*DPR);cv.height=Math.round(ch*DPR);
   lit.width=cv.width;lit.height=cv.height;lmap.width=Math.ceil(cw/3);lmap.height=Math.ceil(ch/3);
-  baseScale=clamp(Math.min(cw/700,ch/400),.55,2);scale=baseScale*S.zoom;grainPat=ctx.createPattern(grain,'repeat')}
+  baseScale=ch>cw*1.3?clamp(Math.min(cw/560,ch/400),.6,2):clamp(Math.min(cw/700,ch/400),.55,2);/* (18 Dec, consultant) portrait phones framed 700 px of width and a screen of empty sky: 560 px puts the troopers a quarter bigger */scale=baseScale*S.zoom;grainPat=ctx.createPattern(grain,'repeat')}
 addEventListener('resize',resize);
 
 const mouse={x:0,y:0,in:false};
@@ -5198,7 +5205,7 @@ function updCamera(dt){
     if(snap){tx=fx-vw/2;ty=fy-(top+(vh-bot))/2}
     else{// dead zone: only move when the subject drifts out of the middle of the screen
       // (14 Nov, Jarred) zoomed in past ~1.5x the middle box was too big and the trooper got too near the edge: from 1x to 1.5x zoom it shrinks by about a quarter
-      const zf=clamp((S.zoom-1)/.5,0,1),mx=Math.min(vw*(.24+.07*zf),220/scale+vw*(.08+.1*zf)),mt=top+vh*(.12+.06*zf),mb=bot+vh*(.18+.06*zf);tx=cam.x;ty=cam.y;
+      const zf=clamp((S.zoom-1)/.5,0,1),mx=Math.min(vw*(.24+.07*zf),220/scale+vw*(.08+.1*zf)),mt=top+Math.max(vh*(.12+.06*zf),90/scale)/* (18 Dec, consultant) on a short landscape phone the trooper's tag rode up under the clock */,mb=bot+vh*(.18+.06*zf);tx=cam.x;ty=cam.y;
       if(fx<cam.x+mx)tx=fx-mx;else if(fx>cam.x+vw-mx)tx=fx-vw+mx;
       if(fy<cam.y+mt)ty=fy-mt;else if(fy>cam.y+vh-mb)ty=fy-vh+mb}
     const k=S.punch&&punchZ>.04&&S.punch.t<.3?1:1-Math.exp(-dt*(S.deathCam&&!S.punch?12:fast?8:snap?3.5:5+3*clamp((S.zoom-1)/.5,0,1)));cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
@@ -5604,9 +5611,15 @@ function render(dt){
   // ---- UI in world ----
   if(S.phase!=='title'&&S.phase!=='over'){
     ctx.textAlign='center';
-    for(const t of troopers){if(!t.alive)continue;ctx.font=`600 ${11*s}px "Chakra Petch",monospace`;
-      const txt=`${t.name.toUpperCase()} ${t.hp}`,w=ctx.measureText(txt).width+8*s,y=t.y-30-6*s;
-      ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(t.x-w/2,y-11*s,w,14.5*s);ctx.fillStyle=t.risen?'#ff5a6a':TEAM[t.team].col;ctx.fillText(txt,t.x,y)}
+    // (18 Dec, consultant) tags of troopers standing close used to print over each other: lay them out lowest first
+    // and lift any tag that would overlap one already placed. Render only.
+    {ctx.font=`600 ${11*s}px "Chakra Petch",monospace`;const placed=[],L=[];
+    for(const t of troopers){if(!t.alive)continue;const txt=`${t.name.toUpperCase()} ${t.hp}`;L.push({t,txt,w:ctx.measureText(txt).width+8*s,y:t.y-30-6*s})}
+    L.sort((a,b)=>(b.t===S.active)-(a.t===S.active)||b.y-a.y);let arrowed=false;
+    for(const g of L){if(!arrowed&&placed.length&&S.active&&(S.phase==='aim'||S.phase==='retreat')){arrowed=true;const q=placed[0];placed.push({x:q.x,y:q.y-15.5*s,w:14*s})}const h=15.5*s;let y=g.y,moved=true,k=0;while(moved&&k++<12){moved=false;for(const p of placed)if(Math.abs(p.x-g.t.x)<(p.w+g.w)/2&&Math.abs(p.y-y)<h){y=p.y-h;moved=true}}
+      placed.push({x:g.t.x,y,w:g.w});const t=g.t;
+      if(y<g.y-1){ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(t.x,y+3.5*s);ctx.lineTo(t.x,g.y-8*s);ctx.stroke()}
+      ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(t.x-g.w/2,y-11*s,g.w,14.5*s);ctx.fillStyle=t.risen?'#ff5a6a':TEAM[t.team].col;ctx.fillText(g.txt,t.x,y)}}
     const t=S.active,w=curW();
     if(t&&t.alive&&(S.phase==='aim'||S.phase==='retreat')){const col=TEAM[t.team].col,y=t.y-30-22*s+Math.sin(time*6)*2*s;
       ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(t.x-5*s,y-6*s);ctx.lineTo(t.x+5*s,y-6*s);ctx.lineTo(t.x,y);ctx.fill()}
@@ -5686,7 +5699,7 @@ function updHud(){netHud();{const tc=S.phase==='aim'||S.phase==='retreat'?TEAM[S
   for(const tm of S.order||[]){if(!hudEls['hp'+tm])continue;const list=troopers.filter(t=>t.team===tm),hp=list.reduce((a,t)=>a+(t.alive?t.hp:0),0),up=list.filter(t=>t.alive).length;
     // Active-side colour and contrast indicate turn ownership; counts remain visible.
     const now=tm===S.team&&(S.phase==='aim'||S.phase==='retreat');
-    setS('hp'+tm,'width',Math.min(100,hp/(S.squad*100)*100).toFixed(1)+'%');setT('c'+tm,up?`${up} standing`:(S.gone&&S.gone.includes(tm)?'withdrew':'fallen'));
+    setS('hp'+tm,'width',Math.min(100,hp/(S.squad*100)*100).toFixed(1)+'%');setT('c'+tm,up?`${up} standing · ${hp} hp`:(S.gone&&S.gone.includes(tm)?'withdrew':'fallen'));
     if(hc['n'+tm]!==now){hc['n'+tm]=now;hudEls['b'+tm].classList.toggle('now',now);hudEls['b'+tm].classList.toggle('wait',!now)}
     const out=!up;if(hc['o'+tm]!==out){hc['o'+tm]=out;hudEls['b'+tm].classList.toggle('out',out)}}
   const t=S.active,w=curW();
@@ -5704,12 +5717,17 @@ function updHud(){netHud();{const tc=S.phase==='aim'||S.phase==='retreat'?TEAM[S
   const idle=S.phase==='aim'&&!S.armed;if(hc.idle!==idle){hc.idle=idle;hudEls.timer.classList.toggle('idle',idle)}
   const warn=(S.phase==='aim'&&S.timer<6&&!S.second)||S.phase==='retreat';if(hc.warn!==warn){hc.warn=warn;hudEls.timer.classList.toggle('warn',warn)}
   const wd=windAcc()/300;setS('wfill','left',(wd>=0?50:50+wd*50)+'%');setS('wfill','width',Math.abs(wd*50)+'%');
-  setT('wlab','WIND');
+  {const n=Math.round(Math.min(1,Math.abs(wd))*5);setT('wlab',n===0?'WIND · CALM':wd<0?'◂'.repeat(n)+' WIND':'WIND '+'▸'.repeat(n))}/* (18 Dec, consultant) strength as 1–5 chevrons */
   const mid=$('#hud .mid'),retreat=S.phase==='retreat';mid.classList.toggle('ui-retreat',retreat);mid.style.setProperty('--ui-faction',S.phase==='aim'||retreat?TEAM[S.team].col:'var(--ash)');$('#uiWind').setAttribute('aria-hidden',String(retreat));$('#uiRetreat').setAttribute('aria-hidden',String(!retreat));
   if(hc.windVisual!==wd){hc.windVisual=wd;hudEls.wfill.style.setProperty('--ui-wind-speed',(1.9-Math.min(1,Math.abs(wd))*1.55).toFixed(2)+'s');hudEls.wfill.style.setProperty('--ui-wind-direction',wd<0?'reverse':'normal');hudEls.wfill.classList.toggle('ui-left',wd<0);$('#uiWind').setAttribute('aria-label',wd===0?'Wind calm':`Wind ${wd<0?'left':'right'}, ${Math.abs(wd)<.35?'light':Math.abs(wd)<.7?'moderate':'strong'}`)}
   if(retreat||(S.phase==='aim'&&!(t&&t.rope)&&!(t&&t.wet)&&!S.second&&!S.jet&&!['target','build','rope'].includes(w.kind)&&SD_ROUND-(S.rnd||0)>2))setT('turn','');
   // multiplayer: "Your turn" under the clock until the player first moves, aims or fires
   if(S.phase==='aim'&&!S.armed&&(S.mode==='online'?S.team===NET.me&&NET.role:S.mode==='hot'&&!isCPU()))setT('turn','Your turn');
+  if(S.fired&&!isCPU()&&localTurn()&&hc.coachT!==S.seed+":"+S.turnN){hc.coachT=S.seed+":"+S.turnN;try{localStorage.setItem('gs-shots',coachN()+1)}catch(e){}}
+  // (18 Dec, consultant) the first few turns teach the shot in the one place the eye already is; gone once you've fired a few times
+  else if(S.phase==='aim'&&!isCPU()&&localTurn()&&!S.fired&&!S.train&&!(t&&(t.rope||t.wet||t.haul))&&!S.jet&&!S.cherub&&w.charge&&coachN()<4)
+    setT('turn',S.charging?(coarse?'Let go of FIRE to shoot':'Let go to shoot'):coarse?'Drag AIM to angle · hold FIRE to charge':'↑ ↓ aim · hold Space to charge, let go to fire');
+  if(S.phase==='event'&&S.mode!=='online'&&crates.some(c=>c.para&&!c.landed))setT('turn',coarse?'Tap FIRE to cut the chutes':'Fire to cut the chutes');
   const rc=$('#recenter'),rv=S.camFree&&S.phase!=='title'&&S.phase!=='over';if(rc.hidden===rv)rc.hidden=!rv;
 }
 
@@ -5857,7 +5875,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=89;// bump on every release that changes the sim
+const GV=90;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
