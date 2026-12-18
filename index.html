@@ -5588,8 +5588,8 @@ function drawTrooper(t){if(!SPR.ready)return drawTrooperProc(t);
 }
 /* ================= reactions (18 Dec, Jarred) =================
    Drawn from the sim state only and never written back, so no GV change. Flinch on any hit, flail when knocked
-   (gun put away, both arms loose, a tumble on big hits), push up off the floor after a hard landing, teeter at a
-   ledge, sway when staggered, and a quick squash-turn. The free arm is the Forge ARM cut at its elbow marker;
+   (gun put away, both arms loose, a tumble on big hits), push up off the floor after a hard landing, sway when
+   staggered, and a quick squash-turn. The free arm is the Forge ARM cut at its elbow marker;
    the far arm is the same art darkened. */
 const VIS=new WeakMap(),HITFX=new WeakMap();
 function animPose(t){let v=VIS.get(t);if(!v){v={tl:t.tilt||0,face:t.face,turnT:-9,spin:0,ph:(t.x*7.31)%6.28};VIS.set(t,v)}
@@ -5611,9 +5611,7 @@ function animPose(t){let v=VIS.get(t);if(!v){v={tl:t.tilt||0,face:t.face,turnT:-
   else if(t.down>0&&R){P.free=true;P.U=R.U+.15;P.F=R.F+.3;P.U2=R.U+.35;P.F2=R.F+.35}/* limp on the floor */
   else if(R&&!t.air&&!fl&&Math.abs(v.tl)>.12){/* rising: the hand planted under the shoulder, the elbow straightening as they come up */
     const r=Math.min(1,Math.abs(v.tl)/1.45),g=toBody(Math.PI/2+t.face*.15);P.free=true;P.U=g-1.0*r;P.F=g+.25+.5*r;P.U2=R.U+.2;P.F2=R.F+.2}
-  else if(!t.air&&!t.skid&&!t.moving&&!(t.crouch>0)&&!isSolid(t.x+t.face*4,t.y+2)&&!isSolid(t.x+t.face*7,t.y+6)&&!isSolid(t.x+t.face*4,t.y+10)){
-    P.tilt+=t.face*(.08+Math.sin(time*6+ph)*.1);
-    if(!busy){P.free=true;P.U=-time*11+ph;P.F=P.U+.45;P.U2=P.U+Math.PI;P.F2=P.U2+.45}}
+  /* (18 Dec, Jarred) the ledge teeter is gone: too distracting, and its arms spun forever once the turn ended */
   else if(!t.air&&(t.stag||(t===S.active&&S.stag))){P.tilt+=Math.sin(time*2.3+ph)*.1;if(!busy)P.aimAdd+=.5}
   return P}
 // the ARM's rest shape split at the elbow: upper and forearm angles in body space (0 forward, +PI/2 down)

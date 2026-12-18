@@ -6,6 +6,10 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-18 · Claude · Ledge teeter removed (visual only, no GV change)
+
+- **Jarred:** lose the teeter; too distracting, and ending a turn mid-teeter left the arms spinning forever.
+- Removed the teeter branch from `animPose` (lean and windmilling arms at a ledge). Flinch, flail, get-up, stagger sway and squash-turn are unchanged. Live on `main` and merged into `festive/xmas`.
 ## 2026-12-18 · Claude · Presents toned down (branch `festive/xmas`)
 
 - **Jarred:** less ribbon glow, no icon on the front, a more standard present.
