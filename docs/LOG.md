@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-18 · Claude · Chainblade no longer slides victims up walls (GV 90)
+
+- **Jarred:** Kyrios chainbladed Zhothra at the foot of the bell tower and Zhothra slid up the side of the building out of reach.
+- **Cause:** each bite shoved a grounded victim 1.5 px with no collision check. Against a wall that put their feet inside rock, and the grounded unstick (`updTrooper`) lifts a buried trooper 1 px a frame, so 12 bites walked them up the face.
+- **Fix:** `updSaw` only nudges into open ground (a step of up to 3 px, clear body room); against a wall the victim stays put and keeps taking bites. `dsim.py` runs identical.
+
+---
+
 ## 2026-12-18 · Claude · Skyline depth order: nearest band darkest
 
 - **Jarred:** the closest background band read lighter than the ones behind it.

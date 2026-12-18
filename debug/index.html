@@ -3590,7 +3590,7 @@ function updSaw(dt){const s=S.saw;if(!s)return;const t=s.owner;if(!t.alive||t!==
   s.t-=dt;s.bite-=dt;if(Math.random()<.5)sparks(t.x+t.face*20,t.y-12,1);
   if(s.bite<=0){s.bite=.25;s.last=[];
     for(const o of troopers){if(!o.alive||o===t)continue;const rx=(o.x-t.x)*t.face,ry=o.y-t.y;
-      if(rx>-4&&rx<30&&Math.abs(ry)<24&&meleeClear(t,o)){hurt(o,WP.chain.dmg);s.last.push(o);if(!o.air)o.x+=t.face*1.5;sparks(o.x,o.y-12,6);sfx('cut')}}
+      if(rx>-4&&rx<30&&Math.abs(ry)<24&&meleeClear(t,o)){hurt(o,WP.chain.dmg);s.last.push(o);if(!o.air){/* (18 Dec, Jarred) only nudge into open ground: the old raw shove pushed troopers into walls and the unstick lifted them up the face */const nx=o.x+t.face*1.5;let ny=o.y,k=0;while(isSolid(nx,ny)&&k<4){ny--;k++}if(k<4&&!isSolid(nx,ny-18)&&!isSolid(nx,ny-10)){o.x=nx;o.y=ny}}sparks(o.x,o.y-12,6);sfx('cut')}}
     for(const q of sentries){const rx=(q.x-t.x)*t.face;if(rx>-4&&rx<30&&Math.abs(q.y-t.y)<24)hurtSentry(q,WP.chain.dmg)}}
   if(s.t<=0){for(const o of s.last)if(o.alive){o.stag=true;texts.push({x:o.x,y:o.y-58,txt:'Staggered',life:1.8,col:CATCOL.Melee,small:true})}S.saw=null;finish()}}
 const MINI={n:75,dmg:1,gap:.03,settle:10,climb:.0008,spread0:.06,spread1:.1,push:.3,knock:4};
@@ -5857,7 +5857,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=89;// bump on every release that changes the sim
+const GV=90;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
