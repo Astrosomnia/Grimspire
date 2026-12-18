@@ -4083,10 +4083,10 @@ function detonate(p){const w=p.w;
   else if(w.toll)toll(p.x,p.y,w,p.owner);
   else explode(p.x,p.y,w.r,w.dmg,{v:[p.vx,p.vy]})}
 /* (21 Nov, Lyra) troopers block each other, so lobbed grenades bounce off them too: off the top with a roll away, off the side back out */
-function gBounce(p,nx,ny){const o=troopers.find(t=>t.alive&&!(t===p.owner&&p.age<.3)&&Math.abs(t.x-nx)<6&&ny>t.y-BH&&ny<t.y+1);if(!o)return false;
+function gBounce(p,nx,ny,quiet){const o=troopers.find(t=>t.alive&&!(t===p.owner&&p.age<.3)&&Math.abs(t.x-nx)<6&&ny>t.y-BH&&ny<t.y+1);if(!o)return false;
   if(p.y<=o.y-BH+1){p.vy=-Math.abs(p.vy)*.35;p.vx=p.vx*.6+(Math.sign(p.x-o.x)||1)*30}
   else{const s=Math.sign(p.x-o.x)||-Math.sign(p.vx)||1;p.vx=s*Math.abs(p.vx)*.45;p.vy*=.8;p.x=o.x+s*6.5}
-  if(Math.hypot(p.vx,p.vy)>60)sfx('clink');return true}
+  if(!quiet&&Math.hypot(p.vx,p.vy)>60)sfx('clink');return true}
 function updProjs(dt){
   for(let i=projs.length-1;i>=0;i--){const p=projs[i];p.age+=dt;
     if(p.imp!==undefined){p.imp-=dt;if(p.imp<=0){projs.splice(i,1);detonate(p)}continue}
@@ -4179,6 +4179,8 @@ const AIX={aim0:.02,aimPer:.00007,pow0:.016,powPer:.00006,fumble:.15,fumbleK:2.5
    tighter picks, weighing who can hit back from where it fires or hides, bigger kill bonus, longer walks) came out a coin flip
    (19-21 to 21-18), and Jarred found it missed more and took odder shots, so it went back to the old settings.
    A genuinely harder machine needs better planning (the foe's real best reply, knock-offs, jet/rope/teleport), not tuning. */
+/* (18 Dec) grenade planning: per-bounce cost, cost of a bank that bursts behind the thrower, and the wobble a throw must survive */
+const AIG={bounce:3,back:30,backD:20,top:5,jit:[[-.04,0],[.04,0],[0,-.03],[0,.03]]};
 const AID={
   recruit:{name:'Acolyte',sub:'Easier',walk:170,cover:110,aimK:1.45,fumble:.24,margin:.38,pickW:[3,3,2.5,2,1.5],expo:0,hide:0,low:0,swapP:.5,floodK:.6,floodP:.6,toolP:.5},
   inquisitor:{name:'Inquisitor',sub:'Harder',walk:260,cover:150,aimK:1,fumble:.15,margin:.22,pickW:[5,3,2,1.4,1],expo:0,hide:0,low:0,swapP:1,floodK:1,floodP:1,toolP:1}};
@@ -4200,14 +4202,19 @@ function simPod(t,face,a){const dx=Math.cos(a)*face,dy=Math.sin(a);let x=t.x+dx*
     for(let k=0;k<n;k++){x+=vx*dt/n;y+=vy*dt/n;if(x<-40||x>W+40||y>=sump)return null;if(isSolid(x,y))return{x,y};
       if(s>2)for(const o of troopers)if(o.alive&&o!==t&&Math.abs(o.x-x)<8&&y>o.y-BH&&y<o.y+2)return{x,y}}}
   return null}
+/* (18 Dec, Jarred: weird grenade throws, lots of backwards wall banks) the plan's throw now runs the game's own grenade rules:
+   1/60 steps, 2 px substeps, grates let it through, troopers bounce it (gBounce). The old 1/30, 3 px version mispredicted every
+   bounce, so banked throws looked perfect on paper and landed somewhere else. Each fuse second also reports bounces so far. */
 function simGrenade(t,face,a,p,speed){
-  const dx=Math.cos(a)*face,dy=Math.sin(a);let x=t.x+dx*13,y=t.y-12+dy*13,vx=dx*speed*p,vy=dy*speed*p,rest=false;const dt=1/30,out={};
-  for(let s=1;s<=150;s++){
-    if(!rest){vy+=G*dt;const n=Math.max(1,Math.ceil(Math.hypot(vx,vy)*dt/3));
-      for(let k=0;k<n;k++){const nx=x+vx*dt/n,ny=y+vy*dt/n;if(ny>=sump||nx<-50||nx>W+50)return out;
-        if(isSolid(nx,ny)){const[mx,my]=normalAt(nx,ny),d=vx*mx+vy*my;if(d<0){vx-=2*d*mx;vy-=2*d*my}vx*=.5;vy*=.5;if(Math.hypot(vx,vy)<35){vx=vy=0;rest=true}break}
-        x=nx;y=ny}}
-    if(s%30===0)out[s/30]={x,y}}
+  const dx=Math.cos(a)*face,dy=Math.sin(a),q={x:t.x+dx*13,y:t.y-12+dy*13,vx:dx*speed*p,vy:dy*speed*p,owner:t,age:0,rest:false},dt=1/60,out={};let bn=0;
+  for(let s=1;s<=300;s++){q.age+=dt;
+    if(s%60===0)out[s/60]={x:q.x,y:q.y,bn};
+    if(q.rest){if(solidP(q.x,q.y+2))continue;q.rest=false}
+    q.vy+=G*dt;const n=Math.max(1,Math.ceil(Math.hypot(q.vx,q.vy)*dt/2));
+    for(let k=0;k<n;k++){const nx=q.x+q.vx*dt/n,ny=q.y+q.vy*dt/n;if(ny>=sump||nx<-50||nx>W+50)return out;
+      if(gBounce(q,nx,ny,true)){bn++;break}
+      if(solidP(nx,ny)){const[mx,my]=normalAt(nx,ny),d=q.vx*mx+q.vy*my;if(d<0){q.vx-=2*d*mx;q.vy-=2*d*my}q.vx*=.5;q.vy*=.5;if(Math.abs(d)>60)bn++;if(Math.hypot(q.vx,q.vy)<35){q.vx=q.vy=0;q.rest=true}break}
+      q.x=nx;q.y=ny}}
   return out}
 // would a shove of this size carry o off the map or into deep water?
 function knockLethal(o,vx){if(Math.abs(vx)<60)return false;const sg=Math.sign(vx),tr=Math.abs(vx)*.45+vx*vx/860;
@@ -4267,9 +4274,16 @@ function* planGen(t,quick){
     art('mortar',900,true,40,48,false);t.x=sx;t.y=sy;yield;t.x=P.x;t.y=P.y;
     if(hasAmmo(WP.nuke)){art('nuke',760,true,125,80,true);t.x=sx;t.y=sy;yield;t.x=P.x;t.y=P.y}
     // grenades: one simulated throw gives landing spots for every fuse length
-    const gren=(id,speed,r,dmg,heavy)=>{let b=null;for(const face of[-1,1])for(let a=-1.3;a<=.4;a+=.21)for(let p=.3;p<=1.001;p+=.17){
-        const o=simGrenade(t,face,a,p,speed);for(const f in o){const acc=newAcc();estBlast(acc,o[f].x,o[f].y-3,r,dmg,t);const sc=scoreAcc(acc,heavy)+(+f>=3?3:0);if(!b||sc>b.s)b={w:id,face,aim:a,power:p,fuse:+f,s:sc,hx:o[f].x,hy:o[f].y}}}
-      if(b)consider(b,P,extra)};
+    /* (18 Dec) grenades: score each throw by where it bursts, minus a little per bounce before then and a lot for a bank that
+       comes back behind the thrower; then keep the best throw that still works a hair off (aim/power wobble), not a knife-edge one */
+    const gren=(id,speed,r,dmg,heavy)=>{const all=[],at=(face,a,p,f)=>{const o=simGrenade(t,face,a,p,speed)[f];if(!o)return -999;const acc=newAcc();estBlast(acc,o.x,o.y-3,r,dmg,t);
+        return scoreAcc(acc,heavy)-o.bn*AIG.bounce-((o.x-t.x)*face<-AIG.backD?AIG.back:0)+(f>=3?3:0)};
+      for(const face of[-1,1])for(let a=-1.3;a<=.4;a+=.21)for(let p=.3;p<=1.001;p+=.17){
+        const o=simGrenade(t,face,a,p,speed);for(const f in o){const acc=newAcc();estBlast(acc,o[f].x,o[f].y-3,r,dmg,t);
+          const sc=scoreAcc(acc,heavy)-o[f].bn*AIG.bounce-((o[f].x-t.x)*face<-AIG.backD?AIG.back:0)+(+f>=3?3:0);all.push({w:id,face,aim:a,power:p,fuse:+f,s:sc,hx:o[f].x,hy:o[f].y})}}
+      all.sort((x,y)=>y.s-x.s);let b=null;
+      for(const c of all.slice(0,AIG.top)){if(c.s<=AIX.weak)break;let m=0;for(const[da,dp]of AIG.jit)m+=at(c.face,c.aim+da,clamp(c.power+dp,.1,1),c.fuse);c.s=Math.min(c.s,m/AIG.jit.length);if(!b||c.s>b.s)b=c}
+      if(!b)b=all[0];if(b)consider(b,P,extra)};
     gren('frag',620,44,52,false);if(hasAmmo(WP.sun))gren('sun',560,80,72,true);
     t.x=sx;t.y=sy;yield;t.x=P.x;t.y=P.y;
     // direct fire at each enemy
@@ -5857,7 +5871,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=90;// bump on every release that changes the sim
+const GV=91;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-18 · Claude · Machine grenades: real bounce physics, no backwards banks (GV 91)
+
+- **Jarred:** the Inquisitor still makes weird grenade throws, and lots of them are fired backwards to bank off a wall.
+- **Cause:** the planner predicted throws with its own rough physics (1/30 steps, 3 px substeps, no grates, no bouncing off troopers), so wall banks looked perfect on paper and went somewhere else in play.
+- **Fix:** `simGrenade` now runs the game's grenade rules (1/60 steps, 2 px substeps, grates, `gBounce`). Throws lose `AIG.bounce` (3) per bounce before the burst and `AIG.back` (30) for bursting behind the thrower. The top 5 throws are re-run slightly off in aim and power, and a throw keeps the lower of its own score and the average of those four. Both difficulties.
+- **aitest2 (6 seeds, CPU vs CPU):** foe dmg/turn 35.4 → 37.0, 30+ dmg turns 45% → 54%, whiffs 36% → 31%; frags picked 35 → 4 of ~100 turns (mortar takes up the slack). A gentler wobble test (averaging the score with the wobbled throws) still left only 6 frag picks, so frags are rare mostly because the real physics shows few good throws. dsim/dsim2/dsimart identical across runs.
+
+---
+
 ## 2026-12-18 · Claude · Chainblade no longer slides victims up walls (GV 90)
 
 - **Jarred:** Kyrios chainbladed Zhothra at the foot of the bell tower and Zhothra slid up the side of the building out of reach.
