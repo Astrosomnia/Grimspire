@@ -11,7 +11,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 - **Jarred:** Santa hats for everyone, chests are presents, the dropship is Santa; build on a branch, merge in a couple of days.
 - **Built (`XMAS` block before `drawMines`):** `xmasHat` sits a red hat with fur band and floppy pom-pom on every trooper's helmet (top found once per torso image from its alpha, drawn in the trooper's frame so it faces, tilts and squashes with them; tip sways and flops back when moving). `xmasPresent` replaces the crate art with wrapped paper, ribbon and bow glowing in the category colour, symbol kept on the face, same footprint. `xmasSleigh` replaces the dropship: rocket sleigh with Santa, a sack until the last drop, two reindeer (lead one's nose glows), burners under the runners. New `bells` sfx when the sleigh comes in.
 - **On** 1 Dec – 6 Jan by the device's date; `#xmas` forces it on, `#noxmas` off. Nothing in the sim reads it, so mixed online games are fine. `__G` now also exposes `crates` and `ships` for tests.
-- **Checks:** det.py map hashes match on all four seeds; close-up renders checked.
+- **Checks:** det.py map hashes match on all four seeds; close-up renders checked. Test artifact: https://claude.ai/artifact/6Y3JnZBPkeD6BrLtYecbJM (only Jarred and people in his org can open it). Not on `main` yet: merge when Jarred says.
 ## 2026-12-18 · Claude · Reactions: flinch, flail, get-up, landing, teeter, stagger sway, squash-turn (visual only, no GV change)
 
 - **Jarred:** fix stagger (done on `main`), then more robust movement animations and reactions; use the existing arm cut at the elbow; the far arm can be the near one darkened.
