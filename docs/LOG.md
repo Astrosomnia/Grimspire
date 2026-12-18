@@ -10,8 +10,8 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 - **Jarred:** the Inquisitor still makes weird grenade throws, and lots of them are fired backwards to bank off a wall.
 - **Cause:** the planner predicted throws with its own rough physics (1/30 steps, 3 px substeps, no grates, no bouncing off troopers), so wall banks looked perfect on paper and went somewhere else in play.
-- **Fix:** `simGrenade` now runs the game's grenade rules (1/60 steps, 2 px substeps, grates, `gBounce`). Throws lose `AIG.bounce` (3) per bounce before the burst and `AIG.back` (30) for bursting behind the thrower. The top 5 throws are re-run slightly off in aim and power, and a throw keeps the lower of its own score and the average of those four. Both difficulties.
-- **aitest2 (6 seeds, CPU vs CPU):** foe dmg/turn 35.4 → 37.0, 30+ dmg turns 45% → 54%, whiffs 36% → 31%; frags picked 35 → 4 of ~100 turns (mortar takes up the slack). A gentler wobble test (averaging the score with the wobbled throws) still left only 6 frag picks, so frags are rare mostly because the real physics shows few good throws. dsim/dsim2/dsimart identical across runs.
+- **Fix:** `simGrenade` now runs the game's grenade rules (1/60 steps, 2 px substeps, grates, `gBounce`). Throws lose `AIG.bounce` (2) per risky bounce (walls, ceilings, anything heading back; landing and rolling on is free) and `AIG.back` (30) for bursting behind the thrower. The top 5 throws are re-run at the machine's real aim error (±0.02 aim, ±0.016 power); a throw scores the lower of itself and 80/20 itself/wobbled average. Both difficulties.
+- **Tuning (aitest2, 6 seeds, ~100 turns each):** first cut left frags at 4% of turns (wobble test at ±0.04/±0.03 was the cause: off, frags went to 24%). Final: frags 12% (avg 43 dmg), Antimatter 10%, so ~22% grenade turns; foe dmg/turn 35.9 vs 35.4 before, whiffs 33% vs 36%. Jarred wanted 15–20%; frags alone plateaued around 12% across three settings. dsim/dsim2 identical across runs.
 
 ---
 

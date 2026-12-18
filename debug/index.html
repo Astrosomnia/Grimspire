@@ -4180,7 +4180,7 @@ const AIX={aim0:.02,aimPer:.00007,pow0:.016,powPer:.00006,fumble:.15,fumbleK:2.5
    (19-21 to 21-18), and Jarred found it missed more and took odder shots, so it went back to the old settings.
    A genuinely harder machine needs better planning (the foe's real best reply, knock-offs, jet/rope/teleport), not tuning. */
 /* (18 Dec) grenade planning: per-bounce cost, cost of a bank that bursts behind the thrower, and the wobble a throw must survive */
-const AIG={bounce:3,back:30,backD:20,top:5,jit:[[-.04,0],[.04,0],[0,-.03],[0,.03]]};
+const AIG={bounce:2,back:30,backD:20,top:5,jit:[[-.02,0],[.02,0],[0,-.016],[0,.016]]};
 const AID={
   recruit:{name:'Acolyte',sub:'Easier',walk:170,cover:110,aimK:1.45,fumble:.24,margin:.38,pickW:[3,3,2.5,2,1.5],expo:0,hide:0,low:0,swapP:.5,floodK:.6,floodP:.6,toolP:.5},
   inquisitor:{name:'Inquisitor',sub:'Harder',walk:260,cover:150,aimK:1,fumble:.15,margin:.22,pickW:[5,3,2,1.4,1],expo:0,hide:0,low:0,swapP:1,floodK:1,floodP:1,toolP:1}};
@@ -4204,7 +4204,7 @@ function simPod(t,face,a){const dx=Math.cos(a)*face,dy=Math.sin(a);let x=t.x+dx*
   return null}
 /* (18 Dec, Jarred: weird grenade throws, lots of backwards wall banks) the plan's throw now runs the game's own grenade rules:
    1/60 steps, 2 px substeps, grates let it through, troopers bounce it (gBounce). The old 1/30, 3 px version mispredicted every
-   bounce, so banked throws looked perfect on paper and landed somewhere else. Each fuse second also reports bounces so far. */
+   bounce, so banked throws looked perfect on paper and landed somewhere else. Each fuse second also reports the risky bounces so far (walls, ceilings, anything heading back). */
 function simGrenade(t,face,a,p,speed){
   const dx=Math.cos(a)*face,dy=Math.sin(a),q={x:t.x+dx*13,y:t.y-12+dy*13,vx:dx*speed*p,vy:dy*speed*p,owner:t,age:0,rest:false},dt=1/60,out={};let bn=0;
   for(let s=1;s<=300;s++){q.age+=dt;
@@ -4212,8 +4212,8 @@ function simGrenade(t,face,a,p,speed){
     if(q.rest){if(solidP(q.x,q.y+2))continue;q.rest=false}
     q.vy+=G*dt;const n=Math.max(1,Math.ceil(Math.hypot(q.vx,q.vy)*dt/2));
     for(let k=0;k<n;k++){const nx=q.x+q.vx*dt/n,ny=q.y+q.vy*dt/n;if(ny>=sump||nx<-50||nx>W+50)return out;
-      if(gBounce(q,nx,ny,true)){bn++;break}
-      if(solidP(nx,ny)){const[mx,my]=normalAt(nx,ny),d=q.vx*mx+q.vy*my;if(d<0){q.vx-=2*d*mx;q.vy-=2*d*my}q.vx*=.5;q.vy*=.5;if(Math.abs(d)>60)bn++;if(Math.hypot(q.vx,q.vy)<35){q.vx=q.vy=0;q.rest=true}break}
+      if(gBounce(q,nx,ny,true)){if(q.vx*face<=0)bn++;break}
+      if(solidP(nx,ny)){const[mx,my]=normalAt(nx,ny),d=q.vx*mx+q.vy*my;if(d<0){q.vx-=2*d*mx;q.vy-=2*d*my}q.vx*=.5;q.vy*=.5;if(Math.abs(d)>60&&(my>-.6||q.vx*face<-20))bn++;/* (18 Dec) only risky bounces count: walls, ceilings, or anything that turns it back. Landing and rolling on is fine */if(Math.hypot(q.vx,q.vy)<35){q.vx=q.vy=0;q.rest=true}break}
       q.x=nx;q.y=ny}}
   return out}
 // would a shove of this size carry o off the map or into deep water?
@@ -4282,7 +4282,7 @@ function* planGen(t,quick){
         const o=simGrenade(t,face,a,p,speed);for(const f in o){const acc=newAcc();estBlast(acc,o[f].x,o[f].y-3,r,dmg,t);
           const sc=scoreAcc(acc,heavy)-o[f].bn*AIG.bounce-((o[f].x-t.x)*face<-AIG.backD?AIG.back:0)+(+f>=3?3:0);all.push({w:id,face,aim:a,power:p,fuse:+f,s:sc,hx:o[f].x,hy:o[f].y})}}
       all.sort((x,y)=>y.s-x.s);let b=null;
-      for(const c of all.slice(0,AIG.top)){if(c.s<=AIX.weak)break;let m=0;for(const[da,dp]of AIG.jit)m+=at(c.face,c.aim+da,clamp(c.power+dp,.1,1),c.fuse);c.s=Math.min(c.s,m/AIG.jit.length);if(!b||c.s>b.s)b=c}
+      for(const c of all.slice(0,AIG.top)){if(c.s<=AIX.weak)break;let m=0;for(const[da,dp]of AIG.jit)m+=at(c.face,c.aim+da,clamp(c.power+dp,.1,1),c.fuse);c.s=Math.min(c.s,c.s*.8+m/AIG.jit.length*.2);if(!b||c.s>b.s)b=c}
       if(!b)b=all[0];if(b)consider(b,P,extra)};
     gren('frag',620,44,52,false);if(hasAmmo(WP.sun))gren('sun',560,80,72,true);
     t.x=sx;t.y=sy;yield;t.x=P.x;t.y=P.y;
