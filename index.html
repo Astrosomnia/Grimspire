@@ -4857,7 +4857,7 @@ function radFlee(t,dt){const z=zones.find(z=>inZone(t,z));if(!z){t.radDir=0;retu
   if(!t.radDir)t.radDir=Math.sign(t.x-z.x)||1;const d=t.radDir,fx=t.x+d*6;let k=0;while(k<40&&!isSolid(fx,t.y+1+k))k++;
   if(k>=40||t.y+k>sump-4){return}
   const bx=t.x;t.face=d;walk(t,d,dt,1);if(t.x===bx&&!t.air&&!(t.clA>CLIMB.burst)){const nd=escBlocked(t,d);if(nd)t.radDir=nd}}
-const CRATE={arms:{col:'#8fb3dc',rgb:[143,179,220]},heavy:{col:'#ffb21e',rgb:[255,178,30]},med:{col:'#a0ff46',rgb:[160,255,70]},tool:{col:'#3ff3ff',rgb:[63,243,255]}};
+const CRATE={arms:{col:'#8fb3dc',rgb:[143,179,220]},heavy:{col:'#e0a015',rgb:[224,160,21]},med:{col:'#1fc447',rgb:[31,196,71]},tool:{col:'#3ff3ff',rgb:[63,243,255]}};
 function collect(c,t){
   let txt;
   if(c.type==='med'){t.hp+=35;txt='+35 health'}
@@ -5015,13 +5015,13 @@ function xmasHat(hd,t){if(!hd)return;const w=Math.max(6,(hd.x1-hd.x0)*1.12),cx=(
   ctx.restore()}
 // a crate wrapped as a present: dark festive paper, ribbon and bow glowing in the category colour, the
 // category symbol still on its face. Same footprint as the crate it replaces.
-function xmasPresent(c,col,sc){const w=artW('crate')*PX*sc*.8,h=artH('crate')*PX*sc*.98,x=-w/2,y=-h,red=(Math.floor(c.x/7)&1)===0,
+function xmasPresent(c,col,sc){const w=artW('crate')*PX*sc*.8,h=artH('crate')*PX*sc*.98,x=-w/2,y=-h,red=c.type==='med'||(Math.floor(c.x/7)&1)===0,
     paper=red?'#9c1630':'#17704a',paperL=red?'#c4243f':'#25945f',mx=x+w/2,my=y+h*.48;
   ctx.save();ctx.lineJoin='round';
   ctx.fillStyle=paper;ctx.fillRect(x,y,w,h);ctx.fillStyle=paperL;ctx.fillRect(x,y,w,h*.22);
   ctx.strokeStyle='rgba(8,6,10,.9)';ctx.lineWidth=.8;ctx.strokeRect(x,y,w,h);
   // ribbon crossed through the middle and a bow on top, in the category colour with only a faint glow
-  ctx.shadowColor=col;ctx.shadowBlur=2.5;ctx.fillStyle=col;ctx.fillRect(mx-1.1,y,2.2,h);ctx.fillRect(x,my-1,w,2);
+  ctx.shadowColor=col;ctx.shadowBlur=2.5;ctx.fillStyle=col;ctx.fillRect(mx-1.1,y,2.2,h);ctx.fillRect(x,my-1,w,2);ctx.shadowBlur=0;ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(mx,y,1.1,h);ctx.fillRect(x,my,w,1);if(c.type==='heavy'){ctx.fillStyle='#ffe58a';ctx.fillRect(mx-1.1,y,.6,h);ctx.fillRect(x,my-1,w,.6)}ctx.fillStyle=col;ctx.shadowBlur=2.5;
   ctx.lineWidth=1.2;ctx.strokeStyle=col;ctx.beginPath();ctx.ellipse(mx-2.5,y-1.5,2.5,1.5,-.45,0,Math.PI*2);ctx.ellipse(mx+2.5,y-1.5,2.5,1.5,.45,0,Math.PI*2);ctx.stroke();
   ctx.fillRect(mx-1,y-2,2,2);
   ctx.restore()}
@@ -6206,7 +6206,7 @@ const labReady = Promise.all(Object.entries(LAB_PAYLOAD.assets).map(async ([slot
 // from a whole-crate slot: the casing's centre glyph is cleared, its side lamps take the category colour, and the
 // symbol (its dark plate in the body, the mark in the emissive) sits in the centre panel. Built once on CPU-backed
 // canvases so phones can't drop them.
-const LAB_CRATE_COL={crate_arms:[143,179,220],crate_heavy:[255,178,30],crate_med:[160,255,70],crate_tool:[63,243,255]};
+const LAB_CRATE_COL={crate_arms:[143,179,220],crate_heavy:[224,160,21],crate_med:[31,196,71],crate_tool:[63,243,255]};
 function labComposeCrates(){
   const keys=Object.keys(LAB_CRATE_COL),whole=k=>{const a=labArt.get(k);return a&&a.doc.w>=30&&a.frames[0]?.body?a:null};
   const casing=['crate_med','crate_tool','crate_arms','crate_heavy'].map(whole).find(Boolean);

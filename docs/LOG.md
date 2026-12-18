@@ -6,6 +6,10 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-18 · Claude · Crate colours delineated (branch `festive/xmas`)
+
+- **Jarred:** gold should look gold, green should look green.
+- Heavy `#ffb21e` → `#e0a015` (deeper gold), Med `#a0ff46` → `#1fc447` (true green, no longer near-yellow); Arms `#8fb3dc` and Tool `#3ff3ff` unchanged. `CRATE` and `LAB_CRATE_COL` kept in step, so the normal crates' lamps and symbols change too. Presents: medkits always on red paper; the gold ribbon gets a bright highlight edge, every ribbon a shaded side.
 ## 2026-12-18 · Claude · Ledge teeter removed (visual only, no GV change)
 
 - **Jarred:** lose the teeter; too distracting, and ending a turn mid-teeter left the arms spinning forever.
