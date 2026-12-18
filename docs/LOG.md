@@ -6,6 +6,10 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-18 · Claude · Duotone presents (branch `festive/xmas`)
+
+- **Jarred:** more duotone: gold with dark gold ribbon, green with dark green, etc.
+- Presents are now one hue each: paper in the category colour (lighter lid, darker base), ribbon and bow in a dark shade of it, no ribbon glow. Gold paper leans warmer than the Heavy lamp colour so it reads gold rather than yellow under the fog. Red/green paper dropped.
 ## 2026-12-18 · Claude · Crate colours delineated (branch `festive/xmas`)
 
 - **Jarred:** gold should look gold, green should look green.
