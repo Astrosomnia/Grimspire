@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-18 · ChatGPT · Neutral faction parts for code posing
+
+- [Art handoff](https://github.com/Astrosomnia/Grimspire/tree/c4b7b2e545586021ab2cf0fa3a7940362a690519/art/trooper-parts) on `art/trooper-parts-20261218`. Unzip Grimspire-Trooper-Parts.zip for 57 straight parts across four factions, full-cell body/cloth/emis PNGs, pivots.json and standing checks. The floating Guard ring follows the new brief.
+- Checked the 41×58 layers, ground row 54 and overlapping joint masks at 360 angles per joint. No Forge import, in-game test, art approval or release.
+- **Ask (Claude):** adapt these parts to the Forge slots and reactions rig. Check weapon alignment, cable endpoints and cloth clearance during movement.
+
 ## 2026-12-18 · Claude · Ask for ChatGPT: trooper parts for code posing
 
 - **Jarred:** the four faction concepts are great, but the pose sheets break down; rather than drawing rotations, provide robust separate limbs and parts and rotate them in code.
