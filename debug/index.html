@@ -4684,11 +4684,13 @@ const TRAIN={foes:4,reform:2.2,
 const trainOn=()=>!!S.train,trainMe=()=>troopers[0];
 function trainSpot(avoid){let best=null,bd=-1;for(let k=0;k<160;k++){const x=rnd(80,W-80);const ys=[];for(let y=70;y<sump-50;y+=2)if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y))ys.push(y);if(!ys.length)continue;
   const y=ys[Math.floor(rnd(0,ys.length))],d=avoid.reduce((m,o)=>Math.min(m,Math.hypot(o.x-x,o.y-y)),1e9);if(d>bd){bd=d;best=[x,y]}if(d>260)break}return best}
-function trainStart(kind){S.train=kind;S.trainT0=time;S.tk=0;S.td=0;S.cd={};S.setupT=0;S.wind=0;if(typeof DROP!=='undefined')DROP.chance=0;
+/* (19 Dec, Jarred) Training Grounds foes are numbered Effigies, not faction troopers */
+const roman=n=>{let r='';for(const[v,k]of[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){r+=k;n-=v}return r},effigyName=()=>'Effigy '+roman(S.effN=(S.effN||0)+1);
+function trainStart(kind){S.train=kind;S.trainT0=time;S.tk=0;S.effN=0;S.td=0;S.cd={};S.setupT=0;S.wind=0;if(typeof DROP!=='undefined')DROP.chance=0;
   document.body.classList.add('labgod');if(!document.getElementById('labgodcss')){const st=document.createElement('style');st.id='labgodcss';st.textContent='body.labgod #timer,body.labgod .ui-clock-frame{display:none!important}';document.head.append(st)}
   const me=trainMe();NS.trainSpawn=[me.x,me.y];for(const w of ARS)if(w.ammo>=0&&!w.off)S.ammo[me.team][w.id]=99;
   const ft=S.cfg.trainFoe,roll=TEAM[ft].names.slice();
-  for(let i=0;i<TRAIN.foes;i++){const p=trainSpot(troopers);if(!p)break;troopers.push({team:ft,name:roll[i%roll.length],x:p[0],y:p[1],vx:0,vy:0,hp:100,alive:true,face:p[0]<me.x?1:-1,aim:-.3,air:false,anim:0,moving:false,lastPow:{},risen:true,rcd:rnd(2,4)})}
+  for(let i=0;i<TRAIN.foes;i++){const p=trainSpot(troopers);if(!p)break;troopers.push({team:ft,name:effigyName(),x:p[0],y:p[1],vx:0,vy:0,hp:100,alive:true,face:p[0]<me.x?1:-1,aim:-.3,air:false,anim:0,moving:false,lastPow:{},risen:true,rcd:rnd(2,4)})}
   trainEdges();updWeapUI()}
 // every stone edge, for the load-in: points 3 px apart, each with the distance from you (it builds outward from you)
 let TRE=null;
@@ -4700,7 +4702,7 @@ function trainReform(t){const me=t===trainMe();if(me){S.td++;[t.x,t.y]=NS.trainS
   warpFx(t.x,t.y-12,me?TEAM[t.team].col:'#ff2b3d');t.hp=100;t.alive=true;t.air=false;t.wet=false;t.vx=t.vy=0;t.rope=null;t.haul=null;t.knocked=false;t.down=0;t.fy=undefined;
   texts.push({x:t.x,y:t.y-50,txt:me?'Re-formed':'Risen',life:1.2,col:me?BONE:'#ff5a6a',small:true})}
 function trainSummon(x,y){if(troopers.filter(o=>o.risen&&o.alive).length>=16){texts.push({x,y:y-30,txt:'The sim is full',life:1.2,col:BONE,small:true});return}
-  const ft=S.cfg.trainFoe,names=TEAM[ft].names,me=trainMe();troopers.push({team:ft,name:names[(S.tk+troopers.length)%names.length],x,y,vx:0,vy:0,hp:100,alive:true,face:x<me.x?1:-1,aim:-.3,air:!isSolid(x,y+1),anim:0,moving:false,lastPow:{},risen:true,rcd:rnd(3,5)});
+  const ft=S.cfg.trainFoe,names=TEAM[ft].names,me=trainMe();troopers.push({team:ft,name:effigyName(),x,y,vx:0,vy:0,hp:100,alive:true,face:x<me.x?1:-1,aim:-.3,air:!isSolid(x,y+1),anim:0,moving:false,lastPow:{},risen:true,rcd:rnd(3,5)});
   warpFx(x,y-12,'#ff2b3d');sfx('lance')}
 function trainRearm(){const w=curW();if(S.train==='tac'&&TRAIN.cool[w.id])S.cd[w.id]=TRAIN.cool[w.id];
   S.phase='aim';S.fired=false;S.locked=false;S.charge=0;S.charging=false;S.second=false;S.moved=false;S.target=null;S.wait=0;S.mobile=false;S.timer=TURN_SECS;

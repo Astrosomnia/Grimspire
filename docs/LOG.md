@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-19 · Claude · Training Grounds foes are Effigies
+
+- **Jarred:** the Risen on the Training Grounds should have CPU-style names, not faction names. Picked "Effigy".
+- **Change:** `effigyName()` numbers them in Roman numerals per session (Effigy I, II, III…), for the starting foes and for summoned Risen. Checked in a Free Fire start: Effigy I–IV.
+
+---
+
 ## 2026-12-19 · Claude · A beat on the hit before the retreat (GV 93)
 
 - **Jarred:** the Grave Moth snaps back to the player the moment it hits or burns out, so you don't see the hit; every weapon should hold a beat.
