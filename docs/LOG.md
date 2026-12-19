@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · Doomsday Shell from the launcher; Rapture cross (GV 98)
+
+- **Jarred:** the Doomsday Shell should be the regular launcher firing the Doomsday Shell asset, with a glow; Rapture needs something in hand, a cross for now.
+- **Doomsday Shell:** `HELD.nuke` is now `mortar` (troopers hold the launcher; muzzle point follows it, hence the GV bump). In flight the shell draws as the `nuke` art at 0.75×, pointed along its velocity, with a pulsing orange-red glow and halo.
+- **Rapture:** the arm raises to -1.3 rad and holds a plain code-drawn cross upright (bone with a soft gold glow) via `relicHold`; placeholder until there's art.
+- Checked in still renders. Art tests (alignment, render, categories) pass; dsim/dsim2 identical across runs.
+
+---
+
 ## 2026-12-20 · Claude · Rapture: they dissolve, no death animation (GV 97); art tests green again
 
 - **Jarred:** no death animation; the float is the farewell. Float up and dissolve into particles, smoothly.
