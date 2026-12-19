@@ -385,14 +385,14 @@ body.intitle #dbg{display:none}
 <button id="recenter" type="button" hidden>Recenter</button>
 
 <div id="desk">
-  <div class="drow"><button class="wchip" id="dArs" type="button">Plasma Mortar <em>∞</em></button><button class="wchip fz" id="dFuse" type="button" hidden>Fuse 3s</button></div>
+  <div class="drow"><button class="wchip" id="dArs" type="button">Pyre Mortar <em>∞</em></button><button class="wchip fz" id="dFuse" type="button" hidden>Fuse 3s</button></div>
   <div class="keys" id="keyHint"><b>← →</b> move · <b>↑ ↓</b> aim · hold <b>Space</b> to charge · <b>Enter</b> jump · <b>Tab</b> arsenal · <b>X</b> switch trooper · <b>1–5</b> fuse · mouse to the edge pans · scroll to zoom · <b>C</b> recenter · <b>Esc</b> pause · <b>?</b> keys</div>
 </div>
 
 <div id="touch">
   <div class="slider h" id="sWalk" aria-label="Move"><span></span><i></i><b>MOVE</b></div>
   <div class="slider v" id="sAim" aria-label="Aim"><span></span><i></i><b>AIM</b></div>
-  <button id="bArs" type="button">Plasma Mortar</button>
+  <button id="bArs" type="button">Pyre Mortar</button>
   <button id="bFuse" type="button" hidden>Fuse 3s</button>
   <button class="rbtn" id="bSwap" type="button" hidden aria-label="Switch trooper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 3v5h-5"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 21v-5h5"/></svg><small>×2</small></button>
   <button class="rbtn" id="bJump" data-k="jump" type="button">JUMP</button>
@@ -544,32 +544,32 @@ const FACDESC=['Magenta. The old guard of the ward.','Cyan. Hymns and plasma.','
 const NEON={cyan:[63,243,255],mag:[255,46,136],amber:[255,165,40],acid:[160,255,70],ice:[185,212,255]};
 const FIRE=[255,160,60];
 const ARS=[
-  {id:'mortar',name:'Plasma Mortar',cat:'Artillery',kind:'shell',ammo:-1,charge:true,speed:900,wind:true,r:40,dmg:48,desc:'Lobbed plasma shell. Wind bends it.'},
+  {id:'mortar',name:'Pyre Mortar',cat:'Artillery',kind:'shell',ammo:-1,charge:true,speed:900,wind:true,r:40,dmg:48,desc:'Lobbed plasma shell. Wind bends it.'},
   {id:'frag',name:'Frag Charge',cat:'Artillery',kind:'grenade',ammo:-1,charge:true,speed:620,fuse:3,r:44,dmg:52,desc:'A bouncing grenade. Set the fuse from 1 to 5 seconds.'},
   {id:'bell',name:'Tolling Bell',cat:'Artillery',kind:'shell',ammo:2,charge:true,speed:780,wind:true,r:40,dmg:10,toll:true,desc:'Rings out, breaks nothing. Throws anyone near it off their feet.'},
-  {id:'rail',name:'Rail Carbine',cat:'Guns',kind:'rail',ammo:-1,shots:2,desc:'Two dead-straight slugs. Each ends in a small blast.'},
-  {id:'scatter',name:'Scatter Gun',cat:'Guns',kind:'scatter',ammo:1,shots:2,desc:'Two blasts of buckshot. Brutal up close.'},
-  {id:'bolter',name:'Dakka Bolter',cat:'Guns',kind:'burst',ammo:1,desc:'Fourteen rounds of spray. Keep it on them.'},
-  {id:'las',name:'Las Burner',cat:'Guns',kind:'beam',ammo:1,desc:'A burning beam. Cuts straight through cover.'},
+  {id:'rail',name:'Lancet Rifle',cat:'Guns',kind:'rail',ammo:-1,shots:2,desc:'Two dead-straight slugs. Each ends in a small blast.'},
+  {id:'scatter',name:'Last Rites',cat:'Guns',kind:'scatter',ammo:1,shots:2,desc:'Two blasts of buckshot. Brutal up close.'},
+  {id:'bolter',name:'Litany Gun',cat:'Guns',kind:'burst',ammo:1,desc:'Fourteen rounds of spray. Keep it on them.'},
+  {id:'las',name:'Vesper Beam',cat:'Guns',kind:'beam',ammo:1,desc:'A burning beam. Cuts straight through cover.'},
   {id:'flamer',name:'Promethium Flamer',short:'Flamer',cat:'Guns',kind:'flame',ammo:1,desc:'A hose of burning promethium. Washes over groups and leaves the ground alight.'},
   {id:'moth',name:'Grave Moth',short:'Moth',cat:'Relics',kind:'moth',ammo:1,dmg:45,desc:'Hunts the nearest enemy through the open air. One hard hit, no blast.'},
   {id:'hook',name:'Penitent Hook',short:'Hook',cat:'Guns',kind:'hook',ammo:2,off:true,/* (15 Dec, Jarred) cut */dmg:12,desc:'A barbed chain, dead straight. Hooks the first trooper it hits and drags them to you, off whatever they were standing on.'},
   {id:'chain',name:'Chainblade',cat:'Melee',kind:'saw',ammo:-1,dmg:4,desc:'Revs for 3 seconds while you walk. The last bite staggers.'},
   {id:'fist',name:'Thunder Fist',cat:'Melee',kind:'melee',ammo:-1,dmg:30,knock:620,desc:'An uppercut. Launches them skyward.'},
-  {id:'sun',name:'Antimatter Grenade',cat:'Artillery',kind:'grenade',ammo:1,charge:true,speed:560,fuse:4,r:88,dmg:72,desc:'Collapses in on itself, then bursts. Same fuse as the Frag.'},
+  {id:'sun',name:'Void Orb',cat:'Artillery',kind:'grenade',ammo:1,charge:true,speed:560,fuse:4,r:88,dmg:72,desc:'Collapses in on itself, then bursts. Same fuse as the Frag Charge.'},
   {id:'mine',name:'Fusion Mine',cat:'Relics',kind:'mine',ammo:1,r:88,dmg:72,desc:'Drop it and run. Arms in 3 seconds, then blows when anyone comes close.'},
   {id:'lance',name:'Orbital Lance',cat:'Wrath',kind:'target',ammo:0,r:52,dmg:55,desc:'Pick a spot. The sky answers.'},
   {id:'nuke',name:'Doomsday Shell',cat:'Wrath',kind:'shell',ammo:0,charge:true,speed:760,wind:true,r:125,dmg:80,nuke:true,desc:'Ends arguments. Raises the sump and poisons the crater.'},
-  {id:'buster',name:'Bunker Buster',cat:'Artillery',kind:'shell',ammo:1,charge:true,speed:820,wind:true,r:46,dmg:62,bore:true,desc:'Bores down through stone, then blows. Nowhere underground is safe.'},
-  {id:'minigun',name:'Minigun',cat:'Guns',kind:'mini',ammo:0,dmg:1,desc:'Seventy-five rounds. It climbs, so hold it down.'},
-  {id:'sentry',name:'Sentry Turret',cat:'Relics',kind:'sentry',ammo:0,off:true,dmg:4,desc:'Keeps watch. Fires at the nearest enemy each turn, and at anyone who walks into it.'},
+  {id:'buster',name:'Breacher',cat:'Artillery',kind:'shell',ammo:1,charge:true,speed:820,wind:true,r:46,dmg:62,bore:true,desc:'Bores down through stone, then blows. Nowhere underground is safe.'},
+  {id:'minigun',name:'Dirge Cannon',cat:'Guns',kind:'mini',ammo:0,dmg:1,desc:'Seventy-five rounds. It climbs, so hold it down.'},
+  {id:'sentry',name:'Sentinel',cat:'Relics',kind:'sentry',ammo:0,off:true,dmg:4,desc:'Keeps watch. Fires at the nearest enemy each turn, and at anyone who walks into it.'},
   {id:'cherub',name:'Cherub',cat:'Relics',kind:'cherub',ammo:0,r:56,dmg:58,desc:'Fly it anywhere for 7 seconds. It blows on the first trooper it touches, or when you fire.'},
   {id:'votive',name:'Votive Charge',short:'Votive',cat:'Relics',kind:'votive',ammo:1,charge:true,speed:520,r:40,dmg:50,carve:64,desc:'Sticks to stone or skin. Set it off now, or on a later turn.'},
-  {id:'drone',name:'Tracked Drone',cat:'Relics',kind:'drone',ammo:0,off:true,/* (14 Dec, Claude) retired for the Cherub: the levels are too vertical for tracks */r:62,dmg:65,desc:'Rolls on its own for 8s. Steer it, jump to hop. Fire to detonate.'},
+  {id:'drone',name:'Pilgrim',cat:'Relics',kind:'drone',ammo:0,off:true,/* (14 Dec, Claude) retired for the Cherub: the levels are too vertical for tracks */r:62,dmg:65,desc:'Rolls on its own for 8s. Steer it, jump to hop. Fire to detonate.'},
   {id:'pod',name:'Godfall',cat:'Wrath',kind:'pod',ammo:0,r:70,dmg:55,desc:'Climb in and launch. Come down on top of them.'},
   {id:'rope',name:'Rappel Wire',cat:'Tools',kind:'rope',ammo:5,off:true,/* (15 Dec, Jarred) the Grapnel replaces it */desc:'Aim up and fire to grapple stone overhead, or face a ledge and fire to rappel off it. Reel, swing, fire to release.'},
   {id:'grapnel',name:'Grapnel',cat:'Tools',kind:'grapnel',ammo:5,charge:true,speed:640,desc:'Lob a hook over a ledge. It hauls you up, and a miss costs nothing.'},
-  {id:'jet',name:'Jump Pack',cat:'Tools',kind:'jet',ammo:2,desc:'Hold fire to fly. Doesn\'t end your turn.'},
+  {id:'jet',name:'Seraph Pack',cat:'Tools',kind:'jet',ammo:2,desc:'Hold fire to fly. Doesn\'t end your turn.'},
   {id:'cutter',name:'Plasma Cutter',cat:'Tools',kind:'cutter',ammo:5,desc:'Bores a tunnel where you aim. Burns whoever\'s in front.'},
   {id:'fab',name:'Fabricator',cat:'Tools',kind:'build',ammo:3,desc:'Prints a girder within reach. Keys 1 and 2 set the span.'},
   {id:'risen',name:'Summon Risen',short:'Risen',cat:'Tools',kind:'warp',ammo:0,train:true,desc:'Training only. Pick a spot anywhere and a Risen builds itself there.'},

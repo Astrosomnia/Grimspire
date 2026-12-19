@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-19 · Claude · Weapon renames
+
+- **Jarred:** names should be on theme without trying too hard. The rule that emerged: one evocative word plus one plain word that says what it does (or a single plain-English word).
+- **Renamed (display names only; ids, art slots and numbers unchanged):** Plasma Mortar → Pyre Mortar, Rail Carbine → Lancet Rifle, Scatter Gun → Last Rites, Dakka Bolter → Litany Gun, Las Burner → Vesper Beam, Antimatter Grenade → Void Orb, Bunker Buster → Breacher, Minigun → Dirge Cannon, Sentry Turret → Sentinel, Tracked Drone → Pilgrim, Jump Pack → Seraph Pack. Fusion Mine kept. Balance Sheet names updated to match.
+- **Notes:** Jarred loves "Last Rites" and may move it to another weapon later. Litany Gun is "for now". Forge asset names in `LAB_PAYLOAD` still use the old names (Forge-owned, not touched).
+
+---
+
 ## 2026-12-19 · Claude · Training Grounds foes are Effigies
 
 - **Jarred:** the Risen on the Training Grounds should have CPU-style names, not faction names. Picked "Effigy".
