@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-19 · Claude · A beat on the hit before the retreat (GV 93)
+
+- **Jarred:** the Grave Moth snaps back to the player the moment it hits or burns out, so you don't see the hit; every weapon should hold a beat.
+- **Fix:** while resolving, the sim remembers where the thing the camera follows is (last shell, moth, drone, cherub, pod, hook midpoint, strike). When it ends, the turn holds `RESOLVE_BEAT` (0.7 s) before the retreat, and the camera parks on that spot (after the punch, death, fling and blast cams, which still win). Cleared on retreat and on next turn.
+- **Checks:** CPU game: retreat starts 0.7–2.4 s after the last shell is gone (longer when deaths play out). dsim/dsim2 identical across runs.
+
+---
+
 ## 2026-12-18 · Claude · Ledge teeter removed (visual only, no GV change)
 
 - **Jarred:** lose the teeter; too distracting, and ending a turn mid-teeter left the arms spinning forever.

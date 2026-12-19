@@ -4164,6 +4164,7 @@ function updParts(dt){
   for(let i=graves.length-1;i>=0;i--){const g=graves[i];if(g.body){g.dt=(g.dt||0)+dt;const u=(g.dt-1.1)/1.8;if(u>0&&u<1&&Math.random()<.7)parts.push({k:'mote',x:g.x+rnd(-11,11),y:g.y-rnd(0,8)*(1-u),vx:rnd(-8,8),vy:rnd(-30,-8),life:rnd(.6,1.4),max:1.4,col:TEAM[g.team].col});if(u>=1)g.body=null}if(g.rise!==undefined&&g.rise<1)g.rise=Math.min(1,g.rise+dt*1.6);if(!isSolid(g.x,g.y+1)){g.vy+=G*dt;g.y+=g.vy*dt;if(g.y>sump)graves.splice(i,1)}else g.vy=0}
   shake=Math.max(0,shake-dt*30);flash=Math.max(0,flash-dt*2.6);boom.t-=dt;
 }
+const RESOLVE_BEAT=.7;
 const settled=()=>!S.flood&&!S.saw&&!S.mini&&!S.drone&&!S.pod&&!S.hook&&!S.cherub&&!S.moth&&votives.every(v=>v.stuck&&v.trig<0)&&sentries.every(q=>!q.burst&&!(q.queue&&q.queue.length))&&projs.length===0&&mines.every(m=>m.trig<0&&isSolid(m.x,m.y+1))&&!S.burst&&!S.cut&&!S.strike&&!S.flame&&flames.length===0&&builds.length===0&&ships.length===0&&crates.every(c=>c.landed)
   &&!(S.gasq&&S.gasq.length)&&barrels.every(b=>!b.alive||(b.fuse<0&&isSolid(b.x,b.y+1)))&&troopers.every(t=>!t.alive||(!t.air&&!t.skid&&!(t.crouch>0)));
 
@@ -5156,13 +5157,18 @@ function update(dt){
   for(const tr of troopers)updTrooper(tr,dt);bumpTroopers();statFlings();
   updFlood(dt);updProjs(dt);updEffects(dt);updWard(dt);updZones(dt);updSentries(dt);updSaw(dt);updMini(dt);updDrone(dt);updPod(dt);updHook(dt);updCherub(dt);updMoth(dt);updVotives(dt);updCorpses(dt);updParts(dt);
   if(S.phase==='aim'&&S.second&&settled()){if(S.deathCd>0)S.deathCd-=dt;else{const d=troopers.find(x=>x.alive&&x.hp<=0&&x!==S.active);if(d){killTrooper(d);S.deathCd=2.9}}}
+  /* (19 Dec, Jarred) a beat on the hit: when whatever the camera was following (shell, moth, drone, cherub, hook, strike, pod) ends,
+     the turn holds RESOLVE_BEAT seconds on where it ended before the retreat, so you see the hit land */
+  if(S.phase==='resolve'){const h=S.hook,f=S.moth||S.drone||S.cherub||S.pod||(projs.length?projs[projs.length-1]:null)||(h?{x:(h.x+h.owner.x)/2,y:(h.y+h.owner.y)/2}:null)||(S.strike?{x:S.strike.x,y:S.strike.end||(S.active?S.active.y:H/2)}:null);
+    if(f&&isFinite(f.x)&&isFinite(f.y))S.bf={x:f.x,y:f.y};else if(S.bf){S.beat=RESOLVE_BEAT;S.bfx=S.bf;S.bf=null}}
   if(S.phase==='resolve'||S.phase==='end'){
     if(settled()){
       if(S.deathCd>0)S.deathCd-=dt;
       else{const d=troopers.find(x=>x.alive&&x.hp<=0);
         if(d){killTrooper(d);S.deathCd=2.9}
-        else if(S.phase==='resolve'){if(NS.labTestOn&&S.active&&S.active.alive)labRearm();else if(S.active&&S.active.alive){S.phase='retreat';S.retreat=3+(S.rb||0)}else S.phase='end';S.wait=0}
-        else{S.wait+=dt;if(S.wait>.7){S.wait=0;nextTurn()}}}
+        else if(S.phase==='resolve'&&S.beat>0){S.beat-=dt}
+        else if(S.phase==='resolve'){S.bf=null;S.beat=0;if(NS.labTestOn&&S.active&&S.active.alive)labRearm();else if(S.active&&S.active.alive){S.phase='retreat';S.retreat=3+(S.rb||0)}else S.phase='end';S.wait=0}
+        else{S.wait+=dt;if(S.wait>.7){S.wait=0;S.bf=null;S.beat=0;nextTurn()}}}
     }else S.wait=0}
   press.clear();
 }
@@ -5201,6 +5207,7 @@ function updCamera(dt){
   else if(boom.t>0){fx=boom.x;fy=boom.y}
   else if(S.pod&&!S.pod.landed&&S.pod.stage!=='build'){const p=S.pod;fx=p.x+p.vx*.12;fy=p.y+clamp(p.vy*.2,-100,150);fast=true;snap=true}
   else if(S.pod){fx=S.pod.x;fy=S.pod.y;fast=true}
+  else if(S.phase==='resolve'&&S.beat>0&&S.bfx){fx=S.bfx.x;fy=S.bfx.y}
   else if(S.camFree){}
   else if(S.drone){fx=S.drone.x;fy=S.drone.y-10}
   else if(S.cherub){fx=S.cherub.x;fy=S.cherub.y}
@@ -5921,7 +5928,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=92;// bump on every release that changes the sim
+const GV=93;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
