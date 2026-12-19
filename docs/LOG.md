@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · Rapture: they dissolve, no death animation (GV 97); art tests green again
+
+- **Jarred:** no death animation; the float is the farewell. Float up and dissolve into particles, smoothly.
+- **Now:** at `RAPT.lift` (1.2 s) the trooper keeps rising and fades out over `RAPT.fade` (0.6 s) while shedding gold motes (`t.dissolve`; the trooper draw multiplies every alpha by `TRA`, declared in the art runtime). Then they're gone: no corpse, no grave, no death cam, no damage number; "<name> is taken". Stats still count the kill. God-mode trooper in Free Fire and the building lab is exempt. Still about 2.5 s a trooper.
+- **Art tests:** `alignment.cjs` had been failing since the reactions went in (`FRAME_DT` undefined in the harness, then the smoothed tilt and get-up arms firing in still renders). Fixed: `FRAME_DT` guarded, tilt is only smoothed in the 1.5 s after a trooper was down, the push-up arms only while recovering, and the squash-turn only when the clock has moved. alignment, render and categories all pass.
+- dsim identical across runs.
+
+---
+
 ## 2026-12-19 · Claude · Rapture: one trooper at a time, floating up (GV 96)
 
 - **Jarred:** give each condemned trooper their own focus moment instead of the pull-back; make the float up cooler (leaning back, arms and legs dangling); make the shaft of light less opaque and more ethereal.
