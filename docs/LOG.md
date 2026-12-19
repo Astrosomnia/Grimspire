@@ -9,7 +9,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 ## 2026-12-19 · Claude · Rapture: one trooper at a time, floating up (GV 96)
 
 - **Jarred:** give each condemned trooper their own focus moment instead of the pull-back; make the float up cooler (leaning back, arms and legs dangling); make the shaft of light less opaque and more ethereal.
-- **Now:** for each in turn, the camera goes to them (`RAPT.pan` 0.7 s), a faint layered shaft of light fades in with motes drifting up, they float up 30 px leaning back with arms and legs hanging and swaying (`t.rapt` in `animPose`/`legPose`, physics paused for them), then at `RAPT.lift` (1.9 s) they're taken: a burst of light and sparks, the body drops and dies with its death cam, and `RAPT.linger` (1.3 s) later the next one starts. The pull-back is gone.
+- **Now:** for each in turn (tuned to ~2.5 s each: pan 0.4, lift 1.4, linger 0.7), the camera goes to them (`RAPT.pan`), a faint layered shaft of light fades in with motes drifting up, they float up 30 px leaning back with arms and legs hanging and swaying (`t.rapt` in `animPose`/`legPose`, physics paused for them), then at `RAPT.lift` (1.9 s) they're taken: a burst of light and sparks, the body drops and dies with its death cam, and `RAPT.linger` (1.3 s) later the next one starts. The pull-back is gone.
 - Checked in test renders at close zoom. dsim identical across runs.
 
 ---
