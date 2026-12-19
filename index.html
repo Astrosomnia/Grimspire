@@ -3050,7 +3050,7 @@ function newGameInner(mode){
     xs.push(x);troopers.push({team,name:roll[team][i],x,y,vx:0,vy:0,hp:100,alive:true,face:x<W/2?1:-1,aim:-.45,air:false,anim:0,moving:false,lastPow:{}});
   }
   for(let tm=0;tm<4;tm++){S.ammo[tm]={};for(const w of ARS)if(w.ammo>=0)S.ammo[tm][w.id]=w.off?0:w.ammo}
-  crates=[];for(const w of NS.sewers||[])if(w.loot)crates.push({x:w.loot.x,y:w.loot.y,vy:0,type:'heavy',landed:false,para:false});ships=[];fires=[];flames=[];mines=[];votives=[];girders=[];zones=[];sentries=[];S.saw=S.mini=S.drone=S.pod=S.hook=S.cherub=S.moth=S.flood=null;S.stag=false;S.turnN=0;S.rnd=0;statsReset();S.events=[];S.ev=null;S.slow=null;S.cine=0;S.punch=null;S.deathCam=null;S.hitstop=0;S.flame=null;
+  crates=[];for(const w of NS.sewers||[])if(w.loot)crates.push({x:w.loot.x,y:w.loot.y,vy:0,type:'heavy',landed:false,para:false});ships=[];fires=[];flames=[];mines=[];votives=[];girders=[];zones=[];sentries=[];S.rapt=null;S.saw=S.mini=S.drone=S.pod=S.hook=S.cherub=S.moth=S.flood=null;S.stag=false;S.turnN=0;S.rnd=0;statsReset();S.events=[];S.ev=null;S.slow=null;S.cine=0;S.punch=null;S.deathCam=null;S.hitstop=0;S.flame=null;
   const n0=S.order.length,first=Math.floor(Math.random()*n0);S.team=S.order[(first+n0-1)%n0];S.ptr=[-1,-1,-1,-1];SDSHOWN=false;SDT=-1e9;S.swapsLeft=[SWAPS,SWAPS,SWAPS,SWAPS];S.swapFrom=-1;S.fuseT=[3,3,3,3];S.weapon=['mortar','mortar','mortar','mortar'];S.lastAtk=['mortar','mortar','mortar','mortar'];S.deathCd=0;S.paused=false;
   $('#ov').hidden=true;$('#end').hidden=true;$('#end').classList.remove('reveal');document.querySelectorAll('.endEdge').forEach(e=>e.remove());$('#pause').hidden=true;document.body.classList.remove('intitle');preloadEnd();
   dressSeed=null;dressWard();if(window.GRIMSPIRE_SET_PIECES)setPiecesPlace();
@@ -3209,7 +3209,7 @@ const ICONS={
 };
 // UI-only raster inventory icons; independent of Forge weapon/simulation assets.
 const UI_ICON_BASE=/\/debug\//.test(location.pathname)?'../':'';
-const UI_ICONS_DATA={"buster":{"scale":1,"x":50,"y":52,"path":"assets/ui/icons/buster.png"},"mortar":{"scale":0.991,"x":49.528,"y":52.8,"path":"assets/ui/icons/mortar.png"},"frag":{"scale":1.20458,"x":50.817,"y":52.412,"path":"assets/ui/icons/frag.png"},"rail":{"scale":1.03016,"x":48.556,"y":50.236,"path":"assets/ui/icons/rail.png"},"scatter":{"scale":0.99201,"x":49.363,"y":57.073,"path":"assets/ui/icons/scatter.png"},"bolter":{"scale":0.987,"x":49.674,"y":55.181,"path":"assets/ui/icons/bolter.png"},"las":{"scale":0.94871,"x":48.548,"y":53.948,"path":"assets/ui/icons/las.png"},"flamer":{"scale":0.8679,"x":49.476,"y":54.656,"path":"assets/ui/icons/flamer.png"},"chain":{"scale":0.95055,"x":49.811,"y":55.201,"path":"assets/ui/icons/chain.png"},"fist":{"scale":1.17563,"x":50.718,"y":51.251,"path":"assets/ui/icons/fist.png"},"sun":{"scale":1.0796,"x":50.292,"y":49.566,"path":"assets/ui/icons/sun.png"},"mine":{"scale":1.06782,"x":49.953,"y":52.903,"path":"assets/ui/icons/mine.png"},"lance":{"scale":0.9991,"x":49.955,"y":49.537,"path":"assets/ui/icons/lance.png"},"nuke":{"scale":1.03505,"x":49.011,"y":53.203,"path":"assets/ui/icons/nuke.png"},"minigun":{"scale":0.91584,"x":49.88,"y":55.41,"path":"assets/ui/icons/minigun.png"},"sentry":{"scale":1.10898,"x":50.119,"y":50.646,"path":"assets/ui/icons/sentry.png"},"drone":{"scale":1.19283,"x":50.713,"y":55.141,"path":"assets/ui/icons/drone.png"},"pod":{"scale":0.88119,"x":49.961,"y":49.861,"path":"assets/ui/icons/pod.png"},"rope":{"scale":0.98008,"x":47.045,"y":52.563,"path":"assets/ui/icons/rope.png"},"jet":{"scale":1.26372,"x":49.926,"y":55.227,"path":"assets/ui/icons/jet.png"},"cutter":{"scale":1.05515,"x":47.571,"y":52.176,"path":"assets/ui/icons/cutter.png"},"fab":{"scale":0.9552,"x":49.949,"y":55.243,"path":"assets/ui/icons/fab.png"},"warp":{"scale":1.14266,"x":51.302,"y":54.41,"path":"assets/ui/icons/warp.png"},"bell":{"scale":1,"x":50,"y":51,"path":"assets/ui/icons/bell.png"},"moth":{"scale":1,"x":50,"y":51,"path":"assets/ui/icons/moth.png"},"cherub":{"scale":1,"x":50,"y":51,"path":"assets/ui/icons/cherub.png"},"grapnel":{"scale":1,"x":50,"y":51,"path":"assets/ui/icons/grapnel.png"},"votive":{"scale":1,"x":50,"y":51,"path":"assets/ui/icons/votive.png"},"votive_primed":{"scale":1,"x":50,"y":51,"path":"assets/ui/icons/votive-primed.png"}};
+const UI_ICONS_DATA={"rapture":{"scale":0.88,"x":50,"y":50,"path":"assets/ui/icons/rapture.png"},"buster":{"scale":1,"x":50,"y":52,"path":"assets/ui/icons/buster.png"},"mortar":{"scale":0.991,"x":49.528,"y":52.8,"path":"assets/ui/icons/mortar.png"},"frag":{"scale":1.20458,"x":50.817,"y":52.412,"path":"assets/ui/icons/frag.png"},"rail":{"scale":1.03016,"x":48.556,"y":50.236,"path":"assets/ui/icons/rail.png"},"scatter":{"scale":0.99201,"x":49.363,"y":57.073,"path":"assets/ui/icons/scatter.png"},"bolter":{"scale":0.987,"x":49.674,"y":55.181,"path":"assets/ui/icons/bolter.png"},"las":{"scale":0.94871,"x":48.548,"y":53.948,"path":"assets/ui/icons/las.png"},"flamer":{"scale":0.8679,"x":49.476,"y":54.656,"path":"assets/ui/icons/flamer.png"},"chain":{"scale":0.95055,"x":49.811,"y":55.201,"path":"assets/ui/icons/chain.png"},"fist":{"scale":1.17563,"x":50.718,"y":51.251,"path":"assets/ui/icons/fist.png"},"sun":{"scale":1.0796,"x":50.292,"y":49.566,"path":"assets/ui/icons/sun.png"},"mine":{"scale":1.06782,"x":49.953,"y":52.903,"path":"assets/ui/icons/mine.png"},"lance":{"scale":0.9991,"x":49.955,"y":49.537,"path":"assets/ui/icons/lance.png"},"nuke":{"scale":1.03505,"x":49.011,"y":53.203,"path":"assets/ui/icons/nuke.png"},"minigun":{"scale":0.91584,"x":49.88,"y":55.41,"path":"assets/ui/icons/minigun.png"},"sentry":{"scale":1.10898,"x":50.119,"y":50.646,"path":"assets/ui/icons/sentry.png"},"drone":{"scale":1.19283,"x":50.713,"y":55.141,"path":"assets/ui/icons/drone.png"},"pod":{"scale":0.88119,"x":49.961,"y":49.861,"path":"assets/ui/icons/pod.png"},"rope":{"scale":0.98008,"x":47.045,"y":52.563,"path":"assets/ui/icons/rope.png"},"jet":{"scale":1.26372,"x":49.926,"y":55.227,"path":"assets/ui/icons/jet.png"},"cutter":{"scale":1.05515,"x":47.571,"y":52.176,"path":"assets/ui/icons/cutter.png"},"fab":{"scale":0.9552,"x":49.949,"y":55.243,"path":"assets/ui/icons/fab.png"},"warp":{"scale":1.14266,"x":51.302,"y":54.41,"path":"assets/ui/icons/warp.png"},"bell":{"scale":1,"x":50,"y":51,"path":"assets/ui/icons/bell.png"},"moth":{"scale":1,"x":50,"y":51,"path":"assets/ui/icons/moth.png"},"cherub":{"scale":1,"x":50,"y":51,"path":"assets/ui/icons/cherub.png"},"grapnel":{"scale":1,"x":50,"y":51,"path":"assets/ui/icons/grapnel.png"},"votive":{"scale":1,"x":50,"y":51,"path":"assets/ui/icons/votive.png"},"votive_primed":{"scale":1,"x":50,"y":51,"path":"assets/ui/icons/votive-primed.png"}};
 const icon=id=>{const a=UI_ICONS_DATA[id];return a?`<span class="ico ui-png" aria-hidden="true" style="--ui-scale:${a.scale};--ui-x:${a.x};--ui-y:${a.y}"><img src="${UI_ICON_BASE+a.path}" alt="" draggable="false"></span>`:`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]||''}</svg>`};
 function uiSelectedWeapon(w,ammo){return `<span class="ui-weapon-tile"><svg viewBox="0 0 80 66" aria-hidden="true"><path d="M10 2H69L78 11V55L69 64H10L2 56V11Z"/></svg>${icon(w.id)}</span><span class="ui-weapon-caption"><span class="ui-weapon-name">${w.short||w.name}</span><span class="ui-weapon-ammo"><b>AMMO</b><em>${ammo}</em></span></span>`}
 
@@ -3416,7 +3416,7 @@ function tryFire(){
     case'hook':{if(t.air)return;useAmmo(w);hookShot(t);finish();return}
     /* (19 Dec, Jarred) Rapture: everyone at or under w.hp is taken, either side. The resolve loop then plays each death in turn */
     case'rapture':{if(t.air)return;useAmmo(w);S.lastAtk[S.team]=S.lastAtk[S.team]||'mortar';const taken=troopers.filter(o=>o.alive&&o.hp>0&&o.hp<=w.hp);
-      for(const o of taken){flashes.push({x:o.x,y:o.y-14,r:70,c:[255,236,170],life:.9,max:.9,i:1.2});for(let i=0;i<14;i++)parts.push({k:'spark',x:o.x+rnd(-6,6),y:o.y-rnd(0,24),vx:rnd(-12,12),vy:rnd(-160,-60),life:rnd(.6,1.2),max:1.2,c:[255,226,150]});hurt(o,o.hp,true)}
+      S.rapt={t:0,done:false,pts:taken.map(o=>({o,x:o.x,y:o.y}))};
       texts.push({x:t.x,y:t.y-60,txt:taken.length?'Rapture':'None are taken',life:2,col:'#ffd76a'});sfx('lance');finish();return}
     case'cherub':{if(t.air)return;useAmmo(w);cherubGiggle();S.cherub={x:t.x+t.face*12,y:t.y-24,vx:t.face*70,vy:-70,t:CHERUB.fuel,anim:0,dir:t.face,ax:0,ay:0,owner:t,stuck:0,lx:t.x,ly:t.y};
       S.fired=true;S.locked=true;S.moved=true;sfx('jet');warpFx(t.x+t.face*12,t.y-24,TEAM[t.team].col);updWeapUI();return}
@@ -4170,7 +4170,14 @@ function updParts(dt){
   shake=Math.max(0,shake-dt*30);flash=Math.max(0,flash-dt*2.6);boom.t-=dt;
 }
 const RESOLVE_BEAT=.7;
-const settled=()=>!S.flood&&!S.saw&&!S.mini&&!S.drone&&!S.pod&&!S.hook&&!S.cherub&&!S.moth&&votives.every(v=>v.stuck&&v.trig<0)&&sentries.every(q=>!q.burst&&!(q.queue&&q.queue.length))&&projs.length===0&&mines.every(m=>m.trig<0&&isSolid(m.x,m.y+1))&&!S.burst&&!S.cut&&!S.strike&&!S.flame&&flames.length===0&&builds.length===0&&ships.length===0&&crates.every(c=>c.landed)
+/* (19 Dec, Jarred) Rapture plays out: the camera pulls back to frame everyone condemned, light comes down on each, and at RAPT.take
+   they are taken (hp to 0); the usual death cams then visit them one by one */
+const RAPT={take:1.2,dur:2};
+function updRapt(dt){const r=S.rapt;if(!r)return;r.t+=dt;
+  if(!r.done&&r.t>=RAPT.take){r.done=true;for(const p of r.pts){const o=p.o;if(!o.alive||o.hp<=0)continue;p.x=o.x;p.y=o.y;
+    flashes.push({x:o.x,y:o.y-14,r:70,c:[255,236,170],life:.9,max:.9,i:1.2});for(let i=0;i<14;i++)parts.push({k:'spark',x:o.x+rnd(-6,6),y:o.y-rnd(0,24),vx:rnd(-12,12),vy:rnd(-160,-60),life:rnd(.6,1.2),max:1.2,c:[255,226,150]});hurt(o,o.hp,true)}}
+  if(r.t>=RAPT.dur)S.rapt=null}
+const settled=()=>!S.rapt&&!S.flood&&!S.saw&&!S.mini&&!S.drone&&!S.pod&&!S.hook&&!S.cherub&&!S.moth&&votives.every(v=>v.stuck&&v.trig<0)&&sentries.every(q=>!q.burst&&!(q.queue&&q.queue.length))&&projs.length===0&&mines.every(m=>m.trig<0&&isSolid(m.x,m.y+1))&&!S.burst&&!S.cut&&!S.strike&&!S.flame&&flames.length===0&&builds.length===0&&ships.length===0&&crates.every(c=>c.landed)
   &&!(S.gasq&&S.gasq.length)&&barrels.every(b=>!b.alive||(b.fuse<0&&isSolid(b.x,b.y+1)))&&troopers.every(t=>!t.alive||(!t.air&&!t.skid&&!(t.crouch>0)));
 
 /* ================= AI ================= */
@@ -5164,7 +5171,7 @@ function update(dt){
   if(S.phase==='aim'&&!held_&&S.armed&&!S.ars){S.timer-=dt;/* (14 Nov) the clock stops while the weapon picker is open */if(S.timer<=0){if(S.charging)launch();else if(!(S.saw||S.mini||S.drone||S.pod||S.cherub||S.moth)){S.phase='end';S.jet=null}}}
   else if(S.phase==='retreat'){S.retreat-=dt;if(S.retreat<=0)S.phase='end'}
   for(const tr of troopers)updTrooper(tr,dt);bumpTroopers();statFlings();
-  updFlood(dt);updProjs(dt);updEffects(dt);updWard(dt);updZones(dt);updSentries(dt);updSaw(dt);updMini(dt);updDrone(dt);updPod(dt);updHook(dt);updCherub(dt);updMoth(dt);updVotives(dt);updCorpses(dt);updParts(dt);
+  updFlood(dt);updProjs(dt);updEffects(dt);updWard(dt);updZones(dt);updSentries(dt);updSaw(dt);updMini(dt);updDrone(dt);updPod(dt);updHook(dt);updCherub(dt);updMoth(dt);updRapt(dt);updVotives(dt);updCorpses(dt);updParts(dt);
   if(S.phase==='aim'&&S.second&&settled()){if(S.deathCd>0)S.deathCd-=dt;else{const d=troopers.find(x=>x.alive&&x.hp<=0&&x!==S.active);if(d){killTrooper(d);S.deathCd=2.9}}}
   /* (19 Dec, Jarred) a beat on the hit: when whatever the camera was following (shell, moth, drone, cherub, hook, strike, pod) ends,
      the turn holds RESOLVE_BEAT seconds on where it ended before the retreat, so you see the hit land */
@@ -5194,7 +5201,10 @@ let camPull=1,punchZ=0,flung=null;
 const flingWorthy=t=>t.alive&&t.knocked&&t.air&&(Math.hypot(t.vx,t.vy)>420||t.vy<-380||t.hp<=0);
 function updCamera(dt){
   {const P=S.punch,pk=P?(P.t<.24?1:Math.max(0,1-(P.t-.24)/.95)):0;punchZ+=(pk-punchZ)*Math.min(1,dt*(pk>punchZ?30:5))}
-  S.cine+=((S.slow?1:0)-S.cine)*Math.min(1,dt*5);{const flying=S.pod&&!S.pod.landed&&S.pod.stage!=='build',fl=!!S.flood;camPull+=((fl?.6:flying?.68:1)-camPull)*Math.min(1,dt*(flying||fl?2:1.4))}scale=baseScale*S.zoom*(1+S.cine*.14)*camPull*(1+punchZ*2.4);
+  S.cine+=((S.slow?1:0)-S.cine)*Math.min(1,dt*5);{const flying=S.pod&&!S.pod.landed&&S.pod.stage!=='build',fl=!!S.flood;let rp=1;const R=S.rapt;
+    if(R&&R.pts.length){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of R.pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
+      const z=baseScale*S.zoom;rp=clamp(Math.min(cw/z/(x1-x0+220),ch/z/(y1-y0+260)),.25,1)}
+    camPull+=((Math.min(rp,fl?.6:flying?.68:1))-camPull)*Math.min(1,dt*(flying||fl||rp<1?2:1.4))}scale=baseScale*S.zoom*(1+S.cine*.14)*camPull*(1+punchZ*2.4);
   const vw=cw/scale,vh=ch/scale,top=70/scale,bot=(coarse?40:70)/scale,live=S.phase!=='title'&&S.phase!=='over';
   // desktop: push the mouse against a screen edge to pan
   if(!coarse&&mouse.in&&live&&!S.paused&&$('#arsenal').hidden){const E=26;
@@ -5203,6 +5213,7 @@ function updCamera(dt){
   let fx=null,fy=null,snap=false,fast=false;
   if(!live){fx=W/2+Math.sin(time*.08)*W*.33;fy=H*.6;snap=true}
   else if(S.punch&&punchZ>.04){fx=S.punch.x;fy=S.punch.y;snap=true;fast=true}
+  else if(S.rapt&&S.rapt.pts.length){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of S.rapt.pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}fx=(x0+x1)/2;fy=(y0+y1)/2-30;snap=true}
   else if(S.deathCam){fx=S.deathCam.x;fy=S.deathCam.y-16;snap=true;fast=true}
   else if(S.train!=='tac'&&(()=>{if(flung&&!(flung.alive&&(flung.air||flung.skid)))flung=null;if(!flung){let b=null,bv=0;for(const t of troopers)if(flingWorthy(t)){const v=Math.hypot(t.vx,t.vy);if(v>bv){bv=v;b=t}}flung=b}return!!flung})()){fx=flung.x+clamp(flung.vx*.28,-200,200);fy=flung.y-14+clamp(flung.vy*.18,-120,120);fast=true;snap=true}
   else if(projs.length&&!(S.train&&projs[projs.length-1].owner!==troopers[0])){const p=projs[projs.length-1],L=shotLand(p);fx=p.x;fy=p.y;fast=true;
@@ -5253,6 +5264,7 @@ function gatherLights(){
     else L.push({x:p.x,y:p.y,r:40,c:TEAM[p.owner.team].rgb,i:Math.sin(time*16)>0?.7:.2,h:0})}
   for(const f of flashes){const a=f.life/f.max;L.push({x:f.x,y:f.y,r:f.r,c:f.c,i:f.i*a,h:.22*a})}
   for(const b of beams){const a=b.life/b.max,n=Math.max(1,Math.hypot(b.x1-b.x0,b.y1-b.y0)/70|0);for(let k=0;k<=n;k++)L.push({x:b.x0+(b.x1-b.x0)*k/n,y:b.y0+(b.y1-b.y0)*k/n,r:90,c:b.c,i:.85*a,h:.06*a})}
+  if(S.rapt)for(const p of S.rapt.pts)L.push({x:p.x,y:p.y-14,r:70,c:[255,220,140],i:.8,h:.05});
   if(S.strike){const s=S.strike;if(s.t<1)L.push({x:s.x,y:(s.end||surf(s.x)),r:60,c:[255,40,40],i:.5+.4*Math.sin(time*20),h:.05});
     else{const a=1-(s.t-1)/.8;for(let y=cam.y;y<(s.end||sump);y+=80)L.push({x:s.x,y,r:170,c:[170,220,255],i:a,h:.12*a})}}
   if(S.cut&&S.active)L.push({x:S.active.x+S.cut.dx*14,y:S.active.y-12+S.cut.dy*14,r:110,c:[255,200,140],i:.9,h:.12});
@@ -5654,6 +5666,10 @@ function render(dt){
   if(S.swing){const sw=S.swing,a=sw.t/.3;ctx.strokeStyle=sw.col;ctx.globalAlpha=a;ctx.lineWidth=3;ctx.shadowColor=sw.col;ctx.shadowBlur=12;ctx.beginPath();
     const st=sw.face>0?-1.2:Math.PI+1.2,en=sw.face>0?.9:Math.PI-.9;ctx.arc(sw.x,sw.y,22,Math.min(st,en),Math.max(st,en));ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1}
   // strike
+  if(S.rapt){const r=S.rapt,a=r.t<RAPT.take?r.t/RAPT.take:Math.max(0,1-(r.t-RAPT.take)/(RAPT.dur-RAPT.take));ctx.globalCompositeOperation='lighter';
+    for(const p of r.pts){const w=(r.t<RAPT.take?4+10*a:14)*(.85+.15*Math.sin(time*18+p.x)),gr=ctx.createLinearGradient(p.x-w,0,p.x+w,0);
+      gr.addColorStop(0,'rgba(255,200,90,0)');gr.addColorStop(.5,`rgba(255,240,190,${.75*a})`);gr.addColorStop(1,'rgba(255,200,90,0)');ctx.fillStyle=gr;ctx.fillRect(p.x-w,cam.y-60,w*2,p.y-cam.y+60)}
+    ctx.globalCompositeOperation='source-over'}
   if(S.strike){const st=S.strike,gy=st.end||surf(st.x);
     if(st.t<1){ctx.strokeStyle=`rgba(255,40,40,${.4+.4*Math.sin(time*30)})`;ctx.lineWidth=1;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(st.x,cam.y-50);ctx.lineTo(st.x,gy);ctx.stroke();ctx.setLineDash([]);
       ctx.beginPath();ctx.arc(st.x,gy,30*(1-st.t)+6,0,Math.PI*2);ctx.stroke()}
@@ -5937,7 +5953,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=94;// bump on every release that changes the sim
+const GV=95;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

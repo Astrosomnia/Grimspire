@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-19 · Claude · Rapture plays out on screen; icon centred (GV 95)
+
+- **Jarred:** the icon is good but sat off-centre in the selected-weapon window; zoomed in, he didn't see anyone get taken.
+- **Icon:** a filled crucifix-and-halo PNG (`assets/ui/icons/rapture.png`) in the style of the other weapon icons, with a `UI_ICONS_DATA` entry, so it centres like the rest.
+- **Moment:** `S.rapt` holds the turn: the camera frames everyone condemned (pulls back as far as 0.25×), gold beams come down on each for `RAPT.take` (1.2 s), then they're taken (flash, sparks, hp to 0) and the beams fade by `RAPT.dur` (2 s); the death cams then visit each in turn. Checked in a test render; on a narrow phone screen a very wide spread can still leave someone at the edge of frame.
+- dsim identical across runs.
+
+---
+
 ## 2026-12-19 · Claude · Rapture: a Wrath weapon that takes the dying (GV 94)
 
 - **Jarred:** a global killer in Wrath, 30 HP for now, crucifix icon for now. Named Rapture (Last Rites stays on the shotgun). Doomsday Shell keeps its name.
