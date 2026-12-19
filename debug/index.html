@@ -567,6 +567,7 @@ const ARS=[
   {id:'cherub',name:'Cherub',cat:'Relics',kind:'cherub',ammo:0,r:56,dmg:58,desc:'Fly it anywhere for 7 seconds. It blows on the first trooper it touches, or when you fire.'},
   {id:'votive',name:'Votive Charge',short:'Votive',cat:'Relics',kind:'votive',ammo:1,charge:true,speed:520,r:40,dmg:50,carve:64,desc:'Sticks to stone or skin. Set it off now, or on a later turn.'},
   {id:'drone',name:'Pilgrim',cat:'Relics',kind:'drone',ammo:0,off:true,/* (14 Dec, Claude) retired for the Cherub: the levels are too vertical for tracks */r:62,dmg:65,desc:'Rolls on its own for 8s. Steer it, jump to hop. Fire to detonate.'},
+  {id:'rapture',name:'Rapture',cat:'Wrath',kind:'rapture',ammo:0,hp:30,desc:'Every trooper on the map at 30 health or less is taken. Yours too.'},
   {id:'pod',name:'Godfall',cat:'Wrath',kind:'pod',ammo:0,r:70,dmg:55,desc:'Climb in and launch. Come down on top of them.'},
   {id:'rope',name:'Rappel Wire',cat:'Tools',kind:'rope',ammo:5,off:true,/* (15 Dec, Jarred) the Grapnel replaces it */desc:'Aim up and fire to grapple stone overhead, or face a ledge and fire to rappel off it. Reel, swing, fire to release.'},
   {id:'grapnel',name:'Grapnel',cat:'Tools',kind:'grapnel',ammo:5,charge:true,speed:640,desc:'Lob a hook over a ledge. It hauls you up, and a miss costs nothing.'},
@@ -579,7 +580,7 @@ const ARS=[
 const WP=Object.fromEntries(ARS.map(w=>[w.id,w]));
 const CATS=['Artillery','Guns','Melee','Relics','Wrath','Tools'];
 // the old Heavy set: rare, crate-only things the machine shouldn't waste on a poor shot
-const RARE=new Set(['sun','mine','votive','lance','nuke','buster','minigun','sentry','cherub','drone','pod']);
+const RARE=new Set(['rapture','sun','mine','votive','lance','nuke','buster','minigun','sentry','cherub','drone','pod']);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -3176,6 +3177,7 @@ function updWeapUI(){
 function nukeIcon(){let d='';for(const a of[-90,30,150]){const r=Math.PI/180,p=(ang,rad)=>(12+Math.cos(ang*r)*rad).toFixed(2)+' '+(12+Math.sin(ang*r)*rad).toFixed(2);
   d+=`M${p(a-30,3.4)}L${p(a-30,9.5)}A9.5 9.5 0 0 1 ${p(a+30,9.5)}L${p(a+30,3.4)}A3.4 3.4 0 0 0 ${p(a-30,3.4)}Z`}return`<path d="${d}"/><circle cx="12" cy="12" r="1.3"/>`}
 const ICONS={
+  rapture:'<path d="M12 2.5v19"/><path d="M6.5 7.5h11"/><path d="M9.5 21.5h5"/><circle cx="12" cy="7.5" r="4.2" stroke-dasharray="1.3 1.9"/>',
   mortar:'<path d="M2.5 21h10"/><path d="M4.4 18.6l6.4-6.4 3 3-6.4 6.4z"/><path d="M9.6 18.4l2.1 2.6"/><circle cx="17.6" cy="6.4" r="2.4"/><circle cx="17.6" cy="6.4" r="4.6" stroke-dasharray="1.4 2.2"/><path d="M14.2 9.8l-1.2 1.2"/>',
   frag:'<circle cx="11" cy="14.5" r="6"/><path d="M5 14.5h12M11 8.5v12"/><path d="M13 8.8V5.5l4.5-1.5"/><circle cx="19" cy="4" r="1.4"/>',
   rail:'<path d="M2 12.5h17"/><path d="M5 10h12M5 15h12"/><path d="M19 12.5h3"/><path d="M4 15v3h3v-3"/><path d="M22 11v3"/>',
@@ -3413,6 +3415,10 @@ function tryFire(){
     case'moth':{if(t.air)return;useAmmo(w);let[ox,oy]=lanternAt(t);if(isSolid(ox,oy)){ox=t.x;oy=t.y-14}S.moth={x:ox,y:oy,h:Math.atan2(-1,t.face*.6),t:MOTH.life,age:0,anim:0,owner:t,f:null,ft:0};
       S.lastAtk[S.team]=S.lastAtk[S.team]||'mortar';sfx('zap');finish();return}
     case'hook':{if(t.air)return;useAmmo(w);hookShot(t);finish();return}
+    /* (19 Dec, Jarred) Rapture: everyone at or under w.hp is taken, either side. The resolve loop then plays each death in turn */
+    case'rapture':{if(t.air)return;useAmmo(w);S.lastAtk[S.team]=S.lastAtk[S.team]||'mortar';const taken=troopers.filter(o=>o.alive&&o.hp>0&&o.hp<=w.hp);
+      for(const o of taken){flashes.push({x:o.x,y:o.y-14,r:70,c:[255,236,170],life:.9,max:.9,i:1.2});for(let i=0;i<14;i++)parts.push({k:'spark',x:o.x+rnd(-6,6),y:o.y-rnd(0,24),vx:rnd(-12,12),vy:rnd(-160,-60),life:rnd(.6,1.2),max:1.2,c:[255,226,150]});hurt(o,o.hp,true)}
+      texts.push({x:t.x,y:t.y-60,txt:taken.length?'Rapture':'None are taken',life:2,col:'#ffd76a'});sfx('lance');finish();return}
     case'cherub':{if(t.air)return;useAmmo(w);cherubGiggle();S.cherub={x:t.x+t.face*12,y:t.y-24,vx:t.face*70,vy:-70,t:CHERUB.fuel,anim:0,dir:t.face,ax:0,ay:0,owner:t,stuck:0,lx:t.x,ly:t.y};
       S.fired=true;S.locked=true;S.moved=true;sfx('jet');warpFx(t.x+t.face*12,t.y-24,TEAM[t.team].col);updWeapUI();return}
     case'jet':if(S.usedJet)return;useAmmo(w);S.jet={fuel:3,age:0};S.usedJet=true;t.air=true;t.vy=Math.min(t.vy,-80);t.y-=1;updWeapUI();return;
@@ -4260,6 +4266,8 @@ function* planGen(t,quick){
   const spots=(quick?[{x:t.x,y:t.y,dist:0,crates:[]}]:walkReach(t,danger?Math.max(D.walk,420):D.walk,hasAmmo(WP.rope))).filter(P=>spotRisk(P)<900);
   if(!spots.length)spots.push({x:t.x,y:t.y,dist:0,crates:[]});
   let best=null,bestNH=null,chip=null;const cands=[];const consider=(c,P,extra)=>{c.s+=extra;c.P=P;cands.push(c);if(!best||c.s>best.s)best=c;if(WP[c.w].ammo<0&&(!bestNH||c.s>bestNH.s))bestNH=c};
+  // Rapture doesn't care where you stand either: worth it when it takes more of them than of us
+  if(hasAmmo(WP.rapture)){const acc=newAcc();let n=0;for(const o of troopers)if(o.alive&&o.hp>0&&o.hp<=WP.rapture.hp){hitEst(acc,o,t,o.hp,0);n++}if(n)consider({w:'rapture',s:scoreAcc(acc,true)},spots[0],0)}
   // orbital lance doesn't care where you stand
   if(hasAmmo(WP.lance))for(const e of foes){const acc=newAcc();for(const o of troopers)if(o.alive&&Math.abs(o.x-e.x)<22)hitEst(acc,o,t,25,0);
     estBlast(acc,e.x,Math.min(sump-8,surf(e.x)+30),52,55,t);consider({w:'lance',tx:e.x,s:scoreAcc(acc,true)},spots[0],0)}
@@ -4855,7 +4863,7 @@ const CRATE={arms:{col:'#8fb3dc',rgb:[143,179,220]},heavy:{col:'#ffb21e',rgb:[25
 function collect(c,t){
   let txt;
   if(c.type==='med'){t.hp+=35;txt='+35 health'}
-  else{const pool=c.type==='heavy'?[['sun',35],['mine',35],['votive',25],['lance',20],['nuke',15],['buster',15],['minigun',15],['cherub',20],['pod',15]]:c.type==='arms'?[['scatter',1],['bolter',1],['las',1],['flamer',1],['moth',1]]:[['jet',35],['cutter',30],['fab',25],['warp',20],['grapnel',25]];
+  else{const pool=c.type==='heavy'?[['sun',35],['mine',35],['votive',25],['lance',20],['nuke',15],['rapture',8],['buster',15],['minigun',15],['cherub',20],['pod',15]]:c.type==='arms'?[['scatter',1],['bolter',1],['las',1],['flamer',1],['moth',1]]:[['jet',35],['cutter',30],['fab',25],['warp',20],['grapnel',25]];
     let r=Math.random()*pool.reduce((a,p)=>a+p[1],0),id=pool[0][0];for(const[k,wt]of pool){if(r<wt){id=k;break}r-=wt}const n=c.type==='heavy'?1:id==='cutter'?3:2;/* (21 Nov) rarer crates carry more: guns and tools come in pairs */
     S.ammo[t.team][id]=(S.ammo[t.team][id]||0)+n;txt='+'+WP[id].name+(n>1?' ×'+n:'')}
   texts.push({x:c.x,y:c.y-30,txt,life:2.8,col:CRATE[c.type].col});sparks(c.x,c.y-8,16);sfx('pickup');updWeapUI();
@@ -5930,7 +5938,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=93;// bump on every release that changes the sim
+const GV=94;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

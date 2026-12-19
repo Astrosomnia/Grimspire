@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-19 · Claude · Rapture: a Wrath weapon that takes the dying (GV 94)
+
+- **Jarred:** a global killer in Wrath, 30 HP for now, crucifix icon for now. Named Rapture (Last Rites stays on the shotgun). Doomsday Shell keeps its name.
+- **Built:** `rapture` (kind `rapture`, `hp:30`): no aim; every living trooper at or under 30 HP, either side, is taken (golden flash and rising sparks, then the usual one-by-one death cams). Heavy crates only, weight 8 (Lance 20, Doomsday 15), in `RARE`. Placeholder crucifix SVG icon.
+- **CPU:** scores it like the Lance (kills and damage minus own losses); held for the first 4 turns like other heavies. Test: 5 foes at 20 HP, turn 10 → picks Rapture (score 313).
+- **Checks:** 4 troopers at 25 HP (2 per side) all taken, 80 HP untouched. dsim/dsim2 identical across runs. Balance Sheet: `weapons/rapture` added.
+
+---
+
 ## 2026-12-19 · Claude · Weapon renames
 
 - **Jarred:** names should be on theme without trying too hard. The rule that emerged: one evocative word plus one plain word that says what it does (or a single plain-English word).
