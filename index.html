@@ -3416,7 +3416,7 @@ function tryFire(){
     case'hook':{if(t.air)return;useAmmo(w);hookShot(t);finish();return}
     /* (19 Dec, Jarred) Rapture: everyone at or under w.hp is taken, either side. The resolve loop then plays each death in turn */
     case'rapture':{if(t.air)return;useAmmo(w);S.lastAtk[S.team]=S.lastAtk[S.team]||'mortar';const taken=troopers.filter(o=>o.alive&&o.hp>0&&o.hp<=w.hp);
-      S.rapt={t:0,done:false,pts:taken.map(o=>({o,x:o.x,y:o.y}))};
+      S.rapt={i:0,t:-RAPT.pan,pts:taken.map(o=>({o,x:o.x,y:o.y,done:false}))};
       texts.push({x:t.x,y:t.y-60,txt:taken.length?'Rapture':'None are taken',life:2,col:'#ffd76a'});sfx('lance');finish();return}
     case'cherub':{if(t.air)return;useAmmo(w);cherubGiggle();S.cherub={x:t.x+t.face*12,y:t.y-24,vx:t.face*70,vy:-70,t:CHERUB.fuel,anim:0,dir:t.face,ax:0,ay:0,owner:t,stuck:0,lx:t.x,ly:t.y};
       S.fired=true;S.locked=true;S.moved=true;sfx('jet');warpFx(t.x+t.face*12,t.y-24,TEAM[t.team].col);updWeapUI();return}
@@ -3977,7 +3977,7 @@ function puff(x,y){for(let i=0;i<5;i++)parts.push({k:'smoke',x:x+rnd(-4,4),y:y-2
    brushing lips on a rough wall slides past them instead of standing on them */
 function footing(x,y,s){return isSolid(x+3*s,y)&&!isSolid(x+3*s,y-8)&&!isSolid(x+5*s,y-8)}
 function updTrooper(t,dt){
-  if(!t.alive)return;
+  if(!t.alive)return;if(t.rapt)return;/* held in the light by updRapt */
   if(t.sq)t.sq=Math.max(0,t.sq-dt*3);
   const tt=t.down>0?-(t.downDir||1)*1.45:(t.knocked&&(t.air||t.skid))?clamp(-t.vx/320,-.75,.75):0;
   t.tilt=(t.tilt||0)+(tt-(t.tilt||0))*Math.min(1,dt*(t.down>0?12:6));
@@ -4170,13 +4170,16 @@ function updParts(dt){
   shake=Math.max(0,shake-dt*30);flash=Math.max(0,flash-dt*2.6);boom.t-=dt;
 }
 const RESOLVE_BEAT=.7;
-/* (19 Dec, Jarred) Rapture plays out: the camera pulls back to frame everyone condemned, light comes down on each, and at RAPT.take
-   they are taken (hp to 0); the usual death cams then visit them one by one */
-const RAPT={take:1.2,dur:2};
-function updRapt(dt){const r=S.rapt;if(!r)return;r.t+=dt;
-  if(!r.done&&r.t>=RAPT.take){r.done=true;for(const p of r.pts){const o=p.o;if(!o.alive||o.hp<=0)continue;p.x=o.x;p.y=o.y;
-    flashes.push({x:o.x,y:o.y-14,r:70,c:[255,236,170],life:.9,max:.9,i:1.2});for(let i=0;i<14;i++)parts.push({k:'spark',x:o.x+rnd(-6,6),y:o.y-rnd(0,24),vx:rnd(-12,12),vy:rnd(-160,-60),life:rnd(.6,1.2),max:1.2,c:[255,226,150]});hurt(o,o.hp,true)}}
-  if(r.t>=RAPT.dur)S.rapt=null}
+/* (19 Dec, Jarred) Rapture plays out one trooper at a time: the camera goes to them, a faint shaft of light comes down, they float up
+   leaning back with arms and legs hanging, then they're taken (a burst of light) and the body drops. Then the next. */
+const RAPT={pan:.7,beam:.5,lift:1.9,rise:30,linger:1.3};
+function updRapt(dt){const r=S.rapt;if(!r)return;const p=r.pts[r.i];if(!p){S.rapt=null;return}r.t+=dt;const o=p.o;
+  if(!p.done){if(!o.alive){p.done=true;r.t=RAPT.lift}else{const k=clamp((r.t-.3)/(RAPT.lift-.3),0,1),e=k*k*(3-2*k);
+      o.rapt=Math.max(.001,e);o.vx=o.vy=0;o.air=false;o.x=p.x;o.y=p.y-RAPT.rise*e;
+      if(r.t>=RAPT.lift){p.done=true;o.rapt=0;o.y=p.y;flashes.push({x:o.x,y:o.y-14-RAPT.rise,r:80,c:[255,236,170],life:1,max:1,i:1.3});
+        for(let i=0;i<18;i++)parts.push({k:'spark',x:o.x+rnd(-7,7),y:o.y-RAPT.rise-rnd(0,24),vx:rnd(-14,14),vy:rnd(-170,-60),life:rnd(.7,1.3),max:1.3,c:[255,226,150]});
+        hurt(o,o.hp,true);if(o.alive&&o.hp<=0)killTrooper(o)}}}
+  else if(r.t>=RAPT.lift+RAPT.linger){r.i++;r.t=-RAPT.pan;const n=r.pts[r.i];if(n){n.x=n.o.x;n.y=n.o.y}}}
 const settled=()=>!S.rapt&&!S.flood&&!S.saw&&!S.mini&&!S.drone&&!S.pod&&!S.hook&&!S.cherub&&!S.moth&&votives.every(v=>v.stuck&&v.trig<0)&&sentries.every(q=>!q.burst&&!(q.queue&&q.queue.length))&&projs.length===0&&mines.every(m=>m.trig<0&&isSolid(m.x,m.y+1))&&!S.burst&&!S.cut&&!S.strike&&!S.flame&&flames.length===0&&builds.length===0&&ships.length===0&&crates.every(c=>c.landed)
   &&!(S.gasq&&S.gasq.length)&&barrels.every(b=>!b.alive||(b.fuse<0&&isSolid(b.x,b.y+1)))&&troopers.every(t=>!t.alive||(!t.air&&!t.skid&&!(t.crouch>0)));
 
@@ -5201,10 +5204,7 @@ let camPull=1,punchZ=0,flung=null;
 const flingWorthy=t=>t.alive&&t.knocked&&t.air&&(Math.hypot(t.vx,t.vy)>420||t.vy<-380||t.hp<=0);
 function updCamera(dt){
   {const P=S.punch,pk=P?(P.t<.24?1:Math.max(0,1-(P.t-.24)/.95)):0;punchZ+=(pk-punchZ)*Math.min(1,dt*(pk>punchZ?30:5))}
-  S.cine+=((S.slow?1:0)-S.cine)*Math.min(1,dt*5);{const flying=S.pod&&!S.pod.landed&&S.pod.stage!=='build',fl=!!S.flood;let rp=1;const R=S.rapt;
-    if(R&&R.pts.length){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of R.pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
-      const z=baseScale*S.zoom;rp=clamp(Math.min(cw/z/(x1-x0+220),ch/z/(y1-y0+260)),.25,1)}
-    camPull+=((Math.min(rp,fl?.6:flying?.68:1))-camPull)*Math.min(1,dt*(flying||fl||rp<1?2:1.4))}scale=baseScale*S.zoom*(1+S.cine*.14)*camPull*(1+punchZ*2.4);
+  S.cine+=((S.slow?1:0)-S.cine)*Math.min(1,dt*5);{const flying=S.pod&&!S.pod.landed&&S.pod.stage!=='build',fl=!!S.flood;camPull+=((fl?.6:flying?.68:1)-camPull)*Math.min(1,dt*(flying||fl?2:1.4))}scale=baseScale*S.zoom*(1+S.cine*.14)*camPull*(1+punchZ*2.4);
   const vw=cw/scale,vh=ch/scale,top=70/scale,bot=(coarse?40:70)/scale,live=S.phase!=='title'&&S.phase!=='over';
   // desktop: push the mouse against a screen edge to pan
   if(!coarse&&mouse.in&&live&&!S.paused&&$('#arsenal').hidden){const E=26;
@@ -5213,7 +5213,7 @@ function updCamera(dt){
   let fx=null,fy=null,snap=false,fast=false;
   if(!live){fx=W/2+Math.sin(time*.08)*W*.33;fy=H*.6;snap=true}
   else if(S.punch&&punchZ>.04){fx=S.punch.x;fy=S.punch.y;snap=true;fast=true}
-  else if(S.rapt&&S.rapt.pts.length){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of S.rapt.pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}fx=(x0+x1)/2;fy=(y0+y1)/2-30;snap=true}
+  else if(S.rapt&&S.rapt.pts[S.rapt.i]&&!S.rapt.pts[S.rapt.i].done){const p=S.rapt.pts[S.rapt.i];fx=p.x;fy=p.y-30;snap=true;fast=true}
   else if(S.deathCam){fx=S.deathCam.x;fy=S.deathCam.y-16;snap=true;fast=true}
   else if(S.train!=='tac'&&(()=>{if(flung&&!(flung.alive&&(flung.air||flung.skid)))flung=null;if(!flung){let b=null,bv=0;for(const t of troopers)if(flingWorthy(t)){const v=Math.hypot(t.vx,t.vy);if(v>bv){bv=v;b=t}}flung=b}return!!flung})()){fx=flung.x+clamp(flung.vx*.28,-200,200);fy=flung.y-14+clamp(flung.vy*.18,-120,120);fast=true;snap=true}
   else if(projs.length&&!(S.train&&projs[projs.length-1].owner!==troopers[0])){const p=projs[projs.length-1],L=shotLand(p);fx=p.x;fy=p.y;fast=true;
@@ -5264,7 +5264,7 @@ function gatherLights(){
     else L.push({x:p.x,y:p.y,r:40,c:TEAM[p.owner.team].rgb,i:Math.sin(time*16)>0?.7:.2,h:0})}
   for(const f of flashes){const a=f.life/f.max;L.push({x:f.x,y:f.y,r:f.r,c:f.c,i:f.i*a,h:.22*a})}
   for(const b of beams){const a=b.life/b.max,n=Math.max(1,Math.hypot(b.x1-b.x0,b.y1-b.y0)/70|0);for(let k=0;k<=n;k++)L.push({x:b.x0+(b.x1-b.x0)*k/n,y:b.y0+(b.y1-b.y0)*k/n,r:90,c:b.c,i:.85*a,h:.06*a})}
-  if(S.rapt)for(const p of S.rapt.pts)L.push({x:p.x,y:p.y-14,r:70,c:[255,220,140],i:.8,h:.05});
+  if(S.rapt&&S.rapt.pts[S.rapt.i]&&!S.rapt.pts[S.rapt.i].done){const p=S.rapt.pts[S.rapt.i];L.push({x:p.x,y:p.y-30,r:70,c:[255,220,140],i:.7,h:.05})}
   if(S.strike){const s=S.strike;if(s.t<1)L.push({x:s.x,y:(s.end||surf(s.x)),r:60,c:[255,40,40],i:.5+.4*Math.sin(time*20),h:.05});
     else{const a=1-(s.t-1)/.8;for(let y=cam.y;y<(s.end||sump);y+=80)L.push({x:s.x,y,r:170,c:[170,220,255],i:a,h:.12*a})}}
   if(S.cut&&S.active)L.push({x:S.active.x+S.cut.dx*14,y:S.active.y-12+S.cut.dy*14,r:110,c:[255,200,140],i:.9,h:.12});
@@ -5396,6 +5396,7 @@ function troopFrame(t){const T=SPR.T;
 function legPose(t){// [near hip, far hip, near knee, far knee] in radians; + swings forward, knee bend folds the shin back
   if(t.kind!==undefined||t.down>0)return[0,0,0,0];
   if(t.wet){const a=Math.sin(time*4+t.x)*.3;return[a,-a,.5,.5]}
+  if(t.rapt){const w=Math.sin(time*1.4+t.x)*.08*t.rapt;return[.12+w,-.1-w,.3*t.rapt+.05,.25*t.rapt+.05]}
   if(t.air){if(t.knocked){const p=time*11+t.x;return[.45+Math.sin(p)*.6,-.25+Math.sin(p+2.1)*.6,.9+Math.sin(p*.8)*.45,.8+Math.sin(p*.8+1.6)*.45]}/* (18 Dec) knocked: legs kick */
     return t.vy<0?[.7,-.1,1.1,.6]:[.3,-.35,.35,.5]}
   if(t.crouch>0)return[.35,-.15,.7,.5];
@@ -5482,6 +5483,8 @@ const VIS=new WeakMap(),HITFX=new WeakMap();
 function animPose(t){let v=VIS.get(t);if(!v){v={tl:t.tilt||0,face:t.face,turnT:-9,spin:0,ph:(t.x*7.31)%6.28};VIS.set(t,v)}
   const dt=Math.min(.05,FRAME_DT||.016),P={tilt:0,sx:1,sq:0,free:false,U:0,F:0,U2:0,F2:0,aimAdd:0};
   if(t.kind!==undefined||t.wet||t.haul||t.rope){v.tl=t.tilt||0;v.spin=0;v.face=t.face;P.tilt=v.tl;return P}
+  if(t.rapt){const e=t.rapt,R=armRest(),b=w=>{const q=w-P.tilt;return Math.atan2(Math.sin(q),t.face*Math.cos(q))};v.tl=0;v.spin=0;v.face=t.face;/* Rapture: leaning back, limbs hanging */
+    P.tilt=-t.face*.55*e+Math.sin(time*1.3+v.ph)*.04*e;if(R){P.free=true;const sw=Math.sin(time*1.6+v.ph)*.12;P.U=b(Math.PI/2+.25*t.face)+sw;P.F=P.U+.12;P.U2=b(Math.PI/2+.1*t.face)-sw;P.F2=P.U2+.12}return P}
   // rising off the floor is slower than dropping to it, so getting up reads as a movement
   const tg=t.tilt||0,up=Math.abs(tg)<Math.abs(v.tl)&&!(t.down>0);v.tl+=(tg-v.tl)*Math.min(1,dt*(up?5:30));
   const spd=Math.hypot(t.vx||0,t.vy||0),fl=t.knocked&&(t.air||t.skid)&&!(t.down>0);
@@ -5666,10 +5669,12 @@ function render(dt){
   if(S.swing){const sw=S.swing,a=sw.t/.3;ctx.strokeStyle=sw.col;ctx.globalAlpha=a;ctx.lineWidth=3;ctx.shadowColor=sw.col;ctx.shadowBlur=12;ctx.beginPath();
     const st=sw.face>0?-1.2:Math.PI+1.2,en=sw.face>0?.9:Math.PI-.9;ctx.arc(sw.x,sw.y,22,Math.min(st,en),Math.max(st,en));ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1}
   // strike
-  if(S.rapt){const r=S.rapt,a=r.t<RAPT.take?r.t/RAPT.take:Math.max(0,1-(r.t-RAPT.take)/(RAPT.dur-RAPT.take));ctx.globalCompositeOperation='lighter';
-    for(const p of r.pts){const w=(r.t<RAPT.take?4+10*a:14)*(.85+.15*Math.sin(time*18+p.x)),gr=ctx.createLinearGradient(p.x-w,0,p.x+w,0);
-      gr.addColorStop(0,'rgba(255,200,90,0)');gr.addColorStop(.5,`rgba(255,240,190,${.75*a})`);gr.addColorStop(1,'rgba(255,200,90,0)');ctx.fillStyle=gr;ctx.fillRect(p.x-w,cam.y-60,w*2,p.y-cam.y+60)}
-    ctx.globalCompositeOperation='source-over'}
+  if(S.rapt&&S.rapt.pts[S.rapt.i]){const r=S.rapt,p=r.pts[r.i],up=clamp(r.t/RAPT.beam,0,1),a=p.done?Math.max(0,1-(r.t-RAPT.lift)/.6):up;
+    if(a>0){ctx.globalCompositeOperation='lighter';const top=cam.y-60,bot=p.y+4;
+      for(const[w,al]of[[22,.10],[11,.14],[4,.22]]){const ww=w*(.9+.1*Math.sin(time*3+w)),gr=ctx.createLinearGradient(p.x-ww,0,p.x+ww,0);
+        gr.addColorStop(0,'rgba(255,214,140,0)');gr.addColorStop(.5,`rgba(255,240,205,${al*a})`);gr.addColorStop(1,'rgba(255,214,140,0)');ctx.fillStyle=gr;ctx.fillRect(p.x-ww,top,ww*2,bot-top)}
+      for(let i=0;i<10;i++){const ph=(time*.35+i*.1)%1,yy=bot-(bot-top)*ph*.35,xx=p.x+Math.sin(i*2.3+time*1.7)*9;ctx.fillStyle=`rgba(255,236,190,${.55*a*(1-ph)})`;ctx.fillRect(xx,yy,1.2,1.2)}
+      ctx.globalCompositeOperation='source-over'}}
   if(S.strike){const st=S.strike,gy=st.end||surf(st.x);
     if(st.t<1){ctx.strokeStyle=`rgba(255,40,40,${.4+.4*Math.sin(time*30)})`;ctx.lineWidth=1;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(st.x,cam.y-50);ctx.lineTo(st.x,gy);ctx.stroke();ctx.setLineDash([]);
       ctx.beginPath();ctx.arc(st.x,gy,30*(1-st.t)+6,0,Math.PI*2);ctx.stroke()}
@@ -5953,7 +5958,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=95;// bump on every release that changes the sim
+const GV=96;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
