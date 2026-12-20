@@ -6,6 +6,30 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · The Keep (Room template V1) (branch `ascent`)
+
+- **Jarred:** a V1 of the enclosed room.
+- **The Keep (`GEN_TPL='room'`, ruins terrain, `keep()` beside `tenement()`):** one keep across about three quarters of the map, three storeys 96 px high. Each storey has one or two partitions with a doorway at the floor; a stairwell at alternate ends; sometimes a broken hole in a floor; slit windows; doors at both ends of the ground floor; one or two breaches in the roof so lobs can still get in. Dark back wall, lamps, hanging lights. `NS.tpl={kind:'room',rooms,base,fh,fl,start}`.
+- **Roles:** squad in the ground-floor room at the start end; Peons in rooms on your half (55%) or the far half; shooters on the far half, the Prior on the top floor.
+- **Rules:** Hunt leans to the Keep (×1.5), the Tide away from it (×0.5), and the Bellwarden never goes there (too tall for 96 px storeys). Brief: "Rooms under a roof. Lobs hit the ceiling; shoot straight, bank, or blow through the walls."
+- **Fix (all templates):** `tplStands` scanned every other pixel row, so floors on an odd row were missed and squads got scattered. It now scans every row.
+- **Checked:** renders on floors 1–3; squad lands together in its room; the machine played all four floors (boss forced) with no errors; map hashes and sim unchanged.
+- **Next:** draw it with the Building lab's parts instead of plain masonry; more room shapes (a long hall, a tower of rooms).
+
+---
+
+## 2026-12-21 · Claude · The Climb template; templates chosen by rules (branch `ascent`)
+
+- **Jarred:** next step is more map types, randomly dispersed. Started with the Climb.
+- **The Climb (`GEN_TPL='climb'`, drowned kit):** you start low on a rock by the water; a staircase of 3–5 towers rises away from you, each top a step higher (330–370 down to 110–150), joined by a diagonal (K14–K16), a raised nave (K07) or a bare gap. Mirrored half the time. `NS.tpl={kind:'climb',low,steps}`.
+- **Roles:** squad starts on the low rock and first step; Peons take the middle steps or near the top; shooters the top two; the Prior and the Bellwarden the top.
+- **Brief line:** "You start by the water. They hold the steps above you. Grapnel, pack, or build your way up."
+- **Choosing templates:** never the same twice in a row; a named template at most twice a run; the two roads always differ; Tide leans to the Climb (×2.5), Hunt to the Bridge (×1.5), the Bellwarden to either (×1.3). The Climb is in the test builds' template list.
+- **Checked:** renders on floors 1, 3 and 4 (mirrored and not); the machine played all four floors on it with no errors; map hashes match for normal maps; sim identical. No GV bump: only Ascent maps change.
+- **Watch:** Tide on the Climb starts you by the water; it may be harsh.
+
+---
+
 ## 2026-12-21 · Claude · Bellwarden: breakable pods and gun, then rage (branch `ascent`, GV 102)
 
 - **Jarred:** the parts should break; when the weapons are gone it gets angrier, jumping and slamming (TBD). Kept on its own branch so the other window's work on `ascent` isn't touched.
