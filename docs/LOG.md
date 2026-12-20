@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · Ascent experiments: choose your trooper (ChatGPT's PR 15), grouped placement, test builds (branch `ascent`)
+
+- **Jarred / ChatGPT:** stop growing the upgrade list and test the thesis: give the player agency over who acts, place Effigies so the mods have something to bite on, and hand over whole builds to see if they feel different. Enemy behaviour (an enemy phase) next.
+- **Choose your trooper:** ChatGPT's patch from PR 15 (`codex/ascent-free-switch`) applied as written: in the Ascent, X / the swap button cycle freely (∞ badge) before you move or fire, through anyone but the trooper who acted last ("Free switch · <name> resting"); a lone survivor keeps acting; the next turn rotates from your final choice; multiplayer and the machine keep the paid swaps. Its test `tools/test/ascent-switch.cjs` added (75 roster cases pass). The draft PR itself carries only the patch; nothing else needed from it.
+- **Grouped placement (`gtAnchors`, `gtNear`):** each floor picks up to two anchor spots away from your squad, scored for the waterline, a wall to slam into, a thin bridge and room to stand; Effigies are dealt out between them in tight groups. Toggle "Group the Effigies" in the test panel (on by default); off is the old spread.
+- **Test builds:** Training Grounds → "Ascent test builds": pick a build (Kineticist, Drowned, Executioner, Meteor, Demolitionist; `GT_BUILDS`) and a floor, start with the whole build, full squad, no starting pick. Test builds use the same map per floor (`GT_DEV.seed`), so builds compare on identical ground.
+- **Doc:** `docs/ASCENT.md` gains "Where we are": the three things to change (placement, enemy behaviour, squad control), the one-shot fantasy, the honest build check, the experiments in the build and what's next.
+- **Tested:** in a real render, free cycling through all four, then the trooper who acted is skipped next turn; two presets on floor 2 give the same map and placement with different builds; machine runs through the floors with no errors; dsim identical.
+
+---
+
 ## 2026-12-20 · Claude · Full sockets: you choose what goes (branch `ascent`)
 
 - **Jarred:** a fourth mod shouldn't just replace the oldest; give the choice.

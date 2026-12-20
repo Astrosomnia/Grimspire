@@ -29,6 +29,22 @@ Rewards along the way:
 | After floor 2 | Pick a mod or improve one |
 | After floor 3 | Pick a doctrine |
 
+## Where we are (20 Dec, after ChatGPT's second read)
+
+The progression layer is ahead of the game under it. Three things the Ascent inherited from multiplayer need to change before more upgrades matter:
+
+1. **Where Effigies stand.** Spread-out placement (built for fair fights) removes the clusters, lines and walls that Piercing, Cluster, Battering Ram and Undertow need. An Ascent floor can be outrageously unfair either way, and can set up the punchline.
+2. **How they act.** Six Effigies still get one turn between yours, so waves add bodies, not pressure. Next: an enemy phase where simple Effigies all act (Peons advance and claw) and one artillery Effigy shoots.
+3. **How much control you have.** With a fixed rotation some troopers act once a floor. You now choose any trooper but the one who acted last.
+
+**The fantasy is "I can see a shot nobody else would have thought of."** Progression should make one shot do more (kill three, grab a crate, open a route, drop a bridge), not just do more damage. Insta-kills and drowning stay.
+
+**Experiments in the build now:** choose your trooper (ChatGPT's patch, PR 15); grouped placement (toggle); test builds (start any floor with the Kineticist, Drowned, Executioner, Meteor or Demolitionist, same map per floor). **Next:** the enemy phase.
+
+**Honest build check:** Drowned and Kineticist look strong; Demolitionist, Executioner and Vulture need denser fights; Martyr is weak (a quarter of the squad for a small bang); Meteor fights the action economy (the blast that launches you uses your shot).
+
+Look at Into the Breach, Peglin, Shotgun King, Fights in Tight Spaces and SteamWorld Heist for structure; Hades, Isaac and Noita for combinations.
+
 ## Four systems
 
 | System | Changes | Lasts | The player wants |

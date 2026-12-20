@@ -439,7 +439,14 @@ body.intitle #dbg{display:none}
     <div class="pbtns">
       <button class="go" id="tgFree" type="button">Free Fire<span>God mode. Every weapon, no clock, no turns, no limits</span></button>
       <button class="go alt" id="tgTac" type="button">Tactical Sim<span>Real time. Weapons cool down, heavies set up, the Risen shoot back</span></button>
-      <button class="go alt" id="tgAsc" type="button">The Ascent<span>Turn-based. Three floors, one squad, no second chances</span></button>
+      <button class="go alt" id="tgAsc" type="button">The Ascent<span>Turn-based. Four floors, one squad, no second chances</span></button>
+      <details id="gtDev" style="margin-top:4px;font:12px 'Chakra Petch',monospace;color:#9aa6b8"><summary style="cursor:pointer;letter-spacing:.12em;text-transform:uppercase;font-size:10px">Ascent test builds</summary>
+        <div style="display:grid;gap:6px;margin-top:8px">
+          <label>Build <select id="gtDevBuild"><option value="">None (normal run)</option><option value="kin">The Kineticist</option><option value="drown">The Drowned</option><option value="exec">The Executioner</option><option value="meteor">The Meteor</option><option value="demo">The Demolitionist</option></select></label>
+          <label>Floor <select id="gtDevFloor"><option value="1">1 · Purge</option><option value="2">2 · Hunt</option><option value="3">3 · Tide</option><option value="4">4 · The Warden</option></select></label>
+          <label><input type="checkbox" id="gtDevGroup" checked> Group the Effigies (2–3 together, near something to exploit)</label>
+          <button class="go alt" id="gtDevGo" type="button">Start test<span>Skips the starting pick. Full squad, the whole build</span></button>
+        </div></details>
     </div>
   </div>
 </div>
@@ -3068,8 +3075,10 @@ function newGameInner(mode){
   if(S.cfg&&S.cfg.gaunt)gtSetup();
   nextTurn();
 }
-/* squad order, skipping the dead. Select (swap) doesn't move this: see switchTo */
+/* squad order, skipping the dead. paid swaps preserve the order, free Ascent choices advance it */
 function pickNext(team){const list=troopers.filter(t=>t.team===team);
+  // The squad pointer still names the last actor until we advance it. A fresh floor starts at -1.
+  if(S.cfg&&S.cfg.gaunt&&GT&&team===GT.me)GT.resting=list[S.ptr[team]]||null;
   for(let k=1;k<=list.length;k++){const i=(S.ptr[team]+k)%list.length;if(list[i].alive){S.ptr[team]=i;return list[i]}}return null}
 function aliveGroups(){return new Set(troopers.filter(t=>t.alive).map(t=>S.ally?S.ally[t.team]:t.team))}
 function winCheck(){if(NS.labTestOn||S.train)return false;const g=aliveGroups();if(S.cfg&&S.cfg.gaunt&&GT){const L=GT_FLOORS[GT.floor-1],mine=g.has(S.ally[GT.me]);
@@ -3403,15 +3412,19 @@ function updCorpses(dt){for(const c of corpses){if(c.done)continue;c.t+=dt;corps
   corpses=corpses.filter(c=>!c.done)}
 /* (22 Nov, Jarred) Select, the Worms way: SWAPS uses a game per squad. Before you move or fire, tap swap as often as you
    like to cycle through the squad; the first tap of a turn spends a use, coming back to whoever's turn it was refunds it.
-   The order never moves: whoever's turn it was still goes next round, and the trooper you picked keeps their own slot. */
+   For paid swaps the order never moves: whoever's turn it was still goes next round, and the trooper you picked keeps their own slot. */
 const SWAPS=2;
-function canSwitch(cpu){return S.phase==='aim'&&(S.swapped||(S.swapsLeft?S.swapsLeft[S.team]:0)>0)&&!S.moved&&!S.fired&&!S.charging&&!S.jet&&(cpu?isCPU():!isCPU())&&!S.paused&&S.active&&troopers.filter(o=>o.alive&&o.team===S.team).length>1}
+function gtFreeSwitch(){return !!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me&&!isCPU())}
+function switchCandidate(o){return o&&o.alive&&o.team===S.team&&o!==S.active&&(!gtFreeSwitch()||o!==GT.resting)}
+function canSwitch(cpu){return S.phase==='aim'&&!S.moved&&!S.fired&&!S.charging&&!S.jet&&(cpu?isCPU():!isCPU())&&!S.paused&&S.active&&
+  (gtFreeSwitch()||S.swapped||(S.swapsLeft?S.swapsLeft[S.team]:0)>0)&&troopers.some(switchCandidate)}
 function switchTo(o,cpu){if(!canSwitch(cpu))return;const list=troopers.filter(x=>x.team===S.team),n=list.length;
-  if(!o){const ai=list.indexOf(S.active);for(let k=1;k<=n;k++){const c=list[(ai+k)%n];if(c.alive&&c!==S.active){o=c;break}}}
-  if(!o||!o.alive||o===S.active||o.team!==S.team)return;
+  if(!o){const ai=list.indexOf(S.active);for(let k=1;k<=n;k++){const c=list[(ai+k)%n];if(switchCandidate(c)){o=c;break}}}
+  if(!switchCandidate(o)||!list.includes(o))return;
   {const a=S.active;if(a&&S.stag)a.stag=true}/* a stagger stays with its trooper */
   S.stag=!!o.stag;o.stag=false;
-  if(!S.swapped){S.swapFrom=troopers.indexOf(S.active);S.swapped=true;S.swapsLeft[S.team]--;const fi=list.indexOf(S.active);S.ptr[S.team]=(fi-1+n)%n}
+  if(gtFreeSwitch())S.ptr[S.team]=list.indexOf(o); // Next turn rotates from the final selection.
+  else if(!S.swapped){S.swapFrom=troopers.indexOf(S.active);S.swapped=true;S.swapsLeft[S.team]--;const fi=list.indexOf(S.active);S.ptr[S.team]=(fi-1+n)%n}
   else if(troopers.indexOf(o)===S.swapFrom){S.swapped=false;S.swapsLeft[S.team]++;S.ptr[S.team]=list.indexOf(o);S.swapFrom=-1}
   S.active=o;S.camSnap=true;S.camFree=false;
   {const own=o.wpn&&WP[o.wpn];if(own&&hasAmmo(own)&&own.kind!=='jet'&&own.kind!=='rope'&&own.kind!=='grapnel'&&own.kind!=='build')selectWeapon(o.wpn);else if(o.atk&&WP[o.atk])selectWeapon(o.atk)}/* (21 Nov, Lyra) their own weapon */
@@ -4831,12 +4844,13 @@ function gtKit(team){const a=S.active;return GT&&team===GT.foe&&a&&a.team===team
 function gtDmg(t,d){const a=S.active;d=gtDocDmg(t,d);if(GT_SHOT&&GT_SHOT.hail&&t.gtFrost&&t.team===GT.foe)d=Math.round(d*GT_MODW.hail);if(GT&&a&&a.dmgK&&a.team===GT.foe&&t.team===GT.me)return Math.max(1,Math.round(d*a.dmgK));return d}
 function gtWeight(o){if(!GT)return 1;if(o.light)return o.light;if(o.heavy)return o.heavy;if(o.team===GT.me&&GT.perks.includes('boots'))return GT_W.boots;return 1}
 function gtBlessed(){const a=S.active;return!!(GT&&a&&a.team===GT.me&&GT.perks.includes('blast'))}
-function gtStart(){const me=(PREF.su&&PREF.su.me&&PREF.su.me[0])??0;clearTimeout(gtPickTO);
+function gtStart(test){const me=(PREF.su&&PREF.su.me&&PREF.su.me[0])??0;clearTimeout(gtPickTO);
   GT={me,foe:(me+2)%4,floor:1,roster:null,mods:{},docs:[],fallen:[],perks:[],picks:[],inv:{},kills:0,lost:0,t0:time,n:{},found:0};
   $('#trainM').hidden=true;$('#gtPick').hidden=true;$('#end').hidden=true;
+  if(test)return;
   const pick=[];for(const st in GT_MODS){for(let k=0;k<12;k++){const o=gtModOffer(pick.map(p=>p.id).concat(Object.keys(GT_MODS).filter(x=>x!==st).flatMap(x=>Object.keys(GT_MODS[x]).map(i=>x+i))));if(o){pick.push(o);break}}}
   gtChoose('The Ascent','Four floors. Pick a starting mod.',pick,gtFloor)}
-function gtFloor(){const L=GT_FLOORS[GT.floor-1],cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});cfg.squad=4;newGame('cpu',undefined,cfg)}
+function gtFloor(){const L=GT_FLOORS[GT.floor-1],cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});cfg.squad=4;newGame('cpu',GT.build?GT_DEV.seed+GT.floor:undefined,cfg)}
 // runs inside newGameInner, before the first turn
 function gtSetup(){const me=GT.me,fo=GT.foe,L=GT_FLOORS[GT.floor-1];
   const mine=troopers.filter(t=>t.team===me);
@@ -4844,6 +4858,7 @@ function gtSetup(){const me=GT.me,fo=GT.foe,L=GT_FLOORS[GT.floor-1];
   else GT.roster=mine.map(t=>({name:t.name,hp:100}));
   troopers=troopers.filter(t=>t.team!==fo&&!t.gone);
   GT.pend=[];GT.shimmer=false;GT.myTurns=0;
+  GT.anchors=GT_DEV.group?gtAnchors(2):null;GT.ai=0;
   L.foes.forEach((kind,i)=>gtMakeFoe(kind,i>=L.foes.length-(L.late||0)));
   if(L.type==='tide')S.rnd=SD_ROUND;// the sump rises from the first round
   // (20 Dec, Jarred) a small kit, plus whatever you've found and not used. Movement tools refill every floor
@@ -4854,7 +4869,8 @@ function gtMakeFoe(kind,late){const K=GT_FOES[kind],fo=GT.foe;GT.n[kind]=(GT.n[k
     const o={team:fo,name:K.boss||K.prior?K.name:K.name+' '+roman(GT.n[kind]),x:0,y:0,vx:0,vy:0,hp:K.hp,alive:true,face:1,aim:-.45,air:false,anim:0,moving:false,lastPow:{},
       risen:true,gk:kind,kit:K.kit,dmgK:K.dmgK,light:K.light||0,heavy:K.heavy||0,boss:!!K.boss,prior:!!K.prior,gin:0};
     if(late){GT.pend.push(o);return}
-    const p=trainSpot(troopers);if(!p)return;o.x=p[0];o.y=p[1];o.face=p[0]<W/2?1:-1;troopers.push(o)}
+    const A=GT.anchors&&GT.anchors.length?GT.anchors[(GT.ai++)%GT.anchors.length]:null,p=(A&&gtNear(A,troopers.filter(t=>t.team===fo)))||trainSpot(troopers);if(!p)return;
+    o.x=p[0];o.y=p[1];const me=troopers.find(t=>t.team===GT.me);o.face=me?(me.x<o.x?-1:1):p[0]<W/2?1:-1;troopers.push(o)}
 function gtEvents(ev){const toFoe=nextSide(S.team)===GT.foe||!troopers.some(t=>t.alive&&t.team===GT.foe&&t.gin>=1);
   if(GT.shimmer&&GT.pend.length&&toFoe)gtCallIn();
   if(GT.mark&&gtBoss()&&nextSide(S.team)===GT.foe)ev.push('toll');
@@ -5094,6 +5110,33 @@ function gtCrate(c,t){GT.found++;sparks(c.x,c.y-8,16);sfx('pickup');flashes.push
   {const lean=gtList('mortar').length&&Math.random()<.6,pool=lean?GT_ARMS.filter(a=>a[0]!=='buster'):GT_ARMS,ro=gtRoll(pool,(lean?2:3)+qm);if(lean)ro.unshift(GT_ARMS.find(a=>a[0]==='buster'));
   gtCard('Arms crate',gtModLine(),ro.map(([id,n])=>({name:WP[id].name+(n>1?' ×'+n:''),sub:WP[id].desc||'',go:()=>give(id,n)})),CRATE.arms.col)}}
 const gtTxt=v=>typeof v==='function'?v():v;
+
+/* ---- (20 Dec, Jarred + ChatGPT) Ascent test builds: start any floor with a whole build, no RNG, no earning it.
+   Same map per floor while you compare (GT_DEV.seed). If these don't each feel different and fun when handed over,
+   no progression will save them. */
+const GT_BUILDS={
+  kin:{mods:{mortar:[{id:'concuss',tier:3},{id:'wide',tier:2}],frag:[{id:'widec',tier:2},{id:'twin',tier:1}]},docs:['ram','ride','drop'],inv:{bell:3}},
+  drown:{mods:{mortar:[{id:'pull',tier:3},{id:'concuss',tier:2}],frag:[{id:'pull',tier:2}]},docs:['undertaker','ram'],inv:{bell:3,fist:0}},
+  exec:{mods:{rail:[{id:'pierce',tier:3},{id:'ricochet',tier:2},{id:'hot',tier:2}]},docs:['dfa','hang'],inv:{}},
+  meteor:{mods:{mortar:[{id:'concuss',tier:1}]},docs:['drop','dfa','ride'],inv:{jet:4,grapnel:4}},
+  demo:{mods:{mortar:[{id:'cluster',tier:3},{id:'wide',tier:3},{id:'fire',tier:1}],frag:[{id:'split',tier:2}]},docs:['hang'],inv:{buster:3}}};
+const GT_DEV={group:true,seed:41000};// test builds use the same map for each floor, so builds can be compared
+$('#gtDevGo').addEventListener('click',()=>{initAudio();const b=$('#gtDevBuild').value,f=+$('#gtDevFloor').value;GT_DEV.group=$('#gtDevGroup').checked;gtStartTest(b,f)});
+$('#gtDevGroup').addEventListener('change',e=>{GT_DEV.group=e.target.checked});
+function gtStartTest(build,floor){gtStart(true);GT.floor=floor||1;const B=GT_BUILDS[build];
+  if(B){GT.mods=JSON.parse(JSON.stringify(B.mods));for(const st of['mortar','frag','rail'])GT.mods[st]=GT.mods[st]||[];GT.docs=B.docs.slice();for(const id in B.inv)gtAdd(id,B.inv[id]);GT.build=build}
+  gtFloor()}
+/* ---- (20 Dec, ChatGPT experiment 2) grouped placement: Effigies come in clusters of two or three near something you can use:
+   the waterline, a wall to slam them into, a thin bridge. Away from your squad. Off: the old spread-out placement. */
+function gtAnchors(n){const mine=troopers.filter(t=>t.team===GT.me),c=[];
+  for(let k=0;k<260;k++){const x=rnd(90,W-90);const ys=[];for(let y=70;y<sump-30;y+=2)if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y))ys.push(y);if(!ys.length)continue;
+    const y=ys[Math.floor(rnd(0,ys.length))];if(mine.some(t=>Math.hypot(t.x-x,t.y-y)<280))continue;
+    const water=y>sump-120?1.6:0,wall=(isSolid(x-26,y-14)||isSolid(x+26,y-14))?1.1:0,thin=!isSolid(x,y+22)?1.2:0,room=[-30,-15,15,30].filter(d=>isSolid(x+d,y+1)&&!isSolid(x+d,y-2)).length*.25;
+    c.push({x,y,s:water+wall+thin+room+rnd(0,.6)})}
+  c.sort((a,b)=>b.s-a.s);const out=[];for(const gap of[220,140])for(const p of c){if(out.length>=n)break;if(out.every(o=>Math.abs(o.x-p.x)>gap))out.push(p)}return out}
+function gtNear(a,taken){for(let k=0;k<80;k++){const x=a.x+rnd(-70,70);for(let y=Math.max(60,a.y-50);y<Math.min(sump-12,a.y+50);y+=2)
+  if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)&&taken.every(o=>Math.hypot(o.x-x,o.y-y)>16))return[x,y]}return null}
+
 // between floors: a doctrine after floors 1 and 3, a mod (or something else) after floor 2
 const GT_REWARD=['doc','mod','doc'];
 function gtPick(){if(!GT||S.phase!=='over')return;const kind=GT_REWARD[GT.floor-2]||'mod',pick=[];
@@ -6192,13 +6235,14 @@ function updHud(){netHud();{const tc=S.phase==='aim'||S.phase==='retreat'?TEAM[S
     const rl=SD_ROUND-(S.rnd||0),sd=rl<=0?' · sudden death':rl<=2?` · sump rises in ${rl} round${rl>1?'s':''}`:'';
     // no trooper or weapon name (Jarred: too much on screen); only cues the player needs
     const cue=t&&t.haul?['Grapnel','hauling up','jump or fire to let go']:S.cherub?['Cherub',coarse?'hold where you want it to fly':'←→↑↓ fly, or hold the mouse where you want it','touch a trooper to blow','fire to detonate']:S.moth?['Grave Moth','it hunts the nearest enemy']:(w.kind==='votive'&&votiveOf(S.team))?['Votive primed',S.fired?'set it off before you act':'fire to set it off']:t&&t.rope?['Rappel wire','↑↓ reel (keeps speed)','←→ pump the swing','fire to let go, fire again to re-grab','jump to leap']:t&&t.wet?['In the sump','swim to shore']:S.second?['Second shot']:S.jet?[]:[S.shots>1&&S.fired?'1 shot left':'',w.kind==='target'||w.kind==='build'?(coarse?'Tap to place':'Click to place'):w.kind==='rope'?'Aim up to grapple · level at a ledge to rappel':''];
+    if(gtFreeSwitch()&&canSwitch()&&!S.armed)cue.push(GT.resting&&GT.resting.alive?'Free switch · '+GT.resting.name+' resting':'Free switch before moving');
     if(sd)cue.push(sd.slice(3));const ct=cue.filter(Boolean).join(' · ');setT('turn',ct&&ct[0].toUpperCase()+ct.slice(1))}
   else if(S.phase==='retreat'){setT('timer',String(Math.ceil(S.retreat)));const vv=votiveOf(S.team);setT('turn',vv&&vv.turn===S.turnN?'Get to cover · fire to set off the Votive':'Get to cover')}
   else{setT('timer','—');setT('turn',S.cut&&!isCPU()?'Cutting · aim to steer · fire to stop':S.mobile&&S.phase==='resolve'&&!isCPU()?'Get clear':'')}
   const fab=S.phase==='aim'&&!isCPU()&&w.kind==='build',gren=(S.phase==='aim'&&!isCPU()&&w.kind==='grenade')||fab,ft=fab?`Span ×${S.span||1}`:`Fuse ${S.fuse}s`;
   for(const id of['#bFuse','#dFuse']){const el=$(id);if(el.hidden===gren)el.hidden=!gren;if(gren&&el.textContent!==ft)el.textContent=ft}
   const sw=canSwitch(),bs=$('#bSwap');if(bs.hidden===sw)bs.hidden=!sw;
-  if(sw){const nl=S.swapsLeft[S.team],tx=S.swapped?'✓':'×'+nl,sm=bs.querySelector('small');if(sm&&sm.textContent!==tx){sm.textContent=tx;bs.setAttribute('aria-label',S.swapped?'Switch trooper (cycling, already paid for)':`Switch trooper, ${nl} left this game`)}}
+  if(sw){const free=gtFreeSwitch(),nl=S.swapsLeft[S.team],tx=free?'∞':S.swapped?'✓':'×'+nl,sm=bs.querySelector('small');if(sm&&sm.textContent!==tx){sm.textContent=tx;bs.setAttribute('aria-label',free?'Switch freely before moving or firing. The last trooper sits out.':S.swapped?'Switch trooper (cycling, already paid for)':`Switch trooper, ${nl} left this game`)}}
   const idle=S.phase==='aim'&&!S.armed;if(hc.idle!==idle){hc.idle=idle;hudEls.timer.classList.toggle('idle',idle)}
   const warn=(S.phase==='aim'&&S.timer<6&&!S.second)||S.phase==='retreat';if(hc.warn!==warn){hc.warn=warn;hudEls.timer.classList.toggle('warn',warn)}
   const wd=windAcc()/300;setS('wfill','left',(wd>=0?50:50+wd*50)+'%');setS('wfill','width',Math.abs(wd*50)+'%');
