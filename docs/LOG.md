@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · The floor-clear lift uses the real dropship (branch `ascent`)
+
+- **Jarred:** why isn't the floor-clear dropship the actual dropship sprite? Fixed: `gtLiftDraw` draws the supply dropship's sprite (`prop('ship')`) with its engine flames (`labShipFlames`), 1.5× size (`GT_LIFT.ship`), the beam from its hatch. The hand-drawn hull is only a fallback if the art hasn't loaded.
+
+---
+
 ## 2026-12-21 · Claude · Undertow is a vortex before the blast; Implosion Charge for the Frag (branch `ascent`)
 
 - **Jarred:** don't change how the blast works (it killed knock-offs); he'd pictured a vortex that pulls people in before it explodes. Agreed, and add the inward blast as its own mod.

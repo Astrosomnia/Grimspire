@@ -5387,7 +5387,7 @@ function gtGraveGlow(k){for(const g of graves){if(g.team!==GT.me||!g.name)contin
 
 /* ---- (21 Dec, Jarred) floor cleared: the squad gathers, a dropship comes down, lifts them out in its light, and the camera
    follows it up. Then the reward the route promised, then the next route. GT_LIFT: seconds for each part. */
-const GT_LIFT={arrive:1.1,beam:1.3,leave:1.1};
+const GT_LIFT={arrive:1.1,beam:1.3,leave:1.1,ship:1.5};// ship: the dropship's size against a supply run (it carries a squad)
 function gtLift(then){const mine=troopers.filter(t=>t.alive&&t.team===GT.me);if(!mine.length){then();return}
   const cx=mine.reduce((a,t)=>a+t.x,0)/mine.length,top=Math.min(...mine.map(t=>t.y));mine.sort((a,b)=>Math.abs(a.x-cx)-Math.abs(b.x-cx));
   GT.lift={t0:performance.now()/1000,then,cx,hy:Math.max(60,top-150),mine,fired:false};banner('Floor cleared','The way up is open','#7ff6ff');sfx('lance')}
@@ -5403,11 +5403,12 @@ function gtLiftDraw(k){const L=GT.lift;if(!L)return;const a=window.__GTLIFTA!=nu
   if(a>A.arrive*.8&&a<A.arrive+A.beam+.2){const bt=Math.min(1,(a-A.arrive*.8)/.3)*(a>A.arrive+A.beam?Math.max(0,1-(a-A.arrive-A.beam)/.2):1),bot=(Math.max(...L.mine.map(t=>t.y))+4-cam.y)*k;
     ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,syy,0,bot);g.addColorStop(0,`rgba(255,242,216,${.5*bt})`);g.addColorStop(1,`rgba(255,242,216,${.08*bt})`);ctx.fillStyle=g;
     ctx.beginPath();ctx.moveTo(sx-14*k,syy+8*k);ctx.lineTo(sx+14*k,syy+8*k);ctx.lineTo(sx+70*k,bot);ctx.lineTo(sx-70*k,bot);ctx.closePath();ctx.fill();ctx.globalCompositeOperation='source-over'}
-  // the ship: a dark hull, a lit keel, two engines
-  ctx.save();ctx.translate(sx,syy);ctx.scale(k,k);ctx.fillStyle='#0b0e14';ctx.strokeStyle=col;ctx.lineWidth=1.2;
+  // (21 Dec, Jarred: use the actual dropship) the supply dropship's own sprite and engine flames, as it flies crates in
+  if(SPR.ready&&SPR.P.ship){ctx.save();ctx.translate(sx,syy);ctx.scale(k*GT_LIFT.ship,k*GT_LIFT.ship);const h=SPR.P.ship.hatch;prop('ship',h[0],h[1]-8,1,true);labShipFlames({x:L.cx,y:sy,vx:1},1);ctx.restore()}
+  else{ctx.save();ctx.translate(sx,syy);ctx.scale(k,k);ctx.fillStyle='#0b0e14';ctx.strokeStyle=col;ctx.lineWidth=1.2;
   ctx.beginPath();ctx.moveTo(-56,0);ctx.lineTo(-40,-14);ctx.lineTo(30,-14);ctx.lineTo(60,-4);ctx.lineTo(48,6);ctx.lineTo(-48,6);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle=col;ctx.fillRect(-30,5,60,2);ctx.shadowColor=col;ctx.shadowBlur=16;ctx.fillStyle='#fff2d8';
-  for(const ex of[-46,40]){ctx.beginPath();ctx.ellipse(ex,9,5,3+Math.sin(a*30)*1,0,0,Math.PI*2);ctx.fill()}ctx.restore();
+  for(const ex of[-46,40]){ctx.beginPath();ctx.ellipse(ex,9,5,3+Math.sin(a*30)*1,0,0,Math.PI*2);ctx.fill()}ctx.restore()}
   if(a>A.arrive+A.beam+A.leave&&!L.fired){L.fired=true;const then=L.then;GT.lift=null;then()}}
 /* ---- (21 Dec, Jarred) a clear brief at the start of each floor, then it fades to the line top left */
 function gtIntro(){const L=gtL(),R=L.reward&&GT_REWARDS[L.reward],el=$('#gtIntro');
