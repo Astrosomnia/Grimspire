@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · In-game labels back; Cherub touch-only on phones; crate card animates in (branch `ascent`)
+
+- **Jarred:** bring back "<name> falls", "lost to the abyss", the drowned ones, Rapture, "The sump rises": those are fun. It's the little extraneous flavour text on menus that should go. Take the joystick away from the Cherub on mobile so people learn touch is better. Animate the crate popup in.
+- **Labels:** every in-game label cut in the previous entry is back except "<name> comes apart" and the Ascent's "Marked". The Ascent's top run line stays gone.
+- **Menu text:** the Training Grounds flavour line ("A simulated run on the Ark…") is gone. Crate cards lose "Pick one." and the explainer (the Medicae card just says "<name> · <HP> HP"); the floor pick keeps the roster but drops "Pick one."
+- **Cherub:** on touch devices the stick no longer steers it (zeroed where the input frame is built, so online stays in step); hold a finger where you want it to fly, as before. Keyboard and mouse unchanged.
+- **Crate card:** the panel scales in with a slight overshoot (0.32 s) and the options rise in one after another (0.14 / 0.22 / 0.30 s).
+- **Tested:** animations applied on the live card; labels present in the source; dsim identical.
+
+---
+
 ## 2026-12-20 · Claude · Kneel to revive, in place of carrying markers (branch `ascent`)
 
 - **Jarred:** misspoke: he meant kneel to revive. Spend a turn, bring them back at about 15 HP.

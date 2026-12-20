@@ -437,7 +437,6 @@ body.intitle #dbg{display:none}
   <div class="apanel" style="max-width:420px" role="dialog" aria-label="Training Grounds">
     <div class="ahead"><h2>Training Grounds</h2><button id="tgClose" type="button">Close</button></div>
     <div class="pbtns">
-      <p class="how">A simulated run on the Ark. The Risen are the sim's own soldiers: down them and they build themselves again.</p>
       <button class="go" id="tgFree" type="button">Free Fire<span>God mode. Every weapon, no clock, no turns, no limits</span></button>
       <button class="go alt" id="tgTac" type="button">Tactical Sim<span>Real time. Weapons cool down, heavies set up, the Risen shoot back</span></button>
       <button class="go alt" id="tgAsc" type="button">The Ascent<span>Turn-based. Three floors, one squad, no second chances</span></button>
@@ -446,7 +445,9 @@ body.intitle #dbg{display:none}
 </div>
 
 <button id="gtKneel" type="button" hidden style="position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:30;font:600 12px 'Chakra Petch',monospace;letter-spacing:.12em;text-transform:uppercase;padding:9px 16px;background:rgba(6,8,12,.85);color:#fff2d8;border:1px solid currentColor;cursor:pointer"></button>
-<style>#gtPick.crate .apanel{border-color:var(--gc,#8fb3dc);box-shadow:0 0 30px color-mix(in srgb,var(--gc,#8fb3dc) 30%,transparent)}#gtPick.crate h2{color:var(--gc,#8fb3dc)}</style>
+<style>@keyframes gtIn{0%{transform:scale(.82);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:scale(1)}}@keyframes gtOpt{0%{transform:translateY(10px);opacity:0}100%{transform:none;opacity:1}}
+#gtPick.crate:not([hidden]) .apanel{animation:gtIn .32s cubic-bezier(.2,.9,.3,1.2) both}#gtPick.crate:not([hidden]) #gtPickL>button{animation:gtOpt .28s ease-out both}#gtPick.crate #gtPickL>button:nth-child(1){animation-delay:.14s}#gtPick.crate #gtPickL>button:nth-child(2){animation-delay:.22s}#gtPick.crate #gtPickL>button:nth-child(3){animation-delay:.30s}
+#gtPick.crate .apanel{border-color:var(--gc,#8fb3dc);box-shadow:0 0 30px color-mix(in srgb,var(--gc,#8fb3dc) 30%,transparent)}#gtPick.crate h2{color:var(--gc,#8fb3dc)}</style>
 <div class="modal" id="gtPick" hidden>
   <div class="apanel" style="max-width:420px" role="dialog" aria-labelledby="gtPickH">
     <div class="ahead"><h2 id="gtPickH">Floor cleared</h2></div>
@@ -3295,7 +3296,7 @@ function hurt(t,d,soft){if(d<=0||!t.alive)return;if(S.cfg&&S.cfg.gaunt){d=gtDmg(
   if(!soft&&!S.train&&t===S.active&&(S.phase==='aim'||S.phase==='retreat')){if(S.phase==='aim')texts.push({x:t.x,y:t.y-58,txt:'Turn lost',life:1.6,col:BONE,small:true});S.phase='end';S.charging=false;S.jet=null;S.wait=0}const prev=texts.find(x=>x.who===t&&x.life>.85);if(prev){prev.dmg+=d;prev.txt='-'+prev.dmg;prev.life=1.5}else texts.push({x:t.x,y:t.y-38,txt:'-'+d,life:1.5,col:TEAM[t.team].col,who:t,dmg:d})}
 function deathCam(x,y,d=1.7){S.deathCam={x:clamp(x,20,W-20),y:Math.min(y,sump-10),t:d}}
 const SEWERS_ON=!/(^#|&)nosewers\b/.test(location.hash),SEWER_CHANCE=1,SEW_ROOF=60,DEATH_HOLD=3.2,DEATH_LINGER=1.2;// the hold counts down only once the grave is up (Jarred 12 Nov: the camera left before it rose) // a killed trooper keeps the camera through their last act and the grave rising (grave at 1.75 s)
-function abyss(t){if(labSave(t))return;statKill(t,true);deathCam(t.x,t.y);t.alive=false;t.hp=0;t.wet=false;slowmo(1);sfx('splash')}
+function abyss(t){if(labSave(t))return;statKill(t,true);deathCam(t.x,t.y);t.alive=false;t.hp=0;t.wet=false;slowmo(1);texts.push({x:clamp(t.x,40,W-40),y:sump-40,txt:t.name+' · lost to the abyss',life:2.4,col:BONE,small:true});sfx('splash')}
 const WADE=28;
 function floorBelow(x){for(let y=Math.floor(sump);y<=sump+WADE;y+=2)if(isSolid(x,y)||isSolid(x-3,y)||isSolid(x+3,y))return true;return false}
 function bubbles(x,y,n){for(let i=0;i<n;i++)parts.push({k:'splash',x:x+rnd(-8,8),y:y-rnd(0,4),vx:rnd(-15,15),vy:rnd(-70,-20),life:rnd(.3,.8),max:.8});
@@ -3307,7 +3308,7 @@ function gasIgnite(z,x){z.lit=true;const ym=(z.y0+z.y1)/2;for(let p=z.x0+8;p<=z.
 function enterWater(t){if(t.x<-4||t.x>W+4){abyss(t);return}
   if(!floorBelow(t.x)){splash(t.x,sump);sinkDrown(t,'lost to the sump');return}
   t.wet=true;t.wt=0;t.air=false;t.skid=false;t.knocked=false;t.rope=null;t.crouch=0;t.vy=Math.min(Math.max(t.vy,0),180)*.5;t.vx*=.3;splash(t.x,sump);
-  }
+  texts.push({x:t.x,y:sump-34,txt:'In the sump',life:1.4,col:'#9fb4d8',small:true})}
 function swim(t,ax,dt,q){const dir=Math.sign(ax);if(!dir)return;t.face=dir;t.anim+=dt*8;t.moving=true;
   const nx=clamp(t.x+dir*30*Math.max(.5,Math.abs(ax))*dt,6,W-6);
   if(!isSolid(nx,t.y-8)&&!isSolid(nx,t.y-16)){
@@ -3378,7 +3379,7 @@ function killTrooper(t){if(labSave(t))return;t.alive=false;t.rope=null;deathCam(
   if(t.risen&&!S.train){for(let i=0;i<26;i++)parts.push({k:'mote',x:t.x+rnd(-8,8),y:t.y-rnd(0,28),vx:rnd(-22,22),vy:rnd(-60,-10),life:rnd(.6,1.4),max:1.4,col:i%3?'#ff5a6a':'#ffd2b0'});
     flashes.push({x:t.x,y:t.y-16,r:46,c:[255,90,106],life:.4,max:.4,i:.7});return}let r=Math.random(),k='kneel';for(const[n,p]of LAST){if(r<p){k=n;break}r-=p}
   const body={x:t.x,y:t.y,face:t.face,team:t.team,name:t.name,aim:t.aim,kind:k,t:0,done:false,anim:0,moving:false,tilt:0,sq:0};corpses.push(body);S.deathCam.body=body;
-  }
+  texts.push({x:t.x,y:t.y-44,txt:t.name+' falls',life:2,col:BONE,small:true})}
 // pose for each moment of each last act: tilt (+ is forward), squash (kneeling), aim
 function corpsePose(c){const t=c.t,f=c.face,ease=(a,b,u)=>a+(b-a)*Math.max(0,Math.min(1,u)),k=c.kind;
   if(k==='kneel'){c.sq=ease(0,.45,t/.45);c.tilt=t<.5?ease(0,f*.18,t/.5):t<.9?ease(f*.18,f*.4,(t-.5)/.4):ease(f*.4,f*1.45,(t-.9)/.35);c.aim=ease(c.aim,.9,t/.6)}
@@ -3413,7 +3414,7 @@ function switchTo(o,cpu){if(!canSwitch(cpu))return;const list=troopers.filter(x=
   {const own=o.wpn&&WP[o.wpn];if(own&&hasAmmo(own)&&own.kind!=='jet'&&own.kind!=='rope'&&own.kind!=='grapnel'&&own.kind!=='build')selectWeapon(o.wpn);else if(o.atk&&WP[o.atk])selectWeapon(o.atk)}/* (21 Nov, Lyra) their own weapon */
   if(curW().kind==='target'||curW().kind==='build')selectWeapon(S.weapon[S.team]);
   if(S.stag)texts.push({x:o.x,y:o.y-70,txt:'Staggered · no moving this turn',life:2.2,col:BONE,small:true});
-  sfx('switch')}
+  texts.push({x:o.x,y:o.y-56,txt:o.name+' takes point',life:1.3,col:TEAM[o.team].col,small:true});sfx('switch')}
 function finish(){S.fired=true;S.locked=true;S.phase='resolve';S.charging=false;updWeapUI()}
 function origin(t){const[dx,dy]=aimVec(t);return[t.x+dx*13,t.y-12+dy*13,dx,dy]}
 
@@ -3437,7 +3438,7 @@ function tryFire(){
     /* (19 Dec, Jarred) Rapture: everyone at or under w.hp is taken, either side. The resolve loop then plays each death in turn */
     case'rapture':{if(t.air)return;useAmmo(w);S.lastAtk[S.team]=S.lastAtk[S.team]||'mortar';const taken=troopers.filter(o=>o.alive&&o.hp>0&&o.hp<=w.hp&&!((NS.labTestOn||S.train==='free')&&o===troopers[0]));
       S.rapt={i:0,t:-RAPT.pan,pts:taken.map(o=>({o,x:o.x,y:o.y,done:false}))};
-      sfx('lance');finish();return}
+      texts.push({x:t.x,y:t.y-60,txt:taken.length?'Rapture':'None are taken',life:2,col:'#ffd76a'});sfx('lance');finish();return}
     case'cherub':{if(t.air)return;useAmmo(w);cherubGiggle();S.cherub={x:t.x+t.face*12,y:t.y-24,vx:t.face*70,vy:-70,t:CHERUB.fuel,anim:0,dir:t.face,ax:0,ay:0,owner:t,stuck:0,lx:t.x,ly:t.y};
       S.fired=true;S.locked=true;S.moved=true;sfx('jet');warpFx(t.x+t.face*12,t.y-24,TEAM[t.team].col);updWeapUI();return}
     case'jet':if(S.usedJet)return;useAmmo(w);S.jet={fuel:3,age:0};S.usedJet=true;t.air=true;t.vy=Math.min(t.vy,-80);t.y-=1;updWeapUI();return;
@@ -3609,7 +3610,7 @@ function updSentries(dt){
         tracers.push({x0:hx+Math.cos(a)*9,y0:hy+Math.sin(a)*9,x1:r.x,y1:r.y,life:.1,max:.1,col:[255,80,80],w:1.2});sfx('bolt');
         if(r.victim){hurt(r.victim,OW.dmg,true);knock(r.victim,Math.cos(a),Math.sin(a),30);sparks(r.x,r.y,2)}else if(r.barrel)ignite(r.barrel);else if(r.sentry)hurtSentry(r.sentry,OW.dmg);else if(r.solid){carve(r.x,r.y,5);sparks(r.x,r.y,2)}
         if(q.burst===0)q.queue.shift();
-        if(q.ammo<=0){q.burst=0;q.queue=[];q.hp=0;sparks(hx,hy,10);puff(q.x,q.y-6);}}continue}
+        if(q.ammo<=0){q.burst=0;q.queue=[];q.hp=0;sparks(hx,hy,10);puff(q.x,q.y-6);texts.push({x:q.x,y:q.y-30,txt:'Sentry spent',life:1.4,col:BONE,small:true})}}continue}
     if(tg&&Math.abs(da)<.15){q.lock+=dt;if(q.lock>=OW.lock){q.burst=Math.min(OW.burst,q.ammo);q.bt=0;q.lock=0}}else q.lock=Math.max(0,q.lock-dt*2)}
   sentries=sentries.filter(q=>q.hp>0)}
 function updSaw(dt){const s=S.saw;if(!s)return;const t=s.owner;if(!t.alive||t!==S.active){S.saw=null;return}
@@ -3646,7 +3647,7 @@ function updDrone(dt){const d=S.drone;if(!d)return;d.t-=dt;d.anim+=dt;
     const n=Math.max(1,Math.ceil(Math.abs(d.vy)*dt));for(let k=0;k<n;k++){if(d.vy>=0&&isSolid(d.x,d.y+1)){d.vy=0;break}if(d.vy<0&&isSolid(d.x,d.y-9)){d.vy=0;break}d.y+=d.vy*dt/n}}
   else{const nx=d.x+d.dir*68*dt;let ny=d.y,k=0;while(isSolid(nx,ny)&&k<7){ny--;k++}
     if(k<7&&!isSolid(nx,ny-8)){d.x=nx;d.y=ny;let f=0;while(!isSolid(d.x,d.y+1)&&f<3){d.y++;f++}}}
-  if(d.y>sump){splash(d.x,sump);S.drone=null;finish();return}
+  if(d.y>sump){splash(d.x,sump);S.drone=null;texts.push({x:d.x,y:sump-30,txt:'Drone drowned',life:1.6,col:BONE,small:true});finish();return}
   if(d.x<0||d.x>W){S.drone=null;finish();return}
   if(Math.random()<.3)parts.push({k:'smoke',x:d.x-d.dir*6,y:d.y-3,vx:-d.dir*10,vy:rnd(-12,-4),life:.5,max:.5,s:2,c:60})}
 /* ================= (14 Dec, Claude) new armaments: Tolling Bell, Penitent Hook, Cherub, Grapnel ================= */
@@ -3694,7 +3695,7 @@ function updCherub(dt){const c=S.cherub;if(!c)return;c.t-=dt;c.anim+=dt;
     if(isSolid(c.x,ny)||isSolid(c.x,ny+Math.sign(c.vy)*4)){c.vy*=-.45;hit=true}
     if(hit){if(Math.abs(c.vx)+Math.abs(c.vy)>40)sfx('clink');break}
     c.x=nx;c.y=ny}
-  if(c.y>sump-2){splash(c.x,sump);S.cherub=null;finish();return}
+  if(c.y>sump-2){splash(c.x,sump);S.cherub=null;texts.push({x:c.x,y:sump-30,txt:'The Cherub drowned',life:1.6,col:BONE,small:true});finish();return}
   if(c.x<0||c.x>W||c.y<-400){S.cherub=null;finish();return}
   if(Math.random()<.5)parts.push({k:'mote',x:c.x-c.dir*4+rnd(-2,2),y:c.y+rnd(-3,3),vx:-c.vx*.2+rnd(-10,10),vy:-c.vy*.2+rnd(-6,10),life:.4,max:.4,col:TEAM[c.owner.team].col})}
 function aiCherub(dt){const c=S.cherub;let best=null,bd=1e9;for(const e of foesOf(S.active)){const k=Math.hypot(e.x-c.x,e.y-11-c.y);if(k<bd){bd=k;best=e}}
@@ -3717,7 +3718,7 @@ function updVotives(dt){
   for(let i=votives.length-1;i>=0;i--){const v=votives[i];if(!votives.includes(v))continue;v.age+=dt;
     if(v.trig>=0){v.trig-=dt;if(v.trig<0){votiveBlow(v);continue}}
     if(v.stuck){
-      if(v.on>=0){const o=troopers[v.on];if(!o||!o.alive){v.x=o?o.x:v.x;votiveLoose(v)}else{v.x=o.x+v.ox*(o.face||1);v.y=o.y+v.oy;if(o.y>sump-2){votives.splice(i,1);continue}}}
+      if(v.on>=0){const o=troopers[v.on];if(!o||!o.alive){v.x=o?o.x:v.x;votiveLoose(v)}else{v.x=o.x+v.ox*(o.face||1);v.y=o.y+v.oy;if(o.y>sump-2){votives.splice(i,1);texts.push({x:v.x,y:sump-30,txt:'The Votive is drowned',life:1.6,col:BONE,small:true});continue}}}
       else if(!votiveHeld(v))votiveLoose(v);
       if(v.stuck)continue}
     v.vy+=G*dt;const n=Math.max(1,Math.ceil(Math.hypot(v.vx,v.vy)*dt/2));
@@ -3944,7 +3945,7 @@ function updHaul(t,dt){const s=t.haul,ctrl=t===S.active&&!isCPU()&&localTurn();s
   {const A=s.pv[0];if(Math.abs(A.x-t.x)>2)t.face=Math.sign(A.x-t.x)}
   if(r==='done'){t.haul=null;t.air=false;t.sq=.3;puff(t.x,t.y);sfx('step');return}
   if(r==='hang'){const A=s.pv[0];t.haul=null;t.rope={x:A.x,y:A.y,L:Math.max(12,s.L),a:s.a,v:s.v,g:true};[t.x,t.y]=ropePos(t.rope,t.rope.a,t.rope.L);return}
-  if(r==='fail'){haulDrop(t);}}
+  if(r==='fail'){haulDrop(t);texts.push({x:t.x,y:t.y-46,txt:'Lost the line',life:1.2,col:BONE,small:true})}}
 // preview: the hook's flight with the line wrapping, run ahead (cosmetic, a copy)
 function hookPreview(t,ox,oy,vx,vy,sx,sy){const h={x:sx??ox,y:sy??oy,vx,vy,pv:[],Lc:null,st:'fly'},pts=[];let end=null;
   for(let i=0;i<150;i++){const r=hookFly(h,1/60,ox,oy);if(i%2===0)pts.push([h.x,h.y]);if(r==='hit'){end=[h.x,h.y];break}if(r==='out'){end=null;break}if(h.taut&&Math.hypot(h.vx,h.vy)<40)break}
@@ -4202,7 +4203,7 @@ function updRapt(dt){const r=S.rapt;if(!r)return;const p=r.pts[r.i];if(!p){S.rap
       if(r.t>=RAPT.lift){const d=Math.min(1,(r.t-RAPT.lift)/RAPT.fade);o.dissolve=d;
         for(let i=0;i<4;i++)parts.push({k:'spark',x:o.x+rnd(-6,6),y:o.y-rnd(2,26),vx:rnd(-10,10),vy:rnd(-70,-25),life:rnd(.5,1.1),max:1.1,c:i%2?[255,232,170]:[255,250,230]});
         if(d>=1){p.done=true;o.dissolve=0;o.rapt=0;const was=o.hp;o.hp=0;statHurt(o,was);statKill(o);o.alive=false;o.rope=null;o.hp=0;
-          flashes.push({x:o.x,y:o.y-16,r:50,c:[255,236,170],life:.5,max:.5,i:.8});}}}}
+          flashes.push({x:o.x,y:o.y-16,r:50,c:[255,236,170],life:.5,max:.5,i:.8});texts.push({x:o.x,y:o.y-44,txt:o.name+' is taken',life:2,col:'#ffd76a',small:true})}}}}
   else if(r.t>=RAPT.lift+RAPT.fade+RAPT.linger){r.i++;r.t=-RAPT.pan;const n=r.pts[r.i];if(n){n.x=n.o.x;n.y=n.o.y}}}
 const settled=()=>!S.rapt&&!S.flood&&!S.saw&&!S.mini&&!S.drone&&!S.pod&&!S.hook&&!S.cherub&&!S.moth&&votives.every(v=>v.stuck&&v.trig<0)&&sentries.every(q=>!q.burst&&!(q.queue&&q.queue.length))&&projs.length===0&&mines.every(m=>m.trig<0&&isSolid(m.x,m.y+1))&&!S.burst&&!S.cut&&!S.strike&&!S.flame&&flames.length===0&&builds.length===0&&ships.length===0&&crates.every(c=>c.landed)
   &&!(S.gasq&&S.gasq.length)&&barrels.every(b=>!b.alive||(b.fuse<0&&isSolid(b.x,b.y+1)))&&troopers.every(t=>!t.alive||(!t.air&&!t.skid&&!(t.crouch>0)));
@@ -4524,7 +4525,8 @@ function applyAct(a){const[k,v]=a;if(k==='kneel'){gtKneel();return}if(k==='a'){S
    can't throw the next player's trooper into the water */
 const LSTALE=new Set();let LTURN=null;
 function localFrame(){const tk=S.turnN+':'+(S.active?troopers.indexOf(S.active):-1);if(tk!==LTURN){LTURN=tk;for(const k of LH)LSTALE.add(k);LP.clear()}
-  let h=0,p=0;KBIT.forEach((k,i)=>{if(LSTALE.has(k))return;if(LH.has(k))h|=1<<i;if(LP.has(k))p|=1<<i});LP.clear();return[h,p,Math.round(LS.x*100)/100,Math.round(LS.y*100)/100,LA.splice(0)]}
+  let h=0,p=0;KBIT.forEach((k,i)=>{if(LSTALE.has(k))return;if(LH.has(k))h|=1<<i;if(LP.has(k))p|=1<<i});LP.clear();const ns=coarse&&S.cherub;/* (20 Dec, Jarred) on touch the stick doesn't steer the Cherub: hold a finger where you want it */
+  return[h,p,ns?0:Math.round(LS.x*100)/100,ns?0:Math.round(LS.y*100)/100,LA.splice(0)]}
 /* (21 Nov, Lyra) previous / next weapon from the keyboard, so the WASD player never needs the arrows */
 function cycleWeapon(d){if(!canPick()||!localTurn())return;const ids=ARS.filter(w=>!w.off).map(w=>w.id).filter(id=>WP[id]&&hasAmmo(WP[id])&&!(WP[id].kind==='jet'&&S.usedJet));if(!ids.length)return;
   const i=ids.indexOf(S.weapon[S.team]);act('w',ids[((i<0?0:i+d)%ids.length+ids.length)%ids.length])}
@@ -4917,7 +4919,7 @@ function gtPlaceCrates(){const mine=troopers.filter(t=>t.team===GT.me),foes=troo
 const surfTop=()=>{let m=H;for(let x=40;x<W-40;x+=40)m=Math.min(m,surf(x));return m};
 function gtRoll(pool,n){const a=pool.slice(),out=[];while(out.length<n&&a.length)out.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);return out}
 function gtCard(head,txt,opts,col){S.paused=true;S.charging=false;const P=$('#gtPick');P.classList.add('crate');P.style.setProperty('--gc',col||'');
-  $('#gtPickH').textContent=head;$('#gtPickTxt').textContent=txt;
+  $('#gtPickH').textContent=head;$('#gtPickTxt').textContent=txt;$('#gtPickTxt').hidden=!txt;
   $('#gtPickL').replaceChildren(...opts.map((o,i)=>{const b=document.createElement('button');b.type='button';b.className='go'+(i?' alt':'');b.textContent=o.name;
     const s=document.createElement('span');s.textContent=o.sub;b.append(s);
     b.addEventListener('click',()=>{P.hidden=true;S.paused=false;o.go();updWeapUI()});return b}));
@@ -4928,14 +4930,14 @@ function gtCrate(c,t){GT.found++;sparks(c.x,c.y-8,16);sfx('pickup');flashes.push
       {name:'Mend',sub:`${t.name} +45 HP, up to 100`,go:()=>{const h=Math.max(0,Math.min(100,t.hp+45)-t.hp);t.hp+=h;say('+'+h+' HP',CRATE.med.col)}},
       {name:'Rally',sub:'Every trooper +15 HP, up to 100',go:()=>{for(const o of troopers)if(o.alive&&o.team===GT.me)o.hp=Math.max(o.hp,Math.min(100,o.hp+15));say('Squad +15',CRATE.med.col)}},
       {name:'Ceramite',sub:`${t.name} +20 HP, past full`,go:()=>{t.hp+=20;say('+20 HP',CRATE.med.col)}}];
-    gtCard('Medicae crate',t.name+' is on '+t.hp+' HP. Pick one.',opts,CRATE.med.col);return}
-  if(c.type==='heavy'){gtCard('Wrath crate','Pick one.',gtRoll(GT_WRATH,2).map(id=>({name:WP[id].name,sub:WP[id].desc||'',go:()=>give(id,1)})),CRATE.heavy.col);slowmo(.35);return}
-  gtCard('Arms crate','Pick one. It stays with the squad until it\'s used.',gtRoll(GT_ARMS,3).map(([id,n])=>({name:WP[id].name+(n>1?' ×'+n:''),sub:WP[id].desc||'',go:()=>give(id,n)})),CRATE.arms.col)}
+    gtCard('Medicae crate',t.name+' · '+t.hp+' HP',opts,CRATE.med.col);return}
+  if(c.type==='heavy'){gtCard('Wrath crate','',gtRoll(GT_WRATH,2).map(id=>({name:WP[id].name,sub:WP[id].desc||'',go:()=>give(id,1)})),CRATE.heavy.col);slowmo(.35);return}
+  gtCard('Arms crate','',gtRoll(GT_ARMS,3).map(([id,n])=>({name:WP[id].name+(n>1?' ×'+n:''),sub:WP[id].desc||'',go:()=>give(id,n)})),CRATE.arms.col)}
 const gtTxt=v=>typeof v==='function'?v():v;
 function gtPick(){if(!GT||S.phase!=='over')return;const pool=GT_PICKS.filter(p=>!p.ok||p.ok()),pick=[];
   while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
-  $('#gtPickH').textContent=`Floor ${GT.floor-1} cleared`;
-  $('#gtPickTxt').textContent=`${GT.roster.length} of 4 still standing: `+GT.roster.map(r=>r.name+' '+r.hp).join(', ')+'. Pick one.';
+  $('#gtPickH').textContent=`Floor ${GT.floor-1} cleared`;$('#gtPickTxt').hidden=false;
+  $('#gtPickTxt').textContent=`${GT.roster.length} of 4 still standing: `+GT.roster.map(r=>r.name+' '+r.hp).join(', ');
   $('#gtPickL').replaceChildren(...pick.map((p,i)=>{const b=document.createElement('button');b.type='button';b.className='go'+(i?' alt':'');b.textContent=gtTxt(p.name);
     const s=document.createElement('span');s.textContent=gtTxt(p.sub);b.append(s);
     b.addEventListener('click',()=>{p.go();GT.picks.push(gtTxt(p.name));$('#gtPick').hidden=true;gtFloor()});return b}));
@@ -5110,7 +5112,7 @@ const FLOOD={dur:2.6};
 function updFlood(dt){const f=S.flood;if(!f)return;f.t+=dt;const u=Math.min(1,f.t/FLOOD.dur);sump=f.from+(f.to-f.from)*Math.pow(u,2.2);
   // the new shoreline churns as it climbs
   if(u<1){shake=Math.max(shake,3+u*5);for(let i=0;i<3;i++){const x=rnd(0,W);if(!isSolid(x,sump-2))parts.push({k:'splash',x,y:sump,vx:rnd(-30,30),vy:rnd(-90,-30),life:.5,max:.5})}}
-  else{S.flood=null;}}
+  else{S.flood=null;texts.push({x:f.x,y:sump-60,txt:'The sump rises',life:2.4,col:BONE,small:true})}}
 function runEvent(dt){
   const e=S.ev;
   if(e.k==='toll'){if(!projs.length&&settled())S.ev=null;return}
