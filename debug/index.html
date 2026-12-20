@@ -452,7 +452,7 @@ body.intitle #dbg{display:none}
 <div class="modal" id="gtPick" hidden>
   <div class="apanel" style="max-width:420px" role="dialog" aria-labelledby="gtPickH">
     <div class="ahead"><h2 id="gtPickH">Floor cleared</h2></div>
-    <div class="pbtns"><p class="how" id="gtPickTxt"></p><div id="gtPickL" class="pbtns"></div></div>
+    <div class="pbtns"><p class="how" id="gtPickTxt" style="white-space:pre-line"></p><div id="gtPickL" class="pbtns"></div></div>
   </div>
 </div>
 
@@ -3547,6 +3547,7 @@ function fabValid(){const t=S.active,b=S.target;if(!t||!b)return false;if(Math.h
   return b.y<sump-6}
 function explode(x,y,r,dmg,o={}){
   if(S.cfg&&S.cfg.gaunt&&gtBlessed()){r*=GT_W.blessed;dmg=Math.round(dmg*GT_W.blessed)}
+  if(GT_SHOT){r*=GT_SHOT.r;dmg=Math.round(dmg*GT_SHOT.d)}
   carve(x,y,r,true,true);
   // blast: full damage inside ~1.2r. Shockwave: shoves out to ~2.6r, with a sting of damage just past the blast edge
   const R=r*1.2,SW=r*3.1,STING=r*.6;let bigHits=0,bigTotal=0;
@@ -3554,7 +3555,7 @@ function explode(x,y,r,dmg,o={}){
   for(const t of troopers){if(!t.alive||t.podded)continue;const cy=t.y-11,d=Math.hypot(t.x-x,cy-y);if(d>=SW)continue;
     if(d<R){const h=Math.round(dmg*(1-.55*Math.pow(d/R,1.3)));hurt(t,h);if(h>=15){bigHits++;bigTotal+=h}}
     else if(d<R+STING)hurt(t,Math.max(1,Math.round(12*(1-(d-R)/STING))),true);
-    const f=Math.pow(1-d/SW,1.1),imp=(235+r*6.8)*f*(d<R?1:armourK(t));/* (20 Dec, Jarred) armoured troopers ride out splash; a direct blast still throws them */let a=Math.atan2(cy-y,t.x-x);
+    const f=Math.pow(1-d/SW,1.1),imp=(235+r*6.8)*f*(d<R?1:armourK(t))*(GT_SHOT?GT_SHOT.k:1);/* (20 Dec, Jarred) armoured troopers ride out splash; a direct blast still throws them */let a=Math.atan2(cy-y,t.x-x);
     if(o.v){const sp=Math.hypot(o.v[0],o.v[1]);if(sp>60&&d<R){const k=(1-d/R)*.75;a=Math.atan2(Math.sin(a)*(1-k)+o.v[1]/sp*k,Math.cos(a)*(1-k)+o.v[0]/sp*k)}}
     shove(t,Math.cos(a)*imp*1.15,Math.min(0,Math.sin(a)*imp*.5)-100*f);
     if(f>.15)for(let i=0;i<4;i++)parts.push({k:'smoke',x:t.x+rnd(-5,5),y:t.y-1,vx:Math.sign(t.x-x)*rnd(20,60),vy:rnd(-30,-5),life:rnd(.4,.8),max:.8,s:rnd(2,4),c:70})}
@@ -4101,7 +4102,7 @@ function amCollapse(p){sfx('amSuck');for(let i=0;i<46;i++){const a=rnd(0,6.283),
     parts.push({k:'mote',x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,vx:-Math.cos(a)*s,vy:-Math.sin(a)*s,life:AM_COLLAPSE*rnd(.8,1),max:AM_COLLAPSE,col:Math.random()<.5?'#cfe9ff':'#9b7bff'})}}
 function fizzle(p){const big=p.w.nuke||p.w.id==='sun';splash(p.x,sump);bubbles(p.x,sump,big?20:10);steam(p.x,sump,big?24:8);sfx('gloomp');
   flashes.push({x:p.x,y:sump,r:big?160:80,c:p.w.id==='sun'?[150,220,255]:[255,170,90],life:.35,max:.35,i:.6})}
-function detonate(p){const w=p.w;
+function detonate(p){const w=p.w;GT_SHOT=S.cfg&&S.cfg.gaunt&&GT?gtShellPre(p):null;try{
   if(w.nuke){explode(p.x,p.y,w.r,w.dmg,{big:true,col:[255,230,180]});for(let i=0;i<40;i++)parts.push({k:'smoke',x:p.x+rnd(-40,40),y:p.y-rnd(0,60),vx:rnd(-30,30),vy:rnd(-140,-40),life:rnd(2,4),max:4,s:rnd(14,30),c:rnd(28,60)|0});
     {const R=w.r*1.45;zones.push({x:p.x,y:p.y+R*.25,r0:R,left:FALLOUT.turns})}
     flash=1.6;if(!S.train&&(S.rnd||0)<SD_ROUND){S.rnd=SD_ROUND;sdBanner()||banner('The sump rises','Sudden death','#9fb4d8')}
@@ -4109,7 +4110,7 @@ function detonate(p){const w=p.w;
     S.flood={x:p.x,t:0,from:sump,to:Math.max(60,sump-34*S.order.length)};sfx('flood')}
   else if(w.id==='sun'){explode(p.x,p.y,w.r,w.dmg,{col:[170,150,255],ring:[220,210,255],hot:true,v:[p.vx,p.vy],am:true});AMX=AM_FLASH}
   else if(w.toll)toll(p.x,p.y,w,p.owner);
-  else explode(p.x,p.y,w.r,w.dmg,{v:[p.vx,p.vy]})}
+  else explode(p.x,p.y,w.r,w.dmg,{v:[p.vx,p.vy]})}finally{const g=GT_SHOT;GT_SHOT=null;if(g)gtShellPost(p,g)}}
 /* (21 Nov, Lyra) troopers block each other, so lobbed grenades bounce off them too: off the top with a roll away, off the side back out */
 function gBounce(p,nx,ny,quiet){const o=troopers.find(t=>t.alive&&!(t===p.owner&&p.age<.3)&&Math.abs(t.x-nx)<6&&ny>t.y-BH&&ny<t.y+1);if(!o)return false;
   if(p.y<=o.y-BH+1){p.vy=-Math.abs(p.vy)*.35;p.vx=p.vx*.6+(Math.sign(p.x-o.x)||1)*30}
@@ -4816,11 +4817,11 @@ const GT_STRIKE=Object.assign({},WP.mortar,{id:'gtstrike',name:'The Toll',wind:f
 let GT=null,gtPickTO=0;
 const gtFoeOf=o=>GT&&o&&o.team===GT.foe,gtBoss=()=>troopers.find(t=>t.boss&&t.alive);
 function gtKit(team){const a=S.active;return GT&&team===GT.foe&&a&&a.team===team&&a.kit||null}
-function gtDmg(t,d){const a=S.active;if(GT&&a&&a.dmgK&&a.team===GT.foe&&t.team===GT.me)return Math.max(1,Math.round(d*a.dmgK));return d}
+function gtDmg(t,d){const a=S.active;if(GT_SHOT&&GT_SHOT.hail&&t.gtFrost&&t.team===GT.foe)d=Math.round(d*GT_MODW.hail);if(GT&&a&&a.dmgK&&a.team===GT.foe&&t.team===GT.me)return Math.max(1,Math.round(d*a.dmgK));return d}
 function gtWeight(o){if(!GT)return 1;if(o.light)return o.light;if(o.heavy)return o.heavy;if(o.team===GT.me&&GT.perks.includes('boots'))return GT_W.boots;return 1}
 function gtBlessed(){const a=S.active;return!!(GT&&a&&a.team===GT.me&&GT.perks.includes('blast'))}
 function gtStart(){const me=(PREF.su&&PREF.su.me&&PREF.su.me[0])??0;clearTimeout(gtPickTO);
-  GT={me,foe:(me+2)%4,floor:1,roster:null,fallen:[],perks:[],picks:[],inv:{},kills:0,lost:0,t0:time,n:{},found:0};
+  GT={me,foe:(me+2)%4,floor:1,roster:null,mods:{},fallen:[],perks:[],picks:[],inv:{},kills:0,lost:0,t0:time,n:{},found:0};
   $('#trainM').hidden=true;$('#gtPick').hidden=true;$('#end').hidden=true;gtFloor()}
 function gtFloor(){const L=GT_FLOORS[GT.floor-1],cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});cfg.squad=4;newGame('cpu',undefined,cfg)}
 // runs inside newGameInner, before the first turn
@@ -4890,6 +4891,49 @@ function gtOver(w){statTurnEnd();S.phase='over';const st=S.stats||{};GT.kills+=(
   if(GT.floor>=3){gtEnd(true);return}
   GT.floor++;gtPickTO=setTimeout(gtPick,1500)}
 const gtAdd=(id,n)=>{GT.inv[id]=(GT.inv[id]||0)+n};
+
+/* ---- (20 Dec, Jarred) mods: builds for the Pyre Mortar. Three slots: power, delivery, effect; one mod per slot.
+   Power and delivery shape the starter only. The effect spreads to every shell you fire (Breacher, Doomsday, bomblets),
+   since it only happens when something goes off. Four rarities make the same mod stronger. Combo: Cluster + Frost = Hailstorm.
+   Offered between floors (two of the three picks). Arms crates lean to the Breacher once you've modded shells. */
+let GT_SHOT=null;
+const GT_TIERS=[{n:'Common',c:'#c9c9c9'},{n:'Rare',c:'#6fd3ff'},{n:'Epic',c:'#c77dff'},{n:'Legendary',c:'#ffb347'}];
+const GT_TIER_ODDS=[[60,30,9,1],[45,35,17,3],[30,40,24,6]];// by floor you're heading to (%)
+const GT_SHELLS=['mortar','buster','nuke','gtbomb'];
+const GT_MODS={
+  heavy:{slot:'power',name:'Heavy Shells',v:[.15,.25,.4,.6],sub:v=>`Pyre Mortar +${v*100|0}% damage`},
+  wide:{slot:'power',name:'Wide Shells',v:[.1,.18,.28,.4],sub:v=>`Pyre Mortar blasts +${v*100|0}% bigger`},
+  concuss:{slot:'power',name:'Concussion',v:[.2,.35,.55,.8],sub:v=>`Pyre Mortar throws +${v*100|0}% harder`},
+  cluster:{slot:'delivery',name:'Cluster',v:[2,3,4,5],sub:v=>`Pyre Mortar shells burst into ${v} bomblets`},
+  fire:{slot:'effect',name:'Pyre',v:[3,5,7,10],sub:v=>`Every shell you fire leaves ${v} flames`},
+  frost:{slot:'effect',name:'Frost',v:[1,1.15,1.3,1.5],sub:v=>v>1?`Shells freeze Effigies in a ${Math.round(v*100)}% wider ring. Frozen can't move next turn`:'Shells freeze Effigies they catch. Frozen can\'t move next turn'},
+  pull:{slot:'effect',name:'Undertow',v:[150,210,280,370],sub:v=>`Shells drag Effigies nearby into the crater (${v})`}};
+const GT_MODW={hail:1.5,bomb:{r:18,dmg:15},pullR:2.4};
+const GT_BOMB=Object.assign({},WP.mortar,{id:'gtbomb',name:'Bomblet',wind:false,r:GT_MODW.bomb.r,dmg:GT_MODW.bomb.dmg});
+const gtMod=slot=>GT.mods&&GT.mods[slot];const gtModV=m=>GT_MODS[m.id].v[m.tier];
+function gtShellPre(p){if(!p.owner||p.owner.team!==GT.me||!GT_SHELLS.includes(p.w.id)||!GT.mods)return null;
+  const starter=p.w.id==='mortar',pw=starter&&gtMod('power'),ef=gtMod('effect'),dl=gtMod('delivery');
+  const g={d:1,r:1,k:1,eff:ef,bomb:p.w.id==='gtbomb',cluster:starter&&dl&&dl.id==='cluster'?gtModV(dl):0,hail:!!(dl&&dl.id==='cluster'&&ef&&ef.id==='frost')};
+  if(pw){const v=gtModV(pw);if(pw.id==='heavy')g.d=1+v;else if(pw.id==='wide')g.r=1+v;else g.k=1+v}
+  return(g.eff||g.cluster||pw)?g:null}
+function gtShellPost(p,g){const R=(p.w.r||30)*g.r;
+  if(g.eff){const v=gtModV(g.eff);
+    if(g.eff.id==='fire')for(let i=0;i<v;i++)fires.push({x:p.x+rnd(-R*.8,R*.8),y:p.y-rnd(4,16),vy:-rnd(40,150),air:true,life:rnd(9,13),tick:rnd(0,.5)});
+    else if(g.eff.id==='frost'){for(const t of troopers)if(t.alive&&t.team===GT.foe&&Math.hypot(t.x-p.x,t.y-12-p.y)<R*1.25*v){t.stag=true;t.gtFrost=1}
+      for(let i=0;i<18;i++)parts.push({k:'spark',x:p.x+rnd(-R,R),y:p.y-rnd(0,R*.8),vx:rnd(-40,40),vy:rnd(-60,10),life:rnd(.4,.8),max:.8,c:[190,235,255]})}
+    else if(g.eff.id==='pull')for(const t of troopers){if(!t.alive||t.team!==GT.foe)continue;const dx=p.x-t.x,dy=p.y-t.y,d=Math.hypot(dx,dy);
+      if(d>R&&d<R*GT_MODW.pullR){shove(t,dx/d*v,Math.min(-60,dy/d*v*.6));t.air=true}}}
+  if(g.cluster&&!g.bomb){for(let i=0;i<g.cluster;i++){const a=-Math.PI/2+(i-(g.cluster-1)/2)*.45+rnd(-.12,.12),sp=rnd(220,300);
+    projs.push({w:GT_BOMB,x:p.x,y:p.y-8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,owner:p.owner,age:0,fuse:0,rest:false})}}}
+// a mod offer for the floor pick: a random mod at a rolled rarity, or the next rarity up of one you already hold
+function gtModOffer(skip){const odds=GT_TIER_ODDS[Math.min(2,GT.floor-1)];const ids=Object.keys(GT_MODS).filter(id=>!skip.includes(id));if(!ids.length)return null;
+  const id=ids[Math.floor(Math.random()*ids.length)],M=GT_MODS[id],cur=GT.mods[M.slot];let r=Math.random()*100,tier=0;for(let i=0;i<4;i++){if(r<odds[i]){tier=i;break}r-=odds[i]}
+  if(cur&&cur.id===id){if(cur.tier>=3)return null;tier=Math.max(tier,cur.tier+1)}
+  const combo=(id==='frost'&&GT.mods.delivery&&GT.mods.delivery.id==='cluster')||(id==='cluster'&&GT.mods.effect&&GT.mods.effect.id==='frost')?' · completes HAILSTORM':'';
+  const T=GT_TIERS[tier],swap=cur&&cur.id!==id?` · replaces ${GT_MODS[cur.id].name}`:cur?' · upgrade':'';
+  return{id,mod:true,tier,col:T.c,name:`${M.name}`,tag:`${T.n} ${M.slot}`,sub:M.sub(M.v[tier])+swap+combo,go:()=>{GT.mods[M.slot]={id,tier}}}}
+function gtModLine(){const L=['power','delivery','effect'].map(s=>{const m=GT.mods[s];return m?GT_MODS[m.id].name+' ('+GT_TIERS[m.tier].n+')':null}).filter(Boolean);
+  const hail=GT.mods.delivery&&GT.mods.delivery.id==='cluster'&&GT.mods.effect&&GT.mods.effect.id==='frost';return L.length?'Pyre Mortar: '+L.join(' · ')+(hail?' · HAILSTORM: frozen Effigies take +50% from shells':''):''}
 const GT_PICKS=[
   {id:'rites',name:'Last Unction',sub:'Every trooper +40 HP, up to 100',ok:()=>GT.roster.some(r=>r.hp<100),go:()=>GT.roster.forEach(r=>r.hp=Math.min(100,r.hp+40))},
   {id:'ceramite',name:'Ceramite Plate',sub:'Every trooper +25 HP, past full',go:()=>GT.roster.forEach(r=>r.hp+=25)},
@@ -4933,15 +4977,18 @@ function gtCrate(c,t){GT.found++;sparks(c.x,c.y-8,16);sfx('pickup');flashes.push
       {name:'Ceramite',sub:`${t.name} +20 HP, past full`,go:()=>{t.hp+=20;say('+20 HP',CRATE.med.col)}}];
     gtCard('Medicae crate',t.name+' · '+t.hp+' HP',opts,CRATE.med.col);return}
   if(c.type==='heavy'){gtCard('Wrath crate','',gtRoll(GT_WRATH,2).map(id=>({name:WP[id].name,sub:WP[id].desc||'',go:()=>give(id,1)})),CRATE.heavy.col);slowmo(.35);return}
-  gtCard('Arms crate','',gtRoll(GT_ARMS,3).map(([id,n])=>({name:WP[id].name+(n>1?' ×'+n:''),sub:WP[id].desc||'',go:()=>give(id,n)})),CRATE.arms.col)}
+  {const lean=GT.mods&&(GT.mods.power||GT.mods.delivery||GT.mods.effect)&&Math.random()<.6,pool=lean?GT_ARMS.filter(a=>a[0]!=='buster'):GT_ARMS,ro=gtRoll(pool,lean?2:3);if(lean)ro.unshift(GT_ARMS.find(a=>a[0]==='buster'));
+  gtCard('Arms crate',gtModLine(),ro.map(([id,n])=>({name:WP[id].name+(n>1?' ×'+n:''),sub:WP[id].desc||'',go:()=>give(id,n)})),CRATE.arms.col)}}
 const gtTxt=v=>typeof v==='function'?v():v;
 function gtPick(){if(!GT||S.phase!=='over')return;const pool=GT_PICKS.filter(p=>!p.ok||p.ok()),pick=[];
+  for(let k=0;k<8&&pick.length<2;k++){const o=gtModOffer(pick.map(p=>p.id));if(o)pick.push(o)}
   while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
   $('#gtPickH').textContent=`Floor ${GT.floor-1} cleared`;$('#gtPickTxt').hidden=false;
-  $('#gtPickTxt').textContent=`${GT.roster.length} of 4 still standing: `+GT.roster.map(r=>r.name+' '+r.hp).join(', ');
+  $('#gtPickTxt').textContent=`${GT.roster.length} of 4 still standing: `+GT.roster.map(r=>r.name+' '+r.hp).join(', ')+(gtModLine()?'\n'+gtModLine():'');
   $('#gtPickL').replaceChildren(...pick.map((p,i)=>{const b=document.createElement('button');b.type='button';b.className='go'+(i?' alt':'');b.textContent=gtTxt(p.name);
     const s=document.createElement('span');s.textContent=gtTxt(p.sub);b.append(s);
-    b.addEventListener('click',()=>{p.go();GT.picks.push(gtTxt(p.name));$('#gtPick').hidden=true;gtFloor()});return b}));
+    if(p.mod){b.style.borderColor=p.col;b.style.boxShadow=`inset 3px 0 0 ${p.col}`;const g=document.createElement('em');g.textContent=p.tag;g.style.cssText=`display:block;font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:${p.col};margin-bottom:2px`;b.prepend(g)}
+    b.addEventListener('click',()=>{p.go();GT.picks.push(gtTxt(p.name)+(p.mod?' ('+GT_TIERS[p.tier].n+')':''));$('#gtPick').hidden=true;gtFloor()});return b}));
   $('#gtPick').classList.remove('crate');
   $('#gtPick').hidden=false;const f=$('#gtPickL button');if(f)f.focus()}
 function gtEnd(won){setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#ff5a6a';E.style.setProperty('--ec',col);E.classList.toggle('lost',!won);
@@ -4959,6 +5006,8 @@ $('#tgAsc').addEventListener('click',()=>{initAudio();gtStart()});
 window.__GT=()=>GT;window.__GTF=()=>gtFloor();// for tools/test
 // the Warden's circle, a halo on the Warden, and the run line at the top
 function drawGauntFx(){gtKneelBtn();if(!(S.cfg&&S.cfg.gaunt&&GT)||S.phase==='title')return;const k=scale;ctx.save();gtGraveGlow(k);
+  for(const t of troopers){if(!t.gtFrost)continue;if(!t.alive||!t.stag&&S.active!==t){t.gtFrost=0;continue}const sx=(t.x-cam.x)*k,sy=(t.y-14-cam.y)*k;ctx.globalAlpha=.5+.2*Math.sin(time*4);ctx.strokeStyle='#bfeaff';ctx.lineWidth=1.5;
+    ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+time*.4;ctx.moveTo(sx+Math.cos(a)*6*k,sy+Math.sin(a)*8*k);ctx.lineTo(sx+Math.cos(a)*15*k,sy+Math.sin(a)*19*k)}ctx.stroke();ctx.globalAlpha=1}
   const ph=S.ev&&S.ev.k==='gtin'&&S.ev.cur;if(ph){const sx=(ph.x-cam.x)*k,sy=(ph.y-cam.y)*k,a=1-ph.gin*.7;ctx.globalCompositeOperation='lighter';
     for(const[w,al]of[[22,.12],[11,.16],[4,.26]]){const ww=w*k*(.9+.1*Math.sin(time*3+w)),g=ctx.createLinearGradient(sx-ww,0,sx+ww,0);g.addColorStop(0,'rgba(255,190,150,0)');g.addColorStop(.5,`rgba(255,236,210,${al*a})`);g.addColorStop(1,'rgba(255,190,150,0)');ctx.fillStyle=g;ctx.fillRect(sx-ww,0,ww*2,sy+4*k)}
     ctx.globalCompositeOperation='source-over'}

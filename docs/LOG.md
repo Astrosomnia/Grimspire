@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · The Ascent: mods for the Pyre Mortar (branch `ascent`)
+
+- **Jarred:** build-level crafting ("I use mortars because they're 50% stronger, turn into clusters, and freeze enemies"), rarity tiers like Hades. Mods on the starter weapon so you lean on it and go down a lane; the effect spreads to the family, power and delivery don't (they'd break odd weapons). Try it straight in the game.
+- **Slots (Pyre Mortar):** power (Heavy Shells: damage; Wide Shells: blast size; Concussion: knockback), delivery (Cluster: bursts into bomblets), effect (Pyre: leaves flames; Frost: Effigies caught can't move next turn, ice shards on them; Undertow: Effigies just outside the blast get dragged into the crater). One mod per slot; a new one replaces, the same one upgrades.
+- **What spreads:** the effect applies to every shell you fire (Pyre Mortar, Breacher, Doomsday Shell, bomblets). Power and delivery are the mortar's alone.
+- **Rarity:** Common / Rare / Epic / Legendary (placeholder names) set the strength (`GT_MODS[id].v`, e.g. Heavy Shells +15/25/40/60%, Cluster 2/3/4/5 bomblets). Odds rise with each floor (`GT_TIER_ODDS`). Cards show the tier in its colour.
+- **Combo:** Cluster + Frost = **Hailstorm**: frozen Effigies take +50% from your shells. Offers that complete it say so.
+- **Where:** between floors two of the three picks are mod offers; the pick card shows your current mortar build. Arms crates lean to the Breacher (60%) once you've modded shells.
+- **Tested:** machine floors with mods: bomblets fire, flames land, Undertow + Cluster runs clean; a shell dropped on a Peon froze it; the pick card in a real render with tier labels; dsim identical. Not played by a person; every number a first guess.
+
+---
+
 ## 2026-12-20 · Claude · In-game labels back; Cherub touch-only on phones; crate card animates in (branch `ascent`)
 
 - **Jarred:** bring back "<name> falls", "lost to the abyss", the drowned ones, Rapture, "The sump rises": those are fun. It's the little extraneous flavour text on menus that should go. Take the joystick away from the Cherub on mobile so people learn touch is better. Animate the crate popup in.
