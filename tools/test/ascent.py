@@ -1,0 +1,225 @@
+"""Run from the repository root with Playwright. CHROMIUM may point to a system binary.
+python tools/test/ascent.py
+python tools/test/ascent.py --bench path/to/index.html > turns.jsonl
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+def game(browser, source, phone=False):
+    if phone:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'phone.html'
+            subprocess.run(['sh', 'tools/test/wrap.sh', source, path], check=True)
+            src = path.read_text()
+    else:
+        src = Path(source).read_text()
+    # Only the test copy exposes the private functions. Keep WebGL same-origin and block network.
+    hooks = """window.testAscent={gtStartTest,GT_DEV,gtReward,gtCrate,gtModOffer,GT_MODS,
+      gtStart,gtRoutes,gtRail,gtGet,gtBoss,localFrame,gtModLine,gtArsLine,gtFxOf,gtIntroOut,
+      gtDoc,gtTake:typeof gtTake==='function'?gtTake:null,ray,detonate,
+      gtGunner:typeof gtGunner==='function'?gtGunner:null,get tpl(){return NS.tpl}};"""
+    assert src.count('window.__G={') == 1
+    src = src.replace('window.__G={', hooks + 'window.__G={')
+    pg = browser.new_page(viewport={'width': 390 if phone else 1366, 'height': 844 if phone else 768},
+                          is_mobile=phone, has_touch=phone)
+    errors = []
+    pg.on('pageerror', lambda err: errors.append(str(err)))
+    pg.add_init_script('window.requestAnimationFrame=()=>0')
+    url = 'http://localhost/game'
+    pg.route('**/*', lambda rt: rt.fulfill(content_type='text/html', body=src)
+             if rt.request.url == url else rt.abort())
+    pg.goto(url)
+    pg.wait_for_function('!!window.GRIMSPIRE_ART_READY && !!window.__G', polling=100)
+    pg.evaluate("""()=>{
+      window.g=__G;window.s=g.S;window.a=testAscent;
+      window.check=(v,msg)=>{if(!v)throw Error(msg)};
+      window.el=q=>document.querySelector(q);
+      window.pick=(i=0)=>el('#gtPickL').children[i].click();
+      window.f=(acts=[],h=0,p=0)=>g.simStep([h,p,0,0,acts]);
+      window.until=cond=>{let i=0;while(!cond()){
+        if(++i>5000)throw Error('timeout '+[s.phase,s.ev?.k,s.active?.name,s.turnN]);
+        if(!el('#gtPick').hidden)pick();f()
+      }return i};
+      window.start=(floor,tpl='bridge',seed=41000,build='exec')=>{
+        Object.assign(a.GT_DEV,{tpl,seed});a.gtStartTest(build,floor);window.gt=__GT();
+        return until(()=>s.phase==='aim'||s.phase==='over')
+      };
+      window.pass=()=>{s.phase='end';return until(()=>s.phase==='over'||s.phase==='aim'&&s.team===gt.me)};
+    }""")
+    return pg, errors
+
+
+def benchmark(pg):
+    # Repeat the same opening and up to six passes. Exclude terminal transitions from wait times.
+    for tpl in ['bridge', 'open', 'climb', 'room']:
+        for seed in range(41000, 41003):
+            for floor in range(1, 5):
+                out = pg.evaluate("""([floor,tpl,seed])=>{
+                  const intro=start(floor,tpl,seed),turns=[];
+                  for(let i=0;i<6&&s.phase==='aim';i++){
+                    const ticks=pass(),live=g.troopers.filter(t=>t.alive);
+                    turns.push([ticks,live.filter(t=>t.team===gt.me).reduce((v,t)=>v+t.hp,0),
+                      live.filter(t=>t.team===gt.foe).length,g.sump(),s.phase])
+                  }
+                  return {floor,tpl,seed,intro,turns}
+                }""", [floor, tpl, seed])
+                print(json.dumps(out), flush=True)
+
+
+def regression(pg):
+    pg.evaluate("""()=>{
+      start(1,'room');check(a.tpl.kind==='room','keep');
+      const positions=()=>JSON.stringify(g.troopers.map(t=>[t.name,t.x,t.y,t.hp]));
+      const orig=positions();gt.docs.push('qm');gt.mods.rail=[];gt.found=5;
+      el('#pRestart').click();until(()=>s.phase==='aim');
+      check(positions()===orig && !gt.found && !a.gtDoc('qm') && a.gtGet('rail','pierce'),'restart');
+      gt.docs.push('qm');a.gtCrate({type:'med',x:20,y:20},s.active);
+      check(s.paused&&el('#gtPickL').children.length===4,'quartermaster');
+      document.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',bubbles:true}));
+      check(s.paused,'crate pause');pick(3);check(s.active.hp===107&&!s.paused,'medicae');
+      gt.roster=[{name:'A',hp:125},{name:'B',hp:35}];
+      gt.perks.push('boots','blast');a.gtReward('rites',()=>{});
+      [...el('#gtPickL').children].find(b=>b.textContent.includes('Last Unction')).click();
+      check(gt.roster[0].hp===125&&gt.roster[1].hp===75,'overheal');
+      for(let i=0;i<30;i++){
+        a.gtReward('arms',()=>{});
+        check(new Set([...el('#gtPickL').children].map(b=>b.textContent)).size===3,'unique arms')
+      }
+      el('#gtPick').hidden=true;
+      const only=id=>a.gtModOffer(Object.entries(a.GT_MODS).flatMap(([w,mods])=>
+        Object.keys(mods).map(k=>w+k)).filter(k=>k!==id));
+      gt.mods.frag=[{id:'twin',tier:0}];
+      const offer=only('fragtwin');check(offer.tier>=2,'no empty upgrade');offer.go();
+      check(!only('fragtwin'),'fully upgraded');
+      const saved=a.gtModLine(),count=gt.picks.length;
+      a.gtTake(only('railfire'),()=>{});pick(3);check(saved===a.gtModLine()&&count===gt.picks.length,'declined mod');
+      a.gtTake(only('railfire'),()=>{});pick(1);check(a.gtGet('rail','fire')&&count+1===gt.picks.length,'replaced mod');
+      check(a.gtArsLine('las').includes('Pyre'),'shared laser mod');
+      check(!a.gtFxOf('moth').length,'moth has no blast');
+    }""")
+    pg.evaluate("""()=>{
+      start(4);const b=a.gtBoss(),actor=s.active;
+      g.testClear();g.testFlat(50,900,350);
+      Object.assign(actor,{x:100,y:349,face:1,aim:0});
+      Object.assign(b,{x:250,y:349,face:-1,aim:0});
+      const escort=g.troopers.find(t=>t.gk==='peon');
+      Object.assign(escort,{x:375,y:349});
+      check(a.ray(actor,145,337,1,0,350).victim===b&&!b.wdHitAt,'preview must not damage a part');
+      a.gtRail(actor,145,337,1,0);
+      check(b.hp<340&&escort.hp<45,'pierce through the Warden');
+      const acolyte={alive:true,gk:'acolyte'};
+      gt.myTurns=2;check(a.gtGunner([b,acolyte])===acolyte,'covering fire');
+      b.wdRage=true;check(a.gtGunner([b,acolyte])===b,'rage overrides escort');
+      start(3,'bridge');const water=g.sump();
+      for(const t of g.troopers)if(t.gk)t.alive=false;
+      pass();check(gt.myTurns===2&&s.phase==='aim'&&g.sump()===water-gt.tide.step,'tide ended early');
+      for(let i=2;i<=6;i++){
+        for(const t of g.troopers)if(t.gk)t.alive=false;
+        gt.pend=[];gt.shimmer=false;pass()
+      }
+      check(s.phase==='over'&&gt.lift,'survive six turns');
+    }""")
+    pg.evaluate("""()=>{
+      start(1,'bridge',41000,'meteor');
+      g.testClear();g.testFlat(30,950,355);
+      const t=s.active;Object.assign(t,{x:385,y:354,face:1,aim:0});
+      s.phase='resolve';s.fired=true;s.moved=true;s.locked=true;
+      a.detonate({w:g.WP.mortar,x:360,y:353,owner:t,vx:0,vy:0,age:1});
+      until(()=>s.phase!=='resolve');
+      check(s.phase==='aim'&&s.second&&s.shots===1&&s.weapon[gt.me]==='rail','Blast Riding');
+      f([['w','frag']]);check(s.weapon[gt.me]==='rail','no extra grenade');
+      until(()=>!s.deathCam&&!t.skid&&!(t.down>0));f([],16,16);check(s.phase!=='aim'&&!s.second&&s.shots===0,'one slug only '+[s.phase,s.second,s.shots,t.air,t.down]);
+      start(1,'bridge');g.testClear();g.testFlat(40,800,300);
+      Object.assign(s.active,{x:300,y:299});
+      const peons=g.troopers.filter(t=>t.gk==='peon');
+      for(const t of g.troopers)if(t!==s.active&&!peons.includes(t))t.alive=false;
+      peons.forEach((p,i)=>Object.assign(p,{x:240-i*60,y:299,stag:i===2}));
+      pass();check(s.active.hp===88&&peons[1].x>180&&peons[2].x===120,'rush together, frost stops one');
+    }""")
+    # On this Climb the idle squad drowns. Use the starting pack to flee up the steps.
+    pg.evaluate("""()=>{
+      const finish=()=>{for(let i=0;i<6&&s.phase==='aim';i++)pass()};
+      start(3,'climb',41000);finish();
+      check(s.phase==='over'&&!gt.lift,'idle Climb should flood');
+      start(3,'climb',41000);
+      const t=s.active,x=t.x,y=t.y;
+      f([['w','jet']]);f([],16,16);
+      for(let i=0;i<270&&s.active===t&&s.phase==='aim';i++){
+        const thrust=i<92||t.vy>140&&i<175;
+        const steer=Math.abs(t.x-x)<230?1:Math.abs(t.vx)>25?(t.vx>0?1:2):0;
+        f([],(thrust?16:0)|steer);
+        if(!t.air&&i>5)break
+      }
+      check(t.y<y&&s.usedJet,'jet climbs to a higher ledge');finish();
+      check(gt.lift&&t.alive&&gt.myTurns===6,'Climb evacuation')
+    }""")
+    # A gunner used to try a Chainblade it did not have, or hop in the sump until timeout.
+    pg.evaluate("""()=>{
+      for(const tpl of ['bridge','open']){
+        start(3,tpl,41002);
+        for(let i=0;i<4&&s.phase!=='over';i++){
+          const frames=pass();check(frames<2400,'stalled machine phase on '+tpl+' / '+i)
+        }
+      }
+    }""")
+    # Force objective completions to exercise the real extraction, rewards and next-floor path.
+    pg.evaluate("""()=>{
+      a.gtStart();window.gt=__GT();check(el('#gtPickL').children.length===3,'starters');pick();
+      window.__GTLIFTA=5;
+      for(let floor=1;floor<=4;floor++){
+        until(()=>s.phase==='aim');check(gt.floor===floor&&s.team===gt.me,'floor '+floor);
+        if(floor===1){s.active.hp=67;s.ammo[gt.me].las=3}
+        if(floor===2)check(s.active.hp===67&&s.ammo[gt.me].las===3,'carry');
+        for(const t of g.troopers)if(t.gk)t.alive=false;
+        gt.pend=[];gt.myTurns=6;pass();check(s.phase==='over','objective');
+        if(floor===4)break;
+        check(__GTLIFT()==='done','extraction');pick();
+        if(el('#gtPickH').textContent==='Sockets full')pick();
+        check(el('#gtPickL').children.length===(floor===3?1:2),'routes');pick()
+      }
+      check(el('#eKick').textContent==='Ascent complete','victory');
+      el('#eAgain').click();pick();until(()=>s.phase==='aim');window.gt=__GT();
+      check(gt.floor===1&&!gt.found&&s.active.hp===100,'again');
+      for(const t of g.troopers)if(!t.gk)t.alive=false;
+      pass();check(el('#eKick').textContent==='The squad fell','defeat');
+    }""")
+
+
+def screen(pg):
+    pg.evaluate("""()=>{
+      start(2,'climb');a.gtIntroOut();g.render(.016);
+      const buttons=[...el('#gtSquad').children];
+      check(buttons.length===4&&buttons.every(b=>b.getBoundingClientRect().right<=innerWidth),'squad fit');
+      const next=g.troopers[1];buttons[1].click();
+      g.simStep(a.localFrame());check(s.active===next&&!s.armed,'free switch');
+      a.gtRoutes();check(el('#gtPick').scrollWidth<=innerWidth,'route fit')
+    }""")
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+        bench = '--bench' in sys.argv
+        for phone in ([False] if bench else [False, True]):
+            page, errors = game(browser, sys.argv[2] if bench else 'index.html', phone)
+            if bench:
+                benchmark(page)
+            else:
+                if not phone:
+                    regression(page)
+                screen(page)
+                if phone:
+                    for width, height in [(320, 568), (812, 375)]:
+                        page.set_viewport_size(dict(width=width, height=height))
+                        page.evaluate("()=>check(el('#gtPick').scrollWidth<=innerWidth,'route fit')")
+                print('PASS', 'portrait' if phone else 'desktop')
+            assert not errors, errors
+            page.close()
+        browser.close()
