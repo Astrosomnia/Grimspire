@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · The Climb template; templates chosen by rules (branch `ascent`)
+
+- **Jarred:** next step is more map types, randomly dispersed. Started with the Climb.
+- **The Climb (`GEN_TPL='climb'`, drowned kit):** you start low on a rock by the water; a staircase of 3–5 towers rises away from you, each top a step higher (330–370 down to 110–150), joined by a diagonal (K14–K16), a raised nave (K07) or a bare gap. Mirrored half the time. `NS.tpl={kind:'climb',low,steps}`.
+- **Roles:** squad starts on the low rock and first step; Peons take the middle steps or near the top; shooters the top two; the Prior and the Bellwarden the top.
+- **Brief line:** "You start by the water. They hold the steps above you. Grapnel, pack, or build your way up."
+- **Choosing templates:** never the same twice in a row; a named template at most twice a run; the two roads always differ; Tide leans to the Climb (×2.5), Hunt to the Bridge (×1.5), the Bellwarden to either (×1.3). The Climb is in the test builds' template list.
+- **Checked:** renders on floors 1, 3 and 4 (mirrored and not); the machine played all four floors on it with no errors; map hashes match for normal maps; sim identical. No GV bump: only Ascent maps change.
+- **Watch:** Tide on the Climb starts you by the water; it may be harsh.
+
+---
+
 ## 2026-12-21 · Claude · Bellwarden: breakable pods and gun, then rage (branch `ascent`, GV 102)
 
 - **Jarred:** the parts should break; when the weapons are gone it gets angrier, jumping and slamming (TBD). Kept on its own branch so the other window's work on `ascent` isn't touched.

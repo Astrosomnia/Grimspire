@@ -445,7 +445,7 @@ body.intitle #dbg{display:none}
         <div style="display:grid;gap:6px;margin-top:8px">
           <label>Build <select id="gtDevBuild"><option value="">None (normal run)</option><option value="kin">The Kineticist</option><option value="drown">The Drowned</option><option value="exec">The Executioner</option><option value="meteor">The Meteor</option><option value="demo">The Demolitionist</option></select></label>
           <label>Floor <select id="gtDevFloor"><option value="1">1 · Purge</option><option value="2">2 · Hunt</option><option value="3">3 · Tide</option><option value="4">4 · The Bellwarden</option></select></label>
-          <label>Template <select id="gtDevTpl"><option value="">Random</option><option value="bridge">The Bridge</option><option value="open">Open (normal map)</option></select></label>
+          <label>Template <select id="gtDevTpl"><option value="">Random</option><option value="bridge">The Bridge</option><option value="climb">The Climb</option><option value="open">Open (normal map)</option></select></label>
           <label><input type="checkbox" id="gtDevGroup" checked> Group the Effigies (2–3 together, near something to exploit)</label>
           <button class="go alt" id="gtDevGo" type="button">Start test<span>Skips the starting pick. Full squad, the whole build</span></button>
         </div></details>
@@ -806,7 +806,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
   const MK=W/W0,nW=(n,min=0)=>Math.max(min,Math.round(n*MK));
   // half of all maps are the drowned district; the rest share the generated layouts as before
   // layout weights: the drowned district comes up more often than any one other, not half the time (Jarred, 3 Nov)
-  const LW=[['drowned',1.75],['spires',1],['islands',1],['canyon',1],['ruins',1]],L0=(()=>{let u=Math.random()*LW.reduce((a,o)=>a+o[1],0);for(const[l,k]of LW){u-=k;if(u<0)return l}return'ruins'})(),L=LABT?'ruins':(NS.drowned||GEN_TPL==='bridge')?'drowned':L0;S.layout=L;
+  const LW=[['drowned',1.75],['spires',1],['islands',1],['canyon',1],['ruins',1]],L0=(()=>{let u=Math.random()*LW.reduce((a,o)=>a+o[1],0);for(const[l,k]of LW){u-=k;if(u<0)return l}return'ruins'})(),L=LABT?'ruins':(NS.drowned||GEN_TPL==='bridge'||GEN_TPL==='climb')?'drowned':L0;S.layout=L;
   const base=L==='islands'?H*.8:L==='canyon'?H*.56:H*.66, amp=L==='islands'?.55:L==='canyon'?1.2:1;
   const p=Array.from({length:5},()=>rnd(0,9)),ccx=rnd(.4,.6)*W,cwid=rnd(80,120);
   const hs=new Float32Array(W+1);
@@ -1116,6 +1116,17 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
         // tower heights, arches and dressing vary; the stone block under the middle arch is the low road
         const t0=x-TW,room=END-TW-x,n=Math.max(2,Math.min(4,Math.floor(room/SPAN))),deck=rnd(370,440),bx=x;lay.push(['B',x,n,deck,pickK('K05')]);x+=n*SPAN;
         tower();tplRaw={start:[t0,TW],span:[bx,n*SPAN,deck,n],far:[x-TW,TW]};if(x<W-200)lay.push(['J',x+rnd(4,16)])}
+      else if(GEN_TPL==='climb'){// THE CLIMB (21 Dec): you start low by the water; a staircase of towers rises away from you, joined by
+        // diagonals (fallen span, buttress, stair ramp), a raised nave or a bare gap. Most of them hold the upper steps.
+        // How many steps, how high, and what joins them all vary; the rise from bottom to top does not.
+        lay.length=0;x=40+rnd(0,30);const low=['G',x,rnd(60,110)];lay.push(['ROCK',x,low[2]]);x+=low[2];
+        const steps=[],room0=END-x,n=Math.max(3,Math.min(5,Math.floor(room0/(TW+150*z)))),t0=rnd(330,370),t1=rnd(110,150);
+        for(let i=0;i<n;i++){const top=t0+(t1-t0)*i/(n-1)+rnd(-12,12);steps.push([x,TW,top]);lay.push(['T',x,top]);x+=TW;
+          if(i<n-1){const room=END-x-(n-1-i)*TW,gap=room/(n-1-i);let used=false;
+            if(DGK.length&&Math.random()<.55){const code=DGK[Math.random()*DGK.length|0],id=pickK(code),w=occW(id);if(w<gap+20){lay.push(['DG',x,id,code,w]);x+=w-8;used=true}}
+            if(!used&&gap>360*z+10&&Math.random()<.5){lay.push(['K07',x,pickK('K07'),rnd(70,115),0,1]);x+=360*z;used=true}
+            if(!used){const gw=Math.min(gap,rnd(50,120));if(Math.random()<.6)lay.push(['ROCK',x,gw]);x+=gw}}}
+        tplRaw={kind:'climb',low:[low[1],low[2]],steps};if(x<W-200)lay.push(['J',x+rnd(4,16)])}
       else while(x<END-TW-40){const room=END-TW-x,opts=[];
         if(!cath&&room>512*z+20)opts.push(['C',x>W*.5?100:x>W*.3?6:1.5]);// it always fits in before the far end
         if(room>360*z)opts.push(['N',naves<3?3:1]);
@@ -1138,7 +1149,8 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
         last=pick;tower()}
       if(x<W-200)lay.push(['J',x+rnd(4,16)]);
       const fx=(x0,w)=>mir?W-x0-w:x0,towersAt=[];
-      if(tplRaw){const R=([a,w])=>{const l=fx(a,w);return[l,l+w]};NS.tpl={kind:'bridge',start:R(tplRaw.start),far:R(tplRaw.far),span:[...R(tplRaw.span),tplRaw.span[2],tplRaw.span[3]],mir}}
+      if(tplRaw&&tplRaw.kind==='climb'){const R=([a,w])=>{const l=fx(a,w);return[l,l+w]};NS.tpl={kind:'climb',low:R(tplRaw.low),steps:tplRaw.steps.map(([a,w,t])=>[...R([a,w]),t]),mir}}
+      else if(tplRaw){const R=([a,w])=>{const l=fx(a,w);return[l,l+w]};NS.tpl={kind:'bridge',start:R(tplRaw.start),far:R(tplRaw.far),span:[...R(tplRaw.span),tplRaw.span[2],tplRaw.span[3]],mir}}
       // rocks and plinths first, so the stamps sit on them
       const rock=(x0,x1,top)=>{const pts=[[x0,H]],n=Math.max(4,Math.round((x1-x0)/14));for(let i=0;i<=n;i++){const f=i/n,e=Math.sin(f*Math.PI);pts.push([x0+(x1-x0)*f,H-(H-top)*Math.pow(e,.55)+rnd(-7,7)])}pts.push([x1,H]);poly(g,pts)};
       // Rock first: a mass of raw rock standing out of the water with a level top at `top` under [x0,x1] (where a
@@ -4860,10 +4872,10 @@ const GT_FIGHTS={
     sub:'The Bellwarden. Bring it down. Stay out of the circle',how:['Bring down the Bellwarden. Its escorts don\'t need clearing.','It stomps, then opens up with its rotary gun or a rocket volley. Before each machine turn it marks one of yours with a red circle: the toll falls there next.','Its rocket pods and rotary gun can be shot off. Strip all three and it rages: it leaps at you and slams.']}};
 const GT_STAGES=4;
 const GT_REWARDS={doc:{name:'Doctrine',col:'#ffd76a'},mod:{name:'Forge',col:'#ff7a3d'},arms:{name:'Arms',col:'#8fb3dc'},rites:{name:'Rites',col:'#a0ff46'}};
-const GT_TPLN={bridge:'The Bridge',open:'Open ground'};
-const GT_TPLHOW={bridge:'The Bridge: most of them are out on the span. Piers hold it up.',open:''};
+const GT_TPLN={bridge:'The Bridge',climb:'The Climb',open:'Open ground'};
+const GT_TPLHOW={bridge:'The Bridge: most of them are out on the span. Piers hold it up.',climb:'The Climb: you start by the water. They hold the steps above you. Grapnel, pack, or build your way up.',open:''};
 // a route: a fight type on a template, and what clearing it pays
-function gtRoute(stage,type,reward){const F=GT_FIGHTS[type];return Object.assign({},F,{foes:F.foes(stage),diff:stage<=1?'recruit':'inquisitor',tpl:GT_DEV.tpl||gtPickTpl(),reward:stage>=GT_STAGES?null:reward})}
+function gtRoute(stage,type,reward,avoid){const F=GT_FIGHTS[type];return Object.assign({},F,{foes:F.foes(stage),diff:stage<=1?'recruit':'inquisitor',tpl:GT_DEV.tpl||gtPickTpl(type,avoid,stage),reward:stage>=GT_STAGES?null:reward})}
 const gtL=()=>GT.plan[GT.floor-1];
 const GT_WAVECAP=6;// no new wave while this many Effigies stand
 const GT_OBJ=()=>{const L=gtL();if(L.type==='hunt')return troopers.some(t=>t.prior&&t.alive)?'HUNT · THE PRIOR LIVES':'HUNT · THE PRIOR IS DOWN';
@@ -5334,9 +5346,16 @@ function gtNear(a,taken){for(let k=0;k<80;k++){const x=a.x+rnd(-70,70);for(let y
    "it's a bridge" without ever seeing the same bridge twice. A template sets up a likely punchline, never the only one:
    Effigies are dealt to roles with some randomness, and the generator's dressing, crates and the destructible stone
    leave other ways in. 'open' is the normal generator with grouped placement. */
-const GT_TPLS={bridge:1,open:1};// weights per floor
+const GT_TPLS={bridge:1,climb:1,open:1};// weights per floor
 const GT_TPL_FLOOR=[null,null,null,null];// set a template per floor to force it
-function gtPickTpl(){if(GT_DEV.tpl)return GT_DEV.tpl;const f=GT_TPL_FLOOR[GT.floor-1];if(f)return f;let u=Math.random()*Object.values(GT_TPLS).reduce((a,b)=>a+b,0);for(const k in GT_TPLS){u-=GT_TPLS[k];if(u<0)return k}return'open'}
+// (21 Dec) Random with rules: never the same template twice in a row, a named template at most twice a run, the two roads
+// offered always differ, and some fights lean to the ground that suits them (the Tide to the Climb).
+const GT_TPL_LEAN={tide:{climb:2.5},hunt:{bridge:1.5},boss:{climb:1.3,bridge:1.3}};
+function gtPickTpl(type,avoid=[],stage){if(GT_DEV.tpl)return GT_DEV.tpl;const f=GT_TPL_FLOOR[(stage||GT.floor)-1];if(f)return f;
+  const done=(GT.plan||[]).slice(0,(stage||GT.floor)-1).map(r=>r&&r.tpl),prev=done[done.length-1],lean=GT_TPL_LEAN[type]||{};
+  const ok=Object.keys(GT_TPLS).filter(k=>!avoid.includes(k)&&k!==prev&&(k==='open'||done.filter(d=>d===k).length<2));
+  const pool=ok.length?ok:Object.keys(GT_TPLS).filter(k=>!avoid.includes(k));if(!pool.length)return'open';
+  let sum=0;const w=pool.map(k=>{const v=GT_TPLS[k]*(lean[k]||1);sum+=v;return v});let u=Math.random()*sum;for(let i=0;i<pool.length;i++){u-=w[i];if(u<0)return pool[i]}return pool[0]}
 function tplStands(x0,x1,y0,y1,top){const out=[];for(let x=Math.max(8,x0);x<=Math.min(W-8,x1);x+=5){for(let y=Math.max(40,y0);y<Math.min(sump-6,y1);y+=2)if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)){out.push([x,y]);if(top)break}}return out}
 function tplPick(list,taken,gap=16){const free=list.filter(p=>taken.every(o=>Math.hypot(o.x-p[0],o.y-p[1])>gap));return free.length?free[Math.floor(rnd(0,free.length))]:null}
 // where a role stands on this template
@@ -5347,11 +5366,16 @@ function tplSpot(role,taken){const T=NS.tpl;if(!T)return null;
     if(role==='low')return tplPick(tplStands(s0,s1,deck+60,sump,false),taken);
     if(role==='high'){const L=tplStands(T.far[0]-10,T.far[1]+10,40,sump,true).sort((a,b)=>a[1]-b[1]);return L.length?tplPick(L.slice(0,Math.max(1,L.length>>2)),taken):null}
     if(role==='far')return tplPick(tplStands(T.far[0]-60,T.far[1]+60,40,sump,false),taken)}
+  if(T.kind==='climb'){const st=T.steps,n=st.length,on=(a,b,top)=>{let L=[];for(let i=a;i<=b&&i<n;i++)L=L.concat(tplStands(st[i][0]-30,st[i][1]+30,40,sump,top));return L};
+    if(role==='start'){const lo=T.low,s0=st[0],x0=Math.min(lo[0],s0[0])-40,x1=Math.max(lo[1],s0[1])+40,L=tplStands(x0,x1,s0[2]-30,sump,false);return tplPick(L,taken)||tplPick(tplStands(x0-60,x1+60,40,sump,false),taken,10)}
+    if(role==='top'){const L=on(n-1,n-1,true);return tplPick(L.length?L:on(n-2,n-1,false),taken)}
+    if(role==='high')return tplPick(on(n-2,n-1,true),taken)||tplPick(on(n-2,n-1,false),taken);
+    if(role==='mid')return tplPick(on(1,Math.max(1,n-2),true),taken)||tplPick(on(1,n-1,false),taken)}
   return null}
 // a role for each Effigy: Peons mostly crowd the span; shooters take the far tower, the best of them the top
-function tplRole(o){if(NS.tpl.kind==='bridge'){if(o.gk==='peon'){const r=Math.random();return r<.7?'span':r<.85?'low':'far'}if(o.boss||o.prior)return Math.random()<.6?'high':'far';return Math.random()<.5?'high':'far'}return null}
+function tplRole(o){if(NS.tpl.kind==='climb'){const r=Math.random();if(o.gk==='peon')return r<.55?'mid':'high';if(o.boss||o.prior||o.warden)return'top';return r<.4?'top':r<.8?'high':'mid'}if(NS.tpl.kind==='bridge'){if(o.gk==='peon'){const r=Math.random();return r<.7?'span':r<.85?'low':'far'}if(o.boss||o.prior)return Math.random()<.6?'high':'far';return Math.random()<.5?'high':'far'}return null}
 function tplSquad(){const mine=troopers.filter(t=>t.team===GT.me),taken=[];for(const t of mine){const p=tplSpot('start',taken);if(!p)continue;t.x=p[0];t.y=p[1];t.vx=t.vy=0;t.air=false;taken.push(t)}
-  const T=NS.tpl,mid=(T.span[0]+T.span[1])/2;for(const t of mine)t.face=t.x<mid?1:-1}
+  const T=NS.tpl,mid=T.kind==='climb'?(T.steps[T.steps.length-1][0]+T.steps[T.steps.length-1][1])/2:(T.span[0]+T.span[1])/2;for(const t of mine)t.face=t.x<mid?1:-1}
 
 // between floors: claim what the route promised, then choose the next route
 function gtReward(kind,then){const pick=[],R=GT_REWARDS[kind]||GT_REWARDS.mod;
@@ -5364,7 +5388,7 @@ function gtReward(kind,then){const pick=[],R=GT_REWARDS[kind]||GT_REWARDS.mod;
 function gtRoutes(){const st=GT.floor+1;
   if(st>=GT_STAGES){const r=gtRoute(st,'boss',null);gtChoose('The way up','One road left.',[{route:true,tag:'Final floor',col:'#ff5a6a',name:r.name+' · '+GT_TPLN[r.tpl],sub:r.how.join(' '),go:()=>{GT.plan[st-1]=r;GT.floor=st}}],gtFloor);return}
   const types=gtRoll(['purge','hunt','tide'],2),rws=gtRoll(Object.keys(GT_REWARDS),2);
-  const opts=types.map((ty,i)=>{const r=gtRoute(st,ty,rws[i]),R=GT_REWARDS[r.reward];
+  const seen=[],opts=types.map((ty,i)=>{const r=gtRoute(st,ty,rws[i],seen),R=GT_REWARDS[r.reward];seen.push(r.tpl);
     return{route:true,tag:'Clear it for: '+R.name,col:R.col,name:r.name+' · '+GT_TPLN[r.tpl],sub:r.how[0]+' '+(r.how[1]||''),go:()=>{GT.plan[st-1]=r;GT.floor=st}}});
   gtChoose('Choose the way up',`Floor ${st} of ${GT_STAGES}. Each road pays something different.`,opts,gtFloor)}
 function gtChoose(head,txt,pick,then){

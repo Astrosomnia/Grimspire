@@ -54,13 +54,15 @@ Every Ascent floor is a **template** crossed with a **fight type** (Purge, Hunt,
 | Template | DNA | Roles | Set up for | Other ways in | Status |
 |---|---|---|---|---|---|
 | **The Bridge** | Start tower, one long span of 2–4 arches on piers over the sump, far tower | Peons crowd the span (some below on the stone block, a few on the far tower); shooters take the far tower, the strongest the top | Piercing down the deck, Undertow and Concussion off the side, blowing the piers | Grapnel under the arches, the low road, go up and over, take out the gunner first | **Built** |
-| **The Climb** | A vertical stack; you start at the bottom, the gunner on top | Gunner high, Peons on ledges between | Tide; Death From Above in reverse | Undermine the ledges, Breacher up through the floors | Next |
+| **The Climb** | You start low by the water; a staircase of 3–5 towers rises away from you (top 110–150 px from the sky line, bottom 330–370), joined by a diagonal (fallen span, buttress, stair ramp), a raised nave or a bare gap | Peons on the middle steps or near the top; shooters on the top two, the strongest (Prior, Bellwarden) on the top | Tide; Grapnel, pack and Fabricator; Death From Above in reverse | Undermine the towers, drop the joins, shoot up from the low ground | Built |
 | **The Island** | Small, tight, water all round | Everyone close | Ring-outs, Undertaker | Fight at the waterline or hold the middle | Idea |
 | **The Pillars** | Ossuary of columns, low arches, barrels | Scattered among the pillars | Ricochet, chain reactions | Bring the roof down | Idea |
 | **The Room** | A sealed interior from the building lab (rooms, stairs, floors) | Floors and stairwells | Breaching, close quarters | Blow through walls and floors | Next |
 | **Open** | The normal generator | Grouped near something to exploit | Anything | Everything | Built |
 
 How it works: the Ascent sets `GEN_TPL` before generating; the generator builds the bones and records them in `NS.tpl`; `tplSpot(role)` finds a standing spot for a role; `tplRole(effigy)` deals roles. Templates are weighted per floor (`GT_TPLS`) and can be forced per floor (`GT_TPL_FLOOR`) or from the test panel.
+
+**How a template is chosen (21 Dec):** random with rules. Never the same template twice in a row; a named template at most twice a run (Open has no cap); the two roads offered always differ; some fights lean to the ground that suits them (`GT_TPL_LEAN`: Tide to the Climb ×2.5, Hunt to the Bridge ×1.5, the Bellwarden to either ×1.3). Floor 4 rolls its template too.
 
 ## Four systems
 
