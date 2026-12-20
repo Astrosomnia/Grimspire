@@ -119,6 +119,13 @@ Ruin and Sanctity measure solid pixels against the count when the floor starts (
 | Plumb Shells | wind ×0.5 / 0.3 / 0.12 / 0 | Built |
 | Galvanic Shells | no crater; +20 / 35 / 50 / 70% damage; Shocks what it catches and arcs to one more | Built |
 
+### Undertow and Implosion Charge
+
+| Mod | How it works | Numbers | Status |
+|---|---|---|---|
+| Undertow (effect, any starter, spreads to its kind) | Shells: on landing a vortex opens for `GT_PULL.vortex` 0.45 s and draws Effigies in (not the Bellwarden), then the normal blast throws them out as usual. Bomblets and shards don't vortex. Direct hits (Lancet and its kind): a short haul toward the hit | pull speed 150 / 210 / 280 / 370 px/s by tier; reach `GT_MODW.pullR` × blast radius (min 60) | Built |
+| Implosion Charge (Frag) | The Frag's blast throws Effigies inward instead of out, capped so they land by the crater: huddled for the next shot. Costs the Frag its knock-offs, by choice | 55 / 70 / 85 / 100% of the blast's throw | Built |
+
 ### Agreed, not built yet
 
 - **Drills** (squad upgrades, a reward type): Seraph fuel or +1 charge, higher jumps and no fall damage, longer clock and retreat, Second Wind (move after firing), Grapnel reach and +2, faster swimming, cheaper kneel-to-revive.

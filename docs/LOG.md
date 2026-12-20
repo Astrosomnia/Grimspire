@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Undertow is a vortex before the blast; Implosion Charge for the Frag (branch `ascent`)
+
+- **Jarred:** don't change how the blast works (it killed knock-offs); he'd pictured a vortex that pulls people in before it explodes. Agreed, and add the inward blast as its own mod.
+- **Undertow:** the shell stops where it lands, a dark whirl opens for 0.45 s and drags Effigies in (lifted a little; not the Bellwarden), then the ordinary blast goes off and throws them out from closer. `gtVortexFor`, `GT_VORTEX`, `gtPullRun`; the turn waits for it. Lancet-kind direct hits keep a short haul. The previous inward-blast change is gone from Undertow.
+- **Implosion Charge (Frag mod, 55–100%):** the Frag's blast throws Effigies to the centre and leaves them huddled. Dark ring on the crater.
+- **Checks (`ascent.py`, flat ground):** Undertow pulls the Effigy in before the blast and the blast still throws it out; Implosion leaves it by the crater. Not yet looked at by eye in a screenshot.
+
+---
+
 ## 2026-12-21 · Claude · Undertow fixed and shown; rarity moved top right (branch `ascent`)
 
 - **Jarred:** does Undertow work, when does the pull happen, is it visual like the Void Orb? Move rarity to the top right, smaller, so the weapon name is clearer.
