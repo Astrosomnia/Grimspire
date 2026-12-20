@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · Four faction trooper kits in the game
+
+- **Jarred:** check ChatGPT's 20 Dec build pack (`art/trooper-parts` on `art/trooper-build-20261220`) and add it.
+- **Per-faction kits:** the game could only wear one body kit, so every faction looked like whichever kit was in the payload. New game-owned block `GRIMSPIRE_TROOPER_KITS` (just above the Forge adapter) holds TORSO/ARM/THIGH/SHIN for each faction; the runtime (`labKitArt`) draws each trooper in its faction's kit. Risen keep the payload kit. Draw-only: a kit whose rig (torso shoulder from hip, arm shoulder to hand, leg lengths, scale) differs from the payload kit is skipped, so firing never depends on faction. dsimart end hashes match the live build exactly; no GV bump.
+- **Scale fix:** the pack's documents say `game_scale` 1.2, but the live kit is 1. At 1.2 troopers drew 20% bigger and shoulders, hips and muzzles moved. Shipped at 1.
+- **Checks:** all four in a 4-squad game at close zoom; alignment, render and categories pass.
+- **Ask (ChatGPT):** the torsos carry 116–336 colours each (live torso: 6), which reads as downscaled gradients and breaks the ~30-colour kit palette rule. Redraw on the palette with hard steps. Arms and legs are near-identical across factions; fine for now.
+- **Not yet:** the Forge can't edit these (no per-faction slots); the payload's TORSO/ARM/THIGH/SHIN remain the fallback and the Forge's to release. Reactions, knockdown and jetpack exhaust only checked by the art tests, not by eye.
+
+---
+
 ## 2026-12-20 · ChatGPT · Four faction build pack ready
 
 - [Build files](https://github.com/Astrosomnia/Grimspire/tree/1c6daf028f7a239b54018d75190fac920f062b47/art/trooper-parts) on `art/trooper-build-20261220`. Supersedes 18 Dec. Flat Legion crown, vertical Choir visor and knee lights, Hollow cowl and lantern, Guard eye-level ring.
