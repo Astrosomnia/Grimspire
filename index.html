@@ -3381,7 +3381,7 @@ function attachRope(t,ax,ay,dir){
   t.rope=r;t.air=false;t.skid=false;t.vx=t.vy=0;t.face=dir;S.moved=true;[t.x,t.y]=ropePos(r,r.a,r.L);sfx('rope')}
 // fire with the wire: a short hop off the lip, then the wire catches on it
 function ropeHop(t,x,y,dir){t.ropeHop={x,y,dir,t:0};t.air=true;t.crouch=0;t.vx=dir*115;t.vy=-115;t.y-=1;t.face=dir;S.moved=true;puff(t.x,t.y);sfx('jump')}
-function dropRope(t){t.rope=null;t.air=true;t.y-=1;if(t.ropeFree===undefined||t.ropeFree<0)t.ropeFree=0;if(!t.ropeLink){t.ropeLink=1;t.ropeFree=ROPE_CHAIN}if(t===S.active&&curW().kind==='rope'&&!hasAmmo(curW())&&!(t.ropeFree>0)){S.weapon[S.team]=S.lastAtk[S.team];S.shots=curW().shots||1;updWeapUI()}}
+function dropRope(t){t.rope=null;t.air=true;t.y-=1;if(t.ropeFree===undefined||t.ropeFree<0)t.ropeFree=0;if(!t.ropeLink){t.ropeLink=1;t.ropeFree=ROPE_CHAIN}if(t===S.active&&curW().kind==='rope'&&!hasAmmo(curW())&&!(t.ropeFree>0)){S.weapon[S.team]=S.lastAtk[S.team];S.shots=gtShots(curW());updWeapUI()}}
 function ropeRelease(t){const r=t.rope;t.vx=r.L*Math.cos(r.a)*r.v;t.vy=-r.L*Math.sin(r.a)*r.v;dropRope(t);sfx('zap')}
 function ropeJump(t){const r=t.rope;t.vx=r.L*Math.cos(r.a)*r.v;t.vy=-r.L*Math.sin(r.a)*r.v-200;dropRope(t);sfx('jump')}
 function updRope(t,dt,ctrl){const r=t.rope;
@@ -3464,7 +3464,7 @@ function tryFire(){
     case'shell':case'grenade':S.charging=true;S.charge=0;return;
     // (17 Dec, Jarred) mid-jump there's no time to charge: it throws at once, at the strength you last used (the preview shows it)
     case'grapnel':if(t.air){S.charging=true;S.charge=t.lastPow.grapnel??.75;launch();return}S.charging=true;S.charge=0;return;
-    case'votive':{const v=votiveOf(S.team);if(v){if(S.fired)return;votiveBlow(v);if(!(ammoOf(S.team,w)>0)){S.weapon[S.team]=S.lastAtk[S.team]||'mortar';S.shots=curW().shots||1}updWeapUI();return}
+    case'votive':{const v=votiveOf(S.team);if(v){if(S.fired)return;votiveBlow(v);if(!(ammoOf(S.team,w)>0)){S.weapon[S.team]=S.lastAtk[S.team]||'mortar';S.shots=gtShots(curW())}updWeapUI();return}
       if(t.air)return;S.charging=true;S.charge=0;return}
     case'moth':{if(t.air)return;useAmmo(w);let[ox,oy]=lanternAt(t);if(isSolid(ox,oy)){ox=t.x;oy=t.y-14}S.moth={x:ox,y:oy,h:Math.atan2(-1,t.face*.6),t:MOTH.life,age:0,anim:0,owner:t,f:null,ft:0};
       S.lastAtk[S.team]=S.lastAtk[S.team]||'mortar';sfx('zap');finish();return}
@@ -3527,32 +3527,38 @@ function launch(){
   projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false});if(S.cfg&&S.cfg.gaunt&&GT)gtTwin(projs[projs.length-1]);S.moved=true;
   muzzle(ox,oy,TEAM[t.team].col);sfx('launch');S.charge=0;finish();if(w.kind==='grenade')S.mobile=true;
 }
-function ray(t,ox,oy,dx,dy,len){let x=ox,y=oy;
+function ray(t,ox,oy,dx,dy,len,ignore){let x=ox,y=oy;
   for(let d=0;d<len;d+=2){x=ox+dx*d;y=oy+dy*d;if(x<0||x>W||y<-300||y>sump)return{x,y};if(isSolid(x,y))return{x,y,solid:true};
-    const v=troopers.find(o=>o.alive&&o!==t&&Math.abs(o.x-x)<5.5+(o.bw||0)&&y>o.y-(o.bh||BH)&&y<o.y+1);if(v){if(v.warden)v.wdHitAt=[x,y,0];return{x,y,victim:v}}
+    const v=troopers.find(o=>o.alive&&o!==t&&(!ignore||!ignore.has(o))&&Math.abs(o.x-x)<5.5+(o.bw||0)&&y>o.y-(o.bh||BH)&&y<o.y+1);if(v)return{x,y,victim:v};
     const bb=barrelAt(x,y);if(bb)return{x,y,barrel:bb}
     const sq=sentries.find(q=>q!==t&&q.hp>0&&Math.abs(q.x-x)<7&&y>q.y-17&&y<q.y+1);if(sq)return{x,y,sentry:sq}}
   return{x,y}}
 function knock(o,dx,dy,f){shove(o,dx*f*1.15,dy*f*.5-f*.22)}
+// Only a real impact can hit a part. AI queries and aiming previews also call ray().
+function directHit(t,r,d){
+  if(r.victim.warden)r.victim.wdHitAt=[r.x,r.y,0];
+  hurt(r.victim,d);
+  if(gtMine(t))for(const[st,m]of gtFxOf('rail'))gtEffectAt(st,m,r.x,r.y,15,r.victim)
+}
 function railShot(t,ox,oy,dx,dy){if(gtMine(t)){gtRail(t,ox,oy,dx,dy);return}const r=ray(t,ox,oy,dx,dy,720);
   tracers.push({x0:ox,y0:oy,x1:r.x,y1:r.y,life:.35,max:.35,col:TEAM[t.team].rgb,w:1.8});muzzle(ox,oy,TEAM[t.team].col);
-  if(r.barrel)ignite(r.barrel);if(r.sentry)hurtSentry(r.sentry,8);if(r.victim)hurt(r.victim,8);if(r.solid||r.victim)explode(r.x,r.y,15,22)}
+  if(r.barrel)ignite(r.barrel);if(r.sentry)hurtSentry(r.sentry,8);if(r.victim)directHit(t,r,8);if(r.solid||r.victim)explode(r.x,r.y,15,22)}
 const SCATTER_DMG=5;// per pellet (sheet)
 function scatterShot(t,ox,oy,dx,dy){const a0=Math.atan2(dy,dx);muzzle(ox,oy,'#ffd27a');flashes.push({x:ox,y:oy,r:90,c:FIRE,life:.12,max:.12,i:1});
   for(let i=0;i<7;i++){const a=a0+rnd(-.13,.13),ex=Math.cos(a),ey=Math.sin(a),r=ray(t,ox,oy,ex,ey,rnd(230,280));
     tracers.push({x0:ox,y0:oy,x1:r.x,y1:r.y,life:.16,max:.16,col:[255,210,140],w:1});
     if(r.barrel){ignite(r.barrel);sparks(r.x,r.y,4)}if(r.sentry){hurtSentry(r.sentry,6);sparks(r.x,r.y,3)}
-    if(r.victim){hurt(r.victim,SCATTER_DMG);knock(r.victim,ex,ey,70);sparks(r.x,r.y,4)}else if(r.solid){carve(r.x,r.y,7);sparks(r.x,r.y,3)}}
+    if(r.victim){directHit(t,r,SCATTER_DMG);knock(r.victim,ex,ey,70);sparks(r.x,r.y,4)}else if(r.solid){carve(r.x,r.y,7);sparks(r.x,r.y,3)}}
   shake=Math.min(20,shake+5)}
 const BOLT={dmg:5};
 function boltRound(t){const[ox,oy,dx,dy]=origin(t),a=Math.atan2(dy,dx)+rnd(-.09,.09),ex=Math.cos(a),ey=Math.sin(a),r=ray(t,ox,oy,ex,ey,460);
   tracers.push({x0:ox,y0:oy,x1:r.x,y1:r.y,life:.1,max:.1,col:[255,200,110],w:1.4});flashes.push({x:ox,y:oy,r:70,c:FIRE,life:.06,max:.06,i:.9});sfx('bolt');
   if(r.barrel){ignite(r.barrel);sparks(r.x,r.y,3)}if(r.sentry){hurtSentry(r.sentry,6);sparks(r.x,r.y,3)}
-  if(r.victim){hurt(r.victim,BOLT.dmg);knock(r.victim,ex,ey,45);sparks(r.x,r.y,3)}else if(r.solid){carve(r.x,r.y,6);sparks(r.x,r.y,3);for(let i=0;i<3;i++)debris(r.x,r.y)}
+  if(r.victim){directHit(t,r,BOLT.dmg);knock(r.victim,ex,ey,45);sparks(r.x,r.y,3)}else if(r.solid){carve(r.x,r.y,6);sparks(r.x,r.y,3);for(let i=0;i<3;i++)debris(r.x,r.y)}
   shake=Math.min(10,shake+1.5)}
 function lasShot(t,ox,oy,dx,dy){const L=540,hit=new Set();let ex=ox,ey=oy;
   for(let d=0;d<L;d+=3){const x=ox+dx*d,y=oy+dy*d;if(x<0||x>W||y>sump||y<-300)break;ex=x;ey=y;
-    for(const o of troopers)if(o.alive&&o!==t&&!hit.has(o)&&Math.abs(o.x-x)<5.5+(o.bw||0)&&y>o.y-(o.bh||BH)&&y<o.y+1){hit.add(o);hurt(o,22);knock(o,dx,dy,90)}
+    for(const o of troopers)if(o.alive&&o!==t&&!hit.has(o)&&Math.abs(o.x-x)<5.5+(o.bw||0)&&y>o.y-(o.bh||BH)&&y<o.y+1){hit.add(o);directHit(t,{x,y,victim:o},22);knock(o,dx,dy,90)}
     const bb=barrelAt(x,y);if(bb)ignite(bb);for(const q of sentries)if(!hit.has(q)&&Math.abs(q.x-x)<7&&y>q.y-17&&y<q.y+1){hit.add(q);hurtSentry(q,22)}
     if(isSolid(x,y)&&Math.random()<.3)parts.push({k:'ember',x,y,vx:rnd(-60,60),vy:rnd(-120,-20),life:rnd(.4,1),max:1})}
   carveLine(ox+dx*10,oy+dy*10,ex,ey,4.5,'rgba(60,8,4,.85)');
@@ -3565,7 +3571,7 @@ function melee(t,w){
   const[dx,dy]=aimVec(t);let hit=false;
   for(const o of troopers){if(!o.alive||o===t)continue;const rx=(o.x-t.x)*t.face,ry=o.y-t.y;
     if(rx>-4&&rx<30&&Math.abs(ry)<24&&meleeClear(t,o)){hit=true;hurt(o,w.dmg);
-      const lethal=o.hp<=0;airborne(o);o.knocked=true;o.bounced=false;
+      if(o.warden){sparks(o.x,o.y-12,10);continue}airborne(o);o.knocked=true;o.bounced=false;
       if(w.id==='fist'){o.vx=t.face*FIST.side;o.vy=-FIST.lift;o.clawed=false;clawMoment((t.x+o.x)/2+t.face*4,o.y-14,TEAM[t.team].rgb)}else{o.vx=t.face*w.knock;o.vy=-90}
       sparks(o.x,o.y-12,w.id==='chain'?16:8)}}
   const px=t.x+t.face*16,py=t.y-12;
@@ -3644,7 +3650,7 @@ function updSentries(dt){
     q.a+=clamp(da,-3.5*dt,3.5*dt);
     if(q.burst>0){q.bt-=dt;if(q.bt<=0){q.bt=OW.gap;q.burst--;q.ammo--;const a=q.a+rnd(-.06,.06),r=sentryRay(q,a);
         tracers.push({x0:hx+Math.cos(a)*9,y0:hy+Math.sin(a)*9,x1:r.x,y1:r.y,life:.1,max:.1,col:[255,80,80],w:1.2});sfx('bolt');
-        if(r.victim){hurt(r.victim,OW.dmg,true);knock(r.victim,Math.cos(a),Math.sin(a),30);sparks(r.x,r.y,2)}else if(r.barrel)ignite(r.barrel);else if(r.sentry)hurtSentry(r.sentry,OW.dmg);else if(r.solid){carve(r.x,r.y,5);sparks(r.x,r.y,2)}
+        if(r.victim){if(r.victim.warden)r.victim.wdHitAt=[r.x,r.y,0];hurt(r.victim,OW.dmg,true);knock(r.victim,Math.cos(a),Math.sin(a),30);sparks(r.x,r.y,2)}else if(r.barrel)ignite(r.barrel);else if(r.sentry)hurtSentry(r.sentry,OW.dmg);else if(r.solid){carve(r.x,r.y,5);sparks(r.x,r.y,2)}
         if(q.burst===0)q.queue.shift();
         if(q.ammo<=0){q.burst=0;q.queue=[];q.hp=0;sparks(hx,hy,10);puff(q.x,q.y-6);texts.push({x:q.x,y:q.y-30,txt:'Sentry spent',life:1.4,col:BONE,small:true})}}continue}
     if(tg&&Math.abs(da)<.15){q.lock+=dt;if(q.lock>=OW.lock){q.burst=Math.min(OW.burst,q.ammo);q.bt=0;q.lock=0}}else q.lock=Math.max(0,q.lock-dt*2)}
@@ -3667,7 +3673,7 @@ function updMini(dt){const m=S.mini;if(!m)return;const t=m.owner;if(!t.alive||t!
     const[ox,oy,dx,dy]=origin(t),a=Math.atan2(dy,dx)+rnd(-sp,sp),ex=Math.cos(a),ey=Math.sin(a),r=ray(t,ox,oy,ex,ey,520);
     tracers.push({x0:ox,y0:oy,x1:r.x,y1:r.y,life:.08,max:.08,col:[255,215,130],w:1.1});flashes.push({x:ox,y:oy,r:60,c:FIRE,life:.05,max:.05,i:.8});if(m.n%2)sfx('bolt');
     if(r.barrel)ignite(r.barrel);if(r.sentry)hurtSentry(r.sentry,2);
-    if(r.victim){hurt(r.victim,m.boss?WARDEN.mini.dmg:MINI.dmg);knock(r.victim,ex,ey,m.boss?WARDEN.mini.knock:MINI.knock);sparks(r.x,r.y,2)}else if(r.solid){carve(r.x,r.y,4);if(m.n%3===0)debris(r.x,r.y)}
+    if(r.victim){directHit(t,r,m.boss?WARDEN.mini.dmg:MINI.dmg);knock(r.victim,ex,ey,m.boss?WARDEN.mini.knock:MINI.knock);sparks(r.x,r.y,2)}else if(r.solid){carve(r.x,r.y,4);if(m.n%3===0)debris(r.x,r.y)}
     if(!t.air&&!t.warden&&!isSolid(t.x-t.face*1.5,t.y-6)&&isSolid(t.x-t.face*1.5,t.y+1))t.x-=t.face*MINI.push;shake=Math.min(9,shake+.8)}
   if(m.n<=0){S.mini=null;finish()}}
 // the arming light blinks faster as the fuel runs out
@@ -4044,7 +4050,7 @@ function updTrooper(t,dt){
   if(!t.air||t.rope||t.haul||t.wet)t.fy=undefined;
   if(t.haul){updHaul(t,dt);return}
   if(t.rope){updRope(t,dt,ctrl);return}
-  if(t.ropeLink&&!t.air&&!t.wire){t.ropeLink=0;t.ropeFree=0;if(t===S.active&&curW().kind==='rope'&&!hasAmmo(curW())){S.weapon[S.team]=S.lastAtk[S.team];S.shots=curW().shots||1;updWeapUI()}}
+  if(t.ropeLink&&!t.air&&!t.wire){t.ropeLink=0;t.ropeFree=0;if(t===S.active&&curW().kind==='rope'&&!hasAmmo(curW())){S.weapon[S.team]=S.lastAtk[S.team];S.shots=gtShots(curW());updWeapUI()}}
   if(t.wet){updSwim(t,dt);return}
   if(t.recover>0)t.recover-=dt;
   if(t.crouch>0){t.crouch-=dt;t.sq=.35;if(t.crouch<=0)launchJump(t)}
@@ -4493,7 +4499,7 @@ function aiJet(t,dt){const j=S.jet,T=AI.plan&&AI.plan.jet;j.age+=dt;if(!T){S.jet
   const far=T&&Math.abs(T.x-t.x)>6;const thrust=T&&j.fuel>0&&((far&&t.y>T.y-24)||t.y>T.y+4||(t.vy>90&&far));j.free=thrust||!t.air?0:(j.free||0)+dt;
   if(thrust){j.fuel-=dt;t.vy=Math.max(t.vy-1150*dt,-230);if(!t.air){t.air=true;t.y-=1}for(let i=0;i<2;i++)parts.push({k:'fire',x:t.x-t.face*7,y:t.y-8,vx:rnd(-20,20),vy:rnd(80,160),life:rnd(.15,.3),max:.7,s:rnd(2,4)});sfx('jet')}
   if(T){const ax=far&&(t.y<T.y+40||Math.abs(T.x-t.x)>40)?Math.sign(T.x-t.x):0;if(ax){t.vx=clamp(t.vx+ax*520*dt,-170,170);t.face=ax;if(!t.air&&j.age>.1){t.air=true;t.y-=1}}else t.vx*=Math.pow(.05,dt)}
-  if(j.fuel<=0){S.jet=null;S.weapon[S.team]=S.lastAtk[S.team];S.shots=curW().shots||1;updWeapUI();AI.stage='replan'}
+  if(j.fuel<=0){S.jet=null;S.weapon[S.team]=S.lastAtk[S.team];S.shots=gtShots(curW());updWeapUI();AI.stage='replan'}
   else if(!t.air&&j.age>.4&&!thrust){j.parked=true;t.vx=0;AI.stage='replan'}}
 function aiUpdate(dt){
   const t=S.active;AI.t+=dt;if(t.warden){wardenAI(t,dt);return}
@@ -5186,14 +5192,15 @@ function gtTwin(p){if(p.w.id!=='frag'||!gtMine(p.owner))return;const m=gtGet('fr
 function gtShots(w){let n=w.shots||1;if(w.id==='rail'&&gtMine(S.active)){const m=gtGet('rail','extra');if(m)n+=gtVal('rail',m)}return n}
 function gtRail(t,ox,oy,dx,dy){const h=gtGet('rail','hot'),pm=gtGet('rail','pierce'),rm=gtGet('rail','ricochet'),effs=gtFxOf('rail');
   const d=1+(h?gtVal('rail',h):0);let pl=pm?gtVal('rail',pm):0,rl=rm?gtVal('rail',rm):0;const hit=new Set();let x=ox,y=oy,len=720;
-  for(let seg=0;seg<8&&len>20;seg++){let r=ray(t,x,y,dx,dy,len);
-    while(r.victim&&hit.has(r.victim)){const v=r.victim;r=ray(t,v.x+dx*10,v.y-12+dy*10,dx,dy,Math.max(10,len-Math.hypot(v.x-x,v.y-12-y)-10))}
+  for(let seg=0;seg<8&&len>20;seg++){const r=ray(t,x,y,dx,dy,len,hit);
+    // Trace the original line through wide or overlapping bodies. Sample stone before the blast carves it.
+    const sx=r.solid&&rl&&isSolid(r.x-dx*4,r.y),sy=r.solid&&rl&&isSolid(r.x,r.y-dy*4);
     tracers.push({x0:x,y0:y,x1:r.x,y1:r.y,life:.35,max:.35,col:TEAM[t.team].rgb,w:1.8});if(seg===0)muzzle(ox,oy,TEAM[t.team].col);
-    if(r.barrel)ignite(r.barrel);if(r.sentry)hurtSentry(r.sentry,8);if(r.victim){hit.add(r.victim);hurt(r.victim,Math.round(8*d))}
-    if(r.solid||r.victim){explode(r.x,r.y,15,Math.round(22*d));for(const[st,m]of effs)gtEffectAt(st,m,r.x,r.y,15,r.victim)}
+    if(r.barrel)ignite(r.barrel);if(r.sentry)hurtSentry(r.sentry,8);if(r.victim){hit.add(r.victim);directHit(t,r,Math.round(8*d))}
+    if(r.solid||r.victim){explode(r.x,r.y,15,Math.round(22*d));if(!r.victim)for(const[st,m]of effs)gtEffectAt(st,m,r.x,r.y,15,r.victim)}
     len-=Math.hypot(r.x-x,r.y-y);
-    if(r.victim&&pl>0){pl--;x=r.victim.x+dx*8;y=r.victim.y-12+dy*8;continue}
-    if(r.solid&&rl>0){rl--;const sx=isSolid(Math.round(r.x-dx*4),Math.round(r.y)),sy=isSolid(Math.round(r.x),Math.round(r.y-dy*4));
+    if(r.victim&&pl>0){pl--;x=r.x+dx*2;y=r.y+dy*2;len-=2;continue}
+    if(r.solid&&rl>0){rl--;
       if(sx&&!sy)dy=-dy;else if(sy&&!sx)dx=-dx;else{dx=-dx;dy=-dy}x=r.x+dx*4;y=r.y+dy*4;len=Math.max(len,320);continue}
     break}}
 // mod offers: a mod for one of the three starters at a rolled rarity, or the next rarity of one you hold
@@ -5432,7 +5439,7 @@ if(/(^#|&)bldtest\b/.test(location.hash)){(async()=>{
 // fell in the water or off the map: back to where you started, full health
 function labSave(t){if(S.train){trainReform(t);return true}if(!NS.labTestOn||t!==troopers[0]||!NS.labSpawn)return false;[t.x,t.y]=NS.labSpawn;t.hp=100;t.alive=true;t.air=false;t.wet=false;t.vx=t.vy=0;t.rope=null;t.knocked=false;warpFx(t.x,t.y-12,TEAM[t.team].col);return true}
 function labRearm(){S.phase='aim';S.fired=false;S.locked=false;S.charge=0;S.charging=false;S.second=false;S.moved=false;S.jet=null;S.usedJet=false;S.cut=null;S.burst=null;S.strike=null;S.target=null;
-  S.saw=S.mini=S.drone=S.pod=S.moth=null;S.camFree=false;S.timer=TURN_SECS;S.wait=0;for(const w of ARS)if(w.ammo>=0&&!w.off)S.ammo[0][w.id]=99;S.shots=curW().shots||1;updWeapUI()}
+  S.saw=S.mini=S.drone=S.pod=S.moth=null;S.camFree=false;S.timer=TURN_SECS;S.wait=0;for(const w of ARS)if(w.ammo>=0&&!w.off)S.ammo[0][w.id]=99;S.shots=gtShots(curW());updWeapUI()}
 setInterval(()=>{if(DBG.on){if(DBG.inf&&S.phase==='aim')S.timer=TURN_SECS;if($('#dbP')&&!$('#dbP').hidden)dbgDraw()}},500);
 // Phones start closer in and can pinch in much further, to see the art.
 function setZoom(z,sx,sy){z=clamp(z,.55,coarse?4:2.4);if(sx!==undefined){const w=toWorld(sx,sy);S.zoom=z;scale=baseScale*z;cam.x=w.x-sx/scale;cam.y=w.y-sy/scale;S.camFree=true}else{S.zoom=z;scale=baseScale*z}}
@@ -5804,7 +5811,7 @@ function update(dt){
         if(thrust){j.fuel-=dt;t.vy=Math.max(t.vy-1150*dt,-230);if(!t.air){t.air=true;t.y-=1}
           for(let i=0;i<2;i++)parts.push({k:'fire',x:t.x-t.face*7,y:t.y-8,vx:rnd(-20,20),vy:rnd(80,160),life:rnd(.15,.3),max:.7,s:rnd(2,4)});sfx('jet')}
         if(ax&&t.air){t.vx=clamp(t.vx+ax*520*dt,-170,170);t.face=Math.sign(ax)}
-        if(j.fuel<=0){S.jet=null;S.weapon[S.team]=S.lastAtk[S.team];S.shots=curW().shots||1;updWeapUI()}
+        if(j.fuel<=0){S.jet=null;S.weapon[S.team]=S.lastAtk[S.team];S.shots=gtShots(curW());updWeapUI()}
         else if(!t.air&&j.age>.15&&!thrust){j.parked=true;t.vx=0}}/* (16 Dec, Jarred) touched down: the pack parks at once, so holding a direction walks normally instead of hopping along in air physics */
       else{
         const tgt=S.phase==='aim'&&(w.kind==='target'||w.kind==='build'||w.kind==='warp')&&!S.fired;
@@ -6626,7 +6633,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=102;// bump on every release that changes the sim
+const GV=103;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
