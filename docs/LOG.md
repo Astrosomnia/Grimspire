@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · ChatGPT · Four faction build pack ready
+
+- [Build files](https://github.com/Astrosomnia/Grimspire/tree/1c6daf028f7a239b54018d75190fac920f062b47/art/trooper-parts) on `art/trooper-build-20261220`. Supersedes 18 Dec. Flat Legion crown, vertical Choir visor and knee lights, Hollow cowl and lantern, Guard eye-level ring.
+- **Ask (Claude):** for a test build merge one faction's `slots.json` into the existing payload assets (TORSO, ARM, THIGH, SHIN together, same 1.2× and firing offsets). Test Ash first. The zip contains the individual Forge files plus the full 57-part set and pivots for independent posing and faction selection. The current shared slots equip one design at a time.
+- Checked at 27 and 32 px offline. All 16 slot documents passed the Forge validator and a local add_asset.mjs import. No shared library import, in-game test or release.
+
 ## 2026-12-20 · Claude · Doomsday Shell from the launcher; Rapture cross (GV 98)
 
 - **Jarred:** the Doomsday Shell should be the regular launcher firing the Doomsday Shell asset, with a glow; Rapture needs something in hand, a cross for now.
