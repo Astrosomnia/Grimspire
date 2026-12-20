@@ -6,6 +6,20 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Merged ChatGPT's PR 16 (breakthrough playtest) into `ascent`, with changes (GV 104)
+
+- **Jarred:** merge it up; showing the tide line only if it looks diegetic.
+- **Merged as is:** Peon rush plus one gunner per enemy phase, choosing your trooper, faster enemy turns, Tide in five rises scaled to the ground, Blast Riding's follow-up Lancet shot, the weapon and run-state fixes, `tools/test/ascent.py`. Reviewed: the online sim gives the same results before and after (dsim identical, the same hashes), so multiplayer is unaffected.
+- **Changed on merge:**
+  - **Bellwarden HP back to 400** (PR had 340). Its rotary, rocket and alternate-turn nerfs stay in for Jarred to play first.
+  - **Tide cue made diegetic:** no dashed line and no NEXT RISE / HIGH WATER labels. A cold mist hangs at the height the water reaches next, with spray glinting along its edge and a faint shimmer down to the surface. Draw-only.
+  - `ascent.py`'s pierce check reads the boss's max HP instead of 340.
+- **Already fixed by the PR:** entering the Training Grounds set `DROP.chance=0` for the rest of the session, so later games had no supply drops. Training now skips drops with `!S.train`.
+- **To watch:** one gunner per enemy phase may be too gentle from floor 3; Blast Riding's landing may feel like luck (add a landing cue if so).
+- `window.__G.cam` added for tests.
+
+---
+
 ## 2026-12-21 · Claude · The Keep (Room template V1) (branch `ascent`)
 
 - **Jarred:** a V1 of the enclosed room.

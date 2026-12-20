@@ -113,7 +113,7 @@ def regression(pg):
       Object.assign(escort,{x:375,y:349});
       check(a.ray(actor,145,337,1,0,350).victim===b&&!b.wdHitAt,'preview must not damage a part');
       a.gtRail(actor,145,337,1,0);
-      check(b.hp<340&&escort.hp<45,'pierce through the Warden');
+      check(b.hp<b.gtMax&&escort.hp<45,'pierce through the Warden');
       const acolyte={alive:true,gk:'acolyte'};
       gt.myTurns=2;check(a.gtGunner([b,acolyte])===acolyte,'covering fire');
       b.wdRage=true;check(a.gtGunner([b,acolyte])===b,'rage overrides escort');

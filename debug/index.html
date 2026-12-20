@@ -4953,7 +4953,7 @@ function gtBlastImpulse(t){
   if(!gtMine(t)||!S.active?.gk)return 1;
   return S.active.warden?1:GT.floor===1?.62:.82
 }
-const WARDEN_HP=340;
+const WARDEN_HP=400;// (21 Dec) PR 16 had 340; back to 400 while Jarred plays the other nerfs
 const GT_FOES={
   peon:{name:'Peon',hp:45,light:1.6,dmgK:.45,kit:['rail','frag']},
   acolyte:{name:'Acolyte',hp:70,light:1.3,dmgK:.8,kit:['mortar','rail','frag']},
@@ -5147,21 +5147,27 @@ function gtTide(squad,rounds){
   const target=Math.min(sump,Math.max(70,safe,goal));
   return {step:Math.max(1,Math.floor((sump-target)/(rounds-1)))}
 }
+// (21 Dec, Jarred: only if it looks diegetic) no line, no label. A cold mist hangs at the height the water reaches next,
+// with spray glinting along its edge, and the air below it shimmers faintly down to the surface. Draw-only: no sim randomness.
 function gtTideGuide(k){
   if(!GT.tide||S.phase!=='aim'||S.team!==GT.me||GT.myTurns>=gtL().rounds)return;
-  const next=nextFlood();if(next===null)return;
-  const final=Math.max(60,sump-GT.tide.step*(gtL().rounds-GT.myTurns));
-  ctx.save();ctx.font='600 10px "Chakra Petch",monospace';ctx.textAlign='left';
-  const line=(level,caption,alpha)=>{
-    const y=Math.round((level-cam.y)*k)+.5;
-    if(y<60||y>ch-12)return;
-    ctx.strokeStyle='#80e8ff';ctx.globalAlpha=alpha;ctx.lineWidth=1;ctx.setLineDash([5,7]);
-    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cw,y);ctx.stroke();
-    ctx.fillStyle='#061018';ctx.globalAlpha=.84;ctx.fillRect(12,y-15,ctx.measureText(caption).width+10,15);
-    ctx.fillStyle='#9be7ff';ctx.fillText(caption,17,y-4)
-  };
-  if((next-final)*k>24)line(final,'HIGH WATER',.34);
-  line(next,final===next?'LAST RISE':'NEXT RISE',.65);ctx.restore()
+  const next=nextFlood();if(next===null||next>=sump-2)return;
+  const y=(next-cam.y)*k,ys=(sump-cam.y)*k;if(ys<0||y>ch)return;
+  const br=.75+.25*Math.sin(time*1.6);ctx.save();
+  const g=ctx.createLinearGradient(0,y-16*k,0,ys);
+  g.addColorStop(0,'rgba(140,225,255,0)');g.addColorStop(Math.min(.5,16*k/Math.max(1,ys-y+16*k)),`rgba(140,225,255,${(.16*br).toFixed(3)})`);g.addColorStop(1,'rgba(60,140,180,.04)');
+  ctx.fillStyle=g;ctx.fillRect(0,y-16*k,cw,ys-y+16*k);
+  // drifting mist banks along the reach
+  ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<12;i++){const sp=(i%2?7:-5)*(1+i%3*.4),wx=((i*271.3+time*sp)%(W+300)+W+300)%(W+300)-150,
+      sx=(wx-cam.x)*k,sy=y+(3+Math.sin(time*.7+i*2.1)*4)*k,rw=(70+i%4*30)*k,rh=(7+i%3*3)*k;if(sx<-rw||sx>cw+rw)continue;
+    const m=ctx.createRadialGradient(sx,sy,0,sx,sy,rw);m.addColorStop(0,`rgba(150,225,250,${(.11*br).toFixed(3)})`);m.addColorStop(1,'rgba(150,225,250,0)');
+    ctx.fillStyle=m;ctx.save();ctx.translate(sx,sy);ctx.scale(1,rh/rw);ctx.translate(-sx,-sy);ctx.beginPath();ctx.arc(sx,sy,rw,0,6.283);ctx.fill();ctx.restore()}
+  // spray glinting where the water will stand
+  for(let i=0;i<110;i++){const wx=((i*97.31+time*(4+i%5))%W+W)%W,sx=(wx-cam.x)*k;if(sx<0||sx>cw)continue;
+    const a=.5+.5*Math.sin(time*2.7+i*1.93);if(a<.35)continue;const sy=y+Math.sin(time*1.2+i*.77)*2*k;
+    ctx.fillStyle=`rgba(190,240,255,${(a*.7*br).toFixed(3)})`;ctx.fillRect(sx,sy,1.6*k,1.6*k)}
+  ctx.restore()
 }
 function gtMakeFoe(kind,late){const K=GT_FOES[kind],fo=GT.foe;GT.n[kind]=(GT.n[kind]||0)+1;
     const o={team:fo,gtMax:K.hp,name:K.boss||K.prior?K.name:K.name+' '+roman(GT.n[kind]),x:0,y:0,vx:0,vy:0,hp:K.hp,alive:true,face:1,aim:-.45,air:false,anim:0,moving:false,lastPow:{},
@@ -6925,7 +6931,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=103;// bump on every release that changes the sim
+const GV=104;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -7595,7 +7601,7 @@ window.GRIMSPIRE_ART_SIM=labSimKey;
 {const o1=origin;origin=function(t){return t.warden?wardenOrigin(t):o1(t)}}
 requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
-window.__G={get W(){return W},rp:(t,c,p)=>relicPoint(t,c,p),trainStart:k=>trainStart(k),get votives(){return votives},S,AID,get carvBoxes(){return carvBoxes},gameOver:w=>gameOver(w),NET,stateHash,dress:()=>({tags,scan:(c,x,y,r)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;const d=g.getImageData(x-r|0,y-r|0,2*r,2*r).data;let m=0,n=0;for(let j=0;j<2*r;j++)for(let i=0;i<2*r;i++){if((i-r)**2+(j-r)**2>(r-2)**2)continue;const a=d[(j*2*r+i)*4+3];if(a>m)m=a;if(a>40)n++}return [m,n]},px:(c,x,y)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;return [...g.getImageData(x|0,y|0,1,1).data]}}),simStep:f=>simStep(f),DROP,OW,MINI,kill:t=>killTrooper(t),get corpses(){return corpses},get graves(){return graves},AI,mines:()=>mines,blds:()=>genTerrain.blds||[],maskURL:()=>{const c=mk(W/2,H/2),x=c.getContext("2d");x.fillStyle="#123";x.fillRect(0,0,W/2,H/2);x.drawImage(back,0,0,W/2,H/2);x.drawImage(terr,0,0,W/2,H/2);x.fillStyle="rgba(60,120,255,.5)";x.fillRect(0,sump/2,W/2,H);return c.toDataURL()},bus:()=>bus(),camSet:(x,y)=>{cam.x=x;cam.y=y},scr:(x,y)=>[(x-cam.x)*scale,(y-cam.y)*scale],base:()=>baseScale,setSump:v=>{sump=v},dropSpot:a=>dropSpot(a||[]),spawnShell:(x,y)=>projs.push({w:WP.mortar,x,y,vx:0,vy:200,owner:null,age:1,fuse:0,rest:false}),MUS,get AC(){return AC},initAudio,setMusicMode,ammo:(tm,id)=>S.ammo[tm][id],surfY:surf,press:k=>{press.add(k);held.add(k)},release:k=>held.delete(k),dropRopeT:t=>dropRope(t),isSolid,explode,shove,switchTo,addFire,hurtT:(t,d)=>hurt(t,d),labFlush:()=>labFlush(),jumpT:t=>jump(t),get projs(){return projs},get troopers(){return troopers},get barrels(){return barrels},get crates(){return crates},get fires(){return fires},get puddles(){return puddles},sump:()=>sump,newGame,update,render,tryFire,launch,selectWeapon,WP,blowBarrel,sky,mkCfg,get order(){return S.order},testWall:(x,y0,y1)=>{for(let yy=y0;yy<y1;yy++)for(let xx=x;xx<x+4;xx++)solid[yy*W+xx]=1},testSet:(x,y,v)=>{solid[(y|0)*W+(x|0)]=v?1:0},testFlat:(x0,x1,y)=>{for(let yy=y-140;yy<y+30;yy++)for(let x=x0;x<x1;x++)solid[yy*W+x]=yy>=y?1:0},get sentries(){return sentries},get zones(){return zones},get texts(){return texts},testSolid:(x,y)=>isSolid(x,y),testClear:()=>{barrels=[];mines.length=0;fires=[];crates=[];zones=[]},testBox:(x0,y0,x1,y1,v)=>{for(let yy=y0|0;yy<y1;yy++)for(let xx=x0|0;xx<x1;xx++)solid[yy*W+xx]=v?1:0},cutChutes,nextTurn};
+window.__G={get W(){return W},get cam(){return cam},rp:(t,c,p)=>relicPoint(t,c,p),trainStart:k=>trainStart(k),get votives(){return votives},S,AID,get carvBoxes(){return carvBoxes},gameOver:w=>gameOver(w),NET,stateHash,dress:()=>({tags,scan:(c,x,y,r)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;const d=g.getImageData(x-r|0,y-r|0,2*r,2*r).data;let m=0,n=0;for(let j=0;j<2*r;j++)for(let i=0;i<2*r;i++){if((i-r)**2+(j-r)**2>(r-2)**2)continue;const a=d[(j*2*r+i)*4+3];if(a>m)m=a;if(a>40)n++}return [m,n]},px:(c,x,y)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;return [...g.getImageData(x|0,y|0,1,1).data]}}),simStep:f=>simStep(f),DROP,OW,MINI,kill:t=>killTrooper(t),get corpses(){return corpses},get graves(){return graves},AI,mines:()=>mines,blds:()=>genTerrain.blds||[],maskURL:()=>{const c=mk(W/2,H/2),x=c.getContext("2d");x.fillStyle="#123";x.fillRect(0,0,W/2,H/2);x.drawImage(back,0,0,W/2,H/2);x.drawImage(terr,0,0,W/2,H/2);x.fillStyle="rgba(60,120,255,.5)";x.fillRect(0,sump/2,W/2,H);return c.toDataURL()},bus:()=>bus(),camSet:(x,y)=>{cam.x=x;cam.y=y},scr:(x,y)=>[(x-cam.x)*scale,(y-cam.y)*scale],base:()=>baseScale,setSump:v=>{sump=v},dropSpot:a=>dropSpot(a||[]),spawnShell:(x,y)=>projs.push({w:WP.mortar,x,y,vx:0,vy:200,owner:null,age:1,fuse:0,rest:false}),MUS,get AC(){return AC},initAudio,setMusicMode,ammo:(tm,id)=>S.ammo[tm][id],surfY:surf,press:k=>{press.add(k);held.add(k)},release:k=>held.delete(k),dropRopeT:t=>dropRope(t),isSolid,explode,shove,switchTo,addFire,hurtT:(t,d)=>hurt(t,d),labFlush:()=>labFlush(),jumpT:t=>jump(t),get projs(){return projs},get troopers(){return troopers},get barrels(){return barrels},get crates(){return crates},get fires(){return fires},get puddles(){return puddles},sump:()=>sump,newGame,update,render,tryFire,launch,selectWeapon,WP,blowBarrel,sky,mkCfg,get order(){return S.order},testWall:(x,y0,y1)=>{for(let yy=y0;yy<y1;yy++)for(let xx=x;xx<x+4;xx++)solid[yy*W+xx]=1},testSet:(x,y,v)=>{solid[(y|0)*W+(x|0)]=v?1:0},testFlat:(x0,x1,y)=>{for(let yy=y-140;yy<y+30;yy++)for(let x=x0;x<x1;x++)solid[yy*W+x]=yy>=y?1:0},get sentries(){return sentries},get zones(){return zones},get texts(){return texts},testSolid:(x,y)=>isSolid(x,y),testClear:()=>{barrels=[];mines.length=0;fires=[];crates=[];zones=[]},testBox:(x0,y0,x1,y1,v)=>{for(let yy=y0|0;yy<y1;yy++)for(let xx=x0|0;xx<x1;xx++)solid[yy*W+xx]=v?1:0},cutChutes,nextTurn};
 })();
 </script>
 
