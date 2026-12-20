@@ -446,6 +446,7 @@ body.intitle #dbg{display:none}
   </div>
 </div>
 
+<style>#gtPick.crate .apanel{border-color:var(--gc,#8fb3dc);box-shadow:0 0 30px color-mix(in srgb,var(--gc,#8fb3dc) 30%,transparent)}#gtPick.crate h2{color:var(--gc,#8fb3dc)}</style>
 <div class="modal" id="gtPick" hidden>
   <div class="apanel" style="max-width:420px" role="dialog" aria-labelledby="gtPickH">
     <div class="ahead"><h2 id="gtPickH">Floor cleared</h2></div>
@@ -4810,7 +4811,7 @@ function gtDmg(t,d){const a=S.active;if(GT&&a&&a.dmgK&&a.team===GT.foe&&t.team==
 function gtWeight(o){if(!GT)return 1;if(o.light)return o.light;if(o.heavy)return o.heavy;if(o.team===GT.me&&GT.perks.includes('boots'))return GT_W.boots;return 1}
 function gtBlessed(){const a=S.active;return!!(GT&&a&&a.team===GT.me&&GT.perks.includes('blast'))}
 function gtStart(){const me=(PREF.su&&PREF.su.me&&PREF.su.me[0])??0;clearTimeout(gtPickTO);
-  GT={me,foe:(me+2)%4,floor:1,roster:null,fallen:[],perks:[],picks:[],extra:{},kills:0,lost:0,t0:time,n:{}};
+  GT={me,foe:(me+2)%4,floor:1,roster:null,fallen:[],perks:[],picks:[],inv:{},kills:0,lost:0,t0:time,n:{},found:0};
   $('#trainM').hidden=true;$('#gtPick').hidden=true;$('#end').hidden=true;gtFloor()}
 function gtFloor(){const L=GT_FLOORS[GT.floor-1],cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});cfg.squad=4;newGame('cpu',undefined,cfg)}
 // runs inside newGameInner, before the first turn
@@ -4822,7 +4823,9 @@ function gtSetup(){const me=GT.me,fo=GT.foe,L=GT_FLOORS[GT.floor-1];
   for(const kind of L.foes){const K=GT_FOES[kind],p=trainSpot(troopers);if(!p)continue;GT.n[kind]=(GT.n[kind]||0)+1;
     troopers.push({team:fo,name:K.boss?K.name:K.name+' '+roman(GT.n[kind]),x:p[0],y:p[1],vx:0,vy:0,hp:K.hp,alive:true,face:p[0]<W/2?1:-1,aim:-.45,air:false,anim:0,moving:false,lastPow:{},
       risen:true,gk:kind,kit:K.kit,dmgK:K.dmgK,light:K.light||0,heavy:K.heavy||0,boss:!!K.boss})}
-  for(const id in GT.extra)S.ammo[me][id]=(S.ammo[me][id]||0)+GT.extra[id];
+  // (20 Dec, Jarred) a small kit, plus whatever you've found and not used. Movement tools refill every floor
+  for(const w of ARS)if(w.ammo>=0)S.ammo[me][w.id]=(GT_KIT[w.id]||0)+(GT.inv[w.id]||0);
+  gtPlaceCrates();
   S.team=fo;GT.mark=null;GT.floorT0=time}// you always move first
 function gtEvents(ev){if(GT.mark&&gtBoss()&&nextSide(S.team)===GT.foe)ev.push('toll')}
 function gtToll(){const m=GT.mark;GT.mark=null;const b=gtBoss();
@@ -4836,20 +4839,55 @@ function gtTurn(){
 function gtOver(w){statTurnEnd();S.phase='over';const st=S.stats||{};GT.kills+=(st.kills||[])[GT.me]||0;
   const dead=troopers.filter(t=>t.team===GT.me&&!t.alive).map(t=>t.name);GT.fallen.push(...dead);GT.lost+=dead.length;
   GT.roster=troopers.filter(t=>t.team===GT.me&&t.alive).map(t=>({name:t.name,hp:t.hp}));
+  GT.inv={};for(const w of ARS)if(w.ammo>=0&&!GT_KIT[w.id]&&(S.ammo[GT.me][w.id]||0)>0)GT.inv[w.id]=S.ammo[GT.me][w.id];
   if(w<0||w!==S.ally[GT.me]||!GT.roster.length){gtEnd(false);return}
   if(GT.floor>=3){gtEnd(true);return}
   GT.floor++;banner('Floor cleared','The way up is open','#7ff6ff');gtPickTO=setTimeout(gtPick,1500)}
-const gtAdd=(id,n)=>{GT.extra[id]=(GT.extra[id]||0)+n};
+const gtAdd=(id,n)=>{GT.inv[id]=(GT.inv[id]||0)+n};
 const GT_PICKS=[
   {id:'rites',name:'Last Unction',sub:'Every trooper +40 HP, up to 100',ok:()=>GT.roster.some(r=>r.hp<100),go:()=>GT.roster.forEach(r=>r.hp=Math.min(100,r.hp+40))},
   {id:'ceramite',name:'Ceramite Plate',sub:'Every trooper +25 HP, past full',go:()=>GT.roster.forEach(r=>r.hp+=25)},
   {id:'conscript',name:'Conscript the Fallen',sub:()=>GT.fallen[0]+' back at 60 HP',ok:()=>GT.fallen.length>0&&GT.roster.length<4,go:()=>GT.roster.push({name:GT.fallen.shift(),hp:60})},
   {id:'blast',name:'Blessed Charge',sub:'Your blasts 15% bigger and harder, rest of the run',ok:()=>!GT.perks.includes('blast'),go:()=>GT.perks.push('blast')},
   {id:'boots',name:'Mag Boots',sub:'Your troopers get shoved 30% less, rest of the run',ok:()=>!GT.perks.includes('boots'),go:()=>GT.perks.push('boots')},
-  {id:'lance',name:()=>WP.lance.name,sub:'+1 on every floor',go:()=>gtAdd('lance',1)},
-  {id:'bell',name:()=>WP.bell.name,sub:'+2 on every floor',go:()=>gtAdd('bell',2)},
-  {id:'minigun',name:()=>WP.minigun.name,sub:'+1 on every floor',go:()=>gtAdd('minigun',1)},
-  {id:'sun',name:()=>WP.sun.name,sub:'+1 on every floor',go:()=>gtAdd('sun',1)}];
+  {id:'lance',name:()=>WP.lance.name,sub:'+1, yours until you fire it',go:()=>gtAdd('lance',1)},
+  {id:'bell',name:()=>WP.bell.name,sub:'+2, yours until you fire them',go:()=>gtAdd('bell',2)},
+  {id:'minigun',name:()=>WP.minigun.name,sub:'+1, yours until you fire it',go:()=>gtAdd('minigun',1)},
+  {id:'sun',name:()=>WP.sun.name,sub:'+1, yours until you throw it',go:()=>gtAdd('sun',1)}];
+
+/* ---- (20 Dec, Jarred) crates: a small kit to start, crates to build from, and you keep what you find ----
+   Weapon and health crates offer 1 of 3, Wrath (heavy) crates 1 of 2. The turn clock stops while you choose.
+   Each floor puts a few crates somewhere risky (high, by the water, or among the Effigies); drops still come.
+   Effigies can't pick crates up (yet). Mods are for between floors, later. */
+const GT_KIT={grapnel:5,jet:2,fab:3};// plus the unlimited ones: Pyre Mortar, Frag Charge, Lancet Rifle, Chainblade, Thunder Fist
+const GT_ARMS=[['scatter',2],['bolter',2],['las',2],['flamer',2],['moth',1],['bell',2],['mine',2],['sun',1],['votive',1],['buster',1],['cutter',3]];
+const GT_WRATH=['lance','nuke','rapture','minigun','cherub','pod'];
+const GT_PLACED=[['arms','arms'],['arms','med','arms'],['heavy','arms','med']];// crates waiting on each floor
+const GT_MIX=[{arms:65,med:35,heavy:0},{arms:50,med:30,heavy:20},{arms:40,med:25,heavy:35}];// drops by floor (%)
+function gtCrateType(){const M=GT_MIX[GT.floor-1];let r=Math.random()*100;for(const k of['arms','med','heavy']){if(r<M[k])return k;r-=M[k]}return'arms'}
+function gtPlaceCrates(){const mine=troopers.filter(t=>t.team===GT.me),foes=troopers.filter(t=>t.team===GT.foe),c=[];
+  for(let k=0;k<220;k++){const x=rnd(70,W-70),st=stands(x,60,sump-12).filter(y=>!isSolid(x,y-16)&&!wAt(x,y-4));if(!st.length)continue;const y=st[Math.floor(rnd(0,st.length))];
+    if(mine.some(t=>Math.hypot(t.x-x,t.y-y)<170))continue;const nf=foes.reduce((m,t)=>Math.min(m,Math.hypot(t.x-x,t.y-y)),1e9);
+    c.push({x,y,risk:(y<surfTop()+70?1.2:0)+(y>sump-90?1.2:0)+(nf<170?1:0)+rnd(0,.8)})}
+  c.sort((a,b)=>b.risk-a.risk);const got=[];
+  for(const type of GT_PLACED[GT.floor-1]){const p=c.find(p=>!got.some(g=>Math.abs(g.x-p.x)<160));if(!p)break;got.push(p);crates.push({x:p.x,y:p.y,vy:0,type,landed:true,para:false})}}
+const surfTop=()=>{let m=H;for(let x=40;x<W-40;x+=40)m=Math.min(m,surf(x));return m};
+function gtRoll(pool,n){const a=pool.slice(),out=[];while(out.length<n&&a.length)out.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);return out}
+function gtCard(head,txt,opts,col){S.paused=true;S.charging=false;const P=$('#gtPick');P.classList.add('crate');P.style.setProperty('--gc',col||'');
+  $('#gtPickH').textContent=head;$('#gtPickTxt').textContent=txt;
+  $('#gtPickL').replaceChildren(...opts.map((o,i)=>{const b=document.createElement('button');b.type='button';b.className='go'+(i?' alt':'');b.textContent=o.name;
+    const s=document.createElement('span');s.textContent=o.sub;b.append(s);
+    b.addEventListener('click',()=>{P.hidden=true;S.paused=false;o.go();updWeapUI()});return b}));
+  P.hidden=false;const f=$('#gtPickL button');if(f)f.focus()}
+function gtCrate(c,t){GT.found++;sparks(c.x,c.y-8,16);sfx('pickup');flashes.push({x:c.x,y:c.y-10,r:c.type==='heavy'?110:70,c:CRATE[c.type].rgb,life:.35,max:.35,i:.9});
+  const say=(x,col)=>texts.push({x:t.x,y:t.y-44,txt:x,life:2.4,col,small:true}),give=(id,n)=>{S.ammo[GT.me][id]=(S.ammo[GT.me][id]||0)+n;say('+'+WP[id].name+(n>1?' ×'+n:''),CRATE[c.type].col)};
+  if(c.type==='med'){const opts=[
+      {name:'Mend',sub:`${t.name} +45 HP, up to 100`,go:()=>{const h=Math.max(0,Math.min(100,t.hp+45)-t.hp);t.hp+=h;say('+'+h+' HP',CRATE.med.col)}},
+      {name:'Rally',sub:'Every trooper +15 HP, up to 100',go:()=>{for(const o of troopers)if(o.alive&&o.team===GT.me)o.hp=Math.max(o.hp,Math.min(100,o.hp+15));say('Squad +15',CRATE.med.col)}},
+      {name:'Ceramite',sub:`${t.name} +20 HP, past full`,go:()=>{t.hp+=20;say('+20 HP',CRATE.med.col)}}];
+    gtCard('Medicae crate',t.name+' is on '+t.hp+' HP. Pick one.',opts,CRATE.med.col);return}
+  if(c.type==='heavy'){gtCard('Wrath crate','Pick one.',gtRoll(GT_WRATH,2).map(id=>({name:WP[id].name,sub:WP[id].desc||'',go:()=>give(id,1)})),CRATE.heavy.col);slowmo(.35);return}
+  gtCard('Arms crate','Pick one. It stays with the squad until it\'s used.',gtRoll(GT_ARMS,3).map(([id,n])=>({name:WP[id].name+(n>1?' ×'+n:''),sub:WP[id].desc||'',go:()=>give(id,n)})),CRATE.arms.col)}
 const gtTxt=v=>typeof v==='function'?v():v;
 function gtPick(){if(!GT||S.phase!=='over')return;const pool=GT_PICKS.filter(p=>!p.ok||p.ok()),pick=[];
   while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
@@ -4858,6 +4896,7 @@ function gtPick(){if(!GT||S.phase!=='over')return;const pool=GT_PICKS.filter(p=>
   $('#gtPickL').replaceChildren(...pick.map((p,i)=>{const b=document.createElement('button');b.type='button';b.className='go'+(i?' alt':'');b.textContent=gtTxt(p.name);
     const s=document.createElement('span');s.textContent=gtTxt(p.sub);b.append(s);
     b.addEventListener('click',()=>{p.go();GT.picks.push(gtTxt(p.name));$('#gtPick').hidden=true;gtFloor()});return b}));
+  $('#gtPick').classList.remove('crate');
   $('#gtPick').hidden=false;const f=$('#gtPickL button');if(f)f.focus()}
 function gtEnd(won){setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#ff5a6a';E.style.setProperty('--ec',col);E.classList.toggle('lost',!won);
   $('#eKick').textContent=won?'Ascent complete':'The squad fell';
@@ -4865,7 +4904,7 @@ function gtEnd(won){setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#
   {const src=endArt(GT.me+(won?'-win':'-loss')),a=$('#eArt');a.classList.toggle('on',!!src);E.classList.toggle('art',!!src);a.style.backgroundImage=src?`url("${src}")`:''}
   const cell=(k,v,sub)=>{const d=document.createElement('div'),a=document.createElement('small'),b=document.createElement('b');a.textContent=k;b.textContent=v;d.append(a,b);
     if(sub){const e=document.createElement('i');e.textContent=sub;d.append(e)}return d};
-  $('#eHi').replaceChildren(cell('Run time',fmtDur(time-GT.t0)),cell('Floors cleared',(won?3:GT.floor-1)+' / 3'),cell('Effigies downed',String(GT.kills)),
+  $('#eHi').replaceChildren(cell('Run time',fmtDur(time-GT.t0)),cell('Floors cleared',(won?3:GT.floor-1)+' / 3'),cell('Effigies downed',String(GT.kills)),cell('Crates opened',String(GT.found)),
     cell('Troopers left',GT.roster.length+' / 4',GT.lost?GT.lost+' fell':'none fell'),...(GT.picks.length?[cell('Picks',String(GT.picks.length),GT.picks.join(' · '))]:[]));
   $('#eTab').replaceChildren();$('#eAgain').textContent='Again';
   $('#ov').hidden=true;$('#pause').hidden=true;E.hidden=false;document.body.classList.add('intitle');closeArsenal();
@@ -4992,6 +5031,7 @@ function radFlee(t,dt){const z=zones.find(z=>inZone(t,z));if(!z){t.radDir=0;retu
   const bx=t.x;t.face=d;walk(t,d,dt,1);if(t.x===bx&&!t.air&&!(t.clA>CLIMB.burst)){const nd=escBlocked(t,d);if(nd)t.radDir=nd}}
 const CRATE={arms:{col:'#8fb3dc',rgb:[143,179,220]},heavy:{col:'#ffb21e',rgb:[255,178,30]},med:{col:'#a0ff46',rgb:[160,255,70]},tool:{col:'#3ff3ff',rgb:[63,243,255]}};
 function collect(c,t){
+  if(S.cfg&&S.cfg.gaunt&&GT&&t.team===GT.me){gtCrate(c,t);return}
   let txt;
   if(c.type==='med'){t.hp+=35;txt='+35 health'}
   else{const pool=c.type==='heavy'?[['sun',35],['mine',35],['votive',25],['lance',20],['nuke',15],['rapture',8],['buster',15],['minigun',15],['cherub',20],['pod',15]]:c.type==='arms'?[['scatter',1],['bolter',1],['las',1],['flamer',1],['moth',1]]:[['jet',35],['cutter',30],['fab',25],['warp',20],['grapnel',25]];
@@ -5002,7 +5042,7 @@ function collect(c,t){
 }
 const DROP={chance:.25,superChance:.2,superN:4};
 const CRATEMIX={med:20,heavy:40,arms:25,tool:15};// % from the balance sheet
-const crateType=()=>{let r=Math.random()*100;for(const k of['med','heavy','arms','tool']){if(r<CRATEMIX[k])return k;r-=CRATEMIX[k]}return'tool'};
+const crateType=()=>{if(S.cfg&&S.cfg.gaunt&&GT)return gtCrateType();let r=Math.random()*100;for(const k of['med','heavy','arms','tool']){if(r<CRATEMIX[k])return k;r-=CRATEMIX[k]}return'tool'};
 // a crate lands clear of the troopers: the first good spot at least CRATE_CLEAR px from anyone (random across the map,
 // not always the farthest, Jarred 4 Nov); if none turns up, the farthest of the good spots tried
 const JET_GRACE=.6;
@@ -5141,7 +5181,7 @@ function updWard(dt){
     if(!c.landed){c.vy=Math.min(c.vy+G*dt*(c.para?.5:1),c.para?80:520);const n=Math.max(1,Math.ceil(c.vy*dt));
       for(let k=0;k<n;k++){if(isSolid(c.x,c.y+1)||isSolid(c.x-5,c.y+1)||isSolid(c.x+5,c.y+1)){c.landed=true;c.para=false;c.vy=0;puff(c.x,c.y);break}c.y+=c.vy*dt/n}
       if(c.y>sump){splash(c.x,sump);crates.splice(i,1);continue}}
-    for(const t of troopers)if(t.alive&&Math.abs(t.x-c.x)<13&&Math.abs((t.y-8)-(c.y-6))<16){collect(c,t);crates.splice(i,1);break}}
+    for(const t of troopers)if(t.alive&&!(S.cfg&&S.cfg.gaunt&&GT&&t.team===GT.foe)&&Math.abs(t.x-c.x)<13&&Math.abs((t.y-8)-(c.y-6))<16){collect(c,t);crates.splice(i,1);break}}
   // promethium tanks
   for(const b of barrels){if(!b.alive)continue;
     if(!isSolid(b.x,b.y+1)){b.vy=Math.min(b.vy+G*dt,600);b.y+=b.vy*dt;if(isSolid(b.x,b.y+1)){if(b.vy>380)ignite(b);b.vy=0}if(b.y>sump){b.alive=false;splash(b.x,sump);continue}}

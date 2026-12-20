@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · The Ascent: small kit, crates you choose from, keep what you find (branch `ascent`)
+
+- **Jarred:** start with a super limited armoury; crates in the level, rolling 1 of 3 (Wrath 1 of 2) so health crates are a choice too; keep what you pick up between floors. In-level is weapons and health; between floors is the bigger stuff (Auras, Relics, Troopers, mods later, TBD). Machines can't grab crates yet.
+- **Kit:** Pyre Mortar, Frag Charge, Lancet Rifle, Chainblade and Thunder Fist (unlimited), plus Grapnel ×5, Seraph Pack ×2, Fabricator ×3, refilled every floor (`GT_KIT`). Everything else comes from crates or picks.
+- **Crates:** each floor places some somewhere risky, scored high on the map, by the water or among the Effigies and away from your squad (`GT_PLACED`: floor 1 two Arms; floor 2 Arms, Medicae, Arms; floor 3 Wrath, Arms, Medicae). Drops still come, mix by floor in `GT_MIX`. Your trooper touching one opens a card and stops the sim (and the turn clock) until you pick: Arms 1 of 3 (`GT_ARMS`), Wrath 1 of 2 (`GT_WRATH`), Medicae 1 of 3 (Mend +45 to that trooper up to 100, Rally +15 to everyone up to 100, Ceramite +20 past full). Effigies walk over crates without taking them.
+- **Keep it:** whatever's left of non-kit weapons at the end of a floor carries to the next (`GT.inv`); fired is gone. Weapon picks between floors now add to that too (+1, yours until you fire it). End screen adds crates opened.
+- **Tested:** machine squad through the run with no errors; placed crates on all three floors; a Wrath card in a real render (pauses, gives the weapon, unpauses); dsim identical. The machine squad rarely walks to crates, so pickups in that run were few; a person will see more.
+- **Ask (Jarred):** play it.
+
+---
+
 ## 2026-12-20 · Claude · The Ascent: 3-floor test slice (branch `ascent`, GV 99)
 
 - **Jarred:** The Climb felt like a different game; try the three-floor slice we always meant to, built on the skirmish game as it is. Factions will mean passives, doctrines and unique weapons (later). Weight: clamp it a bit, split the difference.
