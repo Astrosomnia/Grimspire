@@ -17,7 +17,7 @@ Four floors, turn-based, your squad of four. HP and inventory carry over; the de
 | 1 | **Purge**: a pack of Peons, a late wave | Clearing the floor |
 | 2 | **Hunt**: a Prior with escorts; more Effigies phase in every couple of turns while he lives | Killing the Prior |
 | 3 | **Tide**: the sump rises every round and waves keep coming | Surviving the rounds (or clearing it) |
-| 4 | **The Warden**: the boss, its toll, escorts | Killing the Warden |
+| 4 | **The Bellwarden**: the boss (stomps, rotary gun or rocket volley), its toll, escorts | Killing the Bellwarden |
 
 Rewards along the way:
 

@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · The Bellwarden: the Ascent's final boss (branch `ascent`, GV 100)
+
+- **Jarred:** ChatGPT's Bellwarden is the final boss for now, a hint of things to come. It fires either a powerful minigun burst or a volley of medium rockets (about half a Pyre Mortar each). Fake the legs; it only needs to stomp back and forth.
+- **Art:** ChatGPT's parts (zip, 20 Dec), embedded as `WARDEN_ART`. Claude split the chassis at row 80 into a back and front leg; while it walks each leg lifts in turn and the body bobs, with a thud and dust on every footfall. The rotary swings with its aim (±0.75 rad). Drawn at the troopers' pixel pitch (1×, about twice a trooper's height), with its amber eyes and vents glowing.
+- **Its turn (`wardenAI`):** stomps 18–40 px (forward if your squad is far off, usually back if you're close; stays within 70 px of where it started; won't step off an edge or into a wall), then either the gun (65% when it can see one of yours within 560 px: 32 rounds at 2 damage, heavier knock) or rockets (6 from alternating pod ports, 22 damage, r 28, shove × 0.55, aimed at the weakest nearby trooper). The Toll still marks a spot each machine turn.
+- **Body:** 400 HP. `t.bw` / `t.bh` widen every trooper hit test and the blast distance for it (normal troopers unchanged; dsimart end hashes match the previous `ascent` build). Can't be shoved, Rapture can't take it, the sump still can. Spawns on the flattest open ground farthest from your squad. Dies in a chain of blasts.
+- **Win:** the floor ends when the Bellwarden falls; escorts don't need clearing.
+- **Not used yet:** the breakable pods and rotary (ChatGPT drew all eight damage states). Easy next step if you want parts to shoot off.
+- **Checked:** floor 4 from the test panel, several machine turns (both attacks, stomps, kill and win screen); art tests pass.
+
+---
+
 ## 2026-12-20 · Claude · Ascent templates: the Bridge (branch `ascent`)
 
 - **Jarred:** Ascent floors should be templates with fixed DNA and random dressing (the bridge, the climb, a tight island, pillars, an enclosed room), like the generator's existing layouts but built for single-player, unbalanced fights. Document it too. Keep it open: if the way to win is obvious, it isn't an artillery game any more.
