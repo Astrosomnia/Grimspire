@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · The Ascent: clock waits for you; Effigies phase in (branch `ascent`)
+
+- **Jarred:** the timer shouldn't count down until you move or aim, so there's time to read the situation; enemies should phase in, a reverse Rapture, so it feels emergent and stake-y.
+- **Clock:** in the Ascent the turn clock sits at full ("Your turn") until your first key, stick or action, same as hot seat already did. Moving the mouse to look around doesn't start it.
+- **Phase in:** each floor's first wave builds itself out of falling light before your first turn, one at a time, camera on each (`GT_IN`: 0.75 s each plus 0.15 s). The rest (`late` in `GT_FLOORS`: two on every floor) show as a gold shimmer from your second turn, with a "Something is coming" banner, and phase in before the machine's next turn. Clear the floor early and they come straight in. Floor 3 now has an Acolyte too (Warden, two Peons, Acolyte). The run line counts Effigies still to come.
+- **Tested:** idle player turn keeps 45 s with the mouse moving; the opening phase-in and a late wave arriving, in a real render; machine run through all three floors with no errors; dsim identical.
+
+---
+
 ## 2026-12-20 · Claude · The Ascent: Arsenal lists only what you carry (branch `ascent`)
 
 - **Jarred:** looked like he was starting with everything (moth, void orb…). The live branch already starts at ×0 for those; the test link had most likely served the cached first build. The Arsenal still showed every weapon greyed out, though, so in the Ascent it now lists only weapons you have ammo for (empty categories hidden). Test links now pin the commit so they can't serve an old build.

@@ -3071,7 +3071,7 @@ function newGameInner(mode){
 function pickNext(team){const list=troopers.filter(t=>t.team===team);
   for(let k=1;k<=list.length;k++){const i=(S.ptr[team]+k)%list.length;if(list[i].alive){S.ptr[team]=i;return list[i]}}return null}
 function aliveGroups(){return new Set(troopers.filter(t=>t.alive).map(t=>S.ally?S.ally[t.team]:t.team))}
-function winCheck(){if(NS.labTestOn||S.train)return false;const g=aliveGroups();if(g.size<=1){gameOver(g.size?[...g][0]:-1);return true}return false}
+function winCheck(){if(NS.labTestOn||S.train)return false;const g=aliveGroups();if(S.cfg&&S.cfg.gaunt&&GT&&GT.pend.length&&g.size===1&&g.has(S.ally[GT.me])){gtCallIn();return false}if(g.size<=1){gameOver(g.size?[...g][0]:-1);return true}return false}
 function nextSide(f){const o=S.order,n=o.length,i=o.indexOf(f);for(let k=1;k<=n;k++){const g=o[(i+k+n)%n];if(troopers.some(t=>t.alive&&t.team===g))return g}return f}
 function nextTurn(){
   statTurnEnd();if(winCheck())return;
@@ -3088,7 +3088,7 @@ function beginTurn(){try{if(localTurn&&localTurn()&&!isCPU()){const n=(+localSto
   if(winCheck())return;
   S.team=nextSide(S.team);S.active=pickNext(S.team);S.timer=TURN_SECS;S.phase='aim';S.charge=0;S.charging=false;S.locked=false;S.fired=false;
   S.jet=null;S.usedJet=false;S.cut=null;S.burst=null;S.strike=null;S.target=null;S.rot=0;S.camFree=false;S.camSnap=true;
-  S.moved=false;S.swapped=false;S.swapFrom=-1;if(S.fuseT)S.fuse=S.fuseT[S.team]??3;S.second=false;S.ticked=false;S.mobile=false;S.rb=0;S.ars=false;S.vchk=false;S.saw=S.mini=S.drone=S.pod=S.hook=S.cherub=S.moth=null;S.stag=!!(S.active&&S.active.stag);if(S.active)S.active.stag=false;S.armed=isCPU()||(S.mode!=='online'&&S.mode!=='hot');
+  S.moved=false;S.swapped=false;S.swapFrom=-1;if(S.fuseT)S.fuse=S.fuseT[S.team]??3;S.second=false;S.ticked=false;S.mobile=false;S.rb=0;S.ars=false;S.vchk=false;S.saw=S.mini=S.drone=S.pod=S.hook=S.cherub=S.moth=null;S.stag=!!(S.active&&S.active.stag);if(S.active)S.active.stag=false;S.armed=isCPU()||(S.mode!=='online'&&S.mode!=='hot'&&!(S.cfg&&S.cfg.gaunt));/* (20 Dec, Jarred) the Ascent: the clock waits until you move or aim */
   {const a=S.active;if(a&&a.wpn&&WP[a.wpn])S.weapon[S.team]=a.wpn;if(a&&!hasAmmo(curW())&&a.atk&&WP[a.atk])S.weapon[S.team]=a.atk}/* (21 Nov, Lyra) each trooper keeps the weapon they last held */
   if(!hasAmmo(curW())||WP[S.weapon[S.team]].kind==='jet'||WP[S.weapon[S.team]].kind==='rope'||WP[S.weapon[S.team]].kind==='grapnel')S.weapon[S.team]=(S.active&&S.active.atk&&WP[S.active.atk])?S.active.atk:S.lastAtk[S.team];
   else if(WP[S.weapon[S.team]].kind==='build')S.weapon[S.team]='mortar';/* (14 Nov, Jarred) a fabricator left in hand from last turn goes back to the mortar */
@@ -4802,9 +4802,9 @@ const GT_FOES={
   acolyte:{name:'Acolyte',hp:70,light:1.3,dmgK:.8,kit:['mortar','rail','frag']},
   warden:{name:'The Warden',hp:280,heavy:.45,dmgK:1,kit:['mortar','rail','frag','bell','fist'],boss:true}};
 const GT_FLOORS=[
-  {foes:['peon','peon','peon','peon','peon','peon'],sub:'Peons. Throw them in the sump',diff:'recruit'},
-  {foes:['peon','peon','peon','acolyte','acolyte'],sub:'Acolytes shoot back',diff:'inquisitor'},
-  {foes:['warden','peon','peon'],sub:'The Warden. Stay out of the circle',diff:'inquisitor'}];
+  {foes:['peon','peon','peon','peon','peon','peon'],late:2,sub:'Peons. Throw them in the sump',diff:'recruit'},
+  {foes:['peon','peon','acolyte','peon','acolyte'],late:2,sub:'Acolytes shoot back',diff:'inquisitor'},
+  {foes:['warden','peon','peon','acolyte'],late:2,sub:'The Warden. Stay out of the circle',diff:'inquisitor'}];
 const GT_STRIKE=Object.assign({},WP.mortar,{id:'gtstrike',name:'The Toll',wind:false,r:54,dmg:40});
 let GT=null,gtPickTO=0;
 const gtFoeOf=o=>GT&&o&&o.team===GT.foe,gtBoss=()=>troopers.find(t=>t.boss&&t.alive);
@@ -4822,22 +4822,42 @@ function gtSetup(){const me=GT.me,fo=GT.foe,L=GT_FLOORS[GT.floor-1];
   if(GT.roster)mine.forEach((t,i)=>{const r=GT.roster[i];if(r){t.name=r.name;t.hp=r.hp}else t.gone=true});
   else GT.roster=mine.map(t=>({name:t.name,hp:100}));
   troopers=troopers.filter(t=>t.team!==fo&&!t.gone);
-  for(const kind of L.foes){const K=GT_FOES[kind],p=trainSpot(troopers);if(!p)continue;GT.n[kind]=(GT.n[kind]||0)+1;
-    troopers.push({team:fo,name:K.boss?K.name:K.name+' '+roman(GT.n[kind]),x:p[0],y:p[1],vx:0,vy:0,hp:K.hp,alive:true,face:p[0]<W/2?1:-1,aim:-.45,air:false,anim:0,moving:false,lastPow:{},
-      risen:true,gk:kind,kit:K.kit,dmgK:K.dmgK,light:K.light||0,heavy:K.heavy||0,boss:!!K.boss})}
+  GT.pend=[];GT.shimmer=false;GT.myTurns=0;
+  L.foes.forEach((kind,i)=>{const K=GT_FOES[kind];GT.n[kind]=(GT.n[kind]||0)+1;
+    const o={team:fo,name:K.boss?K.name:K.name+' '+roman(GT.n[kind]),x:0,y:0,vx:0,vy:0,hp:K.hp,alive:true,face:1,aim:-.45,air:false,anim:0,moving:false,lastPow:{},
+      risen:true,gk:kind,kit:K.kit,dmgK:K.dmgK,light:K.light||0,heavy:K.heavy||0,boss:!!K.boss,gin:0};
+    if(i>=L.foes.length-(L.late||0)){GT.pend.push(o);return}
+    const p=trainSpot(troopers);if(!p)return;o.x=p[0];o.y=p[1];o.face=p[0]<W/2?1:-1;troopers.push(o)});
   // (20 Dec, Jarred) a small kit, plus whatever you've found and not used. Movement tools refill every floor
   for(const w of ARS)if(w.ammo>=0)S.ammo[me][w.id]=(GT_KIT[w.id]||0)+(GT.inv[w.id]||0);
   gtPlaceCrates();
   S.team=fo;GT.mark=null;GT.floorT0=time}// you always move first
-function gtEvents(ev){if(GT.mark&&gtBoss()&&nextSide(S.team)===GT.foe)ev.push('toll')}
+function gtEvents(ev){const toFoe=nextSide(S.team)===GT.foe||!troopers.some(t=>t.alive&&t.team===GT.foe&&t.gin>=1);
+  if(GT.shimmer&&GT.pend.length&&toFoe)gtCallIn();
+  if(GT.mark&&gtBoss()&&nextSide(S.team)===GT.foe)ev.push('toll');
+  if(troopers.some(t=>t.alive&&t.team===GT.foe&&t.gin<1))ev.unshift('gtin')}
 function gtToll(){const m=GT.mark;GT.mark=null;const b=gtBoss();
   projs.push({w:GT_STRIKE,x:m.x,y:-120,vx:0,vy:260,owner:b||troopers[0],age:0,fuse:0,rest:false});
   S.ev={k:'toll'};banner('The toll falls','Out of the circle','#ff5a6a');sfx('launch')}
 function gtTurn(){
+  if(S.team===GT.me&&++GT.myTurns===2&&GT.pend.length)gtShimmer();
   if(S.turnN===1)banner(`Floor ${GT.floor} of 3`,GT_FLOORS[GT.floor-1].sub,'#ff5a6a');
   // the Warden marks one of yours at the start of every machine turn; it falls before the next one
   if(S.team===GT.foe&&gtBoss()){const tg=troopers.filter(t=>t.alive&&t.team===GT.me);if(tg.length){const v=tg[Math.floor(rnd(0,tg.length))];
     GT.mark={x:v.x,y:v.y,r:GT_STRIKE.r*1.2,t0:time};texts.push({x:v.x,y:v.y-60,txt:'Marked',life:2,col:'#ff5a6a',small:true})}}}
+
+/* ---- (20 Dec, Jarred) Effigies phase in: a reverse Rapture ----
+   The first wave builds itself out of falling light before your first turn, one at a time with the camera on each.
+   The rest ('late' in GT_FLOORS) show as a shimmer from your second turn and phase in before the machine's next turn,
+   so you get one turn to get ready, or get clear. Clear a floor early and they come straight in. */
+const GT_IN={each:.75,gap:.15};// seconds to build one Effigy, and the pause before the next
+function gtShimmer(){GT.shimmer=true;for(const o of GT.pend){const p=trainSpot(troopers.concat(GT.pend.filter(q=>q!==o&&q.x)));if(p){o.x=p[0];o.y=p[1];o.face=p[0]<W/2?1:-1}}
+  GT.pend=GT.pend.filter(o=>o.x);if(GT.pend.length){banner('Something is coming','More Effigies phase in after this turn','#ffd76a');sfx('lance')}}
+function gtCallIn(){if(!GT.shimmer)gtShimmer();for(const o of GT.pend){o.gin=0;troopers.push(o)}GT.pend=[];GT.shimmer=false}
+function gtPhaseRun(e,dt){if(!e.cur){e.cur=troopers.find(t=>t.alive&&t.team===GT.foe&&t.gin<1)||null;e.t=0;if(!e.cur){if(settled())S.ev=null;return}}
+  const o=e.cur;e.t+=dt;o.gin=Math.max(0,Math.min(1,(e.t-GT_IN.gap)/GT_IN.each));o.vx=0;o.vy=0;
+  for(let i=0;i<3;i++)parts.push({k:'spark',x:o.x+rnd(-14,14)*(1-o.gin),y:o.y-rnd(30,70)*(1-o.gin)-6,vx:rnd(-6,6),vy:rnd(40,90),life:rnd(.25,.5),max:.5,c:i%2?[255,232,170]:[255,120,120]});
+  if(o.gin>=1){flashes.push({x:o.x,y:o.y-16,r:50,c:[255,200,170],life:.45,max:.45,i:.8});texts.push({x:o.x,y:o.y-44,txt:o.name,life:1.6,col:'#ff5a6a',small:true});sfx('pickup');e.cur=null}}
 function gtOver(w){statTurnEnd();S.phase='over';const st=S.stats||{};GT.kills+=(st.kills||[])[GT.me]||0;
   const dead=troopers.filter(t=>t.team===GT.me&&!t.alive).map(t=>t.name);GT.fallen.push(...dead);GT.lost+=dead.length;
   GT.roster=troopers.filter(t=>t.team===GT.me&&t.alive).map(t=>({name:t.name,hp:t.hp}));
@@ -4915,6 +4935,12 @@ $('#tgAsc').addEventListener('click',()=>{initAudio();gtStart()});
 window.__GT=()=>GT;window.__GTF=()=>gtFloor();// for tools/test
 // the Warden's circle, a halo on the Warden, and the run line at the top
 function drawGauntFx(){if(!(S.cfg&&S.cfg.gaunt&&GT)||S.phase==='title')return;const k=scale;ctx.save();
+  const ph=S.ev&&S.ev.k==='gtin'&&S.ev.cur;if(ph){const sx=(ph.x-cam.x)*k,sy=(ph.y-cam.y)*k,a=1-ph.gin*.7;ctx.globalCompositeOperation='lighter';
+    for(const[w,al]of[[22,.12],[11,.16],[4,.26]]){const ww=w*k*(.9+.1*Math.sin(time*3+w)),g=ctx.createLinearGradient(sx-ww,0,sx+ww,0);g.addColorStop(0,'rgba(255,190,150,0)');g.addColorStop(.5,`rgba(255,236,210,${al*a})`);g.addColorStop(1,'rgba(255,190,150,0)');ctx.fillStyle=g;ctx.fillRect(sx-ww,0,ww*2,sy+4*k)}
+    ctx.globalCompositeOperation='source-over'}
+  if(GT.shimmer)for(const o of GT.pend){const sx=(o.x-cam.x)*k,sy=(o.y-cam.y)*k,f=.5+.5*Math.sin(time*7+o.x);ctx.globalAlpha=.25+.25*f;ctx.fillStyle='#ffd76a';
+    for(let i=0;i<7;i++){const yy=sy-((time*40+i*9)%(40*k));ctx.fillRect(sx+Math.sin(i*2.1+time*3)*7*k,yy,1.5*k,1.5*k)}
+    ctx.strokeStyle='#ffd76a';ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.ellipse(sx,sy-14*k,9*k,16*k,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
   const m=GT.mark;if(m){const sx=(m.x-cam.x)*k,sy=(m.y-cam.y)*k,r=m.r*k,p=.5+.5*Math.sin(time*5);
     ctx.globalAlpha=.10+.08*p;ctx.fillStyle='#ff2b3d';ctx.beginPath();ctx.arc(sx,sy,r,0,Math.PI*2);ctx.fill();
     ctx.globalAlpha=.85;ctx.strokeStyle='#ff5a6a';ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.lineDashOffset=-time*20;ctx.beginPath();ctx.arc(sx,sy,r,0,Math.PI*2);ctx.stroke();
@@ -4923,7 +4949,7 @@ function drawGauntFx(){if(!(S.cfg&&S.cfg.gaunt&&GT)||S.phase==='title')return;co
   const b=gtBoss();if(b){const sx=(b.x-cam.x)*k,sy=(b.y-14-cam.y)*k;ctx.globalAlpha=.35+.15*Math.sin(time*3);ctx.strokeStyle='#ff2b3d';ctx.lineWidth=2;ctx.shadowColor='#ff2b3d';ctx.shadowBlur=14;
     ctx.beginPath();ctx.ellipse(sx,sy,22*k,26*k,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0}
   ctx.globalAlpha=1;ctx.font=`600 ${coarse?10:11}px "Chakra Petch",monospace`;ctx.textAlign='center';ctx.fillStyle='rgba(127,246,255,.85)';ctx.shadowColor='#000';ctx.shadowBlur=4;
-  const left=troopers.filter(t=>t.alive&&t.team===GT.foe).length,mine=troopers.filter(t=>t.alive&&t.team===GT.me).length;
+  const left=troopers.filter(t=>t.alive&&t.team===GT.foe).length+GT.pend.length,mine=troopers.filter(t=>t.alive&&t.team===GT.me).length;
   ctx.fillText(`THE ASCENT · FLOOR ${GT.floor} OF 3 · SQUAD ${mine} · EFFIGIES ${left}`,cw/2,(coarse?62:88));ctx.restore()}
 // END GRIMSPIRE_ASCENT
 
@@ -5053,6 +5079,7 @@ function dropSpot(avoid){const clear=(c,y)=>{let m=1e9;for(const t of troopers)i
   for(let i=0;i<60&&n<CRATE_PICKS;i++){const c=rnd(140,W-140),y=surf(c);if(y>80&&y<sump-70&&!isSolid(c,y-30)&&!avoid.some(a=>Math.abs(a-c)<160)){n++;const d=clear(c,y);if(d>=CRATE_CLEAR)return c;if(d>bd){bd=d;best=c}}}return best}
 function startEvent(k){
   if(k==='toll'){gtToll();return}
+  if(k==='gtin'){S.ev={k:'gtin',cur:null};return}
   if(k==='rise'){S.ev={k,t:0,from:sump,to:sump-13*S.order.length};sdBanner()||banner('The sump rises','Sudden death','#9fb4d8');sfx('rise')}
   else{const big=Math.random()<DROP.superChance,dir=Math.random()<.5?1:-1,xs=[];
     for(let n=0;n<(big?DROP.superN:1);n++){const x=dropSpot(xs);if(x!==null)xs.push(x)}if(!xs.length)xs.push(W/2);
@@ -5068,6 +5095,7 @@ function updFlood(dt){const f=S.flood;if(!f)return;f.t+=dt;const u=Math.min(1,f.
 function runEvent(dt){
   const e=S.ev;
   if(e.k==='toll'){if(!projs.length&&settled())S.ev=null;return}
+  if(e.k==='gtin'){gtPhaseRun(e,dt);return}
   if(e.k==='rise'){e.t+=dt;sump=e.from+(e.to-e.from)*Math.min(1,e.t/1.8);if(e.t>1.8&&settled())S.ev=null}
   else if(ships.length===0&&crates.every(c=>c.landed)&&settled())S.ev=null;
 }
@@ -5380,6 +5408,7 @@ function updCamera(dt){
   if(!live){fx=W/2+Math.sin(time*.08)*W*.33;fy=H*.6;snap=true}
   else if(S.punch&&punchZ>.04){fx=S.punch.x;fy=S.punch.y;snap=true;fast=true}
   else if(S.rapt&&S.rapt.pts[S.rapt.i]){const p=S.rapt.pts[S.rapt.i];fx=p.x;fy=p.y-30;snap=true;fast=true}
+  else if(S.ev&&S.ev.k==='gtin'&&S.ev.cur){fx=S.ev.cur.x;fy=S.ev.cur.y-30;snap=true;fast=true}
   else if(S.deathCam){fx=S.deathCam.x;fy=S.deathCam.y-16;snap=true;fast=true}
   else if(S.train!=='tac'&&(()=>{if(flung&&!(flung.alive&&(flung.air||flung.skid)))flung=null;if(!flung){let b=null,bv=0;for(const t of troopers)if(flingWorthy(t)){const v=Math.hypot(t.vx,t.vy);if(v>bv){bv=v;b=t}}flung=b}return!!flung})()){fx=flung.x+clamp(flung.vx*.28,-200,200);fy=flung.y-14+clamp(flung.vy*.18,-120,120);fast=true;snap=true}
   else if(projs.length&&!(S.train&&projs[projs.length-1].owner!==troopers[0])){const p=projs[projs.length-1],L=shotLand(p);fx=p.x;fy=p.y;fast=true;
@@ -5813,6 +5842,7 @@ function render(dt){
     ctx.shadowBlur=10;ctx.fillStyle='#bffcff';ctx.fillRect(r.x-2.5,r.y-3,5,4);ctx.fillStyle='#2a2d34';ctx.fillRect(r.x-1,r.y-6,2,3);ctx.restore();
     if(Math.random()<.25){const f=Math.random();parts.push({k:'spark',x:r.x+(hx-r.x)*f,y:r.y+(hy-r.y)*f,vx:rnd(-50,50),vy:rnd(-60,10),life:rnd(.1,.25),max:.25,col:'#9ffbff'});sfx('zap')}}
   for(const t of troopers)if(t.alive&&!t.podded){if(!t.risen){drawTrooper(t);continue}
+    if(t.gin!==undefined&&t.gin<1){if(t.gin>0){ctx.save();ctx.globalAlpha*=t.gin;drawRisen(t);ctx.restore()}continue}
     drawRisen(t)}
   drawLanternMoth();
   drawWave2();
@@ -5879,7 +5909,7 @@ function render(dt){
   // ---- UI in world ----
   if(S.phase!=='title'&&S.phase!=='over'){
     ctx.textAlign='center';
-    for(const t of troopers){if(!t.alive)continue;ctx.font=`600 ${11*s}px "Chakra Petch",monospace`;
+    for(const t of troopers){if(!t.alive||(t.gin!==undefined&&t.gin<1))continue;ctx.font=`600 ${11*s}px "Chakra Petch",monospace`;
       const txt=`${t.name.toUpperCase()} ${t.hp}`,w=ctx.measureText(txt).width+8*s,y=t.y-30-6*s;
       ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(t.x-w/2,y-11*s,w,14.5*s);ctx.fillStyle=t.risen?'#ff5a6a':TEAM[t.team].col;ctx.fillText(txt,t.x,y)}
     const t=S.active,w=curW();
@@ -5984,7 +6014,7 @@ function updHud(){netHud();{const tc=S.phase==='aim'||S.phase==='retreat'?TEAM[S
   if(hc.windVisual!==wd){hc.windVisual=wd;hudEls.wfill.style.setProperty('--ui-wind-speed',(1.9-Math.min(1,Math.abs(wd))*1.55).toFixed(2)+'s');hudEls.wfill.style.setProperty('--ui-wind-direction',wd<0?'reverse':'normal');hudEls.wfill.classList.toggle('ui-left',wd<0);$('#uiWind').setAttribute('aria-label',wd===0?'Wind calm':`Wind ${wd<0?'left':'right'}, ${Math.abs(wd)<.35?'light':Math.abs(wd)<.7?'moderate':'strong'}`)}
   if(retreat||(S.phase==='aim'&&!(t&&t.rope)&&!(t&&t.wet)&&!S.second&&!S.jet&&!['target','build','rope'].includes(w.kind)&&SD_ROUND-(S.rnd||0)>2))setT('turn','');
   // multiplayer: "Your turn" under the clock until the player first moves, aims or fires
-  if(S.phase==='aim'&&!S.armed&&(S.mode==='online'?S.team===NET.me&&NET.role:S.mode==='hot'&&!isCPU()))setT('turn','Your turn');
+  if(S.phase==='aim'&&!S.armed&&(S.mode==='online'?S.team===NET.me&&NET.role:(S.mode==='hot'||S.cfg&&S.cfg.gaunt)&&!isCPU()))setT('turn','Your turn');
   const rc=$('#recenter'),rv=S.camFree&&S.phase!=='title'&&S.phase!=='over';if(rc.hidden===rv)rc.hidden=!rv;
 }
 
