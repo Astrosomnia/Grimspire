@@ -6,6 +6,19 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · The Ascent: 3-floor test slice (branch `ascent`, GV 99)
+
+- **Jarred:** The Climb felt like a different game; try the three-floor slice we always meant to, built on the skirmish game as it is. Factions will mean passives, doctrines and unique weapons (later). Weight: clamp it a bit, split the difference.
+- **Where:** Training Grounds → **The Ascent**. Code between `// BEGIN/END GRIMSPIRE_ASCENT` in `index.html`, plus one-line hooks in `explode`, `shove`, `hurt`, `ammoOf`, `newGameInner`, `nextTurn`, `startEvent`, `runEvent`, `beginTurn`, `gameOver`, `#eAgain` and `quitToTitle`. Tables: `GT_FOES`, `GT_FLOORS`, `GT_PICKS`, `GT_W`, `ARMOUR`.
+- **Run:** your four troopers (full arsenal each floor), turn-based against the sim's Effigies; you move first. HP carries over and the dead stay dead. Floor 1: six Peons (45 HP, light, carbine and frags, 45% damage). Floor 2: three Peons and two Acolytes (70 HP, mortar too, 80% damage). Floor 3: the Warden (280 HP, heavy) and two Peons. Between floors pick 1 of 3: Last Unction (+40 HP), Ceramite Plate (+25 past full), Conscript the Fallen, Blessed Charge (your blasts +15%), Mag Boots (shoved 30% less), or extra Orbital Lance / Tolling Bell / Dirge Cannon / Antimatter Grenade every floor. End screen: time, floors, Effigies downed, troopers left, picks; **Again** restarts the run.
+- **The Warden's toll:** at the start of each machine turn it marks one of your troopers' spots with a red circle; before the next machine turn a shell falls straight down there (r 54, 40 dmg). Move out or get a roof over you. The only telegraph in the slice.
+- **Weight (every mode, hence GV 99):** troopers take 78% of a blast's shockwave shove outside the blast itself (`ARMOUR.splash`); inside the blast and from the Fist, Bell and direct hits nothing changes. In the Ascent, Peons are shoved ×1.6, Acolytes ×1.3, the Warden ×0.45.
+- **Tested:** machine against machine through all three floors with no errors (the machine squad cleared floor 1 losing two, then fell on floor 2; on floor 3 the toll fell 10 times and the Warden won, since the machine doesn't step out of circles). Pick screen and end screen shown. dsim, dsim2 identical across runs; det map hashes match `main`.
+- **Not tested:** a person playing it. Every number is a first guess. Enemy header still says the foe faction's name (The Hollow for Ash Legion).
+- **Ask (Jarred):** play it and say what lands. If it's a keeper, OK the merge to `main` (the weight change goes live in every mode with it).
+
+---
+
 ## 2026-12-20 · Claude · Doomsday Shell from the launcher; Rapture cross (GV 98)
 
 - **Jarred:** the Doomsday Shell should be the regular launcher firing the Doomsday Shell asset, with a glow; Rapture needs something in hand, a cross for now.
