@@ -5115,19 +5115,23 @@ const GT_OATHW={
   ruin:{t1:.06,t2:.12},                    // share of the floor's stone destroyed for +1 choice / +2 choices on the floor reward
   sanctity:{carve:.5,direct:1.3,max:.025}};// your blasts carve × radius; Lancet and melee ×; destroy no more than this share for +1 choice
 const GT_OATHS={
-  blade:{name:'Oath of the Blade',sub:'Melee kills drop a Medicae crate and give that trooper a longer retreat. +2 Seraph Packs a floor, half again the fuel'},
-  abyss:{name:'Oath of the Abyss',sub:'You do 25% less damage but throw Effigies 40% harder. Each one lost to the water: an extra Forge pick when you clear the floor (up to 2)'},
-  marksman:{name:'Oath of the Marksman',sub:'The Lancet does +60% to the Prior and the Bellwarden. Blasts do 20% less to them'},
+  blade:{name:'Oath of the Blade',sub:'Melee kills drop a Medicae crate and give that trooper a longer retreat. Start with +2 Seraph Packs a floor and half again the fuel'},
+  abyss:{name:'Oath of the Abyss',sub:'You do 25% less damage but throw Effigies 40% harder. Each one lost to the water: an extra Forge pick when you clear the floor (up to 2). Start with Undertow on the Mortar'},
+  marksman:{name:'Oath of the Marksman',sub:'The Lancet does +60% to the Prior and the Bellwarden. Blasts do 20% less to them. Start with Third Round on the Lancet'},
   pyre:{name:'Oath of the Pyre',sub:'Burning Effigies take +40% from everything. Start with Pyre on the Frag Charge'},
   breach:{name:'Oath of the Breach',sub:'Frag and Breacher do +40% to Effigies behind stone or under a roof. Start with 2 Breachers'},
-  judgement:{name:'Oath of Judgement',sub:'Each floor, one Effigy is judged and a weapon named. Kill it with that weapon and a Forge crate falls'},
-  rabble:{name:'Oath of the Rabble',sub:'Peons die to any hit. Everything tougher takes 15% less'},
-  ruin:{name:'Oath of Ruin',sub:'Bring the place down. Destroy 6% of a floor for an extra reward choice, 12% for two'},
-  sanctity:{name:'Oath of Sanctity',sub:'Your blasts carve half as much; the Lancet and melee do +30%. Leave a floor nearly whole for an extra reward choice'}};
+  judgement:{name:'Oath of Judgement',sub:'Each floor, one Effigy is judged and a weapon named. Kill it with that weapon and a Forge crate falls. Start with a random mod'},
+  rabble:{name:'Oath of the Rabble',sub:'Peons die to any hit. Everything tougher takes 15% less. Start with Shrapnel on the Frag Charge'},
+  ruin:{name:'Oath of Ruin',sub:'Bring the place down. Destroy 6% of a floor for an extra reward choice, 12% for two. Start with Wide Shells on the Mortar'},
+  sanctity:{name:'Oath of Sanctity',sub:'Your blasts carve half as much; the Lancet and melee do +30%. Leave a floor nearly whole for an extra reward choice. Start with Galvanic Shells on the Mortar'}};
 const gtOath=id=>!!(S.cfg&&S.cfg.gaunt&&GT&&GT.oath===id);
-function gtOathOffer(){return gtRoll(Object.keys(GT_OATHS),3).map(k=>({id:'oath'+k,tag:'Oath',col:'#e6d3a0',name:GT_OATHS[k].name,sub:GT_OATHS[k].sub,go:()=>{GT.oath=k;
-  if(k==='pyre'){(GT.mods.frag=GT.mods.frag||[]);if(!gtGet('frag','fire'))GT.mods.frag.push({id:'fire',tier:0})}
-  if(k==='breach')gtAdd('buster',GT_OATHW.breach.start)}}))}
+// (21 Dec, Jarred) the Oath IS the opening choice: one pick, and each Oath brings its own starting gift (Common mods)
+const GT_OATH_GIFT={abyss:['mortar','pull'],marksman:['rail','extra'],pyre:['frag','fire'],rabble:['frag','split'],ruin:['mortar','wide'],sanctity:['mortar','galvanic']};
+function gtTakeOath(k){GT.oath=k;const g=GT_OATH_GIFT[k];
+  if(g){const[st,id]=g;GT.mods[st]=GT.mods[st]||[];if(!gtGet(st,id))GT.mods[st].push({id,tier:0})}
+  if(k==='breach')gtAdd('buster',GT_OATHW.breach.start);
+  if(k==='judgement'){const o=gtModOffer([],0);if(o&&!o.swap)o.go()}}
+function gtOathOffer(){return gtRoll(Object.keys(GT_OATHS),3).map(k=>({id:'oath'+k,tag:'Oath',col:'#e6d3a0',name:GT_OATHS[k].name,sub:GT_OATHS[k].sub,go:()=>gtTakeOath(k)}))}
 const gtOathKit=id=>id==='jet'&&GT&&GT.oath==='blade'?GT_OATHW.blade.jet:0;
 // stone between the shooter and the target, or a roof over the target
 function gtCovered(a,t){if(!a)return false;if(!los(a.x,a.y-14,t.x,t.y-12))return true;for(let y=t.y-BH-2;y>t.y-BH-GT_OATHW.breach.roof;y-=2)if(isSolid(t.x,y))return true;return false}
@@ -5182,8 +5186,7 @@ function gtStart(test){const me=(PREF.su&&PREF.su.me&&PREF.su.me[0])??0;clearTim
   GT={me,test:!!test,foe:(me+2)%4,floor:1,plan:[],roster:null,mods:{},docs:[],fallen:[],perks:[],picks:[],inv:{},kills:0,lost:0,t0:time,n:{},found:0};
   $('#trainM').hidden=true;$('#gtPick').hidden=true;$('#end').hidden=true;GT.plan[0]=gtRoute(1,'purge','doc');
   if(test)return;
-  const pick=[];for(const st in GT_MODS){for(let k=0;k<12;k++){const o=gtModOffer(pick.map(p=>p.id).concat(Object.keys(GT_MODS).filter(x=>x!==st).flatMap(x=>Object.keys(GT_MODS[x]).map(i=>x+i))));if(o){pick.push(o);break}}}
-  gtChoose('Take an Oath','It holds for the whole climb.',gtOathOffer(),()=>gtChoose('The Ascent','Four floors. Pick a starting mod.',pick,gtFloor))}
+  gtChoose('The Ascent · take an Oath','Four floors. Your Oath holds for the whole climb, and brings its own start.',gtOathOffer(),gtFloor)}
 function gtFloor(){
   WD.fall=[];
   const L=gtL(),cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});
@@ -5655,7 +5658,7 @@ $('#gtDevGo').addEventListener('click',()=>{initAudio();const b=$('#gtDevBuild')
 $('#gtDevGroup').addEventListener('change',e=>{GT_DEV.group=e.target.checked});
 function gtStartTest(build,floor){gtStart(true);GT.floor=floor||1;GT.plan=[gtRoute(1,'purge','doc'),gtRoute(2,'hunt','mod'),gtRoute(3,'tide','doc'),gtRoute(4,'boss',null)];const B=GT_BUILDS[build];
   if(B){GT.mods=JSON.parse(JSON.stringify(B.mods));for(const st of['mortar','frag','rail'])GT.mods[st]=GT.mods[st]||[];GT.docs=B.docs.slice();for(const id in B.inv)gtAdd(id,B.inv[id]);GT.build=build}
-  if(GT_DEV.oath){const o=gtOathOffer.call(null);const k=GT_DEV.oath;GT.oath=k;if(k==='pyre'){GT.mods.frag=GT.mods.frag||[];if(!gtGet('frag','fire'))GT.mods.frag.push({id:'fire',tier:0})}if(k==='breach')gtAdd('buster',GT_OATHW.breach.start)}
+  if(GT_DEV.oath)gtTakeOath(GT_DEV.oath);
   gtFloor()}
 /* ---- (20 Dec, ChatGPT experiment 2) grouped placement: Effigies come in clusters of two or three near something you can use:
    the waterline, a wall to slam them into, a thin bridge. Away from your squad. Off: the old spread-out placement. */

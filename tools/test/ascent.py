@@ -174,7 +174,7 @@ def regression(pg):
     }""")
     # Force objective completions to exercise the real extraction, rewards and next-floor path.
     pg.evaluate("""()=>{
-      a.gtStart();window.gt=__GT();check(el('#gtPickL').children.length===3,'oaths');pick();check(!!gt.oath,'oath taken');check(el('#gtPickL').children.length===3,'starters');pick();
+      a.gtStart();window.gt=__GT();check(el('#gtPickL').children.length===3,'oaths');pick();check(!!gt.oath,'oath taken');
       window.__GTLIFTA=5;
       for(let floor=1;floor<=4;floor++){
         until(()=>s.phase==='aim');check(gt.floor===floor&&s.team===gt.me,'floor '+floor);

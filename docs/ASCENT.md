@@ -85,7 +85,9 @@ Look at Into the Breach, Peglin, Shotgun King, Fights in Tight Spaces and SteamW
 
 21 Dec 2026. Each row names the constant in `index.html` that holds it, so a tweak is one edit. Change a number here and in the code together. **Status column:** Built, or Planned (agreed with Jarred, not built yet).
 
-### Oaths (pick 1 of 3 before floor 1; `GT_OATHS`, numbers in `GT_OATHW`)
+### Oaths (the run's one opening choice: 1 of 3; `GT_OATHS`, numbers in `GT_OATHW`)
+
+The Oath replaced the starting mod pick (Jarred, 21 Dec: one choice up front, not two). Each brings its own start (`GT_OATH_GIFT`, all Common): Blade +2 Seraph Packs a floor and ×1.5 fuel; Abyss Undertow on the Mortar; Marksman Third Round on the Lancet; Pyre Pyre on the Frag; Breach 2 Breachers; Judgement a random mod; Rabble Shrapnel on the Frag; Ruin Wide Shells on the Mortar; Sanctity Galvanic Shells on the Mortar. One Oath a run; Oaths never appear in later rewards.
 
 | Oath | Does | Numbers (`GT_OATHW`) | Status |
 |---|---|---|---|

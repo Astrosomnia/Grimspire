@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · The Oath is the opening choice (branch `ascent`)
+
+- **Jarred:** an Oath and a starting mod is one choice too many. Agreed: the Oath replaces the starting mod pick, and each Oath brings its own start (`GT_OATH_GIFT`, `gtTakeOath`): Blade packs and fuel, Abyss Undertow, Marksman Third Round, Pyre Pyre on the Frag, Breach 2 Breachers, Judgement a random mod, Rabble Shrapnel, Ruin Wide Shells, Sanctity Galvanic Shells. One Oath a run; never in later rewards.
+- Tests: `ascent.py` passes (opening card now just the Oath); every Oath's gift checked from a test start.
+
+---
+
 ## 2026-12-21 · Claude · Oaths, Burning and Shocked, Plumb and Galvanic Shells, caves opened round Effigies (branch `ascent`, GV 105)
 
 - **Jarred:** keep the Mortar's handling (no Burrowing / Airburst / Sticky); add a no-wind shell and a lightning shell that doesn't hurt the landscape. Burning and Shocked as statuses beside Frozen. Oaths: Blade (shock trooper), Abyss (replacing Deep), Marksman, Pyre, Breach, Judgement, Rabble, Ruin and its inverse Sanctity. Track it clearly to tweak. Effigies spawning in holes: carve them open into overhangs.
