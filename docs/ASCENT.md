@@ -1,0 +1,116 @@
+# The Ascent: design
+
+*Started 20 Dec 2026 (Jarred, Claude, ChatGPT). Lives on the `ascent` branch until it merges. Edit freely; log changes in `docs/LOG.md`.*
+
+## The question
+
+Are we building a game where you collect stronger weapons, or one where you keep finding more ridiculous ways to play artillery? The second one. Grimspire's world is already a simulation (gravity, mass, knockback, destructible stone, water, fire, graves, ropes, crates). Every one of those is a direction a build can go.
+
+**The test:** six months from now someone says "what about: anyone who hits a wall hard enough explodes?" and everyone immediately knows how it fits, what it goes with, and where it breaks. That only happens if the game has a small, shared grammar.
+
+## The run
+
+Four floors, turn-based, your squad of four. HP and inventory carry over; the dead stay dead unless someone kneels at their grave.
+
+| Floor | Engagement | Win by |
+|---|---|---|
+| 1 | **Purge**: a pack of Peons, a late wave | Clearing the floor |
+| 2 | **Hunt**: a Prior with escorts; more Effigies phase in every couple of turns while he lives | Killing the Prior |
+| 3 | **Tide**: the sump rises every round and waves keep coming | Surviving the rounds (or clearing it) |
+| 4 | **The Warden**: the boss, its toll, escorts | Killing the Warden |
+
+Rewards along the way:
+
+| Moment | Reward |
+|---|---|
+| Before floor 1 | Pick a starting mod |
+| Every floor | Crates in risky spots (Arms, Medicae, Wrath, **Forge**) |
+| After floor 1 | Pick a doctrine |
+| After floor 2 | Pick a mod or improve one |
+| After floor 3 | Pick a doctrine |
+
+## Four systems
+
+| System | Changes | Lasts | The player wants |
+|---|---|---|---|
+| **Arsenal** | What you can do | Until it's used up | "Get me out of this" |
+| **Mods** | How a weapon behaves | The run | "Make this weapon ridiculous" |
+| **Doctrines** | How the squad plays | The run | "Play this run differently" |
+| **Relics** | The rules of the world | The run | "I didn't know the game could do that" (later) |
+
+Crates are one way to get any of these. A crate is a **geographical decision**: leave a good spot, expose a trooper, burn a Grapnel, risk the waterline. Big decisions shouldn't all happen in menus.
+
+## The grammar
+
+Everything new is written as **trigger → condition → effect**, using a shared vocabulary.
+
+**Properties** (what something is): explosive, thrown, projectile, ballistic, direct, timed, incendiary, deployed, melee, heavy, orbital. Status on troopers: frozen, burning, airborne, submerged.
+
+**Events** (what just happened): fired, impact, explosion, damage dealt, direct hit, terrain destroyed, wall slam, landing, death, drowning, revive, crate opened, turn start, turn end.
+
+**Effects** (what we can make happen): damage, force, explosion, projectile, status, heal, ammo, spawn, terrain, movement, gravity.
+
+| Example | Trigger | Condition | Effect |
+|---|---|---|---|
+| Martyrdom | death | one of yours, not drowned | explosion where they fell |
+| Battering Ram | wall slam | an Effigy, hard enough | damage by speed |
+| Drop Troopers | landing | one of yours, a long fall | shockwave |
+| Undertaker | drowning | an Effigy | heal the squad |
+
+**Safeguards:** effects that fire events can chain, so every chain has a depth cap. Everything stays deterministic (the sim tests must stay identical). Kills, damage and drownings are credited to whoever caused them.
+
+## Mods
+
+- Each starter (Pyre Mortar, Frag Charge, Lancet Rifle) has **three open sockets**. Any mod in any socket; compatible ones stack (a Lancet slug can pierce *and* ricochet; a Frag can split into twins that each throw shrapnel). The same mod again upgrades it.
+- **Rarity** (Common, Rare, Epic, Legendary; placeholder names) scales the count or strength of a behaviour. It shouldn't do all the work: a Common that changes what a weapon does beats a Legendary percentage.
+- **Effects spread by property.** Pyre, Frost and Undertow on the mortar apply to every *explosive projectile* you fire; on the Frag, every *thrown* charge; on the Lancet, every *direct* hit.
+- **Named combos celebrate**, they don't gate. Cluster + Frost (Hailstorm) still gets a name, but anything the sim allows is allowed.
+- Keep a few weapon-specific mods for things that are bespoke.
+
+## Doctrines (first eight)
+
+Squad-wide, picked between floors, chosen to pull in opposite directions.
+
+| Doctrine | Trigger → effect | Tests |
+|---|---|---|
+| Battering Ram | Effigies slammed into stone take damage by speed | physics builds |
+| Blast Riding | your own blasts throw you further and barely hurt you | rocket-jumping |
+| Drop Troopers | landing from a height sends out a shockwave | movement as attack |
+| Death From Above | more damage the higher you are than your target | holding high ground |
+| Martyrdom | your fallen detonate (not if drowned) | sacrifice |
+| Undertaker | drowning an Effigy heals the squad | the sump as a weapon |
+| Quartermaster | every crate offers one more choice | scavenging |
+| Hang Time | shells hit harder the longer they're in the air | the beautiful arc |
+
+What we're looking for: which ones make stories, which make you laugh, which change your plan mid-turn, which you immediately want to combine.
+
+## Builds we want to be possible
+
+| Build | Pieces | Plays like |
+|---|---|---|
+| **The Demolitionist** | Cluster, Concussion, (Deep Impact), (Structural Failure) | Bring the map down |
+| **The Executioner** | Piercing, Ricochet, Death From Above, Hang Time | Sniper's nest, absurd multi-kills |
+| **The Drowned** | Undertow, Undertaker, (Ballast), (Waterline) | Hold the low ground, drown everyone |
+| **The Kineticist** | Concussion, Battering Ram, Blast Riding, (Pinball) | A pool table made of cathedral |
+| **The Martyr** | Martyrdom, kneeling, (Vengeance), (Last Stand) | Lives as a resource |
+| **The Vulture** | Quartermaster, Forge crates, (Spoils of War) | An absurd scavenged inventory |
+| **The Meteor** | Drop Troopers, Death From Above, Blast Riding | The troopers are the ammunition |
+
+(Brackets: not built yet.)
+
+## Later
+
+- **Relics** (rare, illustrated, lore-carrying): the Ninth Nail, the Drowned Saint, the Red Ledger, the Last Word first; the Hourglass and the Choir Invisible need real engine work.
+- **More doctrines:** Pinball, Deep Impact, Waterline, Refusal, Vengeance, Last Stand, Second Wind, Spoils of War.
+- **Crates in the simulation:** blast them toward you, lose them to the sump, show a legendary mod hanging somewhere awful.
+- **Linked reliquaries:** three rewards on the field; taking one destroys the others.
+
+## Avoid
+
+- Too many currencies. (No Fervour for now.)
+- Five kinds of percentage. You should recognise a build by watching it for ten seconds.
+- Rarity doing all the work.
+- Interruptions: no three menus in one turn.
+- Over-prescribed synergies. Leave room for discoveries we didn't plan.
+- Permanent stat creep between runs. Unlock possibilities, don't trivialise floor 1.
+- A visual mess. Effects need an art-direction hierarchy so the atmosphere survives.

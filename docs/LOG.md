@@ -6,6 +6,22 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · The Ascent: design doc, events, sockets, doctrines, Forge crates, four floors (branch `ascent`)
+
+- **Jarred:** make the doc and get into the engine (after ChatGPT's long treatise on properties, events, effects, doctrines, relics and fantasy builds); make it a four-floor run with a few kinds of engagement.
+- **Doc:** `docs/ASCENT.md`: the question (more ridiculous ways to play artillery, not just stronger guns), the run, the four systems (Arsenal, Mods, Doctrines, Relics), the grammar (properties, events, effects; trigger → condition → effect), mods, the first eight doctrines, the fantasy builds, later, and the avoid list.
+- **Properties:** `WPROPS` tags every weapon (explosive, projectile, thrown, direct, ballistic, timed, deployed, heavy, energy, orbital, melee, incendiary). Effect mods spread by property: the mortar's to every explosive projectile you fire, the Frag's to every thrown charge, the Lancet's to every direct hit.
+- **Mods, socketed:** each starter has 3 open sockets (`GT_SOCKETS`), any of its mods in any socket, compatible ones stack (Piercing + Ricochet on one slug, Twin + Shrapnel, several effects at once). Same mod again upgrades; a fourth replaces the oldest. Hailstorm still named.
+- **Events:** `gtEmit(event,ctx)` with a depth cap of 3 (`GT_EV_MAX`). Fired from: death (`killTrooper`), drown (`sinkDrown`, `abyss`), land (landing, with fall height and speed), slam (knocked into stone). Explosions mark who's exploding for doctrine damage rules.
+- **Doctrines (`GT_DOCS`, numbers in `GT_DOCW`):** Battering Ram (slammed Effigies take (speed−200)×0.07, up to 30), Blast Riding (your blasts shove your troopers ×1.6 for 25% damage, no fall damage after), Drop Troopers (a fall of 110+ px makes a 75 px shockwave, 10 + more for height), Death From Above (+1% per 4 px you're above the target, up to +50%), Martyrdom (your fallen leave a 0.35 s charge: r 44, 42 dmg; not if drowned), Undertaker (each drowned Effigy heals the squad +12), Quartermaster (+1 choice in Arms, Wrath and Forge crates), Hang Time (+22% per second of flight for shells, up to +80%).
+- **Forge crate:** orange; offers 3 mod offers (4 with Quartermaster). One placed on every floor; 15% of drops.
+- **Rewards:** before floor 1 pick a starting mod (one offer per starter); after floor 1 a doctrine; after floor 2 two mods or something else; after floor 3 a doctrine.
+- **Four floors (`GT_FLOORS`):** 1 Purge (six Peons, two late); 2 Hunt (the Prior, gold halo, 110 HP; two more Effigies phase in every second turn of yours while he lives; kill him to win); 3 Tide (the sump rises every round from the start, waves every second turn; last six of your turns); 4 the Warden. Waves stop while 6 Effigies stand (`GT_WAVECAP`). Objective line top left under the squad count ("FLOOR 2/4 · HUNT · THE PRIOR LIVES").
+- **Fix:** Effigies are held in place while they phase in (one had fallen off a spire before it was solid).
+- **Tested:** machine runs through all four floors with every doctrine on, no errors; Hunt ends on the Prior's death with others still standing; Tide rises 26 px a turn and ends after six turns; Drop Troopers took 20 off a Peon; Martyrdom charge spawns; events spied (land, slam, drown, death); dsim and dsim2 identical. Test hook `window.__GTD`. Not played by a person.
+
+---
+
 ## 2026-12-20 · Claude · The Ascent: mods for the Frag Charge and Lancet Rifle (branch `ascent`)
 
 - **Jarred:** give the other starters power-ups too, the same way.
