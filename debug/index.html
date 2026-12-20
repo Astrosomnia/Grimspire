@@ -467,6 +467,12 @@ body.intitle #dbg{display:none}
 #gtSquad button:disabled{cursor:default}
 #gtSquad button:enabled:hover{border-color:white}
 #gtPick{z-index:32;align-items:safe center}
+#gtPickL .gtopt{border-color:var(--kc)!important;box-shadow:inset 4px 0 0 var(--kc);background:linear-gradient(90deg,color-mix(in srgb,var(--kc) 16%,transparent),transparent 70%)!important;text-align:left}
+#gtPickL .gttop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:5px}
+#gtPickL .gtk{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:2px 7px;background:var(--kc);color:#0b0c10;line-height:1.4}
+#gtPickL .gtc{font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--cc);border:1px solid var(--cc);padding:1px 6px;line-height:1.4}
+#gtPickL .gtn{display:block;font-weight:600}
+
 #gtPick .apanel,#gtIntro{box-sizing:border-box;min-width:0}
 #gtPick .pbtns,#gtPickL button{min-width:0}
 #gtPick .pbtns{grid-template-columns:minmax(0,1fr)}
@@ -5131,7 +5137,7 @@ function gtTakeOath(k){GT.oath=k;const g=GT_OATH_GIFT[k];
   if(g){const[st,id]=g;GT.mods[st]=GT.mods[st]||[];if(!gtGet(st,id))GT.mods[st].push({id,tier:0})}
   if(k==='breach')gtAdd('buster',GT_OATHW.breach.start);
   if(k==='judgement'){const o=gtModOffer([],0);if(o&&!o.swap)o.go()}}
-function gtOathOffer(){return gtRoll(Object.keys(GT_OATHS),3).map(k=>({id:'oath'+k,tag:'Oath',col:'#e6d3a0',name:GT_OATHS[k].name,sub:GT_OATHS[k].sub,go:()=>gtTakeOath(k)}))}
+function gtOathOffer(){return gtRoll(Object.keys(GT_OATHS),3).map(k=>({id:'oath'+k,name:GT_OATHS[k].name,sub:GT_OATHS[k].sub,go:()=>gtTakeOath(k)}))}
 const gtOathKit=id=>id==='jet'&&GT&&GT.oath==='blade'?GT_OATHW.blade.jet:0;
 // stone between the shooter and the target, or a roof over the target
 function gtCovered(a,t){if(!a)return false;if(!los(a.x,a.y-14,t.x,t.y-12))return true;for(let y=t.y-BH-2;y>t.y-BH-GT_OATHW.breach.roof;y-=2)if(isSolid(t.x,y))return true;return false}
@@ -5623,10 +5629,8 @@ function gtTake(p,done){
 }
 function gtCard(head,txt,opts,col){S.paused=true;S.charging=false;const P=$('#gtPick');P.classList.add('crate');P.style.setProperty('--gc',col||'');
   $('#gtPickH').textContent=head;$('#gtPickTxt').textContent=txt;$('#gtPickTxt').hidden=!txt;
-  $('#gtPickL').replaceChildren(...opts.map((o,i)=>{const b=document.createElement('button');b.type='button';b.className='go alt';b.textContent=o.name;
-    const s=document.createElement('span');s.textContent=o.sub;b.append(s);
-    if(o.tag){b.style.borderColor=o.col;b.style.boxShadow=`inset 3px 0 0 ${o.col}`;const g=document.createElement('em');g.textContent=o.tag;g.style.cssText=`display:block;font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:${o.col};margin-bottom:2px`;b.prepend(g)}
-    b.addEventListener('click',()=>{const fin=()=>{P.hidden=true;S.paused=false;updWeapUI()};gtTake(o,fin)});return b}));
+  const fb=/Medicae/.test(head)?'med':/Wrath/.test(head)?'wrath':/Forge/.test(head)?'mod':'arms';
+  $('#gtPickL').replaceChildren(...opts.map(o=>gtOptBtn(o,fb,()=>{const fin=()=>{P.hidden=true;S.paused=false;updWeapUI()};gtTake(o,fin)})));
   P.hidden=false;P.scrollTop=0;const f=$('#gtPickL button');if(f)f.focus({preventScroll:true})}
 function gtCrate(c,t){GT.found++;sparks(c.x,c.y-8,16);sfx('pickup');flashes.push({x:c.x,y:c.y-10,r:c.type==='heavy'?110:70,c:CRATE[c.type].rgb,life:.35,max:.35,i:.9});
   const say=()=>{},give=(id,n)=>{S.ammo[GT.me][id]=(S.ammo[GT.me][id]||0)+n;say('+'+WP[id].name+(n>1?' ×'+n:''),CRATE[c.type].col)};
@@ -5736,12 +5740,19 @@ function gtRoutes(){const st=GT.floor+1;
   const seen=[],opts=types.map((ty,i)=>{const r=gtRoute(st,ty,rws[i],seen),R=GT_REWARDS[r.reward];seen.push(r.tpl);
     return{route:true,tag:'Clear it for: '+R.name,col:R.col,name:r.name+' · '+GT_TPLN[r.tpl],sub:r.how[0]+' '+(r.how[1]||''),go:()=>{GT.plan[st-1]=r;GT.floor=st}}});
   gtChoose('Choose the way up',`Floor ${st} of ${GT_STAGES}. Each road pays something different.`,opts,gtFloor)}
+// (21 Dec, Jarred) every choice says what it is at a glance: a solid type badge (and colour) per kind, a chip for detail
+const GT_KINDS={oath:{n:'Oath',g:'✠',c:'#e6d3a0'},doc:{n:'Doctrine',g:'◆',c:'#ffd76a'},mod:{n:'Mod',g:'⬢',c:'#ff7a3d'},arms:{n:'Weapon',g:'✦',c:'#8fb3dc'},
+  wrath:{n:'Wrath weapon',g:'✸',c:'#ff4a5a'},rites:{n:'Rites',g:'✚',c:'#a0ff46'},med:{n:'Medicae',g:'✚',c:'#a0ff46'},route:{n:'Route',g:'▲',c:'#7ff6ff'},relic:{n:'Relic',g:'☩',c:'#c77dff'}};
+function gtKindOf(p,fb){if(p.kind)return p.kind;if(p.route)return'route';if(p.mod)return'mod';if(p.doc)return'doc';if(String(p.id||'').startsWith('oath'))return'oath';
+  if(p.tag==='Wrath')return'wrath';if(p.tag==='Arms')return'arms';if(p.tag==='Rites')return'rites';return fb||'arms'}
+function gtOptBtn(p,fb,onPick){const K=GT_KINDS[gtKindOf(p,fb)],b=document.createElement('button');b.type='button';b.className='go alt gtopt';b.style.setProperty('--kc',K.c);
+  const top=document.createElement('div');top.className='gttop';const k=document.createElement('em');k.className='gtk';k.textContent=K.g+' '+K.n;top.append(k);
+  const chip=p.route||p.mod?p.tag:null;if(chip){const c=document.createElement('em');c.className='gtc';c.textContent=chip;c.style.setProperty('--cc',p.col||K.c);top.append(c)}
+  const n=document.createElement('b');n.className='gtn';n.textContent=gtTxt(p.name);const sb=document.createElement('span');sb.textContent=gtTxt(p.sub);
+  b.append(top,n,sb);b.addEventListener('click',onPick);return b}
 function gtChoose(head,txt,pick,then){
   $('#gtPickH').textContent=head;$('#gtPickTxt').hidden=!txt;$('#gtPickTxt').textContent=txt;
-  $('#gtPickL').replaceChildren(...pick.map((p,i)=>{const b=document.createElement('button');b.type='button';b.className='go alt';b.textContent=gtTxt(p.name);
-    const s=document.createElement('span');s.textContent=gtTxt(p.sub);b.append(s);
-    if(p.tag){b.style.borderColor=p.col;b.style.boxShadow=`inset 3px 0 0 ${p.col}`;const g=document.createElement('em');g.textContent=p.tag;g.style.cssText=`display:block;font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:${p.col};margin-bottom:2px`;b.prepend(g)}
-    b.addEventListener('click',()=>{gtTake(p,()=>{$('#gtPick').hidden=true;then()})});return b}));
+  $('#gtPickL').replaceChildren(...pick.map(p=>gtOptBtn(p,'mod',()=>{gtTake(p,()=>{$('#gtPick').hidden=true;then()})})));
   $('#gtPick').classList.remove('crate');
   const P=$('#gtPick');P.hidden=false;P.scrollTop=0;const f=$('#gtPickL button');if(f)f.focus({preventScroll:true})}
 function gtEnd(won){setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#ff5a6a';E.style.setProperty('--ec',col);E.classList.toggle('lost',!won);
@@ -5756,7 +5767,7 @@ function gtEnd(won){setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#
   $('#ov').hidden=true;$('#pause').hidden=true;E.hidden=false;document.body.classList.add('intitle');closeArsenal();
   E.classList.remove('reveal');void E.offsetWidth;E.classList.add('reveal');$('#eAgain').focus()}
 $('#tgAsc').addEventListener('click',()=>{initAudio();gtStart()});
-window.__GT=()=>GT;window.__GTX={mask:(x0,y0,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=x0+x,Y=y0+y,on=X>=0&&X<W&&Y>=0&&Y<H&&isSolid(X,Y),i=(y*w+x)*4;im.data[i]=on?200:20;im.data[i+1]=on?190:30;im.data[i+2]=on?170:60;im.data[i+3]=255}g.putImageData(im,0,0);for(const t of troopers)if(t.alive){g.fillStyle=t.team===GT.me?'#0f0':'#f33';g.fillRect(t.x-x0-3,t.y-y0-BH,6,BH)}return c.toDataURL()},gtShockAt,gtBurnTick,gtEffectAt,gtRuin,gtSolidN,gtShellPre,explode,get GT_SHOT(){return GT_SHOT},set GT_SHOT(v){GT_SHOT=v},roof:o=>{for(let dy=BH+2;dy<120;dy+=2)if(isSolid(o.x,o.y-dy))return dy;return 0},hurt,gtModOffer};window.__TPL=()=>{const T=NS.tpl;return T&&T.kind==="room"?{base:T.base,start:T.start,x:[T.x0,T.x1],R:T.rooms.map(r=>{const a=T.base-(r.f+1)*T.fh+T.sl,b=T.base-r.f*T.fh+2;return[r.f,Math.round(r.x0),Math.round(r.x1),tplStands(r.x0+8,r.x1-8,a,b,false).length]}),probe:(()=>{const o=[];for(let x=T.x0+30;x<T.x1;x+=60){let y=T.base-T.fh+T.sl;while(y<T.base+20&&!isSolid(x,y+1))y++;o.push([x,y,bodyClear(x,y)?1:0])}return o})()}:T};window.__GTF=()=>gtFloor();window.__GTRAIL=(x,y,dx,dy)=>gtRail(S.active,x,y,dx,dy);window.__GTD=GT_DOCS;window.__GTLIFT=()=>{try{gtLiftDraw(scale);return GT.lift?"running":"done"}catch(e){return e.message}};// for tools/test
+window.__GT=()=>GT;window.__GTX={gtCrate,gtReward,mask:(x0,y0,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=x0+x,Y=y0+y,on=X>=0&&X<W&&Y>=0&&Y<H&&isSolid(X,Y),i=(y*w+x)*4;im.data[i]=on?200:20;im.data[i+1]=on?190:30;im.data[i+2]=on?170:60;im.data[i+3]=255}g.putImageData(im,0,0);for(const t of troopers)if(t.alive){g.fillStyle=t.team===GT.me?'#0f0':'#f33';g.fillRect(t.x-x0-3,t.y-y0-BH,6,BH)}return c.toDataURL()},gtShockAt,gtBurnTick,gtEffectAt,gtRuin,gtSolidN,gtShellPre,explode,get GT_SHOT(){return GT_SHOT},set GT_SHOT(v){GT_SHOT=v},roof:o=>{for(let dy=BH+2;dy<120;dy+=2)if(isSolid(o.x,o.y-dy))return dy;return 0},hurt,gtModOffer};window.__TPL=()=>{const T=NS.tpl;return T&&T.kind==="room"?{base:T.base,start:T.start,x:[T.x0,T.x1],R:T.rooms.map(r=>{const a=T.base-(r.f+1)*T.fh+T.sl,b=T.base-r.f*T.fh+2;return[r.f,Math.round(r.x0),Math.round(r.x1),tplStands(r.x0+8,r.x1-8,a,b,false).length]}),probe:(()=>{const o=[];for(let x=T.x0+30;x<T.x1;x+=60){let y=T.base-T.fh+T.sl;while(y<T.base+20&&!isSolid(x,y+1))y++;o.push([x,y,bodyClear(x,y)?1:0])}return o})()}:T};window.__GTF=()=>gtFloor();window.__GTRAIL=(x,y,dx,dy)=>gtRail(S.active,x,y,dx,dy);window.__GTD=GT_DOCS;window.__GTLIFT=()=>{try{gtLiftDraw(scale);return GT.lift?"running":"done"}catch(e){return e.message}};// for tools/test
 // the Warden's circle, a halo on the Warden, and the run line at the top
 // Direct selection uses the same switch action as X. Keep the DOM stable during a tap.
 function gtSquadUI(){

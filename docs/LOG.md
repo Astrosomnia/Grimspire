@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Choices say what they are (branch `ascent`)
+
+- **Jarred:** say clearly whether a choice is a mod, a relic, etc., or style them so it's instantly clear. (His Ruin-then-mod start was the earlier link; the current build goes Oath → floor 1.)
+- Every option on every pick card (opening, floor reward, routes, crates) now has a solid type badge with a glyph and its own colour: Oath, Doctrine, Mod, Weapon, Wrath weapon, Rites, Medicae, Route (Relic reserved). The tint and left bar match. Mods and routes add an outlined chip for detail (rarity · weapon, in the rarity colour; the route's reward). `GT_KINDS`, `gtOptBtn`.
+- Checked on a phone-sized screen; `ascent.py` passes.
+
+---
+
 ## 2026-12-21 · Claude · The Oath is the opening choice (branch `ascent`)
 
 - **Jarred:** an Oath and a starting mod is one choice too many. Agreed: the Oath replaces the starting mod pick, and each Oath brings its own start (`GT_OATH_GIFT`, `gtTakeOath`): Blade packs and fuel, Abyss Undertow, Marksman Third Round, Pyre Pyre on the Frag, Breach 2 Breachers, Judgement a random mod, Rabble Shrapnel, Ruin Wide Shells, Sanctity Galvanic Shells. One Oath a run; never in later rewards.
