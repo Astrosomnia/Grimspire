@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Rapture cross held out at 45°
+
+- **Jarred:** hold the cross lower, outwards at about 45°.
+- **Change:** the Rapture arm angle is now -0.79 rad (was -1.3), and the cross sits 2.6 px further into the fist so it reads as gripped. Draw-only.
+
+---
+
 ## 2026-12-21 · ChatGPT · Ascent playtest for review
 
 - Jarred requested a full branch pass. [Draft PR #16](https://github.com/Astrosomnia/Grimspire/pull/16) targets `ascent` at `3c3d639`. [Changelog and tests](https://github.com/Astrosomnia/Grimspire/blob/64840f97d9db6c5626b85094e119eddc4674848e/docs/ASCENT.md#breakthrough-playtest) cover direct selection, Peon rush, Blast Riding, Tide, the Bellwarden, progression and fixes. Game changes stay on `codex/ascent-breakthrough` at `64840f9`.
