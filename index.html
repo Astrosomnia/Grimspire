@@ -3314,7 +3314,7 @@ function shove(o,vx,vy){if(!o.alive||o.warden)return;if(S.cfg&&S.cfg.gaunt){cons
   if(o.vy<-70){o.air=true;o.skid=false;o.y-=1}
   else if(Math.abs(o.vx)>28){o.skid=true;o.vy=0;if(Math.abs(o.vx)>150){o.down=Math.max(o.down||0,.7);o.downDir=Math.sign(o.vx)}}
   else{o.vx=0;o.vy=0}}
-function hurt(t,d,soft){if(d<=0||!t.alive)return;if(t.warden)t.wdHit=time;if(S.cfg&&S.cfg.gaunt){d=gtDmg(t,d);if(d<=0)return}if((NS.labTestOn||S.train==='free')&&t===troopers[0])return;/* (15 Dec, Jarred) building-lab god mode */const was=t.hp;t.hp=Math.max(0,t.hp-d);HITFX.set(t,time);statHurt(t,was-t.hp);if(was>0&&t.hp===0){slowmo(1.4);statKill(t)}sfx('clank');
+function hurt(t,d,soft){if(d<=0||!t.alive)return;if(t.warden){t.wdHit=time;if(wardenPartHit(t,d))d=Math.max(1,Math.round(d*WARDEN.part.armour));if(t.wdRage)d=Math.round(d*WARDEN.rage.dmgK)}if(S.cfg&&S.cfg.gaunt){d=gtDmg(t,d);if(d<=0)return}if((NS.labTestOn||S.train==='free')&&t===troopers[0])return;/* (15 Dec, Jarred) building-lab god mode */const was=t.hp;t.hp=Math.max(0,t.hp-d);HITFX.set(t,time);statHurt(t,was-t.hp);if(was>0&&t.hp===0){slowmo(1.4);statKill(t)}sfx('clank');
   if(!soft&&!S.train&&t===S.active&&(S.phase==='aim'||S.phase==='retreat')){if(S.phase==='aim')texts.push({x:t.x,y:t.y-58,txt:'Turn lost',life:1.6,col:BONE,small:true});S.phase='end';S.charging=false;S.jet=null;S.wait=0}const prev=texts.find(x=>x.who===t&&x.life>.85);if(prev){prev.dmg+=d;prev.txt='-'+prev.dmg;prev.life=1.5}else texts.push({x:t.x,y:t.y-38,txt:'-'+d,life:1.5,col:TEAM[t.team].col,who:t,dmg:d})}
 function deathCam(x,y,d=1.7){S.deathCam={x:clamp(x,20,W-20),y:Math.min(y,sump-10),t:d}}
 const SEWERS_ON=!/(^#|&)nosewers\b/.test(location.hash),SEWER_CHANCE=1,SEW_ROOF=60,DEATH_HOLD=3.2,DEATH_LINGER=1.2;// the hold counts down only once the grave is up (Jarred 12 Nov: the camera left before it rose) // a killed trooper keeps the camera through their last act and the grave rising (grave at 1.75 s)
@@ -3522,7 +3522,7 @@ function launch(){
 }
 function ray(t,ox,oy,dx,dy,len){let x=ox,y=oy;
   for(let d=0;d<len;d+=2){x=ox+dx*d;y=oy+dy*d;if(x<0||x>W||y<-300||y>sump)return{x,y};if(isSolid(x,y))return{x,y,solid:true};
-    const v=troopers.find(o=>o.alive&&o!==t&&Math.abs(o.x-x)<5.5+(o.bw||0)&&y>o.y-(o.bh||BH)&&y<o.y+1);if(v)return{x,y,victim:v};
+    const v=troopers.find(o=>o.alive&&o!==t&&Math.abs(o.x-x)<5.5+(o.bw||0)&&y>o.y-(o.bh||BH)&&y<o.y+1);if(v){if(v.warden)v.wdHitAt=[x,y,0];return{x,y,victim:v}}
     const bb=barrelAt(x,y);if(bb)return{x,y,barrel:bb}
     const sq=sentries.find(q=>q!==t&&q.hp>0&&Math.abs(q.x-x)<7&&y>q.y-17&&y<q.y+1);if(sq)return{x,y,sentry:sq}}
   return{x,y}}
@@ -3579,7 +3579,7 @@ function explode(x,y,r,dmg,o={}){
   const R=r*1.2,SW=r*3.1,STING=r*.6;let bigHits=0,bigTotal=0;
   for(const q of sentries){const d=Math.hypot(q.x-x,q.y-8-y);if(d<r*1.2)hurtSentry(q,Math.round(dmg*Math.min(1,(1-d/(r*1.2))*1.3)))}
   gtExploding=1;for(const t of troopers){if(!t.alive||t.podded)continue;const cy=t.bh?clamp(y,t.y-t.bh,t.y-6):t.y-11,d=t.bw?Math.hypot(Math.max(0,Math.abs(t.x-x)-t.bw),cy-y):Math.hypot(t.x-x,cy-y);if(d>=SW)continue;
-    if(d<R){const h=Math.round(dmg*(1-.55*Math.pow(d/R,1.3)));hurt(t,h);if(h>=15){bigHits++;bigTotal+=h}}
+    if(d<R){const h=Math.round(dmg*(1-.55*Math.pow(d/R,1.3)));if(t.warden)t.wdHitAt=[x,y,R];hurt(t,h);if(h>=15){bigHits++;bigTotal+=h}}
     else if(d<R+STING)hurt(t,Math.max(1,Math.round(12*(1-(d-R)/STING))),true);
     const f=Math.pow(1-d/SW,1.1),imp=(235+r*6.8)*f*(d<R?1:armourK(t))*(GT_SHOT?GT_SHOT.k:1)*(S.cfg&&S.cfg.gaunt&&GT?gtRideK(t):1);/* (20 Dec, Jarred) armoured troopers ride out splash; a direct blast still throws them */let a=Math.atan2(cy-y,t.x-x);
     if(o.v){const sp=Math.hypot(o.v[0],o.v[1]);if(sp>60&&d<R){const k=(1-d/R)*.75;a=Math.atan2(Math.sin(a)*(1-k)+o.v[1]/sp*k,Math.cos(a)*(1-k)+o.v[0]/sp*k)}}
@@ -4028,7 +4028,7 @@ function puff(x,y){for(let i=0;i<5;i++)parts.push({k:'smoke',x:x+rnd(-4,4),y:y-2
    brushing lips on a rough wall slides past them instead of standing on them */
 function footing(x,y,s){return isSolid(x+3*s,y)&&!isSolid(x+3*s,y-8)&&!isSolid(x+5*s,y-8)}
 function updTrooper(t,dt){
-  if(!t.alive)return;if(t.rapt)return;/* held in the light by updRapt */
+  if(!t.alive)return;if(t.rapt)return;/* held in the light by updRapt */if(t.wdAir){t.air=false;t.vx=t.vy=0;return}/* the Bellwarden's leap is scripted */
   if(t.sq)t.sq=Math.max(0,t.sq-dt*3);
   const tt=t.down>0?-(t.downDir||1)*1.45:(t.knocked&&(t.air||t.skid))?clamp(-t.vx/320,-.75,.75):0;
   t.tilt=(t.tilt||0)+(tt-(t.tilt||0))*Math.min(1,dt*(t.down>0?12:6));
@@ -4173,7 +4173,7 @@ function updProjs(dt){
       parts.push({k:'fire',x:p.x,y:p.y,vx:-p.vx*.05,vy:-p.vy*.05,life:.18,max:.7,s:p.w.nuke?5:3})}
   }
 }
-function updEffects(dt){
+function updEffects(dt){if(WD.fall.length)updWardenFall(dt);
   // burst
   if(S.burst){S.burst.t-=dt;while(S.burst&&S.burst.t<=0){if(S.burst.owner.alive)boltRound(S.burst.owner);S.burst.n--;S.burst.t+=.065;if(S.burst.n<=0)S.burst=null}}
   // cutter
@@ -4857,11 +4857,11 @@ let GT=null,gtPickTO=0;
    one of yours, or lobs a volley of rockets from its pods (each about half a Pyre Mortar). It still marks the Toll.
    It's big (t.bw / t.bh widen its body for every hit test), it can't be shoved, Rapture can't take it, and the sump
    still can: knock the ground out from under it. */
-const WARDEN={hp:WARDEN_HP,bw:22,bh:50,speed:22,stride:.62,roam:70,
+const WARDEN={hp:WARDEN_HP,bw:22,bh:50,speed:22,stride:.62,roam:70,part:{hp:60,cap:15,core:20,reach:.45,armour:.4},rage:{leaps:2,r:90,dmg:34,knock:520,dmgK:1.25},
   mini:{n:32,dmg:2,knock:6,aimT:.7},volley:{n:6,gap:.16,dmg:22,r:28,lob:1.0,err:.06,knock:.55}};
 const GT_VOLLEY=Object.assign({},WP.mortar,{id:'gtvolley',name:'Rocket Volley',wind:false,r:WARDEN.volley.r,dmg:WARDEN.volley.dmg,knockK:WARDEN.volley.knock});
 const WARDEN_ART={"legB":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAABuCAYAAADh9acTAAACkUlEQVR42u3asW8SYRzG8afGoRfFCKFSbEg62AGUhYFB3Bxc/M9MXPxXmtgOLEYcOrA00UEGLFEkJT0jNseG03u+HMdBW/V4L9/P1N7B0fT5/d573/eQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAzbV31DfkHlZkkTYMgPHZQret8NAx/3ymVV17nfDTUTqmsz59OE18XTMZbxLRBwRumAKLh26KFQOiOBW+HXqs3JEkfT7tzRXC/UFx5nR8XYwJP2e2bXsAugG3P0zS4XFoABJ6BjrdDt0VHgHUQuCPBV/YfSZIG/V5iAUSDbzRbkqTuSYfgXQne7nYTvJFUAK1nTyVJnfcfCN31e/yg35sL3/xsD/NxRYDNceu6bxz0e2GnRwvAhG66HY4GH53UJRVAoVhaeA3DfAaG+mkQ6GFlf+H45a+JJGm3vEe3Z2Vy5+WKs+t+wLKZPB3vSMc/f/Ey8XztcXXh2NHbI3VPOmH4hO5g8GdnX2TvtUvze/DmfC53j/9qFiZ3NxnmjbhhHg6u45Meu04mP8UWbYYmd9ueF67R8/n8n6Xau3biewvFkr4N+hSAax1vhvq4x7DrPKjZLe8tXeK9ef1qRgFsYMeb0BvNlr4Pvy6cvxiPYjdtzHG7MOxRwtY+PqT7Nyl4E3rcZk00XBP8nbu5cCPHLgrT8XFMQbSPDwk/7Vn9qtCj9/AkdoHE8X1fvu+r0Wz9lRUE/uFDmlVhRgsi7jYRtxo4qNYJ34WvXkW73QzzywqlWnuSOOSb+72XK84Y9lO4x9vLt//NfGuH4FPseLuj4yZz6x6HQx2f9h9GxwMAAFzdb/ebFpZTwS14AAAAAElFTkSuQmCC",null],"legF":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAABuCAYAAADh9acTAAACp0lEQVR42u3aP2/TQBjH8QfEQESNSBXUFkRhyeCCFw8ZGjYGUqlvhQWJV4HEwlup1HTIgtSFoUskOnSBImgrrDiqQWErQ3XW+XJ23dhJ3PD9TM3ZaaT87s9z54gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQDXd4itIqjmNC/110/Xk19lJ6v0PV9bk6LAfv371elt6ezu5PmsUBXP7/m8TdXYYR4d9GQ4CGQ6CxH2qrbPVSYTOiF/A0Z/mzdt30t3tyvr607gt76if18gn+ALhN10v/ruz1bGG33S9RJupt7dD8FUO/8Fyw7q+67LCT6Pqg1mHzxqfk7nGZzk+/mYNV+c498dmDYKvaMFnhm9W+93dblzsqfBVwWeGH0XncfjXqScIviKKhG+rFQj+hox6W6B6+OZWT793nqOe4m7CCt8s9lSh9+d3lPr+n9+/VmZrR/AThm8Gf53irwrB3yHKyat8M/yrTu42nrsiIvLxw3vh5G5BpvzhIEgUaaroM/f6ait38Hl/rid4FHfC0zkUGPXmiM/Dtr2juLuBZ/h3a7XLtdzzpV6vx+37n3qZ/2u5sZJa8U+rIxB8ieH7rbaIiHzpHySLOs8fe69+j369/XIzcZ8qBMvuAARfUvh+qy2nJz/Grg+Cs3hU29r14PVZQowneGWHT/AlhP7oyTPrdT1cFfy9JSc+5NE7xera49TPUR2izEe4VPVTCt1cw7PoHcQmDEMJw1D8Vru0Y12Cn5KrwjQ7hG2ZMEXRuTRdr5TwObmbMnO0p53lq47ibrzInPLVel9zGhdFpn3W+AJTvdq+zdrf0ahwsceIL3FE24q5vO3Cyd1i/QJXZvhTcAAAAPyn/gHDfxw30MD3JgAAAABJRU5ErkJggg==",null],"body":["data:image/png;base64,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","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAABuCAYAAADh9acTAAAAiklEQVR42u3byw1AUBAF0EsjSlGACnSgItGeSp4ddhLEwjtnO8kk89neBAAAAAAAAAAAAAAAAAD+palx6DL3JUkyjMciuqlx+FoeYF1KrYcHAAAAAAAAAAAAAAAgD6NJezzpRp3vtK93POXRbtUBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALi2ATKgFJkIOdarAAAAAElFTkSuQmCC"],"podFar":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAABuCAYAAADh9acTAAAB8klEQVR42u3avW/aQBgH4KPqUgEDCImkUaWubbcMWTJ26NI/t0uHjl0ydKkShi6RonwgIZDqVhnbycg2doSpkzPu80zmACPxu/e9syEEAAAAAAAgpp6vYHsvhpM/IYTw/sPHjee+fP600znvk0VP8HsS+Gq1auS8386+Rgv/uVifPnCtvuWBH5+cPtpnpNUeq+ULviT0qsBHo9H6+O27Nw+e5+J8Vjqefd/F+Wy9NxB8S6r95avX4eDwqDL4psQK3hpfEnrq7va69HVV43X1B8NwfHK60fYFH0la7cWA726vc13g5uoy955dx2N4JuZQWdUHh0cb7b4sxOzjuuOxqPgKy8V8fZyG31SLbwPBV6zv48k0F37XaPUl6/tyMQ/LxTyMJ9P1BEgnQZL8LF2j08d1x4MbOO25jCtW+ngyze3Ef/9KcktAcRnYdrw/GIYfs+8u59qi2ObT4+wECCF/9y1bwXXHtfoWVHs2/GLQ2cmw77t6wW9R/cUJYHPXEen6+lAVdm0CCD4T/n2y6N1cXW7Vhu3qO35NXwyoK7t6wdecAP3BsNHPEPye3NEr+7k2/OMfMWL89UrwO06ApjeWgv9Pwo8VuOAjToDYoQMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHTbX1XA8UPh/ryoAAAAAElFTkSuQmCC",null],"effigy":["data:image/png;base64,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","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAABuCAYAAADh9acTAAAAiklEQVR42u3buwmAQBAFwKeNWIoFWIEdWJHYnpWcoWbCKQbeTPpgYT/pJgAAAAAAAAAAAAAAAADwL12LTZd1LEmSaT4HMSydxbdyAPtWWl08AAAAAAAAAAAAAAAAefaalLKO1Tnf6V+vePlHq8oBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALh3AFXTEJ3bpfRUAAAAAElFTkSuQmCC"],"podNear":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAABuCAYAAADh9acTAAAB+UlEQVR42u3avW/aQBgH4KPqEoEHEBJtqkhZ224ZsmTs0KV/bpcOHbt06FIlDFkiRflAskCqWzGm0yHbMQioC47zPJO5YGLp994XXAgAAAAAAADAbnS2vfEgGT6EEMKHj58e/e3rl89bfeY8SzsiaWjw5cBns1ktD/Lj+zfh79DLfQdOQ3t8DPzk9Oy/PUTs7Yb8hgR/kAwflgXe7/cX1+/ev135Ty7Ox5Xt+fsuzseLtYHgGxB8CCEcHh2HV6/fLA2+LoJvwBwfQ4/u724q37esfVPdXhJOTs8eDfvsaXEXe3s54Pu7m8IocHt9Vbhn23Z248U6b4ohl4f7qhDzrzdtp2HbuWk6WVzH8Osa4mlQ8OX5fTAcFcKn5UP94dFxmKaTME0nYTAcLQogFkGW/aqco+PrTdvZ83Yuv40r9/TBcFRYif/5nRWmgPI0sG57t5eEy/FP27mmzPHlYT5e5wsghOK3b/kevGk7exrq8709H3456HwxWNW3dDu3qgBoSfBxfl3VCxVAS3v8PEs78yzt3F5frTUMW9W3+GfZqoCs6p/BCZyqAuj2klofRvANPXpV/kav6ufa8I8HMYTe4MOW5QKoi9Cf0ClbgT+z4OsqAKEDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALALfwEaNvFDj3wLoQAAAABJRU5ErkJggg==",null],"rotary":["data:image/png;base64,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",null]};
-const WD={img:{},ready:false};
+const WD={img:{},ready:false,fall:[]};
 Promise.all(Object.entries(WARDEN_ART).map(([k,[b,e]])=>Promise.all([b,e].map(src=>src?new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}):null)).then(([b,e])=>{WD.img[k]={b,e}}))).then(()=>{WD.ready=true});
 // art space: 126 × 110, feet at [55,105]; facing right
 const WD_O=[55,105],WD_PIV={rotary:[63,56]},WD_MUZ=[111,69],WD_PORTS=[[25,26],[86,24]];
@@ -4879,11 +4879,11 @@ function wardenSpot(fallback){const me=troopers.filter(t=>t.team===GT.me);let be
     let open=true;for(const dx of[-18,0,18])for(let k=4;k<60&&open;k+=4)if(isSolid(x+dx,y-k))open=false;if(!open)continue;
     const d=me.reduce((m,o)=>Math.min(m,Math.abs(o.x-x)),1e9);const s=Math.min(d,700)-Math.max(0,y-(sump-160))*2+rnd(0,60);if(s>bs){bs=s;best=[x,y]}}
   return best||fallback}
-function wardenAI(t,dt){const V=WARDEN;let A=AI.wd;if(!A||A.turn!==S.turnN){const me=troopers.filter(o=>o.alive&&o.team===GT.me);
+function wardenAI(t,dt){const V=WARDEN,P=wdParts(t);let A=AI.wd;if(!A||A.turn!==S.turnN){const me=troopers.filter(o=>o.alive&&o.team===GT.me);
     const n=me.reduce((b,o)=>!b||Math.abs(o.x-t.x)<Math.abs(b.x-t.x)?o:b,null),far=n&&Math.abs(n.x-t.x)>420,home=t.home??(t.home=t.x);
     let dir=n?(far?Math.sign(n.x-t.x):(Math.random()<.6?-Math.sign(n.x-t.x):Math.sign(n.x-t.x))):(Math.random()<.5?-1:1);
-    if(Math.abs(t.x+dir*30-home)>V.roam)dir=-dir;
-    A=AI.wd={turn:S.turnN,st:'stomp',t:0,dir,go:rnd(18,40),moved:0,ph:0};t.face=dir}
+    if(!t.wdRage&&Math.abs(t.x+dir*30-home)>V.roam)dir=-dir;
+    A=AI.wd={turn:S.turnN,st:t.wdRage?'leap':'stomp',t:0,dir,go:rnd(18,40),moved:0,ph:0,leaps:0};t.face=dir}
   A.t+=dt;
   if(A.st==='stomp'){const step=V.speed*dt,nx=t.x+A.dir*step,gy=wdGround(nx,t.y),l=wdGround(nx-18*A.dir,t.y),f=wdGround(nx+18*A.dir,t.y);
     const ok=gy!==null&&f!==null&&l!==null&&Math.abs(f-t.y)<7&&Math.abs(gy-t.y)<4&&!isSolid(nx+A.dir*24,t.y-20)&&nx>40&&nx<W-40;
@@ -4891,28 +4891,76 @@ function wardenAI(t,dt){const V=WARDEN;let A=AI.wd;if(!A||A.turn!==S.turnN){cons
       if(Math.floor(A.ph*2)!==p0){const fx=t.x+t.face*(Math.floor(A.ph*2)%2?14:-14);shake=Math.min(12,shake+3);puff(fx,t.y);sfx('thud')}}
     else{t.wdWalk=0;A.st='pick';A.t=0}return}
   if(A.st==='pick'){if(A.t<.45)return;const me=troopers.filter(o=>o.alive&&o.team===GT.me);if(!me.length){finish();A.st='done';return}
+    const pods=WD_POD.filter(k=>P[k].hp>0).length,gun=P.rotary.hp>0;
     const o0=wardenOrigin(t),see=me.filter(o=>Math.abs(o.x-t.x)<560&&segClear(o0[0],o0[1],o.x,o.y-12));
-    if(see.length&&Math.random()<.65){const tg=see.reduce((b,o)=>!b||Math.hypot(o.x-t.x,o.y-t.y)<Math.hypot(b.x-t.x,b.y-t.y)?o:b,null);
+    if(gun&&(see.length&&(!pods||Math.random()<.65)||!pods)){const pool=see.length?see:me,tg=pool.reduce((b,o)=>!b||Math.hypot(o.x-t.x,o.y-t.y)<Math.hypot(b.x-t.x,b.y-t.y)?o:b,null);
       t.face=tg.x<t.x?-1:1;const[ox,oy]=wardenOrigin(t);A.aim=Math.atan2(tg.y-12-oy,Math.abs(tg.x-ox))+rnd(-.04,.04);A.st='mini';A.t=0;banner('The gun turns','','#ff5a6a');return}
-    const near=me.filter(o=>Math.hypot(o.x-t.x,o.y-t.y)<900),pool=near.length?near:me,tg=pool.reduce((b,o)=>!b||o.hp+Math.abs(o.x-t.x)*.08<b.hp+Math.abs(b.x-t.x)*.08?o:b,null);t.face=tg.x<t.x?-1:1;A.tg={x:tg.x,y:tg.y-8};A.st='volley';A.t=0;A.n=0;banner('Rockets','','#ffb21e');return}
+    const near=me.filter(o=>Math.hypot(o.x-t.x,o.y-t.y)<900),pool=near.length?near:me,tg=pool.reduce((b,o)=>!b||o.hp+Math.abs(o.x-t.x)*.08<b.hp+Math.abs(b.x-t.x)*.08?o:b,null);
+    t.face=tg.x<t.x?-1:1;A.tg={x:tg.x,y:tg.y-8};A.ports=WD_POD.map((k,i)=>P[k].hp>0?i:-1).filter(i=>i>=0);A.nv=V.volley.n/2*A.ports.length;A.st='volley';A.t=0;A.n=0;banner('Rockets','','#ffb21e');return}
   if(A.st==='mini'){const d=A.aim-t.aim;t.aim+=Math.sign(d)*Math.min(Math.abs(d),1.2*dt);
     if(A.t>V.mini.aimT){AI.plan={aim:A.aim};S.mini={spin:.5,n:V.mini.n,n0:V.mini.n,cd:0,owner:t,boss:true};S.fired=true;S.locked=true;S.moved=true;A.st='done'}return}
-  if(A.st==='volley'){t.aim+=(-.6-t.aim)*Math.min(1,dt*4);if(A.t<.35)return;if(A.n>=V.volley.n){finish();A.st='done';return}
-    if(A.t>=.35+A.n*V.volley.gap){const port=WD_PORTS[A.n%2],[ox,oy]=wdPt(t,port,0),dx=A.tg.x-ox,up=oy-A.tg.y,th=V.volley.lob+rnd(-V.volley.err,V.volley.err)+(A.n%3-1)*.04,
+  if(A.st==='volley'){t.aim+=(-.6-t.aim)*Math.min(1,dt*4);if(A.t<.35)return;if(A.n>=A.nv){finish();A.st='done';return}
+    if(A.t>=.35+A.n*V.volley.gap){const port=WD_PORTS[A.ports[A.n%A.ports.length]],[ox,oy]=wdPt(t,port,0),dx=A.tg.x-ox,up=oy-A.tg.y,th=V.volley.lob+rnd(-V.volley.err,V.volley.err)+(A.n%3-1)*.04,
         c=Math.cos(th),den=2*c*c*(Math.abs(dx)*Math.tan(th)-up);let v=den>0?Math.sqrt(G*dx*dx/den):700;v=clamp(v*rnd(.95,1.05),200,950);
       projs.push({w:GT_VOLLEY,x:ox,y:oy,vx:Math.sign(dx||t.face)*Math.cos(th)*v,vy:-Math.sin(th)*v,owner:t,age:0,fuse:0,rest:false});
-      muzzle(ox,oy,'#ffb21e');sfx('launch');shake=Math.min(10,shake+1.5);A.n++}}}
-function drawWarden(t){if(!WD.ready)return;const I=WD.img,z=wdZ(),wk=t.wdWalk&&S.active===t?1:0,ph=(t.wdPh||0)%1,
-    lift=i=>wk&&Math.floor(ph*2)%2===i?Math.sin((ph*2%1)*Math.PI):0,breathe=Math.sin(time*1.6)*.5,bob=wk?-Math.abs(Math.sin(ph*2*Math.PI))*1.6:breathe,
-    hit=t.wdHit&&time-t.wdHit<.12;
+      muzzle(ox,oy,'#ffb21e');sfx('launch');shake=Math.min(10,shake+1.5);A.n++}}
+  // (21 Dec, Jarred) stripped of its guns, it leaps at you and slams down
+  if(A.st==='leap'){if(A.t<.5){if(Math.random()<.5)sparks(t.x+rnd(-14,14),t.y-rnd(0,20),1);return}
+    const me=troopers.filter(o=>o.alive&&o.team===GT.me);if(!me.length||A.leaps>=V.rage.leaps){finish();A.st='done';return}
+    const tg=me.reduce((b,o)=>!b||Math.hypot(o.x-t.x,o.y-t.y)<Math.hypot(b.x-t.x,b.y-t.y)?o:b,null),land=wdLanding(t,tg);
+    if(!land){finish();A.st='done';return}
+    A.j={x0:t.x,y0:t.y,x1:land[0],y1:land[1],u:0,dur:clamp(Math.hypot(land[0]-t.x,land[1]-t.y)/260,.7,1.3),peak:Math.min(t.y,land[1])-rnd(70,110)};
+    t.face=land[0]<t.x?-1:1;t.wdAir=1;A.st='air';sfx('jet');shake=Math.min(14,shake+5);puff(t.x-12,t.y);puff(t.x+12,t.y);
+    if(!A.leaps)banner('It comes for you','','#ff3b2b');return}
+  if(A.st==='air'){const j=A.j;j.u=Math.min(1,j.u+dt/j.dur);const u=j.u,b=(1-u)*(1-u),m=2*u*(1-u),e=u*u;
+    t.x=b*j.x0+m*((j.x0+j.x1)/2)+e*j.x1;t.y=b*j.y0+m*(j.peak*2-(j.y0+j.y1)/2)+e*j.y1;t.vx=t.vy=0;
+    if(u>=1){t.wdAir=0;wardenSlam(t);A.leaps++;A.st='leap';A.t=0}}}
+// a flat spot to land beside the target (null when there isn't one)
+function wdLanding(t,tg){const dir=Math.sign(tg.x-t.x)||1;for(const off of[-28,-44,-14,-60,0,20]){const x=clamp(tg.x+off*dir,60,W-60);
+    for(let y=tg.y-80;y<tg.y+80;y++){if(isSolid(x,y+1)&&!isSolid(x,y)){const l=wdGround(x-16,y),r=wdGround(x+16,y);let open=true;for(let k=6;k<50&&open;k+=6)if(isSolid(x,y-k))open=false;
+        if(l!==null&&r!==null&&Math.abs(l-y)<8&&Math.abs(r-y)<8&&open&&Math.abs(x-t.x)>20)return[x,y];break}}}return null}
+function wardenSlam(t){const R=WARDEN.rage;shake=Math.min(26,shake+18);sfx('thud');sfx('boom',50);flashes.push({x:t.x,y:t.y-4,r:110,c:[255,120,70],life:.4,max:.4,i:1});
+  for(let i=0;i<16;i++)debris(t.x+rnd(-20,20),t.y-2,.8);for(let i=0;i<8;i++)puff(t.x+rnd(-40,40),t.y);
+  for(const o of troopers){if(!o.alive||o===t||o.team===t.team)continue;const d=Math.hypot(o.x-t.x,(o.y-6-t.y)*1.4);if(d>R.r)continue;const k=1-d/R.r;
+    hurt(o,Math.max(4,Math.round(R.dmg*k)));shove(o,Math.sign(o.x-t.x||1)*R.knock*k,-R.knock*.7*k-80)}}
+// ---- (21 Dec, Jarred) the parts break: each pod and the rotary takes about four solid hits. Blasts damage every part they reach,
+// bullets the part they strike. Breaking one costs the core too. With all three gone it's enraged: it leaps and slams, and takes more damage.
+const WD_POD=['podNear','podFar'];
+const WD_PARTS={podNear:{c:[20,26],r:15,port:0},podFar:{c:[81,24],r:15,port:1},rotary:{c:[88,64],r:24}};
+function wdParts(t){return t.wdP||(t.wdP={podNear:{hp:WARDEN.part.hp},podFar:{hp:WARDEN.part.hp},rotary:{hp:WARDEN.part.hp}})}
+function wardenPartHit(t,d){const h=t.wdHitAt;t.wdHitAt=null;if(!h||t.wdRage)return false;const P=wdParts(t),z=wdZ(),[x,y,R]=h;let hits=[];
+  for(const k in WD_PARTS){if(P[k].hp<=0)continue;const q=WD_PARTS[k],c=wdPt(t,q.c,k==='rotary'?wdAimV(t):0),g=Math.hypot(c[0]-x,c[1]-y)-q.r*z;hits.push([k,g])}
+  if(!hits.length)return false;const RR=R*WARDEN.part.reach;if(R)hits=hits.filter(([,g])=>g<RR);else{hits.sort((a,b)=>a[1]-b[1]);hits=hits[0][1]<5?[hits[0]]:[]}
+  for(const[k,g]of hits){const p=P[k],dm=Math.max(1,Math.round(Math.min(d,WARDEN.part.cap)*(R?Math.min(1,1.3*(1-Math.max(0,g)/RR)):1)));p.hp-=dm;p.hitT=time;if(p.hp<=0)wardenBreak(t,k)}
+  return hits.length>0}
+function wardenBreak(t,k){const P=wdParts(t),q=WD_PARTS[k],c=wdPt(t,q.c,k==='rotary'?wdAimV(t):0);P[k].hp=0;
+  flashes.push({x:c[0],y:c[1],r:80,c:[255,170,70],life:.45,max:.45,i:1});for(let i=0;i<10;i++)debris(c[0],c[1],1);shake=Math.min(20,shake+10);sfx('boom',50);
+  WD.fall.push({k,x:t.x,y:t.y,face:t.face,c:q.c,vx:t.face*rnd(60,140)*(k==='podFar'?-1:1),vy:-rnd(160,240),r:0,vr:rnd(-5,5),life:2.2,rot:k==='rotary'?wdAimV(t):0});
+  t.hp=Math.max(1,t.hp-WARDEN.part.core);texts.push({x:c[0],y:c[1]-14,txt:k==='rotary'?'The gun breaks away':'A pod breaks away',life:1.8,col:'#ffb21e',small:true});
+  if(WD_POD.every(p=>P[p].hp<=0)&&P.rotary.hp<=0){t.wdRage=true;banner('The Bellwarden is enraged','Its furnace is open','#ff3b2b')}}
+function updWardenFall(dt){for(const f of WD.fall){f.vy+=G*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=f.vr*dt;f.life-=dt;if(f.y>sump&&!f.sp){f.sp=1;puff(f.x,sump)}}WD.fall=WD.fall.filter(f=>f.life>0)}
+function drawWardenFall(){if(!WD.ready)return;const z=wdZ();for(const f of WD.fall){const I=WD.img[f.k];if(!I||!I.b)continue;ctx.save();ctx.globalAlpha*=Math.min(1,f.life/.6);
+  ctx.translate(f.x+f.face*(f.c[0]-WD_O[0])*z,f.y+(f.c[1]-WD_O[1])*z);ctx.rotate(f.r);ctx.scale(f.face*z,z);ctx.translate(-f.c[0],-f.c[1]);if(f.k==='rotary'){const q=WD_PIV.rotary;ctx.translate(q[0],q[1]);ctx.rotate(f.rot);ctx.translate(-q[0],-q[1])}
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(I.b,0,0);ctx.restore()}}
+function drawWarden(t){if(!WD.ready)return;const I=WD.img,z=wdZ(),P=wdParts(t),wk=t.wdWalk&&S.active===t?1:0,ph=(t.wdPh||0)%1,
+    lift=i=>wk&&Math.floor(ph*2)%2===i?Math.sin((ph*2%1)*Math.PI):0,breathe=Math.sin(time*(t.wdRage?4:1.6))*(t.wdRage?.8:.5),bob=wk?-Math.abs(Math.sin(ph*2*Math.PI))*1.6:breathe,
+    hit=t.wdHit&&time-t.wdHit<.12,air=t.wdAir?1:0,glow=t.wdRage?'#ff3b2b':'#ffb21e';
   ctx.save();ctx.translate(t.x,t.y);ctx.scale(t.face*z,z);ctx.translate(-WD_O[0],-WD_O[1]);ctx.imageSmoothingEnabled=false;
-  const part=(k,dx=0,dy=0,rot=0)=>{const p=I[k];if(!p||!p.b)return;ctx.save();ctx.translate(dx,dy);if(rot){const q=WD_PIV.rotary;ctx.translate(q[0],q[1]);ctx.rotate(rot);ctx.translate(-q[0],-q[1])}
-    ctx.drawImage(p.b,0,0);if(hit){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=.5;ctx.drawImage(p.b,0,0);ctx.globalAlpha/=.5;ctx.globalCompositeOperation='source-over'}
-    if(p.e){ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ffb21e';ctx.shadowBlur=10;ctx.globalAlpha*=.8+.2*Math.sin(time*5);ctx.drawImage(p.e,0,0);ctx.restore()}ctx.restore()};
-  part("legB",lift(0)*4,-lift(0)*6);part("legF",lift(1)*4,-lift(1)*6);
+  const part=(k,dx=0,dy=0,rot=0)=>{const p=I[k];if(!p||!p.b)return;if(P[k]&&P[k].hp<=0)return;const ph2=P[k]&&P[k].hitT&&time-P[k].hitT<.12;ctx.save();ctx.translate(dx,dy);if(rot){const q=WD_PIV.rotary;ctx.translate(q[0],q[1]);ctx.rotate(rot);ctx.translate(-q[0],-q[1])}
+    ctx.drawImage(p.b,0,0);if(hit||ph2){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=ph2?.8:.5;ctx.drawImage(p.b,0,0);ctx.globalAlpha/=ph2?.8:.5;ctx.globalCompositeOperation='source-over'}
+    if(p.e){ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor=glow;ctx.shadowBlur=t.wdRage?16:10;ctx.globalAlpha*=.8+.2*Math.sin(time*(t.wdRage?11:5));ctx.drawImage(p.e,0,0);ctx.restore()}ctx.restore()};
+  // in the air the legs tuck up under it
+  part('legB',lift(0)*4-air*2,-lift(0)*6-air*5);part('legF',lift(1)*4+air*2,-lift(1)*6-air*5);
   part('body',0,bob);part('podFar',0,bob);part('effigy',0,bob);part('podNear',0,bob);
   const spin=S.mini&&S.mini.owner===t?Math.sin(time*60)*.02:0;part('rotary',0,bob,wdAimV(t)+spin);
-  ctx.restore()}
+  // the exposed furnace once the gun is gone
+  if(P.rotary.hp<=0){const f=[65,55];ctx.save();ctx.globalCompositeOperation='lighter';const r=5+Math.sin(time*(t.wdRage?9:4))*1.2;const g=ctx.createRadialGradient(f[0],f[1]+bob,0,f[0],f[1]+bob,r*2.4);
+    g.addColorStop(0,'rgba(255,220,150,.9)');g.addColorStop(.4,t.wdRage?'rgba(255,70,40,.55)':'rgba(255,150,50,.5)');g.addColorStop(1,'rgba(255,80,30,0)');ctx.fillStyle=g;ctx.fillRect(f[0]-r*2.4,f[1]+bob-r*2.4,r*4.8,r*4.8);ctx.restore()}
+  ctx.restore();
+  // damage pips over each part still standing: four, one per solid hit it can take
+  for(const k in WD_PARTS){const p=P[k];if(p.hp<=0||p.hp>=WARDEN.part.hp)continue;const q=WD_PARTS[k],c=wdPt(t,[q.c[0],q.c[1]-q.r-3],k==='rotary'?wdAimV(t):0),n=Math.ceil(p.hp/WARDEN.part.cap),s=2.2;
+    ctx.save();for(let i=0;i<4;i++){ctx.fillStyle=i<n?'#ffb21e':'rgba(40,30,25,.8)';ctx.fillRect(c[0]-(4*s*1.6)/2+i*s*1.6,c[1]-s,s,s)}ctx.restore();
+    if(p.hp<WARDEN.part.hp/2&&Math.random()<.15){const cc=wdPt(t,q.c,0);parts.push({k:'smoke',x:cc[0]+rnd(-4,4),y:cc[1],vx:rnd(-8,8),vy:rnd(-30,-10),life:.9,max:.9,s:2.5,c:50})}}}
 function wardenDown(t){for(let i=0;i<5;i++){const x=t.x+rnd(-20,20),y=t.y-rnd(10,45);flashes.push({x,y,r:70,c:[255,170,70],life:.5,max:.5,i:1});for(let k=0;k<6;k++)debris(x,y,1.2)}
   explode(t.x,t.y-24,46,20,{col:[255,150,60]});shake=Math.min(24,shake+16);texts.push({x:t.x,y:t.y-70,txt:'The Bellwarden falls',life:2.4,col:BONE,small:false})}
 const gtFoeOf=o=>GT&&o&&o.team===GT.foe,gtBoss=()=>troopers.find(t=>t.boss&&t.alive);
@@ -4926,7 +4974,7 @@ function gtStart(test){const me=(PREF.su&&PREF.su.me&&PREF.su.me[0])??0;clearTim
   if(test)return;
   const pick=[];for(const st in GT_MODS){for(let k=0;k<12;k++){const o=gtModOffer(pick.map(p=>p.id).concat(Object.keys(GT_MODS).filter(x=>x!==st).flatMap(x=>Object.keys(GT_MODS[x]).map(i=>x+i))));if(o){pick.push(o);break}}}
   gtChoose('The Ascent','Four floors. Pick a starting mod.',pick,gtFloor)}
-function gtFloor(){const L=GT_FLOORS[GT.floor-1],cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});cfg.squad=4;GT.tpl=gtPickTpl();GEN_TPL=GT.tpl==='open'?null:GT.tpl;try{newGame('cpu',GT.build?GT_DEV.seed+GT.floor:undefined,cfg)}finally{GEN_TPL=null}}
+function gtFloor(){WD.fall=[];const L=GT_FLOORS[GT.floor-1],cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});cfg.squad=4;GT.tpl=gtPickTpl();GEN_TPL=GT.tpl==='open'?null:GT.tpl;try{newGame('cpu',GT.build?GT_DEV.seed+GT.floor:undefined,cfg)}finally{GEN_TPL=null}}
 // runs inside newGameInner, before the first turn
 function gtSetup(){const me=GT.me,fo=GT.foe,L=GT_FLOORS[GT.floor-1];
   const mine=troopers.filter(t=>t.team===me);
@@ -6183,7 +6231,7 @@ function render(dt){
   for(const t of troopers)if(t.alive&&!t.podded){if(t.warden){if(t.gin===undefined||t.gin>0){ctx.save();if(t.gin<1)ctx.globalAlpha*=t.gin;drawWarden(t);ctx.restore()}continue}if(!t.risen){drawTrooper(t);continue}
     if(t.gin!==undefined&&t.gin<1){if(t.gin>0){ctx.save();ctx.globalAlpha*=t.gin;drawRisen(t);ctx.restore()}continue}
     drawRisen(t)}
-  drawLanternMoth();
+  drawLanternMoth();if(WD.fall.length)drawWardenFall();
   drawWave2();
   for(const p of projs){
     if(p.w.toll){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(time*14)*.5);ctx.shadowColor='#ffd69a';ctx.shadowBlur=14;ctx.fillStyle='#e9d6a8';ctx.strokeStyle='#3a2c18';ctx.lineWidth=1;
@@ -6502,7 +6550,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=100;// bump on every release that changes the sim
+const GV=101;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Bellwarden: breakable pods and gun, then rage (branch `claude/bellwarden-parts`, GV 101)
+
+- **Jarred:** the parts should break; when the weapons are gone it gets angrier, jumping and slamming (TBD). Kept on its own branch so the other window's work on `ascent` isn't touched.
+- **Parts:** both rocket pods and the rotary take about four solid hits each (60 HP, at most 15 from any one hit). A blast damages the parts it reaches (falloff over 45% of its radius); a bullet damages the part it strikes. Hits that land on a part do 40% to the core. Breaking a part blows it off (it tumbles away), costs the core 20 and says so. Amber pips over a damaged part show its hits left; it smokes under half.
+- **What it can still do:** one pod gone halves the volley (3 rockets); no pods means the gun every turn; no gun opens the glowing furnace and means rockets every turn.
+- **Rage (all three gone):** banner, red eyes and furnace, takes 25% more damage. Instead of stomping it leaps at the nearest trooper (lands beside them on flat ground) and slams: up to 34 damage and a big shove within 90 px; twice a turn.
+- **Choice this sets up:** strip its guns (safer, ~12 hits, leaves it at roughly a quarter health and enraged) or race the core (about 9 mortar hits to the body).
+- **Checked:** parts break by blast in a test, pips, fall-off, rage leap and slam on a machine turn; normal-mode sim identical (dsimart); art tests pass.
+- **Merge:** into `ascent` once the other window has pushed (only the Bellwarden block, three hit hooks, `updTrooper` and GV touched).
+
+---
+
 ## 2026-12-21 · Claude · The Bellwarden: the Ascent's final boss (branch `ascent`, GV 100)
 
 - **Jarred:** ChatGPT's Bellwarden is the final boss for now, a hint of things to come. It fires either a powerful minigun burst or a volley of medium rockets (about half a Pyre Mortar each). Fake the legs; it only needs to stomp back and forth.
