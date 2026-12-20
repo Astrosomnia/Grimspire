@@ -146,6 +146,8 @@ def regression(pg):
     # On this Climb the idle squad drowns. Use the starting pack to flee up the steps.
     pg.evaluate("""()=>{
       const finish=()=>{for(let i=0;i<6&&s.phase==='aim';i++)pass()};
+      // (21 Dec) the jet route below was recorded on the map before caves were opened round Effigies; keep that map here
+      a.GT_DEV.open=false;
       start(3,'climb',41000);finish();
       check(s.phase==='over'&&!gt.lift,'idle Climb should flood');
       start(3,'climb',41000);
@@ -158,7 +160,8 @@ def regression(pg):
         if(!t.air&&i>5)break
       }
       check(t.y<y&&s.usedJet,'jet climbs to a higher ledge');finish();
-      check(gt.lift&&t.alive&&gt.myTurns===6,'Climb evacuation')
+      check(gt.lift&&t.alive&&gt.myTurns===6,'Climb evacuation '+JSON.stringify({lift:!!gt.lift,alive:t.alive,hp:t.hp,turns:gt.myTurns,phase:s.phase,sump:g.sump(),wet:!!t.wet,y:t.y,y0:y,foes:g.troopers.filter(o=>o.alive&&o.team===gt.foe).map(o=>[o.name,Math.round(o.x),Math.round(o.y)])}))
+      a.GT_DEV.open=true;
     }""")
     # A gunner used to try a Chainblade it did not have, or hop in the sump until timeout.
     pg.evaluate("""()=>{
@@ -171,7 +174,7 @@ def regression(pg):
     }""")
     # Force objective completions to exercise the real extraction, rewards and next-floor path.
     pg.evaluate("""()=>{
-      a.gtStart();window.gt=__GT();check(el('#gtPickL').children.length===3,'starters');pick();
+      a.gtStart();window.gt=__GT();check(el('#gtPickL').children.length===3,'oaths');pick();check(!!gt.oath,'oath taken');check(el('#gtPickL').children.length===3,'starters');pick();
       window.__GTLIFTA=5;
       for(let floor=1;floor<=4;floor++){
         until(()=>s.phase==='aim');check(gt.floor===floor&&s.team===gt.me,'floor '+floor);

@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Oaths, Burning and Shocked, Plumb and Galvanic Shells, caves opened round Effigies (branch `ascent`, GV 105)
+
+- **Jarred:** keep the Mortar's handling (no Burrowing / Airburst / Sticky); add a no-wind shell and a lightning shell that doesn't hurt the landscape. Burning and Shocked as statuses beside Frozen. Oaths: Blade (shock trooper), Abyss (replacing Deep), Marksman, Pyre, Breach, Judgement, Rabble, Ruin and its inverse Sanctity. Track it clearly to tweak. Effigies spawning in holes: carve them open into overhangs.
+- **Oaths:** pick 1 of 3 before the starting mod. Every number in `GT_OATHW`; every Oath and status listed with its numbers in `docs/ASCENT.md` → Rewards and tuning. Shown in the Arsenal's "Your build" and the reward card. Ruin/Sanctity show the floor's destroyed % on the objective line.
+- **Statuses (`GT_STATUS`):** Burning (Pyre: 6 a turn for 3 enemy phases), Shocked (Galvanic: the next activation fizzles, Peons skip the rush). Drawn on the Effigy: flames, a crackle, and JUDGED · WEAPON over the judged one.
+- **Mortar:** Plumb Shells (wind ×0.5 → 0 by tier) and Galvanic Shells (no crater, +20–70%, Shocks, arcs to one more). Mods whose numbers fall with tier now upgrade properly (`gtModOffer`).
+- **Caves:** `gtOpenUp` cuts a widening funnel up through the roof over any Effigy that can't see the sky (fewer than 3 of 16 sight lines clear), within 35° of vertical. Not in the Keep. Tide height is now measured before Effigies are placed.
+- **Tests:** `tools/test/ascent.py` passes (updated for the Oath card; the Climb jet route keeps the uncarved map with `GT_DEV.open=false`). Machine played a floor under every Oath with no errors (Burning, Judgement, Abyss counts, Ruin % all seen). dsim identical, map hashes match, 75 roster cases pass. Test builds have an Oath select. `window.__GTX` (test hooks, including a solid-mask render).
+- **Next:** Drills, then Relics, then Frag/Lancet mods.
+
+---
+
 ## 2026-12-21 · Claude · Merged ChatGPT's PR 16 (breakthrough playtest) into `ascent`, with changes (GV 104)
 
 - **Jarred:** merge it up; showing the tide line only if it looks diegetic.

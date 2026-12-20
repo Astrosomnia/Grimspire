@@ -81,6 +81,53 @@ The progression layer is ahead of the game under it. Three things the Ascent inh
 
 Look at Into the Breach, Peglin, Shotgun King, Fights in Tight Spaces and SteamWorld Heist for structure; Hades, Isaac and Noita for combinations.
 
+## Rewards and tuning (every number in one place)
+
+21 Dec 2026. Each row names the constant in `index.html` that holds it, so a tweak is one edit. Change a number here and in the code together. **Status column:** Built, or Planned (agreed with Jarred, not built yet).
+
+### Oaths (pick 1 of 3 before floor 1; `GT_OATHS`, numbers in `GT_OATHW`)
+
+| Oath | Does | Numbers (`GT_OATHW`) | Status |
+|---|---|---|---|
+| Blade | Melee kills (Chainblade, Thunder Fist) drop a Medicae crate and add retreat time. Extra Seraph Packs, more fuel | `blade.jet` +2 packs a floor, `blade.fuel` ×1.5, `blade.retreat` +5 s | Built |
+| Abyss | Less damage, throws Effigies harder; each drowned Effigy is an extra Forge pick at floor end | `abyss.dmg` ×0.75, `abyss.knock` ×1.4, `abyss.picks` max 2 | Built |
+| Marksman | Lancet on the Prior and the Bellwarden up, blasts on them down | `marksman.rail` ×1.6, `marksman.blast` ×0.8 | Built |
+| Pyre | Burning Effigies take more from everything; start with Pyre on the Frag | `pyre.burnK` ×1.4 | Built |
+| Breach | Frag and Breacher up on Effigies behind stone (no line of sight) or under a roof; start with Breachers | `breach.dmg` ×1.4, `breach.roof` 70 px, `breach.start` 2 | Built |
+| Judgement | One Effigy a floor is judged with one of your five starters; kill it with that weapon and a Forge crate falls. A new one is judged when it dies | none | Built |
+| Rabble | Peons die to any hit; tougher Effigies take less | `rabble.tough` ×0.85 | Built |
+| Ruin | Destroy a share of the floor's stone for extra reward choices. Live % on the objective line and in the Arsenal | `ruin.t1` 6% → +1, `ruin.t2` 12% → +2 | Built |
+| Sanctity | Your blasts carve less; Lancet and melee up; leave the floor nearly whole for +1 choice | `sanctity.carve` ×0.5 radius, `sanctity.direct` ×1.3, `sanctity.max` 2.5% | Built |
+
+Ruin and Sanctity measure solid pixels against the count when the floor starts (after caves are opened). Machine runs destroyed 2–12% of a floor, most 4–7%; thresholds set from that.
+
+### Statuses (`GT_STATUS`)
+
+| Status | Effect | Applied by | Numbers | Status |
+|---|---|---|---|---|
+| Frozen | Can't move next turn (shared stagger) | Frost | Frost tiers in `GT_FX.frost` | Built |
+| Burning | Damage at the start of each enemy phase | Pyre (Effigies in the flames' radius) | `burn.turns` 3, `burn.dmg` 6 (×1.4 under Pyre Oath) | Built |
+| Shocked | Its next activation does nothing; a shocked Peon skips the rush | Galvanic Shells | `shock.arc` 150 px, `shock.arcDmg` 15 × shell damage bonus | Built |
+
+### Mortar mods (`GT_MODS.mortar`)
+
+| Mod | Tiers (Common → Legendary) | Status |
+|---|---|---|
+| Heavy Shells, Wide Shells, Concussion, Cluster | unchanged (Jarred: the Mortar keeps its handling) | Built |
+| Plumb Shells | wind ×0.5 / 0.3 / 0.12 / 0 | Built |
+| Galvanic Shells | no crater; +20 / 35 / 50 / 70% damage; Shocks what it catches and arcs to one more | Built |
+
+### Agreed, not built yet
+
+- **Drills** (squad upgrades, a reward type): Seraph fuel or +1 charge, higher jumps and no fall damage, longer clock and retreat, Second Wind (move after firing), Grapnel reach and +2, faster swimming, cheaper kneel-to-revive.
+- **Relics** (fifth reward type, max 3 a run): Saint's Knucklebone, Tithe Box, Drowned Bell (a drowning tolls and Shocks every other Effigy), First Blood Reliquary (first hit each floor double), Censer Chain, Grave Lantern, Iron Psalter, Sump Charter.
+- **Frag and Lancet mods:** Magnetic, Chain (Frag); Overcharge (one slug, about 2.5×, through everything, mortar-level throw) and Arc (Lancet). Packed Charge and Hot Slugs fold into tiers.
+- **Later:** trooper traits, Pacts, a found weapon as a permanent fourth starter.
+
+### Caves (`gtOpenUp`)
+
+Effigies kept spawning in holes. When fewer than 3 of 16 lines from an Effigy's head (−75° to +75°, 380 px) reach open air, a funnel is cut up through the roof along the clearest line within 35° of straight up, 24 px wide at the head and widening to 56 px; the roof's edges stay as overhangs. Not in the Keep. The Tide line is measured before any cut.
+
 ## Templates (fixed DNA, random dressing)
 
 Every Ascent floor is a **template** crossed with a **fight type** (Purge, Hunt, Tide, Warden). You walk in and know "it's a bridge"; you've never seen this bridge before.
