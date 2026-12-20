@@ -3232,7 +3232,9 @@ function buildArsenal(){
   const root=$('#agrid');root.innerHTML='';
   for(const cat of CATS){const sec=document.createElement('div');sec.className='acat c-'+cat.toLowerCase();const h=document.createElement('h3');h.textContent=cat;sec.append(h);
     const grid=document.createElement('div');grid.className='agrid';
-    for(const w of ARS.filter(x=>x.cat===cat&&!x.off&&(!x.train||S.train))){const a=ammoOf(S.team,w);const b=document.createElement('button');b.type='button';b.className='tile';
+    const ws=ARS.filter(x=>x.cat===cat&&!x.off&&(!x.train||S.train)&&!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me&&ammoOf(S.team,x)<=0&&!(x.kind==='votive'&&votiveOf(S.team))));/* (20 Dec, Jarred) the Ascent lists only what you're carrying */
+    if(!ws.length)continue;
+    for(const w of ws){const a=ammoOf(S.team,w);const b=document.createElement('button');b.type='button';b.className='tile';
       b.setAttribute('aria-pressed',String(S.weapon[S.team]===w.id));const pv=w.kind==='votive'&&votiveOf(S.team);b.disabled=(a<=0&&!pv)||(w.kind==='jet'&&S.usedJet);if(pv)b.classList.add('primed');
       const n=document.createElement('b');n.textContent=pv?'Detonate Votive':w.name;const em=document.createElement('em');em.textContent=pv?'primed':a===Infinity?'∞':'×'+a;n.append(em);
       const d=document.createElement('span');d.textContent=w.desc;b.insertAdjacentHTML('afterbegin',icon(pv?'votive_primed':w.id));b.append(n,d);

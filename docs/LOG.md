@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · The Ascent: Arsenal lists only what you carry (branch `ascent`)
+
+- **Jarred:** looked like he was starting with everything (moth, void orb…). The live branch already starts at ×0 for those; the test link had most likely served the cached first build. The Arsenal still showed every weapon greyed out, though, so in the Ascent it now lists only weapons you have ammo for (empty categories hidden). Test links now pin the commit so they can't serve an old build.
+
+---
+
 ## 2026-12-20 · Claude · The Ascent: small kit, crates you choose from, keep what you find (branch `ascent`)
 
 - **Jarred:** start with a super limited armoury; crates in the level, rolling 1 of 3 (Wrath 1 of 2) so health crates are a choice too; keep what you pick up between floors. In-level is weapons and health; between floors is the bigger stuff (Auras, Relics, Troopers, mods later, TBD). Machines can't grab crates yet.
