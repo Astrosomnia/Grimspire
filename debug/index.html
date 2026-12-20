@@ -3373,7 +3373,10 @@ function updRope(t,dt,ctrl){const r=t.rope;
 let corpses=[],zones=[],sentries=[];
 const FALLOUT={dmg:8,tick:3,turns:10},RAD=[150,255,60];
 const LAST=[['kneel',.3],['stagger',.25],['salute',.2],['martyr',.25]];
-function killTrooper(t){if(labSave(t))return;t.alive=false;t.rope=null;deathCam(t.x,t.y,DEATH_LINGER);let r=Math.random(),k='kneel';for(const[n,p]of LAST){if(r<p){k=n;break}r-=p}
+function killTrooper(t){if(labSave(t))return;t.alive=false;t.rope=null;deathCam(t.x,t.y,DEATH_LINGER);
+  /* (20 Dec, Jarred) the Risen leave no body and no grave: they come apart into motes (graves may get a rebirth use later) */
+  if(t.risen&&!S.train){for(let i=0;i<26;i++)parts.push({k:'mote',x:t.x+rnd(-8,8),y:t.y-rnd(0,28),vx:rnd(-22,22),vy:rnd(-60,-10),life:rnd(.6,1.4),max:1.4,col:i%3?'#ff5a6a':'#ffd2b0'});
+    flashes.push({x:t.x,y:t.y-16,r:46,c:[255,90,106],life:.4,max:.4,i:.7});texts.push({x:t.x,y:t.y-44,txt:t.name+' comes apart',life:2,col:'#ff5a6a',small:true});return}let r=Math.random(),k='kneel';for(const[n,p]of LAST){if(r<p){k=n;break}r-=p}
   const body={x:t.x,y:t.y,face:t.face,team:t.team,aim:t.aim,kind:k,t:0,done:false,anim:0,moving:false,tilt:0,sq:0};corpses.push(body);S.deathCam.body=body;
   texts.push({x:t.x,y:t.y-44,txt:t.name+' falls',life:2,col:BONE,small:true})}
 // pose for each moment of each last act: tilt (+ is forward), squash (kneeling), aim

@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · No graves for the Risen (branch `ascent`)
+
+- **Jarred:** no grave markers for the Risen; graves might get some rebirth use later.
+- A Risen that dies outside Training Grounds (so the Ascent's Effigies) leaves no body and no grave: it comes apart in red and pale motes with a small flash and "<name> comes apart". Your troopers still kneel, fall and get graves as before. Training Grounds keeps its own Risen handling.
+
+---
+
 ## 2026-12-20 · Claude · The Ascent: clock waits for you; Effigies phase in (branch `ascent`)
 
 - **Jarred:** the timer shouldn't count down until you move or aim, so there's time to read the situation; enemies should phase in, a reverse Rapture, so it feels emergent and stake-y.
