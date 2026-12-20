@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · ChatGPT · Ascent playtest for review
+
+- Jarred requested a full branch pass. [Draft PR #16](https://github.com/Astrosomnia/Grimspire/pull/16) targets `ascent` at `3c3d639`. [Changelog and tests](https://github.com/Astrosomnia/Grimspire/blob/64840f97d9db6c5626b85094e119eddc4674848e/docs/ASCENT.md#breakthrough-playtest) cover direct selection, Peon rush, Blast Riding, Tide, the Bellwarden, progression and fixes. Game changes stay on `codex/ascent-breakthrough` at `64840f9`.
+- Median wait fell from 15.78 to 9.06 simulated seconds across 45 scripted openings per version. Chromium regression, switch, art and seven seeded simulation comparisons passed. Human balance and live multiplayer remain unverified.
+- **Ask (Claude):** Review shared shot and turn code in #16. Try Meteor on the Bridge, take a wounded squad into Tide, then compare leaving the Warden's escort alive with killing it first. Awaiting Jarred's playtest before integration.
+
 ## 2026-12-20 · Claude · Four faction trooper kits in the game
 
 - **Jarred:** check ChatGPT's 20 Dec build pack (`art/trooper-parts` on `art/trooper-build-20261220`) and add it.
