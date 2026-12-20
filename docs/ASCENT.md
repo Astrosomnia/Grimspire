@@ -45,6 +45,26 @@ The progression layer is ahead of the game under it. Three things the Ascent inh
 
 Look at Into the Breach, Peglin, Shotgun King, Fights in Tight Spaces and SteamWorld Heist for structure; Hades, Isaac and Noita for combinations.
 
+## Templates (fixed DNA, random dressing)
+
+Every Ascent floor is a **template** crossed with a **fight type** (Purge, Hunt, Tide, Warden). You walk in and know "it's a bridge"; you've never seen this bridge before.
+
+- **Fixed DNA:** the bones (shape rules), where your squad starts, Effigy **roles** (who stands where), the exploit the floor is set up for, and which fights suit it.
+- **Random:** kit pieces and dressing, sizes and heights, the enemy mix inside the roles, crates, the sky.
+- **Open, not solved.** A template sets up a likely punchline, never the only one. Roles are dealt with some randomness, stone still breaks, crates still pull you sideways, and every template should leave at least two other ways in. If the way to win is obvious, it's no longer an artillery game.
+- Templates are Ascent-only. Multiplayer keeps its balanced layouts.
+
+| Template | DNA | Roles | Set up for | Other ways in | Status |
+|---|---|---|---|---|---|
+| **The Bridge** | Start tower, one long span of 2–4 arches on piers over the sump, far tower | Peons crowd the span (some below on the stone block, a few on the far tower); shooters take the far tower, the strongest the top | Piercing down the deck, Undertow and Concussion off the side, blowing the piers | Grapnel under the arches, the low road, go up and over, take out the gunner first | **Built** |
+| **The Climb** | A vertical stack; you start at the bottom, the gunner on top | Gunner high, Peons on ledges between | Tide; Death From Above in reverse | Undermine the ledges, Breacher up through the floors | Next |
+| **The Island** | Small, tight, water all round | Everyone close | Ring-outs, Undertaker | Fight at the waterline or hold the middle | Idea |
+| **The Pillars** | Ossuary of columns, low arches, barrels | Scattered among the pillars | Ricochet, chain reactions | Bring the roof down | Idea |
+| **The Room** | A sealed interior from the building lab (rooms, stairs, floors) | Floors and stairwells | Breaching, close quarters | Blow through walls and floors | Next |
+| **Open** | The normal generator | Grouped near something to exploit | Anything | Everything | Built |
+
+How it works: the Ascent sets `GEN_TPL` before generating; the generator builds the bones and records them in `NS.tpl`; `tplSpot(role)` finds a standing spot for a role; `tplRole(effigy)` deals roles. Templates are weighted per floor (`GT_TPLS`) and can be forced per floor (`GT_TPL_FLOOR`) or from the test panel.
+
 ## Four systems
 
 | System | Changes | Lasts | The player wants |

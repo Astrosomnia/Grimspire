@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · Ascent templates: the Bridge (branch `ascent`)
+
+- **Jarred:** Ascent floors should be templates with fixed DNA and random dressing (the bridge, the climb, a tight island, pillars, an enclosed room), like the generator's existing layouts but built for single-player, unbalanced fights. Document it too. Keep it open: if the way to win is obvious, it isn't an artillery game any more.
+- **Generator:** `GEN_TPL` (set by the Ascent around `newGame`) and `NS.tpl` (what the generator built). The Bridge rides the drowned district's kit: a start tower, one span of 2–4 K05 arches on K06 piers (deck 370–440 px, the stone block under the middle arch as a low road), a far tower, a jetty past it if there's room; mirrored half the time. Other layouts are untouched (det map hashes match).
+- **Placement by role:** your squad starts on and around the start tower; each Effigy gets a role (Peons: 70% the span, 15% low, 15% far; shooters: the far tower, often the top). Late waves arrive by role too. `tplSpot`, `tplRole`, `tplSquad`.
+- **Which floors:** each floor is 50/50 Bridge or Open (`GT_TPLS`), or forced per floor (`GT_TPL_FLOOR`) or from the test panel's new Template select.
+- **Doc:** `docs/ASCENT.md` gains "Templates": the rule (fixed DNA, random dressing, open not solved), a table of the five templates with DNA, roles, what each is set up for, other ways in, and status.
+- **Tested:** Bridge on floors 1 and 4 in a real render (squad on the start tower, Peons on the deck, the Warden on the far tower top); machine runs on the Bridge for all four floors with no errors; dsim identical; det map hashes match.
+
+---
+
 ## 2026-12-20 · Claude · Ascent experiments: choose your trooper (ChatGPT's PR 15), grouped placement, test builds (branch `ascent`)
 
 - **Jarred / ChatGPT:** stop growing the upgrade list and test the thesis: give the player agency over who acts, place Effigies so the mods have something to bite on, and hand over whole builds to see if they feel different. Enemy behaviour (an enemy phase) next.

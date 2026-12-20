@@ -445,6 +445,7 @@ body.intitle #dbg{display:none}
         <div style="display:grid;gap:6px;margin-top:8px">
           <label>Build <select id="gtDevBuild"><option value="">None (normal run)</option><option value="kin">The Kineticist</option><option value="drown">The Drowned</option><option value="exec">The Executioner</option><option value="meteor">The Meteor</option><option value="demo">The Demolitionist</option></select></label>
           <label>Floor <select id="gtDevFloor"><option value="1">1 · Purge</option><option value="2">2 · Hunt</option><option value="3">3 · Tide</option><option value="4">4 · The Warden</option></select></label>
+          <label>Template <select id="gtDevTpl"><option value="">Random</option><option value="bridge">The Bridge</option><option value="open">Open (normal map)</option></select></label>
           <label><input type="checkbox" id="gtDevGroup" checked> Group the Effigies (2–3 together, near something to exploit)</label>
           <button class="go alt" id="gtDevGo" type="button">Start test<span>Skips the starting pick. Full squad, the whole build</span></button>
         </div></details>
@@ -788,7 +789,10 @@ function ruinRock(g,hs){
   g.putImageData(img,0,0);
   for(let x=0;x<=W;x++){let y=0;const cx=Math.min(W-1,x);while(y<H&&!m[y*W+cx])y++;hs[x]=y}
 }
-function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0);// the array is full size; a narrower map leaves no stale tail
+/* (20 Dec, Jarred) Ascent templates: fixed DNA, random dressing. GEN_TPL names the template for the next map; the generator
+   records where its parts landed in NS.tpl so the Ascent can place the squad and the Effigies by role. */
+let GEN_TPL=null;
+function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;solid.fill(0);// the array is full size; a narrower map leaves no stale tail
   NS.kit=[];NS.lip=null;decoC.getContext('2d').clearRect(0,0,W,H);baCtx.clearRect(0,0,W,H);NS.backArt=false;brokenC.getContext('2d').clearRect(0,0,W,H);brokenH.getContext('2d').clearRect(0,0,W,H);NS.broken=false;
   struct.width=W;struct.height=H;carv.width=W;carv.height=H;eyes=[];carvBoxes=[];NS.carvH=[];
   const g=mctx;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);sctx.clearRect(0,0,W,H);
@@ -798,7 +802,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0
   const MK=W/W0,nW=(n,min=0)=>Math.max(min,Math.round(n*MK));
   // half of all maps are the drowned district; the rest share the generated layouts as before
   // layout weights: the drowned district comes up more often than any one other, not half the time (Jarred, 3 Nov)
-  const LW=[['drowned',1.75],['spires',1],['islands',1],['canyon',1],['ruins',1]],L0=(()=>{let u=Math.random()*LW.reduce((a,o)=>a+o[1],0);for(const[l,k]of LW){u-=k;if(u<0)return l}return'ruins'})(),L=LABT?'ruins':NS.drowned?'drowned':L0;S.layout=L;
+  const LW=[['drowned',1.75],['spires',1],['islands',1],['canyon',1],['ruins',1]],L0=(()=>{let u=Math.random()*LW.reduce((a,o)=>a+o[1],0);for(const[l,k]of LW){u-=k;if(u<0)return l}return'ruins'})(),L=LABT?'ruins':(NS.drowned||GEN_TPL==='bridge')?'drowned':L0;S.layout=L;
   const base=L==='islands'?H*.8:L==='canyon'?H*.56:H*.66, amp=L==='islands'?.55:L==='canyon'?1.2:1;
   const p=Array.from({length:5},()=>rnd(0,9)),ccx=rnd(.4,.6)*W,cwid=rnd(80,120);
   const hs=new Float32Array(W+1);
@@ -1103,8 +1107,12 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0
       // how far a piece stands above the water on its rock: level, a step up, or high
       const lift=()=>{const r=Math.random();return r<.3?0:r<.65?rnd(30,60):rnd(70,115)};
       const tower=()=>{lay.push(['T',x,rnd(115,330)]);x+=TW;last='T'};
-      tower();
-      while(x<END-TW-40){const room=END-TW-x,opts=[];
+      tower();let tplRaw=null;
+      if(GEN_TPL==='bridge'){// THE BRIDGE: a start tower, one long span of 3-4 arches on piers over the sump, a far tower. Deck height,
+        // tower heights, arches and dressing vary; the stone block under the middle arch is the low road
+        const t0=x-TW,room=END-TW-x,n=Math.max(2,Math.min(4,Math.floor(room/SPAN))),deck=rnd(370,440),bx=x;lay.push(['B',x,n,deck,pickK('K05')]);x+=n*SPAN;
+        tower();tplRaw={start:[t0,TW],span:[bx,n*SPAN,deck,n],far:[x-TW,TW]};if(x<W-200)lay.push(['J',x+rnd(4,16)])}
+      else while(x<END-TW-40){const room=END-TW-x,opts=[];
         if(!cath&&room>512*z+20)opts.push(['C',x>W*.5?100:x>W*.3?6:1.5]);// it always fits in before the far end
         if(room>360*z)opts.push(['N',naves<3?3:1]);
         if(room>SPAN*1.2)opts.push(['B',bridges<3?4:1.5]);
@@ -1126,6 +1134,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;toplAll=true;solid.fill(0
         last=pick;tower()}
       if(x<W-200)lay.push(['J',x+rnd(4,16)]);
       const fx=(x0,w)=>mir?W-x0-w:x0,towersAt=[];
+      if(tplRaw){const R=([a,w])=>{const l=fx(a,w);return[l,l+w]};NS.tpl={kind:'bridge',start:R(tplRaw.start),far:R(tplRaw.far),span:[...R(tplRaw.span),tplRaw.span[2],tplRaw.span[3]],mir}}
       // rocks and plinths first, so the stamps sit on them
       const rock=(x0,x1,top)=>{const pts=[[x0,H]],n=Math.max(4,Math.round((x1-x0)/14));for(let i=0;i<=n;i++){const f=i/n,e=Math.sin(f*Math.PI);pts.push([x0+(x1-x0)*f,H-(H-top)*Math.pow(e,.55)+rnd(-7,7)])}pts.push([x1,H]);poly(g,pts)};
       // Rock first: a mass of raw rock standing out of the water with a level top at `top` under [x0,x1] (where a
@@ -4851,7 +4860,7 @@ function gtStart(test){const me=(PREF.su&&PREF.su.me&&PREF.su.me[0])??0;clearTim
   if(test)return;
   const pick=[];for(const st in GT_MODS){for(let k=0;k<12;k++){const o=gtModOffer(pick.map(p=>p.id).concat(Object.keys(GT_MODS).filter(x=>x!==st).flatMap(x=>Object.keys(GT_MODS[x]).map(i=>x+i))));if(o){pick.push(o);break}}}
   gtChoose('The Ascent','Four floors. Pick a starting mod.',pick,gtFloor)}
-function gtFloor(){const L=GT_FLOORS[GT.floor-1],cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});cfg.squad=4;newGame('cpu',GT.build?GT_DEV.seed+GT.floor:undefined,cfg)}
+function gtFloor(){const L=GT_FLOORS[GT.floor-1],cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});cfg.squad=4;GT.tpl=gtPickTpl();GEN_TPL=GT.tpl==='open'?null:GT.tpl;try{newGame('cpu',GT.build?GT_DEV.seed+GT.floor:undefined,cfg)}finally{GEN_TPL=null}}
 // runs inside newGameInner, before the first turn
 function gtSetup(){const me=GT.me,fo=GT.foe,L=GT_FLOORS[GT.floor-1];
   const mine=troopers.filter(t=>t.team===me);
@@ -4859,7 +4868,8 @@ function gtSetup(){const me=GT.me,fo=GT.foe,L=GT_FLOORS[GT.floor-1];
   else GT.roster=mine.map(t=>({name:t.name,hp:100}));
   troopers=troopers.filter(t=>t.team!==fo&&!t.gone);
   GT.pend=[];GT.shimmer=false;GT.myTurns=0;
-  GT.anchors=GT_DEV.group?gtAnchors(2):null;GT.ai=0;
+  if(NS.tpl)tplSquad();
+  GT.anchors=!NS.tpl&&GT_DEV.group?gtAnchors(2):null;GT.ai=0;
   L.foes.forEach((kind,i)=>gtMakeFoe(kind,i>=L.foes.length-(L.late||0)));
   if(L.type==='tide')S.rnd=SD_ROUND;// the sump rises from the first round
   // (20 Dec, Jarred) a small kit, plus whatever you've found and not used. Movement tools refill every floor
@@ -4870,7 +4880,8 @@ function gtMakeFoe(kind,late){const K=GT_FOES[kind],fo=GT.foe;GT.n[kind]=(GT.n[k
     const o={team:fo,name:K.boss||K.prior?K.name:K.name+' '+roman(GT.n[kind]),x:0,y:0,vx:0,vy:0,hp:K.hp,alive:true,face:1,aim:-.45,air:false,anim:0,moving:false,lastPow:{},
       risen:true,gk:kind,kit:K.kit,dmgK:K.dmgK,light:K.light||0,heavy:K.heavy||0,boss:!!K.boss,prior:!!K.prior,gin:0};
     if(late){GT.pend.push(o);return}
-    const A=GT.anchors&&GT.anchors.length?GT.anchors[(GT.ai++)%GT.anchors.length]:null,p=(A&&gtNear(A,troopers.filter(t=>t.team===fo)))||trainSpot(troopers);if(!p)return;
+    const A=GT.anchors&&GT.anchors.length?GT.anchors[(GT.ai++)%GT.anchors.length]:null,foes=troopers.filter(t=>t.team===fo),
+      p=(NS.tpl&&tplSpot(tplRole(o),troopers))||(A&&gtNear(A,foes))||trainSpot(troopers);if(!p)return;
     o.x=p[0];o.y=p[1];const me=troopers.find(t=>t.team===GT.me);o.face=me?(me.x<o.x?-1:1):p[0]<W/2?1:-1;troopers.push(o)}
 function gtEvents(ev){const toFoe=nextSide(S.team)===GT.foe||!troopers.some(t=>t.alive&&t.team===GT.foe&&t.gin>=1);
   if(GT.shimmer&&GT.pend.length&&toFoe)gtCallIn();
@@ -4895,7 +4906,7 @@ function gtTurn(){
    The rest ('late' in GT_FLOORS) show as a shimmer from your second turn and phase in before the machine's next turn,
    so you get one turn to get ready, or get clear. Clear a floor early and they come straight in. */
 const GT_IN={each:.75,gap:.15};// seconds to build one Effigy, and the pause before the next
-function gtShimmer(){GT.shimmer=true;for(const o of GT.pend){const p=trainSpot(troopers.concat(GT.pend.filter(q=>q!==o&&q.x)));if(p){o.x=p[0];o.y=p[1];o.face=p[0]<W/2?1:-1}}
+function gtShimmer(){GT.shimmer=true;for(const o of GT.pend){const busy=troopers.concat(GT.pend.filter(q=>q!==o&&q.x)),p=(NS.tpl&&tplSpot(tplRole(o),busy))||trainSpot(busy);if(p){o.x=p[0];o.y=p[1];o.face=p[0]<W/2?1:-1}}
   GT.pend=GT.pend.filter(o=>o.x);if(GT.pend.length){banner('Something is coming','More Effigies phase in after this turn','#ffd76a');sfx('lance')}}
 function gtCallIn(){if(!GT.shimmer)gtShimmer();for(const o of GT.pend){o.gin=0;troopers.push(o)}GT.pend=[];GT.shimmer=false}
 function gtPhaseRun(e,dt){for(const q of troopers)if(q.alive&&q.gin<1){if(q.sx===undefined){q.sx=q.x;q.sy=q.y}q.x=q.sx;q.y=q.sy;q.vx=q.vy=0}/* held in place until they're solid */if(!e.cur){e.cur=troopers.find(t=>t.alive&&t.team===GT.foe&&t.gin<1)||null;e.t=0;if(!e.cur){if(settled())S.ev=null;return}}
@@ -5122,7 +5133,7 @@ const GT_BUILDS={
   meteor:{mods:{mortar:[{id:'concuss',tier:1}]},docs:['drop','dfa','ride'],inv:{jet:4,grapnel:4}},
   demo:{mods:{mortar:[{id:'cluster',tier:3},{id:'wide',tier:3},{id:'fire',tier:1}],frag:[{id:'split',tier:2}]},docs:['hang'],inv:{buster:3}}};
 const GT_DEV={group:true,seed:41000};// test builds use the same map for each floor, so builds can be compared
-$('#gtDevGo').addEventListener('click',()=>{initAudio();const b=$('#gtDevBuild').value,f=+$('#gtDevFloor').value;GT_DEV.group=$('#gtDevGroup').checked;gtStartTest(b,f)});
+$('#gtDevGo').addEventListener('click',()=>{initAudio();const b=$('#gtDevBuild').value,f=+$('#gtDevFloor').value;GT_DEV.group=$('#gtDevGroup').checked;GT_DEV.tpl=$('#gtDevTpl').value||null;gtStartTest(b,f)});
 $('#gtDevGroup').addEventListener('change',e=>{GT_DEV.group=e.target.checked});
 function gtStartTest(build,floor){gtStart(true);GT.floor=floor||1;const B=GT_BUILDS[build];
   if(B){GT.mods=JSON.parse(JSON.stringify(B.mods));for(const st of['mortar','frag','rail'])GT.mods[st]=GT.mods[st]||[];GT.docs=B.docs.slice();for(const id in B.inv)gtAdd(id,B.inv[id]);GT.build=build}
@@ -5137,6 +5148,30 @@ function gtAnchors(n){const mine=troopers.filter(t=>t.team===GT.me),c=[];
   c.sort((a,b)=>b.s-a.s);const out=[];for(const gap of[220,140])for(const p of c){if(out.length>=n)break;if(out.every(o=>Math.abs(o.x-p.x)>gap))out.push(p)}return out}
 function gtNear(a,taken){for(let k=0;k<80;k++){const x=a.x+rnd(-70,70);for(let y=Math.max(60,a.y-50);y<Math.min(sump-12,a.y+50);y+=2)
   if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)&&taken.every(o=>Math.hypot(o.x-x,o.y-y)>16))return[x,y]}return null}
+
+
+/* ---- (20 Dec, Jarred) Ascent templates. Fixed DNA (the bones and the roles), random dressing, so you walk in and know
+   "it's a bridge" without ever seeing the same bridge twice. A template sets up a likely punchline, never the only one:
+   Effigies are dealt to roles with some randomness, and the generator's dressing, crates and the destructible stone
+   leave other ways in. 'open' is the normal generator with grouped placement. */
+const GT_TPLS={bridge:1,open:1};// weights per floor
+const GT_TPL_FLOOR=[null,null,null,null];// set a template per floor to force it
+function gtPickTpl(){if(GT_DEV.tpl)return GT_DEV.tpl;const f=GT_TPL_FLOOR[GT.floor-1];if(f)return f;let u=Math.random()*Object.values(GT_TPLS).reduce((a,b)=>a+b,0);for(const k in GT_TPLS){u-=GT_TPLS[k];if(u<0)return k}return'open'}
+function tplStands(x0,x1,y0,y1,top){const out=[];for(let x=Math.max(8,x0);x<=Math.min(W-8,x1);x+=5){for(let y=Math.max(40,y0);y<Math.min(sump-6,y1);y+=2)if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)){out.push([x,y]);if(top)break}}return out}
+function tplPick(list,taken,gap=16){const free=list.filter(p=>taken.every(o=>Math.hypot(o.x-p[0],o.y-p[1])>gap));return free.length?free[Math.floor(rnd(0,free.length))]:null}
+// where a role stands on this template
+function tplSpot(role,taken){const T=NS.tpl;if(!T)return null;
+  if(T.kind==='bridge'){const[s0,s1,deck,n]=T.span,arch=(s1-s0)/n;
+    if(role==='start')return tplPick(tplStands(T.start[0]-40,T.start[1]+40,60,sump,false),taken);
+    if(role==='span')return tplPick(tplStands(s0+arch*.45,s1-arch*.45,deck-60,deck+60,true),taken,18);
+    if(role==='low')return tplPick(tplStands(s0,s1,deck+60,sump,false),taken);
+    if(role==='high'){const L=tplStands(T.far[0]-10,T.far[1]+10,40,sump,true).sort((a,b)=>a[1]-b[1]);return L.length?tplPick(L.slice(0,Math.max(1,L.length>>2)),taken):null}
+    if(role==='far')return tplPick(tplStands(T.far[0]-60,T.far[1]+60,40,sump,false),taken)}
+  return null}
+// a role for each Effigy: Peons mostly crowd the span; shooters take the far tower, the best of them the top
+function tplRole(o){if(NS.tpl.kind==='bridge'){if(o.gk==='peon'){const r=Math.random();return r<.7?'span':r<.85?'low':'far'}if(o.boss||o.prior)return Math.random()<.6?'high':'far';return Math.random()<.5?'high':'far'}return null}
+function tplSquad(){const mine=troopers.filter(t=>t.team===GT.me),taken=[];for(const t of mine){const p=tplSpot('start',taken);if(!p)continue;t.x=p[0];t.y=p[1];t.vx=t.vy=0;t.air=false;taken.push(t)}
+  const T=NS.tpl,mid=(T.span[0]+T.span[1])/2;for(const t of mine)t.face=t.x<mid?1:-1}
 
 // between floors: a doctrine after floors 1 and 3, a mod (or something else) after floor 2
 const GT_REWARD=['doc','mod','doc'];
