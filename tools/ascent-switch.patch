@@ -1,0 +1,48 @@
+--- a/index.html
++++ b/index.html
+@@ -3069,6 +3069,8 @@
+   nextTurn();
+ }
+-/* squad order, skipping the dead. Select (swap) doesn't move this: see switchTo */
++/* squad order, skipping the dead. paid swaps preserve the order, free Ascent choices advance it */
+ function pickNext(team){const list=troopers.filter(t=>t.team===team);
++  // The squad pointer still names the last actor until we advance it. A fresh floor starts at -1.
++  if(S.cfg&&S.cfg.gaunt&&GT&&team===GT.me)GT.resting=list[S.ptr[team]]||null;
+   for(let k=1;k<=list.length;k++){const i=(S.ptr[team]+k)%list.length;if(list[i].alive){S.ptr[team]=i;return list[i]}}return null}
+ function aliveGroups(){return new Set(troopers.filter(t=>t.alive).map(t=>S.ally?S.ally[t.team]:t.team))}
+@@ -3404,13 +3406,17 @@
+ /* (22 Nov, Jarred) Select, the Worms way: SWAPS uses a game per squad. Before you move or fire, tap swap as often as you
+    like to cycle through the squad; the first tap of a turn spends a use, coming back to whoever's turn it was refunds it.
+-   The order never moves: whoever's turn it was still goes next round, and the trooper you picked keeps their own slot. */
++   For paid swaps the order never moves: whoever's turn it was still goes next round, and the trooper you picked keeps their own slot. */
+ const SWAPS=2;
+-function canSwitch(cpu){return S.phase==='aim'&&(S.swapped||(S.swapsLeft?S.swapsLeft[S.team]:0)>0)&&!S.moved&&!S.fired&&!S.charging&&!S.jet&&(cpu?isCPU():!isCPU())&&!S.paused&&S.active&&troopers.filter(o=>o.alive&&o.team===S.team).length>1}
++function gtFreeSwitch(){return !!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me&&!isCPU())}
++function switchCandidate(o){return o&&o.alive&&o.team===S.team&&o!==S.active&&(!gtFreeSwitch()||o!==GT.resting)}
++function canSwitch(cpu){return S.phase==='aim'&&!S.moved&&!S.fired&&!S.charging&&!S.jet&&(cpu?isCPU():!isCPU())&&!S.paused&&S.active&&
++  (gtFreeSwitch()||S.swapped||(S.swapsLeft?S.swapsLeft[S.team]:0)>0)&&troopers.some(switchCandidate)}
+ function switchTo(o,cpu){if(!canSwitch(cpu))return;const list=troopers.filter(x=>x.team===S.team),n=list.length;
+-  if(!o){const ai=list.indexOf(S.active);for(let k=1;k<=n;k++){const c=list[(ai+k)%n];if(c.alive&&c!==S.active){o=c;break}}}
+-  if(!o||!o.alive||o===S.active||o.team!==S.team)return;
++  if(!o){const ai=list.indexOf(S.active);for(let k=1;k<=n;k++){const c=list[(ai+k)%n];if(switchCandidate(c)){o=c;break}}}
++  if(!switchCandidate(o)||!list.includes(o))return;
+   {const a=S.active;if(a&&S.stag)a.stag=true}/* a stagger stays with its trooper */
+   S.stag=!!o.stag;o.stag=false;
+-  if(!S.swapped){S.swapFrom=troopers.indexOf(S.active);S.swapped=true;S.swapsLeft[S.team]--;const fi=list.indexOf(S.active);S.ptr[S.team]=(fi-1+n)%n}
++  if(gtFreeSwitch())S.ptr[S.team]=list.indexOf(o); // Next turn rotates from the final selection.
++  else if(!S.swapped){S.swapFrom=troopers.indexOf(S.active);S.swapped=true;S.swapsLeft[S.team]--;const fi=list.indexOf(S.active);S.ptr[S.team]=(fi-1+n)%n}
+   else if(troopers.indexOf(o)===S.swapFrom){S.swapped=false;S.swapsLeft[S.team]++;S.ptr[S.team]=list.indexOf(o);S.swapFrom=-1}
+   S.active=o;S.camSnap=true;S.camFree=false;
+@@ -6193,4 +6199,5 @@
+     // no trooper or weapon name (Jarred: too much on screen); only cues the player needs
+     const cue=t&&t.haul?['Grapnel','hauling up','jump or fire to let go']:S.cherub?['Cherub',coarse?'hold where you want it to fly':'←→↑↓ fly, or hold the mouse where you want it','touch a trooper to blow','fire to detonate']:S.moth?['Grave Moth','it hunts the nearest enemy']:(w.kind==='votive'&&votiveOf(S.team))?['Votive primed',S.fired?'set it off before you act':'fire to set it off']:t&&t.rope?['Rappel wire','↑↓ reel (keeps speed)','←→ pump the swing','fire to let go, fire again to re-grab','jump to leap']:t&&t.wet?['In the sump','swim to shore']:S.second?['Second shot']:S.jet?[]:[S.shots>1&&S.fired?'1 shot left':'',w.kind==='target'||w.kind==='build'?(coarse?'Tap to place':'Click to place'):w.kind==='rope'?'Aim up to grapple · level at a ledge to rappel':''];
++    if(gtFreeSwitch()&&canSwitch()&&!S.armed)cue.push(GT.resting&&GT.resting.alive?'Free switch · '+GT.resting.name+' resting':'Free switch before moving');
+     if(sd)cue.push(sd.slice(3));const ct=cue.filter(Boolean).join(' · ');setT('turn',ct&&ct[0].toUpperCase()+ct.slice(1))}
+   else if(S.phase==='retreat'){setT('timer',String(Math.ceil(S.retreat)));const vv=votiveOf(S.team);setT('turn',vv&&vv.turn===S.turnN?'Get to cover · fire to set off the Votive':'Get to cover')}
+@@ -6199,5 +6206,5 @@
+   for(const id of['#bFuse','#dFuse']){const el=$(id);if(el.hidden===gren)el.hidden=!gren;if(gren&&el.textContent!==ft)el.textContent=ft}
+   const sw=canSwitch(),bs=$('#bSwap');if(bs.hidden===sw)bs.hidden=!sw;
+-  if(sw){const nl=S.swapsLeft[S.team],tx=S.swapped?'✓':'×'+nl,sm=bs.querySelector('small');if(sm&&sm.textContent!==tx){sm.textContent=tx;bs.setAttribute('aria-label',S.swapped?'Switch trooper (cycling, already paid for)':`Switch trooper, ${nl} left this game`)}}
++  if(sw){const free=gtFreeSwitch(),nl=S.swapsLeft[S.team],tx=free?'∞':S.swapped?'✓':'×'+nl,sm=bs.querySelector('small');if(sm&&sm.textContent!==tx){sm.textContent=tx;bs.setAttribute('aria-label',free?'Switch freely before moving or firing. The last trooper sits out.':S.swapped?'Switch trooper (cycling, already paid for)':`Switch trooper, ${nl} left this game`)}}
+   const idle=S.phase==='aim'&&!S.armed;if(hc.idle!==idle){hc.idle=idle;hudEls.timer.classList.toggle('idle',idle)}
+   const warn=(S.phase==='aim'&&S.timer<6&&!S.second)||S.phase==='retreat';if(hc.warn!==warn){hc.warn=warn;hudEls.timer.classList.toggle('warn',warn)}
