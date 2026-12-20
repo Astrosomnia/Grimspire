@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · Carry the fallen out; less floating text (branch `ascent`)
+
+- **Jarred:** try graves you pick up and carry out, so Conscript the Fallen needs the marker and someone lost to the water stays dead; make graves a bit more obvious (more light). Kill the unnecessary eyebrow and random text ("comes apart" and the like), and the Ascent line at the top that covered the wind.
+- **Graves (Ascent):** graves now carry the trooper's name. Walk a squadmate over a risen grave to take the marker (sparks, a flash in your colour). At the end of a floor only troopers whose marker you carried can come back through Conscript the Fallen; graves left behind, and anyone lost in the sump, are gone. Your graves get a pulsing glow and a thin column of light in your faction colour.
+- **Text cut (every mode):** floating labels removed: "<name> falls", "<name> · lost to the abyss", "<name> comes apart", "<name> is taken", "Rapture" / "None are taken", "<name> takes point", "The sump rises", "In the sump", "Lost the line", "Sentry spent", "The Votive is drowned", "The Cherub drowned", "Drone drowned", "Marked". Kept, because they tell you something you need: damage numbers, "Staggered · no moving this turn", "Nothing to grab" / "Nothing to bite", "No ledge here", "Turn lost", "Setting up" / "Cooling", crate pickups outside the Ascent, "withdraws" (online), Training Grounds' own.
+- **Ascent:** the run line at the top is gone; "The toll falls" and "Floor cleared" banners gone; Effigy names no longer pop when they phase in; crate pick results no longer float. Kept: the floor intro and "Something is coming".
+- **Tested:** marker pickup (headless: grave rises, a squadmate takes it, it's held); the glow in a real render; dsim and dsim2 identical; scripts parse.
+
+---
+
 ## 2026-12-20 · Claude · No graves for the Risen (branch `ascent`)
 
 - **Jarred:** no grave markers for the Risen; graves might get some rebirth use later.
