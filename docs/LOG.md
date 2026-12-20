@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Routes, dropship, floor briefs, build view, free tools, Forge icon (branch `ascent`, GV 101)
+
+- **Jarred (after a run: "the closest we've gotten so far"):** a split choice at each floor's end showing what each pays; Forge crates came too often and the build was done early; clearer instructions at the start of each floor that then fade top left; show in the Arsenal what's affecting what, and what else is affecting me; doctrine tags unreadable (yellow on white); make all tools not take your turn (global); an icon for the Forge crate; make clearing a floor obvious (a dropship lifting the squad). Order: reward first, then the route.
+- **Routes:** fight types are now `GT_FIGHTS` (purge, hunt, tide, boss); each run builds `GT.plan` as you choose. After a floor: the dropship, then the reward that floor's route promised (`gtReward`: Doctrine, Forge = mods, Arms = weapons with a chance of Wrath, Rites = heals, revive, Mag Boots, Blessed Charge), then "Choose the way up" (`gtRoutes`): two routes, each a different fight on a template (Bridge or Open), each with a different reward shown ("Clear it for: Arms"). Floor 4 is the Bellwarden. Floor 1 is a Purge that pays a Doctrine.
+- **Dropship (`gtLift`, `GT_LIFT`):** banner "Floor cleared", the camera frames the squad, a dark hull with a lit keel comes down (1.1 s), a beam lifts each trooper as a streak of light, middle first (1.3 s), then it climbs away with the camera (1.1 s). Runs on real time (the sim stops once a floor is over). A bug where the floor counter moved before the route was chosen (and stopped the render) is fixed: the floor advances when you pick a route.
+- **Floor brief (`gtIntro`):** "Floor 2 of 4 · Hunt", the template, two or three lines on how to win and what's special, "Clear it for: <reward>". Any key or tap (or 6.5 s) shrinks it toward the top-left line.
+- **Arsenal:** a "Your build" section at the top lists every mod (weapon, rarity, what it does), doctrine and run perk. Each weapon tile shows its mods and any effect it picks up from a starter ("Frost (from Pyre Mortar)").
+- **Readability:** every option on pick, crate, route and swap cards uses the dark button style, so coloured tags read.
+- **Tools keep your turn (every mode, GV 101):** the Fabricator, Plasma Cutter and Teleporter no longer end the turn (`toolFree`: back to your last weapon); the Grapnel and Seraph Pack already didn't. Nothing else fires while the Cutter is boring. The CPU replans after building a girder.
+- **Forge:** an up-arrow mark on the crate (drawn at the same size as the other marks, plus a fallback shape). Placed only on floors 2 and 3 now (was every floor), 5% of drops on floors 2–3 (was 15% everywhere).
+- **Tested:** the whole flow in a real render (brief, Arsenal build view, floor clear, dropship arriving, beaming, climbing away, doctrine reward, route choice, floor 2 brief with its reward); Fabricator use keeps the turn and returns to the mortar; dsim and dsim2 identical; the trooper-choice test passes. Test hooks `__GTLIFT`, `__GTLIFTA`.
 ## 2026-12-21 · Claude · The Bellwarden: the Ascent's final boss (branch `ascent`, GV 100)
 
 - **Jarred:** ChatGPT's Bellwarden is the final boss for now, a hint of things to come. It fires either a powerful minigun burst or a volley of medium rockets (about half a Pyre Mortar each). Fake the legs; it only needs to stomp back and forth.

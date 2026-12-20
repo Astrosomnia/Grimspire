@@ -452,6 +452,10 @@ body.intitle #dbg{display:none}
   </div>
 </div>
 
+<div id="gtIntro" hidden><h2 id="gtIntroH"></h2><div id="gtIntroT"></div><ul id="gtIntroL"></ul><div id="gtIntroR"></div><small>Any key or tap to start</small></div>
+<style>#gtIntro{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:28;width:min(460px,90vw);padding:16px 20px;background:rgba(6,8,12,.86);border:1px solid #ff5a6a55;box-shadow:0 0 40px #0008;color:#dfe6ef;font:13px 'Chakra Petch',monospace;transition:opacity .6s,transform .6s;pointer-events:none}
+#gtIntro h2{margin:0 0 2px;color:#ff5a6a;font-size:22px}#gtIntroT{color:#9aa6b8;letter-spacing:.14em;text-transform:uppercase;font-size:10px;margin-bottom:8px}#gtIntro ul{margin:0 0 8px;padding-left:18px;line-height:1.45}#gtIntroR{font-weight:600;letter-spacing:.08em}#gtIntro small{display:block;margin-top:8px;color:#6b7686;font-size:10px}
+#gtIntro.out{opacity:0;transform:translate(-80%,-60%) scale(.6)}</style>
 <button id="gtKneel" type="button" hidden style="position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:30;font:600 12px 'Chakra Petch',monospace;letter-spacing:.12em;text-transform:uppercase;padding:9px 16px;background:rgba(6,8,12,.85);color:#fff2d8;border:1px solid currentColor;cursor:pointer"></button>
 <style>@keyframes gtIn{0%{transform:scale(.82);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:scale(1)}}@keyframes gtOpt{0%{transform:translateY(10px);opacity:0}100%{transform:none;opacity:1}}
 #gtPick.crate:not([hidden]) .apanel{animation:gtIn .32s cubic-bezier(.2,.9,.3,1.2) both}#gtPick.crate:not([hidden]) #gtPickL>button{animation:gtOpt .28s ease-out both}#gtPick.crate #gtPickL>button:nth-child(1){animation-delay:.14s}#gtPick.crate #gtPickL>button:nth-child(2){animation-delay:.22s}#gtPick.crate #gtPickL>button:nth-child(3){animation-delay:.30s}
@@ -3090,7 +3094,7 @@ function pickNext(team){const list=troopers.filter(t=>t.team===team);
   if(S.cfg&&S.cfg.gaunt&&GT&&team===GT.me)GT.resting=list[S.ptr[team]]||null;
   for(let k=1;k<=list.length;k++){const i=(S.ptr[team]+k)%list.length;if(list[i].alive){S.ptr[team]=i;return list[i]}}return null}
 function aliveGroups(){return new Set(troopers.filter(t=>t.alive).map(t=>S.ally?S.ally[t.team]:t.team))}
-function winCheck(){if(NS.labTestOn||S.train)return false;const g=aliveGroups();if(S.cfg&&S.cfg.gaunt&&GT){const L=GT_FLOORS[GT.floor-1],mine=g.has(S.ally[GT.me]);
+function winCheck(){if(NS.labTestOn||S.train)return false;const g=aliveGroups();if(S.cfg&&S.cfg.gaunt&&GT){const L=gtL(),mine=g.has(S.ally[GT.me]);
     if(mine&&L.type==='hunt'&&!troopers.some(t=>t.prior&&t.alive)){gameOver(S.ally[GT.me]);return true}
     if(mine&&L.type==='tide'&&GT.myTurns>=L.rounds){gameOver(S.ally[GT.me]);return true}
     if(mine&&L.type==='boss'&&!troopers.some(t=>t.boss&&t.alive)){gameOver(S.ally[GT.me]);return true}/* (20 Dec, Jarred) the Bellwarden down is the win; its escorts don't matter */
@@ -3182,7 +3186,7 @@ function gameOver(w){
 }
 $('#eAgain').addEventListener('click',()=>{initAudio();if(S.mode==='online'){if(NET.code)BE.rematch(NET.code).catch(e=>alertMsg(e.message))}else if(S.cfg&&S.cfg.gaunt)gtStart();else newGame(S.mode,undefined,S.cfg)});
 $('#eQuit').addEventListener('click',()=>quitToTitle());
-function quitToTitle(){$('#gtPick').hidden=true;clearTimeout(gtPickTO);document.querySelectorAll('.endEdge').forEach(e=>e.remove());$('#end').classList.remove('reveal');if(S.mode==='online')netLeave();S.phase='title';setMusicMode('title');S.paused=false;$('#pause').hidden=true;$('#end').hidden=true;$('#result').hidden=true;$('#lede').hidden=false;
+function quitToTitle(){$('#gtPick').hidden=true;clearTimeout(gtPickTO);$('#gtIntro').hidden=true;if(GT)GT.lift=null;document.querySelectorAll('.endEdge').forEach(e=>e.remove());$('#end').classList.remove('reveal');if(S.mode==='online')netLeave();S.phase='title';setMusicMode('title');S.paused=false;$('#pause').hidden=true;$('#end').hidden=true;$('#result').hidden=true;$('#lede').hidden=false;
   $('#goRematch').hidden=true;$('#goCpu').firstChild.textContent='Fight the machine';
   $('#ov').hidden=false;document.body.classList.add('intitle')}
 /* (23 Nov, Jarred) sudden death gets its own title card the first time the sump rises; the next turn's banner carries a
@@ -3252,7 +3256,7 @@ const icon=id=>{const a=UI_ICONS_DATA[id];return a?`<span class="ico ui-png" ari
 function uiSelectedWeapon(w,ammo){return `<span class="ui-weapon-tile"><svg viewBox="0 0 80 66" aria-hidden="true"><path d="M10 2H69L78 11V55L69 64H10L2 56V11Z"/></svg>${icon(w.id)}</span><span class="ui-weapon-caption"><span class="ui-weapon-name">${w.short||w.name}</span><span class="ui-weapon-ammo"><b>AMMO</b><em>${ammo}</em></span></span>`}
 
 function buildArsenal(){
-  const root=$('#agrid');root.innerHTML='';
+  const root=$('#agrid');root.innerHTML='';gtArsBuild(root);
   for(const cat of CATS){const sec=document.createElement('div');sec.className='acat c-'+cat.toLowerCase();const h=document.createElement('h3');h.textContent=cat;sec.append(h);
     const grid=document.createElement('div');grid.className='agrid';
     const ws=ARS.filter(x=>x.cat===cat&&!x.off&&(!x.train||S.train)&&!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me&&ammoOf(S.team,x)<=0&&!(x.kind==='votive'&&votiveOf(S.team))));/* (20 Dec, Jarred) the Ascent lists only what you're carrying */
@@ -3261,6 +3265,7 @@ function buildArsenal(){
       b.setAttribute('aria-pressed',String(S.weapon[S.team]===w.id));const pv=w.kind==='votive'&&votiveOf(S.team);b.disabled=(a<=0&&!pv)||(w.kind==='jet'&&S.usedJet);if(pv)b.classList.add('primed');
       const n=document.createElement('b');n.textContent=pv?'Detonate Votive':w.name;const em=document.createElement('em');em.textContent=pv?'primed':a===Infinity?'∞':'×'+a;n.append(em);
       const d=document.createElement('span');d.textContent=w.desc;b.insertAdjacentHTML('afterbegin',icon(pv?'votive_primed':w.id));b.append(n,d);
+      {const ml=gtArsLine(w.id);if(ml){const q=document.createElement('i');q.textContent=ml;q.style.cssText='display:block;grid-column:1/-1;font-style:normal;font-size:11px;color:#ff9a62;margin-top:3px';b.append(q)}}
       b.addEventListener('click',()=>{act('w',w.id);closeArsenal()});grid.append(b)}
     sec.append(grid);root.append(sec)}
 }
@@ -3443,6 +3448,8 @@ function switchTo(o,cpu){if(!canSwitch(cpu))return;const list=troopers.filter(x=
   if(S.stag)texts.push({x:o.x,y:o.y-70,txt:'Staggered · no moving this turn',life:2.2,col:BONE,small:true});
   texts.push({x:o.x,y:o.y-56,txt:o.name+' takes point',life:1.3,col:TEAM[o.team].col,small:true});sfx('switch')}
 function finish(){S.fired=true;S.locked=true;S.phase='resolve';S.charging=false;updWeapUI()}
+/* (21 Dec, Jarred) tools never take your turn: use one, then do something else. Every mode. Back to your last weapon after */
+function toolFree(){S.charging=false;S.target=null;S.moved=true;selectWeapon(S.lastAtk[S.team]||'mortar');updWeapUI()}
 function origin(t){const[dx,dy]=aimVec(t);return[t.x+dx*13,t.y-12+dy*13,dx,dy]}
 
 function tryFire(){
@@ -3450,7 +3457,7 @@ function tryFire(){
   if(S.train&&!trainReady(w)){if(t)texts.push({x:t.x,y:t.y-52,txt:S.setupT>0?'Setting up':'Cooling',life:.7,col:BONE,small:true});return}
   // a parked jump pack lights up again on fire, using the fuel it has left
   if(t&&S.jet&&S.jet.parked&&w.kind==='jet'&&S.phase==='aim'){S.jet.parked=false;S.jet.age=0;t.air=true;t.vy=Math.min(t.vy,-80);t.y-=1;return}
-  if(!t||!t.alive||S.phase!=='aim'||(!hasAmmo(w)&&!S.second&&!(w.kind==='rope'&&t.air&&t.ropeFree>0))||(S.jet&&!S.jet.parked)||t.rope||t.haul||S.hook||S.saw||S.mini||S.drone||S.pod||S.cherub||S.moth)return;
+  if(!t||!t.alive||S.phase!=='aim'||(!hasAmmo(w)&&!S.second&&!(w.kind==='rope'&&t.air&&t.ropeFree>0))||(S.jet&&!S.jet.parked)||t.rope||t.haul||S.hook||S.saw||S.mini||S.drone||S.pod||S.cherub||S.moth||S.cut)return;
   if(w.kind!=='jet'&&w.kind!=='build'&&w.kind!=='target'&&w.kind!=='rope'&&w.kind!=='grapnel'&&t.air)return;
   S.camFree=false;
   switch(w.kind){
@@ -3470,7 +3477,7 @@ function tryFire(){
       S.fired=true;S.locked=true;S.moved=true;sfx('jet');warpFx(t.x+t.face*12,t.y-24,TEAM[t.team].col);updWeapUI();return}
     case'jet':if(S.usedJet)return;useAmmo(w);S.jet={fuel:3,age:0};S.usedJet=true;t.air=true;t.vy=Math.min(t.vy,-80);t.y-=1;updWeapUI();return;
     case'target':if(!S.target)return;useAmmo(w);S.strike={x:S.target.x,t:0,fired:false};S.lastAtk[S.team]='mortar';finish();sfx('lance');return;
-    case'build':if(!fabValid())return;useAmmo(w);builds.push({x:S.target.x,y:S.target.y,rot:S.rot,len:S.span||1,t:0});finish();sfx('fab');return;
+    case'build':if(!fabValid())return;useAmmo(w);builds.push({x:S.target.x,y:S.target.y,rot:S.rot,len:S.span||1,t:0});toolFree();sfx('fab');return;
     case'rope':{const[gx,gy]=aimVec(t);if(t.wire)return;
       // (14 Nov, Jarred) mid-jump, aimed down: the wire bites below and pays out; it catches as a swing once you drop past the anchor
       if(t.air&&gy>=.25){const ox=t.x,oy=t.y-20;let hit=null;for(let d=8;d<=GRAPPLE;d+=2){const x=ox+gx*d,y=oy+gy*d;if(x<2||x>W-2||y>=sump)break;if(isSolid(x,y)){hit=[ox+gx*(d-2),oy+gy*(d-2),d];break}}
@@ -3491,13 +3498,13 @@ function tryFire(){
       sentries.push({x:sx,y:t.y,vy:0,team:t.team,hp:30,ammo:20,a:t.face>0?0:Math.PI,lock:0,burst:0,bt:0,age:0,turn:-1,queue:[],seen:[]});sfx('mineDrop');S.mobile=true;S.rb=2;finish();return}
     case'drone':{if(t.air)return;useAmmo(w);S.drone={x:t.x+t.face*12,y:t.y,vy:0,dir:t.face,t:8,anim:0};S.fired=true;S.locked=true;S.moved=true;sfx('mineDrop');updWeapUI();return}
     case'warp':{if(!S.target||!warpValid())return;if(w.id==='risen'){trainSummon(S.target.x,S.target.y);finish();return}useAmmo(w);const a={x:t.x,y:t.y};warpFx(a.x,a.y-12,TEAM[t.team].col);
-      t.x=S.target.x;t.y=S.target.y;t.vx=0;t.vy=0;t.air=!isSolid(t.x,t.y+1);t.rope=null;t.wet=false;warpFx(t.x,t.y-12,TEAM[t.team].col);sfx('lance');finish();return}
+      t.x=S.target.x;t.y=S.target.y;t.vx=0;t.vy=0;t.air=!isSolid(t.x,t.y+1);t.rope=null;t.wet=false;warpFx(t.x,t.y-12,TEAM[t.team].col);sfx('lance');toolFree();return}
     case'pod':{if(t.air)return;useAmmo(w);const[ox,oy,dx,dy]=origin(t);
       // a rocket, not a cannon: leaves the ground slowly, burns for a second, hangs at the top, then falls hard
       // the pod assembles around the trooper out of neon motes, idles a beat, then lifts off
       S.pod={stage:'build',t:0,x:t.x+dx*POD.foot,y:t.y+dy*POD.foot,vx:0,vy:0,dx,dy,burn:POD.burn,age:0,owner:t};t.rope=null;sfx('zap');
       S.fired=true;S.locked=true;S.moved=true;updWeapUI();return}
-    case'cutter':{useAmmo(w);const[,,dx,dy]=origin(t);S.cut={t:3.3,dx,dy,dig:false};finish();return}
+    case'cutter':{useAmmo(w);const[,,dx,dy]=origin(t);S.cut={t:3.3,dx,dy,dig:false};toolFree();return}
   }
   const[ox,oy,dx,dy]=origin(t);if(!S.second)useAmmo(w);if(w.ammo<0){S.lastAtk[S.team]=w.id;t.atk=w.id};
   if(w.kind==='rail'){railShot(t,ox,oy,dx,dy);sfx('rail')}
@@ -4514,7 +4521,7 @@ function aiUpdate(dt){
     if(aiWalk(t,pl.P.x,dt)||AI.t>9||S.timer<9){
       if((Math.abs(pl.P.x-t.x)>=3||pl.relocate)&&!AI.replanned){AI.replanned=true;AI.gen=planGen(t,true);AI.stage='think';return}
       if(pl.w==='jet'){if(AI.jetted||S.usedJet||!hasAmmo(WP.jet)){AI.replanned=true;AI.gen=planGen(t,true);AI.stage='think';return}AI.jetted=true;S.weapon[S.team]='jet';updWeapUI();tryFire();S.moved=true;AI.stage='jet';AI.t=0;return}
-      if(pl.w==='fab'){S.weapon[S.team]='fab';S.span=1;S.rot=0;S.target={x:pl.build.x,y:pl.build.y};updWeapUI();if(fabValid()){tryFire();AI.stage='done';return}S.target=null;pl.w='rail'}
+      if(pl.w==='fab'){S.weapon[S.team]='fab';S.span=1;S.rot=0;S.target={x:pl.build.x,y:pl.build.y};updWeapUI();if(fabValid()){tryFire();AI.stage='replan';AI.t=0;return}/* (21 Dec) the Fabricator no longer ends the turn: plan an attack after it */S.target=null;pl.w='rail'}
       const chg=S.weapon[S.team]!==pl.w;S.weapon[S.team]=pl.w;S.shots=WP[pl.w].shots||1;updWeapUI();AI.stage=chg?'arm':'aim';AI.t=0}return}
   if(AI.stage==='arm'){if(AI.t>AIP.arm){AI.stage='aim';AI.t=0}return}
   if(AI.stage==='jet'||AI.stage==='done')return;
@@ -4841,13 +4848,24 @@ const GT_FOES={
   warden:{name:'The Bellwarden',hp:WARDEN_HP,heavy:.45,dmgK:1,kit:['mortar'],boss:true,warden:true}};
 /* (20 Dec, Jarred) four floors, four kinds of fight. purge: clear it. hunt: kill the Prior; waves keep coming while he lives.
    tide: the sump rises every round and waves keep coming; last `rounds` of your turns. boss: the Warden. */
-const GT_FLOORS=[
-  {type:'purge',foes:['peon','peon','peon','peon','peon','peon'],late:2,sub:'Purge. Throw them in the sump',diff:'recruit'},
-  {type:'hunt',foes:['prior','peon','acolyte','peon'],waves:{every:2,foes:['peon','peon']},sub:'Hunt. Kill the Prior. They keep coming while he lives',diff:'inquisitor'},
-  {type:'tide',foes:['peon','acolyte','peon','peon'],rounds:6,waves:{every:2,foes:['peon','acolyte']},sub:'Tide. Hold out six turns. The water won\'t stop',diff:'inquisitor'},
-  {type:'boss',foes:['warden','peon','peon','acolyte'],late:2,sub:'The Bellwarden. Bring it down. Stay out of the circle',diff:'inquisitor'}];
+const GT_FIGHTS={
+  purge:{type:'purge',name:'Purge',foes:st=>st<=1?['peon','peon','peon','peon','peon','peon']:['peon','acolyte','peon','peon','acolyte','peon'],late:2,
+    sub:'Purge. Throw them in the sump',how:['Kill every Effigy.','Two more phase in after your second turn.']},
+  hunt:{type:'hunt',name:'Hunt',foes:()=>['prior','peon','acolyte','peon'],waves:{every:2,foes:['peon','peon']},
+    sub:'Hunt. Kill the Prior. They keep coming while he lives',how:['Kill the Prior (gold halo). That ends the floor.','While he lives, two more phase in every second turn.']},
+  tide:{type:'tide',name:'Tide',foes:()=>['peon','acolyte','peon','peon'],rounds:6,waves:{every:2,foes:['peon','acolyte']},
+    sub:'Tide. Hold out six turns. The water won\'t stop',how:['Survive six of your turns.','The water rises every round. More keep coming.']},
+  boss:{type:'boss',name:'The Bellwarden',foes:()=>['warden','peon','peon','acolyte'],late:2,
+    sub:'The Bellwarden. Bring it down. Stay out of the circle',how:['Bring down the Bellwarden. Its escorts don\'t need clearing.','It stomps, then opens up with its rotary gun or a rocket volley. Before each machine turn it marks one of yours with a red circle: the toll falls there next.']}};
+const GT_STAGES=4;
+const GT_REWARDS={doc:{name:'Doctrine',col:'#ffd76a'},mod:{name:'Forge',col:'#ff7a3d'},arms:{name:'Arms',col:'#8fb3dc'},rites:{name:'Rites',col:'#a0ff46'}};
+const GT_TPLN={bridge:'The Bridge',open:'Open ground'};
+const GT_TPLHOW={bridge:'The Bridge: most of them are out on the span. Piers hold it up.',open:''};
+// a route: a fight type on a template, and what clearing it pays
+function gtRoute(stage,type,reward){const F=GT_FIGHTS[type];return Object.assign({},F,{foes:F.foes(stage),diff:stage<=1?'recruit':'inquisitor',tpl:GT_DEV.tpl||gtPickTpl(),reward:stage>=GT_STAGES?null:reward})}
+const gtL=()=>GT.plan[GT.floor-1];
 const GT_WAVECAP=6;// no new wave while this many Effigies stand
-const GT_OBJ=()=>{const L=GT_FLOORS[GT.floor-1];if(L.type==='hunt')return troopers.some(t=>t.prior&&t.alive)?'HUNT · THE PRIOR LIVES':'HUNT · THE PRIOR IS DOWN';
+const GT_OBJ=()=>{const L=gtL();if(L.type==='hunt')return troopers.some(t=>t.prior&&t.alive)?'HUNT · THE PRIOR LIVES':'HUNT · THE PRIOR IS DOWN';
   if(L.type==='tide')return`TIDE · TURN ${Math.min(L.rounds,GT.myTurns)} OF ${L.rounds}`;if(L.type==='boss')return'THE BELLWARDEN';return'PURGE'};
 const GT_STRIKE=Object.assign({},WP.mortar,{id:'gtstrike',name:'The Toll',wind:false,r:54,dmg:40});
 let GT=null,gtPickTO=0;
@@ -4921,14 +4939,14 @@ function gtDmg(t,d){const a=S.active;d=gtDocDmg(t,d);if(GT_SHOT&&GT_SHOT.hail&&t
 function gtWeight(o){if(!GT)return 1;if(o.light)return o.light;if(o.heavy)return o.heavy;if(o.team===GT.me&&GT.perks.includes('boots'))return GT_W.boots;return 1}
 function gtBlessed(){const a=S.active;return!!(GT&&a&&a.team===GT.me&&GT.perks.includes('blast'))}
 function gtStart(test){const me=(PREF.su&&PREF.su.me&&PREF.su.me[0])??0;clearTimeout(gtPickTO);
-  GT={me,foe:(me+2)%4,floor:1,roster:null,mods:{},docs:[],fallen:[],perks:[],picks:[],inv:{},kills:0,lost:0,t0:time,n:{},found:0};
-  $('#trainM').hidden=true;$('#gtPick').hidden=true;$('#end').hidden=true;
+  GT={me,foe:(me+2)%4,floor:1,plan:[],roster:null,mods:{},docs:[],fallen:[],perks:[],picks:[],inv:{},kills:0,lost:0,t0:time,n:{},found:0};
+  $('#trainM').hidden=true;$('#gtPick').hidden=true;$('#end').hidden=true;GT.plan[0]=gtRoute(1,'purge','doc');
   if(test)return;
   const pick=[];for(const st in GT_MODS){for(let k=0;k<12;k++){const o=gtModOffer(pick.map(p=>p.id).concat(Object.keys(GT_MODS).filter(x=>x!==st).flatMap(x=>Object.keys(GT_MODS[x]).map(i=>x+i))));if(o){pick.push(o);break}}}
   gtChoose('The Ascent','Four floors. Pick a starting mod.',pick,gtFloor)}
-function gtFloor(){const L=GT_FLOORS[GT.floor-1],cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});cfg.squad=4;GT.tpl=gtPickTpl();GEN_TPL=GT.tpl==='open'?null:GT.tpl;try{newGame('cpu',GT.build?GT_DEV.seed+GT.floor:undefined,cfg)}finally{GEN_TPL=null}}
+function gtFloor(){const L=gtL(),cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});cfg.squad=4;GT.tpl=gtL().tpl;GEN_TPL=GT.tpl==='open'?null:GT.tpl;try{newGame('cpu',GT.build?GT_DEV.seed+GT.floor:undefined,cfg)}finally{GEN_TPL=null}}
 // runs inside newGameInner, before the first turn
-function gtSetup(){const me=GT.me,fo=GT.foe,L=GT_FLOORS[GT.floor-1];
+function gtSetup(){const me=GT.me,fo=GT.foe,L=gtL();
   const mine=troopers.filter(t=>t.team===me);
   if(GT.roster)mine.forEach((t,i)=>{const r=GT.roster[i];if(r){t.name=r.name;t.hp=r.hp}else t.gone=true});
   else GT.roster=mine.map(t=>({name:t.name,hp:100}));
@@ -4958,12 +4976,12 @@ function gtToll(){const m=GT.mark;GT.mark=null;const b=gtBoss();
   projs.push({w:GT_STRIKE,x:m.x,y:-120,vx:0,vy:260,owner:b||troopers[0],age:0,fuse:0,rest:false});
   S.ev={k:'toll'};sfx('launch')}
 function gtTurn(){
-  const L=GT_FLOORS[GT.floor-1];
+  const L=gtL();
   if(S.team===GT.me){++GT.myTurns;
     if(GT.myTurns===2&&GT.pend.length)gtShimmer();
     else if(L.waves&&!GT.pend.length&&GT.myTurns>=2&&troopers.filter(t=>t.alive&&t.team===GT.foe).length<GT_WAVECAP&&GT.myTurns%L.waves.every===0&&(L.type!=='hunt'||troopers.some(t=>t.prior&&t.alive))&&(L.type!=='tide'||GT.myTurns<L.rounds)){
       for(const k of L.waves.foes)gtMakeFoe(k,true);gtShimmer()}}
-  if(S.turnN===1)banner(`Floor ${GT.floor} of ${GT_FLOORS.length}`,L.sub,'#ff5a6a');
+  if(S.turnN===1)gtIntro();
   // the Warden marks one of yours at the start of every machine turn; it falls before the next one
   if(S.team===GT.foe&&gtBoss()){const tg=troopers.filter(t=>t.alive&&t.team===GT.me);if(tg.length){const v=tg[Math.floor(rnd(0,tg.length))];
     GT.mark={x:v.x,y:v.y,r:GT_STRIKE.r*1.2,t0:time};}}}
@@ -4997,13 +5015,59 @@ $('#gtKneel').addEventListener('click',()=>{if(gtKneelGrave()&&localTurn())act('
 function gtGraveGlow(k){for(const g of graves){if(g.team!==GT.me||!g.name)continue;const sx=(g.x-cam.x)*k,sy=(g.y-8-cam.y)*k,p=.5+.5*Math.sin(time*2.4+g.x);
   ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(sx,sy,1,sx,sy,44*k);gr.addColorStop(0,TEAM[GT.me].col+'cc');gr.addColorStop(1,TEAM[GT.me].col+'00');
   ctx.globalAlpha=.55+.35*p;ctx.fillStyle=gr;ctx.fillRect(sx-44*k,sy-44*k,88*k,88*k);ctx.globalAlpha=.35+.25*p;ctx.fillRect(sx-.75*k,sy-60*k,1.5*k,50*k);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}}
+
+/* ---- (21 Dec, Jarred) floor cleared: the squad gathers, a dropship comes down, lifts them out in its light, and the camera
+   follows it up. Then the reward the route promised, then the next route. GT_LIFT: seconds for each part. */
+const GT_LIFT={arrive:1.1,beam:1.3,leave:1.1};
+function gtLift(then){const mine=troopers.filter(t=>t.alive&&t.team===GT.me);if(!mine.length){then();return}
+  const cx=mine.reduce((a,t)=>a+t.x,0)/mine.length,top=Math.min(...mine.map(t=>t.y));mine.sort((a,b)=>Math.abs(a.x-cx)-Math.abs(b.x-cx));
+  GT.lift={t0:performance.now()/1000,then,cx,hy:Math.max(60,top-150),mine,fired:false};banner('Floor cleared','The way up is open','#7ff6ff');sfx('lance')}
+function gtLiftDraw(k){const L=GT.lift;if(!L)return;const a=window.__GTLIFTA!=null?window.__GTLIFTA:performance.now()/1000-L.t0,/* real time: the sim is stopped once a floor is over */A=GT_LIFT,vw=cw/k,vh=ch/k,ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
+  const sy0=cam.y-90,sy=a<A.arrive?sy0+(L.hy-sy0)*ease(a/A.arrive):a<A.arrive+A.beam?L.hy:L.hy-(L.hy-(L.hy-vh*1.2))*ease((a-A.arrive-A.beam)/A.leave);
+  // the squad goes up into the light, the middle first
+  if(a>A.arrive)L.mine.forEach((t,i)=>{t.gtLift=ease((a-A.arrive-i*.18)/.55);if(t.gtLift>0&&t.gtLift<1){const px=(t.x-cam.x)*k,py=(t.y-12-(t.y-12-sy)*t.gtLift-cam.y)*k,al=1-t.gtLift*.6;
+    ctx.globalCompositeOperation='lighter';ctx.fillStyle=TEAM[GT.me].col;ctx.globalAlpha=al;ctx.fillRect(px-3*k,py-12*k,6*k,24*k);ctx.fillStyle='#fff2d8';ctx.globalAlpha=al*.8;ctx.fillRect(px-1.2*k,py-16*k,2.4*k,32*k);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}});
+  // the camera rides up with the ship once it leaves
+  {const lo=Math.max(...L.mine.map(t=>t.y)),fy=a>A.arrive+A.beam?Math.min(lo-vh*.75,sy-vh*.45):Math.min(L.hy-vh*.2,lo-vh*.75);// frame the squad and the ship, then ride up with it
+    L.cy=L.cy===undefined?cam.y:L.cy+(fy-L.cy)*.12;L.cxs=L.cxs===undefined?cam.x:L.cxs+(L.cx-vw/2-L.cxs)*.12;cam.x=L.cxs;cam.y=L.cy}
+  const sx=(L.cx-cam.x)*k,syy=(sy-cam.y)*k,col=TEAM[GT.me].col;
+  if(a>A.arrive*.8&&a<A.arrive+A.beam+.2){const bt=Math.min(1,(a-A.arrive*.8)/.3)*(a>A.arrive+A.beam?Math.max(0,1-(a-A.arrive-A.beam)/.2):1),bot=(Math.max(...L.mine.map(t=>t.y))+4-cam.y)*k;
+    ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,syy,0,bot);g.addColorStop(0,`rgba(255,242,216,${.5*bt})`);g.addColorStop(1,`rgba(255,242,216,${.08*bt})`);ctx.fillStyle=g;
+    ctx.beginPath();ctx.moveTo(sx-14*k,syy+8*k);ctx.lineTo(sx+14*k,syy+8*k);ctx.lineTo(sx+70*k,bot);ctx.lineTo(sx-70*k,bot);ctx.closePath();ctx.fill();ctx.globalCompositeOperation='source-over'}
+  // the ship: a dark hull, a lit keel, two engines
+  ctx.save();ctx.translate(sx,syy);ctx.scale(k,k);ctx.fillStyle='#0b0e14';ctx.strokeStyle=col;ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(-56,0);ctx.lineTo(-40,-14);ctx.lineTo(30,-14);ctx.lineTo(60,-4);ctx.lineTo(48,6);ctx.lineTo(-48,6);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=col;ctx.fillRect(-30,5,60,2);ctx.shadowColor=col;ctx.shadowBlur=16;ctx.fillStyle='#fff2d8';
+  for(const ex of[-46,40]){ctx.beginPath();ctx.ellipse(ex,9,5,3+Math.sin(a*30)*1,0,0,Math.PI*2);ctx.fill()}ctx.restore();
+  if(a>A.arrive+A.beam+A.leave&&!L.fired){L.fired=true;const then=L.then;GT.lift=null;then()}}
+/* ---- (21 Dec, Jarred) a clear brief at the start of each floor, then it fades to the line top left */
+function gtIntro(){const L=gtL(),R=L.reward&&GT_REWARDS[L.reward],el=$('#gtIntro');
+  $('#gtIntroH').textContent=`Floor ${GT.floor} of ${GT_STAGES} · ${L.name}`;$('#gtIntroT').textContent=GT_TPLN[L.tpl]||'';
+  $('#gtIntroL').replaceChildren(...L.how.concat(GT_TPLHOW[L.tpl]?[GT_TPLHOW[L.tpl]]:[]).map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
+  $('#gtIntroR').textContent=R?'Clear it for: '+R.name:'The last floor';$('#gtIntroR').style.color=R?R.col:'#ff5a6a';
+  el.hidden=false;el.classList.remove('out');clearTimeout(gtIntro.to);gtIntro.to=setTimeout(gtIntroOut,6500)}
+function gtIntroOut(){const el=$('#gtIntro');if(el.hidden||el.classList.contains('out'))return;el.classList.add('out');setTimeout(()=>{if(el.classList.contains('out'))el.hidden=true},700)}
+addEventListener('keydown',()=>{if(!$('#gtIntro').hidden)gtIntroOut()},true);addEventListener('pointerdown',()=>{if(!$('#gtIntro').hidden)gtIntroOut()},true);
+/* ---- (21 Dec, Jarred) the Arsenal shows what's acting on what: each weapon's mods, effects it picks up from a starter,
+   and a "Your build" section with every mod and doctrine and what they do */
+function gtArsLine(id){if(!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me))return'';const own=gtList(id).map(m=>GT_MODS[id][m.id].name+' ('+GT_TIERS[m.tier].n+')');
+  const fx=gtFxOf(id).filter(([st])=>st!==id).map(([st,m])=>GT_FX[m.id].name+' (from '+WP[st].name+')');return own.concat(fx).join(' · ')}
+function gtArsBuild(root){if(!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me))return;const rows=[];
+  for(const st in GT_MODS)for(const m of gtList(st)){const M=GT_MODS[st][m.id];rows.push([WP[st].name+' · '+M.name,GT_TIERS[m.tier].n,(M.fx?M.sub(M.v[m.tier],WP[st].name):M.sub(M.v[m.tier])),GT_TIERS[m.tier].c])}
+  for(const d of GT.docs||[])rows.push(['Doctrine · '+GT_DOCS[d].name,'',GT_DOCS[d].sub,'#ffd76a']);
+  for(const p of GT.perks||[]){const P=GT_PICKS.find(x=>x.id===p);if(P)rows.push([gtTxt(P.name),'',gtTxt(P.sub),'#a0ff46'])}
+  if(!rows.length)return;const sec=document.createElement('div');sec.className='acat';const h=document.createElement('h3');h.textContent='Your build';sec.append(h);
+  const ul=document.createElement('div');ul.style.cssText='display:grid;gap:6px;margin:4px 0 10px';
+  for(const[n,t,d,c]of rows){const r=document.createElement('div');r.style.cssText=`border-left:3px solid ${c};padding:4px 8px;font:12px 'Chakra Petch',monospace;color:#c9d2de`;
+    const b=document.createElement('b');b.textContent=n+(t?' · '+t:'');b.style.cssText=`display:block;color:${c};letter-spacing:.06em`;const sp=document.createElement('span');sp.textContent=d;r.append(b,sp);ul.append(r)}
+  sec.append(ul);root.append(sec)}
 function gtOver(w){statTurnEnd();S.phase='over';const st=S.stats||{};GT.kills+=(st.kills||[])[GT.me]||0;
   const dead=troopers.filter(t=>t.team===GT.me&&!t.alive).map(t=>t.name);GT.fallen.push(...dead);GT.lost+=dead.length;
   GT.roster=troopers.filter(t=>t.team===GT.me&&t.alive).map(t=>({name:t.name,hp:t.hp}));
   GT.inv={};for(const w of ARS)if(w.ammo>=0&&!GT_KIT[w.id]&&(S.ammo[GT.me][w.id]||0)>0)GT.inv[w.id]=S.ammo[GT.me][w.id];
   if(w<0||w!==S.ally[GT.me]||!GT.roster.length){gtEnd(false);return}
-  if(GT.floor>=GT_FLOORS.length){gtEnd(true);return}
-  GT.floor++;gtPickTO=setTimeout(gtPick,1500)}
+  if(GT.floor>=GT_STAGES){gtEnd(true);return}
+  const done=gtL();gtLift(()=>gtReward(done.reward,()=>gtRoutes()))}
 const gtAdd=(id,n)=>{GT.inv[id]=(GT.inv[id]||0)+n};
 
 /* ---- (20 Dec, Jarred + ChatGPT, see docs/ASCENT.md) mods, properties, events, doctrines ----
@@ -5097,7 +5161,7 @@ function gtModOffer(skip,minTier){const odds=GT_TIER_ODDS[Math.min(3,GT.floor-1)
 /* (20 Dec, Jarred) sockets full: you choose which mod to throw away, or keep what you have */
 function gtSwap(sw,done){const L=gtList(sw.st),N=GT_MODS[sw.st][sw.id],T=GT_TIERS[sw.tier],P=$('#gtPick');
   $('#gtPickH').textContent='Sockets full';$('#gtPickTxt').hidden=false;$('#gtPickTxt').textContent=`${WP[sw.st].name}: make room for ${N.name} (${T.n}). What goes?`;
-  const mk=(name,sub,col,tag,fn,alt)=>{const b=document.createElement('button');b.type='button';b.className='go'+(alt?' alt':'');b.textContent=name;const s=document.createElement('span');s.textContent=sub;b.append(s);
+  const mk=(name,sub,col,tag,fn,alt)=>{const b=document.createElement('button');b.type='button';b.className='go alt';b.textContent=name;const s=document.createElement('span');s.textContent=sub;b.append(s);
     if(tag){b.style.borderColor=col;b.style.boxShadow=`inset 3px 0 0 ${col}`;const g=document.createElement('em');g.textContent=tag;g.style.cssText=`display:block;font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:${col};margin-bottom:2px`;b.prepend(g)}
     b.addEventListener('click',()=>{fn();done()});return b};
   $('#gtPickL').replaceChildren(...L.map((m,i)=>{const M=GT_MODS[sw.st][m.id],t=GT_TIERS[m.tier];return mk('Drop '+M.name,M.fx?M.sub(M.v[m.tier],WP[sw.st].name):M.sub(M.v[m.tier]),t.c,t.n,()=>{L.splice(i,1,{id:sw.id,tier:sw.tier})},true)}),
@@ -5157,8 +5221,8 @@ const GT_PICKS=[
 const GT_KIT={grapnel:5,jet:2,fab:3};// plus the unlimited ones: Pyre Mortar, Frag Charge, Lancet Rifle, Chainblade, Thunder Fist
 const GT_ARMS=[['scatter',2],['bolter',2],['las',2],['flamer',2],['moth',1],['bell',2],['mine',2],['sun',1],['votive',1],['buster',1],['cutter',3]];
 const GT_WRATH=['lance','nuke','rapture','minigun','cherub','pod'];
-const GT_PLACED=[['forge','arms','arms'],['arms','forge','med'],['forge','arms','med'],['heavy','forge','arms','med']];// crates waiting on each floor
-const GT_MIX=[{arms:55,med:30,heavy:0,forge:15},{arms:45,med:25,heavy:15,forge:15},{arms:40,med:25,heavy:20,forge:15},{arms:35,med:20,heavy:30,forge:15}];// drops by floor (%)
+const GT_PLACED=[['arms','arms'],['arms','forge','med'],['forge','arms','med'],['heavy','arms','med']];// crates waiting on each floor
+const GT_MIX=[{arms:65,med:35,heavy:0,forge:0},{arms:50,med:28,heavy:17,forge:5},{arms:45,med:27,heavy:23,forge:5},{arms:40,med:25,heavy:35,forge:0}];// drops by floor (%)
 function gtCrateType(){const M=GT_MIX[GT.floor-1];let r=Math.random()*100;for(const k of['arms','med','heavy','forge']){if(r<M[k])return k;r-=M[k]}return'arms'}
 function gtPlaceCrates(){const mine=troopers.filter(t=>t.team===GT.me),foes=troopers.filter(t=>t.team===GT.foe),c=[];
   for(let k=0;k<220;k++){const x=rnd(70,W-70),st=stands(x,60,sump-12).filter(y=>!isSolid(x,y-16)&&!wAt(x,y-4));if(!st.length)continue;const y=st[Math.floor(rnd(0,st.length))];
@@ -5170,7 +5234,7 @@ const surfTop=()=>{let m=H;for(let x=40;x<W-40;x+=40)m=Math.min(m,surf(x));retur
 function gtRoll(pool,n){const a=pool.slice(),out=[];while(out.length<n&&a.length)out.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);return out}
 function gtCard(head,txt,opts,col){S.paused=true;S.charging=false;const P=$('#gtPick');P.classList.add('crate');P.style.setProperty('--gc',col||'');
   $('#gtPickH').textContent=head;$('#gtPickTxt').textContent=txt;$('#gtPickTxt').hidden=!txt;
-  $('#gtPickL').replaceChildren(...opts.map((o,i)=>{const b=document.createElement('button');b.type='button';b.className='go'+(i?' alt':'');b.textContent=o.name;
+  $('#gtPickL').replaceChildren(...opts.map((o,i)=>{const b=document.createElement('button');b.type='button';b.className='go alt';b.textContent=o.name;
     const s=document.createElement('span');s.textContent=o.sub;b.append(s);
     if(o.tag){b.style.borderColor=o.col;b.style.boxShadow=`inset 3px 0 0 ${o.col}`;const g=document.createElement('em');g.textContent=o.tag;g.style.cssText=`display:block;font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:${o.col};margin-bottom:2px`;b.prepend(g)}
     b.addEventListener('click',()=>{const fin=()=>{P.hidden=true;S.paused=false;updWeapUI()};o.go();if(o.swap)gtSwap(o.swap,fin);else fin()});return b}));
@@ -5202,7 +5266,7 @@ const GT_BUILDS={
 const GT_DEV={group:true,seed:41000};// test builds use the same map for each floor, so builds can be compared
 $('#gtDevGo').addEventListener('click',()=>{initAudio();const b=$('#gtDevBuild').value,f=+$('#gtDevFloor').value;GT_DEV.group=$('#gtDevGroup').checked;GT_DEV.tpl=$('#gtDevTpl').value||null;gtStartTest(b,f)});
 $('#gtDevGroup').addEventListener('change',e=>{GT_DEV.group=e.target.checked});
-function gtStartTest(build,floor){gtStart(true);GT.floor=floor||1;const B=GT_BUILDS[build];
+function gtStartTest(build,floor){gtStart(true);GT.floor=floor||1;GT.plan=[gtRoute(1,'purge','doc'),gtRoute(2,'hunt','mod'),gtRoute(3,'tide','doc'),gtRoute(4,'boss',null)];const B=GT_BUILDS[build];
   if(B){GT.mods=JSON.parse(JSON.stringify(B.mods));for(const st of['mortar','frag','rail'])GT.mods[st]=GT.mods[st]||[];GT.docs=B.docs.slice();for(const id in B.inv)gtAdd(id,B.inv[id]);GT.build=build}
   gtFloor()}
 /* ---- (20 Dec, ChatGPT experiment 2) grouped placement: Effigies come in clusters of two or three near something you can use:
@@ -5240,36 +5304,43 @@ function tplRole(o){if(NS.tpl.kind==='bridge'){if(o.gk==='peon'){const r=Math.ra
 function tplSquad(){const mine=troopers.filter(t=>t.team===GT.me),taken=[];for(const t of mine){const p=tplSpot('start',taken);if(!p)continue;t.x=p[0];t.y=p[1];t.vx=t.vy=0;t.air=false;taken.push(t)}
   const T=NS.tpl,mid=(T.span[0]+T.span[1])/2;for(const t of mine)t.face=t.x<mid?1:-1}
 
-// between floors: a doctrine after floors 1 and 3, a mod (or something else) after floor 2
-const GT_REWARD=['doc','mod','doc'];
-function gtPick(){if(!GT||S.phase!=='over')return;const kind=GT_REWARD[GT.floor-2]||'mod',pick=[];
-  if(kind==='doc'){for(let k=0;k<10&&pick.length<3;k++){const o=gtDocOffer(pick.map(p=>p.id));if(o)pick.push(o)}}
-  if(kind==='mod'||!pick.length){const pool=GT_PICKS.filter(p=>!p.ok||p.ok());for(let k=0;k<10&&pick.length<2;k++){const o=gtModOffer(pick.map(p=>p.id));if(o)pick.push(o)}
-    while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
-  gtChoose(`Floor ${GT.floor-1} cleared`,`${GT.roster.length} of 4 still standing: `+GT.roster.map(r=>r.name+' '+r.hp).join(', ')+(gtModLine()?'\n'+gtModLine():''),pick,gtFloor)}
+// between floors: claim what the route promised, then choose the next route
+function gtReward(kind,then){const pick=[],R=GT_REWARDS[kind]||GT_REWARDS.mod;
+  if(kind==='doc')for(let k=0;k<10&&pick.length<3;k++){const o=gtDocOffer(pick.map(p=>p.id));if(o)pick.push(o)}
+  if(kind==='arms'){const ro=gtRoll(GT_ARMS,2).map(([id,n])=>({id,n})).concat(Math.random()<.6?gtRoll(GT_WRATH,1).map(id=>({id,n:1})):gtRoll(GT_ARMS,3).slice(0,1).map(([id,n])=>({id,n})));
+    for(const o of ro)if(!pick.some(p=>p.id==='a'+o.id))pick.push({id:'a'+o.id,tag:GT_WRATH.includes(o.id)?'Wrath':'Arms',col:GT_WRATH.includes(o.id)?CRATE.heavy.col:CRATE.arms.col,name:WP[o.id].name+(o.n>1?' ×'+o.n:''),sub:WP[o.id].desc||'',go:()=>gtAdd(o.id,o.n)})}
+  if(kind==='rites'){const pool=GT_PICKS.filter(p=>(!p.ok||p.ok())&&['rites','ceramite','conscript','boots','blast'].includes(p.id));for(const p of gtRoll(pool,3))pick.push(Object.assign({tag:'Rites',col:GT_REWARDS.rites.col},p))}
+  if(kind==='mod'||!pick.length)for(let k=0;k<14&&pick.length<3;k++){const o=gtModOffer(pick.map(p=>p.id));if(o)pick.push(o)}
+  gtChoose(`Floor ${GT.floor} cleared · ${R.name}`,`${GT.roster.length} of 4 still standing: `+GT.roster.map(r=>r.name+' '+r.hp).join(', ')+(gtModLine()?'\n'+gtModLine():''),pick,then)}
+function gtRoutes(){const st=GT.floor+1;
+  if(st>=GT_STAGES){const r=gtRoute(st,'boss',null);gtChoose('The way up','One road left.',[{route:true,tag:'Final floor',col:'#ff5a6a',name:r.name+' · '+GT_TPLN[r.tpl],sub:r.how.join(' '),go:()=>{GT.plan[st-1]=r;GT.floor=st}}],gtFloor);return}
+  const types=gtRoll(['purge','hunt','tide'],2),rws=gtRoll(Object.keys(GT_REWARDS),2);
+  const opts=types.map((ty,i)=>{const r=gtRoute(st,ty,rws[i]),R=GT_REWARDS[r.reward];
+    return{route:true,tag:'Clear it for: '+R.name,col:R.col,name:r.name+' · '+GT_TPLN[r.tpl],sub:r.how[0]+' '+(r.how[1]||''),go:()=>{GT.plan[st-1]=r;GT.floor=st}}});
+  gtChoose('Choose the way up',`Floor ${st} of ${GT_STAGES}. Each road pays something different.`,opts,gtFloor)}
 function gtChoose(head,txt,pick,then){
   $('#gtPickH').textContent=head;$('#gtPickTxt').hidden=!txt;$('#gtPickTxt').textContent=txt;
-  $('#gtPickL').replaceChildren(...pick.map((p,i)=>{const b=document.createElement('button');b.type='button';b.className='go'+(i?' alt':'');b.textContent=gtTxt(p.name);
+  $('#gtPickL').replaceChildren(...pick.map((p,i)=>{const b=document.createElement('button');b.type='button';b.className='go alt';b.textContent=gtTxt(p.name);
     const s=document.createElement('span');s.textContent=gtTxt(p.sub);b.append(s);
-    if(p.mod||p.doc){b.style.borderColor=p.col;b.style.boxShadow=`inset 3px 0 0 ${p.col}`;const g=document.createElement('em');g.textContent=p.tag;g.style.cssText=`display:block;font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:${p.col};margin-bottom:2px`;b.prepend(g)}
-    b.addEventListener('click',()=>{p.go();GT.picks.push(gtTxt(p.name)+(p.mod?' ('+GT_TIERS[p.tier].n+')':''));const fin=()=>{$('#gtPick').hidden=true;then()};if(p.swap)gtSwap(p.swap,fin);else fin()});return b}));
+    if(p.tag){b.style.borderColor=p.col;b.style.boxShadow=`inset 3px 0 0 ${p.col}`;const g=document.createElement('em');g.textContent=p.tag;g.style.cssText=`display:block;font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:${p.col};margin-bottom:2px`;b.prepend(g)}
+    b.addEventListener('click',()=>{p.go();if(!p.route)GT.picks.push(gtTxt(p.name)+(p.mod?' ('+GT_TIERS[p.tier].n+')':''));const fin=()=>{$('#gtPick').hidden=true;then()};if(p.swap)gtSwap(p.swap,fin);else fin()});return b}));
   $('#gtPick').classList.remove('crate');
   $('#gtPick').hidden=false;const f=$('#gtPickL button');if(f)f.focus()}
 function gtEnd(won){setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#ff5a6a';E.style.setProperty('--ec',col);E.classList.toggle('lost',!won);
   $('#eKick').textContent=won?'Ascent complete':'The squad fell';
-  $('#eTitle').textContent=won?'The Bellwarden is down. The way up is open.':`Lost on floor ${GT.floor} of ${GT_FLOORS.length}.`;
+  $('#eTitle').textContent=won?'The Bellwarden is down. The way up is open.':`Lost on floor ${GT.floor} of ${GT_STAGES}.`;
   {const src=endArt(GT.me+(won?'-win':'-loss')),a=$('#eArt');a.classList.toggle('on',!!src);E.classList.toggle('art',!!src);a.style.backgroundImage=src?`url("${src}")`:''}
   const cell=(k,v,sub)=>{const d=document.createElement('div'),a=document.createElement('small'),b=document.createElement('b');a.textContent=k;b.textContent=v;d.append(a,b);
     if(sub){const e=document.createElement('i');e.textContent=sub;d.append(e)}return d};
-  $('#eHi').replaceChildren(cell('Run time',fmtDur(time-GT.t0)),cell('Floors cleared',(won?GT_FLOORS.length:GT.floor-1)+' / '+GT_FLOORS.length),cell('Effigies downed',String(GT.kills)),cell('Crates opened',String(GT.found)),
+  $('#eHi').replaceChildren(cell('Run time',fmtDur(time-GT.t0)),cell('Floors cleared',(won?GT_STAGES:GT.floor-1)+' / '+GT_STAGES),cell('Effigies downed',String(GT.kills)),cell('Crates opened',String(GT.found)),
     cell('Troopers left',GT.roster.length+' / 4',GT.lost?GT.lost+' fell':'none fell'),...(GT.picks.length?[cell('Picks',String(GT.picks.length),GT.picks.join(' · '))]:[]));
   $('#eTab').replaceChildren();$('#eAgain').textContent='Again';
   $('#ov').hidden=true;$('#pause').hidden=true;E.hidden=false;document.body.classList.add('intitle');closeArsenal();
   E.classList.remove('reveal');void E.offsetWidth;E.classList.add('reveal');$('#eAgain').focus()}
 $('#tgAsc').addEventListener('click',()=>{initAudio();gtStart()});
-window.__GT=()=>GT;window.__GTF=()=>gtFloor();window.__GTRAIL=(x,y,dx,dy)=>gtRail(S.active,x,y,dx,dy);window.__GTD=GT_DOCS;// for tools/test
+window.__GT=()=>GT;window.__GTF=()=>gtFloor();window.__GTRAIL=(x,y,dx,dy)=>gtRail(S.active,x,y,dx,dy);window.__GTD=GT_DOCS;window.__GTLIFT=()=>{try{gtLiftDraw(scale);return GT.lift?"running":"done"}catch(e){return e.message}};// for tools/test
 // the Warden's circle, a halo on the Warden, and the run line at the top
-function drawGauntFx(){gtKneelBtn();if(!(S.cfg&&S.cfg.gaunt&&GT)||S.phase==='title')return;const k=scale;ctx.save();gtGraveGlow(k);
+function drawGauntFx(){gtKneelBtn();if(!(S.cfg&&S.cfg.gaunt&&GT)||S.phase==='title')return;const k=scale;ctx.save();gtGraveGlow(k);gtLiftDraw(k);
   for(const t of troopers){if(!t.gtFrost)continue;if(!t.alive||!t.stag&&S.active!==t){t.gtFrost=0;continue}const sx=(t.x-cam.x)*k,sy=(t.y-14-cam.y)*k;ctx.globalAlpha=.5+.2*Math.sin(time*4);ctx.strokeStyle='#bfeaff';ctx.lineWidth=1.5;
     ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+time*.4;ctx.moveTo(sx+Math.cos(a)*6*k,sy+Math.sin(a)*8*k);ctx.lineTo(sx+Math.cos(a)*15*k,sy+Math.sin(a)*19*k)}ctx.stroke();ctx.globalAlpha=1}
   const ph=S.ev&&S.ev.k==='gtin'&&S.ev.cur;if(ph){const sx=(ph.x-cam.x)*k,sy=(ph.y-cam.y)*k,a=1-ph.gin*.7;ctx.globalCompositeOperation='lighter';
@@ -5284,7 +5355,7 @@ function drawGauntFx(){gtKneelBtn();if(!(S.cfg&&S.cfg.gaunt&&GT)||S.phase==='tit
     ctx.globalAlpha=.25+.2*p;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx,0);ctx.lineTo(sx,sy-r);ctx.stroke();ctx.setLineDash([]);
     ctx.globalAlpha=.9;ctx.fillStyle='#ff5a6a';ctx.font=`600 ${coarse?10:11}px "Chakra Petch",monospace`;ctx.textAlign='center';ctx.fillText('THE TOLL FALLS HERE',sx,sy-r-8)}
   {ctx.globalAlpha=.85;ctx.font=`600 ${coarse?9:10}px "Chakra Petch",monospace`;ctx.textAlign='left';ctx.fillStyle='#ffd76a';ctx.shadowColor='#000';ctx.shadowBlur=4;
-    ctx.fillText(`FLOOR ${GT.floor}/${GT_FLOORS.length} · `+GT_OBJ(),16,coarse?70:78);ctx.shadowBlur=0;ctx.globalAlpha=1}
+    if(gtL())ctx.fillText(`FLOOR ${GT.floor}/${GT_STAGES} · `+GT_OBJ(),16,coarse?70:78);ctx.shadowBlur=0;ctx.globalAlpha=1}
   for(const p of troopers)if(p.prior&&p.alive&&!(p.gin<1)){const sx=(p.x-cam.x)*k,sy=(p.y-34-cam.y)*k;ctx.globalAlpha=.6+.25*Math.sin(time*3);ctx.strokeStyle='#ffd76a';ctx.lineWidth=2;ctx.shadowColor='#ffd76a';ctx.shadowBlur=10;
     ctx.beginPath();ctx.ellipse(sx,sy,9*k,3*k,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1}
   const b=gtBoss();if(b){const sx=(b.x-cam.x)*k,sy=(b.y-14-cam.y)*k;ctx.globalAlpha=.35+.15*Math.sin(time*3);ctx.strokeStyle='#ff2b3d';ctx.lineWidth=2;ctx.shadowColor='#ff2b3d';ctx.shadowBlur=14;
@@ -5621,6 +5692,7 @@ function drawWard(lights){
     ctx.shadowColor=col;ctx.shadowBlur=10;ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.beginPath();
     if(c.type==='med'){ctx.moveTo(c.x,c.y-10);ctx.lineTo(c.x,c.y-2);ctx.moveTo(c.x-4,c.y-6);ctx.lineTo(c.x+4,c.y-6)}
     else if(c.type==='heavy'){ctx.moveTo(c.x-4,c.y-3);ctx.lineTo(c.x,c.y-10);ctx.lineTo(c.x+4,c.y-3);ctx.closePath()}
+    else if(c.type==='forge'){ctx.moveTo(c.x,c.y-2);ctx.lineTo(c.x,c.y-10);ctx.moveTo(c.x-4,c.y-6);ctx.lineTo(c.x,c.y-10);ctx.lineTo(c.x+4,c.y-6)}
     else{ctx.rect(c.x-4,c.y-9,8,6)}ctx.stroke();ctx.shadowBlur=0}
   // dropships
   for(const sh of ships){const d=Math.sign(sh.vx);ctx.save();ctx.translate(sh.x,sh.y);ctx.scale(d,1);
@@ -5905,7 +5977,11 @@ function bakeSprites(){const[fw,fh]=SPR.M.frame,w=SPR.atlas.width,M=SPR.M;SPR.li
     SPR.emis[tm]=tint(2)}
   SPR.legsD=darken(SPR.legs,.86);SPR.propsB=darkRects(SPR.props,.42);SPR.propsD=darkRects(SPR.props,.66);
   for(const[k,ty]of[['medical','med'],['heavy','heavy'],['arms','arms'],['tool','tool']]){const m=SPR.P['sym_'+k],[sx,sy,sw,sh]=m.r,c=mk(sw,sh),g=c.getContext('2d');
-    g.drawImage(SPR.props,sx,sy,sw,sh,0,0,sw,sh);g.globalCompositeOperation='source-in';g.fillStyle=CRATE[ty].col;g.fillRect(0,0,sw,sh);SPR.sym[ty]=c}}
+    g.drawImage(SPR.props,sx,sy,sw,sh,0,0,sw,sh);g.globalCompositeOperation='source-in';g.fillStyle=CRATE[ty].col;g.fillRect(0,0,sw,sh);SPR.sym[ty]=c}
+  // (21 Dec, Jarred) the Forge crate's mark: an up arrow (an upgrade), drawn to the same size as the others
+  {const[,,sw,sh]=SPR.P.sym_arms.r,c=mk(sw,sh),g=c.getContext('2d'),u=Math.max(1,Math.round(Math.min(sw,sh)/9)),cx=Math.round(sw/2),top=Math.round(sh*.12),hw=Math.round(sw*.34),hh=Math.round(sh*.4);
+    g.fillStyle=CRATE.forge.col;for(let r=0;r<hh;r+=u){const half=Math.round(hw*(r/hh))+u;g.fillRect(cx-half,top+r,half*2,u)}
+    const sw2=Math.max(u*2,Math.round(sw*.16));g.fillRect(cx-sw2/2|0,top+hh,sw2,Math.round(sh*.76)-hh-top+Math.round(sh*.1));SPR.sym.forge=c}}
 // draw a prop with its anchor (art px) at the current origin; s scales, glow adds the emissive layer
 function prop(k,ax,ay,s,glow,dark){const m=SPR.P[k];if(!m)return;const[sx,sy,w,h]=m.r,u=SPR.up,f=PX*(s||1)/u;
   ctx.save();ctx.scale(f,f);ctx.imageSmoothingEnabled=false;ctx.drawImage(m.img?(dark&&m.imgD||m.imgB||m.img):(dark&&SPR.propsD||SPR.propsB||SPR.props),sx,sy,w,h,-ax*u,-ay*u,w,h);ctx.shadowColor='transparent';
@@ -6180,7 +6256,7 @@ function render(dt){
     for(let i=1;i<n;i++){const f=i/n,j=(Math.random()-.5)*2.6;ctx.lineTo(r.x+(hx-r.x)*f+nx*j,r.y+(hy-r.y)*f+ny*j)}ctx.lineTo(hx,hy);ctx.stroke();
     ctx.shadowBlur=10;ctx.fillStyle='#bffcff';ctx.fillRect(r.x-2.5,r.y-3,5,4);ctx.fillStyle='#2a2d34';ctx.fillRect(r.x-1,r.y-6,2,3);ctx.restore();
     if(Math.random()<.25){const f=Math.random();parts.push({k:'spark',x:r.x+(hx-r.x)*f,y:r.y+(hy-r.y)*f,vx:rnd(-50,50),vy:rnd(-60,10),life:rnd(.1,.25),max:.25,col:'#9ffbff'});sfx('zap')}}
-  for(const t of troopers)if(t.alive&&!t.podded){if(t.warden){if(t.gin===undefined||t.gin>0){ctx.save();if(t.gin<1)ctx.globalAlpha*=t.gin;drawWarden(t);ctx.restore()}continue}if(!t.risen){drawTrooper(t);continue}
+  for(const t of troopers)if(t.alive&&!t.podded){if(t.warden){if(t.gin===undefined||t.gin>0){ctx.save();if(t.gin<1)ctx.globalAlpha*=t.gin;drawWarden(t);ctx.restore()}continue}if(!t.risen){if(t.gtLift>.02)continue;drawTrooper(t);continue}
     if(t.gin!==undefined&&t.gin<1){if(t.gin>0){ctx.save();ctx.globalAlpha*=t.gin;drawRisen(t);ctx.restore()}continue}
     drawRisen(t)}
   drawLanternMoth();
@@ -6248,7 +6324,7 @@ function render(dt){
   // ---- UI in world ----
   if(S.phase!=='title'&&S.phase!=='over'){
     ctx.textAlign='center';
-    for(const t of troopers){if(!t.alive||(t.gin!==undefined&&t.gin<1))continue;ctx.font=`600 ${11*s}px "Chakra Petch",monospace`;
+    for(const t of troopers){if(!t.alive||(t.gin!==undefined&&t.gin<1)||t.gtLift>.02)continue;ctx.font=`600 ${11*s}px "Chakra Petch",monospace`;
       const txt=`${t.name.toUpperCase()} ${t.hp}`,w=ctx.measureText(txt).width+8*s,y=t.y-(t.bh?t.bh+12:30)-6*s;
       ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(t.x-w/2,y-11*s,w,14.5*s);ctx.fillStyle=t.risen?'#ff5a6a':TEAM[t.team].col;ctx.fillText(txt,t.x,y)}
     const t=S.active,w=curW();
@@ -6502,7 +6578,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=100;// bump on every release that changes the sim
+const GV=101;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

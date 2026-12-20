@@ -12,22 +12,19 @@ Are we building a game where you collect stronger weapons, or one where you keep
 
 Four floors, turn-based, your squad of four. HP and inventory carry over; the dead stay dead unless someone kneels at their grave.
 
-| Floor | Engagement | Win by |
-|---|---|---|
-| 1 | **Purge**: a pack of Peons, a late wave | Clearing the floor |
-| 2 | **Hunt**: a Prior with escorts; more Effigies phase in every couple of turns while he lives | Killing the Prior |
-| 3 | **Tide**: the sump rises every round and waves keep coming | Surviving the rounds (or clearing it) |
-| 4 | **The Bellwarden**: the boss (stomps, rotary gun or rocket volley), its toll, escorts | Killing the Bellwarden |
+- **Before floor 1:** pick a starting mod. Floor 1 is always a Purge that pays a Doctrine.
+- **Each floor opens with a brief** (fight, template, how to win, what it pays) that fades to the line top left.
+- **Clearing a floor:** the squad is lifted out by a dropship and the camera rides up with it. Then you **claim the reward that floor's route promised** (1 of 3).
+- **Then choose the way up:** two routes, each a fight type on a template, each showing what it pays (Doctrine, Forge (mods), Arms, Rites). Floor 4 is always the Bellwarden.
 
-Rewards along the way:
-
-| Moment | Reward |
+| Fight | Win by |
 |---|---|
-| Before floor 1 | Pick a starting mod |
-| Every floor | Crates in risky spots (Arms, Medicae, Wrath, **Forge**) |
-| After floor 1 | Pick a doctrine |
-| After floor 2 | Pick a mod or improve one |
-| After floor 3 | Pick a doctrine |
+| **Purge** | Clearing the floor (a late wave of two) |
+| **Hunt** | Killing the Prior; two more phase in every second turn while he lives |
+| **Tide** | Surviving six of your turns; the sump rises every round and waves keep coming |
+| **The Bellwarden** | Bringing it down (stomps, rotary gun or rocket volley; its toll falls where it marked); escorts don't need clearing |
+
+In-fight: crates in risky spots (Arms, Medicae, Wrath; Forge only placed on floors 2–3 and in 5% of drops). **Tools never take your turn** (Grapnel, Seraph Pack, Fabricator, Plasma Cutter, Teleporter), in every mode.
 
 ## Where we are (20 Dec, after ChatGPT's second read)
 
