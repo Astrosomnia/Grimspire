@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · Kneel to revive, in place of carrying markers (branch `ascent`)
+
+- **Jarred:** misspoke: he meant kneel to revive. Spend a turn, bring them back at about 15 HP.
+- **Kneel:** in the Ascent, stand your active trooper on a fallen squadmate's grave before firing and kneel (**R**, or the "Kneel · bring back <name>" button that appears). It spends the turn and the fallen trooper stands back up on that spot at 20 HP (`GT_KNEEL.hp`), back in the rotation; grave and body are gone. Lost in the sump leaves no grave, so no way back. Graves keep their glow.
+- **Undone:** marker carrying from the previous entry; Conscript the Fallen is back to any trooper who fell.
+- **Tested:** in a real render, a trooper fell, the grave rose, the button showed, R revived them at 20 HP and ended the turn; dsim identical.
+
+---
+
 ## 2026-12-20 · Claude · Carry the fallen out; less floating text (branch `ascent`)
 
 - **Jarred:** try graves you pick up and carry out, so Conscript the Fallen needs the marker and someone lost to the water stays dead; make graves a bit more obvious (more light). Kill the unnecessary eyebrow and random text ("comes apart" and the like), and the Ascent line at the top that covered the wind.
