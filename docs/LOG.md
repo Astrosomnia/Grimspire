@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · The Ascent: mods for the Frag Charge and Lancet Rifle (branch `ascent`)
+
+- **Jarred:** give the other starters power-ups too, the same way.
+- **Families (`GT_FAMS`):** Shells (Pyre Mortar), Charges (Frag Charge), Lancet slugs (Lancet Rifle). Each has power, delivery and effect slots; the effects (Pyre, Frost, Undertow) are shared by all three (`GT_FX`), so a mod pick is now "which weapon, which slot".
+- **Frag Charge:** Packed Charge (+15/25/40/60% damage), Wide Charge (+10/18/28/40% blast), Twin Charge (throws 2/2/3/3 at once, slightly short and long, staggered fuses), Shrapnel (sprays 3/4/5/6 low shards when it blows). Effect carries to the shards.
+- **Lancet Rifle:** Hot Slugs (+25/40/60/90% damage on the hit and the slug's blast), Third Round (+1/1/2/2 slugs a turn), Piercing (passes through 1/1/2/3 troopers), Ricochet (bounces off stone 1/1/2/3 times). Effect lands on every slug impact, including the trooper it hits.
+- **Picks:** two of three floor picks are mod offers drawn from all three families; the card's tag names the weapon and slot ("Rare · Frag Charge delivery"), and the floor card lists each modded starter's build. Arms crates still lean to the Breacher only for shell builds.
+- **Tested:** machine floors with Twin (three frags in the air) and Third Round (four slugs); Shrapnel (six shards from one frag); a Legendary Piercing + Hot + Frost slug through three Effigies in a row froze all three; Ricochet runs clean; dsim identical. Test hook `window.__GTRAIL` added for tools.
+
+---
+
 ## 2026-12-20 · Claude · The Ascent: mods for the Pyre Mortar (branch `ascent`)
 
 - **Jarred:** build-level crafting ("I use mortars because they're 50% stronger, turn into clusters, and freeze enemies"), rarity tiers like Hades. Mods on the starter weapon so you lean on it and go down a lane; the effect spreads to the family, power and delivery don't (they'd break odd weapons). Try it straight in the game.

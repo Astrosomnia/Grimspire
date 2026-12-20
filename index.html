@@ -3093,7 +3093,7 @@ function beginTurn(){try{if(localTurn&&localTurn()&&!isCPU()){const n=(+localSto
   {const a=S.active;if(a&&a.wpn&&WP[a.wpn])S.weapon[S.team]=a.wpn;if(a&&!hasAmmo(curW())&&a.atk&&WP[a.atk])S.weapon[S.team]=a.atk}/* (21 Nov, Lyra) each trooper keeps the weapon they last held */
   if(!hasAmmo(curW())||WP[S.weapon[S.team]].kind==='jet'||WP[S.weapon[S.team]].kind==='rope'||WP[S.weapon[S.team]].kind==='grapnel')S.weapon[S.team]=(S.active&&S.active.atk&&WP[S.active.atk])?S.active.atk:S.lastAtk[S.team];
   else if(WP[S.weapon[S.team]].kind==='build')S.weapon[S.team]='mortar';/* (14 Nov, Jarred) a fabricator left in hand from last turn goes back to the mortar */
-  S.shots=curW().shots||1;S.wind=Math.round(rnd(-1,1)*10)/10;AI.stage=0;AI.t=0;AI.gen=null;AI.plan=null;AI.cover=null;AI.replanned=false;AI.noised=false;AI.err=null;AI.stuck=0;AI.roped=false;AI.swapLooked=false;AI.jetted=false;AI.sgen=null;
+  S.shots=gtShots(curW());S.wind=Math.round(rnd(-1,1)*10)/10;AI.stage=0;AI.t=0;AI.gen=null;AI.plan=null;AI.cover=null;AI.replanned=false;AI.noised=false;AI.err=null;AI.stuck=0;AI.roped=false;AI.swapLooked=false;AI.jetted=false;AI.sgen=null;
   if(S.stag)texts.push({x:S.active.x,y:S.active.y-58,txt:'Staggered · no moving this turn',life:2.4,col:BONE,small:true});
   // Faction and trooper intro; active UI colour carries turn ownership.
   {const al=S.cfg&&S.cfg.teams?S.order.find(f=>f!==S.team&&S.ally[f]===S.ally[S.team]):undefined,with_=al!==undefined?' · with '+TEAM[al].name:'';
@@ -3175,7 +3175,7 @@ function selectWeapon(id){
   const w=WP[id];if(S.jet&&S.jet.parked&&w.kind==='jet'){S.weapon[S.team]=id;updWeapUI();return}
   if(!canPick()||!hasAmmo(w))return;if(w.kind==='jet'&&S.usedJet)return;if(S.jet&&S.jet.parked)S.jet=null;
   if(S.train==='tac'&&S.weapon[S.team]!==id)S.setupT=TRAIN.setup[id]||0;
-  S.weapon[S.team]=id;S.shots=w.shots||1;const t=S.active;if(t)t.wpn=id;
+  S.weapon[S.team]=id;S.shots=gtShots(w);const t=S.active;if(t)t.wpn=id;
   if(w.kind==='target'){const foes=troopers.filter(o=>o.alive&&foe(o.team,t.team)).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x));S.target={x:foes[0]?foes[0].x:t.x+t.face*150,y:0}}
   else if(w.kind==='build')S.target={x:t.x+t.face*70,y:t.y-30};else if(w.kind==='warp')S.target={x:t.x+t.face*120,y:t.y-40};else S.target=null;
   if(w.kind==='pod')t.aim=Math.min(t.aim,-.87);
@@ -3490,7 +3490,7 @@ function launch(){
     S.moved=true;S.charge=0;sfx('launch');finish();S.mobile=true;S.rb=2;return}
   if(w.kind==='grapnel'){t.lastPow[w.id]=S.charge;{let[hx,hy]=hand(t);{const m=relicPoint(t,'w_grapnel',[22,8]);if(m&&!isSolid(m[0],m[1])&&segClear(hx,hy,m[0],m[1])){hx=m[0];hy=m[1]}}S.hook={x:hx,y:hy,vx:dx*sp+(t.air?t.vx*.5:0),vy:dy*sp+(t.air?t.vy*.5:0),age:0,owner:t,pv:[],Lc:null,st:'fly'}}S.moved=true;S.charging=false;S.charge=0;sfx('rope');updWeapUI();return}
   useAmmo(w);t.lastPow[w.id]=S.charge;if(w.ammo<0){S.lastAtk[S.team]=w.id;t.atk=w.id};
-  projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false});S.moved=true;
+  projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false});if(S.cfg&&S.cfg.gaunt&&GT)gtTwin(projs[projs.length-1]);S.moved=true;
   muzzle(ox,oy,TEAM[t.team].col);sfx('launch');S.charge=0;finish();if(w.kind==='grenade')S.mobile=true;
 }
 function ray(t,ox,oy,dx,dy,len){let x=ox,y=oy;
@@ -3500,7 +3500,7 @@ function ray(t,ox,oy,dx,dy,len){let x=ox,y=oy;
     const sq=sentries.find(q=>q!==t&&q.hp>0&&Math.abs(q.x-x)<7&&y>q.y-17&&y<q.y+1);if(sq)return{x,y,sentry:sq}}
   return{x,y}}
 function knock(o,dx,dy,f){shove(o,dx*f*1.15,dy*f*.5-f*.22)}
-function railShot(t,ox,oy,dx,dy){const r=ray(t,ox,oy,dx,dy,720);
+function railShot(t,ox,oy,dx,dy){if(gtMine(t)){gtRail(t,ox,oy,dx,dy);return}const r=ray(t,ox,oy,dx,dy,720);
   tracers.push({x0:ox,y0:oy,x1:r.x,y1:r.y,life:.35,max:.35,col:TEAM[t.team].rgb,w:1.8});muzzle(ox,oy,TEAM[t.team].col);
   if(r.barrel)ignite(r.barrel);if(r.sentry)hurtSentry(r.sentry,8);if(r.victim)hurt(r.victim,8);if(r.solid||r.victim)explode(r.x,r.y,15,22)}
 const SCATTER_DMG=5;// per pellet (sheet)
@@ -4891,48 +4891,86 @@ function gtOver(w){statTurnEnd();S.phase='over';const st=S.stats||{};GT.kills+=(
   GT.floor++;gtPickTO=setTimeout(gtPick,1500)}
 const gtAdd=(id,n)=>{GT.inv[id]=(GT.inv[id]||0)+n};
 
-/* ---- (20 Dec, Jarred) mods: builds for the Pyre Mortar. Three slots: power, delivery, effect; one mod per slot.
-   Power and delivery shape the starter only. The effect spreads to every shell you fire (Breacher, Doomsday, bomblets),
-   since it only happens when something goes off. Four rarities make the same mod stronger. Combo: Cluster + Frost = Hailstorm.
-   Offered between floors (two of the three picks). Arms crates lean to the Breacher once you've modded shells. */
+/* ---- (20 Dec, Jarred) mods: builds for your three starters. Each has three slots: power, delivery, effect; one mod per slot.
+   Power and delivery shape the starter only. The effect spreads to the rest of its family where they go off through the same
+   paths (shells: Breacher, Doomsday, bomblets; charges: shards; the Lancet's slugs). Four rarities make the same mod stronger.
+   Combo: shell Cluster + shell Frost = Hailstorm. Offered between floors (two of the three picks). */
 let GT_SHOT=null;
 const GT_TIERS=[{n:'Common',c:'#c9c9c9'},{n:'Rare',c:'#6fd3ff'},{n:'Epic',c:'#c77dff'},{n:'Legendary',c:'#ffb347'}];
 const GT_TIER_ODDS=[[60,30,9,1],[45,35,17,3],[30,40,24,6]];// by floor you're heading to (%)
-const GT_SHELLS=['mortar','buster','nuke','gtbomb'];
-const GT_MODS={
-  heavy:{slot:'power',name:'Heavy Shells',v:[.15,.25,.4,.6],sub:v=>`Pyre Mortar +${v*100|0}% damage`},
-  wide:{slot:'power',name:'Wide Shells',v:[.1,.18,.28,.4],sub:v=>`Pyre Mortar blasts +${v*100|0}% bigger`},
-  concuss:{slot:'power',name:'Concussion',v:[.2,.35,.55,.8],sub:v=>`Pyre Mortar throws +${v*100|0}% harder`},
-  cluster:{slot:'delivery',name:'Cluster',v:[2,3,4,5],sub:v=>`Pyre Mortar shells burst into ${v} bomblets`},
-  fire:{slot:'effect',name:'Pyre',v:[3,5,7,10],sub:v=>`Every shell you fire leaves ${v} flames`},
-  frost:{slot:'effect',name:'Frost',v:[1,1.15,1.3,1.5],sub:v=>v>1?`Shells freeze Effigies in a ${Math.round(v*100)}% wider ring. Frozen can't move next turn`:'Shells freeze Effigies they catch. Frozen can\'t move next turn'},
-  pull:{slot:'effect',name:'Undertow',v:[150,210,280,370],sub:v=>`Shells drag Effigies nearby into the crater (${v})`}};
-const GT_MODW={hail:1.5,bomb:{r:18,dmg:15},pullR:2.4};
+const GT_FX={
+  fire:{slot:'effect',name:'Pyre',v:[3,5,7,10],sub:(v,f)=>`${f.pl} leave ${v} flames`},
+  frost:{slot:'effect',name:'Frost',v:[1,1.15,1.3,1.5],sub:(v,f)=>`${f.pl} freeze Effigies they catch${v>1?` (${Math.round(v*100)}% ring)`:''}. Frozen can't move next turn`},
+  pull:{slot:'effect',name:'Undertow',v:[150,210,280,370],sub:(v,f)=>`${f.pl} drag Effigies nearby into the blast (${v})`}};
+const GT_FAMS={
+  shell:{starter:'mortar',pl:'Shells',members:['mortar','buster','nuke','gtbomb'],mods:{
+    heavy:{slot:'power',name:'Heavy Shells',v:[.15,.25,.4,.6],sub:v=>`Pyre Mortar +${v*100|0}% damage`},
+    wide:{slot:'power',name:'Wide Shells',v:[.1,.18,.28,.4],sub:v=>`Pyre Mortar blasts +${v*100|0}% bigger`},
+    concuss:{slot:'power',name:'Concussion',v:[.2,.35,.55,.8],sub:v=>`Pyre Mortar throws +${v*100|0}% harder`},
+    cluster:{slot:'delivery',name:'Cluster',v:[2,3,4,5],sub:v=>`Pyre Mortar shells burst into ${v} bomblets`}}},
+  charge:{starter:'frag',pl:'Charges',members:['frag','gtshard'],mods:{
+    packed:{slot:'power',name:'Packed Charge',v:[.15,.25,.4,.6],sub:v=>`Frag Charge +${v*100|0}% damage`},
+    wide:{slot:'power',name:'Wide Charge',v:[.1,.18,.28,.4],sub:v=>`Frag Charge blasts +${v*100|0}% bigger`},
+    twin:{slot:'delivery',name:'Twin Charge',v:[1,1,2,2],sub:v=>`Throws ${v+1} Frag Charges at once`},
+    split:{slot:'delivery',name:'Shrapnel',v:[3,4,5,6],sub:v=>`Frag Charges spray ${v} shards when they blow`}}},
+  beam:{starter:'rail',pl:'Lancet slugs',members:['rail'],mods:{
+    hot:{slot:'power',name:'Hot Slugs',v:[.25,.4,.6,.9],sub:v=>`Lancet Rifle +${v*100|0}% damage`},
+    extra:{slot:'power',name:'Third Round',v:[1,1,2,2],sub:v=>`Lancet Rifle fires ${2+v} slugs a turn`},
+    pierce:{slot:'delivery',name:'Piercing',v:[1,1,2,3],sub:v=>`Lancet slugs pass through ${v} trooper${v>1?'s':''}`},
+    ricochet:{slot:'delivery',name:'Ricochet',v:[1,1,2,3],sub:v=>`Lancet slugs bounce off stone ${v} time${v>1?'s':''}`}}}};
+for(const f of Object.values(GT_FAMS))Object.assign(f.mods,GT_FX);
+const GT_MODW={hail:1.5,bomb:{r:18,dmg:15},shard:{r:16,dmg:13},pullR:2.4};
 const GT_BOMB=Object.assign({},WP.mortar,{id:'gtbomb',name:'Bomblet',wind:false,r:GT_MODW.bomb.r,dmg:GT_MODW.bomb.dmg});
-const gtMod=slot=>GT.mods&&GT.mods[slot];const gtModV=m=>GT_MODS[m.id].v[m.tier];
-function gtShellPre(p){if(!p.owner||p.owner.team!==GT.me||!GT_SHELLS.includes(p.w.id)||!GT.mods)return null;
-  const starter=p.w.id==='mortar',pw=starter&&gtMod('power'),ef=gtMod('effect'),dl=gtMod('delivery');
-  const g={d:1,r:1,k:1,eff:ef,bomb:p.w.id==='gtbomb',cluster:starter&&dl&&dl.id==='cluster'?gtModV(dl):0,hail:!!(dl&&dl.id==='cluster'&&ef&&ef.id==='frost')};
-  if(pw){const v=gtModV(pw);if(pw.id==='heavy')g.d=1+v;else if(pw.id==='wide')g.r=1+v;else g.k=1+v}
-  return(g.eff||g.cluster||pw)?g:null}
-function gtShellPost(p,g){const R=(p.w.r||30)*g.r;
-  if(g.eff){const v=gtModV(g.eff);
-    if(g.eff.id==='fire')for(let i=0;i<v;i++)fires.push({x:p.x+rnd(-R*.8,R*.8),y:p.y-rnd(4,16),vy:-rnd(40,150),air:true,life:rnd(9,13),tick:rnd(0,.5)});
-    else if(g.eff.id==='frost'){for(const t of troopers)if(t.alive&&t.team===GT.foe&&Math.hypot(t.x-p.x,t.y-12-p.y)<R*1.25*v){t.stag=true;t.gtFrost=1}
-      for(let i=0;i<18;i++)parts.push({k:'spark',x:p.x+rnd(-R,R),y:p.y-rnd(0,R*.8),vx:rnd(-40,40),vy:rnd(-60,10),life:rnd(.4,.8),max:.8,c:[190,235,255]})}
-    else if(g.eff.id==='pull')for(const t of troopers){if(!t.alive||t.team!==GT.foe)continue;const dx=p.x-t.x,dy=p.y-t.y,d=Math.hypot(dx,dy);
-      if(d>R&&d<R*GT_MODW.pullR){shove(t,dx/d*v,Math.min(-60,dy/d*v*.6));t.air=true}}}
-  if(g.cluster&&!g.bomb){for(let i=0;i<g.cluster;i++){const a=-Math.PI/2+(i-(g.cluster-1)/2)*.45+rnd(-.12,.12),sp=rnd(220,300);
-    projs.push({w:GT_BOMB,x:p.x,y:p.y-8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,owner:p.owner,age:0,fuse:0,rest:false})}}}
-// a mod offer for the floor pick: a random mod at a rolled rarity, or the next rarity up of one you already hold
-function gtModOffer(skip){const odds=GT_TIER_ODDS[Math.min(2,GT.floor-1)];const ids=Object.keys(GT_MODS).filter(id=>!skip.includes(id));if(!ids.length)return null;
-  const id=ids[Math.floor(Math.random()*ids.length)],M=GT_MODS[id],cur=GT.mods[M.slot];let r=Math.random()*100,tier=0;for(let i=0;i<4;i++){if(r<odds[i]){tier=i;break}r-=odds[i]}
+const GT_SHARD=Object.assign({},WP.mortar,{id:'gtshard',name:'Shard',wind:false,r:GT_MODW.shard.r,dmg:GT_MODW.shard.dmg});
+const gtFamOf=id=>Object.keys(GT_FAMS).find(k=>GT_FAMS[k].members.includes(id));
+const gtM=(fam,slot)=>GT.mods&&GT.mods[fam]&&GT.mods[fam][slot];
+const gtV=(fam,m)=>GT_FAMS[fam].mods[m.id].v[m.tier];
+const gtMine=o=>!!(S.cfg&&S.cfg.gaunt&&GT&&GT.mods&&o&&o.team===GT.me);
+function gtShellPre(p){if(!gtMine(p.owner))return null;const fam=gtFamOf(p.w.id);if(!fam)return null;
+  const starter=p.w.id===GT_FAMS[fam].starter,pw=starter&&gtM(fam,'power'),ef=gtM(fam,'effect'),dl=starter&&gtM(fam,'delivery');
+  const g={fam,d:1,r:1,k:1,eff:ef,split:0,hail:fam==='shell'&&!!(gtM('shell','delivery')&&gtM('shell','delivery').id==='cluster'&&ef&&ef.id==='frost')};
+  if(dl&&(dl.id==='cluster'||dl.id==='split'))g.split=gtV(fam,dl),g.splitW=dl.id==='cluster'?GT_BOMB:GT_SHARD;
+  if(pw){const v=gtV(fam,pw);if(pw.id==='heavy'||pw.id==='packed')g.d=1+v;else if(pw.id==='wide')g.r=1+v;else if(pw.id==='concuss')g.k=1+v}
+  return(g.eff||g.split||pw)?g:null}
+function gtEffectAt(fam,ef,x,y,R,victim){const v=gtV(fam,ef);
+  if(ef.id==='fire')for(let i=0;i<v;i++)fires.push({x:x+rnd(-R*.8,R*.8),y:y-rnd(4,16),vy:-rnd(40,150),air:true,life:rnd(9,13),tick:rnd(0,.5)});
+  else if(ef.id==='frost'){for(const t of troopers)if(t.alive&&t.team===GT.foe&&(t===victim||Math.hypot(t.x-x,t.y-12-y)<R*1.25*v)){t.stag=true;t.gtFrost=1}
+    for(let i=0;i<14;i++)parts.push({k:'spark',x:x+rnd(-R,R),y:y-rnd(0,R*.8),vx:rnd(-40,40),vy:rnd(-60,10),life:rnd(.4,.8),max:.8,c:[190,235,255]})}
+  else if(ef.id==='pull')for(const t of troopers){if(!t.alive||t.team!==GT.foe)continue;const dx=x-t.x,dy=y-t.y,d=Math.hypot(dx,dy);
+    if(d>R&&d<Math.max(60,R*GT_MODW.pullR)){shove(t,dx/d*v,Math.min(-60,dy/d*v*.6));t.air=true}}}
+function gtShellPost(p,g){const R=(p.w.r||30)*g.r;if(g.eff)gtEffectAt(g.fam,g.eff,p.x,p.y,R);
+  if(g.split)for(let i=0;i<g.split;i++){const shard=g.splitW===GT_SHARD,a=shard?(i%2?0:Math.PI)+(i%2?-1:1)*rnd(.25,.7):-Math.PI/2+(i-(g.split-1)/2)*.45+rnd(-.12,.12),sp=shard?rnd(200,280):rnd(220,300);
+    projs.push({w:g.splitW,x:p.x,y:p.y-8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,owner:p.owner,age:0,fuse:0,rest:false})}}
+// Twin Charge: extra frags leave with the first, a little shorter and longer
+function gtTwin(p){if(p.w.id!=='frag'||!gtMine(p.owner))return;const dl=gtM('charge','delivery');if(!dl||dl.id!=='twin')return;const n=gtV('charge',dl);
+  for(let i=0;i<n;i++){const k=i%2?1.15:.82,a=(i%2?-1:1)*.08;const c=Math.cos(a),sn=Math.sin(a);projs.push({...p,vx:(p.vx*c-p.vy*sn)*k,vy:(p.vx*sn+p.vy*c)*k,fuse:p.fuse+.15*(i+1)})}}
+// the Lancet: power, piercing, ricochet, and the effect on each slug
+function gtShots(w){let n=w.shots||1;if(w.id==='rail'&&gtMine(S.active)){const pw=gtM('beam','power');if(pw&&pw.id==='extra')n+=gtV('beam',pw)}return n}
+function gtRail(t,ox,oy,dx,dy){const pw=gtM('beam','power'),dl=gtM('beam','delivery'),ef=gtM('beam','effect');
+  const d=1+(pw&&pw.id==='hot'?gtV('beam',pw):0);let left=dl?gtV('beam',dl):0;const hit=new Set();let x=ox,y=oy,len=720;
+  for(let seg=0;seg<6&&len>20;seg++){let r=ray(t,x,y,dx,dy,len);
+    while(r.victim&&hit.has(r.victim)){const v=r.victim;r=ray(t,v.x+dx*10,v.y-12+dy*10,dx,dy,Math.max(10,len-Math.hypot(v.x-x,v.y-12-y)-10))}
+    tracers.push({x0:x,y0:y,x1:r.x,y1:r.y,life:.35,max:.35,col:TEAM[t.team].rgb,w:1.8});if(seg===0)muzzle(ox,oy,TEAM[t.team].col);
+    if(r.barrel)ignite(r.barrel);if(r.sentry)hurtSentry(r.sentry,8);if(r.victim){hit.add(r.victim);hurt(r.victim,Math.round(8*d))}
+    if(r.solid||r.victim){explode(r.x,r.y,15,Math.round(22*d));if(ef)gtEffectAt('beam',ef,r.x,r.y,15,r.victim)}
+    len-=Math.hypot(r.x-x,r.y-y);
+    if(dl&&dl.id==='pierce'&&r.victim&&left>0){left--;x=r.victim.x+dx*8;y=r.victim.y-12+dy*8;continue}
+    if(dl&&dl.id==='ricochet'&&r.solid&&!r.victim&&left>0){left--;const sx=isSolid(Math.round(r.x-dx*4),Math.round(r.y)),sy=isSolid(Math.round(r.x),Math.round(r.y-dy*4));
+      if(sx&&!sy)dy=-dy;else if(sy&&!sx)dx=-dx;else{dx=-dx;dy=-dy}
+      x=r.x+dx*4;y=r.y+dy*4;len=Math.max(len,320);continue}
+    break}}
+// a mod offer for the floor pick: a random family and mod at a rolled rarity, or the next rarity up of one you already hold
+function gtModOffer(skip){const odds=GT_TIER_ODDS[Math.min(2,GT.floor-1)];const all=[];for(const fam in GT_FAMS)for(const id in GT_FAMS[fam].mods)if(!skip.includes(fam+id))all.push([fam,id]);if(!all.length)return null;
+  const[fam,id]=all[Math.floor(Math.random()*all.length)],F=GT_FAMS[fam],M=F.mods[id],own=GT.mods[fam]||(GT.mods[fam]={}),cur=own[M.slot];
+  let r=Math.random()*100,tier=0;for(let i=0;i<4;i++){if(r<odds[i]){tier=i;break}r-=odds[i]}
   if(cur&&cur.id===id){if(cur.tier>=3)return null;tier=Math.max(tier,cur.tier+1)}
-  const combo=(id==='frost'&&GT.mods.delivery&&GT.mods.delivery.id==='cluster')||(id==='cluster'&&GT.mods.effect&&GT.mods.effect.id==='frost')?' · completes HAILSTORM':'';
-  const T=GT_TIERS[tier],swap=cur&&cur.id!==id?` · replaces ${GT_MODS[cur.id].name}`:cur?' · upgrade':'';
-  return{id,mod:true,tier,col:T.c,name:`${M.name}`,tag:`${T.n} ${M.slot}`,sub:M.sub(M.v[tier])+swap+combo,go:()=>{GT.mods[M.slot]={id,tier}}}}
-function gtModLine(){const L=['power','delivery','effect'].map(s=>{const m=GT.mods[s];return m?GT_MODS[m.id].name+' ('+GT_TIERS[m.tier].n+')':null}).filter(Boolean);
-  const hail=GT.mods.delivery&&GT.mods.delivery.id==='cluster'&&GT.mods.effect&&GT.mods.effect.id==='frost';return L.length?'Pyre Mortar: '+L.join(' · ')+(hail?' · HAILSTORM: frozen Effigies take +50% from shells':''):''}
+  const combo=fam==='shell'&&((id==='frost'&&own.delivery&&own.delivery.id==='cluster')||(id==='cluster'&&own.effect&&own.effect.id==='frost'))?' · completes HAILSTORM':'';
+  const T=GT_TIERS[tier],swap=cur&&cur.id!==id?` · replaces ${F.mods[cur.id].name}`:cur?' · upgrade':'';
+  return{id:fam+id,mod:true,tier,col:T.c,name:M.name,tag:`${T.n} · ${WP[F.starter].name} ${M.slot}`,sub:M.sub(M.v[tier],F)+swap+combo,go:()=>{own[M.slot]={id,tier}}}}
+function gtModLine(){const out=[];for(const fam in GT_FAMS){const o=GT.mods[fam];if(!o)continue;const F=GT_FAMS[fam];
+  const L=['power','delivery','effect'].map(sl=>o[sl]?F.mods[o[sl].id].name+' ('+GT_TIERS[o[sl].tier].n+')':null).filter(Boolean);if(!L.length)continue;
+  out.push(WP[F.starter].name+': '+L.join(' · ')+(fam==='shell'&&o.delivery&&o.delivery.id==='cluster'&&o.effect&&o.effect.id==='frost'?' · HAILSTORM':''))}return out.join('\n')}
+const gtModded=()=>GT&&GT.mods&&Object.values(GT.mods).some(o=>o&&(o.power||o.delivery||o.effect));
 const GT_PICKS=[
   {id:'rites',name:'Last Unction',sub:'Every trooper +40 HP, up to 100',ok:()=>GT.roster.some(r=>r.hp<100),go:()=>GT.roster.forEach(r=>r.hp=Math.min(100,r.hp+40))},
   {id:'ceramite',name:'Ceramite Plate',sub:'Every trooper +25 HP, past full',go:()=>GT.roster.forEach(r=>r.hp+=25)},
@@ -4976,7 +5014,7 @@ function gtCrate(c,t){GT.found++;sparks(c.x,c.y-8,16);sfx('pickup');flashes.push
       {name:'Ceramite',sub:`${t.name} +20 HP, past full`,go:()=>{t.hp+=20;say('+20 HP',CRATE.med.col)}}];
     gtCard('Medicae crate',t.name+' · '+t.hp+' HP',opts,CRATE.med.col);return}
   if(c.type==='heavy'){gtCard('Wrath crate','',gtRoll(GT_WRATH,2).map(id=>({name:WP[id].name,sub:WP[id].desc||'',go:()=>give(id,1)})),CRATE.heavy.col);slowmo(.35);return}
-  {const lean=GT.mods&&(GT.mods.power||GT.mods.delivery||GT.mods.effect)&&Math.random()<.6,pool=lean?GT_ARMS.filter(a=>a[0]!=='buster'):GT_ARMS,ro=gtRoll(pool,lean?2:3);if(lean)ro.unshift(GT_ARMS.find(a=>a[0]==='buster'));
+  {const so=GT.mods&&GT.mods.shell,lean=so&&(so.power||so.delivery||so.effect)&&Math.random()<.6,pool=lean?GT_ARMS.filter(a=>a[0]!=='buster'):GT_ARMS,ro=gtRoll(pool,lean?2:3);if(lean)ro.unshift(GT_ARMS.find(a=>a[0]==='buster'));
   gtCard('Arms crate',gtModLine(),ro.map(([id,n])=>({name:WP[id].name+(n>1?' ×'+n:''),sub:WP[id].desc||'',go:()=>give(id,n)})),CRATE.arms.col)}}
 const gtTxt=v=>typeof v==='function'?v():v;
 function gtPick(){if(!GT||S.phase!=='over')return;const pool=GT_PICKS.filter(p=>!p.ok||p.ok()),pick=[];
@@ -5002,7 +5040,7 @@ function gtEnd(won){setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#
   $('#ov').hidden=true;$('#pause').hidden=true;E.hidden=false;document.body.classList.add('intitle');closeArsenal();
   E.classList.remove('reveal');void E.offsetWidth;E.classList.add('reveal');$('#eAgain').focus()}
 $('#tgAsc').addEventListener('click',()=>{initAudio();gtStart()});
-window.__GT=()=>GT;window.__GTF=()=>gtFloor();// for tools/test
+window.__GT=()=>GT;window.__GTF=()=>gtFloor();window.__GTRAIL=(x,y,dx,dy)=>gtRail(S.active,x,y,dx,dy);// for tools/test
 // the Warden's circle, a halo on the Warden, and the run line at the top
 function drawGauntFx(){gtKneelBtn();if(!(S.cfg&&S.cfg.gaunt&&GT)||S.phase==='title')return;const k=scale;ctx.save();gtGraveGlow(k);
   for(const t of troopers){if(!t.gtFrost)continue;if(!t.alive||!t.stag&&S.active!==t){t.gtFrost=0;continue}const sx=(t.x-cam.x)*k,sy=(t.y-14-cam.y)*k;ctx.globalAlpha=.5+.2*Math.sin(time*4);ctx.strokeStyle='#bfeaff';ctx.lineWidth=1.5;
