@@ -126,6 +126,18 @@ def regression(pg):
       }
       check(s.phase==='over'&&gt.lift,'survive six turns');
     }""")
+    # (21 Dec) Undertow: a visible implosion just after the blast that hauls Effigies back toward the crater
+    pg.evaluate("""()=>{
+      const run=tier=>{start(1,'bridge',41000,'');g.testClear();g.testFlat(30,950,355);
+        const foe=g.troopers.find(t=>t.alive&&t.team===gt.foe),me=s.active;
+        for(const t of g.troopers)if(t!==foe&&t!==me)t.alive=false;
+        Object.assign(me,{x:80,y:354});Object.assign(foe,{x:400,y:354,vx:0,vy:0,hp:999});gt.mods.mortar=tier===null?[]:[{id:'pull',tier}];
+        s.phase='resolve';s.fired=true;s.moved=true;s.locked=true;
+        a.detonate({w:g.WP.mortar,x:450,y:352,owner:me,vx:0,vy:0,age:1});
+        const tr=[];for(let i=0;i<120;i++){f();if(i%10===0)tr.push(Math.round(foe.x))}return tr};
+      const none=run(null),pull=run(0);
+      check(pull.at(-1)>none.at(-1)+25,'Undertow hauls back '+JSON.stringify([none,pull]))
+    }""")
     pg.evaluate("""()=>{
       start(1,'bridge',41000,'meteor');
       g.testClear();g.testFlat(30,950,355);

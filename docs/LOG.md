@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Undertow fixed and shown; rarity moved top right (branch `ascent`)
+
+- **Jarred:** does Undertow work, when does the pull happen, is it visual like the Void Orb? Move rarity to the top right, smaller, so the weapon name is clearer.
+- **Undertow didn't really work.** Its pull fired in the same instant as the blast's own outward shove and mostly lost (a Common Undertow left an Effigy thrown further out than no mod at all), and it had no visual. Now a blast with Undertow throws Effigies *inward*: the shockwave is reversed for them (not the Bellwarden), capped so they land near the crater rather than flying out the far side, scaled by tier (`GT_MODW.pullK`: 50 / 70 / 93 / 123%). A dark sump-coloured ring closes on the crater as it happens (`GT_PULLS`, `gtPullFx`). On a direct hit (Lancet and its kind) there's no blast to reverse, so it still hauls nearby Effigies in. New check in `ascent.py` on flat ground: with Undertow the Effigy ends up nearer the blast.
+- **Cards:** a mod's weapon is now the outlined chip beside MOD; rarity sits small in the top-right corner in its colour.
+
+---
+
 ## 2026-12-21 · Claude · Choices say what they are (branch `ascent`)
 
 - **Jarred:** say clearly whether a choice is a mod, a relic, etc., or style them so it's instantly clear. (His Ruin-then-mod start was the earlier link; the current build goes Oath → floor 1.)
