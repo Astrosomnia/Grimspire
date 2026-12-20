@@ -57,12 +57,12 @@ Every Ascent floor is a **template** crossed with a **fight type** (Purge, Hunt,
 | **The Climb** | You start low by the water; a staircase of 3–5 towers rises away from you (top 110–150 px from the sky line, bottom 330–370), joined by a diagonal (fallen span, buttress, stair ramp), a raised nave or a bare gap | Peons on the middle steps or near the top; shooters on the top two, the strongest (Prior, Bellwarden) on the top | Tide; Grapnel, pack and Fabricator; Death From Above in reverse | Undermine the towers, drop the joins, shoot up from the low ground | Built |
 | **The Island** | Small, tight, water all round | Everyone close | Ring-outs, Undertaker | Fight at the waterline or hold the middle | Idea |
 | **The Pillars** | Ossuary of columns, low arches, barrels | Scattered among the pillars | Ricochet, chain reactions | Bring the roof down | Idea |
-| **The Room** | A sealed interior from the building lab (rooms, stairs, floors) | Floors and stairwells | Breaching, close quarters | Blow through walls and floors | Next |
+| **The Keep** (was "the Room") | One great keep across ~3/4 of the map: three storeys of rooms (partitions with doorways), a stairwell at alternate ends, sometimes a broken floor, slit windows, doors at both ends, one or two breaches in the roof | You start in a ground-floor room at one end; Peons in rooms on your half or the far half; shooters on the far half, the strongest on the top floor | Direct fire, banks, breaching; lobs hit the ceiling | Blow through walls and floors, lob through a roof breach, go out the door and round | Built (V1, procedural; the Building lab's parts later) |
 | **Open** | The normal generator | Grouped near something to exploit | Anything | Everything | Built |
 
 How it works: the Ascent sets `GEN_TPL` before generating; the generator builds the bones and records them in `NS.tpl`; `tplSpot(role)` finds a standing spot for a role; `tplRole(effigy)` deals roles. Templates are weighted per floor (`GT_TPLS`) and can be forced per floor (`GT_TPL_FLOOR`) or from the test panel.
 
-**How a template is chosen (21 Dec):** random with rules. Never the same template twice in a row; a named template at most twice a run (Open has no cap); the two roads offered always differ; some fights lean to the ground that suits them (`GT_TPL_LEAN`: Tide to the Climb ×2.5, Hunt to the Bridge ×1.5, the Bellwarden to either ×1.3). Floor 4 rolls its template too.
+**How a template is chosen (21 Dec):** random with rules. Never the same template twice in a row; a named template at most twice a run (Open has no cap); the two roads offered always differ; some fights lean to the ground that suits them (`GT_TPL_LEAN`: Tide to the Climb ×2.5 and away from the Keep ×0.5, Hunt to the Bridge and the Keep ×1.5, the Bellwarden to the Bridge or Climb ×1.3 and never the Keep, whose ceiling is too low for it). Floor 4 rolls its template too.
 
 ## Four systems
 

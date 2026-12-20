@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · The Keep (Room template V1) (branch `ascent`)
+
+- **Jarred:** a V1 of the enclosed room.
+- **The Keep (`GEN_TPL='room'`, ruins terrain, `keep()` beside `tenement()`):** one keep across about three quarters of the map, three storeys 96 px high. Each storey has one or two partitions with a doorway at the floor; a stairwell at alternate ends; sometimes a broken hole in a floor; slit windows; doors at both ends of the ground floor; one or two breaches in the roof so lobs can still get in. Dark back wall, lamps, hanging lights. `NS.tpl={kind:'room',rooms,base,fh,fl,start}`.
+- **Roles:** squad in the ground-floor room at the start end; Peons in rooms on your half (55%) or the far half; shooters on the far half, the Prior on the top floor.
+- **Rules:** Hunt leans to the Keep (×1.5), the Tide away from it (×0.5), and the Bellwarden never goes there (too tall for 96 px storeys). Brief: "Rooms under a roof. Lobs hit the ceiling; shoot straight, bank, or blow through the walls."
+- **Fix (all templates):** `tplStands` scanned every other pixel row, so floors on an odd row were missed and squads got scattered. It now scans every row.
+- **Checked:** renders on floors 1–3; squad lands together in its room; the machine played all four floors (boss forced) with no errors; map hashes and sim unchanged.
+- **Next:** draw it with the Building lab's parts instead of plain masonry; more room shapes (a long hall, a tower of rooms).
+
+---
+
 ## 2026-12-21 · Claude · The Climb template; templates chosen by rules (branch `ascent`)
 
 - **Jarred:** next step is more map types, randomly dispersed. Started with the Climb.

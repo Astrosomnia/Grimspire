@@ -445,7 +445,7 @@ body.intitle #dbg{display:none}
         <div style="display:grid;gap:6px;margin-top:8px">
           <label>Build <select id="gtDevBuild"><option value="">None (normal run)</option><option value="kin">The Kineticist</option><option value="drown">The Drowned</option><option value="exec">The Executioner</option><option value="meteor">The Meteor</option><option value="demo">The Demolitionist</option></select></label>
           <label>Floor <select id="gtDevFloor"><option value="1">1 · Purge</option><option value="2">2 · Hunt</option><option value="3">3 · Tide</option><option value="4">4 · The Bellwarden</option></select></label>
-          <label>Template <select id="gtDevTpl"><option value="">Random</option><option value="bridge">The Bridge</option><option value="climb">The Climb</option><option value="open">Open (normal map)</option></select></label>
+          <label>Template <select id="gtDevTpl"><option value="">Random</option><option value="bridge">The Bridge</option><option value="climb">The Climb</option><option value="room">The Keep</option><option value="open">Open (normal map)</option></select></label>
           <label><input type="checkbox" id="gtDevGroup" checked> Group the Effigies (2–3 together, near something to exploit)</label>
           <button class="go alt" id="gtDevGo" type="button">Start test<span>Skips the starting pick. Full squad, the whole build</span></button>
         </div></details>
@@ -806,7 +806,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
   const MK=W/W0,nW=(n,min=0)=>Math.max(min,Math.round(n*MK));
   // half of all maps are the drowned district; the rest share the generated layouts as before
   // layout weights: the drowned district comes up more often than any one other, not half the time (Jarred, 3 Nov)
-  const LW=[['drowned',1.75],['spires',1],['islands',1],['canyon',1],['ruins',1]],L0=(()=>{let u=Math.random()*LW.reduce((a,o)=>a+o[1],0);for(const[l,k]of LW){u-=k;if(u<0)return l}return'ruins'})(),L=LABT?'ruins':(NS.drowned||GEN_TPL==='bridge'||GEN_TPL==='climb')?'drowned':L0;S.layout=L;
+  const LW=[['drowned',1.75],['spires',1],['islands',1],['canyon',1],['ruins',1]],L0=(()=>{let u=Math.random()*LW.reduce((a,o)=>a+o[1],0);for(const[l,k]of LW){u-=k;if(u<0)return l}return'ruins'})(),L=LABT?'ruins':(NS.drowned||GEN_TPL==='bridge'||GEN_TPL==='climb')?'drowned':GEN_TPL==='room'?'ruins':L0;S.layout=L;
   const base=L==='islands'?H*.8:L==='canyon'?H*.56:H*.66, amp=L==='islands'?.55:L==='canyon'?1.2:1;
   const p=Array.from({length:5},()=>rnd(0,9)),ccx=rnd(.4,.6)*W,cwid=rnd(80,120);
   const hs=new Float32Array(W+1);
@@ -1000,6 +1000,43 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
       if(ga&&((ga<0&&bite>x0+10)||(ga>0&&bite+bw<x1-10)))gargoyle(gg,ga<0?x0:x1,top+6,ga)});
     for(let k=0;k<fl;k++)if(Math.random()<.75)hangs.push({cx:x0+w*rnd(.4,.6),cy:k===fl-1?top-14:base-(k+1)*fh-4});
     (genTerrain.blds=genTerrain.blds||[]).push({x0,x1,base,fh,fl,side0});occ.push([x0-10,x1+10])};
+  // (21 Dec) THE ROOM (Ascent template): one great keep across most of the map, three storeys of rooms. Partition walls with
+  // doorways, a stairwell at alternate ends, sometimes a broken floor, slit windows, and one or two breaches in the roof so
+  // a lob can still find a way in. A ceiling over everything else: direct fire, banks and breaching. Records NS.tpl.
+  const keep=()=>{const w=Math.min(Math.round(W*.76),W-200),x0=Math.round(W/2-w/2),x1=x0+w,fl=3,fh=96,sl=10,wl=14,gw=84,pw=12,dh=44,
+      hs=[];for(let x=x0;x<=x1;x+=4)hs.push(hAt(x));hs.sort((a,b)=>a-b);const gb=hs[hs.length-1],
+      base=Math.round(Math.max(fl*fh+wl+70,Math.min(hs[hs.length>>1],sump-34))),top=base-fl*fh-wl,inL=x0+wl,inR=x1-wl,side0=Math.random()<.5?1:-1,rooms=[],holes=[];
+    // partitions per storey, kept clear of the stairwells
+    const parts=[];for(let k=0;k<fl;k++){const n=w>1100?2:w>700?(Math.random()<.6?2:1):1,lo=inL+gw+40,hi=inR-gw-40,xs=[];
+      for(let i=0;i<n;i++){const c=lo+(hi-lo)*(i+1)/(n+1)+rnd(-50,50);xs.push(Math.round(c))}parts.push(xs);
+      const cuts=[inL,...xs.flatMap(x=>[x,x+pw]),inR];for(let i=0;i<cuts.length;i+=2)rooms.push({f:k,x0:cuts[i],x1:cuts[i+1]})}
+    backWall(inL,top+wl,inR-inL,base-top-wl,'#14161d');
+    for(const r of rooms)if(Math.random()<.85)glowWin(rnd(r.x0+10,Math.max(r.x0+12,r.x1-24)),base-r.f*fh-62,10,16);
+    both(gg=>{gg.fillRect(x0,base,w,Math.max(26,gb-base+30));gg.fillRect(x0,top,w,base-top);
+      gg.globalCompositeOperation='destination-out';gg.fillRect(inL,top+wl,inR-inL,base-top-wl);
+      // ground-floor doors at both ends, clear of rock outside
+      gg.fillRect(x0-1,base-dh,wl+2,dh);gg.fillRect(x1-wl-1,base-dh,wl+2,dh);gg.fillRect(x0-24,base-dh,24,dh);gg.fillRect(x1,base-dh,24,dh);
+      gg.globalCompositeOperation='source-over';
+      for(let k=0;k<fl;k++){const yb=base-k*fh,yt=yb-fh;
+        // partitions with a doorway at the floor
+        for(const px of parts[k])gg.fillRect(px,yt+(k===fl-1?wl:sl),pw,yb-yt-(k===fl-1?wl:sl)-dh);
+        if(k===0)continue;const sd=k%2?side0:-side0,n=16,rise=fh/n,run=(gw-6)/n;
+        // floor slab with the stairwell gap at one end, and sometimes a broken hole further along
+        if(sd<0)gg.fillRect(inL+gw,yb,inR-inL-gw,sl);else gg.fillRect(inL,yb,inR-inL-gw,sl);
+        for(let i=0;i<n;i++){const sy=yb+fh-(i+1)*rise;if(sd<0)gg.fillRect(inL+i*run,sy,gw-i*run,rise+1);else gg.fillRect(inR-gw,sy,gw-i*run,rise+1)}
+        if(Math.random()<.55){const hw=rnd(34,56),hx=rnd(inL+gw+60,inR-gw-60-hw);holes.push([hx,yb,hw]);
+          gg.globalCompositeOperation='destination-out';poly(gg,[[hx,yb-1],[hx+hw*.3,yb+sl+2],[hx+hw*.7,yb+sl+1],[hx+hw,yb-1]]);gg.globalCompositeOperation='source-over'}}
+      gg.globalCompositeOperation='destination-out';
+      // slit windows on the outer walls, one or two per storey
+      for(let k=0;k<fl;k++){const wy=base-k*fh-58;gg.fillRect(x0-1,wy,wl+2,16);gg.fillRect(x1-wl-1,wy,wl+2,16)}
+      // one or two breaches in the roof
+      const nb=Math.random()<.5?2:1;for(let i=0;i<nb;i++){const bw=rnd(50,90),bx=x0+w*(nb===1?rnd(.35,.6):i?rnd(.6,.78):rnd(.22,.4));
+        poly(gg,[[bx,top-8],[bx+bw*.2,top+wl+rnd(2,10)],[bx+bw*.5,top+wl+rnd(0,5)],[bx+bw*.8,top+wl+rnd(2,12)],[bx+bw,top-8]])}
+      gg.globalCompositeOperation='source-over';for(let k=x0;k<x1-4;k+=16)gg.fillRect(k,top-6,8,6);
+      pinnacle(gg,x0+4,top-6,22);pinnacle(gg,x1-4,top-6,22);gargoyle(gg,x0,top+8,-1);gargoyle(gg,x1,top+8,1)});
+    for(const r of rooms)if(Math.random()<.6)hangs.push({cx:(r.x0+r.x1)/2+rnd(-30,30),cy:base-(r.f+1)*fh+sl+6});
+    (genTerrain.blds=genTerrain.blds||[]).push({x0,x1,base,fh,fl,side0});occ.push([x0-10,x1+10]);used.push(W/2);
+    NS.tpl={kind:'room',x0,x1,base,fh,fl,sl,rooms,start:Math.random()<.5?-1:1,holes}};
 
   // (16 Nov, test/storey-height) the building lab's bay grid in the game: the same 4-bay building at a 128 and a 160 art px storey.
   // Bay 128 art = 69 px, pier 24 = 13, slab 16 = 9. Stair, ladders (rungs 30 px apart), doors 40, windows, a terrace door, crenels.
@@ -1053,6 +1090,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
   // (13 Nov, Jarred) no more facades: near-black back slabs that the lit look draws as solid towers in front of the skyline.
   // Fewer tenements; a building only goes where it fits clean (flatX)
   if(LABT)labTest();
+  else if(GEN_TPL==='room')keep();
   else if(L==='ruins'){twinTowers();if(Math.random()<.45*MK)twinTowers();for(let i=0,n=nW(1+(Math.random()<.5?1:0),1);i<n;i++)tenement()}
   else if(L==='spires'){if(Math.random()<.5)tenement();if(Math.random()<.5*MK)twinTowers()}
   else if(L==='drowned'){sump=Math.round(H*.6);
@@ -4872,8 +4910,8 @@ const GT_FIGHTS={
     sub:'The Bellwarden. Bring it down. Stay out of the circle',how:['Bring down the Bellwarden. Its escorts don\'t need clearing.','It stomps, then opens up with its rotary gun or a rocket volley. Before each machine turn it marks one of yours with a red circle: the toll falls there next.','Its rocket pods and rotary gun can be shot off. Strip all three and it rages: it leaps at you and slams.']}};
 const GT_STAGES=4;
 const GT_REWARDS={doc:{name:'Doctrine',col:'#ffd76a'},mod:{name:'Forge',col:'#ff7a3d'},arms:{name:'Arms',col:'#8fb3dc'},rites:{name:'Rites',col:'#a0ff46'}};
-const GT_TPLN={bridge:'The Bridge',climb:'The Climb',open:'Open ground'};
-const GT_TPLHOW={bridge:'The Bridge: most of them are out on the span. Piers hold it up.',climb:'The Climb: you start by the water. They hold the steps above you. Grapnel, pack, or build your way up.',open:''};
+const GT_TPLN={bridge:'The Bridge',climb:'The Climb',room:'The Keep',open:'Open ground'};
+const GT_TPLHOW={bridge:'The Bridge: most of them are out on the span. Piers hold it up.',climb:'The Climb: you start by the water. They hold the steps above you. Grapnel, pack, or build your way up.',room:'The Keep: rooms under a roof. Lobs hit the ceiling; shoot straight, bank, or blow through the walls.',open:''};
 // a route: a fight type on a template, and what clearing it pays
 function gtRoute(stage,type,reward,avoid){const F=GT_FIGHTS[type];return Object.assign({},F,{foes:F.foes(stage),diff:stage<=1?'recruit':'inquisitor',tpl:GT_DEV.tpl||gtPickTpl(type,avoid,stage),reward:stage>=GT_STAGES?null:reward})}
 const gtL=()=>GT.plan[GT.floor-1];
@@ -5346,17 +5384,17 @@ function gtNear(a,taken){for(let k=0;k<80;k++){const x=a.x+rnd(-70,70);for(let y
    "it's a bridge" without ever seeing the same bridge twice. A template sets up a likely punchline, never the only one:
    Effigies are dealt to roles with some randomness, and the generator's dressing, crates and the destructible stone
    leave other ways in. 'open' is the normal generator with grouped placement. */
-const GT_TPLS={bridge:1,climb:1,open:1};// weights per floor
+const GT_TPLS={bridge:1,climb:1,room:1,open:1};// weights per floor
 const GT_TPL_FLOOR=[null,null,null,null];// set a template per floor to force it
 // (21 Dec) Random with rules: never the same template twice in a row, a named template at most twice a run, the two roads
 // offered always differ, and some fights lean to the ground that suits them (the Tide to the Climb).
-const GT_TPL_LEAN={tide:{climb:2.5},hunt:{bridge:1.5},boss:{climb:1.3,bridge:1.3}};
+const GT_TPL_LEAN={tide:{climb:2.5,room:.5},hunt:{bridge:1.5,room:1.5},boss:{climb:1.3,bridge:1.3,room:0}};
 function gtPickTpl(type,avoid=[],stage){if(GT_DEV.tpl)return GT_DEV.tpl;const f=GT_TPL_FLOOR[(stage||GT.floor)-1];if(f)return f;
   const done=(GT.plan||[]).slice(0,(stage||GT.floor)-1).map(r=>r&&r.tpl),prev=done[done.length-1],lean=GT_TPL_LEAN[type]||{};
-  const ok=Object.keys(GT_TPLS).filter(k=>!avoid.includes(k)&&k!==prev&&(k==='open'||done.filter(d=>d===k).length<2));
-  const pool=ok.length?ok:Object.keys(GT_TPLS).filter(k=>!avoid.includes(k));if(!pool.length)return'open';
-  let sum=0;const w=pool.map(k=>{const v=GT_TPLS[k]*(lean[k]||1);sum+=v;return v});let u=Math.random()*sum;for(let i=0;i<pool.length;i++){u-=w[i];if(u<0)return pool[i]}return pool[0]}
-function tplStands(x0,x1,y0,y1,top){const out=[];for(let x=Math.max(8,x0);x<=Math.min(W-8,x1);x+=5){for(let y=Math.max(40,y0);y<Math.min(sump-6,y1);y+=2)if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)){out.push([x,y]);if(top)break}}return out}
+  const ok=Object.keys(GT_TPLS).filter(k=>lean[k]!==0&&!avoid.includes(k)&&k!==prev&&(k==='open'||done.filter(d=>d===k).length<2));
+  const pool=ok.length?ok:Object.keys(GT_TPLS).filter(k=>lean[k]!==0&&!avoid.includes(k));if(!pool.length)return'open';
+  let sum=0;const w=pool.map(k=>{const v=GT_TPLS[k]*(lean[k]??1);sum+=v;return v});let u=Math.random()*sum;for(let i=0;i<pool.length;i++){u-=w[i];if(u<0)return pool[i]}return pool[0]}
+function tplStands(x0,x1,y0,y1,top){const out=[];for(let x=Math.max(8,x0);x<=Math.min(W-8,x1);x+=5){for(let y=Math.max(40,y0);y<Math.min(sump-6,y1);y++)if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)){out.push([x,y]);if(top)break}}return out}
 function tplPick(list,taken,gap=16){const free=list.filter(p=>taken.every(o=>Math.hypot(o.x-p[0],o.y-p[1])>gap));return free.length?free[Math.floor(rnd(0,free.length))]:null}
 // where a role stands on this template
 function tplSpot(role,taken){const T=NS.tpl;if(!T)return null;
@@ -5366,6 +5404,13 @@ function tplSpot(role,taken){const T=NS.tpl;if(!T)return null;
     if(role==='low')return tplPick(tplStands(s0,s1,deck+60,sump,false),taken);
     if(role==='high'){const L=tplStands(T.far[0]-10,T.far[1]+10,40,sump,true).sort((a,b)=>a[1]-b[1]);return L.length?tplPick(L.slice(0,Math.max(1,L.length>>2)),taken):null}
     if(role==='far')return tplPick(tplStands(T.far[0]-60,T.far[1]+60,40,sump,false),taken)}
+  if(T.kind==='room'){const R=T.rooms,band=f=>[T.base-(f+1)*T.fh+T.sl,T.base-f*T.fh+2],inR=r=>{const[a,b]=band(r.f);return tplStands(r.x0+8,r.x1-8,a,b,false)},
+      side=T.start,cx=r=>(r.x0+r.x1)/2,mid=(T.x0+T.x1)/2,startR=R.filter(r=>r.f===0).sort((a,b)=>side<0?cx(a)-cx(b):cx(b)-cx(a))[0],
+      farR=R.filter(r=>r!==startR&&(cx(r)-mid)*side<=0),nearR=R.filter(r=>r!==startR&&!farR.includes(r)),pick=(rs,gap)=>{rs=rs.slice().sort(()=>Math.random()-.5);for(const r of rs){const p=tplPick(inR(r),taken,gap);if(p)return p}return null};
+    if(role==='start'){for(const r of R.filter(r=>r.f<2).sort((a,b)=>a.f-b.f||(side<0?cx(a)-cx(b):cx(b)-cx(a)))){const p=tplPick(inR(r),taken,12);if(p)return p}return null}
+    if(role==='top')return pick(farR.filter(r=>r.f===T.fl-1))||pick(farR);
+    if(role==='far')return pick(farR)||pick(nearR);
+    if(role==='near')return pick(nearR)||pick(farR)}
   if(T.kind==='climb'){const st=T.steps,n=st.length,on=(a,b,top)=>{let L=[];for(let i=a;i<=b&&i<n;i++)L=L.concat(tplStands(st[i][0]-30,st[i][1]+30,40,sump,top));return L};
     if(role==='start'){const lo=T.low,s0=st[0],x0=Math.min(lo[0],s0[0])-40,x1=Math.max(lo[1],s0[1])+40,L=tplStands(x0,x1,s0[2]-30,sump,false);return tplPick(L,taken)||tplPick(tplStands(x0-60,x1+60,40,sump,false),taken,10)}
     if(role==='top'){const L=on(n-1,n-1,true);return tplPick(L.length?L:on(n-2,n-1,false),taken)}
@@ -5373,9 +5418,9 @@ function tplSpot(role,taken){const T=NS.tpl;if(!T)return null;
     if(role==='mid')return tplPick(on(1,Math.max(1,n-2),true),taken)||tplPick(on(1,n-1,false),taken)}
   return null}
 // a role for each Effigy: Peons mostly crowd the span; shooters take the far tower, the best of them the top
-function tplRole(o){if(NS.tpl.kind==='climb'){const r=Math.random();if(o.gk==='peon')return r<.55?'mid':'high';if(o.boss||o.prior||o.warden)return'top';return r<.4?'top':r<.8?'high':'mid'}if(NS.tpl.kind==='bridge'){if(o.gk==='peon'){const r=Math.random();return r<.7?'span':r<.85?'low':'far'}if(o.boss||o.prior)return Math.random()<.6?'high':'far';return Math.random()<.5?'high':'far'}return null}
+function tplRole(o){if(NS.tpl.kind==='room'){const r=Math.random();if(o.gk==='peon')return r<.55?'near':'far';if(o.boss||o.prior||o.warden)return'top';return r<.45?'top':'far'}if(NS.tpl.kind==='climb'){const r=Math.random();if(o.gk==='peon')return r<.55?'mid':'high';if(o.boss||o.prior||o.warden)return'top';return r<.4?'top':r<.8?'high':'mid'}if(NS.tpl.kind==='bridge'){if(o.gk==='peon'){const r=Math.random();return r<.7?'span':r<.85?'low':'far'}if(o.boss||o.prior)return Math.random()<.6?'high':'far';return Math.random()<.5?'high':'far'}return null}
 function tplSquad(){const mine=troopers.filter(t=>t.team===GT.me),taken=[];for(const t of mine){const p=tplSpot('start',taken);if(!p)continue;t.x=p[0];t.y=p[1];t.vx=t.vy=0;t.air=false;taken.push(t)}
-  const T=NS.tpl,mid=T.kind==='climb'?(T.steps[T.steps.length-1][0]+T.steps[T.steps.length-1][1])/2:(T.span[0]+T.span[1])/2;for(const t of mine)t.face=t.x<mid?1:-1}
+  const T=NS.tpl,mid=T.kind==='room'?(T.x0+T.x1)/2:T.kind==='climb'?(T.steps[T.steps.length-1][0]+T.steps[T.steps.length-1][1])/2:(T.span[0]+T.span[1])/2;for(const t of mine)t.face=t.x<mid?1:-1}
 
 // between floors: claim what the route promised, then choose the next route
 function gtReward(kind,then){const pick=[],R=GT_REWARDS[kind]||GT_REWARDS.mod;
@@ -5411,7 +5456,7 @@ function gtEnd(won){setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#
   $('#ov').hidden=true;$('#pause').hidden=true;E.hidden=false;document.body.classList.add('intitle');closeArsenal();
   E.classList.remove('reveal');void E.offsetWidth;E.classList.add('reveal');$('#eAgain').focus()}
 $('#tgAsc').addEventListener('click',()=>{initAudio();gtStart()});
-window.__GT=()=>GT;window.__GTF=()=>gtFloor();window.__GTRAIL=(x,y,dx,dy)=>gtRail(S.active,x,y,dx,dy);window.__GTD=GT_DOCS;window.__GTLIFT=()=>{try{gtLiftDraw(scale);return GT.lift?"running":"done"}catch(e){return e.message}};// for tools/test
+window.__GT=()=>GT;window.__TPL=()=>{const T=NS.tpl;return T&&T.kind==="room"?{base:T.base,start:T.start,x:[T.x0,T.x1],R:T.rooms.map(r=>{const a=T.base-(r.f+1)*T.fh+T.sl,b=T.base-r.f*T.fh+2;return[r.f,Math.round(r.x0),Math.round(r.x1),tplStands(r.x0+8,r.x1-8,a,b,false).length]}),probe:(()=>{const o=[];for(let x=T.x0+30;x<T.x1;x+=60){let y=T.base-T.fh+T.sl;while(y<T.base+20&&!isSolid(x,y+1))y++;o.push([x,y,bodyClear(x,y)?1:0])}return o})()}:T};window.__GTF=()=>gtFloor();window.__GTRAIL=(x,y,dx,dy)=>gtRail(S.active,x,y,dx,dy);window.__GTD=GT_DOCS;window.__GTLIFT=()=>{try{gtLiftDraw(scale);return GT.lift?"running":"done"}catch(e){return e.message}};// for tools/test
 // the Warden's circle, a halo on the Warden, and the run line at the top
 function drawGauntFx(){gtKneelBtn();if(!(S.cfg&&S.cfg.gaunt&&GT)||S.phase==='title')return;const k=scale;ctx.save();gtGraveGlow(k);gtLiftDraw(k);
   for(const t of troopers){if(!t.gtFrost)continue;if(!t.alive||!t.stag&&S.active!==t){t.gtFrost=0;continue}const sx=(t.x-cam.x)*k,sy=(t.y-14-cam.y)*k;ctx.globalAlpha=.5+.2*Math.sin(time*4);ctx.strokeStyle='#bfeaff';ctx.lineWidth=1.5;
