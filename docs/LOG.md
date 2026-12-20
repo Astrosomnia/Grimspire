@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-20 · Claude · Full sockets: you choose what goes (branch `ascent`)
+
+- **Jarred:** a fourth mod shouldn't just replace the oldest; give the choice.
+- Offers for a full starter now say "sockets full: you pick what goes". Taking one opens a second card: "Drop <mod>" for each of the three you hold (with tier and what it does), or "Keep what I have" to leave the new one behind. Works from the floor picks and from Forge crates; in a fight the sim stays paused until you've chosen. `gtSwap`. The doc's mod section updated.
+- **Tested:** in a real render, a full Lancet, a Forge offer for Ricochet, the swap card, dropping Third Round put Ricochet in its place and unpaused; dsim identical.
+
+---
+
 ## 2026-12-20 · Claude · The Ascent: design doc, events, sockets, doctrines, Forge crates, four floors (branch `ascent`)
 
 - **Jarred:** make the doc and get into the engine (after ChatGPT's long treatise on properties, events, effects, doctrines, relics and fantasy builds); make it a four-floor run with a few kinds of engagement.

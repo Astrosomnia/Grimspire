@@ -61,7 +61,7 @@ Everything new is written as **trigger → condition → effect**, using a share
 
 ## Mods
 
-- Each starter (Pyre Mortar, Frag Charge, Lancet Rifle) has **three open sockets**. Any mod in any socket; compatible ones stack (a Lancet slug can pierce *and* ricochet; a Frag can split into twins that each throw shrapnel). The same mod again upgrades it.
+- Each starter (Pyre Mortar, Frag Charge, Lancet Rifle) has **three open sockets**. Any mod in any socket; compatible ones stack (a Lancet slug can pierce *and* ricochet; a Frag can split into twins that each throw shrapnel). The same mod again upgrades it; when the sockets are full you choose which one goes (or keep what you have).
 - **Rarity** (Common, Rare, Epic, Legendary; placeholder names) scales the count or strength of a behaviour. It shouldn't do all the work: a Common that changes what a weapon does beats a Legendary percentage.
 - **Effects spread by property.** Pyre, Frost and Undertow on the mortar apply to every *explosive projectile* you fire; on the Frag, every *thrown* charge; on the Lancet, every *direct* hit.
 - **Named combos celebrate**, they don't gate. Cluster + Frost (Hailstorm) still gets a name, but anything the sim allows is allowed.

@@ -4997,8 +4997,17 @@ function gtModOffer(skip,minTier){const odds=GT_TIER_ODDS[Math.min(3,GT.floor-1)
   const out=!cur&&L.length>=GT_SOCKETS?L[0]:null,sn=WP[st].name;
   const combo=st==='mortar'&&((id==='frost'&&L.some(m=>m.id==='cluster'))||(id==='cluster'&&L.some(m=>m.id==='frost')))?' · HAILSTORM':'';
   const T=GT_TIERS[tier];
-  return{id:st+id,mod:true,tier,col:T.c,name:M.name,tag:`${T.n} · ${sn}`,sub:(M.fx?M.sub(M.v[tier],sn):M.sub(M.v[tier]))+(cur?' · upgrade':out?` · replaces ${GT_MODS[st][out.id].name}`:'')+combo,
-    go:()=>{if(cur)cur.tier=tier;else{if(out)L.shift();L.push({id,tier})}}}}
+  return{id:st+id,mod:true,tier,col:T.c,name:M.name,tag:`${T.n} · ${sn}`,sub:(M.fx?M.sub(M.v[tier],sn):M.sub(M.v[tier]))+(cur?' · upgrade':out?' · sockets full: you pick what goes':'')+combo,
+    swap:out?{st,id,tier}:null,go:()=>{if(cur)cur.tier=tier;else if(!out)L.push({id,tier})}}}
+/* (20 Dec, Jarred) sockets full: you choose which mod to throw away, or keep what you have */
+function gtSwap(sw,done){const L=gtList(sw.st),N=GT_MODS[sw.st][sw.id],T=GT_TIERS[sw.tier],P=$('#gtPick');
+  $('#gtPickH').textContent='Sockets full';$('#gtPickTxt').hidden=false;$('#gtPickTxt').textContent=`${WP[sw.st].name}: make room for ${N.name} (${T.n}). What goes?`;
+  const mk=(name,sub,col,tag,fn,alt)=>{const b=document.createElement('button');b.type='button';b.className='go'+(alt?' alt':'');b.textContent=name;const s=document.createElement('span');s.textContent=sub;b.append(s);
+    if(tag){b.style.borderColor=col;b.style.boxShadow=`inset 3px 0 0 ${col}`;const g=document.createElement('em');g.textContent=tag;g.style.cssText=`display:block;font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:${col};margin-bottom:2px`;b.prepend(g)}
+    b.addEventListener('click',()=>{fn();done()});return b};
+  $('#gtPickL').replaceChildren(...L.map((m,i)=>{const M=GT_MODS[sw.st][m.id],t=GT_TIERS[m.tier];return mk('Drop '+M.name,M.fx?M.sub(M.v[m.tier],WP[sw.st].name):M.sub(M.v[m.tier]),t.c,t.n,()=>{L.splice(i,1,{id:sw.id,tier:sw.tier})},true)}),
+    mk('Keep what I have',`Leave ${N.name} behind`,'','',()=>{},true));
+  P.hidden=false;const f=$('#gtPickL button');if(f)f.focus()}
 function gtModLine(){const out=[];for(const st in GT_MODS){const L=gtList(st);if(!L.length)continue;
   out.push(WP[st].name+': '+L.map(m=>GT_MODS[st][m.id].name+' ('+GT_TIERS[m.tier].n+')').join(' · ')+(st==='mortar'&&gtGet(st,'cluster')&&gtGet(st,'frost')?' · HAILSTORM':''))}
   if(GT.docs&&GT.docs.length)out.push('Doctrines: '+GT.docs.map(d=>GT_DOCS[d].name).join(' · '));return out.join('\n')}
@@ -5069,7 +5078,7 @@ function gtCard(head,txt,opts,col){S.paused=true;S.charging=false;const P=$('#gt
   $('#gtPickL').replaceChildren(...opts.map((o,i)=>{const b=document.createElement('button');b.type='button';b.className='go'+(i?' alt':'');b.textContent=o.name;
     const s=document.createElement('span');s.textContent=o.sub;b.append(s);
     if(o.tag){b.style.borderColor=o.col;b.style.boxShadow=`inset 3px 0 0 ${o.col}`;const g=document.createElement('em');g.textContent=o.tag;g.style.cssText=`display:block;font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:${o.col};margin-bottom:2px`;b.prepend(g)}
-    b.addEventListener('click',()=>{P.hidden=true;S.paused=false;o.go();updWeapUI()});return b}));
+    b.addEventListener('click',()=>{const fin=()=>{P.hidden=true;S.paused=false;updWeapUI()};o.go();if(o.swap)gtSwap(o.swap,fin);else fin()});return b}));
   P.hidden=false;const f=$('#gtPickL button');if(f)f.focus()}
 function gtCrate(c,t){GT.found++;sparks(c.x,c.y-8,16);sfx('pickup');flashes.push({x:c.x,y:c.y-10,r:c.type==='heavy'?110:70,c:CRATE[c.type].rgb,life:.35,max:.35,i:.9});
   const say=()=>{},give=(id,n)=>{S.ammo[GT.me][id]=(S.ammo[GT.me][id]||0)+n;say('+'+WP[id].name+(n>1?' ×'+n:''),CRATE[c.type].col)};
@@ -5080,7 +5089,7 @@ function gtCrate(c,t){GT.found++;sparks(c.x,c.y-8,16);sfx('pickup');flashes.push
     gtCard('Medicae crate',t.name+' · '+t.hp+' HP',opts,CRATE.med.col);return}
   const qm=gtDoc('qm')?1:0;
   if(c.type==='forge'){const pick=[];for(let k=0;k<14&&pick.length<3+qm;k++){const o=gtModOffer(pick.map(p=>p.id));if(o)pick.push(o)}
-    gtCard('Forge crate',gtModLine(),pick.map(p=>({name:p.name,sub:p.sub,tag:p.tag,col:p.col,go:()=>{p.go();GT.picks.push(p.name+' ('+GT_TIERS[p.tier].n+')')}})),CRATE.forge.col);return}
+    gtCard('Forge crate',gtModLine(),pick.map(p=>({name:p.name,sub:p.sub,tag:p.tag,col:p.col,swap:p.swap,go:()=>{p.go();GT.picks.push(p.name+' ('+GT_TIERS[p.tier].n+')')}})),CRATE.forge.col);return}
   if(c.type==='heavy'){gtCard('Wrath crate','',gtRoll(GT_WRATH,2+qm).map(id=>({name:WP[id].name,sub:WP[id].desc||'',go:()=>give(id,1)})),CRATE.heavy.col);slowmo(.35);return}
   {const lean=gtList('mortar').length&&Math.random()<.6,pool=lean?GT_ARMS.filter(a=>a[0]!=='buster'):GT_ARMS,ro=gtRoll(pool,(lean?2:3)+qm);if(lean)ro.unshift(GT_ARMS.find(a=>a[0]==='buster'));
   gtCard('Arms crate',gtModLine(),ro.map(([id,n])=>({name:WP[id].name+(n>1?' ×'+n:''),sub:WP[id].desc||'',go:()=>give(id,n)})),CRATE.arms.col)}}
@@ -5097,7 +5106,7 @@ function gtChoose(head,txt,pick,then){
   $('#gtPickL').replaceChildren(...pick.map((p,i)=>{const b=document.createElement('button');b.type='button';b.className='go'+(i?' alt':'');b.textContent=gtTxt(p.name);
     const s=document.createElement('span');s.textContent=gtTxt(p.sub);b.append(s);
     if(p.mod||p.doc){b.style.borderColor=p.col;b.style.boxShadow=`inset 3px 0 0 ${p.col}`;const g=document.createElement('em');g.textContent=p.tag;g.style.cssText=`display:block;font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:${p.col};margin-bottom:2px`;b.prepend(g)}
-    b.addEventListener('click',()=>{p.go();GT.picks.push(gtTxt(p.name)+(p.mod?' ('+GT_TIERS[p.tier].n+')':''));$('#gtPick').hidden=true;then()});return b}));
+    b.addEventListener('click',()=>{p.go();GT.picks.push(gtTxt(p.name)+(p.mod?' ('+GT_TIERS[p.tier].n+')':''));const fin=()=>{$('#gtPick').hidden=true;then()};if(p.swap)gtSwap(p.swap,fin);else fin()});return b}));
   $('#gtPick').classList.remove('crate');
   $('#gtPick').hidden=false;const f=$('#gtPickL button');if(f)f.focus()}
 function gtEnd(won){setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#ff5a6a';E.style.setProperty('--ec',col);E.classList.toggle('lost',!won);
