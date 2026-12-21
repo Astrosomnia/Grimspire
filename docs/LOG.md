@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Frost chills instead of freezing (branch `ascent`, GV 108)
+
+- **Jarred:** Frost and Implosion's Stagger were the same thing, and a full freeze would be overpowered. Frost should let them walk a little, with a bar that ticks down like jetpack fuel, plus a second drawback so it isn't just a worse Stagger.
+- **Chilled (one enemy phase):** a 60 px walk budget with a bar over the head as it's spent; no jumping; Peons rush at half pace; shots fall short (lobs and throws capped at 60% power, Lancet only takes shots under 360 px). `GT_CHILL` holds the numbers. The planner knows the limits, so the CPU picks shots it can actually make.
+- **Implosion** keeps the Stagger (can't move, can still shoot). Hailstorm's ×1.5 now applies to chilled targets.
+- **Checked headless:** chilled Prior walked 46 px and stopped; chilled Peons rushed 33–44 px; the chill clears at your turn. `ascent.py` and `dsim.py` pass. Not played by eye.
+
+---
+
 ## 2026-12-21 · Claude · Two sockets, Prior 150, escort rule; reduced-motion change reverted (branch `ascent`, GV 107)
 
 - **Jarred:** drop the reduced-motion change (not needed at our level); two sockets works; killing the Bellwarden's escort should make it easier (it's gone a turn, then resummoned); the Hunt isn't meant to be short, the Prior is a miniboss.
