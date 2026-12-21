@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Two sockets, Prior 150, escort rule; reduced-motion change reverted (branch `ascent`, GV 107)
+
+- **Jarred:** drop the reduced-motion change (not needed at our level); two sockets works; killing the Bellwarden's escort should make it easier (it's gone a turn, then resummoned); the Hunt isn't meant to be short, the Prior is a miniboss.
+- **Sockets:** `GT_SOCKETS` 3 → 2 per starter.
+- **Prior:** 110 → 150 HP.
+- **Escort:** with no living gunner, the Warden spends the escort's turn calling another (banner "Its escort is gone · it calls another"); the new Acolyte phases in the next enemy phase and takes the escort turn after. Late escorts still on their way don't trigger it. Checked headless: escort killed on turn 5, Acolyte II arrives on turn 6.
+- **Reverted:** reduced motion is back to damping explosion shake only.
+- **Open:** Implosion's Stagger is mechanically the same as Frost's freeze; options in chat.
+
+---
+
 ## 2026-12-21 · Claude · Design review: clean-up pass of the clear-cut fixes (branch `ascent`, GV 106)
 
 - **Jarred:** go through Claude Duet's design team review, action the obvious, objectively correct fixes; skip world art and turn-time cuts for now; card style and distinct Effigies are wanted; the Toll nerf is fine because it's the enemy Toll (the player's Tolling Bell is untouched).
