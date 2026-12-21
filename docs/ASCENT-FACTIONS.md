@@ -1,5 +1,7 @@
 # Ascent: factions, traits and unlocks (draft, 21 Dec 2026)
 
+> **Shelved (Jarred, 21 Dec):** further down the track. The Penitent Hook was rejected for the Hollow ("I'd just use a gun or a mortar instead"); faction weapons are still open. Setup screen, hacker grenade and unlock deeds stand.
+
 Design write-up for review. **Nothing here is built.** Decisions so far are Jarred's from 21 Dec; everything else is a proposal, marked as such.
 
 ## What Jarred has decided

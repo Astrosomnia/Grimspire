@@ -17,7 +17,7 @@ The 4-floor roguelike slice on branch `ascent` (design in [`ASCENT.md`](ASCENT.m
 7. **Pay the hard routes:** the Tide pays more; kneel revives at 35, not 20.
 - Implosion keeps its Stagger (decided 21 Dec).
 
-**Factions and unlocks** (write-up first: [`ASCENT-FACTIONS.md`](ASCENT-FACTIONS.md))
+**Factions and unlocks: shelved for now** (Jarred, 21 Dec; write-up in [`ASCENT-FACTIONS.md`](ASCENT-FACTIONS.md))
 8. Faction choice at run start: one trait and one weapon each, a second trait unlocked by playing that faction.
 9. Mastery unlocks across runs, landing as runs start to feel repetitive.
 10. Codex and run history alongside.
