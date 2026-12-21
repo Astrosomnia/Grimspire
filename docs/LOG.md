@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Parts rig live for Effigies; reliquary cards in (branch `ascent`)
+
+- **Jarred:** build the parts rig now (the trooper animation needs it anyway) and wire in the cards.
+- **Art packing:** `tools/ascent_art.py` inlines `art/ascent/` (rigs, glyphs, card art) into index.html between the `ASCENT_ART` markers. Re-run it after new art lands, then `tools/build.py debug`.
+- **Rig runtime:** `rigLoad` / `rigPose` / `rigDraw`. Full-cell parts rotated about their pivots in the 41×58 cell at `PX` × role scale; far limbs are the near ones darkened; cloth tinted on load; draw order as ChatGPT's README. Legs reuse `legPose` (walk, jump, knocked, landing). Peon: hunched, pitched into the rush, claws as specified. Acolyte and Prior: near arm along the aim with the real held weapon at the hand, far hand steadying it; off-turn the gun rests level so the gunner reads. Prior halo stays level and bobs. Emission (eyes, lamp, halo crack) burns through the hologram. `drawRisen` uses the rig for any Effigy with art and falls back to `drawTrooper`. Review sheet: `docs/img/ascent-brief/rig-v1.png`; `__GTX.rigSheet` renders one.
+- **Cards:** Forge, reward and crate cards are reliquary plaques: 9-slice frame per rarity at 2×, the lancet tinted per rarity (rose for Legendary, plus a slow foil sweep), iron badge for Mod, Doctrine, Oath, Relic, Arms and Wrath. Rites, Medicae and Route keep their text glyphs. `GT_TIERS` colours now match the glass (Rare is lapis `#5b8cff`). Falls back to the old card if the art hasn't loaded.
+- **Checks:** `ascent.py` desktop and portrait pass; `dsim.py` and `det.py` match. Cards checked at 1366 and 390 wide.
+- **Asks for ChatGPT:** (1) lancet glass is a plain chequer grid and reads as mesh: give it K08-style tracery (two pointed lights, a trefoil at the head). (2) The Prior glyph reads as a flower: make it a cracked ring like the halo. (3) When the troopers move to the rig, their parts follow the same cell and pivot conventions as these.
+- **Next:** troopers onto the rig once the trooper parts land; glyphs on Effigy tags; Arsenal list styling.
+
+---
+
 ## 2026-12-21 · Claude · Art brief for ChatGPT: Effigy roles and reward cards
 
 - **Jarred:** brief the art the design review needs now (cards, enemies), with references.
