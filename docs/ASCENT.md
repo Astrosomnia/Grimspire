@@ -12,7 +12,7 @@ Are we building a game where you collect stronger weapons, or one where you keep
 
 Four floors, turn-based, your squad of four. HP and inventory carry over; the dead stay dead unless someone kneels at their grave.
 
-- **Before floor 1:** pick a starting mod. Floor 1 is always a Purge that pays a Doctrine.
+- **Before floor 1:** take an Oath (it brings its own start). Floor 1 is always a Purge that pays a Doctrine.
 - **Each floor opens with a brief** (fight, template, how to win, what it pays) that fades to the line top left.
 - **Clearing a floor:** the squad is lifted out by a dropship and the camera rides up with it. Then you **claim the reward that floor's route promised** (1 of 3).
 - **Then choose the way up:** two routes, each a fight type on a template, each showing what it pays (Doctrine, Forge (mods), Arms, Rites). Floor 4 is always the Bellwarden.
@@ -96,7 +96,7 @@ The Oath replaced the starting mod pick (Jarred, 21 Dec: one choice up front, no
 | Marksman | Lancet on the Prior and the Bellwarden up, blasts on them down | `marksman.rail` ×1.6, `marksman.blast` ×0.8 | Built |
 | Pyre | Burning Effigies take more from everything; start with Pyre on the Frag | `pyre.burnK` ×1.4 | Built |
 | Breach | Frag and Breacher up on Effigies behind stone (no line of sight) or under a roof; start with Breachers | `breach.dmg` ×1.4, `breach.roof` 70 px, `breach.start` 2 | Built |
-| Judgement | One Effigy a floor is judged with one of your five starters; kill it with that weapon and a Forge crate falls. A new one is judged when it dies | none | Built |
+| Judgement | One Effigy a floor is judged with one of your five starters; kill it with that weapon and a Forge crate falls. One judged Effigy a floor (GV 106) | none | Built |
 | Rabble | Peons die to any hit; tougher Effigies take less | `rabble.tough` ×0.85 | Built |
 | Ruin | Destroy a share of the floor's stone for extra reward choices. Live % on the objective line and in the Arsenal | `ruin.t1` 6% → +1, `ruin.t2` 12% → +2 | Built |
 | Sanctity | Your blasts carve less; Lancet and melee up; leave the floor nearly whole for +1 choice | `sanctity.carve` ×0.5 radius, `sanctity.direct` ×1.3, `sanctity.max` 2.5% | Built |

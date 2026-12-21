@@ -440,7 +440,7 @@ body.intitle #dbg{display:none}
     <div class="pbtns">
       <button class="go" id="tgFree" type="button">Free Fire<span>God mode. Every weapon, no clock, no turns, no limits</span></button>
       <button class="go alt" id="tgTac" type="button">Tactical Sim<span>Real time. Weapons cool down, heavies set up, the Risen shoot back</span></button>
-      <button class="go alt" id="tgAsc" type="button">The Ascent<span>Turn-based. Four floors, one squad, no second chances</span></button>
+      <button class="go alt" id="tgAsc" type="button">The Ascent<span>Turn-based. Four floors, one squad, no restarts</span></button>
       <details id="gtDev" style="margin-top:4px;font:12px 'Chakra Petch',monospace;color:#9aa6b8"><summary style="cursor:pointer;letter-spacing:.12em;text-transform:uppercase;font-size:10px">Ascent test builds</summary>
         <div style="display:grid;gap:6px;margin-top:8px">
           <label>Build <select id="gtDevBuild"><option value="">None (normal run)</option><option value="kin">The Kineticist</option><option value="drown">The Drowned</option><option value="exec">The Executioner</option><option value="meteor">The Meteor</option><option value="demo">The Demolitionist</option></select></label>
@@ -3115,6 +3115,7 @@ function sfx(k,r){
       const o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(34,t0);o.frequency.linearRampToValueAtTime(52,t0+D);const og=AC.createGain();og.gain.value=.35;const ol=AC.createBiquadFilter();ol.type='lowpass';ol.frequency.value=180;o.connect(ol).connect(og).connect(g);o.start(t0);o.stop(t0+D+.1);break}
     case'geiger':for(let i=0;i<5;i++)setTimeout(()=>noise(.012,5200,.22,'highpass'),i*38+RR()*30);break;
     case'ship':noise(3.2,300,.35);tone(90,70,3,.12,'sawtooth');break;
+    case'assemble':tone(220,110,.35,.1,'sawtooth');tone(330,165,.3,.05,'square');break;// an Effigy arrives: a threat, not a reward
     case'pickup':tone(520,1040,.18,.08,'triangle');setTimeout(()=>tone(780,1560,.2,.06,'triangle'),90);break;
     case'chute':noise(.4,2500,.1,'highpass');break;
     case'gloomp':tone(150,36,.4,.45,'sine');noise(.3,280,.35);setTimeout(()=>noise(.7,5200,.12,'highpass'),120);break;
@@ -3696,7 +3697,7 @@ function explode(x,y,r,dmg,o={}){
     const inward=GT_SHOT&&GT_SHOT.implode&&GT&&t.team===GT.foe&&!t.warden&&d>10;
     if(o.v&&!inward){const sp=Math.hypot(o.v[0],o.v[1]);if(sp>60&&d<R){const k=(1-d/R)*.75;a=Math.atan2(Math.sin(a)*(1-k)+o.v[1]/sp*k,Math.cos(a)*(1-k)+o.v[0]/sp*k)}}
     // Implosion Charge (Frag): thrown toward the centre, hard enough to cross the gap and no harder, and left huddled there
-    if(inward){const hv=Math.min(imp*1.15*GT_SHOT.implode,Math.abs(t.x-x)*3.2+40);shove(t,-Math.sign(t.x-x)*hv,-110*f-50)}
+    if(inward){const hv=Math.min(imp*1.15*GT_SHOT.implode,(Math.abs(t.x-x)*3.2+40)/gtWeight(t));shove(t,-Math.sign(t.x-x)*hv,-110*f-50);t.stag=true}
     else shove(t,Math.cos(a)*imp*1.15,Math.min(0,Math.sin(a)*imp*.5)-100*f);
     if(t.gtRide&&!t.air)t.gtRide=false;
     if(t===S.active&&t.gtRide&&t.air&&GT?.ride?.turn===S.turnN)GT.ride.launched=true;
@@ -3721,7 +3722,7 @@ function explode(x,y,r,dmg,o={}){
   for(let i=0;i<Math.round(14*k);i++){const a=rnd(0,6.283),s=rnd(80,300);parts.push({k:'ember',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:rnd(.5,1.4),max:1.4})}
   if(parts.length>1300)parts.splice(0,parts.length-1300);
   flashes.push({x,y,r:r*4.5,c:col,life:o.big?1.4:.6,max:o.big?1.4:.6,i:1.3});
-  shake=Math.min(o.big?40:26,shake+r*.45)*(reduce?.35:1);flash=Math.min(1,flash+r/50);boom={x,y,t:.9};sfx(o.am?'amPulse':o.big?'nuke':'boom',r);
+  shake=Math.min(o.big?40:26,shake+r*.45);flash=Math.min(1,flash+r/50);boom={x,y,t:.9};sfx(o.am?'amPulse':o.big?'nuke':'boom',r);
 }
 /* ---- wave 2 weapons ---- */
 function warpFx(x,y,col){for(let i=0;i<22;i++){const a=rnd(0,6.283),s=rnd(20,160);parts.push({k:'mote',x:x+rnd(-4,4),y:y+rnd(-14,14),vx:Math.cos(a)*s*.4,vy:Math.sin(a)*s-30,life:rnd(.4,.9),max:.9,col})}
@@ -4968,7 +4969,7 @@ function gtBlastImpulse(t){
 }
 const WARDEN_HP=400;// (21 Dec) PR 16 had 340; back to 400 while Jarred plays the other nerfs
 const GT_FOES={
-  peon:{name:'Peon',hp:45,light:1.6,dmgK:.45,kit:['rail','frag']},
+  peon:{name:'Peon',hp:40,light:1.6,dmgK:.45},
   acolyte:{name:'Acolyte',hp:70,light:1.3,dmgK:.8,kit:['mortar','rail','frag']},
   prior:{name:'The Prior',hp:110,light:1.1,dmgK:.9,kit:['mortar','rail','frag'],prior:true},
   warden:{name:'The Bellwarden',hp:WARDEN_HP,heavy:.45,dmgK:1,kit:['mortar'],boss:true,warden:true}};
@@ -4980,7 +4981,7 @@ const GT_FIGHTS={
   hunt:{type:'hunt',name:'Hunt',foes:()=>['prior','peon','acolyte','peon'],waves:{every:2,foes:['peon','peon']},
     sub:'Hunt. Kill the Prior. They keep coming while he lives',how:['Kill the Prior (gold halo). That ends the floor.','While he lives, two more phase in every second turn.']},
   tide:{type:'tide',name:'Tide',foes:()=>['peon','acolyte','peon','peon'],rounds:6,waves:{every:2,foes:['peon','acolyte']},
-    sub:'Tide. Hold out six turns. The water won\'t stop',how:['Survive six of your turns.','The blue lines mark the next rise and high water. More Effigies keep coming.']},
+    sub:'Tide. Hold out six turns. The water won\'t stop',how:['Survive six of your turns.','Mist hangs where the water will rise next. More Effigies keep coming.']},
   boss:{type:'boss',name:'The Bellwarden',foes:()=>['warden','peon','peon','acolyte'],late:2,
     sub:'The Bellwarden. Bring it down. Stay out of the circle',how:['Bring down the Bellwarden. Its escorts don\'t need clearing.','It stomps, then opens up with its rotary gun or a rocket volley. It marks a red circle when it acts. The Toll falls there after your next turn.','Its rocket pods and rotary gun can be shot off. Strip all three and it rages: it leaps at you and slams.']}};
 const GT_STAGES=4;
@@ -4994,7 +4995,7 @@ const GT_WAVECAP=6;// waves top up to this many living Effigies
 const GT_OBJ=()=>{const L=gtL();if(L.type==='hunt')return troopers.some(t=>t.prior&&t.alive)?'HUNT · THE PRIOR LIVES':'HUNT · THE PRIOR IS DOWN';
   if(L.type==='tide')return`TIDE · TURN ${Math.min(L.rounds,GT.myTurns)} OF ${L.rounds}`;if(L.type==='boss'){const b=gtBoss();return b?'BELLWARDEN · '+b.hp+' HP'+(b.wdRage?' · ENRAGED':''):'BELLWARDEN DOWN'}
   return 'PURGE · '+troopers.filter(t=>t.alive&&t.gk).length+' LEFT'+(GT.pend.length?' + '+GT.pend.length+' INCOMING':'')};
-const GT_STRIKE=Object.assign({},WP.mortar,{id:'gtstrike',name:'The Toll',wind:false,r:54,dmg:40});
+const GT_STRIKE=Object.assign({},WP.mortar,{id:'gtstrike',name:'The Toll',wind:false,r:54,dmg:40,knockK:.5});// (21 Dec review) half shove: it threw troopers from far outside its circle
 let GT=null,gtPickTO=0;
 /* ---- (20 Dec, Jarred) The Bellwarden: the Ascent's final boss, for now; a hint of things to come ----
    ChatGPT's art (a war engine wearing a fallen saint's face), static parts. Claude split the legs off the chassis so it
@@ -5163,20 +5164,23 @@ function gtOathExtra(){const r=gtRuin();if(gtOath('ruin'))return r>=GT_OATHW.rui
 function gtOathNote(){const r=gtRuin(),pc=(r*100).toFixed(1)+'%';if(gtOath('ruin'))return`Oath of Ruin · ${pc} of the floor destroyed · +${gtOathExtra()} choice${gtOathExtra()===1?'':'s'}`;
   if(gtOath('sanctity'))return`Oath of Sanctity · ${pc} destroyed · ${gtOathExtra()?'+1 choice':'no bonus'}`;return''}
 // oath triggers on deaths and drownings
+// a drowning is yours if it happens on your own turn, not in a between-turn event (the Tide's rise, the rush, the Toll)
+const gtYours=()=>!!(GT&&S.phase!=='event'&&S.active&&S.active.team===GT.me);
 function gtOathOn(ev,c){const t=c.t,o=GT.oath;if(!o||!t||t.team!==GT.foe)return;
-  if(ev==='drown'&&o==='abyss')GT.abyssN=(GT.abyssN||0)+1;
+  if(ev==='drown'&&o==='abyss'&&gtYours())GT.abyssN=(GT.abyssN||0)+1;
+  if(ev==='drown'&&o==='blade'&&gtYours()){const w=S.weapon[S.team],a=S.active;if(w==='chain'||w==='fist'){crates.push({x:a.x,y:a.y-60,vy:0,type:'med',landed:false,para:false});S.rb=(S.rb||0)+GT_OATHW.blade.retreat;texts.push({x:a.x,y:a.y-60,txt:'Oath of the Blade',life:1.8,col:'#e6d3a0',small:true})}}
   if(ev!=='death')return;const by=t.gtBy&&t.gtBy.turn===S.turnN?t.gtBy.w:null;
   if(o==='blade'&&(by==='chain'||by==='fist')){crates.push({x:t.x,y:t.y-40,vy:0,type:'med',landed:false,para:false});S.rb=(S.rb||0)+GT_OATHW.blade.retreat;texts.push({x:t.x,y:t.y-60,txt:'Oath of the Blade',life:1.8,col:'#e6d3a0',small:true})}
   if(o==='judgement'&&GT.judged&&GT.judged.t===t){if(by===GT.judged.w){crates.push({x:t.x,y:t.y-40,vy:0,type:'forge',landed:false,para:false});banner('Judgement','A Forge crate falls','#e6d3a0')}GT.judged=null}}
-function gtJudge(){if(!gtOath('judgement'))return;if(GT.judged&&GT.judged.t.alive)return;const c=troopers.filter(t=>t.alive&&t.team===GT.foe&&!t.boss&&!(t.gin<1));if(!c.length){GT.judged=null;return}
-  const t=c[Math.floor(Math.random()*c.length)],w=['mortar','frag','rail','chain','fist'][Math.floor(Math.random()*5)];GT.judged={t,w};texts.push({x:t.x,y:t.y-62,txt:'Judged · '+WP[w].name,life:2.6,col:'#e6d3a0',small:true})}
+function gtJudge(){if(!gtOath('judgement'))return;if(GT.judgedOn===GT.floor)return;const c=troopers.filter(t=>t.alive&&t.team===GT.foe&&!t.boss&&!(t.gin<1));if(!c.length){GT.judged=null;return}
+  const t=c[Math.floor(Math.random()*c.length)],w=['mortar','frag','rail','chain','fist'][Math.floor(Math.random()*5)];GT.judged={t,w};GT.judgedOn=GT.floor;texts.push({x:t.x,y:t.y-62,txt:'Judged · '+WP[w].name,life:2.6,col:'#e6d3a0',small:true})}
 // statuses
 function gtBurnTick(){const a=S.active;S.active=null;try{for(const t of troopers)if(t.alive&&t.team===GT.foe&&t.gtBurn>0){
   const d=Math.round(GT_STATUS.burn.dmg*(gtOath('pyre')?GT_OATHW.pyre.burnK:1));hurt(t,d);t.gtBurn--;texts.push({x:t.x,y:t.y-50,txt:'Burning −'+d,life:1.4,col:'#ff9a4a',small:true});
   for(let i=0;i<6;i++)parts.push({k:'fire',x:t.x+rnd(-6,6),y:t.y-rnd(4,22),vx:rnd(-20,20),vy:rnd(-90,-30),life:rnd(.3,.6),max:.7,s:rnd(2,4)})}}finally{S.active=a}}
-function gtShockAt(x,y,R,d){const hit=[];for(const t of troopers)if(t.alive&&t.team===GT.foe&&!(t.gin<1)&&Math.hypot(t.x-x,t.y-12-y)<R){t.gtShock=1;hit.push(t)}
+function gtShockAt(x,y,R,d){const hit=[];for(const t of troopers)if(t.alive&&t.team===GT.foe&&!(t.gin<1)&&Math.hypot(t.x-x,t.y-12-y)<R){if(!t.gtShockImm)t.gtShock=1;hit.push(t)}
   let best=null,bd=GT_STATUS.shock.arc;for(const t of troopers)if(t.alive&&t.team===GT.foe&&!hit.includes(t)&&!(t.gin<1)){const e=Math.hypot(t.x-x,t.y-12-y);if(e<bd){bd=e;best=t}}
-  if(best){best.gtShock=1;hurt(best,Math.round(GT_STATUS.shock.arcDmg*d));tracers.push({x0:x,y0:y,x1:best.x,y1:best.y-12,life:.45,max:.45,col:[170,220,255],w:2.2});sparks(best.x,best.y-12,8)}
+  if(best){if(!best.gtShockImm)best.gtShock=1;hurt(best,Math.round(GT_STATUS.shock.arcDmg*d));tracers.push({x0:x,y0:y,x1:best.x,y1:best.y-12,life:.45,max:.45,col:[170,220,255],w:2.2});sparks(best.x,best.y-12,8)}
   for(let i=0;i<16;i++)parts.push({k:'spark',x:x+rnd(-R,R)*.8,y:y-rnd(0,R*.7),vx:rnd(-80,80),vy:rnd(-80,20),life:rnd(.3,.6),max:.6,c:[180,225,255]})}
 // (21 Dec, Jarred) Effigies kept spawning in holes: turns wasted, and a chore to reach. Carve the hole open into an overhang:
 // a slanted cut from the Effigy up to the sky, on whichever side has less stone. Not in the Keep, whose rooms are meant to be shut.
@@ -5348,7 +5352,8 @@ function gtTurn(){
   if(S.team===GT.me)for(const o of troopers)if(o.gk&&!o.stag)o.gtFrost=0;
   if(S.team===GT.me)gtJudge();
   // (21 Dec) Shocked: its attack fizzles. It does nothing this activation, the Warden's mark included
-  if(S.team===GT.foe&&S.active&&S.active.gtShock){const a=S.active;a.gtShock=0;banner(a.name,'Shocked · the attack fizzles','#a8d8ff');sparks(a.x,a.y-14,12);S.phase='end';S.wait=.3;S.charging=false;return}
+  if(S.team===GT.foe&&S.active&&S.active.warden&&!S.active.gtShock)S.active.gtShockImm=false;
+  if(S.team===GT.foe&&S.active&&S.active.gtShock){const a=S.active;a.gtShock=0;if(a.warden)a.gtShockImm=true;/* (21 Dec review) never twice running: one Galvanic shell a round stun-locked it */banner(a.name,'Shocked · the attack fizzles','#a8d8ff');sparks(a.x,a.y-14,12);S.phase='end';S.wait=.3;S.charging=false;return}
   // The Warden marks on its own activation. The next enemy phase spends the mark.
   if(S.team===GT.foe&&S.active.warden){const squad=troopers.filter(t=>t.alive&&t.team===GT.me);
     const last=troopers.filter(t=>t.team===GT.me)[S.ptr[GT.me]];
@@ -5366,7 +5371,7 @@ function gtCallIn(){if(!GT.shimmer)gtShimmer();for(const o of GT.pend){o.gin=0;t
 function gtPhaseRun(e,dt){for(const q of troopers)if(q.alive&&q.gin<1){if(q.sx===undefined){q.sx=q.x;q.sy=q.y}q.x=q.sx;q.y=q.sy;q.vx=q.vy=0}/* held in place until they're solid */if(!e.cur){e.cur=troopers.find(t=>t.alive&&t.team===GT.foe&&t.gin<1)||null;e.t=0;if(!e.cur){if(settled())S.ev=null;return}}
   const o=e.cur;e.t+=dt;o.gin=Math.max(0,Math.min(1,(e.t-GT_IN.gap)/GT_IN.each));o.vx=0;o.vy=0;
   for(let i=0;i<3;i++)parts.push({k:'spark',x:o.x+rnd(-14,14)*(1-o.gin),y:o.y-rnd(30,70)*(1-o.gin)-6,vx:rnd(-6,6),vy:rnd(40,90),life:rnd(.25,.5),max:.5,c:i%2?[255,232,170]:[255,120,120]});
-  if(o.gin>=1){flashes.push({x:o.x,y:o.y-16,r:50,c:[255,200,170],life:.45,max:.45,i:.8});sfx('pickup');e.cur=null}}
+  if(o.gin>=1){flashes.push({x:o.x,y:o.y-16,r:50,c:[255,200,170],life:.45,max:.45,i:.8});sfx('assemble');e.cur=null}}
 
 /* ---- (20 Dec, Jarred) kneel to revive: stand your active trooper on a fallen squadmate's grave and kneel (R, or the button)
    before you fire. It spends the turn and brings them back on that spot at GT_KNEEL.hp. Your graves glow in the Ascent so they read
@@ -5390,7 +5395,7 @@ function gtGraveGlow(k){for(const g of graves){if(g.team!==GT.me||!g.name)contin
 const GT_LIFT={arrive:1.1,beam:1.3,leave:1.1,ship:1.5};// ship: the dropship's size against a supply run (it carries a squad)
 function gtLift(then){const mine=troopers.filter(t=>t.alive&&t.team===GT.me);if(!mine.length){then();return}
   const cx=mine.reduce((a,t)=>a+t.x,0)/mine.length,top=Math.min(...mine.map(t=>t.y));mine.sort((a,b)=>Math.abs(a.x-cx)-Math.abs(b.x-cx));
-  GT.lift={t0:performance.now()/1000,then,cx,hy:Math.max(60,top-150),mine,fired:false};banner('Floor cleared','The way up is open','#7ff6ff');sfx('lance')}
+  GT.lift={t0:performance.now()/1000,then,cx,hy:Math.max(60,top-150),mine,fired:false};banner('Floor cleared','The way up is open','#7ff6ff');sfx('pickup')}
 function gtLiftDraw(k){const L=GT.lift;if(!L)return;const a=window.__GTLIFTA!=null?window.__GTLIFTA:performance.now()/1000-L.t0,/* real time: the sim is stopped once a floor is over */A=GT_LIFT,vw=cw/k,vh=ch/k,ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
   const sy0=cam.y-90,sy=a<A.arrive?sy0+(L.hy-sy0)*ease(a/A.arrive):a<A.arrive+A.beam?L.hy:L.hy-(L.hy-(L.hy-vh*1.2))*ease((a-A.arrive-A.beam)/A.leave);
   // the squad goes up into the light, the middle first
@@ -5425,6 +5430,7 @@ function gtArsLine(id){if(!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me))return'';con
 function gtArsBuild(root){if(!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me))return;const rows=[];
   if(GT.oath)rows.push([GT_OATHS[GT.oath].name,'',GT_OATHS[GT.oath].sub+(gtOath('ruin')||gtOath('sanctity')?` · ${(gtRuin()*100).toFixed(1)}% of this floor destroyed`:''),'#e6d3a0']);
   for(const st in GT_MODS)for(const m of gtList(st)){const M=GT_MODS[st][m.id];rows.push([WP[st].name+' · '+M.name,GT_TIERS[m.tier].n,(M.fx?M.sub(M.v[m.tier],WP[st].name):M.sub(M.v[m.tier])),GT_TIERS[m.tier].c])}
+  if(gtGet('mortar','cluster')&&gtGet('mortar','frost'))rows.push(['Hailstorm','Combo','Cluster + Frost on the Mortar: frozen Effigies take ×'+GT_MODW.hail+' from hail','#bfeaff']);
   for(const d of GT.docs||[])rows.push(['Doctrine · '+GT_DOCS[d].name,'',GT_DOCS[d].sub,'#ffd76a']);
   for(const p of GT.perks||[]){const P=GT_PICKS.find(x=>x.id===p);if(P)rows.push([gtTxt(P.name),'',gtTxt(P.sub),'#a0ff46'])}
   if(!rows.length)return;const sec=document.createElement('div');sec.className='acat';const h=document.createElement('h3');h.textContent='Your build';sec.append(h);
@@ -5439,7 +5445,7 @@ function gtOver(w){statTurnEnd();S.phase='over';const st=S.stats||{};GT.kills+=(
   if(w<0||w!==S.ally[GT.me]||!GT.roster.length){gtEnd(false);return}
   if(GT.floor>=GT_STAGES){gtEnd(true);return}
   const done=gtL(),extra=gtOathExtra(),note=gtOathNote(),ab=gtOath('abyss')?Math.min(GT_OATHW.abyss.picks,GT.abyssN||0):0;
-  const abyss=(i,then)=>{if(i>=ab)return then();const pick=[];for(let k=0;k<14&&pick.length<3;k++){const o=gtModOffer(pick.map(p=>p.id));if(o)pick.push(o)}
+  const abyss=(i,then)=>{if(i>=ab)return then();const pick=[];for(let k=0;k<14&&pick.length<3;k++){const o=gtModOffer(pick.map(p=>p.id),0,1);if(o)pick.push(o)}
     if(!pick.length)return then();gtChoose('Oath of the Abyss',`${GT.abyssN} lost to the water · Forge pick ${i+1} of ${ab}`,pick,()=>abyss(i+1,then))};
   gtLift(()=>abyss(0,()=>gtReward(done.reward,()=>gtRoutes(),extra,note)))}
 const gtAdd=(id,n)=>{GT.inv[id]=(GT.inv[id]||0)+n};
@@ -5465,8 +5471,8 @@ const GT_SPREAD={mortar:'projectile',frag:'thrown',rail:'direct'};// which prope
 const wHas=(id,p)=>(WPROPS[id]||[]).includes(p);
 const GT_FX={
   fire:{fx:true,name:'Pyre',v:[3,5,7,10],sub:(v,s)=>`${s} and its kind leave ${v} flames`},
-  frost:{fx:true,name:'Frost',v:[1,1.15,1.3,1.5],sub:(v,s)=>`${s} and its kind freeze Effigies they catch. Frozen can't move next turn`},
-  pull:{fx:true,name:'Undertow',v:[150,210,280,370],sub:(v,s)=>`${s} and its kind open a vortex before they blow, dragging Effigies in (${v} px/s)`}};
+  frost:{fx:true,name:'Frost',v:[1,1.15,1.3,1.5],sub:(v,s)=>`${s} and its kind freeze Effigies they catch${v>1?` (+${Math.round((v-1)*100)}% reach)`:''}. Frozen can't move next turn`},
+  pull:{fx:true,name:'Undertow',v:[150,210,280,370],sub:(v,s)=>`${s} and its kind open a vortex before they blow, dragging Effigies in${v>150?` (+${Math.round((v/150-1)*100)}% pull)`:''}`}};
 const GT_MODS={
   mortar:{heavy:{name:'Heavy Shells',v:[.15,.25,.4,.6],sub:v=>`+${v*100|0}% damage`},
     wide:{name:'Wide Shells',v:[.1,.18,.28,.4],sub:v=>`Blasts +${v*100|0}% bigger`},
@@ -5478,13 +5484,13 @@ const GT_MODS={
     widec:{name:'Wide Charge',v:[.1,.18,.28,.4],sub:v=>`Blasts +${v*100|0}% bigger`},
     twin:{name:'Twin Charge',v:[1,1,2,2],sub:v=>`Throws ${v+1} at once`},
     split:{name:'Shrapnel',v:[3,4,5,6],sub:v=>`Sprays ${v} shards when it blows`},
-    implode:{name:'Implosion Charge',v:[.55,.7,.85,1],sub:v=>`The blast collapses inward: Effigies are thrown to the centre (${v*100|0}%) and left huddled for your next shot`}},
+    implode:{name:'Implosion Charge',v:[.55,.7,.85,1],sub:v=>`The blast collapses inward: Effigies are thrown to the centre and Staggered, huddled for your next shot`}},
   rail:{hot:{name:'Hot Slugs',v:[.25,.4,.6,.9],sub:v=>`+${v*100|0}% damage`},
     extra:{name:'Third Round',v:[1,1,2,2],sub:v=>`${2+v} slugs a turn`},
     pierce:{name:'Piercing',v:[1,1,2,3],sub:v=>`Slugs pass through ${v} trooper${v>1?'s':''}`},
     ricochet:{name:'Ricochet',v:[1,1,2,3],sub:v=>`Slugs bounce off stone ${v} time${v>1?'s':''}`}}};
 for(const st in GT_MODS)Object.assign(GT_MODS[st],GT_FX);
-const GT_MODW={pullK:300,hail:1.5,bomb:{r:18,dmg:15},shard:{r:16,dmg:13},pullR:2.4};
+const GT_MODW={hail:1.5,bomb:{r:18,dmg:15},shard:{r:16,dmg:13},pullR:2.4};
 const GT_BOMB=Object.assign({},WP.mortar,{id:'gtbomb',name:'Bomblet',wind:false,r:GT_MODW.bomb.r,dmg:GT_MODW.bomb.dmg});
 const GT_SHARD=Object.assign({},WP.mortar,{id:'gtshard',name:'Shard',wind:false,r:GT_MODW.shard.r,dmg:GT_MODW.shard.dmg});
 const gtMine=o=>!!(S.cfg&&S.cfg.gaunt&&GT&&GT.mods&&o&&o.team===GT.me);
@@ -5533,21 +5539,22 @@ function gtShellPost(p,g){const R=(p.w.r||30)*g.r;if(g.implode)GT_PULLS.push({x:
 function gtTwin(p){if(p.w.id!=='frag'||!gtMine(p.owner))return;const m=gtGet('frag','twin');if(!m)return;const n=gtVal('frag',m);
   for(let i=0;i<n;i++){const k=i%2?1.15:.82,a=(i%2?-1:1)*.08,c=Math.cos(a),sn=Math.sin(a);projs.push({...p,vx:(p.vx*c-p.vy*sn)*k,vy:(p.vx*sn+p.vy*c)*k,fuse:p.fuse+.15*(i+1)})}}
 function gtShots(w){let n=w.shots||1;if(w.id==='rail'&&gtMine(S.active)){const m=gtGet('rail','extra');if(m)n+=gtVal('rail',m)}return n}
+const GT_LANCET={direct:22,blast:8};// (21 Dec review) same 30 on the target; the slug is the hit, not its blast
 function gtRail(t,ox,oy,dx,dy){const h=gtGet('rail','hot'),pm=gtGet('rail','pierce'),rm=gtGet('rail','ricochet'),effs=gtFxOf('rail');
   const d=1+(h?gtVal('rail',h):0);let pl=pm?gtVal('rail',pm):0,rl=rm?gtVal('rail',rm):0;const hit=new Set();let x=ox,y=oy,len=720;
   for(let seg=0;seg<8&&len>20;seg++){const r=ray(t,x,y,dx,dy,len,hit);
     // Trace the original line through wide or overlapping bodies. Sample stone before the blast carves it.
     const sx=r.solid&&rl&&isSolid(r.x-dx*4,r.y),sy=r.solid&&rl&&isSolid(r.x,r.y-dy*4);
     tracers.push({x0:x,y0:y,x1:r.x,y1:r.y,life:.35,max:.35,col:TEAM[t.team].rgb,w:1.8});if(seg===0)muzzle(ox,oy,TEAM[t.team].col);
-    if(r.barrel)ignite(r.barrel);if(r.sentry)hurtSentry(r.sentry,8);if(r.victim){hit.add(r.victim);directHit(t,r,Math.round(8*d))}
-    if(r.solid||r.victim){explode(r.x,r.y,15,Math.round(22*d));if(!r.victim)for(const[st,m]of effs)gtEffectAt(st,m,r.x,r.y,15,r.victim)}
+    if(r.barrel)ignite(r.barrel);if(r.sentry)hurtSentry(r.sentry,8);if(r.victim){hit.add(r.victim);directHit(t,r,Math.round(GT_LANCET.direct*d))}
+    if(r.solid||r.victim){explode(r.x,r.y,15,Math.round(GT_LANCET.blast*d));if(!r.victim)for(const[st,m]of effs)gtEffectAt(st,m,r.x,r.y,15,r.victim)}
     len-=Math.hypot(r.x-x,r.y-y);
     if(r.victim&&pl>0){pl--;x=r.x+dx*2;y=r.y+dy*2;len-=2;continue}
     if(r.solid&&rl>0){rl--;
       if(sx&&!sy)dy=-dy;else if(sy&&!sx)dx=-dx;else{dx=-dx;dy=-dy}x=r.x+dx*4;y=r.y+dy*4;len=Math.max(len,320);continue}
     break}}
 // mod offers: a mod for one of the three starters at a rolled rarity, or the next rarity of one you hold
-function gtModOffer(skip,minTier){const odds=GT_TIER_ODDS[Math.min(3,GT.floor-1)];const all=[];for(const st in GT_MODS)for(const id in GT_MODS[st])if(!skip.includes(st+id)){
+function gtModOffer(skip,minTier,ahead){const odds=GT_TIER_ODDS[Math.min(3,GT.floor-1+(ahead?1:0))];const all=[];for(const st in GT_MODS)for(const id in GT_MODS[st])if(!skip.includes(st+id)){
     const current=gtGet(st,id),v=GT_MODS[st][id].v;
     if(!current||v[current.tier]!==v[3])all.push([st,id])
   }
@@ -5555,6 +5562,7 @@ function gtModOffer(skip,minTier){const odds=GT_TIER_ODDS[Math.min(3,GT.floor-1)
   const[st,id]=all[Math.floor(Math.random()*all.length)],M=GT_MODS[st][id],L=GT.mods[st]||(GT.mods[st]=[]),cur=L.find(m=>m.id===id);
   let r=Math.random()*100,tier=0;for(let i=0;i<4;i++){if(r<odds[i]){tier=i;break}r-=odds[i]}tier=Math.max(tier,minTier||0);
   if(cur){tier=Math.max(tier,cur.tier+1);while(M.v[tier]===M.v[cur.tier])tier++}
+  else while(tier>(minTier||0)&&M.v[tier]===M.v[tier-1])tier--;// (21 Dec review) Rare Twin was identical to Common
   const out=!cur&&L.length>=GT_SOCKETS,sn=WP[st].name;
   const combo=st==='mortar'&&((id==='frost'&&L.some(m=>m.id==='cluster'))||(id==='cluster'&&L.some(m=>m.id==='frost')))?' · HAILSTORM':'';
   const T=GT_TIERS[tier];
@@ -5594,7 +5602,7 @@ const GT_DOCS={
   martyr:{name:'Martyrdom',sub:'Your fallen detonate where they drop. Not if they drown',
     on:{death:c=>{const t=c.t;if(t.team!==GT.me)return;projs.push({w:GT_MARTYR,x:t.x,y:t.y-6,vx:0,vy:0,owner:t,age:0,fuse:GT_DOCW.martyr.fuse,rest:false})}}},
   undertaker:{name:'Undertaker',sub:'Every Effigy that drowns heals your squad +12',
-    on:{drown:c=>{if(c.t.team!==GT.foe)return;for(const o of troopers)if(o.alive&&o.hp>0&&o.team===GT.me){o.hp=Math.max(o.hp,Math.min(100,o.hp+GT_DOCW.undertaker));sparks(o.x,o.y-16,4)}}}},
+    on:{drown:c=>{if(c.t.team!==GT.foe||!gtYours())return;for(const o of troopers)if(o.alive&&o.hp>0&&o.team===GT.me){o.hp=Math.max(o.hp,Math.min(100,o.hp+GT_DOCW.undertaker));sparks(o.x,o.y-16,4)}}}},
   qm:{name:'Quartermaster',sub:'Every crate offers one more choice'},
   hang:{name:'Hang Time',sub:'Shells hit harder the longer they fly (+22% a second, up to +80%)'}};
 // damage and shove modifiers the doctrines need inside the engine
@@ -5659,7 +5667,7 @@ function gtCard(head,txt,opts,col){S.paused=true;S.charging=false;const P=$('#gt
   $('#gtPickL').replaceChildren(...opts.map(o=>gtOptBtn(o,fb,()=>{const fin=()=>{P.hidden=true;S.paused=false;updWeapUI()};gtTake(o,fin)})));
   P.hidden=false;P.scrollTop=0;const f=$('#gtPickL button');if(f)f.focus({preventScroll:true})}
 function gtCrate(c,t){GT.found++;sparks(c.x,c.y-8,16);sfx('pickup');flashes.push({x:c.x,y:c.y-10,r:c.type==='heavy'?110:70,c:CRATE[c.type].rgb,life:.35,max:.35,i:.9});
-  const say=()=>{},give=(id,n)=>{S.ammo[GT.me][id]=(S.ammo[GT.me][id]||0)+n;say('+'+WP[id].name+(n>1?' ×'+n:''),CRATE[c.type].col)};
+  const say=(txt,col)=>{texts.push({x:t.x,y:t.y-50,txt,life:1.8,col:col||BONE,small:true})},give=(id,n)=>{S.ammo[GT.me][id]=(S.ammo[GT.me][id]||0)+n;say('+'+WP[id].name+(n>1?' ×'+n:''),CRATE[c.type].col)};
   if(c.type==='med'){const opts=[
       {name:'Mend',sub:`${t.name} +45 HP, up to 100`,go:()=>{const h=Math.max(0,Math.min(100,t.hp+45)-t.hp);t.hp+=h;say('+'+h+' HP',CRATE.med.col)}},
       {name:'Rally',sub:'Every trooper +15 HP, up to 100',go:()=>{for(const o of troopers)if(o.alive&&o.hp>0&&o.team===GT.me)o.hp=Math.max(o.hp,Math.min(100,o.hp+15));say('Squad +15',CRATE.med.col)}},
@@ -5758,7 +5766,7 @@ function gtReward(kind,then,extra=0,note=''){const pick=[],R=GT_REWARDS[kind]||G
     if(wrath)ro.push({id:gtRoll(GT_WRATH,1)[0],n:1});
     for(const o of ro)if(!pick.some(p=>p.id==='a'+o.id))pick.push({id:'a'+o.id,tag:GT_WRATH.includes(o.id)?'Wrath':'Arms',col:GT_WRATH.includes(o.id)?CRATE.heavy.col:CRATE.arms.col,name:WP[o.id].name+(o.n>1?' ×'+o.n:''),sub:WP[o.id].desc||'',go:()=>gtAdd(o.id,o.n)})}
   if(kind==='rites'){const pool=GT_PICKS.filter(p=>(!p.ok||p.ok())&&['rites','ceramite','conscript','boots','blast'].includes(p.id));for(const p of gtRoll(pool,N))pick.push(Object.assign({tag:'Rites',col:GT_REWARDS.rites.col},p))}
-  if(kind==='mod'||!pick.length)for(let k=0;k<14&&pick.length<N;k++){const o=gtModOffer(pick.map(p=>p.id));if(o)pick.push(o)}
+  if(kind==='mod'||!pick.length)for(let k=0;k<14&&pick.length<N;k++){const o=gtModOffer(pick.map(p=>p.id),0,1);if(o)pick.push(o)}
   gtChoose(`Floor ${GT.floor} cleared · ${R.name}`,(note?note+'\n':'')+`${GT.roster.length} of 4 still standing: `+GT.roster.map(r=>r.name+' '+r.hp).join(', ')+(gtModLine()?'\n'+gtModLine():''),pick,then)}
 function gtRoutes(){const st=GT.floor+1;
   if(st>=GT_STAGES){const r=gtRoute(st,'boss',null);gtChoose('The way up','One road left.',[{route:true,tag:'Final floor',col:'#ff5a6a',name:r.name+' · '+GT_TPLN[r.tpl],sub:r.how.join(' '),go:()=>{GT.plan[st-1]=r;GT.floor=st}}],gtFloor);return}
@@ -6672,7 +6680,7 @@ let BLEED=0;const mixc=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).jo
 function render(dt){
   {const tgt=troopers.length&&(S.rnd||0)>=SD_ROUND?1:0;BLEED+=(tgt-BLEED)*Math.min(1,dt*.35);if(BLEED<.002)BLEED=tgt?BLEED:0}
   updCamera(dt);if(rimDirty)rebuildRim();
-  const s=1/scale,shx=(Math.random()-.5)*shake,shy=(Math.random()-.5)*shake;
+  const s=1/scale,shk=shake*(reduce?.35:1),shx=(Math.random()-.5)*shk,shy=(Math.random()-.5)*shk;
   const WT=[DPR*scale,0,0,DPR*scale,(-cam.x*scale+shx)*DPR,(-cam.y*scale+shy)*DPR];
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   const LITF=LIT.ok;if(LITF)ctx.clearRect(0,0,cw,ch);if(!LITF){
@@ -7071,7 +7079,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=105;// bump on every release that changes the sim
+const GV=106;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

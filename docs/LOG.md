@@ -6,6 +6,21 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Design review: clean-up pass of the clear-cut fixes (branch `ascent`, GV 106)
+
+- **Jarred:** go through Claude Duet's design team review, action the obvious, objectively correct fixes; skip world art and turn-time cuts for now; card style and distinct Effigies are wanted; the Toll nerf is fine because it's the enemy Toll (the player's Tolling Bell is untouched).
+- **Boss exploits:** Galvanic can't Shock the Bellwarden two activations running (`gtShockImm`); the Toll's shove ×0.5 (`knockK`), since it threw troopers from 167 px out of a 65 px circle.
+- **Lancet in the Ascent:** 22 direct + 8 blast (was 8 + 22; same 30 on the target, `GT_LANCET`). Marksman's +60% and Sanctity's +30% now apply to most of the slug instead of a quarter of it; neighbours take 8 splash, not 22.
+- **Forge leaks:** Judgement judges one Effigy a floor (it re-judged on every death). Abyss, Undertaker and Blade only count drownings on your own turn (`gtYours`), not the Tide's rise, the rush or the Toll. Blade's Medicae now counts melee drownings.
+- **Implosion:** the inward throw is capped after weight, so Peons land on the centre instead of past it, and imploded Effigies are Staggered, so the huddle survives to your next shot as the card says.
+- **Numbers:** Peon HP 45 → 40 (a centred Mortar did 44). Fresh mod offers never show a rarity whose value equals the tier below (Rare Twin, Third Round, Piercing and Ricochet were Common). Between-floor rewards roll on the floor you're heading to (`GT_TIER_ODDS` last row was almost never read).
+- **Text and feel:** Tide brief says mist, not blue lines; Ascent menu "no restarts" (kneel revives exist); Frost and Undertow cards show their tier in player terms (no px/s); Implosion card says Staggered; Hailstorm shows in the Arsenal; crate picks print what you got (`say` was empty); Floor cleared plays the reward chime, Effigies arriving get a new threat tone (`assemble`); reduced motion damps all screen shake.
+- **Removed:** dead `GT_MODW.pullK` and the Peon `kit`.
+- **Checks:** `ascent.py` passes desktop and portrait; `dsim.py` and `det.py` match. Not played by eye.
+- **Waiting on Jarred:** the review's design calls (sockets, escort rule, Prior HP, steering, Feats, boss rework) are in the chat reply.
+
+---
+
 ## 2026-12-21 · Claude · The floor-clear lift uses the real dropship (branch `ascent`)
 
 - **Jarred:** why isn't the floor-clear dropship the actual dropship sprite? Fixed: `gtLiftDraw` draws the supply dropship's sprite (`prop('ship')`) with its engine flames (`labShipFlames`), 1.5× size (`GT_LIFT.ship`), the beam from its hatch. The hand-drawn hull is only a fallback if the art hasn't loaded.
