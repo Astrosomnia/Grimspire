@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · The way up is a path up the spire (branch `ascent`)
+
+- **Jarred:** doesn't love the random route boxes, and "Clear it for: X" reads dodgy; wants a linear path like the early Climb's spire map.
+- **`gtSpire`** replaces the route cards: the spire in section (from the Climb branch's `clSpire`), floors behind you as filled diamonds with their place names, the water risen over them, your squad marker at the current floor, the two roads forking off as diamonds with a fight glyph (✕ Purge, ◎ Hunt, ≈ Tide), the road's name above and its reward as an iron badge with a small label below, the floors still above faint, and the Bellwarden at the top. Tap a road, read its brief in the plate, then Climb. The final floor shows the one road already selected.
+- **Tests:** `ascent.py`'s `pick` taps a road then Climb; passes desktop and portrait. Checked at 1366 and 390 wide.
+
+---
+
 ## 2026-12-21 · Claude · Roadmap and Ascent factions write-up
 
 - **Jarred:** roadmap approved; keep Implosion as Stagger; write up faction choice.

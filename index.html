@@ -472,6 +472,19 @@ body.intitle #dbg{display:none}
 #gtPickL .gtc{font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--cc);border:1px solid var(--cc);padding:1px 6px;line-height:1.4}
 #gtPickL .gtn{display:block;font-weight:600}
 #gtPickL .gtopt{position:relative}
+#gtPickL .gtspire{display:flex;justify-content:center}
+#gtPickL .gtspiremap{width:100%;max-width:340px;max-height:min(58vh,480px);font-family:var(--mono,monospace)}
+.gtspiremap text{font-size:9px;letter-spacing:.12em;text-transform:uppercase;fill:var(--ash,#8a8a8a)}
+.gtspiremap text.done{fill:#e6e4de;opacity:.8}.gtspiremap text.up{fill:#ff7a86;opacity:.75}
+.gtspiremap text.fg{font-size:12px;text-anchor:middle;fill:#e6e4de;letter-spacing:0}
+.gtspiremap text.rn{text-anchor:middle;fill:#e6e4de;font-weight:700;font-size:10px}
+.gtspiremap text.rw{text-anchor:middle;font-size:8px;fill:#b9b09a}
+.gtspiremap .road{cursor:pointer;outline:none}.gtspiremap .road .rd{transition:stroke .15s,fill .15s}
+.gtspiremap .road:hover .rd,.gtspiremap .road:focus .rd{stroke:#ffd76a}
+.gtspiremap .road.on .rd{fill:#2a2412;stroke:#ffd76a;stroke-width:2}
+#gtPickL > button.go:disabled{opacity:.3;cursor:default}
+#gtPickL .gtplate{min-height:3.2em;margin:6px 0 10px;font-size:12px;line-height:1.45;color:var(--ash,#9a9a9a);text-align:left}
+#gtPickL .gtplate b{display:block;color:#e6e4de;letter-spacing:.12em;text-transform:uppercase;font-size:11px;margin-bottom:3px}
 #gtPickL .gtopt.rel{border-width:24px!important;border-style:solid!important;border-color:transparent!important;border-image-slice:12;border-image-width:24px;border-image-repeat:round;image-rendering:pixelated;box-shadow:none;background:transparent!important;padding:2px 6px 2px 40px;min-height:84px;overflow:visible}
 #gtPickL .gtopt.rel .gtlan{position:absolute;left:-4px;top:50%;width:28px;height:80px;margin-top:-40px;image-rendering:pixelated;pointer-events:none}
 #gtPickL .gtopt.rel .gtk{background:none;color:#d8d0bc;padding:0;display:inline-flex;align-items:center;gap:6px}
@@ -5849,11 +5862,49 @@ function gtReward(kind,then,extra=0,note=''){const pick=[],R=GT_REWARDS[kind]||G
   if(kind==='mod'||!pick.length)for(let k=0;k<14&&pick.length<N;k++){const o=gtModOffer(pick.map(p=>p.id),0,1);if(o)pick.push(o)}
   gtChoose(`Floor ${GT.floor} cleared · ${R.name}`,(note?note+'\n':'')+`${GT.roster.length} of 4 still standing: `+GT.roster.map(r=>r.name+' '+r.hp).join(', ')+(gtModLine()?'\n'+gtModLine():''),pick,then)}
 function gtRoutes(){const st=GT.floor+1;
-  if(st>=GT_STAGES){const r=gtRoute(st,'boss',null);gtChoose('The way up','One road left.',[{route:true,tag:'Final floor',col:'#ff5a6a',name:r.name+' · '+GT_TPLN[r.tpl],sub:r.how.join(' '),go:()=>{GT.plan[st-1]=r;GT.floor=st}}],gtFloor);return}
+  if(st>=GT_STAGES){const r=gtRoute(st,'boss',null);gtSpire(st,[{r,go:()=>{GT.plan[st-1]=r;GT.floor=st}}]);return}
   const types=gtRoll(['purge','hunt','tide'],2),rws=gtRoll(Object.keys(GT_REWARDS),2);
-  const seen=[],opts=types.map((ty,i)=>{const r=gtRoute(st,ty,rws[i],seen),R=GT_REWARDS[r.reward];seen.push(r.tpl);
-    return{route:true,tag:'Clear it for: '+R.name,col:R.col,name:r.name+' · '+GT_TPLN[r.tpl],sub:r.how[0]+' '+(r.how[1]||''),go:()=>{GT.plan[st-1]=r;GT.floor=st}}});
-  gtChoose('Choose the way up',`Floor ${st} of ${GT_STAGES}. Each road pays something different.`,opts,gtFloor)}
+  const seen=[],opts=types.map((ty,i)=>{const r=gtRoute(st,ty,rws[i],seen);seen.push(r.tpl);return{r,go:()=>{GT.plan[st-1]=r;GT.floor=st}}});
+  gtSpire(st,opts)}
+// (21 Dec, Jarred) the way up as a path up the spire, not a stack of boxes: floors climb the tower, the two roads fork
+// off where you stand, each marked by what it is and what it pays. Tap a road, then Climb.
+const GT_ROMAN=['I','II','III','IV','V'],GT_FGLYPH={purge:'✕',hunt:'◎',tide:'≈',boss:''};
+function gtSpire(st,opts){const N=GT_STAGES,W=300,H=430,ty=f=>392-(f-1)*(330/(N-1)),col=TEAM[GT.me].col,esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const badge=k=>{const C=typeof ASCENT_ART!=='undefined'&&ASCENT_ART.cards&&ASCENT_ART.cards.badges,m={doc:'doctrine',mod:'mod',arms:'arms'}[k];return C&&m?C[m]:null};
+  const xs=opts.length>1?[92,208]:[150],here=ty(GT.floor),wy=Math.min(H-8,ty(GT.floor)+34);
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="gtspiremap" role="img" aria-label="The spire: floor ${st} of ${N}"><defs><linearGradient id="gtw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ff3ff" stop-opacity=".45"/><stop offset=".15" stop-color="#0b2a3a" stop-opacity=".92"/><stop offset="1" stop-color="#04070c"/></linearGradient></defs>`;
+  // the spire in section, stepping in as it rises
+  s+=`<path d="M150 4 L158 40 L170 44 L174 108 L190 114 L196 196 L214 204 L220 286 L246 296 L252 ${H} L48 ${H} L54 296 L80 286 L86 204 L104 196 L110 114 L126 108 L130 44 L142 40 Z" fill="#0c0f15" stroke="rgba(230,228,222,.26)"/>`;
+  for(let i=0;i<8;i++)s+=`<path d="M${114-i*4} ${130+i*36} h${72+i*8}" stroke="rgba(230,228,222,.06)"/>`;
+  // floors behind you
+  for(let f=1;f<=GT.floor;f++){const y=ty(f),L=GT.plan[f-1],cur=f===GT.floor;if(f>1)s+=`<path d="M150 ${ty(f-1)} L150 ${y}" stroke="${col}" stroke-opacity=".55"/>`;
+    s+=`<rect x="144" y="${y-6}" width="12" height="12" transform="rotate(45 150 ${y})" fill="${col}" stroke="${col}"/><text x="168" y="${y+4}" class="done">${GT_ROMAN[f-1]} · ${esc(L?GT_TPLN[L.tpl]||L.name:'')}</text>`;
+    if(cur)s+=`<path d="M${150-26} ${y-4} l8 4 l-8 4 z" fill="${col}"><animate attributeName="opacity" values="1;.35;1" dur="1.6s" repeatCount="indefinite"/></path>`}
+  // the roads ahead
+  opts.forEach((o,i)=>{const x=xs[i],y=ty(st),r=o.r,boss=r.type==='boss';
+    s+=`<path d="M150 ${here} C150 ${(here+y)/2} ${x} ${(here+y)/2+8} ${x} ${y+12}" fill="none" stroke="rgba(230,228,222,.4)" stroke-dasharray="3 4"/>`;
+    s+=`<g class="road" data-i="${i}" tabindex="0" role="button" aria-label="${esc(r.name+' · '+(GT_TPLN[r.tpl]||''))}"><rect x="${x-28}" y="${y-30}" width="56" height="${boss?66:84}" fill="transparent"/>`;
+    s+=`<rect class="rd" x="${x-11}" y="${y-11}" width="22" height="22" transform="rotate(45 ${x} ${y})" fill="#0c0f15" stroke="${boss?'#ff5a6a':'#e6e4de'}" stroke-width="1.4"/>`;
+    if(boss){const g=typeof ASCENT_ART!=='undefined'&&ASCENT_ART.glyphs&&ASCENT_ART.glyphs.bellwarden;s+=g?`<image href="${g}" x="${x-9}" y="${y-9}" width="18" height="18" style="image-rendering:pixelated"/>`:`<text x="${x}" y="${y+5}" class="fg">!</text>`}
+    else s+=`<text x="${x}" y="${y+5}" class="fg">${GT_FGLYPH[r.type]}</text>`;
+    s+=`<text x="${x}" y="${y-20}" class="rn">${esc(r.name)}</text>`;
+    if(r.reward){const R=GT_REWARDS[r.reward],b=badge(r.reward);
+      s+=b?`<image href="${b}" x="${x-9}" y="${y+20}" width="18" height="18" style="image-rendering:pixelated"/>`:`<text x="${x}" y="${y+34}" class="fg" fill="${R.col}">✚</text>`;
+      s+=`<text x="${x}" y="${y+50}" class="rw">${esc(R.name)}</text>`}
+    s+=`</g>`});
+  // what's still above
+  for(let f=st+1;f<=N;f++){const y=ty(f),boss=f===N;s+=`<path d="M150 ${ty(f-1)-12} L150 ${y+10}" stroke="rgba(230,228,222,.12)" stroke-dasharray="2 5"/><rect x="144" y="${y-6}" width="12" height="12" transform="rotate(45 150 ${y})" fill="#0c0f15" stroke="${boss?'rgba(255,90,106,.6)':'rgba(230,228,222,.25)'}"/>`;
+    if(boss)s+=`<text x="168" y="${y+4}" class="up">${GT_ROMAN[f-1]} · The Bellwarden</text>`}
+  s+=`<rect x="0" y="${wy}" width="${W}" height="${H-wy}" fill="url(#gtw)"><animate attributeName="y" values="${wy};${wy-3};${wy}" dur="5s" repeatCount="indefinite"/></rect><path d="M0 ${wy} H${W}" stroke="#3ff3ff" stroke-opacity=".6"/></svg>`;
+  const wrap=document.createElement('div');wrap.className='gtspire';wrap.innerHTML=s;
+  const plate=document.createElement('div');plate.className='gtplate';const go=document.createElement('button');go.type='button';go.className='go';go.textContent='Climb';go.disabled=true;
+  let sel=-1;const pick=i=>{sel=i;const r=opts[i].r;wrap.querySelectorAll('.road').forEach((g,j)=>g.classList.toggle('on',j===i));
+    plate.replaceChildren();const h=document.createElement('b');h.textContent=`Floor ${GT_ROMAN[st-1]} · ${r.name} · ${GT_TPLN[r.tpl]||''}`;const p=document.createElement('span');p.textContent=r.how.join(' ');plate.append(h,p);go.disabled=false;go.focus({preventScroll:true})};
+  wrap.querySelectorAll('.road').forEach(g=>{const i=+g.dataset.i;g.addEventListener('click',()=>pick(i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}})});
+  go.addEventListener('click',()=>{if(sel<0)return;$('#gtPick').hidden=true;opts[sel].go();gtFloor()});
+  $('#gtPickH').textContent='The way up';$('#gtPickTxt').hidden=false;$('#gtPickTxt').textContent=opts.length>1?`Floor ${st} of ${N}. Two roads. Choose one.`:'One road left.';
+  $('#gtPickL').replaceChildren(wrap,plate,go);$('#gtPick').classList.remove('crate');const P=$('#gtPick');P.hidden=false;P.scrollTop=0;
+  if(opts.length===1)pick(0);else{plate.textContent='Tap a road to see what waits there.'}}
 // (21 Dec, Jarred) every choice says what it is at a glance: a solid type badge (and colour) per kind, a chip for detail
 const GT_KINDS={oath:{n:'Oath',g:'✠',c:'#e6d3a0'},doc:{n:'Doctrine',g:'◆',c:'#ffd76a'},mod:{n:'Mod',g:'⬢',c:'#ff7a3d'},arms:{n:'Weapon',g:'✦',c:'#8fb3dc'},
   wrath:{n:'Wrath weapon',g:'✸',c:'#ff4a5a'},rites:{n:'Rites',g:'✚',c:'#a0ff46'},med:{n:'Medicae',g:'✚',c:'#a0ff46'},route:{n:'Route',g:'▲',c:'#7ff6ff'},relic:{n:'Relic',g:'☩',c:'#c77dff'}};
