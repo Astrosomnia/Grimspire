@@ -4,6 +4,8 @@ Design write-up for review. **Nothing here is built.** Decisions so far are Jarr
 
 ## What Jarred has decided
 
+- **(21 Dec, later)** The faction goes on the **setup screen** (a few things to pick before a run is fine; eventually it happens on the Ark). Choir's hacker weapon is a **grenade**. The **unlock deeds** below are agreed. Faction weapons need balance thinking: the **Grave Moth is far too strong** as a Hollow starter (homing damage).
+
 - You start as the **Ash Legion**. The other factions are a choice you **unlock**, and the excitement of unlocking matters.
 - Unlocks should be **hard**: they land "just as I'm starting to feel like I'm getting repetitive", not in the first few runs.
 - Each faction has **a second trait you unlock after playing it a while**.
@@ -23,6 +25,20 @@ Each faction brings:
 - **One trait** (a passive), and later **a second trait**. You pick one of the two on the setup screen; never both.
 - **One faction weapon** that replaces one of the five starters. Mortar, Frag, Lancet, Chainblade and Thunder Fist stay the base set, and the faction swaps one out.
 
+## Balancing the faction weapons (proposal)
+
+A faction weapon is a **sidegrade to the starter it replaces**: same role, same power band, a different verb. Never a straight upgrade, and never a weapon that's a rare find elsewhere (the Moth).
+
+| Starter | Role | Who swaps it | For | The trade |
+|---|---|---|---|---|
+| Pyre Mortar | Arcing artillery | nobody | | |
+| Frag Charge | Thrown area damage | Choir | Hacker grenade | Damage for control; Frag mods still apply |
+| Lancet Rifle | Line precision | nobody | | Holds the most build mods, so it stays |
+| Chainblade | Close-range damage | Halo Guard | Last Rites | Melee for point-blank buckshot |
+| Thunder Fist | Close-range displacement | Hollow | Penitent Hook | Launching up for dragging in (off ledges, into water) |
+
+The two melee swaps touch no mod pools (mods exist only for Mortar, Frag and Lancet), so they're low risk. The grenade swap is the one to tune.
+
 ## The four factions
 
 ### Ash Legion (start)
@@ -33,21 +49,21 @@ The old guard. Fire and impact; the honest all-rounder.
 
 ### Neon Choir
 Hymns and plasma; hackers. Precision and control.
-- **Weapon (proposal): a hacker grenade, working name "Hymnal Charge".** No crater: a burst that Subverts every Acolyte or Prior in its radius. It replaces the Frag Charge. A mine version is the alternative: same effect, triggered when an Effigy walks over it.
+- **Weapon: a hacker grenade** (decided; working name "Hymnal Charge"). No crater: a burst that Subverts every Acolyte or Prior in its radius. It replaces the Frag Charge, and Frag mods apply to it (it's a grenade).
 - **Trait: Subvert.** A direct Lancet hit hacks an Acolyte or Prior. On its next turn it shoots the nearest Effigy instead of you. Peons are unaffected (they have no gun), and so is the Bellwarden.
 - **Second trait: Cut the line.** You see which Effigy acts next (who, never where, so it isn't a telegraph). Kill it before it acts and that enemy turn is lost. Peons still rush.
 - **Watch:** Subvert plus the hacker grenade is a lot of control. Probably one Subvert a floor from the trait, with the grenade on limited charges like Breachers.
 
 ### The Hollow
 They chant backwards. Water, and the dead.
-- **Weapon:** the Grave Moth (very Hollow), replacing the Thunder Fist.
+- **Weapon (proposal): the Penitent Hook**, replacing the Thunder Fist. It drags the first trooper it hits to you, off whatever they were standing on, which suits a faction that feeds Effigies to the water. The Grave Moth stays a rare find for everyone.
 - **Trait: The Deep Gives.** Every Effigy you drown on your own turn heals each trooper 5 HP, capped at 30 a floor.
 - **Plus: Thrall.** A Hollow trooper who dies rises at the start of the next floor as a thrall: 40 HP, claws only, can't be revived, and crumbles when that floor clears. You lose the trooper but get one more floor out of them.
 - **Second trait (proposal): Undertow Born.** Each Hollow trooper survives one fall into the sump a floor, climbing out on the nearest ledge.
 
 ### Halo Guard
 Gabriel's host. Faith: reviving, healing, protecting.
-- **Weapon (proposal):** the Vesper Beam, replacing the Chainblade.
+- **Weapon (proposal): Last Rites** (two blasts of buckshot), replacing the Chainblade. Close range for close range; the name fits.
 - **Trait: Benediction.** Kneeling at a grave doesn't end your turn, and the trooper returns on 50 HP (not 20, or 35 if that change lands).
 - **Second trait (proposal): Martyr's Light.** When a trooper falls, the rest of the squad heals 15.
 
@@ -68,11 +84,8 @@ Gabriel's host. Faith: reviving, healing, protecting.
 
 ## Open questions for Jarred
 
-1. Is the setup screen the right place for the faction, given the Oath is the one drafted choice?
-2. Which starter does each faction's weapon replace? The proposals above are Choir→Frag, Hollow→Fist, Guard→Chainblade.
-3. Hacker grenade or hacker mine for the Choir?
-4. Do the four second traits feel right? Only Cut the line is decided.
-5. Are the deed thresholds roughly right? 100 drownings is a guess.
+1. The weapon swaps in the balance table: Hook for the Hollow, Last Rites for the Halo Guard?
+2. Do the four second traits feel right? Only Cut the line is decided.
 
 ## Build order (once agreed)
 
