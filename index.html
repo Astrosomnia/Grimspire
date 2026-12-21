@@ -3623,7 +3623,7 @@ function launch(){
     S.moved=true;S.charge=0;sfx('launch');finish();S.mobile=true;S.rb=2;return}
   if(w.kind==='grapnel'){t.lastPow[w.id]=S.charge;{let[hx,hy]=hand(t);{const m=relicPoint(t,'w_grapnel',[22,8]);if(m&&!isSolid(m[0],m[1])&&segClear(hx,hy,m[0],m[1])){hx=m[0];hy=m[1]}}S.hook={x:hx,y:hy,vx:dx*sp+(t.air?t.vx*.5:0),vy:dy*sp+(t.air?t.vy*.5:0),age:0,owner:t,pv:[],Lc:null,st:'fly'}}S.moved=true;S.charging=false;S.charge=0;sfx('rope');updWeapUI();return}
   useAmmo(w);t.lastPow[w.id]=S.charge;if(w.ammo<0){S.lastAtk[S.team]=w.id;t.atk=w.id};
-  projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false});if(S.cfg&&S.cfg.gaunt&&GT){const q=projs[projs.length-1];if(q.w.id==='mortar'&&gtMine(q.owner)){const m=gtGet('mortar','plumb');if(m)q.gtWind=gtVal('mortar',m)}gtTwin(q)}S.moved=true;
+  projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false});if(S.cfg&&S.cfg.gaunt&&GT){const q=projs[projs.length-1];if(q.w.id==='mortar'&&gtMine(q.owner)){const m=gtGet('mortar','plumb');if(m)q.gtWind=gtVal('mortar',m)}if(GT_MODS[q.w.id]&&gtMine(q.owner)){const m=gtGet(q.w.id,'seeker');if(m)q.gtSeek={turn:gtVal(q.w.id,m),t:null,done:false}}gtTwin(q)}S.moved=true;
   muzzle(ox,oy,TEAM[t.team].col);sfx('launch');S.charge=0;finish();if(w.kind==='grenade')S.mobile=true;
 }
 function ray(t,ox,oy,dx,dy,len,ignore){let x=ox,y=oy;
@@ -4321,6 +4321,22 @@ function gBounce(p,nx,ny,quiet){const o=troopers.find(t=>t.alive&&!(t===p.owner&
   if(p.y<=o.y-BH+1){p.vy=-Math.abs(p.vy)*.35;p.vx=p.vx*.6+(Math.sign(p.x-o.x)||1)*30}
   else{const s=Math.sign(p.x-o.x)||-Math.sign(p.vx)||1;p.vx=s*Math.abs(p.vx)*.45;p.vy*=.8;p.x=o.x+s*6.5}
   if(!quiet&&Math.hypot(p.vx,p.vy)>60)sfx('clink');return true}
+// (21 Dec, Jarred) Seeker refines your shot, never changes it: at the peak it works out where the shot would land
+// unguided and locks the Effigy nearest that point (within GT_SEEK.lock). No Effigy there, no steering. Then it turns
+// its sideways speed toward that Effigy with a capped push (v px/s² by tier); wind still pushes it.
+const GT_SEEK={lock:60};
+function gtSeekStep(p,dt){const g=p.gtSeek;if(g.done)return;
+  if(!g.t){if(p.vy<=0)return;g.done=true;// lock once, on the way down
+    let x=p.x,y=p.y,vx=p.vx,vy=p.vy,hitT=null;const h=1/60;
+    for(let i=0;i<300;i++){vy+=G*h;if(p.w.wind)vx+=windAcc()*h*(p.gtWind??1);x+=vx*h;y+=vy*h;if(y>=sump||x<0||x>W)break;
+      hitT=troopers.find(t=>t.alive&&Math.abs(t.x-x)<6&&y>t.y-BH&&y<t.y+1);if(hitT||solidP(x,y))break}
+    let best=null,bd=GT_SEEK.lock;for(const t of troopers)if(t.alive&&t.team===GT.foe&&!(t.gin<1)){const d=Math.hypot(t.x-x,t.y-10-y);if(d<bd){bd=d;best=t}}
+    if(hitT&&hitT.team!==GT.foe)best=null;// already landing on one of yours: leave it alone
+    if(!best)return;g.t=best;g.done=false;sfx('mineBeep')}
+  const t=g.t;if(!t.alive){g.done=true;return}
+  // sideways only, and capped: it nudges the fall toward them, it doesn't fly to them
+  const dy=Math.max(4,t.y-10-p.y),tt=Math.max(.15,(-p.vy+Math.sqrt(p.vy*p.vy+2*G*dy))/G),need=(t.x-p.x)/tt,acc=g.turn*dt;
+  p.vx+=Math.max(-acc,Math.min(acc,need-p.vx))}
 function updProjs(dt){
   for(let i=projs.length-1;i>=0;i--){const p=projs[i];p.age+=dt;
     if(p.imp!==undefined){p.imp-=dt;if(p.imp<=0){projs.splice(i,1);detonate(p)}continue}
@@ -4334,13 +4350,13 @@ function updProjs(dt){
         p.y=ny;if(b.d>=200&&armed){detonate(p);done=true;break}}/* (13 Nov, Jarred) arms after 0.5 s of drilling: till then it just keeps boring */
       if(done){projs.splice(i,1);continue}
       carveLine(p.x,y0-6,p.x,p.y-6,6,'rgba(20,10,6,.9)');if(Math.random()<.6)sparks(p.x,p.y-4,1);continue}
-    p.vy+=G*dt;if(p.w.wind)p.vx+=windAcc()*dt*(p.gtWind??1);
+    p.vy+=G*dt;if(p.w.wind)p.vx+=windAcc()*dt*(p.gtWind??1);if(p.gtSeek)gtSeekStep(p,dt);
     const n=Math.max(1,Math.ceil(Math.hypot(p.vx,p.vy)*dt/2));let dead=false;
     for(let k=0;k<n;k++){const nx=p.x+p.vx*dt/n,ny=p.y+p.vy*dt/n;
       if(ny>=sump&&nx>=0&&nx<=W){p.x=nx;p.y=sump;fizzle(p);dead=true;break}
       if(p.w.kind==='shell'){if(p.w.bore&&solidP(nx,ny)&&!hitTrooper(nx,ny,p)&&!barrelAt(nx,ny)){p.x=nx;p.y=ny;p.vx=p.vy=0;p.bore={d:0,air:false};sfx('clink');shake=Math.min(10,shake+3);break}
         if(solidP(nx,ny)||hitTrooper(nx,ny,p)||barrelAt(nx,ny)){p.x=nx;p.y=ny;detonate(p);dead=true;break}}
-      else if(p.w.kind==='grenade'&&gBounce(p,nx,ny))break;
+      else if(p.w.kind==='grenade'&&gBounce(p,nx,ny)){p.gtSeek=null;break}
       else if(solidP(nx,ny)){const[mx,my]=normalAt(nx,ny),d=p.vx*mx+p.vy*my;if(d<0){p.vx-=2*d*mx;p.vy-=2*d*my}
         p.vx*=.5;p.vy*=.5;if(Math.abs(d)>60)sfx('clink');if(Math.hypot(p.vx,p.vy)<35){p.vx=p.vy=0;p.rest=true}break}
       p.x=nx;p.y=ny}
@@ -5541,11 +5557,13 @@ const GT_MODS={
     concuss:{name:'Concussion',v:[.2,.35,.55,.8],sub:v=>`Throws +${v*100|0}% harder`},
     cluster:{name:'Cluster',v:[2,3,4,5],sub:v=>`Bursts into ${v} bomblets`},
     plumb:{name:'Plumb Shells',v:[.5,.3,.12,0],sub:v=>v?`Wind moves it ${v*100|0}% as much`:`Wind doesn't touch it`},
+    seeker:{name:'Seeker Shells',v:[45,75,110,160],sub:v=>`After its peak it bends toward the Effigy it was already falling on${v>45?` (+${Math.round((v/45-1)*100)}% steer)`:''}. It never picks a new target`},
     galvanic:{name:'Galvanic Shells',v:[.2,.35,.5,.7],sub:v=>`No crater: the blast is lightning. +${v*100|0}% damage, Shocks what it catches and arcs to one more`}},
   frag:{packed:{name:'Packed Charge',v:[.15,.25,.4,.6],sub:v=>`+${v*100|0}% damage`},
     widec:{name:'Wide Charge',v:[.1,.18,.28,.4],sub:v=>`Blasts +${v*100|0}% bigger`},
     twin:{name:'Twin Charge',v:[1,1,2,2],sub:v=>`Throws ${v+1} at once`},
     split:{name:'Shrapnel',v:[3,4,5,6],sub:v=>`Sprays ${v} shards when it blows`},
+    seeker:{name:'Seeker Charge',v:[45,75,110,160],sub:v=>`Before its first bounce, after its peak it bends toward the Effigy it was already falling on${v>45?` (+${Math.round((v/45-1)*100)}% steer)`:''}. It never picks a new target`},
     implode:{name:'Implosion Charge',v:[.55,.7,.85,1],sub:v=>`The blast collapses inward: Effigies are thrown to the centre and Staggered, huddled for your next shot`}},
   rail:{hot:{name:'Hot Slugs',v:[.25,.4,.6,.9],sub:v=>`+${v*100|0}% damage`},
     extra:{name:'Third Round',v:[1,1,2,2],sub:v=>`${2+v} slugs a turn`},
@@ -6838,6 +6856,7 @@ function render(dt){
   drawLanternMoth();if(WD.fall.length)drawWardenFall();
   drawWave2();
   for(const p of projs){
+    if(p.gtSeek&&p.gtSeek.t&&p.gtSeek.t.alive){const t=p.gtSeek.t,r=9+Math.sin(time*16)*1.2;ctx.save();ctx.strokeStyle='rgba(255,214,150,.75)';ctx.lineWidth=1;for(let i=0;i<4;i++){const a=i*Math.PI/2+.785;ctx.beginPath();ctx.arc(t.x,t.y-12,r,a-.35,a+.35);ctx.stroke()}ctx.restore()}/* Seeker: brackets on what it's bending toward */
     if(p.w.toll){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(time*14)*.5);ctx.shadowColor='#ffd69a';ctx.shadowBlur=14;ctx.fillStyle='#e9d6a8';ctx.strokeStyle='#3a2c18';ctx.lineWidth=1;
       ctx.beginPath();ctx.moveTo(-5,3);ctx.quadraticCurveTo(-4.5,-5,0,-5.5);ctx.quadraticCurveTo(4.5,-5,5,3);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillRect(-1,3,2,2);ctx.restore()}
     else if(p.w.id==='bell'&&relicArt('p_bell')){const ba=relicArt('p_bell');ctx.save();ctx.translate(p.x,p.y);relicDraw(ba,[ba.doc.w/2,ba.doc.h/2],1,true,Math.floor(p.age*9)%4);ctx.restore()}
@@ -7154,7 +7173,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=108;// bump on every release that changes the sim
+const GV=109;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Seeker mod; faction traits direction (branch `ascent`, GV 109)
+
+- **Jarred:** homing of some kind, as a mod, not 100% accurate; it must refine the shot, never pull it off a good shot at someone else.
+- **Seeker Shells / Seeker Charge** (Mortar, Frag): at the peak the shot predicts where it would land unguided and locks the Effigy nearest that point (within 60 px); none there, no steering; never locks if it's already landing on one of yours. Then a capped sideways push toward them (45/75/110/160 px/s² by tier); wind still applies; Frag stops seeking at its first bounce. Lock beep and gold brackets on the target. Headless check (fall from 160 px): a 34 px miss lands 22 px off at Common, on target at Legendary; a miss of 54+ px isn't touched.
+- **Faction traits (design, not built):** each faction starts with one trait and unlocks a second after playing it a while; pick one at the start of a run. Choir: Subvert (a direct Lancet hit hacks an Acolyte to shoot its own next turn) plus a hacker grenade that Subverts in an area; Cut the line becomes Choir's second trait, not its start. Unlocks should land as the game starts to feel repetitive (mastery deeds: Hollow drown 100, Choir kill the Bellwarden, Halo Guard a run without losses). To be written up before building.
+- **Correction:** the trooper parts did arrive (18 Dec, `art/trooper-parts-20261218`); they were waiting on a rig, which now exists. Next: troopers onto the rig.
+
+---
+
 ## 2026-12-21 · Claude · Parts rig live for Effigies; reliquary cards in (branch `ascent`)
 
 - **Jarred:** build the parts rig now (the trooper animation needs it anyway) and wire in the cards.
