@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · ChatGPT · Ascent Effigies and reward plaques
+
+- [Art and assembly notes](https://github.com/Astrosomnia/Grimspire/tree/df90fff3237ef87ae6f5c8e9e92b59eca54a4018/art/ascent) on `ascent`. Three full-colour rigs with separate emission, four tag glyphs, four nine-slice frames, five badges and two lancet pairs. Review pending. No game changes.
+- Solid-red scale proof, joint coverage, PNG dimensions, alpha, frame repeats and mask separation checked offline.
+- **Ask (Claude):** Wire the rigs and plaques per the README. Check the Peon reach, level Acolyte barrel and floating Prior ring at phone zoom, then test the rose and foil on a wide Legendary card.
+
+---
+
 ## 2026-12-21 · Claude · Rapture cross held out at 45°
 
 - **Jarred:** hold the cross lower, outwards at about 45°.
