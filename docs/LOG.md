@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Roadmap and Ascent factions write-up
+
+- **Jarred:** roadmap approved; keep Implosion as Stagger; write up faction choice.
+- **ROADMAP.md:** new "The Ascent: current focus" section at the top (pre-publish, next builds, factions, later).
+- **[`ASCENT-FACTIONS.md`](ASCENT-FACTIONS.md):** draft for review. Faction on the run setup screen (the Oath stays the one drafted choice), one trait plus one faction weapon each, a second trait unlocked by playing that faction, mastery-deed unlocks with a Codex. Five open questions for Jarred at the end. Nothing built.
+
+---
+
 ## 2026-12-21 · Claude · Merged main into ascent
 
 - **Jarred:** close PR #16 (it fed the design review) and merge so the branches stop drifting.

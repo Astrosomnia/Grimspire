@@ -2,6 +2,33 @@
 
 What's done, what's next. How we work and where things live are in [`HANDOVER.md`](HANDOVER.md); the long-term game in [`VISION.md`](VISION.md); the look in [`ART-DIRECTION.md`](ART-DIRECTION.md).
 
+## The Ascent: current focus (21 Dec 2026)
+The 4-floor roguelike slice on branch `ascent` (design in [`ASCENT.md`](ASCENT.md), factions in [`ASCENT-FACTIONS.md`](ASCENT-FACTIONS.md)). Not on `main` until Jarred calls it published; from then on, work on `main` with Ascent code gated to its mode.
+
+**Before it's published**
+1. **Playtest (Jarred):** two sockets, Prior 150, escort rule, Frost chill, Seeker, reliquary cards. All checked by tests and screenshots only.
+2. **Effigy finish:** role glyphs on tags; check Peon reach and Acolyte barrel at phone zoom.
+3. **Art fixes (ChatGPT):** K08-style tracery in the card lancet glass; a Prior glyph that reads as a cracked ring.
+
+**Next builds**
+4. **Feats pay Forge:** named shots (three down in one action, ricochet kill, double drowning) get a banner and, once a floor, a Forge crate.
+5. **Bellwarden rework:** part HP without the 15-a-hit cap, spawn on the template's top role, Shock cancels only its gun.
+6. **Build steering:** tag every mod, doctrine and Oath; one guaranteed tag match (and an upgrade slot) on each Forge card.
+7. **Pay the hard routes:** the Tide pays more; kneel revives at 35, not 20.
+- Implosion keeps its Stagger (decided 21 Dec).
+
+**Factions and unlocks** (write-up first: [`ASCENT-FACTIONS.md`](ASCENT-FACTIONS.md))
+8. Faction choice at run start: one trait and one weapon each, a second trait unlocked by playing that faction.
+9. Mastery unlocks across runs, landing as runs start to feel repetitive.
+10. Codex and run history alongside.
+
+**Later**
+- Card frames on the Arsenal list; shot tally banner; the audio grammar pass.
+- Cloth sway and a swinging lantern from the finer 18 Dec trooper parts, on top of the faction kits.
+- Template widths and `ascent.py --lint`; the Penitent as the first new Effigy; the Belfry boss arena.
+- "The cathedral falls" (spans dropping as slabs) as a multiplayer test toy, not the Ascent.
+- Publish: `ascent` onto `main` when Jarred says so.
+
 ## Campaign foundation — next design milestone (15 Nov 2026)
 See [VISION.md](VISION.md#campaign-direction-and-what-if-bank-15-nov-2026) for the full capability roadmap and What If bank. These are **proposals**, not completed or approved mechanics.
 
@@ -43,7 +70,7 @@ Prototype in HTML/canvas to nail the loop, weapons and feel, then rebuild in **G
 - Playtest four-squad matches; tune squad size, map size and turn length for 3–4 players
 - CPU: teleporter, smarter heavy timing, maybe a difficulty setting
 - Port the Proving ground (dummy range, wind control) from Claude's retired artifact as a Forge test option
-- The roguelike prototype (expect big changes to core systems)
+- The roguelike prototype: now the Ascent, see its section above
 
 ## Done
 - 18 Dec: trooper reactions (flinch, flail with the arm bent at the elbow, tumble, get-up push, landing knees, teeter, stagger sway, squash-turn); stagger lasts the whole turn; machine grenades plan with the real bounce rules; chainblade no longer slides victims up walls.
