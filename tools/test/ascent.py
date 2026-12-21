@@ -41,7 +41,7 @@ def game(browser, source, phone=False):
       window.g=__G;window.s=g.S;window.a=testAscent;
       window.check=(v,msg)=>{if(!v)throw Error(msg)};
       window.el=q=>document.querySelector(q);
-      window.pick=(i=0)=>{const rs=el('#gtPickL').querySelectorAll('.gtspire .road');if(rs.length){rs[Math.min(i,rs.length-1)].dispatchEvent(new MouseEvent('click'));el('#gtPickL > button.go').click()}else el('#gtPickL').children[i].click()};
+      window.pick=(i=0)=>{const rs=el('#gtPickL').querySelectorAll('.gtroads .road');if(rs.length){rs[Math.min(i,rs.length-1)].click();el('#gtPickL > button.go').click()}else el('#gtPickL').children[i].click()};
       window.f=(acts=[],h=0,p=0)=>g.simStep([h,p,0,0,acts]);
       window.until=cond=>{let i=0;while(!cond()){
         if(++i>5000)throw Error('timeout '+[s.phase,s.ev?.k,s.active?.name,s.turnN]);
@@ -201,7 +201,7 @@ def regression(pg):
         if(floor===4)break;
         check(__GTLIFT()==='done','extraction');pick();
         if(el('#gtPickH').textContent==='Sockets full')pick();
-        check(el('#gtPickL').querySelectorAll('.gtspire .road').length===(floor===3?1:2),'routes');pick()
+        check(el('#gtPickL').querySelectorAll('.gtroads .road').length===(floor===3?1:2),'routes');pick()
       }
       check(el('#eKick').textContent==='Ascent complete','victory');
       el('#eAgain').click();pick();until(()=>s.phase==='aim');window.gt=__GT();

@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · The way up is a stained-glass window (branch `ascent`)
+
+- **Jarred:** pictured the map as a stained-glass window, very church-like (maybe faction select too, later); asked for maximum fidelity.
+- **`SPIREWIN` + `gtSpire`:** a procedural lancet drawn on canvas at 2–3× device pixels: pointed arch in a stone surround, a Chartres-blue mosaic of irregular pieces (ruby and violet accents), a jewelled border band with white pearls, lead came with a bevel highlight, glass mottling (fBm noise) and seedy bubbles and streaks, thinner-centre light per pane. Floors you've won are lit medallions with their fight painted in grisaille (crossed blades Purge, haloed head Hunt, waves Tide); the two roads fork off in gold path glass to their medallions with the reward in a quatrefoil below (lozenge Doctrine, hex Forge, blades Arms, cross Rites); floors still above are dark glass with "?"; the Bellwarden is the rose at the top; the sump rises as wavy water glass over the floors you've left; the glass above you stays unlit. A low-res glow pass shimmers over it. Tap a medallion or the road buttons under the window, read the plate, Climb.
+- **Tests:** `ascent.py` picks via the road buttons; passes desktop and portrait.
+
+---
+
 ## 2026-12-21 · Claude · Handover: ChatGPT ships the two Ascent art fixes
 
 - **Jarred:** ChatGPT makes the two art updates (card lancet tracery, Prior glyph) and pushes the code itself.
