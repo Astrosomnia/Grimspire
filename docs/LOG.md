@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · ChatGPT · Ascent lancets and Prior halo
+
+- [b381d2b](https://github.com/Astrosomnia/Grimspire/commit/b381d2baf242b045f94a37a9ea8ae62203fd602d) on `ascent` gives the card windows twin pointed lights with trefoil or rose tracery and the Prior a cracked ring. Same filenames and dimensions.
+- Repacked and rebuilt both pages. Only the five image values changed in the game. `tools/test/ascent.py` passed desktop and portrait. No live release.
+
+---
+
 ## 2026-12-21 · ChatGPT · Ascent Effigies and reward plaques
 
 - [Art and assembly notes](https://github.com/Astrosomnia/Grimspire/tree/df90fff3237ef87ae6f5c8e9e92b59eca54a4018/art/ascent) on `ascent`. Three full-colour rigs with separate emission, four tag glyphs, four nine-slice frames, five badges and two lancet pairs. Review pending. No game changes.
