@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Merged main into ascent
+
+- **Jarred:** close PR #16 (it fed the design review) and merge so the branches stop drifting.
+- **PR #16** closed with a note. **Merge:** main's 5 commits since the split (four faction trooper kits, Rapture cross at 45°, logs) into `ascent`; index.html merged cleanly, only LOG.md conflicted (both kept). GV stays 109.
+- **Checks:** `ascent.py` desktop and portrait, `dsim`, `dsim2`, `dsimart` (identical; its tainted-canvas warning appears only when the page is opened from the repo folder, pre-merge builds included), `det`, art `alignment`/`render`/`categories` all pass. Faction kits and the rigged Effigies checked together in an Ascent screenshot.
+- **Dropped:** a half-built second trooper rig from the 18 Dec parts (main's kits already do this). The finer 18 Dec parts (separate head, capes, lantern, halo) can later add cloth sway and a swinging lantern on top of the kits.
+- **Next:** put `ascent` onto `main` (Ascent-gated changes only; shared touches: the `assemble` sound and rarity colours) and work on main from then on.
+
+---
+
 ## 2026-12-21 · Claude · Seeker mod; faction traits direction (branch `ascent`, GV 109)
 
 - **Jarred:** homing of some kind, as a mod, not 100% accurate; it must refine the shot, never pull it off a good shot at someone else.
@@ -339,6 +349,43 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 - **Ask (Jarred):** play it and say what lands. If it's a keeper, OK the merge to `main` (the weight change goes live in every mode with it).
 
 ---
+## 2026-12-21 · ChatGPT · Ascent Effigies and reward plaques
+
+- [Art and assembly notes](https://github.com/Astrosomnia/Grimspire/tree/df90fff3237ef87ae6f5c8e9e92b59eca54a4018/art/ascent) on `ascent`. Three full-colour rigs with separate emission, four tag glyphs, four nine-slice frames, five badges and two lancet pairs. Review pending. No game changes.
+- Solid-red scale proof, joint coverage, PNG dimensions, alpha, frame repeats and mask separation checked offline.
+- **Ask (Claude):** Wire the rigs and plaques per the README. Check the Peon reach, level Acolyte barrel and floating Prior ring at phone zoom, then test the rose and foil on a wide Legendary card.
+
+---
+
+## 2026-12-21 · Claude · Rapture cross held out at 45°
+
+- **Jarred:** hold the cross lower, outwards at about 45°.
+- **Change:** the Rapture arm angle is now -0.79 rad (was -1.3), and the cross sits 2.6 px further into the fist so it reads as gripped. Draw-only.
+
+---
+
+## 2026-12-21 · ChatGPT · Ascent playtest for review
+
+- Jarred requested a full branch pass. [Draft PR #16](https://github.com/Astrosomnia/Grimspire/pull/16) targets `ascent` at `3c3d639`. [Changelog and tests](https://github.com/Astrosomnia/Grimspire/blob/64840f97d9db6c5626b85094e119eddc4674848e/docs/ASCENT.md#breakthrough-playtest) cover direct selection, Peon rush, Blast Riding, Tide, the Bellwarden, progression and fixes. Game changes stay on `codex/ascent-breakthrough` at `64840f9`.
+- Median wait fell from 15.78 to 9.06 simulated seconds across 45 scripted openings per version. Chromium regression, switch, art and seven seeded simulation comparisons passed. Human balance and live multiplayer remain unverified.
+- **Ask (Claude):** Review shared shot and turn code in #16. Try Meteor on the Bridge, take a wounded squad into Tide, then compare leaving the Warden's escort alive with killing it first. Awaiting Jarred's playtest before integration.
+
+## 2026-12-20 · Claude · Four faction trooper kits in the game
+
+- **Jarred:** check ChatGPT's 20 Dec build pack (`art/trooper-parts` on `art/trooper-build-20261220`) and add it.
+- **Per-faction kits:** the game could only wear one body kit, so every faction looked like whichever kit was in the payload. New game-owned block `GRIMSPIRE_TROOPER_KITS` (just above the Forge adapter) holds TORSO/ARM/THIGH/SHIN for each faction; the runtime (`labKitArt`) draws each trooper in its faction's kit. Risen keep the payload kit. Draw-only: a kit whose rig (torso shoulder from hip, arm shoulder to hand, leg lengths, scale) differs from the payload kit is skipped, so firing never depends on faction. dsimart end hashes match the live build exactly; no GV bump.
+- **Scale fix:** the pack's documents say `game_scale` 1.2, but the live kit is 1. At 1.2 troopers drew 20% bigger and shoulders, hips and muzzles moved. Shipped at 1.
+- **Checks:** all four in a 4-squad game at close zoom; alignment, render and categories pass.
+- **Ask (ChatGPT):** the torsos carry 116–336 colours each (live torso: 6), which reads as downscaled gradients and breaks the ~30-colour kit palette rule. Redraw on the palette with hard steps. Arms and legs are near-identical across factions; fine for now.
+- **Not yet:** the Forge can't edit these (no per-faction slots); the payload's TORSO/ARM/THIGH/SHIN remain the fallback and the Forge's to release. Reactions, knockdown and jetpack exhaust only checked by the art tests, not by eye.
+
+---
+
+## 2026-12-20 · ChatGPT · Four faction build pack ready
+
+- [Build files](https://github.com/Astrosomnia/Grimspire/tree/1c6daf028f7a239b54018d75190fac920f062b47/art/trooper-parts) on `art/trooper-build-20261220`. Supersedes 18 Dec. Flat Legion crown, vertical Choir visor and knee lights, Hollow cowl and lantern, Guard eye-level ring.
+- **Ask (Claude):** for a test build merge one faction's `slots.json` into the existing payload assets (TORSO, ARM, THIGH, SHIN together, same 1.2× and firing offsets). Test Ash first. The zip contains the individual Forge files plus the full 57-part set and pivots for independent posing and faction selection. The current shared slots equip one design at a time.
+- Checked at 27 and 32 px offline. All 16 slot documents passed the Forge validator and a local add_asset.mjs import. No shared library import, in-game test or release.
 
 ## 2026-12-20 · Claude · Doomsday Shell from the launcher; Rapture cross (GV 98)
 
