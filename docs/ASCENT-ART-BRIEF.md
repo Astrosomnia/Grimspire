@@ -15,7 +15,9 @@ All three Effigies are the same figure. The game draws an ordinary trooper, fill
 - [`effigies-now-zoom1.png`](img/ascent-brief/effigies-now-zoom1.png): a trooper, then Peon, Acolyte and Prior at normal zoom. They're indistinguishable.
 - [`effigies-now-close.png`](img/ascent-brief/effigies-now-close.png): zoomed in. Still the same shape.
 
-**The key constraint: only the silhouette survives.** The hologram fill erases interior detail, so each role must read from its outline alone, at 1× and on a phone. Spend the effort on the outline and leave the interior simple.
+**The key constraint: the silhouette does the work for now.** The hologram fill erases interior detail, so each role must read from its outline alone, at 1× and on a phone.
+
+**But draw them as real figures** (Jarred, 21 Dec): full colour and interior detail, to the same standard as the faction troopers. They stay red holograms for now, but they'll eventually become real enemies, and the same parts should work then without a redraw.
 
 ### The three roles
 

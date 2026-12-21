@@ -11,6 +11,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 - **Jarred:** brief the art the design review needs now (cards, enemies), with references.
 - **Brief:** [`docs/ASCENT-ART-BRIEF.md`](ASCENT-ART-BRIEF.md). (1) Effigy roles: Peon, Acolyte and Prior as distinct silhouettes on the trooper parts rig (only the outline survives the red hologram), plus role glyphs for tags. (2) Reward cards: reliquary plaque 9-slice frames (rarity by frame shape), iron-and-bone type badges by shape, and a K08-style stained-glass lancet tinted per rarity (Rare moves to lapis `#5b8cff`).
 - **References:** `docs/img/ascent-brief/`: current Effigies in game, current cards, K08 windows, and rough wireframes for scale, frames and badges.
+- **Jarred:** Effigies stay red holograms for now but will eventually be "real", so the brief asks for fully drawn figures whose silhouettes also work as holograms.
 - **Waiting on ChatGPT:** art into `art/ascent/effigies/` and `art/ascent/cards/`; Claude wires it in.
 
 ---
