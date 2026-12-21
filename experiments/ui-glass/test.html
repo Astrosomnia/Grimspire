@@ -1,0 +1,7 @@
+<!doctype html><html><body style="margin:0;background:#07080b"><canvas id="c"></canvas><script src="window.js"></script><script>
+const cv=document.getElementById('c'),W=420;cv.width=W*2;cv.height=Math.round(W*2*(SpireWindow.LH+SpireWindow.PAD*2)/(SpireWindow.LW+SpireWindow.PAD*2));cv.style.width=W+'px';
+const st=JSON.parse(decodeURIComponent(location.hash.slice(1)||'%7B%7D'));
+const base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;SpireWindow.draw(base,Object.assign({N:4,floor:2,plan:[{type:'purge'},{type:'hunt'}],roads:[{type:'tide',reward:'doc'},{type:'purge',reward:'mod'}],sel:null,fac:'#ff2e88'},st),0);
+const g=SpireWindow.glow(base),x=cv.getContext('2d');x.drawImage(base,0,0);x.globalCompositeOperation='lighter';x.globalAlpha=.35;x.imageSmoothingEnabled=true;x.drawImage(g,0,0,cv.width,cv.height);
+document.title='done';
+</script></body></html>

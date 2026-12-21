@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Glass UI experiments parked for later
+
+- **Jarred:** very interested; leave the game as is for now, revisit later.
+- **Parked in `experiments/ui-glass/`:** `window.js` (the route window renderer, now with a native pixel mode: flat two-tone panes, 1 px lead, point-sampled from 4×), `test.html` (hi-res), `pix.html#<width>` (pixel), `icons.html` (weapon icons as glass roundels and iron reliefs traced from `assets/ui/icons`). Comparison: [`img/ui-glass/compare-21dec.png`](img/ui-glass/compare-21dec.png).
+- **Claude's leaning:** the fine pixel window (200 px wide ×2) to match the world; iron reliefs for the everyday weapon picker, glass for rare moments (Wrath, relics, Oaths). The game still uses the hi-res window.
+
+---
+
 ## 2026-12-21 · Claude · The way up is a stained-glass window (branch `ascent`)
 
 - **Jarred:** pictured the map as a stained-glass window, very church-like (maybe faction select too, later); asked for maximum fidelity.

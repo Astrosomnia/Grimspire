@@ -1,0 +1,12 @@
+<!doctype html><html><body style="margin:0;background:#07080b"><canvas id="c"></canvas><script src="window.js"></script><script>
+const PW=+location.hash.slice(1)||150,UP=4,ratio=(SpireWindow.LH+SpireWindow.PAD*2)/(SpireWindow.LW+SpireWindow.PAD*2);
+const big=document.createElement('canvas');big.width=PW*UP;big.height=Math.round(PW*UP*ratio);
+SpireWindow.draw(big,{N:4,floor:2,plan:[{type:'purge'},{type:'hunt'}],roads:[{type:'tide',reward:'doc'},{type:'purge',reward:'mod'}],sel:0,fac:'#ff2e88',pixel:PW},0);
+// point-sample down to the pixel grid: hard edges, no blended colours
+const sm=document.createElement('canvas');sm.width=PW;sm.height=Math.round(PW*ratio);const sx=sm.getContext('2d');
+const bd=big.getContext('2d').getImageData(0,0,big.width,big.height).data,im=sx.createImageData(sm.width,sm.height);
+for(let y=0;y<sm.height;y++)for(let x=0;x<sm.width;x++){const i=((y*UP+2)*big.width+(x*UP+2))*4,o=(y*sm.width+x)*4;for(let k=0;k<4;k++)im.data[o+k]=bd[i+k]}
+sx.putImageData(im,0,0);
+const cv=document.getElementById('c'),S=Math.max(2,Math.floor(420/PW));cv.width=sm.width*S;cv.height=sm.height*S;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(sm,0,0,cv.width,cv.height);
+document.title='done';
+</script></body></html>

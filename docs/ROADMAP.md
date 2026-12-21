@@ -24,6 +24,7 @@ The 4-floor roguelike slice on branch `ascent` (design in [`ASCENT.md`](ASCENT.m
 
 **Later**
 - Card frames on the Arsenal list; shot tally banner; the audio grammar pass.
+- Glass and iron UI drawn in code (`experiments/ui-glass/`): pixel-mode route window, iron-relief weapon icons, glass for rare moments, faction windows.
 - Cloth sway and a swinging lantern from the finer 18 Dec trooper parts, on top of the faction kits.
 - Template widths and `ascent.py --lint`; the Penitent as the first new Effigy; the Belfry boss arena.
 - "The cathedral falls" (spans dropping as slabs) as a multiplayer test toy, not the Ascent.
