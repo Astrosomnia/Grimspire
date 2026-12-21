@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-21 · Claude · Handover: ChatGPT ships the two Ascent art fixes
+
+- **Jarred:** ChatGPT makes the two art updates (card lancet tracery, Prior glyph) and pushes the code itself.
+- **Ask (ChatGPT):** replace the PNGs in `art/ascent/cards/` and `art/ascent/effigies/` (same names, same sizes), then run `python3 tools/ascent_art.py` (repacks the `ASCENT_ART` block in index.html) and `python3 tools/build.py debug`, then `python3 tools/test/ascent.py`. Push to `ascent`, not `main`.
+
+---
+
 ## 2026-12-21 · Claude · The way up is a path up the spire (branch `ascent`)
 
 - **Jarred:** doesn't love the random route boxes, and "Clear it for: X" reads dodgy; wants a linear path like the early Climb's spire map.
