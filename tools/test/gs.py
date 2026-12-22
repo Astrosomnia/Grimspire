@@ -35,7 +35,7 @@ class G:
         cp=glob.glob(F+'fontsource-chakra*')[0].split('/')[-1];pi=glob.glob(F+'fontsource-pirata*')[0].split('/')[-1];nr=glob.glob(F+'fontsource-new*')[0].split('/')[-1]
         css=''.join(ff('Chakra Petch',w,f'{cp}/package/files/chakra-petch-latin-{w}-normal.woff2') for w in(400,600,700))+ff('Pirata One',400,f'{pi}/package/files/pirata-one-latin-400-normal.woff2')+ff('New Rocker',400,f'{nr}/package/files/new-rocker-latin-400-normal.woff2')
         s.p.route('**/*',lambda r:r.fulfill(content_type='text/css',body=css,headers={'Access-Control-Allow-Origin':'*'}) if 'fonts.googleapis' in r.request.url else r.continue_() if '127.0.0.1' in r.request.url or r.request.url[:5] in('data:','blob:') else r.abort()) if True else s.p.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url or r.request.url.startswith('data:') or r.request.url.startswith('blob:') else r.abort())
-        if not s.raf: s.p.add_init_script('window.__raf=[];window.requestAnimationFrame=f=>{window.__raf.push(f);return window.__raf.length};window.__now=0;')
+        if not s.raf: s.p.add_init_script('window.__raf=[];window.requestAnimationFrame=f=>{window.__raf.push(f);return window.__raf.length};window.__now=20000;')
         s.p.goto(f'http://127.0.0.1:{s.srv.server_address[1]}/__game{s.hash}',wait_until='load')
         s.p.wait_for_function('!!window.GRIMSPIRE_ART_READY && !!window.__G',polling=100,timeout=60000)
         return s

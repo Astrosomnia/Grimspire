@@ -1,0 +1,26 @@
+#hud .trow{width:128px;height:128px;display:grid;place-items:center}
+.ui-clock-frame{display:none!important}
+#hud .mid{min-width:0;padding:0 40px}
+#glass{position:absolute;inset:0;width:128px;height:128px;image-rendering:pixelated;pointer-events:auto;cursor:default}
+#glass.off{opacity:.85}
+#glassGlow{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(circle,color-mix(in srgb,var(--mc,#ffb21e) 55%,transparent) 0,color-mix(in srgb,var(--mc,#ffb21e) 16%,transparent) 45%,transparent 70%)}
+#glassGlow.on{opacity:1}
+#hud .trow:has(#glassGlow.on) #glass{cursor:pointer}
+#timer{position:relative;z-index:1;font:700 27px/1 'Chakra Petch',monospace;letter-spacing:-.02em;pointer-events:none;min-width:0;height:auto;transform:none;display:flex;align-items:center;justify-content:center}
+#mirCue{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 172px);z-index:6;background:none;border:0;padding:6px 14px;min-height:44px;font:400 30px/1 var(--gs);white-space:pre;cursor:pointer;text-shadow:0 2px 0 #05060a,2px 0 0 #05060a,-2px 0 0 #05060a,0 -2px 0 #05060a;animation:mirIn .5s steps(6)}
+#mirCue[hidden]{display:none}
+@keyframes mirIn{from{opacity:0;transform:translate(-50%,-10px)}}
+#feats{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 212px);z-index:6;pointer-events:none;display:grid;justify-items:center;gap:2px}
+.feat{display:flex;align-items:center;gap:7px;color:var(--fc);animation:featIn .28s steps(5)}
+.feat b{font:400 38px/1 var(--gs);text-shadow:0 2px 0 #05060a,2px 0 0 #05060a,-2px 0 0 #05060a,0 -2px 0 #05060a,0 4px 0 #05060a}
+.feat i{width:8px;height:14px;background:var(--fc);clip-path:polygon(50% 0,100% 32%,100% 100%,0 100%,0 32%)}
+.feat.bad{color:#9aa0ab}.feat.bad b{text-decoration:line-through;text-decoration-thickness:2px}
+.feat.fout{opacity:0;transition:opacity .4s}
+@keyframes featIn{from{opacity:0;transform:scale(1.5)}}
+#glassFx{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;image-rendering:pixelated}
+#glassFx[hidden]{display:none}
+body.esc #glass,body.esc #glassGlow,body.labgod #glass,body.labgod #glassGlow,body.prep #glass{display:none}
+@media (max-width:640px),(max-height:480px){#hud .trow{width:88px;height:88px}#glass{width:88px;height:88px}#hud .mid{padding:0 6px}#timer{font-size:19px;line-height:1}
+ #glassGlow{width:170px;height:170px;margin:-85px 0 0 -85px}#mirCue{top:calc(env(safe-area-inset-top,0px) + 118px);font-size:26px}#feats{top:calc(env(safe-area-inset-top,0px) + 164px)}.feat b{font-size:30px}}
+@media (max-height:480px){#hud .trow{width:70px;height:70px}#glass{width:70px;height:70px}#timer{font-size:16px}#mirCue{top:calc(env(safe-area-inset-top,0px) + 92px)}#feats{top:calc(env(safe-area-inset-top,0px) + 124px)}}
+#timer .ui-digit-slot{height:1em;width:.62em}#timer .ui-digit{line-height:1}
