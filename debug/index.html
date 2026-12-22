@@ -404,6 +404,35 @@ body:not(.coarse) #aArm{display:none}
  #adet dl{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}}
 @media (max-width:360px){.ag2 .agrid{gap:5px}.ag2 .tile{width:40px;height:40px}.ag2 .tile .ico{width:30px!important;height:30px!important}}
 /* END GRIMSPIRE_ARSENAL_GRID */
+/* BEGIN GRIMSPIRE_ROSE (22 Dec): touch weapon wheel. Hold the weapon tile, slide to choose, let go to arm. A tap still opens the arsenal. */
+#rose{position:fixed;inset:0;z-index:5;pointer-events:none;touch-action:none}
+#rose[hidden]{display:none}
+#rose .rveil{position:absolute;inset:0;background:radial-gradient(circle at var(--cx) var(--cy),rgba(3,4,6,.25),rgba(3,4,6,.6) 70%)}
+#rose svg{position:absolute;left:0;top:0;overflow:visible}
+#rose .petal{transition:fill .12s}
+#rose .rlab{position:absolute;width:56px;margin-left:-28px;margin-top:-6px;text-align:center;font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+#rose .rnode{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:rgba(11,15,22,.92);display:grid;place-items:center;transition:transform .1s,box-shadow .1s}
+#rose .rnode .ico{width:26px!important;height:26px!important}
+#rose .rnode.dis{opacity:.32}
+#rose .rnode.on{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 25%,#0b0f16);box-shadow:0 0 16px color-mix(in srgb,var(--c) 60%,transparent);transform:scale(1.12)}
+#rose .rnode i{position:absolute;right:-2px;bottom:-3px;font:11px/12px Georgia,serif;font-style:normal;color:var(--bone)}
+#rose .rhub{position:absolute;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;border:1px solid var(--c);background:#0b0f16;display:grid;place-items:center;align-content:center;gap:2px;text-align:center}
+#rose .rhub b{font:small-caps 400 13px/1.05 Georgia,serif;color:var(--bone);max-width:66px}
+#rose .rhub small{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+#rose .rcard{position:absolute;width:168px;margin-left:-84px;box-sizing:border-box;padding:9px 10px;background:#0b0f16f2;border:1px solid var(--c);display:grid;gap:5px;box-shadow:0 0 18px color-mix(in srgb,var(--c) 30%,transparent)}
+#rose .rcard .rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#rose .rcard .rh b{font:small-caps 400 15px/1 Georgia,serif;color:var(--bone)}
+#rose .rcard .rh em{font:13px/1 Georgia,serif;font-style:normal;color:var(--bone)}
+#rose .rcard p{margin:0;font-size:10px;line-height:1.35;color:#c3c8d0}
+#rose .rcard dl{margin:0;display:grid;gap:2px}
+#rose .rcard dl div{display:flex;justify-content:space-between;gap:8px;font-size:9.5px}
+#rose .rcard dt{color:#a6afbd;letter-spacing:.1em;text-transform:uppercase;font-size:8px}
+#rose .rcard dd{margin:0;color:var(--bone);text-align:right}
+#rose .rptr{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--bone);background:rgba(230,228,222,.3)}
+#rose .rtip{position:absolute;left:0;right:0;text-align:center;font-size:8px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#a6afbd}
+body.rosing #bFire,body.rosing #bJump,body.rosing #bSwap,body.rosing #bFuse,body.rosing #sAim{opacity:0;pointer-events:none;transition:opacity .15s}
+body.rosing #bArs{opacity:.35}
+/* END GRIMSPIRE_ROSE */
 </style>
 
 <canvas id="cv" aria-label="Grimspire battlefield"></canvas>
@@ -438,6 +467,8 @@ body:not(.coarse) #aArm{display:none}
   <button class="rbtn" id="bJump" data-k="jump" type="button">JUMP</button>
   <button class="rbtn" id="bFire" data-k="fire" type="button">FIRE</button>
 </div>
+
+<div id="rose" hidden aria-hidden="true"></div>
 
 <div class="modal" id="arsenal" hidden>
   <div class="apanel ars2" role="dialog" aria-label="Arsenal">
@@ -4677,6 +4708,55 @@ $('#kClose').addEventListener('click',()=>{KEYCAP=null;$('#keys').hidden=true;$(
 $('#kReset').addEventListener('click',()=>{for(const a in DEFKEYS)KEYS[a]=DEFKEYS[a].slice();keysChanged(true);KEYCAP=null;buildKeys()});
 $('#pLevers').addEventListener('click',()=>{LEVERS.forEach(l=>l.reset());LEVERS.forEach(l=>l.apply())});
 $('#bArs').addEventListener('click',openArsenal);$('#dArs').addEventListener('click',openArsenal);
+/* (22 Dec, Claude) rose-window weapon wheel for touch. Hold the weapon tile ~250 ms and the wheel opens in the middle of the screen.
+   The thumb stays near the tile: its movement from where it pressed is mirrored (x1.8) onto the wheel, so direction picks the group
+   and distance picks the weapon. Rest on a weapon to read its card; let go to arm it; let go in the hub to cancel. A quick tap still
+   opens the arsenal. Presentation only: picking goes through act('w',id). */
+const ROSE={hold:250,gain:1.8,dwell:450,cats:['Artillery','Guns','Melee','Relics','Wrath','Tools'],a0:-150};
+let rose=null;
+function roseList(cat){return ARS.filter(x=>x.cat===cat&&!x.off&&(!x.train||S.train))}
+function roseGeom(){const w=innerWidth,h=innerHeight,R=Math.max(110,Math.min(140,Math.min(w,h-90)/2-12));return{cx:w/2,cy:Math.max(R+70,Math.min(h-R-40,h*.5)),R}}
+function roseOpen(x0,y0){const g=roseGeom(),el=$('#rose');rose={x0,y0,...g,cat:null,w:null,since:0,card:false,el};
+  el.style.setProperty('--cx',g.cx+'px');el.style.setProperty('--cy',g.cy+'px');el.hidden=false;document.body.classList.add('rosing');
+  roseDraw();roseMove(x0,y0)}
+function roseDraw(){const r=rose,el=r.el,{cx,cy,R}=r,P=(a,d)=>[cx+d*Math.cos(a*Math.PI/180),cy+d*Math.sin(a*Math.PI/180)];
+  const ri=R*.3,ro=R*.58;let svg=`<svg width="${innerWidth}" height="${innerHeight}" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="${R}" fill="rgba(6,7,10,.6)" stroke="rgba(230,228,222,.14)"/><circle cx="${cx}" cy="${cy}" r="${R*.8}" fill="none" stroke="rgba(230,228,222,.08)" stroke-dasharray="2 4"/>`,labs='';
+  ROSE.cats.forEach((c,k)=>{const a=ROSE.a0+k*60,[x0,y0]=P(a-29,ro),[x1,y1]=P(a+29,ro),[x2,y2]=P(a+29,ri),[x3,y3]=P(a-29,ri),on=c===r.cat,col=CATCOL[c];
+    svg+=`<path class="petal" d="M${x0} ${y0}A${ro} ${ro} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 0 0 ${x3} ${y3}Z" fill="${on?col:'rgba(255,255,255,.04)'}" fill-opacity="${on?.55:1}" stroke="${col}" stroke-opacity="${on?1:.5}" stroke-width="${on?1.5:1}"/>`;
+    const[lx,ly]=P(a,(ri+ro)/2);labs+=`<div class="rlab" style="left:${lx}px;top:${ly}px;color:${on?'#0a0a0a':col}">${c==='Artillery'?'Arty':c}</div>`});
+  svg+='</svg>';let nodes='';
+  if(r.cat){const list=roseList(r.cat),n=list.length,span=Math.min(150,(n-1)*30),a=ROSE.a0+ROSE.cats.indexOf(r.cat)*60;r.nodes=[];
+    list.forEach((w,i)=>{const na=n>1?a-span/2+i*span/(n-1):a,[x,y]=P(na,R*.8),am=ammoOf(S.team,w),pv=w.kind==='votive'&&votiveOf(S.team),dis=(am<=0&&!pv)||(w.kind==='jet'&&S.usedJet);
+      r.nodes.push({w,a:na,dis});nodes+=`<div class="rnode${w===r.w?' on':''}${dis?' dis':''}" style="left:${x}px;top:${y}px;--c:${CATCOL[w.cat]}">${icon(pv?'votive_primed':w.id)}${!dis&&am!==Infinity?`<i>${pv?'!':am}</i>`:''}</div>`})}
+  const w=r.w,col=w?CATCOL[w.cat]:r.cat?CATCOL[r.cat]:'var(--bone)';
+  let hub='';if(w&&r.card){const am=ammoOf(S.team,w),pv=w.kind==='votive'&&votiveOf(S.team),st=arsStats(w).slice(0,3);
+    const top=r.cy>r.R+140?r.cy-r.R-118:r.cy-60;
+    hub=`<div class="rcard" style="left:${cx}px;top:${top}px;--c:${col}"><div class="rh"><b></b><em>${ammoTxt(w,am,pv)}</em></div><p></p>${st.length?'<dl>'+st.map(()=>'<div><dt></dt><dd></dd></div>').join('')+'</dl>':''}</div>`;
+    el.innerHTML='<div class="rveil"></div>'+svg+labs+nodes+hub;const c=el.querySelector('.rcard');c.querySelector('b').textContent=pv?'Detonate Votive':w.name;c.querySelector('p').textContent=w.desc;
+    c.querySelectorAll('dl div').forEach((d,i)=>{d.querySelector('dt').textContent=st[i][0];d.querySelector('dd').textContent=st[i][1]})}
+  else{hub=`<div class="rhub" style="left:${cx}px;top:${cy}px;--c:${col}"><b></b><small></small></div>`;el.innerHTML='<div class="rveil"></div>'+svg+labs+nodes+hub;
+    const b=el.querySelector('.rhub b'),sm=el.querySelector('.rhub small');if(w){b.textContent=w.short||w.name;sm.textContent=ammoTxt(w,ammoOf(S.team,w),w.kind==='votive'&&votiveOf(S.team))}else{b.textContent=r.cat?r.cat:'Slide';sm.textContent=r.cat?'':'to choose'}}
+  el.insertAdjacentHTML('beforeend',`<div class="rptr" style="left:${r.vx??cx}px;top:${r.vy??cy}px"></div><div class="rtip" style="top:${Math.min(innerHeight-20,cy+R+14)}px">${w?'Let go to arm · back to the middle to cancel':'Slide toward a group'}</div>`)}
+function roseMove(x,y){const r=rose;if(!r)return;const vx=r.cx+(x-r.x0)*ROSE.gain,vy=r.cy+(y-r.y0)*ROSE.gain,dx=vx-r.cx,dy=vy-r.cy,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI;
+  r.vx=vx;r.vy=vy;let cat=r.cat,w=null;const norm=a=>((a%360)+540)%360-180;
+  if(d<r.R*.3){cat=d<r.R*.18?null:cat;w=null}
+  else if(d<r.R*.66){cat=ROSE.cats[((Math.round(norm(ang-ROSE.a0)/60)%6)+6)%6];w=null}
+  else if(!cat||!r.nodes){cat=ROSE.cats[((Math.round(norm(ang-ROSE.a0)/60)%6)+6)%6];w=null}
+  else if(r.nodes){let best=null,bd=1e9;for(const n of r.nodes){const dd=Math.abs(norm(ang-n.a));if(dd<bd){bd=dd;best=n}}w=bd<40?best.w:null}
+  if(cat!==r.cat||w!==r.w){r.cat=cat;r.w=w;r.since=performance.now();r.card=false;roseDraw();clearTimeout(r.t);if(w)r.t=setTimeout(()=>{if(rose&&rose.w===w){rose.card=true;roseDraw()}},ROSE.dwell)}
+  else{const p=r.el.querySelector('.rptr');if(p){p.style.left=vx+'px';p.style.top=vy+'px'}}}
+function roseClose(arm){const r=rose;if(!r)return;clearTimeout(r.t);rose=null;r.el.hidden=true;r.el.innerHTML='';document.body.classList.remove('rosing');
+  if(arm&&r.w){const n=(r.nodes||[]).find(n=>n.w===r.w);if(n&&!n.dis&&canPick()&&localTurn())act('w',r.w.id)}}
+(()=>{const b=$('#bArs');let down=null,timer=0,ate=false;
+  b.addEventListener('pointerdown',e=>{if(!coarse||!canPick()||!localTurn())return;down={id:e.pointerId,x:e.clientX,y:e.clientY};ate=false;
+    try{b.setPointerCapture(e.pointerId)}catch(_){}timer=setTimeout(()=>{if(down){ate=true;roseOpen(down.x,down.y)}},ROSE.hold)});
+  b.addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.id)return;if(rose)roseMove(e.clientX,e.clientY);
+    else if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>14){clearTimeout(timer);ate=true;roseOpen(down.x,down.y);roseMove(e.clientX,e.clientY)}});
+  const up=e=>{if(!down||e.pointerId!==down.id)return;clearTimeout(timer);down=null;if(rose)roseClose(e.type==='pointerup')};
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  // a hold that opened the wheel must not also open the arsenal
+  b.addEventListener('click',e=>{if(ate){e.stopImmediatePropagation();e.preventDefault();ate=false}},true)})();
 $('#aClose').addEventListener('click',closeArsenal);$('#arsenal').addEventListener('click',e=>{if(e.target.id==='arsenal')closeArsenal()});
 $('#pauseBtn').addEventListener('click',()=>setPause(true));$('#pResume').addEventListener('click',()=>setPause(false));
 $('#pRestart').addEventListener('click',()=>newGame(S.mode,undefined,S.cfg));$('#pQuit').addEventListener('click',quitToTitle);

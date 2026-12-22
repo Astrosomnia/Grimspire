@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-22 · Claude · Rose-window weapon wheel for touch (branch `claude/rose-window`, built on `claude/arsenal-grid`, not on main)
+
+- **Jarred:** build the rose window as a branch to test in action; keep the arsenal grid as the desktop version and the mobile fallback.
+- **How it works (touch only):** hold the weapon tile ~250 ms (or start sliding) and the wheel opens in the middle of the screen. The thumb stays near the tile: its movement is mirrored ×1.8 onto the wheel, so direction picks the group and distance picks the weapon. Rest on a weapon 450 ms to read its card (ammo, line, up to three numbers). Let go on a weapon to arm it; let go in the middle to cancel. FIRE, JUMP, SWAP, the fuse chip and the aim lever fade while the wheel is open. A quick tap still opens the arsenal grid. Desktop is unchanged (grid, hover, keyboard).
+- **Code:** CSS block `GRIMSPIRE_ROSE`, `#rose` overlay, module after the arsenal button listeners. Presentation only, picking goes through `act('w',id)`; GV stays 98.
+- **Checks:** script parses; wheel logic tested in jsdom (group by direction, weapon by angle, empty weapons can't be armed, cancel in the hub, dwell card, tap still opens the arsenal). Not tried on a real phone or browser here. Preview with the same code: https://claude.ai/artifact/7CUnXqtaJfBfexp6SKYTcM
+
 ## 2026-12-22 · Claude · Arsenal as an icon grid (branch `claude/arsenal-grid`, not on main)
 
 - **Jarred:** from the UI pass canvas, build the arsenal grid; on desktop it should change on hover, no Arm click needed.
