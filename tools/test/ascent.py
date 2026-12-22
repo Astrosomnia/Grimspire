@@ -205,8 +205,8 @@ def regression(pg):
     # On this Climb the idle squad drowns. Use the starting pack to flee up the steps.
     pg.evaluate("""()=>{
       // this is about the water: Peons can find their way up now (22 Dec), so they're taken out of it
-      // (23 Dec) the Pavise and the Thurifer rush too, so they're out of it as well
-      const rush=o=>['peon','pavise','thurifer'].includes(o.gk),finish=()=>{for(let i=0;i<6&&s.phase==='aim';i++){for(const o of g.troopers)if(rush(o))o.alive=false;gt.pend=gt.pend.filter(o=>!rush(o));pass()}};
+      // (23 Dec) and so are the gunners: a lucky shell at the one survivor says nothing about the water
+      const rush=o=>!!o.gk,finish=()=>{for(let i=0;i<6&&s.phase==='aim';i++){for(const o of g.troopers)if(rush(o))o.alive=false;gt.pend=gt.pend.filter(o=>!rush(o));pass()}};
       // (21 Dec) the jet route below was recorded on the map before caves were opened round Effigies; keep that map here
       a.GT_DEV.open=false;
       start(3,'climb',41000);finish();

@@ -48,6 +48,10 @@ function risenCrack(t){t.sh++;const x=t.x+t.face*10,y=t.y-16,gone=t.sh>=RISEN.pa
   risenSfx(gone?'splinter':'crack');if(!gone)return;shake=Math.min(16,shake+7);texts.push({x:t.x,y:t.y-52,txt:'Door broken',life:1.6,col:BONE,small:true});
   if(typeof roseEvent==='function')roseEvent('shieldbreak',{x,y})}
 
+// one line in the floor's brief the first time you meet each of them
+function risenHow(L){const M=GT.met||(GT.met={}),T={thurifer:'Thurifer: the censer bursts when they die, or when they reach you. Let them die among friends.',pavise:'Pavise: the door stops shots from the front, and most of a blast. Go over it, get behind it, or throw them.'};
+  return Object.keys(T).filter(k=>L.foes.includes(k)&&!M[k]&&(M[k]=1)).map(k=>T[k])}
+
 /* ---- the rush ---- */
 // it squares up to whoever is nearest as the enemy phase starts, and never during your turn
 function risenFace(){for(const p of troopers)if(p.alive&&p.gk==='pavise'){const t=gtPrey(p);if(t)p.face=Math.sign(t.x-p.x)||p.face}}
@@ -63,7 +67,7 @@ function risenTucked(a,t){const v=a.tuck.p,p=a.p;if(!risenDoor(v)||v.hp<=0||Math
 function risenStrike(e,a,p,t){e.st='hold';e.at=0;e.vic=null;if(!gtInReach(p,t))return;a.hit=true;e.vic=t;
   if(p.gk==='thurifer'){p.hp=0;killTrooper(p);return}
   const P=RISEN.pavise;hurt(t,P.bash);shove(t,p.face*P.push,P.lift);sparks(t.x,t.y-11,9);risenSfx('door');shake=Math.min(12,shake+6);
-  texts.push({x:p.x,y:p.y-52,txt:p.name,life:1.1,col:'#ff786a',small:true})}
+  texts.push({x:p.x,y:p.y-52,txt:GT_FOES.pavise.name,life:1.1,col:'#ff786a',small:true})}
 
 /* ---- deaths ---- */
 // called by killTrooper. They go back to water; a Thurifer's censer comes off its chain and bursts a beat later.
@@ -75,9 +79,9 @@ function risenFall(t){risenGhost(t);
   if(t.gk==='thurifer'&&t.y<sump-3)projs.push({w:GT_CENSER,x:t.x+t.face*4,y:t.y-15,vx:t.face*18,vy:-60,owner:t,age:0,fuse:RISEN.thurifer.fuse,rest:false});
   return true}
 function risenCenser(p){const K=RISEN.thurifer,c=GT.cens&&GT.cens.turn===S.turnN?GT.cens:GT.cens={turn:S.turnN,n:0};if(++c.n>K.cap){sparks(p.x,p.y,12);return}
-  explode(p.x,p.y,K.r,K.dmg,{col:[255,120,44],ring:[255,190,120]});
+  const near=troopers.filter(t=>t.alive&&t.hp>0&&t.team===GT.foe),was=near.map(t=>t.hp);explode(p.x,p.y,K.r,K.dmg,{col:[255,120,44],ring:[255,190,120]});const n=near.filter((t,i)=>was[i]-t.hp>=8).length;
   for(let i=0;i<K.fires;i++)fires.push({x:p.x+rnd(-K.r*.7,K.r*.7),y:p.y-rnd(2,10),vy:-rnd(40,130),air:true,life:rnd(5,8),tick:rnd(0,.5)});
-  if(typeof roseEvent==='function')roseEvent('censer',{x:p.x,y:p.y})}
+  if(n&&typeof roseEvent==='function')roseEvent('censer',{x:p.x,y:p.y,n})}// n: how many of its own it caught
 
 /* ---- arrivals: they haul themselves up ---- (looks only: nothing is carved, and the timing is GT_IN's) */
 const risenWetAt=o=>o.y>sump-58;

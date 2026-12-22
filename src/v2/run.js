@@ -1,1 +1,68 @@
-// run
+/* ==== THE RUN: relics, deeds, the Reliquary ====
+   A Relic bends a rule for the rest of the run (three at most). Three are known from the start; a Deed puts each of the
+   others in the pool for good. EVERY NUMBER IS IN RELW. State: GT.relics (ids, carried and restored with the run), GT.tally
+   (this run's counts, for Deeds), GT.fl (this floor). What's unlocked lives in the browser with the run record. */
+const RELW={max:3,tollR:300,firstK:2,lantern:60,psalter:1.75,halo:4,tithePanes:2,titheHeal:15,charterHp:15,nail:.25,censer:3,forge:5};
+const RELICS={
+  first:{n:'First Blood',s:'Your first hit on each floor does double.',open:1},
+  tithe:{n:'Tithe Box',s:'Every crate lights two panes and heals whoever opens it for 15.',open:1},
+  lantern:{n:'Grave Lantern',s:'Anyone you kneel for comes back on 60 health.',open:1},
+  bell:{n:'Drowned Bell',s:'Drown one and it tolls: every Risen near by is staggered.',deed:'Drown five in one run',k:'drown',at:5},
+  psalter:{n:'Iron Psalter',s:'Amen is far easier to catch, and lights one more pane.',deed:'Say Amen four times in one run',k:'amen',at:4},
+  halo:{n:'Broken Halo',s:'Every floor starts with four panes lit.',deed:'Break the window twice in one run',k:'smash',at:2},
+  charter:{n:'Sump Charter',s:'The first of yours to drown on each floor crawls out on 15 health.',deed:'Lose a trooper to the water',k:'lost',at:1},
+  nail:{n:'Martyr\u2019s Nail',s:'For each of yours who has fallen, the rest do 25% more.',deed:'Clear a floor with one trooper standing',k:'lone',at:1},
+  censer:{n:'Censer Chain',s:'Your blasts leave the ground burning.',deed:'Kill three in one turn',k:'three',at:1},
+  shard:{n:'Shard of the Rose',s:'Breaking the window no longer ends your turn.',deed:'Bring down the Bellwarden',k:'boss',at:1}};
+const relOn=()=>!!(S.cfg&&S.cfg.gaunt&&GT);
+const relHas=id=>relOn()&&!!GT.relics&&GT.relics.includes(id);
+function relRec(){try{return typeof v2Run==='function'?v2Run():JSON.parse(localStorage.getItem('gs2-run')||'{}')||{}}catch(e){return{}}}
+function relSave(o){try{if(typeof v2RunSave==='function')v2RunSave(o);else localStorage.setItem('gs2-run',JSON.stringify(o))}catch(e){}}
+const relOpen=id=>!!RELICS[id].open||(relRec().relics||[]).includes(id)||(GT&&GT.newRel||[]).includes(id);
+function relOffer(skip){const ids=Object.keys(RELICS).filter(r=>relOpen(r)&&!(GT.relics||[]).includes(r)&&!skip.includes('rel'+r));if(!ids.length||(GT.relics||[]).length>=RELW.max)return null;const r=ids[Math.floor(Math.random()*ids.length)],R=RELICS[r];
+  return{id:'rel'+r,kind:'relic',relic:r,tag:'Relic',col:'#e6d3a0',name:R.n,sub:R.s,go:()=>{(GT.relics||(GT.relics=[])).push(r)}}}
+const relAny=()=>!!relOffer([]);
+function runEntry(){Object.assign(GT.entry,structuredClone({relics:GT.relics||[],rose:GT.rose||[],tally:GT.tally||{}}))}
+/* Deeds: counts for this run; the first time one is met its Relic joins the pool, this run included */
+function deed(k,n=1){if(!relOn()||GT.test)return;const T=GT.tally||(GT.tally={});T[k]=(T[k]||0)+n;for(const id in RELICS){const R=RELICS[id];if(R.k!==k||T[k]<R.at||relOpen(id))continue;
+    const o=relRec();o.relics=(o.relics||[]).concat(id);relSave(o);(GT.newRel||(GT.newRel=[])).push(id);RUNX.found.push(id)}}
+const RUNX={found:[],t:0,el:null};
+/* one call a frame, from roseFrame: shows a Relic you've just earned */
+function runFrame(dt){if(RUNX.el){RUNX.t-=dt;if(RUNX.t<=0){RUNX.el.remove();RUNX.el=null}return}if(!RUNX.found.length||S.phase==='title')return;const id=RUNX.found.shift(),R=RELICS[id],e=document.createElement('div');e.id='relFound';e.append(relIcon(id,3));const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.textContent=R.n;p.textContent=R.deed+'. It can turn up on the climb from now on.';d.append(b,p);e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;sfx('assemble')}
+/* hooks */
+function runFloor(){GT.fl={forge:0,first:0,saved:0};if(relHas('halo')){const R=S.rose[GT.me];while(R.length<RELW.halo)R.push(8)}}
+function runDmg(t,d){const a=S.active;if(!relOn()||!a||a.team!==GT.me||t.team!==GT.foe||!GT.fl)return d;if(relHas('first')&&!GT.fl.first&&d>=4){GT.fl.first=1;d=Math.round(d*RELW.firstK);texts.push({x:t.x,y:t.y-62,txt:'First Blood',life:1.6,col:'#e6d3a0',small:true})}
+  if(relHas('nail')){const n=(GT.fallen||[]).length+troopers.filter(o=>o.team===GT.me&&!o.alive).length;if(n)d=Math.round(d*(1+RELW.nail*Math.min(3,n)))}return d}
+function runDrown(t){if(!relOn())return;if(t.team===GT.me){deed('lost');return}if(S.active&&S.active.team===GT.me)deed('drown');if(!relHas('bell')||!S.active||S.active.team!==GT.me)return;let n=0;
+  for(const o of troopers)if(o.alive&&o!==t&&o.team===GT.foe&&!o.warden&&!(o.gin<1)&&Math.hypot(o.x-t.x,o.y-t.y)<RELW.tollR){o.stag=true;n++}parts.push({k:'ring',x:t.x,y:Math.min(t.y,sump-6),vx:0,vy:0,life:.8,max:.8,r:RELW.tollR,col:[226,190,120]});if(n)texts.push({x:clamp(t.x,40,W-40),y:sump-62,txt:'The bell tolls',life:1.8,col:'#e6d3a0',small:true});sfx('relbell')}
+/* true if the Charter pulls them out: called before a drowning or a fall out of the world is final */
+function runSave(t){if(!relHas('charter')||!GT.fl||GT.fl.saved||t.team!==GT.me||t.hp<=0||S.esc)return false;let best=null,bd=1e9;for(let q=0;q<W;q+=12){for(const s of[-1,1]){const x=clamp(t.x+s*q,14,W-14),y=stands(x,60,sump-12|0).pop();if(y===undefined)continue;const d=Math.abs(x-t.x)+Math.abs(y-sump)*.4;if(d<bd){bd=d;best=[x,y]}}if(best&&q>bd)break}
+  if(!best)return false;GT.fl.saved=1;t.hp=Math.min(t.hp,RELW.charterHp);[t.x,t.y]=best;t.vx=t.vy=0;t.air=t.wet=t.skid=t.knocked=false;t.rope=t.haul=null;t.breath=0;bubbles(t.x,t.y,10);texts.push({x:t.x,y:t.y-44,txt:t.name+' crawls out',life:2.4,col:'#e6d3a0',small:true});sfx('splash');if(t===S.active&&S.phase==='aim')S.phase='end';return true}
+function runBlast(x,y){if(!relHas('censer')||!S.active||S.active.team!==GT.me)return;for(let i=0;i<RELW.censer;i++)fires.push({x:x+rnd(-26,26),y:y-rnd(4,18),vy:-rnd(20,90),air:true,life:rnd(6,9),tick:rnd(0,.5)})}
+function runCrate(t){if(!relHas('tithe')||!t||t.team!==GT.me)return;roseLight(GT.me,RELW.tithePanes,8,t.x,t.y-14);t.hp=Math.max(t.hp,Math.min(Math.max(100,t.gtMax||0),t.hp+RELW.titheHeal));texts.push({x:t.x,y:t.y-38,txt:'+'+RELW.titheHeal,life:1.5,col:'#a0ff46'})}
+/* a brilliant turn pays: the first turn on each floor that lights five panes drops a Forge crate where it happened */
+function runPanes(team,n,x,y){if(!relOn()||team!==GT.me||S.esc||n<=0||!GT.fl)return;const F=roseTally();F.p=(F.p||0)+n;if(F.mir||F.p<RELW.forge||GT.fl.forge)return;GT.fl.forge=1;const cx=clamp(S.active?S.active.x+S.active.face*24:x,20,W-20);crates.push({x:cx,y:(S.active?S.active.y:y)-90,vy:0,type:'forge',landed:false,para:true});texts.push({x:cx,y:(S.active?S.active.y:y)-104,txt:'A Forge crate for that',life:2.4,col:'#ff9a62',small:true})}
+/* Shard of the Rose: the turn carries on after a Miracle */
+function runAgain(t){const F=S.feat;if(!relHas('shard')||!F||!F.mir||F.again||!t||!t.alive||t.wet||t.team!==GT.me||!troopers.some(o=>o.alive&&o.team===GT.foe))return false;F.again=1;S.phase='aim';S.fired=false;S.locked=false;S.second=false;S.mobile=false;S.shots=gtShots(curW());S.timer=Math.max(S.timer,15);S.armed=true;S.camSnap=true;S.camFree=false;updWeapUI();return true}
+function runOver(won){if(!relOn())return;if(troopers.filter(t=>t.team===GT.me&&t.alive).length===1&&won)deed('lone')}
+
+/* ---- the ten, drawn on a 20 x 20 grid ---- */
+const RELPAL={k:'#07090f',i:'#2a303e',l:'#59647a',w:'#c9cedb',b:'#e6e4de',g:'#e2b04a',G:'#8a5f1e',r:'#c8234a',R:'#6d1230',c:'#3ff3ff',C:'#17727f',o:'#ff8a3c',y:'#ffe08a',v:'#8b5cff',e:'#21c78a',m:'#ff2e88',s:'#7f7468',S:'#4c443d'};
+const RELPX={
+first:['.........k..........','........kbk.........','........kwk.........','........kwk.........','.......kbwlk........','.......kwwlk........','.......kwwlk........','.......kwwlk........','.......kwrlk........','.......krrlk........','.......krrRk........','.......krrRk........','.....kkkrRRkkk......','....kgggggGGGGk.....','.....kkkkGkkkk......','........kGk.........','........kGk....kk...','........kgGk..krrk..','.........kk...krRk..','...............kk...'],
+tithe:['....................','....................','........kkkk........','......kkyyggkk......','.....kygkkkkgGk.....','......kkiiiikk......','...kkkkkkkkkkkkkk...','..kllllllllllllllk..','..kliiiiiiiiiiiilk..','..kiiiiikkkkiiiiik..','..kiggggkyykggggik..','..kiiiiikggkiiiiik..','..kiiiiiikkiiiiiik..','..kiiiiiiiiiiiiiik..','..kiggggggggggggik..','..kiiiiiiiiiiiiiik..','..kkkkkkkkkkkkkkkk..','...kk..........kk...','....................','....................'],
+lantern:['.........kk.........','........kllk........','.......kl..lk.......','........kllk........','.......kkkkkk.......','......kllllllk......','.....kkkkkkkkkk.....','.....kikyyyykik.....','.....kikyooykik.....','.....kikyooykik.....','.....kiyobboyik.....','.....kiyobboyik.....','.....kikyooykik.....','.....kikyyyykik.....','.....kikkyykkik.....','.....kkkkkkkkkk.....','......kllllllk......','.......kkkkkk.......','....................','....................'],
+bell:['.........kk.........','........kggk........','........kGGk........','.......kkkkkk.......','......kyggggGk......','......kyggggGk......','.....kyggggggGk.....','.....kygkkkkgGk.....','.....kygkggkgGk.....','....kyggkGGkggGk....','....kygggkkgggGk....','....kygggggggGGk....','...kkkkkkkkkkkkkk...','...kygggggggggGGk...','...kkkkkkkkkkkkkk...','........kllk........','..cc.....kk.....cc..','.cCCcc.cccc..cccCCc.','..CCCCCCCCCCCCCCCC..','....CCC..CCCC..C....'],
+psalter:['....................','...kkkkkkkkkkkkk....','..kllllllllllllik...','..kliiiiiiiiiiikbk..','..kliikkkkkkiiikwk..','..klikyggggGkiikbk..','..kliikkgGkkiiikwk..','..kliiikgGkiiiikbk..','..klikkkgGkkkiikwk..','..klikyggggGkiikbk..','..klikkkgGkkkiikwk..','..kliiikgGkiiiikbk..','..kliiikgGkiiiikwk..','..kliiiikkiiiiikbk..','..kliiiiiiiiiiikwk..','..kkkkkkkkkkkkkkbk..','..kwbwbwbwbwbwbwbk..','...kkkkkkkkkkkkkk...','....................','....................'],
+halo:['....................','.......kkkkkk.......','.....kkyyggggkk.....','....kyygkkkkkggk....','...kygkk.....kkGk...','..kygk.........kk...','..kyk...............','.kygk............k..','.kyk............kGk.','.kyk............kGk.','.kgk............kGk.','.kgk............kGk.','.kggk..........kGGk.','..kgk..........kGk..','..kggk........kGGk..','...kggkk....kkGGk...','....kkgggkkgGGkk....','......kkkGGkkk......','.........kk.........','....................'],
+charter:['....................','...kkkkkkkkkkkk.....','..kbbbbbbbbbbbwk....','..kwkbbbbbbbbbbk....','...kkbkkkkkkbbbk....','....kbbbbbbbbbbk....','....kbkkkkkkkbbk....','....kbbbbbbbbbbk....','....kbkkkkkbbbbk....','....kbbbbbbbbbbk....','....kbbbbkcCkbbk....','....kbbbkcCCCkbk....','....kbbbkCCCCkbkk...','....kwbbbkCCkbbbwk..','.....kkkkkCCkkkkk...','.........kCCk.......','.........kCkCk......','.........kk.kk......','....................','....................'],
+nail:['....................','......kkkkkkkk......','.....kwwwllllik.....','.....kkkkkkkkkk.....','.......kwllik.......','........klik........','........klik........','........klik........','........klik........','........klik........','........klik........','........klik........','........klik........','........krik........','........krRk........','.........kRk........','.........rk.........','.........r..........','........rRr.........','.........R..........'],
+censer:['..k..............k..','..klk..........klk..','...klk........klk...','....klk......klk....','.....klk....klk.....','......klkkkklk......','.......kyyggk.......','......kkkkkkkk......','.....kygkgkgkGk.....','....kygogogogoGk....','....kyoogoogoooGk...','....kkkkkkkkkkkkk...','....kygggggggggGk...','.....kyggggggGGk....','......kkggGGkkk.....','........kkkk........','.......kyggGk.......','........kkkk........','....................','....................'],
+shard:['....................','..........kk........','.........kmmk.......','........kmmmk.......','.......kmmbmmk......','......kmmbbmmk......','.....kmmbbmmmmk.....','.....kmbbmmmvvk.....','....kmmbmmmvvvvk....','....kmmmmmvvvvvk....','...kkkkkkvvvvcck....','...kcckkkkkkccck....','...kcccccckkkkkk....','....kccbbcccCCk.....','....kcbbccccCk......','.....kbcccCCk.......','.....kccCCkk........','......kCkk..........','.......k............','....................']};
+function relIcon(id,k=2,dark){const key='rel'+id+(dark?'d':'');let c=V2.img[key];if(!c){c=V2.img[key]=v2px(RELPX[id],RELPAL);if(dark){const g=c.getContext('2d');g.globalCompositeOperation='source-in';g.fillStyle='#141925';g.fillRect(0,0,c.width,c.height)}}
+  const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);o.className='relico';o.style.width=c.width*k+'px';o.style.height=c.height*k+'px';return o}
+/* the Reliquary: every relic, and the deed that earns the ones you don't have */
+function relShow(){const L=$('#relL');L.replaceChildren(...Object.keys(RELICS).map(id=>{const R=RELICS[id],open=relOpen(id),d=document.createElement('div');d.className='niche'+(open?'':' shut');d.append(relIcon(id,3,!open));const t=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');b.textContent=R.n;p.textContent=open?R.s:R.deed;t.append(b,p);d.append(t);return d}));
+  const n=Object.keys(RELICS).filter(relOpen).length;$('#relN').textContent=`${n} of ${Object.keys(RELICS).length}`;$('#relM').hidden=false;$('#relClose').focus()}
+$('#relClose').addEventListener('click',()=>{$('#relM').hidden=true});$('#relM').addEventListener('click',e=>{if(e.target===$('#relM'))$('#relM').hidden=true});
+{const b=document.getElementById('goRelics');if(b){b.hidden=false;b.addEventListener('click',relShow)}}
