@@ -8008,10 +8008,10 @@ const V2_MOODS={
 };
 /* Sudden death pours in over whichever sky you had (BLEED 0..1). Over a blood moon it's an eclipse instead, so the change still shows. */
 const V2_BLEEDS={
-  bleed:{sky:['#0c0206','#3a0a16','#9c2432'],glow:'#c03038',glowK:.8,moonHi:'#ff6a4a',moonLo:'#b02420',corona:[.8,.34,.05],cloudD:'#120208',cloudL:'#d0403c',stars:0,aurora:0,
-    stone:['#9d2d46','#561a38','#1c122c'],mist:['#ee4557','#bb234d','#621e45'],sea:'#1c0610',warm:'#ff5a3a',light:'#ff5038',lightK:1.05,edge:'#4a262c',dynRim:'#6a2a26',waterT:'#ffcfc8',waterMist:'#7a2030',lift:'#040001',lane:.5,shaft:.26},
-  eclipse:{sky:['#000000','#080203','#c0261a'],skyK:[.16,.5],glow:'#ff5a2a',glowK:.7,moonHi:'#1a0406',moonLo:'#050102',corona:[2.4,.42,.12],cloudD:'#050102',cloudL:'#e04a26',stars:.7,aurora:0,
-    stone:['#5a0f10','#1a0507','#040203'],mist:['#d03420','#6a1510','#200708'],sea:'#0c0203',light:'#ff7a4a',lightK:.8,edge:'#3a2624',dynRim:'#7a3a22',waterMist:'#6a1c14',lane:.7,shaft:.34}
+  bleed:{sky:['#0a0103','#26050a','#5a0e14'],glow:'#7a1614',glowK:.7,moonHi:'#ff5c3c',moonLo:'#a01c18',corona:[.6,.2,.03],cloudD:'#0c0104',cloudL:'#9c2420',stars:0,aurora:0,
+    stone:['#641a26','#340e1c','#120a18'],mist:['#8c1e24','#58101c','#2a0a18'],sea:'#14040a',warm:'#ff5a3a',light:'#ff5a40',lightK:1.05,edge:'#46262a',dynRim:'#6a2a26',waterT:'#ffd4cc',waterMist:'#50141c',lift:'#030001',stoneT:[1.06,.92,.94],lane:.5,shaft:.2},
+  eclipse:{sky:['#010000','#060102','#3c0a08'],skyK:[.14,.45],glow:'#7a1c0c',glowK:.9,moonHi:'#160304',moonLo:'#040001',corona:[1.5,.16,.06],cloudD:'#030001',cloudL:'#a02c14',stars:.8,aurora:0,
+    stone:['#2c0808','#0e0304','#030102'],mist:['#6a180e','#30090a','#100405'],sea:'#080102',light:'#ff8a54',lightK:.7,edge:'#36282a',dynRim:'#7a3e26',waterMist:'#3a100c',lane:.6,shaft:.22}
 };
 const V2_FLOORS=[['vesper'],['storm','ashfall'],['choirlight','bloodmoon'],['abovecloud']];// the Ascent: dusk at the water, weather, omens, out above it all
 
@@ -8056,7 +8056,7 @@ vec4 N(vec2 p){return texture(uN,p);}
 vec2 cloud(vec2 a){vec2 k=vec2(.24,.80)*uCl.w;float t=uT*uCl.z;float m=N(a*k+vec2(t,.13)).r;
   float b=N(a*vec2(.55,1.75)*uCl.w+vec2(t*1.25,.4)).b,b2=N(a*vec2(1.5,4.2)*uCl.w+vec2(t*1.6,.7)).b;return vec2(m*.62+b*.26+b2*.10+.02,m*.7+b*.3);}
 void main(){
-  vec2 p=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y);vec2 a=p/uR.y;float h=(uHy-p.y)/uR.y;
+  vec2 p=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y);vec2 a=p/uR.y,cq=p/min(uR.y,400.);float h=(uHy-p.y)/uR.y;
   vec3 c=mix(uS2,uS1,smoothstep(0.,1.,clamp(h/uSk.x,0.,1.)));c=mix(c,uS0,smoothstep(0.,1.,clamp((h-uSk.x*.45)/uSk.y,0.,1.)));
   float gx=(p.x-uMoon.x)/uR.y;c+=uGlow*uSk.z*exp(-max(h,0.)/.13)*exp(-gx*gx/.5);
   vec2 q=(p-uMoon.xy)/uMoon.z;float r=length(q);
@@ -8077,18 +8077,18 @@ void main(){
     const vec4 M[10]=vec4[10](vec4(-.28,.50,.35,.31),vec4(.26,.46,.21,.20),vec4(.47,.13,.27,.20),vec4(.80,.29,.10,.14),vec4(.74,-.10,.15,.23),vec4(.52,-.27,.12,.11),vec4(-.70,.20,.25,.46),vec4(-.30,-.10,.30,.17),vec4(-.24,-.36,.25,.17),vec4(-.57,-.42,.14,.14));
     for(int i=0;i<10;i++){vec2 d=(e-M[i].xy)/M[i].zw;m=max(m,1.-dot(d,d));}
     float tone=3.;tone-=step(0.,m)+step(.5,m);
-    vec2 ty=u-vec2(-.13,-.68);float tr=length(ty),ta=atan(ty.y,ty.x);tone+=step(tr,.075);tone+=step(.66,N(vec2(ta*.42,.2)).g)*step(tr,.62)*step(.1,tr)*step(m,-.05);
+    vec2 ty=u-vec2(-.13,-.68);float tr=length(ty),ta=atan(ty.y,ty.x);tone+=step(tr,.075);tone+=step(.74,N(vec2(ta*.42,.2)).g)*step(tr,.44)*step(.1,tr)*step(m,-.05);
     tone+=step(length(u-vec2(-.33,.16)),.055)+step(length(u-vec2(-.66,.40)),.04);
     tone-=step(.72,N(u*.42+.77).g)*step(m,-.1);tone-=step(.945,r);tone=clamp(tone,0.,4.);
     c=mix(uLo,uHi,tone/4.)*(.9+.32*tone/4.)*uMoon.w;}
-  float glow=r<1.?0.:uCor.x*exp(-(r-1.)*7.)+uCor.y*exp(-(r-1.)*1.25);float gIn=r<1.?(uCor.x+uCor.y)*(.8+.2*(1.-r)):0.;
+  float glow=r<1.?0.:uCor.x*exp(-(r-1.)*7.)+uCor.y*exp(-(r-1.)*2.3*uCx.w);float gIn=r<1.?(uCor.x+uCor.y)*dot(uHi,vec3(.333)):0.;
   glow+=uCor.z*(exp(-pow((r-1.75)*6.,2.))+.55*exp(-pow((r-2.6)*4.5,2.)));
   // cloud: flat tones, bright where it's thin or turned toward the moon
-  vec2 ca=a+uP,cn=cloud(ca);float n=cn.x,low=uCx.z*smoothstep(.55,.0,h);
+  vec2 ca=cq+uP,cn=cloud(ca);float br=N(cq*vec2(.8,9.)+.3).g-.5+(N(cq*vec2(2.6,17.)+.1).r-.5)*.6;float n=cn.x+br*.024,low=uCx.z*smoothstep(.55,.0,h);
   float cov=1.-uCl.x-low;float d=clamp((n-cov*.62-.14)/.055,0.,1.),deep=clamp((n-cov*.62-.14)/.26,0.,1.);
   vec2 tm=(uMoon.xy-p)/uR.y;float td=length(tm);tm/=max(td,.001);float n2=cloud(ca+tm*.05).y;
   float prox=exp(-max(r-.6,0.)*uCx.w);float edge=clamp((cn.y-n2)*4.5+.08,0.,1.);
-  float lit=(edge*.6+(1.-deep)*(1.-deep)*.8)*prox+edge*.16+(1.-deep)*.07;lit=floor(lit*7.+.5)/7.;float dq=d;
+  float lit=(edge*.6+(1.-deep)*(1.-deep)*.8)*prox+edge*.16+(1.-deep)*.07;lit=floor(lit*6.+.5+br*.8)/6.;float dq=d;
   vec3 cc=mix(uCD,uCL,clamp(lit,0.,1.));float ca1=dq*uCl.y*mix(1.,.84,moonIn);
   c=mix(c,cc,ca1);c+=uLt*(glow*(1.-.45*dq)+gIn*ca1*.75);
   o=vec4(enc(c),1.-ca1*.92);
@@ -8148,13 +8148,13 @@ void main(){
 }`}
 // shafts: what lets moonlight through, then two passes of smearing it away from the moon
 function v2FsShaft(){return v2Glsl()+`
-uniform sampler2D uA,uS;uniform vec2 uRes,uM,uCam,uVw,WH;uniform float uStage;out vec4 o;
+uniform sampler2D uA,uS;uniform vec2 uRes,uM,uCam,uVw,WH;uniform float uStage,uRay;out vec4 o;
 void main(){vec2 u=gl_FragCoord.xy/uRes;vec2 asp=vec2(uRes.x/uRes.y,1.);
   if(uStage<.5){float a=0.;for(int i=0;i<4;i++)a+=textureLod(uA,u+(vec2(i&1,i>>1)-.5)*1.1/uRes,0.).a*.25;vec2 w=uCam+vec2(u.x,1.-u.y)*uVw;
-    vec2 q=w/WH;float s=q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.?textureLod(uS,q,0.).r:0.;float d=length((u-uM)*asp);
-    o=vec4(smoothstep(.25,.95,a)*(1.-smoothstep(.2,.6,s))*exp(-d*2.6),0.,0.,1.);return;}
-  vec2 d=(uM-u)*(uStage<1.5?.055:.0125);float s=0.,k=1.,n=0.;for(int i=0;i<16;i++){s+=textureLod(uA,u+d*float(i),0.).r*k;n+=k;k*=.965;}
-  o=vec4(s/n,0.,0.,1.);}`}
+    vec2 q=w/WH;float s=q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.?textureLod(uS,q,0.).r:0.;
+    o=vec4(smoothstep(.3,.9,a)*(1.-smoothstep(.2,.6,s)),0.,0.,1.);return;}
+  vec2 d=(uM-u)*(uStage<1.5?.055:.0125);float s=0.,k=1.,n=0.;for(int i=0;i<16;i++){s+=textureLod(uA,u+d*float(i),0.).r*k;n+=k;k*=.985;}
+  s/=n;if(uStage>1.5){float q=length((u-uM)*asp);vec2 e=(u-uM)*asp;float an=atan(e.x,-e.y)*.16;float ray=textureLod(uS,vec2(an*2.1+.2,uRay),0.).r*.55+textureLod(uS,vec2(an*4.3-.1,uRay+.4),0.).g*.45;s=pow(s,1.3)*smoothstep(.02,.28,q)*exp(-q*1.35)*(.12+1.7*smoothstep(.40,.74,ray));}o=vec4(s,0.,0.,1.);}`}
 // The engine's own scene, bake and final shaders, patched in place: each entry is [what to find, what goes there].
 function v2Shader(kind,src){
   const cut=(s,a,b,x)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0){console.warn('v2 light: patch missed',kind,a.slice(0,40));return s}return s.slice(0,i)+x+s.slice(j)};
@@ -8283,20 +8283,20 @@ function v2Passes(gw,gh,k,cx,cy){const L=LIT.v2;if(!L||!L.m)return;const gl=LIT.
   const on=L.q<1&&m.shaft>0;L.sh=on;if(on&&(need||!L.shOk)){L.shOk=true;const sW=Math.max(8,Math.ceil(gw/8)),sH=Math.max(8,Math.ceil(gh/8)),a=v2NeedRT(L,'sa',sW,sH,false),b=v2NeedRT(L,'sb',sW,sH,false),p=P.shaft;gl.useProgram(p.p);
     v2U(p,'uRes',[sW,sH]);v2U(p,'uM',L.mp);v2U(p,'uCam',[cx,cy]);v2U(p,'WH',[W,H]);v2U(p,'uVw',[gw/k,gh/k]);
     litBind(p,'uA',0,rt.t);litBind(p,'uS',1,LIT.blB.t);v2U(p,'uStage',0);litQuad(a);
-    litBind(p,'uA',0,a.t);v2U(p,'uStage',1);litQuad(b);litBind(p,'uA',0,b.t);v2U(p,'uStage',2);litQuad(a);L.shT=a.t}}
+    litBind(p,'uA',0,a.t);v2U(p,'uStage',1);litQuad(b);litBind(p,'uA',0,b.t);litBind(p,'uS',1,L.noise);v2U(p,'uRay',time*.0035+(L.sd%31)*.13);v2U(p,'uStage',2);litQuad(a);L.shT=a.t}}
 // the mood's numbers for the patched scene shader (texture units 11 and 14 were the painted sky and the 2D skyline)
 function v2SceneU(S){const L=LIT.v2;if(!L||!L.m)return;const m=L.m,fl=L.fl0||0;litBind(S,'uAtlas',11,L.noise);litBind(S,'uFx',14,L.rt.t);
   v2U(S,'ML',L.ml);v2U(S,'MOOND',[L.ml[0]*.954,L.ml[1]*.954,.3]);v2U(S,'CYA',v2Mul(m.sump,m.sumpK));v2U(S,'uMoonC',v2Mul(m.light,m.lightK*(1+.5*fl)));v2U(S,'uHorC',m.sky[2]);v2U(S,'uAmb',v2Mul(m.amb,1+.6*fl));v2U(S,'uAmb2',m.amb2);v2U(S,'uEdge',m.edge);
   v2U(S,'uDynA',m.dyn);v2U(S,'uDynR',m.dynRim);v2U(S,'uWatC',m.water);v2U(S,'uWatT',m.waterT);v2U(S,'uWM',m.waterMist);v2U(S,'uStT',m.stoneT);v2U(S,'uWat',[m.rough,m.lane,L.q>1?0:m.rings,m.waterMistA]);v2U(S,'uWx',[.42,L.mp[0],0,0])}
-function v2FinalU(F){const L=LIT.v2;if(!L||!L.m)return;const m=L.m;litBind(F,'uSh',5,L.sh?L.shT:L.blank);v2U(F,'uShC',v2Mul(m.light,L.sh?m.shaft*2:0));v2U(F,'uGain',v2Mul(m.gain,m.gainK));v2U(F,'uLift',m.lift);v2U(F,'uGrd',[m.sat,m.con,m.vig,0])}
+function v2FinalU(F){const L=LIT.v2;if(!L||!L.m)return;const m=L.m;litBind(F,'uSh',5,L.sh?L.shT:L.blank);v2U(F,'uShC',v2Mul(m.light,L.sh?m.shaft*3.2:0));v2U(F,'uGain',v2Mul(m.gain,m.gainK));v2U(F,'uLift',m.lift);v2U(F,'uGrd',[m.sat,m.con,m.vig,0])}
 
 /* ---- weather, on the 2D canvas over everything ---- */
 const V2_ASH={ash:['#8d8079','#6e635e','#544c49'],ember:['#ffb24a','#ff7a2a'],mote:['#ffe2a0','#cdd8ee'],soot:['#a34a38','#6a2a24']};
 function v2Fall(dt){const L=LIT.v2;if(!L||!L.m||!LIT.ok)return false;const F=L.fall,thin=L.q>1?.5:1;if(!F||F.kind==='none')return true;const wind=windAcc()/300*.7;ctx.setTransform(DPR,0,0,DPR,0,0);
   if(F.kind==='rain'){// two depths: a fine far sheet and fewer, longer near streaks; the wind still sets the slant
-    const wx=wind+(F.slant?.32*(Math.abs(wind)>.02?Math.sign(wind):L.side):0),n=Math.min(rain.length*2,F.n*thin|0),kl=F.len/15,c=v2rgb(F.col).map((v,i)=>Math.round(v+([255,120,110][i]-v)*BLEED*.6)).join(',');ctx.lineWidth=1;
-    for(let q=0;q<2;q++){ctx.strokeStyle=`rgba(${c},${F.a*(q?1:.55)})`;ctx.beginPath();for(let i=q;i<n;i+=2){const r=rain[i%rain.length],o=i>=rain.length?.5:0,sp=q?1:.62;if(!o){r.y+=dt*r.s*1.4*F.fast*sp;r.x+=dt*wx*.4*F.fast;if(r.y>1)r.y-=1;if(r.x>1)r.x-=1;if(r.x<0)r.x+=1}
-        const x=(r.x+o)%1*cw,y=(r.y+o)%1*ch,l=r.l*kl*(q?1:.6);ctx.moveTo(x,y);ctx.lineTo(x+wx*l,y+l)}ctx.stroke()}
+    const wx=wind+(F.slant?.32*(Math.abs(wind)>.02?Math.sign(wind):L.side):0),ar=clamp(Math.sqrt(cw*ch/1.05e6),.45,1.25),n=Math.min(rain.length*2,F.n*thin*ar|0),kl=F.len/15*Math.min(1,.4+.6*ar),c=v2rgb(F.col).map((v,i)=>Math.round(v+([255,120,110][i]-v)*BLEED*.6)).join(',');ctx.lineWidth=1;
+    for(let q=0;q<2;q++){ctx.strokeStyle=`rgba(${c},${F.a*(q?1:.55)})`;ctx.beginPath();for(let i=q;i<n;i+=2){const r=rain[i%rain.length],o=i>=rain.length?.37:0,sp=q?1:.62;if(!o){r.y+=dt*r.s*1.4*F.fast*sp;r.x+=dt*wx*.4*F.fast;if(r.y>1)r.y-=1;if(r.x>1)r.x-=1;if(r.x<0)r.x+=1}
+        const x=(r.x+o)%1*cw,y=(r.y+o*1.7)%1*ch,l=r.l*kl*(q?1:.6);ctx.moveTo(x,y);ctx.lineTo(x+wx*l,y+l)}ctx.stroke()}
     return true}
   const M=F.kind==='mote',fl=L.fl||(L.fl=Array.from({length:120},(_,i)=>({x:v2h(i,1,2),y:v2h(i,3,4),d:.35+.65*v2h(i,5,6),p:v2h(i,7,8)*6.28,e:v2h(i,9,10)}))),n=F.n*thin|0,px=Math.max(1,Math.round(cw>=1900?2:1.5));
   for(let i=0;i<n;i++){const f=fl[i];f.y+=dt*(M?-.012:.035)*f.d*(1+.4*Math.sin(time*.5+f.p));f.x+=dt*(wind*.09+.012*Math.sin(time*.37+f.p*2))*f.d;f.y-=Math.floor(f.y);f.x-=Math.floor(f.x);
