@@ -157,7 +157,7 @@ void main(){
 function v2FsBack(){return v2Glsl()+`
 uniform sampler2D uSky,uN,uB0,uB1,uB2,uFx;uniform vec2 uRes,uCam,uMx;uniform float uScale,uT,uSt,uFxOn;
 uniform vec4 uBd[3];uniform vec4 uBk[3];uniform vec3 uStone[3],uMist[3];uniform vec4 uBeam[2];
-uniform vec3 uSea,uLt,uWarm,uCool,uCS,uCLt,uFlC,uHz;uniform vec4 uMi;uniform vec4 uFl;uniform vec4 uEx;
+uniform sampler2D uSolid;uniform vec2 WH;uniform vec3 uSea,uLt,uWarm,uCool,uCS,uCLt,uFlC,uHz;uniform vec4 uMi;uniform vec4 uFl;uniform vec4 uEx;
 out vec4 o;
 vec4 N(vec2 p){return textureLod(uN,p,0.);}
 vec4 plate(sampler2D t,vec2 px,float H,float ppt){vec2 ip=floor(px),f=px-ip;f=clamp((f-.5)*max(ppt,1.)+.5,0.,1.);vec2 ts=vec2(textureSize(t,0));
@@ -194,6 +194,7 @@ void beams(inout vec3 c,vec2 w,float cl){for(int i=0;i<2;i++){vec4 b=uBeam[i];if
     float s=al-430.;float hit=exp(-s*s/2600.)*exp(-pr*pr/(wd*wd*3.4))*(.25+.9*cl);c+=uLt*(I*.17+hit*.12)*b.w;}}
 void main(){
   vec2 fc=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y),sp=fc/uRes,w=uCam+fc/uScale;
+  {vec2 q=w/WH;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.&&textureLod(uSolid,q,0.).r>.97){o=vec4(0.);return;}}// deep in the stone: nothing to see
   vec4 sk=texelFetch(uSky,ivec2(gl_FragCoord.xy/uSt),0);vec3 c=dec(sk.rgb);float open=sk.a,cl=1.-sk.a;
   if(uFl.x>.002){// lightning, far off: the cloud lights from inside and the city stands black against it
     float dx=(sp.x-uFl.y)*uRes.x/uRes.y,hh=(uFl.z-fc.y)/uRes.y;float g=.25+.75*exp(-dx*dx/.2);c+=uFlC*uFl.x*g*(.42+.72*cl)*exp(-max(hh,0.)*2.4);
@@ -233,8 +234,9 @@ function v2Shader(kind,src){
     // the water: roughness, colour, a longer and more broken fall of light under each lamp, the moon's road, rain rings
     ['(1.5+d*.05)+sin(d*.55+uTime*1.7+w.x*.035)*(.6+d*.02);','(1.5+d*.05)*uWat.x+sin(d*.55+uTime*1.7+w.x*.035)*(.6+d*.02)*min(uWat.x,1.4);'],
     ['vec3 r=world(m)*vec3(.82,.94,1.08);','vec3 r=world(m)*uWatT;'],['c=vec3(.006,.015,.032)+r*k*brk;','c=uWatC+r*k*brk;float rw=floor(d*.62),tq=floor(uTime*2.2),bA=h1(vec2(rw,tq)),bB=h1(vec2(rw*1.7+9.,tq+3.));'],
-    ['exp(-dx/(6.+d*.12))*exp(-d/(70.+hgt*.2))*exp(-hgt/260.)*.6*brk;','exp(-pow((uL[i].x-w.x+(bB-.5)*(2.+d*.05))/((7.+d*.09)*(.35+1.1*fract(bA+uL[i].x*.137))),2.))*exp(-d/(105.+hgt*.35))*exp(-hgt/260.)*.72*step(.2,fract(bB+uL[i].x*.311));'],
-    ['float mx_=uCam.x+.3*uRes.x/uScale;c+=MOONC*exp(-abs(w.x-mx_)/(30.+d*.7))*step(.55,','float mx_=uCam.x+uWx.y*uRes.x/uScale;c+=MOONC*uWat.y*2.6*exp(-pow((w.x-mx_+(bB-.5)*(10.+d*.22))/((12.+d*.17)*(.3+1.2*bA)),2.))*step(.3,bB)*step(-1.,'],
+    ['float hgt=uSump-ly;c+=','float qx=(uL[i].x-w.x+(bB-.5)*(2.+d*.05))/((7.+d*.09)*(.35+1.1*fract(bA+uL[i].x*.137)));if(abs(qx)>2.6)continue;float hgt=uSump-ly;c+='],
+    ['exp(-dx/(6.+d*.12))*exp(-d/(70.+hgt*.2))*exp(-hgt/260.)*.6*brk;','exp(-qx*qx-d/(105.+hgt*.35)-hgt/260.)*.72*step(.2,fract(bB+uL[i].x*.311));'],
+    ['float mx_=uCam.x+.3*uRes.x/uScale;c+=MOONC*exp(-abs(w.x-mx_)/(30.+d*.7))*step(.55,','float mx_=uCam.x+uWx.y*uRes.x/uScale;float qm=(w.x-mx_+(bB-.5)*(10.+d*.22))/((12.+d*.17)*(.3+1.2*bA));c+=MOONC*uWat.y*2.6*exp(-qm*qm)*step(.3,bB)*step(-1.,'],
     ['*.3*exp(-d/260.);\n    if(d<1.6)',`*.3*exp(-d/260.);
     if(uWat.z>0.&&d>3.){float sq=.3,g=11.+d*.10;vec2 rp=vec2(w.x,d/sq)/g,id=floor(rp),f=rp-id-.5;float t0=uTime*1.15+h1(id+.3)*7.,cy=floor(t0),a=t0-cy;
       vec2 o2=(vec2(h1(id+cy*.37),h1(id*1.3+cy*.71+4.))-.5)*.5;float rr=length(f-o2);float ring=smoothstep(.10,.0,abs(rr-a*.42))*(1.-a)*(1.-a);c+=(HOR*.3+MOONC*.05)*ring*uWat.z*step(.45,h1(id+cy*1.9))*smoothstep(3.,26.,d);}
@@ -267,7 +269,7 @@ function v2Noise(){const N=256,d=new Uint8Array(N*N*4),H=(x,y,s,c)=>v2h(((x%c)+c
     d[o+2]=255*Math.min(1,wo(x,y,W1[0])*.78+wo(x,y,W1[1])*.34);d[o+3]=255}
   return d}
 function v2Tex(w,h,data,rep,mip){const gl=LIT.gl,t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
-  for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,rep?gl.REPEAT:gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,rep===2?gl.REPEAT:gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);return t}
+  for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_NEAREST:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,rep?gl.REPEAT:gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,rep===2?gl.REPEAT:gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);return t}
 /* The city: the approved SKY plates, unchanged, set end to end round a ring for each band so it never runs out at the sides.
    Kept at the size they were drawn (one texel per art pixel). r = stone tone, 255 on the edge that faces the moon; g = warm windows; b = cold windows. */
 const V2_BANDS=[{ks:[9,10,11,12],rows:176,z:.8,par:.12,hor:190},{ks:[5,6,7,8],rows:272,z:.95,par:.28,hor:130},{ks:[1,2,3,4],rows:384,z:1.1,par:.5,hor:72}];
@@ -322,7 +324,7 @@ function v2Passes(gw,gh,k,cx,cy){const L=LIT.v2;if(!L||!L.m)return;const gl=LIT.
   const fl=v2Flash(L),hz=Math.min(sump,H===H0?H*.66:700),hyR=((hz-V2_BANDS[0].hor)-cy)*k;// the far waterline, in pixels down the screen
   const st=Math.max(2,Math.round(gw/cw*(cw>=1900?3:2)));L.st=st;const sw=Math.ceil(gw/st),sh=Math.ceil(gh/st),port=ch>cw?1:0;
   const mr=m.moon.r*Math.min(gw,gh)*(port?1.12:1),mxp=L.mx*gw-(cx-W/2)*.012*k,myp=(m.moon.y+port*.03)*gh-(cy-hz+430)*.012*k;L.mp=[mxp/gw,1-myp/gh];
-  const moved=Math.abs(cx-L.cx)*k>.02||Math.abs(cy-L.cy)*k>.02||L.k0!==k,rt=v2NeedRT(L,'rt',gw,gh,false),sr=v2NeedRT(L,'srt',sw,sh,true);
+  const moved=Math.abs(cx-L.cx)*k>.12||Math.abs(cy-L.cy)*k>.12||L.k0!==k,rt=v2NeedRT(L,'rt',gw,gh,false),sr=v2NeedRT(L,'srt',sw,sh,true);
   L.fr++;const old=L.fr-(L.bfr||-99),need=moved||L.fresh||fl[0]>0||L.fl0>0||old>=(L.q>1?6:3)||(L.fxNew&&old>=2)||L.gw!==gw;
   const skyMove=Math.abs(cx-(L.scx??1e9))*k*.05>st*.5||Math.abs(cy-(L.scy??1e9))*k*.05>st*.5||Math.abs(hyR-(L.shy??1e9))>st*1.5;
   if(need&&(L.fresh||skyMove||L.gw!==gw||Math.abs(time-L.t)>(L.q>1?.16:.08)||L.fr<3)){L.t=time;L.scx=cx;L.scy=cy;L.shy=hyR;
@@ -338,7 +340,9 @@ function v2Passes(gw,gh,k,cx,cy){const L=LIT.v2;if(!L||!L.m)return;const gl=LIT.
     v2U(p,'uSea',m.sea);v2U(p,'uLt',v2Mul(m.light,m.lightK));v2U(p,'uWarm',m.warm);v2U(p,'uCool',m.cool);v2U(p,'uCS',m.cloudD);v2U(p,'uCLt',m.cloudL);v2U(p,'uFlC',[.5,.62,.72]);v2U(p,'uHz',v2Mul(m.glow,.25));
     v2U(p,'uMi',[m.mistH,m.billow,44,0]);v2U(p,'uFl',[fl[0],fl[1],hyR,fl[2]]);v2U(p,'uEx',[m.rim,m.lane*2.2,m.fires,(L.sd%97)]);
     const bm=[];for(let i=0;i<2;i++){const x=(i?.74:.22)*cw/scale+cam.x*.88+(v2h(L.sd,i,30)-.5)*120;bm.push(x,hz-V2_BANDS[0].hor+6,(i?-.22:.26)+Math.sin(time*.07+i*2.4+L.sd%7)*.34,m.beams*(i?.8:1))}v2U(p,'uBeam',bm);
-    litQuad(rt)}
+    litBind(p,'uSolid',6,LIT.blB.t);v2U(p,'WH',[W,H]);
+    // below the play waterline the scene draws its own water, so the backdrop stops there
+    const sy=clamp(Math.floor(gh-(sump+4-cy)*k),0,gh-1);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,sy,gw,gh-sy);litQuad(rt);gl.disable(gl.SCISSOR_TEST)}
   // shafts
   const on=L.q<1&&m.shaft>0;L.sh=on;if(on&&(need||!L.shOk)){L.shOk=true;const sW=Math.max(8,Math.ceil(gw/8)),sH=Math.max(8,Math.ceil(gh/8)),a=v2NeedRT(L,'sa',sW,sH,false),b=v2NeedRT(L,'sb',sW,sH,false),p=P.shaft;gl.useProgram(p.p);
     v2U(p,'uRes',[sW,sH]);v2U(p,'uM',L.mp);v2U(p,'uCam',[cx,cy]);v2U(p,'WH',[W,H]);v2U(p,'uVw',[gw/k,gh/k]);
@@ -367,7 +371,7 @@ function v2Splash(){const L=LIT.v2;return L&&L.fall&&LIT.ok?L.fall.splash|0:3}
 
 /* ---- time clawed back ---- */
 // the stone at screen resolution only needs redrawing when the camera or the stone has changed
-function v2DetKeep(gw,gh,k,cx,cy){const L=LIT.v2;if(!L)return false;const d=L.det;if(d&&!LIT.detOld&&d[0]===gw&&d[1]===gh&&d[2]===k&&d[5]===LIT.key&&Math.abs(d[3]-cx)*k<.04&&Math.abs(d[4]-cy)*k<.04)return true;L.det=[gw,gh,k,cx,cy,LIT.key];LIT.detOld=false;return false}
+function v2DetKeep(gw,gh,k,cx,cy){const L=LIT.v2;if(!L)return false;const d=L.det;if(d&&!LIT.detOld&&d[0]===gw&&d[1]===gh&&d[2]===k&&d[5]===LIT.key&&Math.abs(d[3]-cx)*k<.12&&Math.abs(d[4]-cy)*k<.12)return true;L.det=[gw,gh,k,cx,cy,LIT.key];LIT.detOld=false;return false}
 // the wreckage near the camera: softened once when it's made, not every frame
 function v2Fore(shx,shy){if(!LIT.v2)return false;for(const f of nsForeground())if(!f.pd){f.pd=6;const c=mk(f.img.width+12,f.img.height+12),g=c.getContext('2d');try{g.filter='blur(1.1px)'}catch(e){}g.drawImage(f.img,6,6);f.img=c}
   ctx.save();nsDrawForeground(shx,shy);ctx.restore();return true}
