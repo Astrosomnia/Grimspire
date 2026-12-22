@@ -23,7 +23,7 @@ def game(browser, source, phone=False):
     # Only the test copy exposes the private functions. Keep WebGL same-origin and block network.
     hooks = """window.testAscent={gtStartTest,GT_DEV,gtReward,gtCrate,gtModOffer,GT_MODS,
       gtStart,gtRoutes,gtRail,gtGet,gtBoss,localFrame,gtModLine,gtArsLine,gtFxOf,gtIntroOut,
-      gtDoc,gtTake:typeof gtTake==='function'?gtTake:null,ray,detonate,
+      carve,gtDoc,gtTake:typeof gtTake==='function'?gtTake:null,ray,detonate,
       gtGunner:typeof gtGunner==='function'?gtGunner:null,get tpl(){return NS.tpl}};"""
     assert src.count('window.__G={') == 1
     src = src.replace('window.__G={', hooks + 'window.__G={')
@@ -157,7 +157,15 @@ def regression(pg):
       const peons=g.troopers.filter(t=>t.gk==='peon');
       for(const t of g.troopers)if(t!==s.active&&!peons.includes(t))t.alive=false;
       peons.forEach((p,i)=>Object.assign(p,{x:240-i*60,y:299,stag:i===2}));
-      pass();check(s.active.hp===88&&peons[1].x>180&&peons[2].x===120,'rush together, frost stops one');
+      pass();check(s.active.hp<=88&&s.active.hp>=76&&peons[1].x>180&&peons[2].x===120,'rush together, strike in turn, stagger stops one');
+      // (22 Dec) out of a pit, off a ledge, never across a chasm to the sump
+      const col=(x0,x1,y)=>{for(let q=y+360;q>=y;q-=30)g.testFlat(x0,x1,q)};
+      const lone=(build,at,hero)=>{start(1,'bridge');g.testClear();build();Object.assign(s.active,{x:hero[0],y:hero[1],hp:500,vx:0,vy:0,air:false});
+        const ps=g.troopers.filter(t=>t.gk==='peon');for(const t of g.troopers)if(t!==s.active&&t!==ps[0])t.alive=false;gt.pend=[];
+        return Object.assign(ps[0],{x:at[0],y:at[1],air:false,vx:0,vy:0})};
+      let p=lone(()=>{col(40,900,355);col(40,270,300);col(340,900,300)},[300,354],[600,299]);pass();check(Math.abs(p.y-299)<2,'climbs out of a pit '+[p.x,p.y]);
+      p=lone(()=>{col(340,900,400);col(40,340,300)},[300,299],[600,399]);pass();check(Math.abs(p.y-399)<2&&p.x>340,'drops off a ledge '+[p.x,p.y]);
+      p=lone(()=>{col(600,900,300);col(40,340,300)},[300,299],[700,299]);pass();pass();pass();check(p.alive&&p.x<342,'holds at a chasm '+[p.x,p.y]);
     }""")
     # On this Climb the idle squad drowns. Use the starting pack to flee up the steps.
     pg.evaluate("""()=>{

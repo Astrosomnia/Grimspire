@@ -3977,7 +3977,9 @@ function rigPose(t,role){const[an,af,bn,bf]=legPose(t),mv=t.moving?1:0,sw=Math.s
   const P={legN:[-an,bn],legF:[-af,bf],pitch:0,mantle:sw*.035+mv*.06,bob:0,gun:false};
   if(role==='peon'){// (ChatGPT's notes) near arm 12° back from down, forearm 44° forward, claws 28° forward; the other arm reaches farther; pitched into the rush
     P.pitch=.1+mv*.14;const g=mv*gait*.35;
-    P.armN=[.21+g+sw*.05,-.98,.28];P.armF=[-.35-g+sw*.04,-.75,.2]}
+    P.armN=[.21+g+sw*.05,-.98,.28];P.armF=[-.35-g+sw*.04,-.75,.2];
+    const cl=t.gtClaw!==undefined?time-t.gtClaw:9;/* (22 Dec) arms cocked back for the wind-up, then raked through */
+    if(t.gtWind){P.pitch=-.06;P.armN=[1.5,-1.5,-.3];P.armF=[.9,-1.4,-.2]}else if(cl<.3){const u=1-cl/.3;P.pitch=.1+.28*u;P.armN=[.21-1.7*u,-.98+.7*u,.28];P.armF=[-.35-1.2*u,-.75+.5*u,.2]}}
   else{// gunners: the near arm runs along the aim with the gun level in the hand; the far hand comes forward to steady it
     const a=(t===S.active?(t.aim??0):-.08)-Math.PI/2;/* off-turn the gun rests level, so the gunner reads */P.gun=true;P.armN=[a,0,0];P.armF=[a+.35,-.6,.1];P.pitch=mv*.05}
   return P}
@@ -4212,7 +4214,7 @@ function puff(x,y){for(let i=0;i<5;i++)parts.push({k:'smoke',x:x+rnd(-4,4),y:y-2
    brushing lips on a rough wall slides past them instead of standing on them */
 function footing(x,y,s){return isSolid(x+3*s,y)&&!isSolid(x+3*s,y-8)&&!isSolid(x+5*s,y-8)}
 function updTrooper(t,dt){
-  if(!t.alive)return;if(t.rapt)return;/* held in the light by updRapt */if(t.wdAir){t.air=false;t.vx=t.vy=0;return}/* the Bellwarden's leap is scripted */
+  if(!t.alive)return;if(t.rapt)return;/* held in the light by updRapt */if(t.wdAir||t.gtClimb){t.air=false;t.vx=t.vy=0;return}/* the Bellwarden's leap is scripted */
   if(t.sq)t.sq=Math.max(0,t.sq-dt*3);
   const tt=t.down>0?-(t.downDir||1)*1.45:(t.knocked&&(t.air||t.skid))?clamp(-t.vx/320,-.75,.75):0;
   t.tilt=(t.tilt||0)+(tt-(t.tilt||0))*Math.min(1,dt*(t.down>0?12:6));
@@ -5367,7 +5369,18 @@ function gtEventDeath(){
 }
 const GT_AI={aim:12,escape:2};
 const GT_CHILL={walk:60,rush:.5,power:.6,rail:360};// (21 Dec, Jarred) Frost chills: a short walk, no jump, half a rush, shorter shots
-const GT_RUSH={seconds:.95,speed:1.9,reach:23,damage:12,push:82};
+/* (22 Dec, Jarred) Peons were too easy to trap and their hits came all at once. Two halves now: they all MOVE together (run,
+   drop off ledges, scramble up lips and crater walls), then each one in reach ATTACKS on its own with the camera on it.
+   Two rushes with no headway against stone and a Peon claws a notch through it. Deep pits, wide gaps and the sump still hold them. */
+const GT_RUSH={seconds:.95,speed:1.9,reach:23,damage:12,push:82,
+  drop:120,       // deepest dry drop it will jump down (px); never into the sump
+  climb:62,       // tallest face it can scramble up (px)
+  climbRate:78,   // px a second up a face
+  cap:3.4,        // seconds the moving half may last, falls and climbs included
+  stuck:2,        // rushes with no headway before it claws
+  claw:14,        // size of each bite when it does
+  lunge:34,       // how far it will still go to follow a target when its own attack comes
+  wind:.34,beat:.55,settle:1.3}; // seconds: wind-up, least time held on a hit, most time waiting for the victim to land
 function gtGunner(list){
   const boss=list.find(t=>t.warden&&t.alive);GT.callEscort=false;
   // An escort covers alternate turns until the engines are stripped.
@@ -5391,30 +5404,92 @@ function gtRushStart(){
     const target=gtPrey(p);
     if(p.stag){p.stag=false;p.gtFrost=0;continue}
     if(p.gtShock){p.gtShock=0;texts.push({x:p.x,y:p.y-50,txt:'Shocked',life:1.4,col:'#a8d8ff',small:true});continue}
-    if(target)wave.push({p,target,dist:Math.hypot(target.x-p.x,target.y-p.y)})
+    if(target)wave.push({p,target,x0:p.x,y0:p.y,run:GT_RUSH.seconds,d0:Math.hypot(target.x-p.x,target.y-p.y),dist:Math.hypot(target.x-p.x,target.y-p.y),climb:null,wall:false})
   }
   wave.sort((a,b)=>a.dist-b.dist);
   if(!wave.length)return;
-  S.ev={k:'rush',t:0,wave,focus:wave[0].p};
+  S.ev={k:'rush',t:0,wave,focus:wave[0].p,st:'move',i:0,at:0};
   banner('The rush',wave.length===1?'One Peon advances':wave.length+' Peons advance','#ff786a')
 }
+const gtPeonHeld=p=>!p.alive||p.hp<=0||p.air||p.wet||p.skid||p.down>0;
+// the lowest ledge it can scramble up to from here, or null: straight up a clear column, then a step across
+function gtLedge(p){let bx=null;for(const b of[0,2,4,6,8])if(bodyClear(p.x-p.face*b,p.y-1)){bx=p.x-p.face*b;break}
+  if(bx===null)return null;// stand off the face far enough to go straight up it
+  for(let k=10;k<=GT_RUSH.climb;k+=1)for(const off of[7,10,15,21]){const x=Math.round(bx+p.face*off),y=Math.floor(p.y)-k;
+    if(x<6||x>W-6||y<30)continue;
+    if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)&&mantlePath(bx,p.y-1,x,y))return[x,y,bx]}
+  return null}
+// dry ground within reach below the next step
+function gtDropOk(x,y){const d=dropDepth(x,y);return d<=GT_RUSH.drop&&y+d<sump-14}
+function gtInReach(p,t,extra=0){return t&&t.alive&&t.hp>0&&Math.abs(t.x-p.x)<GT_RUSH.reach+extra&&Math.abs(t.y-p.y)<21&&meleeClear(p,t)}
+function gtStep(a,dt,speed){const p=a.p,nx=p.x+p.face*3,bx=p.x;
+  if(!isSolid(nx,p.y)&&dropDepth(nx,p.y)>8&&!gtDropOk(nx,p.y)){a.edge=true;return false}
+  if(troopers.some(q=>q!==p&&q.alive&&q.gk&&(q.x-p.x)*p.face>0&&(q.x-p.x)*p.face<13&&Math.abs(p.y-q.y)<20))return false;
+  walk(p,p.face,dt,speed);return p.x!==bx||p.clA>CLIMB.burst}
+// the moving half for one Peon; false once it has nothing left to do
+function gtPeonMove(a,dt){const p=a.p,R=GT_RUSH;p.moving=false;
+  if(a.climb){const c=a.climb;if(p.knocked||p.hp<=0||!p.alive){a.climb=null;p.gtClimb=0;return true}
+    p.moving=true;p.anim+=dt*11;
+    if(p.y>c[1]&&p.x!==c[2]&&!a.up){p.x+=Math.sign(c[2]-p.x)*Math.min(Math.abs(c[2]-p.x),70*dt);if(p.x===c[2])a.up=1}
+    else if(p.y>c[1]){p.y=Math.max(c[1],p.y-R.climbRate*dt);if(Math.random()<.25)parts.push({k:'debris',x:p.x+p.face*6,y:p.y-rnd(4,20),vx:-p.face*rnd(10,50),vy:rnd(-40,10),life:.5,max:.5,s:rnd(1,2),col:'#5a5e68'})}
+    else{p.x+=Math.sign(c[0]-p.x)*Math.min(Math.abs(c[0]-p.x),90*dt);if(Math.abs(p.x-c[0])<.5){p.x=c[0];p.y=c[1];p.sq=.3;a.climb=null;a.up=0;p.gtClimb=0;sfx('step')}}
+    return true}
+  if(p.air)return p.alive;
+  if(a.run<=0||gtPeonHeld(p))return false;
+  a.run-=dt;const t=a.target=a.target.alive&&a.target.hp>0?a.target:gtPrey(p);if(!t)return false;
+  if(gtInReach(p,t))return false;
+  const dx=t.x-p.x,over=Math.abs(dx)<12&&Math.abs(t.y-p.y)>=21;
+  // straight above or below its prey: keep going one way until something opens up, and remember which way
+  if(over||p.gtRound>0){if(!(p.gtRound>0)){p.gtRound=125;p.gtWay=p.gtWay||(p.face||1)}p.face=p.gtWay;p.gtRound-=100*dt}
+  else p.face=Math.sign(dx)||p.face;
+  const chill=p.gtFrost?GT_CHILL.rush:1;
+  if(!gtStep(a,dt,R.speed*chill)){
+    const ahead=isSolid(p.x+p.face*7,p.y-10)||isSolid(p.x+p.face*7,p.y-18)||isSolid(p.x+p.face*5,p.y-3);a.wall=a.wall||ahead;
+    const L=!p.gtFrost&&ahead?gtLedge(p):null;
+    if(L){a.climb=L;p.gtClimb=1}else if(p.gtRound>0){p.gtWay=-p.gtWay;p.gtRound=0;a.run-=.1}}
+  else if(t.y<p.y-21&&!p.gtFrost&&Math.abs(dx)<130){// prey overhead: look for a lip on the prey's side too
+    const f0=p.face;let L=gtLedge(p);if(!L&&dx){p.face=Math.sign(dx);L=gtLedge(p)}
+    if(L&&L[1]>=t.y-24){a.climb=L;p.gtClimb=1;p.gtRound=0}else p.face=f0}
+  return true}
+// no headway against stone twice running: bite a way up and through
+function gtPeonClaw(a){const p=a.p,moved=Math.hypot(p.x-a.x0,p.y-a.y0),t=gtPrey(p);
+  if(!p.alive||p.gtFrost||!t){return false}
+  const nearer=a.d0-Math.hypot(t.x-p.x,t.y-p.y);
+  if(gtInReach(p,t,GT_RUSH.lunge)||moved>=16&&nearer>8){p.gtStuck=0;return false}
+  if(!a.wall)return false;// a gap or the water holds it, not stone
+  p.gtStuck=(p.gtStuck||0)+1;if(p.gtStuck<GT_RUSH.stuck)return false;
+  p.gtStuck=0;p.face=Math.sign(t.x-p.x)||p.face;const n0=GT.solid0?gtSolidN():0,up=t.y<p.y-10;
+  for(let i=0;i<3;i++)carve(p.x+p.face*(9+i*11),p.y-14-(up?i*10:0),GT_RUSH.claw);
+  if(GT.solid0)GT.solid0-=n0-gtSolidN();// their digging never counts toward your Oath
+  for(let i=0;i<8;i++)debris(p.x+p.face*16,p.y-16,.6);sfx('clank');shake=Math.min(10,shake+3);p.gtClaw=time;
+  texts.push({x:p.x,y:p.y-46,txt:p.name+' claws through',life:1.6,col:'#ff786a',small:true});return true}
 function gtRush(e,dt){
   e.t+=dt;
-  for(const a of e.wave){
-    const {p,target:t}=a;p.moving=false;
-    if(e.t>GT_RUSH.seconds||a.hit||!p.alive||p.hp<=0||p.air||p.wet||p.skid||p.down>0||!t.alive||t.hp<=0)continue;
-    const dx=t.x-p.x;p.face=Math.sign(dx)||p.face;
-    if(Math.abs(dx)<GT_RUSH.reach&&Math.abs(t.y-p.y)<21&&meleeClear(p,t)){
-      a.hit=true;hurt(t,GT_RUSH.damage);shove(t,p.face*GT_RUSH.push,-65);
-      sparks(t.x,t.y-11,7);sfx('clank');continue
-    }
-    // No phantom steps across a blown bridge or piling up on the same pixel.
-    if(Math.abs(dx)<5||troopers.some(q=>q!==p&&q.alive&&q.gk&&(q.x-p.x)*p.face>0&&(q.x-p.x)*p.face<13&&Math.abs(p.y-q.y)<20))continue;
-    const nx=p.x+p.face*3;
-    if(!isSolid(nx,p.y)&&dropDepth(nx,p.y)>42)continue;
-    walk(p,p.face,dt,GT_RUSH.speed*(p.gtFrost?GT_CHILL.rush:1))
-  }
-  if(e.t>GT_RUSH.seconds&&settled())S.ev=null
+  if(e.st==='move'){let busy=false;
+    for(const a of e.wave)if(gtPeonMove(a,dt))busy=true;
+    const far=e.wave.find(a=>a.p.alive&&!gtPeonHeld(a.p)&&a.p.moving);if(far&&!(e.focus.alive&&e.focus.moving))e.focus=far.p;
+    if((busy&&e.t<GT_RUSH.cap)||!settled())return;
+    for(const a of e.wave){a.p.moving=false;a.climb=null;a.p.gtClimb=0;if(a.p.alive&&!isSolid(a.p.x,a.p.y+1)&&!a.p.air&&!a.p.wet)a.p.air=true;gtPeonClaw(a)}
+    e.st='next';e.at=0;return}
+  if(e.st==='next'){// whoever is left and can reach someone, one at a time
+    if(troopers.some(t=>t.alive&&t.hp<=0)&&gtEventDeath())return;// a kill plays out before the next one strikes
+    let a=null;for(;e.i<e.wave.length&&!a;e.i++){const q=e.wave[e.i];if(gtPeonHeld(q.p))continue;const list=troopers.filter(t=>t.team===GT.me&&gtInReach(q.p,t,GT_RUSH.lunge)).sort((m,n)=>Math.abs(m.x-q.p.x)-Math.abs(n.x-q.p.x));if(list[0]){q.target=list[0];a=q}}
+    if(!a){if(settled())S.ev=null;return}
+    e.cur=a;e.st='wind';e.at=0;e.go=GT_RUSH.lunge;e.focus=a.p;a.p.gtWind=1;return}
+  const a=e.cur,p=a.p,t=a.target;e.at+=dt;p.moving=false;
+  if(e.st==='wind'){
+    if(gtPeonHeld(p)||!t.alive){p.gtWind=0;e.st='next';return}
+    p.face=Math.sign(t.x-p.x)||p.face;
+    if(!gtInReach(p,t)&&e.go>0){const bx=p.x;gtStep(a,dt,GT_RUSH.speed);e.go-=Math.abs(p.x-bx)+dt*70;return}
+    if(e.at<GT_RUSH.wind)return;
+    p.gtWind=0;p.gtClaw=time;
+    if(gtInReach(p,t)){a.hit=true;hurt(t,GT_RUSH.damage);shove(t,p.face*GT_RUSH.push,-65);sparks(t.x,t.y-11,9);sfx('clank');shake=Math.min(9,shake+3);
+      texts.push({x:p.x,y:p.y-46,txt:p.name,life:1.1,col:'#ff786a',small:true});e.vic=t}else e.vic=null;
+    e.st='hold';e.at=0;return}
+  // hold on the hit until whoever was struck has landed
+  if(e.at<GT_RUSH.beat)return;
+  if(e.at<GT_RUSH.settle&&e.vic&&e.vic.alive&&(e.vic.air||e.vic.skid))return;
+  e.st='next'
 }
 function gtEvents(ev){const toFoe=nextSide(S.team)===GT.foe||!troopers.some(t=>t.alive&&t.team===GT.foe&&t.gin>=1);
   if(GT.shimmer&&GT.pend.length&&toFoe)gtCallIn();
@@ -6590,7 +6665,7 @@ function updCamera(dt){
   if(!live){fx=W/2+Math.sin(time*.08)*W*.33;fy=H*.6;snap=true}
   else if(S.punch&&punchZ>.04){fx=S.punch.x;fy=S.punch.y;snap=true;fast=true}
   else if(S.rapt&&S.rapt.pts[S.rapt.i]){const p=S.rapt.pts[S.rapt.i];fx=p.x;fy=p.y-30;snap=true;fast=true}
-  else if(S.ev&&S.ev.k==='rush'&&S.ev.focus){fx=S.ev.focus.x;fy=S.ev.focus.y-30;fast=true;snap=true}
+  else if(S.ev&&S.ev.k==='rush'&&S.ev.focus){const e=S.ev,p=e.focus,o=e.st==='move'||e.st==='next'?null:e.cur&&e.cur.target;fx=o&&o.alive?(p.x+o.x)/2:p.x;fy=(o&&o.alive?(p.y+o.y)/2:p.y)-30;fast=true;snap=true}
   else if(S.ev&&S.ev.k==='gtin'&&S.ev.cur){fx=S.ev.cur.x;fy=S.ev.cur.y-30;snap=true;fast=true}
   else if(S.deathCam){fx=S.deathCam.x;fy=S.deathCam.y-16;snap=true;fast=true}
   else if(S.train!=='tac'&&(()=>{if(flung&&!(flung.alive&&(flung.air||flung.skid)))flung=null;if(!flung){let b=null,bv=0;for(const t of troopers)if(flingWorthy(t)){const v=Math.hypot(t.vx,t.vy);if(v>bv){bv=v;b=t}}flung=b}return!!flung})()){fx=flung.x+clamp(flung.vx*.28,-200,200);fy=flung.y-14+clamp(flung.vy*.18,-120,120);fast=true;snap=true}
@@ -7351,7 +7426,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=109;// bump on every release that changes the sim
+const GV=110;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
