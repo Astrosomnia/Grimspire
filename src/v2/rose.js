@@ -35,7 +35,8 @@ function roseTally(){if(!S.feat||S.feat.n!==S.turnN)S.feat={n:S.turnN,k:0,d:0,so
 function roseLight(team,n,c,x,y){const R=S.rose[team],was=R.length;
   if(n<0){for(let i=0;i<-n&&R.length;i++)R.pop();if(R.length<was)V2R.brk.push({n:was-R.length,team});return}
   for(let i=0;i<n&&R.length<RW.n;i++){V2R.shards.push({x,y,c,i:R.length,team,t:-i*.09-RR()*.05,a:RR()*6.28,s:RR()<.5?-1:1});R.push(c)}
-  if(was<RW.n&&R.length>=RW.n){V2R.pulse=1;if(!isCPU())updWeapUI()}}
+  if(R.length>was)runPanes(team,R.length-was,x,y);
+  if(was<RW.n&&R.length>=RW.n){V2R.pulse=1;if(!isCPU()){updWeapUI();voice('full',S.active)}}}
 function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id],F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;
   V2R.feats.push({id,n:f.n,p:f.p,c:f.c,team,t:0,x,y});if(V2R.feats.length>6)V2R.feats.shift();roseLight(team,f.p,f.c,x,y)}
 /* other modules report what happened through here */
@@ -43,17 +44,18 @@ function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event')re
   if(k==='slam'){if(t&&foe(a.team,t.team)&&o.v>=RW.slam)roseFeat('slam',t.x,t.y-12)}
   else if(k==='fling'){if(t&&foe(a.team,t.team)&&o.d>=RW.fling)roseFeat('fling',t.x,t.y-12)}
   else if(FEATS[k])roseFeat(k,o.x,o.y)}
-function roseHurt(t,d,raw){const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;const F=roseTally();F.d+=d;
+function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;const F=roseTally();F.d+=d;
   if(d>=10&&Math.hypot(t.x-a.x,t.y-a.y)>=RW.long&&!F.mir)roseFeat('long',t.x,t.y-14);
-  if(AMK&&d>=8)roseFeat('amen',t.x,t.y-14);if(BNK&&d>=12)roseFeat('bank',t.x,t.y-14);
+  if(AMK&&d>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14);if(!n&&relHas('psalter'))roseLight(a.team,1,8,t.x,t.y-14)}if(BNK&&d>=12)roseFeat('bank',t.x,t.y-14);
   if(!F.sol&&!F.mir&&F.d>=RW.solid){F.sol=1;roseLight(a.team,1,7,t.x,t.y-14)}
   if(t.hp===0&&raw-d>=RW.over&&!F.mir)roseFeat('over',t.x,t.y-14)}
-function roseKill(t,aby){S.dead&&S.dead.push(troopers.indexOf(t));const a=S.active;if(!a||!S.rose||a===t||S.phase==='event')return;
+function roseKill(t,aby){try{roseKill2(t,aby)}finally{voiceKill(t,aby)}}
+function roseKill2(t,aby){S.dead&&S.dead.push(troopers.indexOf(t));const a=S.active;if(!a||!S.rose||a===t||S.phase==='event')return;
   if(!foe(a.team,t.team)){if(a.team===t.team)roseFeat('sin',t.x,t.y-14);return}
   a.blood=1;if(!roseOn(a.team))return;const F=roseTally(),x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12);F.k++;
   if(F.mir)return;// a Miracle doesn't pay for the next one
   roseLight(a.team,1,7,x,y);
-  if(aby)roseFeat('drown',x,y);if(F.k===2)roseFeat('two',x,y);else if(F.k===3)roseFeat('three',x,y);else if(F.k>=4)roseFeat('many',x,y);
+  if(aby)roseFeat('drown',x,y);if(F.k===2)roseFeat('two',x,y);else if(F.k===3){roseFeat('three',x,y);deed('three')}else if(F.k>=4)roseFeat('many',x,y);
   if(F.k>=3)V2R.impact=.085;
   if(t.blood)roseFeat('paid',x,y);
   if(['melee','saw'].includes(curW().kind)&&S.team===a.team)roseFeat('close',x,y);
@@ -62,15 +64,15 @@ function roseKill(t,aby){S.dead&&S.dead.push(troopers.indexOf(t));const a=S.acti
 /* ---- Amen: press fire at the very top of the arc ---- */
 function amenArm(p){if(p&&!isCPU()&&p.owner===S.active&&!S.train&&(p.w.kind==='shell'||p.w.kind==='grenade')&&p.vy<-RW.amen.rise)p.am=0}
 function amenStep(p){if(p.am!==0)return;const u=Math.abs(p.vy)/G;
-  if(press.has('fire')&&S.phase!=='aim'){if(u<=RW.amen.win){for(const q of projs)if(q.owner===p.owner){q.am=1;q.bl=1}p.amT=time;V2R.amen={x:p.x,y:p.y,t:0,ok:1}}
+  if(press.has('fire')&&S.phase!=='aim'){if(u<=RW.amen.win*(relHas('psalter')?RELW.psalter:1)){deed('amen');for(const q of projs)if(q.owner===p.owner){q.am=1;q.bl=1}p.amT=time;V2R.amen={x:p.x,y:p.y,t:0,ok:1}}
     else{p.am=-1;V2R.amen={x:p.x,y:p.y,t:0,ok:0}}}
-  else if(p.vy>G*RW.amen.win)p.am=-1}
+  else if(p.vy>G*RW.amen.win*(relHas('psalter')?RELW.psalter:1))p.am=-1}
 
 /* ---- Miracles ---- */
 function roseCast(){const t=S.active,k=S.team;if(!t||t.air||!roseFull(k))return;const T=S.target;let x=T?clamp(T.x,8,W-8):t.x,y=t.y;
   if(k!==3){const near=troopers.filter(o=>o.alive&&foe(o.team,k)&&Math.abs(o.x-x)<30&&(!T||!T.y||T.y<30||Math.abs(o.y-T.y)<90)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
     y=k===1&&near?near.y-11:k===1&&T&&T.y>30?Math.min(T.y,sump-8):surf(x);if(k===2&&near)y=near.y;y=Math.min(y,sump-4)}
-  roseTally().mir=1;S.rose[k]=[];S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
+  roseTally().mir=1;deed('smash');S.rose[k]=[];S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
   if(k===3){for(let i=(S.dead||[]).length-1;i>=0;i--){const o=troopers[S.dead[i]];if(o&&!o.alive&&o.team===k){S.mir.who=S.dead[i];break}}}
   S.lastAtk[k]=S.lastAtk[k]||'mortar';S.moved=true;S.weapon[k]=S.lastAtk[k];S.active.wpn=S.weapon[k];finish();V2R.smash={team:k,t:0};S.hitstop=.12;shake=Math.min(30,shake+12)}
 function mirImpact(x){for(let y=0;y<sump;y+=3)if(isSolid(x,y))return y;return sump}
@@ -149,7 +151,7 @@ function rosePaint(cv,lit,wave,dead){const N=cv.width,M=roseMap(N),g=cv.getConte
 const roseView=()=>S.cfg&&S.cfg.gaunt&&GT?GT.me:S.team;
 function roseHudAt(){const r=V2R.cv.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width]}
 /* called once a frame from frame(): the window, the shards in flight, the feat names */
-function roseFrame(dt){if(!S.rose||S.phase==='title')return;const V=V2R,NW=cw<=640||ch<=480?44:64;if(V.cv.width!==NW){V.cv.width=V.cv.height=NW;V.key=null}const tm=roseView(),on=roseOn(tm),R=on?S.rose[tm]:[],fly=V.shards.filter(s=>s.team===tm);
+function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V=V2R,NW=cw<=640||ch<=480?44:64;if(V.cv.width!==NW){V.cv.width=V.cv.height=NW;V.key=null}const tm=roseView(),on=roseOn(tm),R=on?S.rose[tm]:[],fly=V.shards.filter(s=>s.team===tm);
   V.cv.classList.toggle('off',!on);
   const shown=R.filter((c,i)=>!fly.some(s=>s.i===i)),full=on&&R.length>=RW.n&&!fly.length,mine=full&&S.team===tm&&S.phase==='aim'&&!isCPU()&&localTurn();
   const wave=full&&!reduce?Math.floor(time*10)*.6%12:null,key=tm+':'+shown.join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on)}
@@ -213,7 +215,7 @@ function mirAim(col){const T=S.target,k=S.team,c=MIR[k].c,x=T.x,s=1/scale;let y=
   if(k===2){ctx.globalAlpha=.35;ctx.setLineDash([4,7]);ctx.beginPath();ctx.arc(x,y,MAW.R*.7,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
   ctx.beginPath();ctx.arc(x,y,12,0,6.283);ctx.moveTo(x-18,y);ctx.lineTo(x-8,y);ctx.moveTo(x+8,y);ctx.lineTo(x+18,y);ctx.moveTo(x,y-18);ctx.lineTo(x,y-8);ctx.stroke();ctx.restore()}
 /* the ring that closes on the shell as it reaches the top of its arc */
-function amenDraw(){for(const p of projs){if(p.am===0&&p.vy<20&&!isCPU()){const u=Math.abs(p.vy)/G,inW=u<=RW.amen.win,r=5.5+Math.min(46,u*62),a=u>.75?0:Math.min(.95,(1-u/.75)*1.1);if(a<=0)continue;
+function amenDraw(){for(const p of projs){if(p.am===0&&p.vy<20&&!isCPU()){const u=Math.abs(p.vy)/G,inW=u<=RW.amen.win*(relHas('psalter')?RELW.psalter:1),r=5.5+Math.min(46,u*62),a=u>.75?0:Math.min(.95,(1-u/.75)*1.1);if(a<=0)continue;
       ctx.strokeStyle=inW?'#fff3cf':'#e2b04a';ctx.globalAlpha=inW?1:a*.8;ctx.lineWidth=(inW?2.4:1.3)/Math.max(.7,Math.min(1.4,scale));ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.283);ctx.stroke();ctx.globalAlpha=1}
     if(p.bl){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.85;ctx.drawImage(roseGlowSprite('255,205,110'),p.x-17,p.y-17,34,34);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.strokeStyle='#ffe9a8';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(p.x,p.y-9,6.5,2.1,0,0,6.283);ctx.stroke()}}
   const A=V2R.amen;if(A){if(!A.s){A.s=1;if(A.ok){roseNote(8);if(AC&&soundOn())bellSmall()}else sfx('clink')}A.t+=FRAME_DT||.016;const u=A.t/.5;if(u>=1)V2R.amen=null;else if(A.ok){ctx.strokeStyle=`rgba(255,233,168,${1-u})`;ctx.lineWidth=2.5*(1-u)+.5;ctx.beginPath();ctx.arc(A.x,A.y,8+58*u,0,6.283);ctx.stroke();for(let i=0;i<8;i++){const q=i*.785,r0=12+40*u,r1=r0+13*(1-u);ctx.beginPath();ctx.moveTo(A.x+Math.cos(q)*r0,A.y+Math.sin(q)*r0);ctx.lineTo(A.x+Math.cos(q)*r1,A.y+Math.sin(q)*r1);ctx.stroke()}}
