@@ -380,7 +380,7 @@ body.intitle #dbg{display:none}
 .ag2 .tile[aria-disabled="true"]{opacity:.32}
 .ag2 .tile[aria-disabled="true"]:hover{border-color:#69758455}
 .ag2 .tile.peek{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 14px var(--g);background:color-mix(in srgb,var(--c) 12%,#10151eb8)}
-#adet{border-left:1px solid rgba(230,228,222,.12);padding-left:18px;display:flex;flex-direction:column;gap:9px;min-width:0;height:312px;box-sizing:border-box;--c:var(--bone)}
+#adet{border-left:1px solid rgba(230,228,222,.12);padding-left:18px;display:flex;flex-direction:column;gap:9px;min-width:0;height:252px;box-sizing:border-box;--c:var(--bone)}
 #adet .dhead{display:flex;gap:12px;align-items:center}
 #adet .dico{flex:none;width:64px;height:64px;display:grid;place-items:center;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
 #adet .dico .ico{width:46px!important;height:46px!important}
@@ -388,7 +388,7 @@ body.intitle #dbg{display:none}
 #adet .dhead>div:last-child{min-width:0}
 #adet .dmeta{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--c);margin-top:4px}
 #adet p{flex:none;margin:0;font-size:12px;line-height:1.45;height:calc(1.45em * 3);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;text-wrap:pretty;color:#c3c8d0}
-#adet dl{margin:0;display:grid;align-content:start;flex:none;height:104px;overflow:hidden}
+#adet dl{margin:0;display:grid;align-content:start;flex:none;height:54px;overflow:hidden}
 #adet dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(230,228,222,.1);padding:5px 0}
 #adet dt{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#a6afbd}
 #adet dd{margin:0;font-size:12px;color:var(--bone);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -396,13 +396,13 @@ body.intitle #dbg{display:none}
 #aArm{flex:none;margin-top:auto;height:44px;font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#0a0a0a;background:var(--c);border:0}
 #aArm:disabled{background:transparent;color:#a6afbd;border:1px solid rgba(230,228,222,.18)}
 body:not(.coarse) #aArm{display:none}
-body:not(.coarse) #adet{height:250px}
-@media (max-height:480px){#arsenal .apanel.ars2{row-gap:6px;padding:10px 14px}.ars2 .ahead h2{font-size:22px}#agrid.ag2{gap:5px}.ag2 .tile{width:42px;height:42px}.ag2 .tile .ico{width:30px!important;height:30px!important}#adet{gap:6px;height:262px}#adet .dico{width:52px;height:52px}#adet .dico .ico{width:38px!important;height:38px!important}#adet p{font-size:11px}#adet dl{height:84px}#adet dl div{padding:3px 0}#aArm{height:40px}}
+body:not(.coarse) #adet{height:196px}
+@media (max-height:480px){#arsenal .apanel.ars2{row-gap:6px;padding:10px 14px}.ars2 .ahead h2{font-size:22px}#agrid.ag2{gap:5px}.ag2 .tile{width:42px;height:42px}.ag2 .tile .ico{width:30px!important;height:30px!important}#adet{gap:6px;height:212px}#adet .dico{width:52px;height:52px}#adet .dico .ico{width:38px!important;height:38px!important}#adet p{font-size:11px}#adet dl{height:44px}#adet dl div{padding:3px 0}#aArm{height:40px}}
 @media (max-width:640px){#arsenal .apanel.ars2{grid-template-columns:minmax(0,1fr)}
  .ag2 .acat{grid-template-columns:minmax(0,1fr);row-gap:4px}
  .ag2 .tile{width:44px;height:44px}
- #adet{border-left:0;padding-left:0;border-top:1px solid rgba(230,228,222,.12);padding-top:12px;height:268px}
- #adet dl{height:52px}
+ #adet{border-left:0;padding-left:0;border-top:1px solid rgba(230,228,222,.12);padding-top:12px;height:236px}
+ #adet dl{height:28px}
  #adet dl{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}}
 @media (max-width:360px){.ag2 .agrid{gap:5px}.ag2 .tile{width:40px;height:40px}.ag2 .tile .ico{width:30px!important;height:30px!important}}
 /* END GRIMSPIRE_ARSENAL_GRID */
@@ -3259,19 +3259,11 @@ function uiSelectedWeapon(w,ammo){return `<span class="ui-weapon-tile"><svg view
 /* (22 Dec, Claude) arsenal as an icon grid by group with one detail panel. Presentation only: picking still goes through act('w',id). */
 const blastWord=r=>r>=80?'Large':r>=50?'Medium':'Small';
 // what each weapon does, in numbers the code actually uses; null where the game has no single figure yet
-function arsStats(w){const s=[],sd=typeof SCATTER_DMG!=='undefined'?SCATTER_DMG:5,bd=typeof BOLT!=='undefined'?BOLT.dmg:5,fd=typeof FLAMER!=='undefined'?FLAMER.dmg:5,md=typeof MINI!=='undefined'?MINI.dmg:1;
-  // short values so every row stays on one line
-  const per={rail:[['Damage','8 + small blast'],['Shots','2']],scatter:[['Damage',`7 pellets × ${sd}`],['Shots','2']],bolter:[['Damage',`14 rounds × ${bd}`]],
-    las:[['Damage','22 per trooper hit'],['Cover','Cuts through']],flamer:[['Damage',`${fd} per lick`],['Ground','Left burning']],minigun:[['Damage',`75 rounds × ${md}`]],
-    chain:[['Damage',`${w.dmg} per bite`],['Last bite','Staggers']],fist:[['Damage',String(w.dmg)],['Hit','Launches']],rapture:[['Takes','30 HP or less'],['Yours too','Yes']]}[w.id];
-  if(per)s.push(...per);else if(w.dmg)s.push(['Damage',String(w.dmg)]);
-  if(w.r)s.push(['Blast',blastWord(w.r)]);
-  if(w.kind==='grenade')s.push(['Fuse','1 to 5 s']);
-  if(w.kind==='mine')s.push(['Arms','After 3 s']);
-  if(w.charge)s.push(['Power','Hold to charge']);
-  if(w.wind)s.push(['Wind','Bends it']);else if(w.charge)s.push(['Wind','No effect']);
-  if(w.kind==='jet')s.push(['Turn','Keeps going']);
-  return s.slice(0,4)}
+function arsStats(w){const sd=typeof SCATTER_DMG!=='undefined'?SCATTER_DMG:5,bd=typeof BOLT!=='undefined'?BOLT.dmg:5,fd=typeof FLAMER!=='undefined'?FLAMER.dmg:5,md=typeof MINI!=='undefined'?MINI.dmg:1;
+  // two rows at most (Jarred): damage and blast size, where the weapon has them
+  const dmg={rail:'8 + blast, ×2',scatter:`${sd} × 7 pellets, ×2`,bolter:`${bd} × 14 rounds`,las:'22 per trooper hit',flamer:`${fd} per lick`,minigun:`${md} × 75 rounds`,chain:`${w.dmg} per bite`}[w.id]||(w.dmg?String(w.dmg):null);
+  if(w.id==='rapture')return[['Takes','30 HP or less']];
+  const s=[];if(dmg)s.push(['Damage',dmg]);if(w.r)s.push(['Blast',blastWord(w.r)]);return s}
 let arsPeek=null;
 function ammoTxt(w,a,pv){return pv?'primed':a===Infinity?'∞':a>0?'×'+a:RARE.has(w.id)?'drops only':'none left'}
 function showArsDetail(w){const det=$('#adet');if(!det||!w)return;arsPeek=w.id;
