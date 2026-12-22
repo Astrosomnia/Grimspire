@@ -12,6 +12,7 @@ Playwright (Python) scripts used to check builds. Most expect the game at `/home
 
 The game exposes `window.__G` for tests: `newGame`, `mkCfg`, `simStep`, `stateHash`, `camSet`, `base`, `explode`, `selectWeapon`, `tryFire`, `troopers`, `dress`.
 
+- `risen.py`: the Pavise's door, the Thurifer's censer, the rush, and the same battle twice
 - `dsimart.py path/to/index.html`: ranged weapons (the ones whose firing origins come from the art rig), run twice per seed, with art loaded early and late; hashes must be identical
 
 ## Art renderer (`art/`)

@@ -122,6 +122,28 @@ Machine against machine, 5 a side, 10 battles: about one Miracle a side per batt
 
 **The camera** now pulls back to hold a shell and its landing in one frame, then closes in as it falls (`shotFit`).
 
+## The Risen: rules and numbers (`src/v2/risen.js`)
+
+The Ascent's enemies, drawn solid and lit like the squad. Training Grounds keeps the red hologram (there they're simulated). Everything is in `RISEN`; HP and weights go to `GT_FOES`, who turns up to `GT_FIGHTS`.
+
+| | HP | In the rush | How to beat it |
+|---|---|---|---|
+| **Peon** | 40 | Runs, claws for 12 | Anything |
+| **Acolyte** | 70 | The gunner | First |
+| **Pavise** | 60 | Slow, with up to two Peons kept behind the door until they're 62 px from you. Shoves for 10 and throws you hard sideways | The door stops every shot from the front and 60% of a blast (`front`, `brace`). Over the top, from behind, thrown, floored, Staggered or climbing, it covers nothing. Three hits of 25 or more break it (`hard`, `hits`); one volley cracks it once at most. Piercing goes through |
+| **Thurifer** | 30 | Fastest | The censer bursts when they die or reach you: 28 damage, 34 px, four fires. One burst a body, six a turn at most (`cap`). Water puts it out |
+| **Prior** | 150 | Gunner | Kill to end the Hunt. Body widened to match the drawing |
+
+- **Facing.** A Pavise turns to your nearest trooper as the enemy phase starts and never in your turn, so getting behind one is a plan.
+- **Who turns up.** Floor 1: three Peons and an Acolyte, then a Thurifer and a Peon. Floor 2 brings the Pavise. HP a floor is within about 10% of 1.0 (sums beside the tables in the module).
+- **The Rose.** `shieldbreak` when a door goes; `censer` when a burst catches at least one of its own.
+- **Arrivals** keep `GT_IN`'s timing. The hauling-up runs on for about half a second after they're solid (`RZRISE`). Looks only: nothing is carved.
+- **Tags.** Rank and file show a sign and HP in tens. The Prior, the Bellwarden and your squad keep their names.
+
+**How they're drawn.** Each pose is painted in code on the art grid (`RZA`), once, and kept: 5 to 7 flat tones, an ink outline, inner seams. The outline's left and right edges are kept as masks, so whatever light is near catches the edge pixels themselves. `RZDIM` sets how dark they start. Bright, saturated pixels (`emb`) burn in the lit renderer.
+
+Test: `python3 tools/test/risen.py`.
+
 ## The run (`src/v2/run.js`)
 
 - **Relics:** a fifth reward, three a run at most. Three are known from the start; ten in all. **Deeds** put the rest in the pool for good, and the Reliquary on the title shows what each one takes. Numbers in `RELW`.
