@@ -8114,7 +8114,7 @@ RZA.acolyte=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-
   // a breathing hose from under it to the pack
   rzPart(()=>{for(let i=0;i<7;i++){const u=i/6;rzr(X+4-u*11,Y+8+Math.sin(u*3.14)*5,2,2,i%2?24:23)}},0)};
 // a long gun held in both hands, swung in steps: aim a in radians, down is +
-RZA.gun=p=>{const C=Math.cos(p.a),Z=Math.sin(p.a),at=(u,v)=>[1+C*u-Z*v,-35+Z*u+C*v],K=p.big;
+RZA.gun=p=>{const C=Math.cos(p.a),Z=Math.sin(p.a),at=(u,v)=>[1+C*u-Z*v,-31+Z*u+C*v];
   const bar=(u0,v0,u1,v1,r0,r1,M)=>{const a=at(u0,v0),b=at(u1,v1);rzLimb(a[0],a[1],r0,b[0],b[1],r1,M,1)};
   const hf=at(20,2),hn=at(8,3.5),sh=[1,-38];
   {const k=rzIK(sh[0]+3,sh[1],hf[0],hf[1],12,13,-1);rzPart(()=>rzLimb(sh[0]+3,sh[1],3,k[0],k[1],2.6,[2,2,3,3]));rzPart(()=>rzLimb(k[0],k[1],2.6,hf[0],hf[1],2.2,[2,2,3,3]))}
@@ -8214,7 +8214,7 @@ RZA.prior=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-Ma
   rzPart(()=>{rzPoly([[X-2,Y-4],[X+3,Y-6],[X+8,Y-3],[X+9,Y+2],[X+7,Y+4],[X+7,Y+8],[X+1,Y+8],[X-1,Y+3]],(x,y)=>x>X+5?31:30)});
   rzPart(()=>{rzr(X+1,Y-1,3,3,1);rzr(X+6,Y-1,3,3,1);rzr(X+2,Y,2,2,35);rzr(X+7,Y,2,2,35);rzp(X+2,Y,37);rzp(X+7,Y,37);rzp(X+5,Y+3,1);rzr(X+2,Y+6,6,1,1);for(const i of[3,5,7])rzp(X+i,Y+7,1)},0);
   if(air){const g=p.i*1.57;rzArm(6,-45,18+Math.cos(g)*7,-56+Math.sin(g)*9,13,13,1,4,[10,10,11,12]);rzArm(-4,-45,-17+Math.sin(g)*7,-54+Math.cos(g)*9,13,13,-1,5,RZM.ox)}};
-RZA.cannon=p=>{const C=Math.cos(p.a),Z=Math.sin(p.a),at=(u,v)=>[2+C*u-Z*v,-44+Z*u+C*v],bar=(u0,v0,u1,v1,r0,r1,M)=>{const a=at(u0,v0),b=at(u1,v1);rzLimb(a[0],a[1],r0,b[0],b[1],r1,M,1)},hf=at(20,3),hn=at(9,4.5);
+RZA.cannon=p=>{const C=Math.cos(p.a),Z=Math.sin(p.a),at=(u,v)=>[4+C*u-Z*v,-36+Z*u+C*v],bar=(u0,v0,u1,v1,r0,r1,M)=>{const a=at(u0,v0),b=at(u1,v1);rzLimb(a[0],a[1],r0,b[0],b[1],r1,M,1)},hf=at(20,3),hn=at(9,4.5);
   {const k=rzIK(6,-45,hf[0],hf[1],12,13,-1);rzPart(()=>{rzLimb(6,-45,3.4,k[0],k[1],3.2,[10,10,11,12]);rzLimb(k[0],k[1],3.2,hf[0],hf[1],2.4,[10,10,11,12])})}
   rzPart(()=>bar(0,1,28,0,4,4,RZM.iron));rzPart(()=>bar(26,0,33,0,4.6,6.6,RZM.iron));rzPart(()=>bar(34,-5.4,34,5.4,2,2,RZM.iron));rzPart(()=>{bar(6,0,8,0,5,5,RZM.bone);bar(18,0,20,0,5,5,RZM.bone)});
   rzPart(()=>{const a=at(35,-3),b=at(35,3),m=at(35.5,-1.5),n=at(35.5,1.5);rzLimb(a[0],a[1],1.6,b[0],b[1],1.6,[35,35,35,35],1);rzLimb(m[0],m[1],1,n[0],n[1],1,[37,37,37,37],1);const g=at(13,-1);rzr(g[0]-1,g[1]-1,3,3,35);rzp(g[0],g[1],37)},0);
@@ -8223,7 +8223,7 @@ RZA.cannon=p=>{const C=Math.cos(p.a),Z=Math.sin(p.a),at=(u,v)=>[2+C*u-Z*v,-44+Z*
 
 /* ---- baking ---- a finished pose becomes: the body with its outline, and the outline's lit edges as masks for the rim light */
 const RZF=new Map();
-function rzBake(kind,p){const W=RZQ.W,H=RZQ.H;RZB=new Uint8Array(W*H);RZA[kind](p);const B=RZB,o=new Uint8Array(W*H);RZL=RZB=null;B.fill(0,(RZQ.OY+1)*W);// nothing below the soles
+function rzBake(kind,p){const W=RZQ.W,H=RZQ.H;if(!RZRGB)rzPal();RZB=new Uint8Array(W*H);RZA[kind](p);const B=RZB,o=new Uint8Array(W*H);RZL=RZB=null;B.fill(0,(RZQ.OY+1)*W);// nothing below the soles
 
   let x0=W,y0=H,x1=0,y1=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!B[i]&&(B[i-1]||B[i+1]||B[i-W]||B[i+W]))o[i]=1;if(B[i]||o[i]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
   const w=x1-x0+1,h=y1-y0+1,out=()=>{const c=mk(w,h),g=c.getContext('2d');return{c,g,d:g.createImageData(w,h)}},b=out(),l=out(),r=out(),set=(L,x,y,c,a=255)=>{const j=((y-y0)*w+x-x0)*4;L.d.data[j]=c[0];L.d.data[j+1]=c[1];L.d.data[j+2]=c[2];L.d.data[j+3]=a},WH=[255,255,255];
@@ -8233,7 +8233,9 @@ function rzBake(kind,p){const W=RZQ.W,H=RZQ.H;RZB=new Uint8Array(W*H);RZA[kind](
   const cell={};for(let i=0;i<B.length;i++)if(B[i]>=35&&B[i]<38){const x=i%W,y=(i-x)/W,q=(x>>3)+','+(y>>3),e=cell[q]||(cell[q]=[0,0,0]);e[0]+=x;e[1]+=y;e[2]++}
   const g=Object.values(cell).filter(e=>e[2]>2).map(e=>[e[0]/e[2]-RZQ.OX+.5,e[1]/e[2]-RZQ.OY+.5,Math.min(15,6+e[2]*.7)]);
   return{g,b:b.c,l:l.c,r:r.c,x:x0-RZQ.OX,y:y0-RZQ.OY,w,h}}
-const RZDIM=.55,RZRGB=RZQ.pal.map((c,i)=>c?v2rgb(c).map(v=>i>1&&(i<34||i>37)?Math.round(v*RZDIM):v):[0,0,0]);// their value under the game's light, in one place
+// their value under the game's light, in one place: the lit renderer lifts everything that stands near a lamp, so they start darker there
+const RZDIM={lit:.42,classic:.56};let RZRGB=null;
+function rzPal(){const k=LIT.ok?RZDIM.lit:RZDIM.classic;return RZRGB=RZQ.pal.map((c,i)=>{if(!c)return[0,0,0];const a=v2rgb(c);if(i<2||i>33&&i<38)return a;const m=(a[0]+a[1]+a[2])/3;return a.map(v=>clamp(Math.round((m+(v-m)*1.22)*k),0,255))})}
 function rzFrame(kind,p){const k=kind+JSON.stringify(p);let f=RZF.get(k);if(!f)RZF.set(k,f=rzBake(kind,p));return f}
 
 /* ==== 5. drawing ==== */
