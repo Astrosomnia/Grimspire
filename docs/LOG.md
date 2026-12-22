@@ -424,6 +424,50 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 - **Ask (Jarred):** play it and say what lands. If it's a keeper, OK the merge to `main` (the weight change goes live in every mode with it).
 
 ---
+## 2026-12-22 · Claude · Rose window and arsenal grid live on `main`
+
+- **Jarred:** "good to ship", after removing "drops only" (now gone: empty weapons show their group only). He may tweak later.
+- **What went live:** the arsenal as an icon grid with one fixed-size detail panel (desktop: hover reads, click or Enter arms, Tab/arrows/Esc; touch: tap reads, tap again or Arm), damage and blast only; and the rose-window wheel on touch (hold or slide from the weapon tile, 180° fan up and left, light snapping, rest to read, let go to arm; a tap still opens the grid). Details in the four entries below.
+- **Sim:** untouched, GV stays 98. Checked here with a parse check and jsdom tests only; no Chromium in this session, so dsim/det and phone screenshots were not rerun. First real-phone play is Jarred's.
+
+## 2026-12-22 · Claude · Bigger rose, centred weapon ring, two arsenal stats (branches only)
+
+- **Jarred:** make the rose substantially bigger with wider wedges, at least 180°; centre the third-tier weapon circles in their ring; arsenal shows damage and blast size only, two things at most.
+- **Rose:** spans 180° (-215° to -35°), six 30° wedges, radius up to 185 px (154 px on a 320 px phone so the outer circles stay on screen). The weapon tier is drawn as its own band and every circle (now 46 px) sits on its centre line, kept inside the fan's ends. Gain ×2.4, so the thumb still moves at most 45 px right and 64 px up from the tile.
+- **Arsenal and rose card:** Damage and Blast only (Rapture shows what it takes). Panel heights shrunk to match; the Arm button still never moves.
+- **Checks:** script parses; jsdom: every weapon reachable, all circles on the ring and on screen at 320, 360, 390, 412 px portrait and 844 × 390 landscape. Previews updated. Not tried on a real phone here.
+
+## 2026-12-22 · Claude · Rose window and arsenal: Jarred's first-try notes (branches only)
+
+- **Jarred:** right side of the rose too far from the thumb (Moth); add light magnetism; a small fade; popup shows the name only; arsenal Arm button mustn't jump; fixed-size panels and cleaner wrapping; rose cards one size in one place; no desktop "click to arm" line.
+- **Reach:** the rose is now a half rose that fans up and to the left of the middle, using only directions a right thumb reaches from the tile (left, up-left, up; -205° to -50°). Gain is now ×2. In tests every weapon is reachable with at most 38 px of rightward thumb travel (64 px of room at 390 px wide) and 59 px upward. Sliding down-right, back toward the tile, cancels.
+- **Magnetism:** past the group ring the nearest weapon is always picked, and the current one holds until another is 7° nearer, so it doesn't flicker between neighbours.
+- **Fade:** 120 ms on open/close, the weapon nodes and the card; off with reduced motion.
+- **Cards:** rose card is 184 × 126 px in one place (above the fan on portrait, left of it on landscape), two-line description, three stat rows. Arsenal detail panel has a fixed height with the Arm button pinned to the bottom, three-line description, four stat rows; stat values shortened to stay on one line.
+- **Desktop:** no hint line under the detail panel.
+- **Checks:** script parses; jsdom tests for reach, cancel, magnetism and the tap-to-arsenal fallback. Previews updated (rose https://claude.ai/artifact/7CUnXqtaJfBfexp6SKYTcM, arsenal https://claude.ai/artifact/DSXDY6ESaifQ5SJSVPpBeU). Still not tried on a real phone here.
+
+## 2026-12-22 · Claude · Rose-window weapon wheel for touch (branch `claude/rose-window`, built on `claude/arsenal-grid`, not on main)
+
+- **Jarred:** build the rose window as a branch to test in action; keep the arsenal grid as the desktop version and the mobile fallback.
+- **How it works (touch only):** hold the weapon tile ~250 ms (or start sliding) and the wheel opens in the middle of the screen. The thumb stays near the tile: its movement is mirrored ×1.8 onto the wheel, so direction picks the group and distance picks the weapon. Rest on a weapon 450 ms to read its card (ammo, line, up to three numbers). Let go on a weapon to arm it; let go in the middle to cancel. FIRE, JUMP, SWAP, the fuse chip and the aim lever fade while the wheel is open. A quick tap still opens the arsenal grid. Desktop is unchanged (grid, hover, keyboard).
+- **Code:** CSS block `GRIMSPIRE_ROSE`, `#rose` overlay, module after the arsenal button listeners. Presentation only, picking goes through `act('w',id)`; GV stays 98.
+- **Checks:** script parses; wheel logic tested in jsdom (group by direction, weapon by angle, empty weapons can't be armed, cancel in the hub, dwell card, tap still opens the arsenal). Not tried on a real phone or browser here. Preview with the same code: https://claude.ai/artifact/7CUnXqtaJfBfexp6SKYTcM
+
+## 2026-12-22 · Claude · Arsenal as an icon grid (branch `claude/arsenal-grid`, not on main)
+
+- **Jarred:** from the UI pass canvas, build the arsenal grid; on desktop it should change on hover, no Arm click needed.
+- **Change:** the arsenal is one icon tile per weapon, grouped by category, with one detail panel (name, group, ammo, description, damage/blast/fuse/power/wind where the game has a figure). Desktop: hover or keyboard focus reads, click arms. Touch: first tap reads, second tap or Arm picks. Weapons with no ammo stay readable but can't be armed ("drops only" for crate weapons). Portrait phones stack labels above rows and the detail under the grid; short landscape screens shrink the tiles. Presentation only: picking still goes through `act('w',id)`; no sim change, GV stays 98.
+- **Checks:** script parses; the arsenal module tested in jsdom (26 tiles in 6 groups, hover/click on desktop, tap-tap and Arm on touch, empty weapons can't be armed). Not checked in a real browser here (no Chromium in this session), and dsim/det not rerun. Standalone preview of the same CSS and code: https://claude.ai/artifact/DSXDY6ESaifQ5SJSVPpBeU
+- **Thin info:** Plasma Cutter, Fabricator and Teleporter have no figures to show; Grapnel and Seraph Pack show one line each; Flamer, Chainblade, Litany Gun and Dirge Cannon only have per-hit numbers, no totals.
+
+## 2026-12-21 · ChatGPT · Ascent lancets and Prior halo
+
+- [b381d2b](https://github.com/Astrosomnia/Grimspire/commit/b381d2baf242b045f94a37a9ea8ae62203fd602d) on `ascent` gives the card windows twin pointed lights with trefoil or rose tracery and the Prior a cracked ring. Same filenames and dimensions.
+- Repacked and rebuilt both pages. Only the five image values changed in the game. `tools/test/ascent.py` passed desktop and portrait. No live release.
+
+---
+
 ## 2026-12-21 · ChatGPT · Ascent Effigies and reward plaques
 
 - [Art and assembly notes](https://github.com/Astrosomnia/Grimspire/tree/df90fff3237ef87ae6f5c8e9e92b59eca54a4018/art/ascent) on `ascent`. Three full-colour rigs with separate emission, four tag glyphs, four nine-slice frames, five badges and two lancet pairs. Review pending. No game changes.

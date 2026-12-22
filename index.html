@@ -366,6 +366,81 @@ body.intitle #dbg{display:none}
 /* (22 Dec) the Deluge: no turn clock, no wind indoors, nobody to fight. Everything else is as it always is */
 body.esc :is(#timer,.ui-clock-frame,.ui-wind-slot,#tr,#bSwap,#recenter){visibility:hidden!important;pointer-events:none!important}
 /* END GRIMSPIRE_UI_PASS */
+/* BEGIN GRIMSPIRE_ARSENAL_GRID (22 Dec): icon grid by group, one detail panel; hover reads on desktop, tap reads then tap again arms on touch */
+#arsenal .apanel.ars2{max-width:880px;grid-template-columns:minmax(0,1fr) 270px;column-gap:18px;row-gap:10px;padding:14px 16px}
+.ars2 .ahead{grid-column:1/-1}
+.ars2 .ahead h2{font-size:26px}
+#agrid.ag2{display:grid;gap:8px;align-content:start;min-width:0}
+.ag2 .acat{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;column-gap:8px}
+.ag2 .acat h3{font-size:9px;letter-spacing:.22em}
+.ag2 .agrid{display:flex;flex-wrap:wrap;gap:6px}
+.ag2 .tile{position:relative;width:48px;height:48px;padding:0;display:grid;place-items:center;grid-template-columns:none;min-width:0}
+.ag2 .tile .ico{grid-row:auto;width:34px!important;height:34px!important}
+.ag2 .tile b,.ag2 .tile>span:not(.ico){display:none}
+.ag2 .tile i{position:absolute;right:3px;bottom:1px;font:11px/13px Georgia,serif;font-style:normal;color:#cbd0d8;pointer-events:none}
+.ag2 .tile[aria-disabled="true"]{opacity:.32}
+.ag2 .tile[aria-disabled="true"]:hover{border-color:#69758455}
+.ag2 .tile.peek{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 14px var(--g);background:color-mix(in srgb,var(--c) 12%,#10151eb8)}
+#adet{border-left:1px solid rgba(230,228,222,.12);padding-left:18px;display:flex;flex-direction:column;gap:9px;min-width:0;height:252px;box-sizing:border-box;--c:var(--bone)}
+#adet .dhead{display:flex;gap:12px;align-items:center}
+#adet .dico{flex:none;width:64px;height:64px;display:grid;place-items:center;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+#adet .dico .ico{width:46px!important;height:46px!important}
+#adet h3{margin:0;font:small-caps 400 22px/1.05 Georgia,serif;color:var(--bone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adet .dhead>div:last-child{min-width:0}
+#adet .dmeta{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--c);margin-top:4px}
+#adet p{flex:none;margin:0;font-size:12px;line-height:1.45;height:calc(1.45em * 3);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;text-wrap:pretty;color:#c3c8d0}
+#adet dl{margin:0;display:grid;align-content:start;flex:none;height:54px;overflow:hidden}
+#adet dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(230,228,222,.1);padding:5px 0}
+#adet dt{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#a6afbd}
+#adet dd{margin:0;font-size:12px;color:var(--bone);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#adet dt{flex:none}
+#aArm{flex:none;margin-top:auto;height:44px;font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#0a0a0a;background:var(--c);border:0}
+#aArm:disabled{background:transparent;color:#a6afbd;border:1px solid rgba(230,228,222,.18)}
+body:not(.coarse) #aArm{display:none}
+body:not(.coarse) #adet{height:196px}
+@media (max-height:480px){#arsenal .apanel.ars2{row-gap:6px;padding:10px 14px}.ars2 .ahead h2{font-size:22px}#agrid.ag2{gap:5px}.ag2 .tile{width:42px;height:42px}.ag2 .tile .ico{width:30px!important;height:30px!important}#adet{gap:6px;height:212px}#adet .dico{width:52px;height:52px}#adet .dico .ico{width:38px!important;height:38px!important}#adet p{font-size:11px}#adet dl{height:44px}#adet dl div{padding:3px 0}#aArm{height:40px}}
+@media (max-width:640px){#arsenal .apanel.ars2{grid-template-columns:minmax(0,1fr)}
+ .ag2 .acat{grid-template-columns:minmax(0,1fr);row-gap:4px}
+ .ag2 .tile{width:44px;height:44px}
+ #adet{border-left:0;padding-left:0;border-top:1px solid rgba(230,228,222,.12);padding-top:12px;height:236px}
+ #adet dl{height:28px}
+ #adet dl{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}}
+@media (max-width:360px){.ag2 .agrid{gap:5px}.ag2 .tile{width:40px;height:40px}.ag2 .tile .ico{width:30px!important;height:30px!important}}
+/* END GRIMSPIRE_ARSENAL_GRID */
+/* BEGIN GRIMSPIRE_ROSE (22 Dec): touch weapon wheel. Hold the weapon tile, slide to choose, let go to arm. A tap still opens the arsenal. */
+#rose{position:fixed;inset:0;z-index:5;pointer-events:none;touch-action:none;opacity:0;transition:opacity .12s ease-out}
+#rose.on{opacity:1}
+#rose[hidden]{display:none}
+#rose .rveil{position:absolute;inset:0;background:radial-gradient(circle at var(--cx) var(--cy),rgba(3,4,6,.25),rgba(3,4,6,.6) 70%)}
+#rose svg{position:absolute;left:0;top:0;overflow:visible}
+#rose .petal{transition:fill .12s}
+#rose .rlab{position:absolute;width:64px;margin-left:-32px;margin-top:-6px;text-align:center;font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#rose .rnode{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:rgba(11,15,22,.92);display:grid;place-items:center;transition:transform .1s,box-shadow .1s}
+#rose .rnode .ico{width:30px!important;height:30px!important}
+#rose .rnode.dis{opacity:.32}
+#rose .rnode.pop{animation:rosePop .12s ease-out}
+@keyframes rosePop{from{opacity:0;transform:scale(.85)}}
+@keyframes roseFade{from{opacity:0}}
+#rose .rnode.on{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 25%,#0b0f16);box-shadow:0 0 16px color-mix(in srgb,var(--c) 60%,transparent);transform:scale(1.12)}
+#rose .rnode i{position:absolute;right:-2px;bottom:-3px;font:11px/12px Georgia,serif;font-style:normal;color:var(--bone)}
+#rose .rhub{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;border:1px solid var(--c);background:#0b0f16;display:grid;place-items:center;align-content:center;gap:2px;text-align:center}
+#rose .rhub b{font:small-caps 400 13px/1.05 Georgia,serif;color:var(--bone);max-width:66px}
+#rose .rhub small{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+#rose .rcard{position:absolute;width:184px;height:112px;box-sizing:border-box;padding:9px 10px;background:#0b0f16f2;border:1px solid var(--c);display:grid;grid-template-rows:auto 2.7em 1fr;gap:5px;overflow:hidden;box-shadow:0 0 18px color-mix(in srgb,var(--c) 30%,transparent);animation:roseFade .12s ease-out}
+#rose .rcard .rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#rose .rcard .rh b{font:small-caps 400 15px/1 Georgia,serif;color:var(--bone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#rose .rcard .rh em{flex:none;font:12px/1 Georgia,serif;font-style:normal;color:var(--bone)}
+#rose .rcard p{margin:0;font-size:10px;line-height:1.35;color:#c3c8d0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-wrap:pretty}
+#rose .rcard dl{margin:0;display:grid;gap:2px}
+#rose .rcard dl div{display:flex;justify-content:space-between;gap:8px;font-size:9.5px}
+#rose .rcard dt{color:#a6afbd;letter-spacing:.1em;text-transform:uppercase;font-size:8px}
+#rose .rcard dd{margin:0;color:var(--bone);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#rose .rptr{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--bone);background:rgba(230,228,222,.3)}
+#rose .rtip{position:absolute;left:0;right:0;text-align:center;font-size:8px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#a6afbd}
+body.rosing #bFire,body.rosing #bJump,body.rosing #bSwap,body.rosing #bFuse,body.rosing #sAim{opacity:0;pointer-events:none;transition:opacity .15s}
+body.rosing #bArs{opacity:.35}
+@media (prefers-reduced-motion:reduce){#rose{transition:none}#rose .rnode.pop,#rose .rcard{animation:none}}
+/* END GRIMSPIRE_ROSE */
 </style>
 
 <canvas id="cv" aria-label="Grimspire battlefield"></canvas>
@@ -401,10 +476,13 @@ body.esc :is(#timer,.ui-clock-frame,.ui-wind-slot,#tr,#bSwap,#recenter){visibili
   <button class="rbtn" id="bFire" data-k="fire" type="button">FIRE</button>
 </div>
 
+<div id="rose" hidden aria-hidden="true"></div>
+
 <div class="modal" id="arsenal" hidden>
-  <div class="apanel" role="dialog" aria-label="Arsenal">
+  <div class="apanel ars2" role="dialog" aria-label="Arsenal">
     <div class="ahead"><h2>Arsenal</h2><button id="aClose" type="button">Close</button></div>
-    <div id="agrid" style="display:grid;gap:14px"></div>
+    <div id="agrid" class="ag2"></div>
+    <aside id="adet" aria-live="polite"></aside>
   </div>
 </div>
 
@@ -3383,21 +3461,47 @@ const UI_ICONS_DATA={"rapture":{"scale":0.88,"x":50,"y":50,"path":"assets/ui/ico
 const icon=id=>{const a=UI_ICONS_DATA[id];return a?`<span class="ico ui-png" aria-hidden="true" style="--ui-scale:${a.scale};--ui-x:${a.x};--ui-y:${a.y}"><img src="${UI_ICON_BASE+a.path}" alt="" draggable="false"></span>`:`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]||''}</svg>`};
 function uiSelectedWeapon(w,ammo){return `<span class="ui-weapon-tile"><svg viewBox="0 0 80 66" aria-hidden="true"><path d="M10 2H69L78 11V55L69 64H10L2 56V11Z"/></svg>${icon(w.id)}</span><span class="ui-weapon-caption"><span class="ui-weapon-name">${w.short||w.name}</span><span class="ui-weapon-ammo"><b>AMMO</b><em>${ammo}</em></span></span>`}
 
+/* (22 Dec, Claude) arsenal as an icon grid by group with one detail panel. Presentation only: picking still goes through act('w',id). */
+const blastWord=r=>r>=80?'Large':r>=50?'Medium':'Small';
+// what each weapon does, in numbers the code actually uses; null where the game has no single figure yet
+function arsStats(w){const sd=typeof SCATTER_DMG!=='undefined'?SCATTER_DMG:5,bd=typeof BOLT!=='undefined'?BOLT.dmg:5,fd=typeof FLAMER!=='undefined'?FLAMER.dmg:5,md=typeof MINI!=='undefined'?MINI.dmg:1;
+  // two rows at most (Jarred): damage and blast size, where the weapon has them
+  const dmg={rail:'8 + blast, ×2',scatter:`${sd} × 7 pellets, ×2`,bolter:`${bd} × 14 rounds`,las:'22 per trooper hit',flamer:`${fd} per lick`,minigun:`${md} × 75 rounds`,chain:`${w.dmg} per bite`}[w.id]||(w.dmg?String(w.dmg):null);
+  if(w.id==='rapture')return[['Takes','30 HP or less']];
+  const s=[];if(dmg)s.push(['Damage',dmg]);if(w.r)s.push(['Blast',blastWord(w.r)]);return s}
+let arsPeek=null;
+function ammoTxt(w,a,pv){return pv?'primed':a===Infinity?'∞':a>0?'×'+a:''}
+function showArsDetail(w){const det=$('#adet');if(!det||!w)return;arsPeek=w.id;
+  for(const b of document.querySelectorAll('#agrid .tile'))b.classList.toggle('peek',b.dataset.w===w.id);
+  const a=ammoOf(S.team,w),pv=w.kind==='votive'&&votiveOf(S.team),dis=(a<=0&&!pv)||(w.kind==='jet'&&S.usedJet),col=CATCOL[w.cat]||'var(--bone)';
+  det.style.setProperty('--c',col);det.innerHTML='';
+  const head=document.createElement('div');head.className='dhead';head.innerHTML=`<div class="dico">${icon(pv?'votive_primed':w.id)}</div>`;
+  const t=document.createElement('div'),h=document.createElement('h3'),m=document.createElement('div');h.textContent=pv?'Detonate Votive':w.name;m.className='dmeta';m.textContent=ammoTxt(w,a,pv)?`${w.cat} · ${ammoTxt(w,a,pv)}`:w.cat;t.append(h,m);head.append(t);
+  const p=document.createElement('p');p.textContent=w.desc;
+  {const ml=gtArsLine(w.id);if(ml){const q=document.createElement('i');q.className='dmod';q.textContent=ml;p.append(q)}}
+  const dl=document.createElement('dl');for(const[k,v]of arsStats(w)){const r=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;r.append(dt,dd);dl.append(r)}
+  const arm=document.createElement('button');arm.type='button';arm.id='aArm';arm.disabled=dis;arm.textContent=dis?(w.kind==='jet'&&S.usedJet?'Used this turn':'None left'):(pv?'Detonate':'Arm '+(w.short||w.name));
+  arm.addEventListener('click',()=>{if(!arm.disabled){act('w',w.id);closeArsenal()}});
+  det.append(head,p,dl,arm)}
 function buildArsenal(){
-  const root=$('#agrid');root.innerHTML='';gtArsBuild(root);
-  for(const cat of CATS){const sec=document.createElement('div');sec.className='acat c-'+cat.toLowerCase();const h=document.createElement('h3');h.textContent=cat;sec.append(h);
+  const root=$('#agrid');root.innerHTML='';root.className='ag2';gtArsBuild(root);let cur=null;
+  for(const cat of CATS){const list=ARS.filter(x=>x.cat===cat&&!x.off&&(!x.train||S.train)&&!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me&&ammoOf(S.team,x)<=0&&!(x.kind==='votive'&&votiveOf(S.team))));/* (20 Dec, Jarred) the Ascent lists only what you're carrying */if(!list.length)continue;
+    const sec=document.createElement('div');sec.className='acat c-'+cat.toLowerCase();const h=document.createElement('h3');h.textContent=cat;sec.append(h);
     const grid=document.createElement('div');grid.className='agrid';
-    const ws=ARS.filter(x=>x.cat===cat&&!x.off&&(!x.train||S.train)&&!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me&&ammoOf(S.team,x)<=0&&!(x.kind==='votive'&&votiveOf(S.team))));/* (20 Dec, Jarred) the Ascent lists only what you're carrying */
-    if(!ws.length)continue;
-    for(const w of ws){const a=ammoOf(S.team,w);const b=document.createElement('button');b.type='button';b.className='tile';
-      b.setAttribute('aria-pressed',String(S.weapon[S.team]===w.id));const pv=w.kind==='votive'&&votiveOf(S.team);b.disabled=(a<=0&&!pv)||(w.kind==='jet'&&S.usedJet);if(pv)b.classList.add('primed');
-      const n=document.createElement('b');n.textContent=pv?'Detonate Votive':w.name;const em=document.createElement('em');em.textContent=pv?'primed':a===Infinity?'∞':'×'+a;n.append(em);
-      const d=document.createElement('span');d.textContent=w.desc;b.insertAdjacentHTML('afterbegin',icon(pv?'votive_primed':w.id));b.append(n,d);
-      {const ml=gtArsLine(w.id);if(ml){const q=document.createElement('i');q.textContent=ml;q.style.cssText='display:block;grid-column:1/-1;font-style:normal;font-size:11px;color:#ff9a62;margin-top:3px';b.append(q)}}
-      b.addEventListener('click',()=>{act('w',w.id);closeArsenal()});grid.append(b)}
+    for(const w of list){const a=ammoOf(S.team,w);const b=document.createElement('button');b.type='button';b.className='tile';b.dataset.w=w.id;
+      const sel=S.weapon[S.team]===w.id;if(sel)cur=w;b.setAttribute('aria-pressed',String(sel));
+      const pv=w.kind==='votive'&&votiveOf(S.team),dis=(a<=0&&!pv)||(w.kind==='jet'&&S.usedJet);if(dis)b.setAttribute('aria-disabled','true');if(pv)b.classList.add('primed');
+      b.setAttribute('aria-label',`${pv?'Detonate Votive':w.name}, ${ammoTxt(w,a,pv)||'not available'}`);
+      b.insertAdjacentHTML('afterbegin',icon(pv?'votive_primed':w.id));
+      if(!dis&&a!==Infinity){const i=document.createElement('i');i.textContent=pv?'!':a;b.append(i)}
+      if(!coarse){b.addEventListener('mouseenter',()=>showArsDetail(w));b.addEventListener('focus',()=>showArsDetail(w))}
+      // touch: the first tap reads, a second tap on the same weapon (or Arm) picks it. Desktop: hover reads, click picks.
+      b.addEventListener('click',()=>{if(dis){showArsDetail(w);return}if(coarse&&arsPeek!==w.id){showArsDetail(w);return}act('w',w.id);closeArsenal()});
+      grid.append(b)}
     sec.append(grid);root.append(sec)}
+  const keep=arsPeek&&WP[arsPeek]&&!WP[arsPeek].off?WP[arsPeek]:cur;showArsDetail(keep||cur)
 }
-function openArsenal(){if(!canPick()||!localTurn())return;buildArsenal();$('#arsenal').hidden=false;act('a',1);LH.clear();LS.x=0;LS.y=0;
+function openArsenal(){if(!canPick()||!localTurn())return;arsPeek=null;buildArsenal();$('#arsenal').hidden=false;act('a',1);LH.clear();LS.x=0;LS.y=0;
   const sel=$('#agrid .tile[aria-pressed="true"]')||$('#agrid .tile:not(:disabled)');if(sel&&!coarse)sel.focus({preventScroll:true})}
 function navArsenal(code){const tiles=[...document.querySelectorAll('#agrid .tile:not(:disabled)')];if(!tiles.length)return;
   const cur=tiles.includes(document.activeElement)?document.activeElement:(tiles.find(b=>b.getAttribute('aria-pressed')==='true')||tiles[0]);
@@ -4892,6 +4996,78 @@ $('#kClose').addEventListener('click',()=>{KEYCAP=null;$('#keys').hidden=true;$(
 $('#kReset').addEventListener('click',()=>{for(const a in DEFKEYS)KEYS[a]=DEFKEYS[a].slice();keysChanged(true);KEYCAP=null;buildKeys()});
 $('#pLevers').addEventListener('click',()=>{LEVERS.forEach(l=>l.reset());LEVERS.forEach(l=>l.apply())});
 $('#bArs').addEventListener('click',openArsenal);$('#dArs').addEventListener('click',openArsenal);
+/* (22 Dec, Claude) rose-window weapon wheel for touch. Hold the weapon tile ~250 ms (or start sliding) and a half rose fans out
+   up and to the left of the screen's middle. Only the directions a right thumb reaches easily from the tile are used (left, up-left,
+   up), so nothing ever asks you to slide toward the screen edge. The thumb's movement from where it pressed is mirrored (x2.4) onto
+   the fan: direction picks the group, sliding further picks the weapon, and the nearest weapon is always picked (light snapping, with
+   a little stickiness so it doesn't flicker). Rest on a weapon to read its card; let go to arm it; let go near the middle, or slide
+   back toward the tile, to cancel. A quick tap still opens the arsenal. Presentation only: picking goes through act('w',id). */
+const ROSE={hold:250,gain:2.4,dwell:450,cats:['Artillery','Guns','Melee','Relics','Wrath','Tools'],from:-215,to:-35,fade:120,node:46};
+let rose=null;
+function roseList(cat){return ARS.filter(x=>x.cat===cat&&!x.off&&(!x.train||S.train))}
+function roseGeom(){const w=innerWidth,h=innerHeight,land=w>h;
+  // as big as the screen allows: the fan spans 180 degrees, so it needs about 1.64 R across and 1.57 R top to bottom
+  const R=Math.max(120,Math.min(185,land?(h-64-14)/1.57:(w/2-40)/.78));// portrait: the outermost weapon circles stay inside the screen
+  const cx=land?w*.55:w/2,cy=land?64+R:Math.min(h-250,Math.max(R+250,h*.6));return{cx,cy,R,land}}
+const roseNorm=a=>((a%360)+540)%360-180;
+function roseCatAngle(k){const n=ROSE.cats.length,step=(ROSE.to-ROSE.from)/n;return ROSE.from+step*(k+.5)}
+function roseCatAt(ang){const n=ROSE.cats.length,step=(ROSE.to-ROSE.from)/n,a=roseNorm(ang-ROSE.from);if(a<-12||a>(ROSE.to-ROSE.from)+12)return null;return ROSE.cats[Math.max(0,Math.min(n-1,Math.floor(a/step)))]}
+function roseOpen(x0,y0){const g=roseGeom(),el=$('#rose');rose={x0,y0,...g,cat:null,w:null,card:false,el,fresh:true};
+  el.style.setProperty('--cx',g.cx+'px');el.style.setProperty('--cy',g.cy+'px');el.hidden=false;el.classList.remove('on');requestAnimationFrame(()=>el.classList.add('on'));
+  document.body.classList.add('rosing');roseDraw();roseMove(x0,y0)}
+function roseCardBox(r){const W=184,H=112;return r.land?{left:Math.max(12,r.cx-r.R*.82-W-28),top:Math.max(70,r.cy-r.R*.6)}:{left:(innerWidth-W)/2,top:Math.max(96,r.cy-r.R-H-22)}}
+function roseDraw(){const r=rose,el=r.el,{cx,cy,R}=r,P=(a,d)=>[cx+d*Math.cos(a*Math.PI/180),cy+d*Math.sin(a*Math.PI/180)];
+  const ri=R*.3,ro=R*.62,r3a=R*.66,r3b=R,r3=(r3a+r3b)/2,n=ROSE.cats.length,step=(ROSE.to-ROSE.from)/n;
+  const band=(a0,a1,i0,o0)=>{const[x0,y0]=P(a0,o0),[x1,y1]=P(a1,o0),[x2,y2]=P(a1,i0),[x3,y3]=P(a0,i0);return`M${x0} ${y0}A${o0} ${o0} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${i0} ${i0} 0 0 0 ${x3} ${y3}Z`};
+  let svg=`<svg width="${innerWidth}" height="${innerHeight}" aria-hidden="true"><path d="${band(ROSE.from,ROSE.to,ri*.9,r3b)}" fill="rgba(6,7,10,.62)" stroke="rgba(230,228,222,.14)"/><path d="${band(ROSE.from,ROSE.to,r3a,r3b)}" fill="rgba(255,255,255,.025)" stroke="rgba(230,228,222,.12)"/>`,labs='';
+  ROSE.cats.forEach((c,k)=>{const a0=ROSE.from+k*step+1.5,a1=a0+step-3,on=c===r.cat,col=CATCOL[c];
+    svg+=`<path d="${band(a0,a1,ri,ro)}" fill="${on?col:'rgba(255,255,255,.04)'}" fill-opacity="${on?.55:1}" stroke="${col}" stroke-opacity="${on?1:.5}" stroke-width="${on?1.5:1}"/>`;
+    if(on)svg+=`<path d="${band(ROSE.from,ROSE.to,r3a,r3b)}" fill="${col}" fill-opacity=".06" stroke="${col}" stroke-opacity=".35"/>`;
+    const[lx,ly]=P(roseCatAngle(k),(ri+ro)/2);labs+=`<div class="rlab" style="left:${lx}px;top:${ly}px;color:${on?'#0a0a0a':col}">${c==='Artillery'?'Arty':c}</div>`});
+  svg+='</svg>';let nodes='';r.nodes=null;
+  if(r.cat){const list=roseList(r.cat),m=list.length,half=Math.asin(Math.min(1,(ROSE.node/2+4)/r3))*180/Math.PI,lo=ROSE.from+half,hi=ROSE.to-half,gap=Math.max(2*half+4,24),span=Math.min(hi-lo,(m-1)*gap),
+    mid=Math.max(lo+span/2,Math.min(hi-span/2,roseCatAngle(ROSE.cats.indexOf(r.cat))));r.nodes=[];
+    list.forEach((w,i)=>{const na=m>1?mid-span/2+i*span/(m-1):mid,[x,y]=P(na,r3),am=ammoOf(S.team,w),pv=w.kind==='votive'&&votiveOf(S.team),dis=(am<=0&&!pv)||(w.kind==='jet'&&S.usedJet);
+      r.nodes.push({w,a:na,dis});nodes+=`<div class="rnode${w===r.w?' on':''}${dis?' dis':''}${r.fresh?' pop':''}" style="left:${x}px;top:${y}px;--c:${CATCOL[w.cat]}">${icon(pv?'votive_primed':w.id)}${!dis&&am!==Infinity?`<i>${pv?'!':am}</i>`:''}</div>`})}
+  r.fresh=false;
+  const w=r.w,col=w?CATCOL[w.cat]:r.cat?CATCOL[r.cat]:'var(--bone)';
+  let html='<div class="rveil"></div>'+svg+labs+nodes+`<div class="rhub" style="left:${cx}px;top:${cy}px;--c:${col}"><b></b><small></small></div>`;
+  if(w&&r.card){const bx=roseCardBox(r),st=arsStats(w).slice(0,2);while(st.length<2)st.push(['','']);
+    html+=`<div class="rcard" style="left:${bx.left}px;top:${bx.top}px;--c:${col}"><div class="rh"><b></b><em></em></div><p></p><dl>${st.map(()=>'<div><dt></dt><dd></dd></div>').join('')}</dl></div>`}
+  const tipY=r.land?Math.min(innerHeight-22,cy+30):cy+30;
+  html+=`<div class="rptr" style="left:${r.vx??cx}px;top:${r.vy??cy}px"></div><div class="rtip" style="top:${tipY}px">${w?'Let go to arm':'Slide toward a group'}</div>`;
+  el.innerHTML=html;
+  const hb=el.querySelector('.rhub b'),hs=el.querySelector('.rhub small');
+  if(w){const am=ammoOf(S.team,w),pv=w.kind==='votive'&&votiveOf(S.team);hb.textContent=w.short||w.name;hs.textContent=ammoTxt(w,am,pv)}else{hb.textContent=r.cat||'';hs.textContent=r.cat?'':'Slide'}
+  const c=el.querySelector('.rcard');if(c){const am=ammoOf(S.team,w),pv=w.kind==='votive'&&votiveOf(S.team),st=arsStats(w).slice(0,2);c.querySelector('b').textContent=pv?'Detonate Votive':w.name;c.querySelector('em').textContent=ammoTxt(w,am,pv);c.querySelector('p').textContent=w.desc;
+    c.querySelectorAll('dl div').forEach((d,i)=>{if(st[i]){d.querySelector('dt').textContent=st[i][0];d.querySelector('dd').textContent=st[i][1]}})}}
+function roseMove(x,y){const r=rose;if(!r)return;const vx=r.cx+(x-r.x0)*ROSE.gain,vy=r.cy+(y-r.y0)*ROSE.gain,dx=vx-r.cx,dy=vy-r.cy,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI;
+  r.vx=vx;r.vy=vy;let cat=r.cat,w=r.w;
+  if(d<r.R*.24){cat=null;w=null}
+  else if(d<r.R*.64){const c=roseCatAt(ang);if(c===null){cat=null;w=null}else{
+    // a little stickiness at petal edges
+    if(c!==r.cat&&r.cat){const k=ROSE.cats.indexOf(r.cat),step=(ROSE.to-ROSE.from)/ROSE.cats.length;if(Math.abs(roseNorm(ang-roseCatAngle(k)))<step/2+4)cat=r.cat;else cat=c}else cat=c;w=null}}
+  else if(roseCatAt(ang)===null&&Math.abs(roseNorm(ang-(ROSE.from+ROSE.to)/2))>(ROSE.to-ROSE.from)/2+20){cat=null;w=null}
+  else{if(!cat||!r.nodes){cat=roseCatAt(ang);w=null}
+    else{// magnetism: the nearest weapon is always picked, and the current one holds until another is clearly nearer
+      let best=null,bd=1e9;for(const n of r.nodes){const dd=Math.abs(roseNorm(ang-n.a));if(dd<bd){bd=dd;best=n}}
+      const cur=r.nodes.find(n=>n.w===r.w);w=cur&&best!==cur&&Math.abs(roseNorm(ang-cur.a))<bd+7?cur.w:best.w}}
+  if(cat!==r.cat){r.fresh=true}
+  if(cat!==r.cat||w!==r.w){r.cat=cat;r.w=w;r.card=false;roseDraw();clearTimeout(r.t);if(w)r.t=setTimeout(()=>{if(rose&&rose.w===w){rose.card=true;roseDraw()}},ROSE.dwell)}
+  else{const p=r.el.querySelector('.rptr');if(p){p.style.left=vx+'px';p.style.top=vy+'px'}}}
+function roseClose(arm){const r=rose;if(!r)return;clearTimeout(r.t);rose=null;r.el.classList.remove('on');document.body.classList.remove('rosing');
+  setTimeout(()=>{if(!rose){r.el.hidden=true;r.el.innerHTML=''}},ROSE.fade);
+  if(arm&&r.w){const n=(r.nodes||[]).find(n=>n.w===r.w);if(n&&!n.dis&&canPick()&&localTurn())act('w',r.w.id)}}
+(()=>{const b=$('#bArs');let down=null,timer=0,ate=false;
+  b.addEventListener('pointerdown',e=>{if(!coarse||!canPick()||!localTurn())return;down={id:e.pointerId,x:e.clientX,y:e.clientY};ate=false;
+    try{b.setPointerCapture(e.pointerId)}catch(_){}timer=setTimeout(()=>{if(down){ate=true;roseOpen(down.x,down.y)}},ROSE.hold)});
+  b.addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.id)return;if(rose)roseMove(e.clientX,e.clientY);
+    else if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>14){clearTimeout(timer);ate=true;roseOpen(down.x,down.y);roseMove(e.clientX,e.clientY)}});
+  const up=e=>{if(!down||e.pointerId!==down.id)return;clearTimeout(timer);down=null;if(rose)roseClose(e.type==='pointerup')};
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  // a hold that opened the wheel must not also open the arsenal
+  b.addEventListener('click',e=>{if(ate){e.stopImmediatePropagation();e.preventDefault();ate=false}},true)})();
 $('#aClose').addEventListener('click',closeArsenal);$('#arsenal').addEventListener('click',e=>{if(e.target.id==='arsenal')closeArsenal()});
 $('#pauseBtn').addEventListener('click',()=>setPause(true));$('#pResume').addEventListener('click',()=>setPause(false));
 $('#pRestart').addEventListener('click',()=>{
