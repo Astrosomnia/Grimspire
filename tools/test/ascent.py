@@ -23,7 +23,7 @@ def game(browser, source, phone=False):
     # Only the test copy exposes the private functions. Keep WebGL same-origin and block network.
     hooks = """window.testAscent={gtStartTest,GT_DEV,gtReward,gtCrate,gtModOffer,GT_MODS,
       gtStart,gtRoutes,gtRail,gtGet,gtBoss,localFrame,gtModLine,gtArsLine,gtFxOf,gtIntroOut,
-      carve,gtDoc,gtTake:typeof gtTake==='function'?gtTake:null,ray,detonate,
+      carve,escMove,escBody,escFree,escFoot,DELUGE,SHAFT,get sump(){return sump},set sump(v){sump=v},isRung,isSolid,get H(){return H},gtRoute,gtDoc,gtTake:typeof gtTake==='function'?gtTake:null,ray,detonate,
       gtGunner:typeof gtGunner==='function'?gtGunner:null,get tpl(){return NS.tpl}};"""
     assert src.count('window.__G={') == 1
     src = src.replace('window.__G={', hooks + 'window.__G={')
@@ -166,6 +166,16 @@ def regression(pg):
       let p=lone(()=>{col(40,900,355);col(40,270,300);col(340,900,300)},[300,354],[600,299]);pass();check(Math.abs(p.y-299)<2,'climbs out of a pit '+[p.x,p.y]);
       p=lone(()=>{col(340,900,400);col(40,340,300)},[300,299],[600,399]);pass();check(Math.abs(p.y-399)<2&&p.x>340,'drops off a ledge '+[p.x,p.y]);
       p=lone(()=>{col(600,900,300);col(40,340,300)},[300,299],[700,299]);pass();pass();pass();check(p.alive&&p.x<342,'holds at a chasm '+[p.x,p.y]);
+    }""")
+    # (22 Dec) Deluge: idle, the water takes all four in turn; at the top, whoever drowned comes back on 15
+    pg.evaluate("""()=>{
+      const go=()=>{Object.assign(a.GT_DEV,{tpl:null,seed:41000,fight:'escape'});a.gtStartTest('',2);window.gt=__GT();check(s.esc&&a.H===3840&&s.phase==='aim','Deluge starts')};
+      go();const w0=a.sump;for(let i=0;i<300;i++)f();check(a.sump===w0,'the water waits for you');
+      f([],2,0);let n=0;while(s.phase!=='over'&&++n<9000)f();check(n<9000&&!gt.roster.length,'drowning all four ends the run '+n);
+      go();f([],2,0);n=0;while(s.esc.i<1&&++n<4000)f();check(s.esc.lost.length===1,'one drowned');
+      const E=s.esc;for(let y=a.tpl.top-1,x=60;x<500;x+=8)if(a.escFree(x,y)&&a.isSolid(x,y+1)){Object.assign(E.b,a.escBody(x,y));break}
+      n=0;while(s.phase!=='over'&&++n<400)f();check(gt.roster.length===4&&gt.roster.filter(r=>r.hp===15).length===1,'the drowned come back '+JSON.stringify(gt.roster));
+      a.GT_DEV.fight=null;start(1,'bridge');check(a.H===900&&!s.esc,'back to an ordinary map');
     }""")
     # On this Climb the idle squad drowns. Use the starting pack to flee up the steps.
     pg.evaluate("""()=>{
