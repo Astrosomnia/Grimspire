@@ -23,7 +23,7 @@ Four floors, turn-based, your squad of four. HP and inventory carry over; the de
 | **Hunt** | Killing the Prior; two more phase in every second turn while he lives |
 | **Tide** | Surviving six of your turns; the sump rises every round and waves keep coming |
 | **Deluge** | Getting one trooper out of the top of a flooding tower, in real time. The rest are lives; the drowned return on 15 HP |
-| **Vigil** | Digging in (place the squad, spend 7 points on works), then holding six turns against five waves |
+| **Vigil** (on ice, 22 Dec) | Digging in (place the squad, spend 7 points on works), then holding six turns against five waves |
 | **The Bellwarden** | Bringing it down (stomps, rotary gun or rocket volley; its toll falls where it marked; shoot off its pods and gun and it leaps and slams); escorts don't need clearing |
 
 In-fight: crates in risky spots (Arms, Medicae, Wrath; Forge only placed on floors 2–3 and in 5% of drops). **Tools never take your turn** (Grapnel, Seraph Pack, Fabricator, Plasma Cutter, Teleporter), in every mode.

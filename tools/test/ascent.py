@@ -23,7 +23,7 @@ def game(browser, source, phone=False):
     # Only the test copy exposes the private functions. Keep WebGL same-origin and block network.
     hooks = """window.testAscent={gtStartTest,GT_DEV,gtReward,gtCrate,gtModOffer,GT_MODS,
       gtStart,gtRoutes,gtRail,gtGet,gtBoss,localFrame,gtModLine,gtArsLine,gtFxOf,gtIntroOut,
-      carve,gtNavBuild,gtNavFrom,escMove,escBody,escFree,escFoot,DELUGE,SHAFT,VIGIL,vgTap,vgStart,vgSnap,vgMid,get sump(){return sump},set sump(v){sump=v},isRung,isSolid,get H(){return H},gtRoute,gtDoc,gtTake:typeof gtTake==='function'?gtTake:null,ray,detonate,
+      carve,gtNavBuild,gtNavFrom,updTrooper,walk,jump,bodyClear,DELUGE,SHAFT,VIGIL,vgTap,vgStart,vgSnap,vgMid,get sump(){return sump},set sump(v){sump=v},isRung,isSolid,get H(){return H},gtRoute,gtDoc,gtTake:typeof gtTake==='function'?gtTake:null,ray,detonate,
       gtGunner:typeof gtGunner==='function'?gtGunner:null,get tpl(){return NS.tpl}};"""
     assert src.count('window.__G={') == 1
     src = src.replace('window.__G={', hooks + 'window.__G={')
@@ -171,15 +171,21 @@ def regression(pg):
     pg.evaluate("""()=>{
       const go=()=>{Object.assign(a.GT_DEV,{tpl:null,seed:41000,fight:'escape'});a.gtStartTest('',2);window.gt=__GT();check(s.esc&&a.H===3840&&s.phase==='aim','Deluge starts')};
       go();const w0=a.sump;for(let i=0;i<300;i++)f();check(a.sump===w0,'the water waits for you');
-      f([],2,0);let n=0;while(s.phase!=='over'&&++n<9000)f();check(n<9000&&!gt.roster.length,'drowning all four ends the run '+n);
-      go();f([],2,0);n=0;while(s.esc.i<1&&++n<4000)f();check(s.esc.lost.length===1,'one drowned');
-      const E=s.esc;for(let y=a.tpl.top-1,x=60;x<500;x+=8)if(a.escFree(x,y)&&a.isSolid(x,y+1)){Object.assign(E.b,a.escBody(x,y));break}
+      f([],2,0);let n=0;while(s.phase!=='over'&&++n<20000)f([],n%90<2?2:0);check(n<20000&&!gt.roster.length,'drowning all four ends the run '+n);
+      go();f([],2,0);n=0;while(s.esc.i<1&&++n<6000)f();check(s.esc.lost.length===1,'one drowned');
+      const E=s.esc;for(let y=a.tpl.top-1,x=60;x<500;x+=8)if(a.bodyClear(x,y)&&a.isSolid(x,y+1)){Object.assign(s.active,{x,y,vx:0,vy:0,air:false,wet:false});break}
       n=0;while(s.phase!=='over'&&++n<400)f();check(gt.roster.length===4&&gt.roster.filter(r=>r.hp===15).length===1,'the drowned come back '+JSON.stringify(gt.roster));
-      // same buttons and arsenal as anywhere: jump jumps, fire draws the weapon in hand, a blast opens a crack, the grapnel hauls
-      go();f([],2,0);const J=32,F=16;for(let i=0;i<20;i++)f();const y0=s.esc.b.y;f([],J,J);for(let i=0;i<8;i++)f([],J);check(s.esc.b.y<y0-20,'jump is jump');for(let i=0;i<60;i++)f();
-      f([['w','frag']]);check(s.weapon[gt.me]==='frag','picks a weapon');const y1=s.esc.b.y;f([],F,F);for(let i=0;i<20;i++)f([],F);check(s.charging&&s.esc.b.y===y1,'fire draws the shot, it does not jump');f();check(g.projs.length===1,'thrown');f();check(s.phase==='aim'&&s.cd.frag>0,'you have your trooper back, frag cooling');
+      // after a drowning: a small dip, then the water waits for you to move, then 3.5 s
+      go();f([],2,0);let w1=0;n=0;while(!s.esc.drown&&++n<9000){w1=a.sump;f()}while(s.esc.drown||s.esc.to!==null)f();check(a.sump>w1&&a.sump-w1<60&&a.sump>s.active.y+20,'dips a tad '+[w1,a.sump,s.active.y]);
+      const w2=a.sump;for(let i=0;i<300;i++)f();check(a.sump===w2,'waits for them');f([],2,0);for(let i=0;i<200;i++)f();check(a.sump===w2,'head start');for(let i=0;i<90;i++)f();check(a.sump<w2,'then it comes');
+      // (Jarred) the same trooper as everywhere: walk and jump measured in the tower and on an ordinary map must match
+      const J=32,F=16,feel=()=>{const t=s.active,x0=t.x,y0=t.y;for(let i=0;i<30;i++)f([],2);const walk=t.x-x0;for(let i=0;i<20;i++)f();const jx=t.x;let top=t.y,k=0;f([],J,J);do{f();top=Math.min(top,t.y)}while((t.air||t.crouch>0||t.recover>0)&&++k<200);return[walk,jx-t.x,y0-top,k].map(v=>v.toFixed(1)).join()};
+      const flat=()=>{g.testClear&&g.testFlat(60,500,g.S.esc?3000:355);Object.assign(s.active,{x:120,y:g.S.esc?2999:354,vx:0,vy:0,air:false,face:1,clA:0})};
+      go();s.esc.go=true;s.esc.hold=true;g.testFlat(60,500,3000);Object.assign(s.active,{x:120,y:2999,vx:0,vy:0,air:false,face:1,clA:0});const fa=feel();
+      a.GT_DEV.fight=null;start(1,'bridge');g.testClear();flat();const fb=feel();check(fa===fb,'same walk and jump '+fa+' / '+fb);
+      go();s.esc.hold=true;f([['w','frag']]);check(s.weapon[gt.me]==='frag','picks a weapon');const y1=s.active.y;f([],F,F);for(let i=0;i<20;i++)f([],F);check(s.charging&&s.active.y===y1,'fire draws the shot, it does not jump');f();check(g.projs.length===1,'thrown');f();f();check(s.phase==='aim'&&s.cd.frag>0,'you have your trooper back, frag cooling');
       const c=a.tpl.cracks.find(c=>!c.open);if(c){g.explode(c.x0+5,c.y1+4,30,0);check(c.open&&!a.isSolid((c.x0+c.x1)>>1,(c.y0+c.y1)>>1),'a blast opens a crack')}
-      const n0=s.ammo[gt.me].jet;f([['w','jet']]);f([],F,F);for(let i=0;i<40;i++)f([],F);check(s.ammo[gt.me].jet===n0-1&&s.esc.b.y<y1-40,'the pack flies '+[n0,s.ammo[gt.me].jet,s.esc.b.y,y1]);
+      for(let i=0;i<60;i++)f();const n0=s.ammo[gt.me].jet;f([['w','jet']]);f([],F,F);for(let i=0;i<40;i++)f([],F);check(s.ammo[gt.me].jet===n0-1&&s.active.y<y1-40,'the pack flies '+[n0,s.ammo[gt.me].jet,s.active.y,y1]);
       a.GT_DEV.fight=null;start(1,'bridge');check(a.H===900&&!s.esc,'back to an ordinary map');
     }""")
     # (22 Dec) Vigil: dig in, spend, hold six turns; the Sentinel covers its arc and nothing behind it
@@ -233,7 +239,7 @@ def regression(pg):
       for(let floor=1;floor<=4;floor++){
         // the roads are random: dig in and start a Vigil, or step straight out of the top of a Deluge
         if(s.prep){for(let i=0;i<3;i++)f();check(g.troopers.some(t=>t.hp===67)||floor>2,'carry into a Vigil');a.vgStart()}
-        if(s.esc){check(g.troopers.some(t=>t.hp===67)||floor>2,'carry into a Deluge');f([],2,0);const E=s.esc;for(let y=a.tpl.top-1,x=60;x<500;x+=8)if(a.escFree(x,y)&&a.isSolid(x,y+1)){Object.assign(E.b,a.escBody(x,y));break}
+        if(s.esc){check(g.troopers.some(t=>t.hp===67)||floor>2,'carry into a Deluge');f([],2,0);const E=s.esc;for(let y=a.tpl.top-1,x=60;x<500;x+=8)if(a.bodyClear(x,y)&&a.isSolid(x,y+1)){Object.assign(s.active,{x,y,vx:0,vy:0,air:false,wet:false});break}
           let n=0;while(s.phase!=='over'&&++n<400)f();check(gt.roster.length===4,'out of the Deluge');check(__GTLIFT()==='done','extraction');pick();if(el('#gtPickH').textContent==='Sockets full')pick();pick();continue}
         until(()=>s.phase==='aim');check(gt.floor===floor&&s.team===gt.me,'floor '+floor);
         if(floor===1){s.active.hp=67;s.ammo[gt.me].las=3}

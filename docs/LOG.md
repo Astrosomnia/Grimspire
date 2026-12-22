@@ -6,6 +6,19 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-22 · Claude · Deluge uses the game's own movement; Vigil on ice (branch `claude/ascent-siege-and-climb`, GV 114)
+
+- **Jarred:** don't change speed or functionality per level: same running and jumping as always; the water can be slower. After a drowning, only dip the water a tad, wait until the next trooper moves, then give a 3–4 second head start. Vigil is too fast and abrupt and the buying isn't right: on ice.
+- **Deluge:** the separate movement controller is deleted. The tower runs through the ordinary update (walk, jump, swim, fall damage, tools, weapons). A test measures a walk and a jump in the tower and on an ordinary map and requires them to match.
+- **Tower refitted to the real jump** (rises 48, carries about 80, always forward): footholds are placed beside each other, 4 to 32 px apart. A search with the real walk and jump found a way up 150 of 150 towers. A perfect climb takes 80 to 105 s.
+- **Water:** 11 to 15 px/s (was 26 to 40), two gentler surges, still hurries if you're far ahead. Replays at 2.2× slower than perfect got out without a loss on three towers out of three; at 2.6×, one of three.
+- **After a drowning:** dips 24 px (more only to clear the next trooper's feet, about 50 at most in tests), holds until they move, then 3.5 s. `DELUGE.dip`, `clear`, `head`.
+- **Only real-time difference left:** each weapon cools for a few seconds after a shot (`TRAIN.cool`), in place of a turn.
+- **Vigil:** not offered as a road, quick-play button removed; the code stays, reachable from the Ascent test builds.
+- Not played by a person.
+
+---
+
 ## 2026-12-22 · Claude · Deluge on the shared controls, Peons that find their way, harder Vigil (branch `claude/ascent-siege-and-climb`, GV 113)
 
 - **Jarred:** don't change controls per level. MP, SP and individual levels should feel like one consistent sandbox: "that's a neat idea in this world that I understand". Loves the tower's look and lighting and would like a whole battle level on one. Vigil sounds too easy.
