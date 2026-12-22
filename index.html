@@ -7105,7 +7105,7 @@ function gtSpire(st,opts){const N=GT_STAGES,wrap=document.createElement('div');w
   paint();raf=requestAnimationFrame(loop);
   if(opts.length===1)pick(0);else plate.textContent='Choose a road: tap its window or its name.'}
 // (21 Dec, Jarred) every choice says what it is at a glance: a solid type badge (and colour) per kind, a chip for detail
-const GT_KINDS={oath:{n:'Oath',g:'✠',c:'#e6d3a0'},doc:{n:'Doctrine',g:'◆',c:'#ffd76a'},mod:{n:'Mod',g:'⬢',c:'#ff7a3d'},arms:{n:'Weapon',g:'✦',c:'#8fb3dc'},
+const GT_KINDS={relic:{n:'Relic',g:'✢',c:'#e6d3a0'},oath:{n:'Oath',g:'✠',c:'#e6d3a0'},doc:{n:'Doctrine',g:'◆',c:'#ffd76a'},mod:{n:'Mod',g:'⬢',c:'#ff7a3d'},arms:{n:'Weapon',g:'✦',c:'#8fb3dc'},
   wrath:{n:'Wrath weapon',g:'✸',c:'#ff4a5a'},rites:{n:'Rites',g:'✚',c:'#a0ff46'},med:{n:'Medicae',g:'✚',c:'#a0ff46'},route:{n:'Route',g:'▲',c:'#7ff6ff'},relic:{n:'Relic',g:'☩',c:'#c77dff'}};
 function gtKindOf(p,fb){if(p.kind)return p.kind;if(p.route)return'route';if(p.mod)return'mod';if(p.doc)return'doc';if(String(p.id||'').startsWith('oath'))return'oath';
   if(p.tag==='Wrath')return'wrath';if(p.tag==='Arms')return'arms';if(p.tag==='Rites')return'rites';return fb||'arms'}
@@ -8496,7 +8496,7 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V
   mirSound();
   for(const b of V.brk)for(let i=0;i<b.n;i++)roseFall(roseHudAt(),[7,5],6);V.brk=[];
   roseChoir(on?R.length:0,!!S.mir);
-  {const am=!isCPU()&&localTurn()&&projs.some(p=>p.am===0&&p.vy<0);if(V.amb!==am){V.amb=am;const b=$('#bFire');b.textContent=am?'AMEN':'FIRE';b.classList.toggle('amen',am)}}
+  {const am=!isCPU()&&localTurn()&&projs.some(p=>p.am===0&&p.vy<0);if(V.amb!==am){V.amb=am;const b=$('#bFire');b.textContent=am?'Amen':'Fire';b.classList.toggle('amen',am)}}
   // shards: from the body to the window
   const P=V.fall||(V.fall=[]);if(!V.shards.length&&!P.length){if(!V.ov.hidden)V.ov.hidden=true;return}
   const o=V.ov,k=2,w=Math.ceil(cw/k),h=Math.ceil(ch/k);if(o.width!==w||o.height!==h){o.width=w;o.height=h}o.hidden=false;const c2=o.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,w,h);
@@ -9870,7 +9870,7 @@ function v2Win(o,w,h){const col=o.rar?FT_RC[o.rar]||FT_KC.mod:(o.kind==='oath'||
   // the mark (or the weapon itself), leaded round the edge
   const put=(m,cx,cy,colr,hi)=>{const s=m.width,x=Math.round(cx-s/2+.5),y=Math.round(cy-s/2+.5),k=ftTint(m,'#04050a');for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[1,-1],[-1,1]])g.drawImage(k,x+a,y+b);g.drawImage(ftTint(m,colr),x,y);const t=ftTint(m,hi),q=t.getContext('2d');q.globalCompositeOperation='destination-out';q.drawImage(m,1,1);g.drawImage(t,x,y)};
   const mark=ftG(o.id)||(!o.weapon||big?null:null)||null,ic=o.weapon&&ftIcon(o.weapon,o.again),isW=!mark&&ic;
-  if(isW)put(ftMask(ic,Math.round((R-rg)*(big?1.5:1.6))),X,Y,ftMix(pale,'#c9a868',.3),'#ffffff');
+  if(o.relic){const rc=relIcon(o.relic,1),s=big?40:20;g.imageSmoothingEnabled=false;g.drawImage(rc,Math.round(X-s/2),Math.round(Y-s/2),s,s)}else if(isW)put(ftMask(ic,Math.round((R-rg)*(big?1.5:1.6))),X,Y,ftMix(pale,'#c9a868',.3),'#ffffff');
   else{const m=mark||ftG(o.kind)||ftG('mod');put(big?ftMask(m,50):m,X,Y,ftMix(pale,'#e2b04a',.18),'#ffffff')}
   if(two){const sy=y0+ih-Math.round(iw*.48);ftR(g,'#04050a',x0,sy,iw,2);ftR(g,ftMix('#05070d',col,.12),x0,sy+2,iw,y0+ih-sy-2);ftR(g,ftMix('#05070d',col,.34),x0,sy+2,iw,1);if(ic)put(ftMask(ic,Math.round(iw*.42)),x0+cx,sy+Math.round(iw*.24),'#d9a53a','#ffe2a0')}
   if(big){ftR(g,'#04050a',x0-1,y0+ih,iw+2,1);for(let x=x0-bw+1;x<x0+iw+bw-1;x++){const k=(x-x0+80)/8|0;ftR(g,(x-x0+80)%8===7?'#04050a':k%2?'#c9922a':'#a31b36',x,y0+ih+1,1,bw-2);ftR(g,(x-x0+80)%8===7?'#04050a':k%2?'#f0c766':'#e0274f',x,y0+ih+1)}}
@@ -9891,7 +9891,7 @@ function v2Obj(s){let el=$('#v2obj');const box=$('#tl');if(!s){if(el)el.remove()
 const v2Tall=()=>innerWidth>=760&&innerHeight>=600;
 function v2Card(b,kind,rar,p){p=p||{};const FN={Mend:'med',Rally:'conscript',Ceramite:'ceramite','Field dressing':'rites'},nm=gtTxt(p.name)||'';if(!p.id&&!p.mod){const w=ARS.find(w=>nm===w.name||nm.startsWith(w.name+' ×'));p=Object.assign({},p,w?{weapon:w.id}:{glyph:FN[nm]||p.glyph});b.classList.add('same')}
   const st=p.mod&&p.id?['mortar','frag','rail'].find(s=>String(p.id).startsWith(s)):null,raw=String(p.id||''),id=st?raw.slice(st.length):raw.replace(/^(oath|doc)/,'');
-  const wid=st||(/^a/.test(raw)&&WP[raw.slice(1)]?raw.slice(1):WP[raw]?raw:p.weapon||null),o={kind,id:FT_GLYPH[id]?id:p.glyph||'',rar:rar&&rar.n,weapon:wid};
+  const wid=st||(/^a/.test(raw)&&WP[raw.slice(1)]?raw.slice(1):WP[raw]?raw:p.weapon||null),o={kind,id:FT_GLYPH[id]?id:p.glyph||'',rar:rar&&rar.n,weapon:wid,relic:p.relic};
   b.classList.add('v2card');if(rar)b.classList.add('r-'+rar.n.toLowerCase());b.style.setProperty('--gc',rar?FT_RC[rar.n]||'#8f9a94':FT_KC[kind]||'#7d8aa6');
   const pic=document.createElement('span');pic.className='v2pic';pic.setAttribute('aria-hidden','true');const draw=()=>{const big=v2Tall(),c=big?v2Win(o,104,innerHeight<800?132:146):v2Win(o,44,60);c.style.width=c.width*2+'px';c.style.height=c.height*2+'px';pic.replaceChildren(c)};o.again=draw;draw();b.prepend(pic);
   const k=b.querySelector('.gtk');if(k)k.textContent=(GT_KINDS[kind]||{}).n||'';if(kind==='oath'||kind==='doc')b.classList.add('same')}
@@ -10100,8 +10100,8 @@ function voiceTurn(){VOX.shot=0;VOX.idle=0;const a=S.active;if(a&&!a.risen&&S.cf
 function voiceTurnEnd(){const a=S.active,st=S.stats;if(a&&a.alive&&!a.risen&&S.fired&&st&&st.turn===0&&!isCPU()&&['shell','grenade'].includes((WP[a.atk]||{}).kind))voice('miss',a)}
 function voiceDraw(s){if(S.phase==='aim'&&!S.armed&&!isCPU()&&S.active){VOX.idle+=FRAME_DT||0;if(VOX.idle>24){VOX.idle=-60;voice('idle',voicePal(S.active)||S.active)}}
   for(const v of VOX.now){const u=time-v.at;if(u<0)continue;if(!v.t.alive||u>VOICE.hold+v.s.length/VOICE.cps){VOX.now=[];return}
-    const n=Math.min(v.s.length,Math.ceil(u*VOICE.cps)),f=Math.min(1,(VOICE.hold+v.s.length/VOICE.cps-u)*3);ctx.font=`600 ${13*s}px "Chakra Petch",monospace`;const w=ctx.measureText(v.s).width+16*s,h=22*s,x=v.t.x,y=v.t.y-(v.t.bh?v.t.bh+12:30)-32*s;
-    ctx.globalAlpha=f;ctx.fillStyle='#07090f';ctx.fillRect(x-w/2-1.5*s,y-h-1.5*s,w+3*s,h+3*s);ctx.fillStyle='#e6e4de';ctx.fillRect(x-w/2,y-h,w,h);ctx.beginPath();ctx.moveTo(x-5*s,y-.5*s);ctx.lineTo(x+5*s,y-.5*s);ctx.lineTo(x,y+6*s);ctx.fill();
+    const n=Math.min(v.s.length,Math.ceil(u*VOICE.cps)),f=Math.min(1,(VOICE.hold+v.s.length/VOICE.cps-u)*3);ctx.font=`600 ${13*s}px "Chakra Petch",monospace`;const w=ctx.measureText(v.s).width+16*s,h=22*s,tx=v.t.x,x=clamp(tx,cam.x+w/2+8*s,Math.max(cam.x+w/2+8*s,cam.x+cw*s-w/2-8*s)),y=clamp(v.t.y-(v.t.bh?v.t.bh+12:30)-32*s,cam.y+(coarse?190:210)*s,cam.y+ch*s-150*s);if(tx<cam.x-40||tx>cam.x+cw*s+40)continue;
+    ctx.globalAlpha=f;ctx.fillStyle='#07090f';ctx.fillRect(x-w/2-1.5*s,y-h-1.5*s,w+3*s,h+3*s);ctx.fillStyle='#e6e4de';ctx.fillRect(x-w/2,y-h,w,h);ctx.beginPath();{const q=clamp(tx,x-w/2+8*s,x+w/2-8*s);ctx.moveTo(q-5*s,y-.5*s);ctx.lineTo(q+5*s,y-.5*s);ctx.lineTo(q,y+6*s)}ctx.fill();
     ctx.fillStyle='#10131b';ctx.textAlign='left';ctx.fillText(v.s.slice(0,n),x-w/2+8*s,y-h/2+4.6*s);ctx.textAlign='center';ctx.globalAlpha=1}}
 // END V2:voice
 

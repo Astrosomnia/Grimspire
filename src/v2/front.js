@@ -376,7 +376,7 @@ function v2Win(o,w,h){const col=o.rar?FT_RC[o.rar]||FT_KC.mod:(o.kind==='oath'||
   // the mark (or the weapon itself), leaded round the edge
   const put=(m,cx,cy,colr,hi)=>{const s=m.width,x=Math.round(cx-s/2+.5),y=Math.round(cy-s/2+.5),k=ftTint(m,'#04050a');for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[1,-1],[-1,1]])g.drawImage(k,x+a,y+b);g.drawImage(ftTint(m,colr),x,y);const t=ftTint(m,hi),q=t.getContext('2d');q.globalCompositeOperation='destination-out';q.drawImage(m,1,1);g.drawImage(t,x,y)};
   const mark=ftG(o.id)||(!o.weapon||big?null:null)||null,ic=o.weapon&&ftIcon(o.weapon,o.again),isW=!mark&&ic;
-  if(isW)put(ftMask(ic,Math.round((R-rg)*(big?1.5:1.6))),X,Y,ftMix(pale,'#c9a868',.3),'#ffffff');
+  if(o.relic){const rc=relIcon(o.relic,1),s=big?40:20;g.imageSmoothingEnabled=false;g.drawImage(rc,Math.round(X-s/2),Math.round(Y-s/2),s,s)}else if(isW)put(ftMask(ic,Math.round((R-rg)*(big?1.5:1.6))),X,Y,ftMix(pale,'#c9a868',.3),'#ffffff');
   else{const m=mark||ftG(o.kind)||ftG('mod');put(big?ftMask(m,50):m,X,Y,ftMix(pale,'#e2b04a',.18),'#ffffff')}
   if(two){const sy=y0+ih-Math.round(iw*.48);ftR(g,'#04050a',x0,sy,iw,2);ftR(g,ftMix('#05070d',col,.12),x0,sy+2,iw,y0+ih-sy-2);ftR(g,ftMix('#05070d',col,.34),x0,sy+2,iw,1);if(ic)put(ftMask(ic,Math.round(iw*.42)),x0+cx,sy+Math.round(iw*.24),'#d9a53a','#ffe2a0')}
   if(big){ftR(g,'#04050a',x0-1,y0+ih,iw+2,1);for(let x=x0-bw+1;x<x0+iw+bw-1;x++){const k=(x-x0+80)/8|0;ftR(g,(x-x0+80)%8===7?'#04050a':k%2?'#c9922a':'#a31b36',x,y0+ih+1,1,bw-2);ftR(g,(x-x0+80)%8===7?'#04050a':k%2?'#f0c766':'#e0274f',x,y0+ih+1)}}
@@ -397,7 +397,7 @@ function v2Obj(s){let el=$('#v2obj');const box=$('#tl');if(!s){if(el)el.remove()
 const v2Tall=()=>innerWidth>=760&&innerHeight>=600;
 function v2Card(b,kind,rar,p){p=p||{};const FN={Mend:'med',Rally:'conscript',Ceramite:'ceramite','Field dressing':'rites'},nm=gtTxt(p.name)||'';if(!p.id&&!p.mod){const w=ARS.find(w=>nm===w.name||nm.startsWith(w.name+' ×'));p=Object.assign({},p,w?{weapon:w.id}:{glyph:FN[nm]||p.glyph});b.classList.add('same')}
   const st=p.mod&&p.id?['mortar','frag','rail'].find(s=>String(p.id).startsWith(s)):null,raw=String(p.id||''),id=st?raw.slice(st.length):raw.replace(/^(oath|doc)/,'');
-  const wid=st||(/^a/.test(raw)&&WP[raw.slice(1)]?raw.slice(1):WP[raw]?raw:p.weapon||null),o={kind,id:FT_GLYPH[id]?id:p.glyph||'',rar:rar&&rar.n,weapon:wid};
+  const wid=st||(/^a/.test(raw)&&WP[raw.slice(1)]?raw.slice(1):WP[raw]?raw:p.weapon||null),o={kind,id:FT_GLYPH[id]?id:p.glyph||'',rar:rar&&rar.n,weapon:wid,relic:p.relic};
   b.classList.add('v2card');if(rar)b.classList.add('r-'+rar.n.toLowerCase());b.style.setProperty('--gc',rar?FT_RC[rar.n]||'#8f9a94':FT_KC[kind]||'#7d8aa6');
   const pic=document.createElement('span');pic.className='v2pic';pic.setAttribute('aria-hidden','true');const draw=()=>{const big=v2Tall(),c=big?v2Win(o,104,innerHeight<800?132:146):v2Win(o,44,60);c.style.width=c.width*2+'px';c.style.height=c.height*2+'px';pic.replaceChildren(c)};o.again=draw;draw();b.prepend(pic);
   const k=b.querySelector('.gtk');if(k)k.textContent=(GT_KINDS[kind]||{}).n||'';if(kind==='oath'||kind==='doc')b.classList.add('same')}

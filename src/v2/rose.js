@@ -165,7 +165,7 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V
   mirSound();
   for(const b of V.brk)for(let i=0;i<b.n;i++)roseFall(roseHudAt(),[7,5],6);V.brk=[];
   roseChoir(on?R.length:0,!!S.mir);
-  {const am=!isCPU()&&localTurn()&&projs.some(p=>p.am===0&&p.vy<0);if(V.amb!==am){V.amb=am;const b=$('#bFire');b.textContent=am?'AMEN':'FIRE';b.classList.toggle('amen',am)}}
+  {const am=!isCPU()&&localTurn()&&projs.some(p=>p.am===0&&p.vy<0);if(V.amb!==am){V.amb=am;const b=$('#bFire');b.textContent=am?'Amen':'Fire';b.classList.toggle('amen',am)}}
   // shards: from the body to the window
   const P=V.fall||(V.fall=[]);if(!V.shards.length&&!P.length){if(!V.ov.hidden)V.ov.hidden=true;return}
   const o=V.ov,k=2,w=Math.ceil(cw/k),h=Math.ceil(ch/k);if(o.width!==w||o.height!==h){o.width=w;o.height=h}o.hidden=false;const c2=o.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,w,h);
