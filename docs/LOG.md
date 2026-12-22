@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-22 · Claude · Rose window and arsenal: Jarred's first-try notes (branches only)
+
+- **Jarred:** right side of the rose too far from the thumb (Moth); add light magnetism; a small fade; popup shows the name only; arsenal Arm button mustn't jump; fixed-size panels and cleaner wrapping; rose cards one size in one place; no desktop "click to arm" line.
+- **Reach:** the rose is now a half rose that fans up and to the left of the middle, using only directions a right thumb reaches from the tile (left, up-left, up; -205° to -50°). Gain is now ×2. In tests every weapon is reachable with at most 38 px of rightward thumb travel (64 px of room at 390 px wide) and 59 px upward. Sliding down-right, back toward the tile, cancels.
+- **Magnetism:** past the group ring the nearest weapon is always picked, and the current one holds until another is 7° nearer, so it doesn't flicker between neighbours.
+- **Fade:** 120 ms on open/close, the weapon nodes and the card; off with reduced motion.
+- **Cards:** rose card is 184 × 126 px in one place (above the fan on portrait, left of it on landscape), two-line description, three stat rows. Arsenal detail panel has a fixed height with the Arm button pinned to the bottom, three-line description, four stat rows; stat values shortened to stay on one line.
+- **Desktop:** no hint line under the detail panel.
+- **Checks:** script parses; jsdom tests for reach, cancel, magnetism and the tap-to-arsenal fallback. Previews updated (rose https://claude.ai/artifact/7CUnXqtaJfBfexp6SKYTcM, arsenal https://claude.ai/artifact/DSXDY6ESaifQ5SJSVPpBeU). Still not tried on a real phone here.
+
 ## 2026-12-22 · Claude · Rose-window weapon wheel for touch (branch `claude/rose-window`, built on `claude/arsenal-grid`, not on main)
 
 - **Jarred:** build the rose window as a branch to test in action; keep the arsenal grid as the desktop version and the mobile fallback.
