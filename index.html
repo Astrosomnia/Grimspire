@@ -8003,7 +8003,7 @@ function roseLight(team,n,c,x,y){const R=S.rose[team],was=R.length;
   for(let i=0;i<n&&R.length<RW.n;i++){V2R.shards.push({x,y,c,i:R.length,team,t:-i*.09-RR()*.05,a:RR()*6.28,s:RR()<.5?-1:1});R.push(c)}
   if(R.length>was)runPanes(team,R.length-was,x,y);
   if(was<RW.n&&R.length>=RW.n){V2R.pulse=1;if(!isCPU()){updWeapUI();voice('full',S.active)}}}
-function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id],F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;
+function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id],F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;if(S.cfg&&S.cfg.gaunt&&GT){const T=GT.feats||(GT.feats={});T[id]=(T[id]||0)+1}
   V2R.feats.push({id,n:f.n,p:f.p,c:f.c,team,t:0,x,y});if(V2R.feats.length>6)V2R.feats.shift();roseLight(team,f.p,f.c,x,y)}
 /* other modules report what happened through here */
 function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event')return;const t=o.t;
@@ -8127,7 +8127,8 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V
     f.t+=dt;if(f.t>2.3&&f.el.parentNode&&!f.gone){f.gone=1;f.el.classList.add('fout')}}
   V.feats=V.feats.filter(f=>{if(f.t>2.8){f.el.remove();return false}return true});
   if(V.impact>0){if(!V.imp){V.imp=1;for(const c of[cv,LIT.cv])if(c)c.style.filter='grayscale(1) contrast(5) brightness(1.25)'}V.impact-=dt;if(V.impact<=0){V.imp=0;for(const c of[cv,LIT.cv])if(c)c.style.filter=''}}
-  if(V.smash){const M=V.smash;V.smash=null;roseSmash(M.team)}
+  if(V.smash){const M=V.smash;V.smash=null;roseSmash(M.team);buzz([30,40,70])}
+  mirSound();
   for(const b of V.brk)for(let i=0;i<b.n;i++)roseFall(roseHudAt(),[7,5],6);V.brk=[];
   roseChoir(on?R.length:0,!!S.mir);
   {const am=!isCPU()&&localTurn()&&projs.some(p=>p.am===0&&p.vy<0);if(V.amb!==am){V.amb=am;const b=$('#bFire');b.textContent=am?'AMEN':'FIRE';b.classList.toggle('amen',am)}}
@@ -8142,6 +8143,14 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V
   for(const p of P){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt;roseShard(c2,p.x/k,p.y/k,p.a,p.c,p.s)}V.fall=P.filter(p=>p.y<ch+30)}
 function roseShard(g,x,y,a,c,s){const q=ROSEC[c],co=Math.cos(a),si=Math.sin(a),T=[[-s,-s*.5],[s*.9,-s*.9],[s*.5,s],[-s*.6,s*.7]];g.beginPath();T.forEach(([u,v],i)=>{const X=x+u*co-v*si,Y=y+u*si+v*co;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath();g.fillStyle=`rgb(${q[0]},${q[1]},${q[2]})`;g.fill();g.fillStyle='rgba(255,255,255,.75)';g.fillRect(x-s*.4|0,y-s*.4|0,1.5,1.5)}
 function roseFall(at,cols,n){const P=V2R.fall||(V2R.fall=[]);for(let i=0;i<n;i++){const a=RR()*6.28,s=80+RR()*420;P.push({x:at[0]+Math.cos(a)*at[2]*.38,y:at[1]+Math.sin(a)*at[2]*.38,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,a:RR()*6,va:(RR()-.5)*16,c:cols[RR()*cols.length|0],s:2+RR()*3.4})}}
+const buzz=p=>{try{if(coarse&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+/* each Miracle has a voice: a roar that walks, a chord built a trooper at a time, a throat, a sunrise */
+function mirTone(f0,f1,t,d,g,type,det=0){const o=AC.createOscillator(),a=AC.createGain();o.type=type;o.detune.value=det;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+d);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+Math.min(.25,d*.2));a.gain.setValueAtTime(g,t+d*.7);a.gain.linearRampToValueAtTime(0,t+d);o.connect(a);a.connect(bus());if(V2R.verb)a.connect(V2R.verb);o.start(t);o.stop(t+d+.05)}
+function mirSound(){const M=S.mir,V=V2R;if(!M){V.ms=null;return}const key=M.k+':'+(M.k===0?(M.t<PILLAR.build?0:1):M.k===1?(M.done?99:M.n):M.k===2?(M.t<MAW.crack?0:M.done?2:1):(M.done?1:0));if(V.ms===key)return;V.ms=key;if(!AC||!soundOn())return;const t=AC.currentTime,st=key.slice(2);
+  if(M.k===0){if(st==='0'){mirTone(70,620,t,PILLAR.build,.12,'sawtooth');noise(PILLAR.build,900,.25,'bandpass')}else{noise(PILLAR.burn+.3,620,.85);noise(PILLAR.burn,3400,.14,'bandpass');for(const[f,d]of[[41.2,0],[82.4,-7],[82.4,7],[123.5,4]])mirTone(f,f*.97,t,PILLAR.burn+.3,.16,'sawtooth',d)}}
+  else if(M.k===1){if(st==='99'){noise(1.2,1800,.4,'highpass');for(const f of[329.6,493.9,659.3,987.8])mirTone(f,f,t,1.8,.07,'triangle')}else if(+st>0){const f=[164.8,196,246.9,329.6,392,493.9][+st-1]||587;mirTone(f,f,t,1.5,.09,'sawtooth',3);mirTone(f*2,f*2,t,1.2,.05,'square',-4)}else mirTone(110,440,t,.6,.07,'sine')}
+  else if(M.k===2){if(st==='0'){noise(.6,200,.9);mirTone(55,40,t,.6,.3,'sawtooth')}else if(st==='1'){mirTone(38,92,t,MAW.pull,.34,'sawtooth');mirTone(57,139,t,MAW.pull,.16,'square',9);noise(MAW.pull,420,.4,'bandpass')}else{noise(1.4,260,1);mirTone(90,24,t,1.2,.5,'sine')}}
+  else if(st==='0'){for(const[i,f]of[164.8,207.7,246.9,329.6,415.3,493.9].entries())mirTone(f,f,t+i*.09,2.4-i*.09,.06,'triangle',i%2?4:-4)}}
 function roseSmash(team){roseFall(roseHudAt(),[0,1,2,3,4,5,6,7,8],coarse?46:84);V2R.key=null;V2R.impact=.07;sfx('glass');if(!AC||!soundOn())return;
   const t=AC.currentTime,f=[82.4,123.5,164.8,196,246.9,329.6];f.forEach((q,i)=>{for(const d of[-6,5]){const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();o.type='sawtooth';o.frequency.value=q;o.detune.value=d;lp.type='lowpass';lp.frequency.setValueAtTime(400,t);lp.frequency.linearRampToValueAtTime(2600,t+.5);lp.frequency.linearRampToValueAtTime(300,t+3.6);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05/(1+i*.25),t+.12);g.gain.setValueAtTime(.05/(1+i*.25),t+2.2);g.gain.linearRampToValueAtTime(0,t+4);o.connect(lp).connect(g).connect(V2R.verb||bus());o.start(t);o.stop(t+4.1)}})}
@@ -8186,7 +8195,7 @@ function amenDraw(){for(const p of projs){if(p.am===0&&p.vy<20&&!isCPU()){const 
       ctx.strokeStyle=inW?'#fff3cf':'#e2b04a';ctx.globalAlpha=inW?1:a*.8;ctx.lineWidth=(inW?2.4:1.3)/Math.max(.7,Math.min(1.4,scale));ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.283);ctx.stroke();ctx.globalAlpha=1;
       if(!coarse&&amenLearnt()<3){const k=keyName(KEYS.fire&&KEYS.fire[0]||'Space'),s=1/scale;ctx.font=`600 ${12*s}px "Chakra Petch",monospace`;const w=ctx.measureText(k).width+12*s,y=p.y+(r+18*s);ctx.fillStyle='#07090f';ctx.fillRect(p.x-w/2-1.5*s,y-13*s,w+3*s,20*s);ctx.fillStyle=inW?'#ffe9a8':'#c9cedb';ctx.fillRect(p.x-w/2,y-11.5*s,w,17*s);ctx.fillStyle='#10131b';ctx.textAlign='center';ctx.fillText(k,p.x,y+1.5*s)}}
     if(p.bl){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.85;ctx.drawImage(roseGlowSprite('255,205,110'),p.x-17,p.y-17,34,34);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.strokeStyle='#ffe9a8';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(p.x,p.y-9,6.5,2.1,0,0,6.283);ctx.stroke()}}
-  const A=V2R.amen;if(A){if(!A.s){A.s=1;if(A.ok){amenLearnt(1);roseNote(8);if(AC&&soundOn())bellSmall()}else sfx('clink')}A.t+=FRAME_DT||.016;const u=A.t/.5;if(u>=1)V2R.amen=null;else if(A.ok){ctx.strokeStyle=`rgba(255,233,168,${1-u})`;ctx.lineWidth=2.5*(1-u)+.5;ctx.beginPath();ctx.arc(A.x,A.y,8+58*u,0,6.283);ctx.stroke();for(let i=0;i<8;i++){const q=i*.785,r0=12+40*u,r1=r0+13*(1-u);ctx.beginPath();ctx.moveTo(A.x+Math.cos(q)*r0,A.y+Math.sin(q)*r0);ctx.lineTo(A.x+Math.cos(q)*r1,A.y+Math.sin(q)*r1);ctx.stroke()}}
+  const A=V2R.amen;if(A){if(!A.s){A.s=1;if(A.ok){buzz(14);amenLearnt(1);roseNote(8);if(AC&&soundOn())bellSmall()}else sfx('clink')}A.t+=FRAME_DT||.016;const u=A.t/.5;if(u>=1)V2R.amen=null;else if(A.ok){ctx.strokeStyle=`rgba(255,233,168,${1-u})`;ctx.lineWidth=2.5*(1-u)+.5;ctx.beginPath();ctx.arc(A.x,A.y,8+58*u,0,6.283);ctx.stroke();for(let i=0;i<8;i++){const q=i*.785,r0=12+40*u,r1=r0+13*(1-u);ctx.beginPath();ctx.moveTo(A.x+Math.cos(q)*r0,A.y+Math.sin(q)*r0);ctx.lineTo(A.x+Math.cos(q)*r1,A.y+Math.sin(q)*r1);ctx.stroke()}}
       else{ctx.strokeStyle=`rgba(154,160,171,${.8*(1-u)})`;ctx.lineWidth=1.2;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(A.x,A.y+u*14,16,i*1.57+u,i*1.57+.9+u);ctx.stroke()}}}}
 let amenN=null;function amenLearnt(add){if(amenN===null){try{amenN=+localStorage.getItem('gs2-amen')||0}catch(e){amenN=0}}if(add&&amenN<3){amenN++;try{localStorage.setItem('gs2-amen',amenN)}catch(e){}}return amenN}
 function bellSmall(){const t=AC.currentTime;for(const[k,a,d]of[[1,.16,2.2],[2.01,.08,1.6],[2.42,.06,1.2],[3.01,.05,1],[4.2,.03,.7]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=311*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.005);g.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(g).connect(bus());o.start(t);o.stop(t+d+.05)}}
