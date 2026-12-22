@@ -449,4 +449,4 @@ function v2Front(){v2Skin();const ov=$('#ov'),menu=$('#ftMenu');
   ftSel($('#goAscent'));
   // the squad chips hang under the left column, whatever it holds
   const tl=$('#tl');new ResizeObserver(()=>{document.documentElement.style.setProperty('--tlh',Math.round(tl.getBoundingClientRect().bottom)+'px')}).observe(tl)}
-function v2WinW(){const w=innerWidth>=760?Math.min(440,(innerHeight-(innerHeight<480?70:170))*.664):Math.min(340,innerWidth-70,(innerHeight-424)*.664);document.documentElement.style.setProperty("--ww",Math.round(w)+"px");return Math.round(w)}
+function v2WinW(){const w=innerWidth>=760?Math.min(440,(innerHeight-(innerHeight<480?70:170))*.664):Math.min(340,innerWidth-70,(innerHeight-448)*.664);document.documentElement.style.setProperty("--ww",Math.round(w)+"px");return Math.round(w)}
