@@ -10,7 +10,9 @@ const ftMix=(a,b,t)=>{const A=ftHex(a),B=ftHex(b);return'#'+A.map((v,i)=>Math.ro
 // a generator for draw-only variation: never the sim's
 const ftRnd=s=>{let x=(s*2654435761)>>>0||1;return()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}};
 // smooth value noise, one octave
-function ftNoise(sd){const v=(i,j)=>v2h(i,j,sd),s=t=>t*t*(3-2*t);return(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=s(x-i),w=s(y-j),a=v(i,j),b=v(i+1,j),c=v(i,j+1),d=v(i+1,j+1);return a+(b-a)*u+(c-a)*w+(a-b-c+d)*u*w}}
+function ftNoise(sd){const T=new Float32Array(4096);for(let i=0;i<4096;i++)T[i]=v2h(i&63,i>>6,sd);return(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,h=y-j,u=f*f*(3-2*f),w=h*h*(3-2*h),i0=i&63,i1=i+1&63,j0=(j&63)<<6,j1=(j+1&63)<<6,a=T[j0+i0],b=T[j0+i1],c=T[j1+i0];return a+(b-a)*u+(c-a)*w+(a-b-c+T[j1+i1])*u*w}}
+// a pixel buffer: B(col,x,y) sets one opaque or css-alpha pixel, done() hands back the canvas
+function ftBuf(w,h){const c=mk(w,h),g=c.getContext('2d'),d=g.createImageData(w,h),p=new Uint32Array(d.data.buffer),K={},key=k=>{if(k[0]==='#'){const[r,G,b]=v2rgb(k);return(255<<24|b<<16|G<<8|r)>>>0}const m=k.match(/[\d.]+/g).map(Number);return(Math.round(m[3]*255)<<24|m[2]<<16|m[1]<<8|m[0])>>>0};return{w,h,p,B:(k,x,y)=>{p[y*w+x]=K[k]||(K[k]=key(k))},done:()=>{g.putImageData(d,0,0);return c}}}
 // half-width of a pointed arch of width w, t rows above its springing line
 const ftArch=(w,t)=>Math.sqrt(Math.max(0,w*w-t*t))-w/2;
 // a solid lancet: x is the left edge, y the point, w and h whole pixels
@@ -58,17 +60,17 @@ function ftBlocks(g,x,y,w,h,rnd,c,P=FTC){for(let r=8;r<h;r+=11)for(let i=0;i<w;i
    Lower stone takes a cyan light up off the water; the left edges take the moon. One corner has gone, long ago. */
 function ftSpire(s){const HW=150,Hh=590,c=mk(HW*2,Hh),g=c.getContext('2d'),gc=mk(HW*2,Hh),e=gc.getContext('2d'),cx=HW,B=Hh,rnd=ftRnd(77),E=[g,e],G=V2.C;
   const wall=(y0,y1,hw)=>{ftR(g,FTC.o,cx-hw-1,y0,hw*2+2,y1-y0);ftR(g,FTC.a,cx-hw,y0,hw*2,y1-y0);ftR(g,FTC.b,cx-hw,y0,hw*1.1|0,y1-y0);ftBlocks(g,cx-hw+4,y0,hw*2-8,y1-y0,rnd,FTC.o)};
-  const T=[{y0:B-122,y1:B,hw:75,c:[G.cobalt,G.cyan,G.amber]},{y0:B-226,y1:B-122,hw:59,c:[G.ruby,G.amber,G.magenta]},{y0:B-318,y1:B-226,hw:46,c:[G.amber,G.ruby,G.opal]},{y0:B-396,y1:B-318,hw:35,c:[G.cobalt,G.violet,G.opal]}];
+  const T=[{y0:B-110,y1:B,hw:72,c:[G.cobalt,G.cyan,G.amber]},{y0:B-202,y1:B-110,hw:54,c:[G.ruby,G.amber,G.magenta]},{y0:B-280,y1:B-202,hw:40,c:[G.amber,G.ruby,G.opal]},{y0:B-346,y1:B-280,hw:29,c:[G.cobalt,G.violet,G.opal]}];
   // outer piers standing in the water, and the flying buttresses that lean on them
-  for(const sd of[-1,1]){const X=cx+sd*128,X2=cx+sd*103,wreck=sd>0;
-    ftFlyer(g,cx+sd*55,B-196,X2,B-158,5);ftFlyer(g,cx+sd*70,B-128,X2,B-104,4);if(!wreck){ftFlyer(g,cx+sd*108,B-112,X,B-84,5);ftFlyer(g,cx+sd*108,B-62,X,B-42,4)}
-    ftPier(g,X2,B-162,B,11,[B-124,B-78,B-34]);ftPin(g,X2,B-161,9,33);
+  for(const sd of[-1,1]){const X=cx+sd*121,X2=cx+sd*97,wreck=sd>0;
+    ftFlyer(g,cx+sd*50,B-180,X2,B-142,5);ftFlyer(g,cx+sd*66,B-116,X2,B-94,4);if(!wreck){ftFlyer(g,cx+sd*101,B-100,X,B-74,5);ftFlyer(g,cx+sd*101,B-55,X,B-37,4)}
+    ftPier(g,X2,B-146,B,11,[B-112,B-70,B-31]);ftPin(g,X2,B-145,9,33);
     if(wreck){// the broken corner: a stump, its strut hanging in the air
-      ftFlyer(g,cx+sd*108,B-112,cx+sd*117,B-102,5);ftPier(g,X,B-66,B,14,[B-30]);for(const[a,b,w]of[[-8,-70,3],[-5,-75,5],[0,-71,4],[4,-68,4]])ftR(g,FTC.b,X+a,B+b,w,8);ftR(g,FTC.r,X-5,B-75,4,1)}
-    else{ftPier(g,X,B-88,B,13,[B-60,B-28]);ftPin(g,X,B-87,11,36);ftGlass(g,E,X-1,B-52,3,14,G.cobalt,.8)}
-    ftGlass(g,E,X2-1,B-114,3,13,G.ruby,.75);ftGlass(g,E,X2-1,B-66,3,13,G.cobalt,.7)}
+      ftFlyer(g,cx+sd*101,B-100,cx+sd*110,B-90,5);ftPier(g,X,B-58,B,14,[B-27]);for(const[a,b,w]of[[-8,-62,3],[-5,-67,5],[0,-63,4],[4,-60,4]])ftR(g,FTC.b,X+a,B+b,w,8);ftR(g,FTC.r,X-5,B-67,4,1)}
+    else{ftPier(g,X,B-78,B,13,[B-53,B-25]);ftPin(g,X,B-77,11,36);ftGlass(g,E,X-1,B-46,3,13,G.cobalt,.8)}
+    ftGlass(g,E,X2-1,B-102,3,13,G.ruby,.75);ftGlass(g,E,X2-1,B-59,3,13,G.cobalt,.7)}
   // tiers, top down so each parapet stands in front of the wall behind it
-  for(let i=3;i>=0;i--){const t=T[i],{y0,y1,hw}=t,h=y1-y0,lit=(s.best>=i+1)?1:.45,cb=[29,23,18,14][i],pw=[7,6,6,5][i],cw=pw+3;
+  for(let i=3;i>=0;i--){const t=T[i],{y0,y1,hw}=t,h=y1-y0,lit=(s.best>=i+1)?1:.45,cb=[28,21,16,12][i],pw=[7,6,5,5][i],cw=pw+3;
     wall(y0,y1,hw);
     // side bays: two rows of narrow lancets between the piers
     const in0=cb+3+Math.ceil(pw/2)+2,in1=hw-Math.ceil(cw/2)-2,bw=in1-in0,lw=i<1?4:3,ln=Math.max(1,Math.floor((bw+2)/(lw+4)));
@@ -76,7 +78,7 @@ function ftSpire(s){const HW=150,Hh=590,c=mk(HW*2,Hh),g=c.getContext('2d'),gc=mk
         ftGlass(g,E,x,y0+16,lw,Math.round(h*.27),t.c[0],dark?0:.95);ftGlass(g,E,x,y0+Math.round(h*.55),lw,Math.round(h*.25),t.c[i===0?1:0],rnd()<.2?0:i===0?.6:.7)}
       const a=sd<0?cx-in1-1:cx+in0-1;ftCourse(g,a,y0+Math.round(h*.45),bw+2);ftCourse(g,a,y1-Math.round(h*.13),bw+2);ftParapet(g,a,y0-4,bw+2,8)}
     // the middle bay: a gabled front with the floor's rose in it, and a door or a row of lancets below
-    const R=[18,14,12,9][i],ry=y0+[34,28,25,21][i];ftR(g,FTC.o,cx-cb-1,y0+2,cb*2+2,h-2);ftR(g,FTC.b,cx-cb,y0+4,cb*2,h-4);
+    const R=[17,13,11,8][i],ry=y0+[33,27,24,20][i];ftR(g,FTC.o,cx-cb-1,y0+2,cb*2+2,h-2);ftR(g,FTC.b,cx-cb,y0+4,cb*2,h-4);
     ftGable(g,cx,y0-[17,15,13,11][i],cb*2,[26,22,19,16][i],FTC.b);
     ftR(g,FTC.c,cx-cb+3,y0+14,2,h-20);ftR(g,FTC.a,cx+cb-5,y0+14,2,h-20);
     ftGlass(g,E,cx-1,y0-[5,5,4,3][i],3,[8,7,6,5][i],t.c[2],.9);
@@ -91,11 +93,11 @@ function ftSpire(s){const HW=150,Hh=590,c=mk(HW*2,Hh),g=c.getContext('2d'),gc=mk
       ftPier(g,cx+sd*hw,y0-4,y1,cw,[y0+Math.round(h*.3),y0+Math.round(h*.64)]);if(i===1&&sd>0){ftR(g,FTC.b,cx+hw-4,y0-9,4,6);ftR(g,FTC.b,cx+hw,y0-7,4,4)}else ftPin(g,cx+sd*hw,y0-4,cw-1,[33,28,24,20][i])}
   }
   // the crown: a tall broach spire, mostly lost in the cloud
-  {const y1=B-396,y0=B-548;for(let r=0;r<y1-y0;r++){const u=r/(y1-y0),hw=Math.max(1,Math.round(25*Math.pow(u,1.12)));ftR(g,FTC.o,cx-hw-1,y0+r,hw*2+2,1);ftR(g,FTC.a,cx-hw,y0+r,hw*2,1);ftR(g,FTC.d,cx-hw,y0+r,Math.max(1,hw*.3|0),1);ftR(g,FTC.b,cx-hw*.2|0,y0+r,Math.max(1,hw*.35|0),1);if(r%11===6&&hw>2){ftR(g,FTC.d,cx-hw-3,y0+r-1,3,2);ftR(g,FTC.c,cx+hw,y0+r-1,3,2)}}
+  {const y1=B-346,y0=B-492;for(let r=0;r<y1-y0;r++){const u=r/(y1-y0),hw=Math.max(1,Math.round(21*Math.pow(u,1.12)));ftR(g,FTC.o,cx-hw-1,y0+r,hw*2+2,1);ftR(g,FTC.a,cx-hw,y0+r,hw*2,1);ftR(g,FTC.d,cx-hw,y0+r,Math.max(1,hw*.3|0),1);ftR(g,FTC.b,cx-hw*.2|0,y0+r,Math.max(1,hw*.35|0),1);if(r%11===6&&hw>2){ftR(g,FTC.d,cx-hw-3,y0+r-1,3,2);ftR(g,FTC.c,cx+hw,y0+r-1,3,2)}}
     for(const[y,w,h]of[[y1-28,3,16],[y1-56,3,13],[y1-80,3,9]])ftGlass(g,E,cx-1,y,w,h,G.opal,.9);
     ftR(g,FTC.r,cx-1,y0-18,2,20);ftR(g,FTC.r,cx-5,y0-12,10,2)}
   // chains slung from the second tier out to the piers
-  for(const[x0,y0,x1,y1,s2]of[[cx-60,B-222,cx-103,B-190,16],[cx+60,B-214,cx+103,B-190,20]])for(let k=0;k<=40;k++){const u=k/40,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u+Math.sin(u*3.14159)*s2;ftR(g,k%2?FTC.o:FTC.c,x,y,k%2?1:2,1)}
+  for(const[x0,y0,x1,y1,s2]of[[cx-54,B-198,cx-97,B-174,15],[cx+54,B-190,cx+97,B-174,19]])for(let k=0;k<=40;k++){const u=k/40,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u+Math.sin(u*3.14159)*s2;ftR(g,k%2?FTC.o:FTC.c,x,y,k%2?1:2,1)}
   // light: moon on the left edge of everything that stands clear, and cyan up off the water in three steps
   const d=g.getImageData(0,0,HW*2,Hh),p=d.data,W=HW*2,rim=v2rgb('#a9b3d8'),rim2=v2rgb('#5b698f'),cy=v2rgb('#1f8fa8'),mg=v2rgb('#8a2a5c');
   for(let y=0;y<Hh;y++){const up=B-y,k=up<96?Math.round((1-up/96)*7)/7*.36:0;let on=0;for(let x=0;x<W;x++){const i=(y*W+x)*4,a=p[i+3]>0;
@@ -113,13 +115,13 @@ function ftSkyBake(W,Hh,mx,my,mr,hz,up){const c=mk(W,Hh),f=mk(W,Hh),g=c.getConte
       const cl=n1(x/150+9,y/26)*.55+n2(x/62,y/11)*.32+n3(x/27,y/6)*.13,dm=Math.hypot(x-mx,(y-my)*1.06)/mr,halo=dm<1?3:Math.max(0,3.1-(dm-1)*1.75);
       const t=v+halo*(.55+.4*cl)+(cl-.5)*4.4,k=Math.max(0,Math.min(N-1,Math.floor(t))),i=y*W+x;p[i]=A[k];q[i]=F[Math.min(N-1,k+(cl>.56?1:0))]}}
   g.putImageData(d,0,0);h.putImageData(e,0,0);const r=ftRnd(3);for(let i=0;i<W/6;i++){const x=r()*W|0,y=r()*Hh*.34|0;if(p[y*W+x]===A[0]||p[y*W+x]===A[1])ftR(g,r()<.25?'#aab4d6':'#3e4a70',x,y,1,1)}return[c,f]}
-function ftMoonBake(r){const c=mk(r*2+2,r*2+2),g=c.getContext('2d'),n=ftNoise(5),n2=ftNoise(8);const T=['#e9e6f2','#d5d0e4','#b9b2cf','#9a92b8'];
-  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const dx=x-r-.5,dy=y-r-.5,d=Math.hypot(dx,dy);if(d>r)continue;const m=n(x/r*2.3+4,y/r*2.3)*.7+n2(x/r*5,y/r*5)*.3;let k=m>.62?2:m>.5?1:0;
-      if((dx*.75+dy*.6)/r>.62)k=Math.min(3,k+1);ftR(g,T[k],x,y,1,1)}return c}
+function ftMoonBake(r){const c=ftBuf(r*2+2,r*2+2),n=ftNoise(5),n2=ftNoise(8);const T=['#e9e6f2','#d5d0e4','#b9b2cf','#9a92b8'];
+  for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){const dx=x-r-.5,dy=y-r-.5,d=Math.hypot(dx,dy);if(d>r)continue;const m=n(x/r*2.3+4,y/r*2.3)*.7+n2(x/r*5,y/r*5)*.3;let k=m>.62?2:m>.5?1:0;
+      if((dx*.75+dy*.6)/r>.62)k=Math.min(3,k+1);c.B(T[k],x,y)}return c.done()}
 // a bank of cloud with a flat lit top: thresholded noise, three tones
-function ftCloudBake(W,h,sd,cols,th=.5,sx=70,sy=9,ceil){const c=mk(W,h),g=c.getContext('2d'),n=ftNoise(sd),n2=ftNoise(sd+1),per=W/sx;const f=(x,y)=>{// wraps at W
+function ftCloudBake(W,h,sd,cols,th=.5,sx=70,sy=9,ceil){const c=ftBuf(W,h),n=ftNoise(sd),n2=ftNoise(sd+1),per=W/sx;const f=(x,y)=>{// wraps at W
     const u=x/W,a=n(u*per,y/sy)*.68+n2(u*per*2.6,y/sy*2)*.32,b=n((u+1)*per,y/sy)*.68+n2((u+1)*per*2.6,y/sy*2)*.32,k=Math.max(0,(u-.8)/.2);return a*(1-k)+(k?n((u-1)*per,y/sy)*.68+n2((u-1)*per*2.6,y/sy*2)*.32:0)*k};
-  for(let y=0;y<h;y++){const env=ceil?(y<h*.34?.3+y/h*4.1:1.7-(y-h*.34)/(h*.66)*1.55):1-Math.pow(Math.abs(y/h*2-1),2.2);for(let x=0;x<W;x++){let v=f(x,y)*env;if(ceil&&y>h*.3&&y<h*.62)v=Math.max(v,th+.06);if(v<th)continue;const up=ceil&&y<h*.36?1:f(x,y+(ceil?2:-2))*(ceil?env-.03:env);ftR(g,up<th?cols[0]:v>th+.13?cols[2]:cols[1],x,y,1,1)}}return c}
+  for(let y=0;y<h;y++){const env=ceil?(y<h*.34?.3+y/h*4.1:1.7-(y-h*.34)/(h*.66)*1.55):1-Math.pow(Math.abs(y/h*2-1),2.2);for(let x=0;x<W;x++){let v=f(x,y)*env;if(ceil&&y>h*.3&&y<h*.62)v=Math.max(v,th+.06);if(v<th)continue;const up=ceil&&y<h*.36?1:f(x,y+(ceil?2:-2))*(ceil?env-.03:env);c.B(up<th?cols[0]:v>th+.13?cols[2]:cols[1],x,y)}}return c.done()}
 
 /* the drowned city: a row of flat silhouettes, each layer one tone with a thin lit edge and a few lit windows */
 function ftCity(W,h,sd,col,edge,o={}){const c=mk(W,h),g=c.getContext('2d'),rnd=ftRnd(sd),lit=o.lit||[],B=h;let x=-12*rnd(),last='';
@@ -146,9 +148,9 @@ function ftCity(W,h,sd,col,edge,o={}){const c=mk(W,h),g=c.getContext('2d'),rnd=f
 /* water: the mirrored scene, stretched and broken into horizontal strokes, baked as a short loop */
 function ftWaterBake(src,W,h,hz,frames,gleam){const out=[],sd=src.getContext('2d').getImageData(0,0,W,src.height).data,deep=v2rgb('#04060d'),n=ftNoise(61);
   for(let f=0;f<frames;f++){const c=mk(W,h),g=c.getContext('2d'),d=g.createImageData(W,h),p=d.data,ph=f/frames*6.28318;
-    for(let y=0;y<h;y++){const u=y/h,far=1-u,sy=hz-2-Math.round(y*(1.15+u*1.4)),amp=.6+u*5,row=ftNoise(100+y),len=5+u*24;
-      const keep=.86-.5*u;for(let x=0;x<W;x++){const i=(y*W+x)*4;
-        const w=Math.round(Math.sin(y*.9+ph+Math.sin(x*.02+y*.31)*1.5)*amp),st=row(x/len+ph*0+Math.cos(ph+y*1.7)*.35,3.5);
+    for(let y=0;y<h;y++){const u=y/h,far=1-u,sy=hz-2-Math.round(y*(1.15+u*1.4)),amp=.6+u*5,ry=y*1.37+.5,len=5+u*24;
+      const keep=.86-.5*u,wob=Math.cos(ph+y*1.7)*.35;for(let x=0;x<W;x++){const i=(y*W+x)*4;
+        const w=Math.round(Math.sin(y*.9+ph+Math.sin(x*.02+y*.31)*1.5)*amp),st=n(x/len+y*7.31+wob,ry);
         let r=deep[0],G=deep[1],b=deep[2];if(st<keep&&sy>=0){const X=Math.max(0,Math.min(W-1,x+w)),j=(sy*W+X)*4,k=(.62*far+.2)*(st<keep*.55?1:.7);r=deep[0]+(sd[j]-deep[0])*k;G=deep[1]+(sd[j+1]-deep[1])*k;b=deep[2]+(sd[j+2]-deep[2])*k*1.08}
         p[i]=r;p[i+1]=G;p[i+2]=b;p[i+3]=255}}
     g.putImageData(d,0,0);out.push(c)}
@@ -171,7 +173,7 @@ function ftGrave(g,x,y,z,kind){const P=FT_GR[z],[w,h]=FT_GS[z],L=Math.round(x-w/
 
 /* the whole scene for one size of canvas. o: {best, graves, art(code) -> image or null, port} */
 function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz):Math.round(H*.765),scx=port?W/2|0:Math.round(W*(o.sx||.735)),EX=o.ex||0,rnd=ftRnd(9);
-  const mr=port?Math.round(W*.27):Math.round(Math.min(74,H*.19)),mx=port?scx-W*.17|0:scx-Math.round(mr*1.42),my=port?Math.round(hz*.44):Math.round(hz*.33);
+  const mr=port?Math.round(W*.27):Math.round(Math.min(74,H*.19)),mx=port?scx-W*.17|0:scx-Math.round(mr*1.42),my=port?Math.round(hz*.44):Math.round(hz*.365);
   const S={W,H,hz,scx,t0:null,L:{}},L=S.L;
   [L.sky,L.hot]=ftSkyBake(WW,H+Math.ceil(EX*.3),mx+M,my+Math.ceil(EX*.3),mr,hz,Math.ceil(EX*.3));S.skyUp=Math.ceil(EX*.3);
   L.moon=ftMoonBake(mr);L.cA=ftCloudBake(WW,Math.round(mr*.95),41,['#6a4a72','#2c2450','#1a1a38'],.46);S.cAy=my+mr*.02|0;
@@ -185,7 +187,7 @@ function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz
   const st=mk(W,hz),sg=st.getContext('2d');sg.drawImage(L.sky,-M,-S.skyUp);sg.drawImage(L.moon,mx-mr,my-mr);sg.drawImage(L.cA,-M,S.cAy);sg.drawImage(L.far,-M,hz-120);sg.drawImage(L.near,-M,hz-150);sg.drawImage(L.sp,S.spx,S.spy);sg.globalCompositeOperation='lighter';sg.globalAlpha=.7;sg.drawImage(L.gl,S.spx,S.spy);
   S.wh=Math.min(H-hz,port?150:120);S.water=ftWaterBake(st,W,S.wh,hz,o.lite?4:6);
   // mist along the waterline: cyan off the water, flat steps
-  L.mist=ftCloudBake(WW,26,71,['rgba(94,190,205,.20)','rgba(52,130,155,.24)','rgba(40,104,134,.30)'],.3,60,9);
+  L.mist=ftCloudBake(WW,26,71,['rgba(94,190,205,.16)','rgba(52,130,155,.18)','rgba(40,104,134,.22)'],.3,60,9);
   // rain, one tile
   {const c=L.rain=mk(160,160),q=c.getContext('2d');for(let i=0;i<34;i++){const x=rnd()*160|0,y=rnd()*160|0,n=4+rnd()*6|0;q.fillStyle=rnd()<.3?'rgba(170,190,235,.26)':'rgba(130,150,205,.17)';for(let k=0;k<n;k++){q.fillRect((x-(k/4|0)+160)%160,(y+k)%160,1,1)}}}
   // the shore and its graves: a low bank, higher at the corners, with a nearer lip below it
@@ -202,14 +204,14 @@ function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz
     band(T,'#080c16','#4f8ba6','#33415f',9);plant(0);band(T2,'#060911','#26475a','#1b2438',12);plant(1);band(T3,'#04060b','#182d3b','#111827',15);plant(2)
     S.graves.sort((a,b)=>a.z-b.z)}
   // the drowned saint, from the game's own kit
-  const hd=!o.nohead&&o.art&&o.art('S01');if(hd){const c=L.head=mk(hd.width,hd.height),q=c.getContext('2d');if(o.headFlip){q.translate(hd.width,0);q.scale(-1,1)}q.drawImage(hd,0,0);q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.3;ftR(q,'#0d1430',0,0,c.width,c.height);for(let k=0;k<5;k++){q.globalAlpha=.06;ftR(q,'#1f8fa8',0,c.height*(.42+k*.08),c.width,99)}q.globalAlpha=1;q.globalCompositeOperation='source-over';
+  const hd=o.art&&o.art(port?'S07':'S01');if(hd){const c=L.head=mk(hd.width,hd.height),q=c.getContext('2d');if(o.headFlip){q.translate(hd.width,0);q.scale(-1,1)}q.drawImage(hd,0,0);q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.3;ftR(q,'#0d1430',0,0,c.width,c.height);for(let k=0;k<5;k++){q.globalAlpha=.06;ftR(q,'#1f8fa8',0,c.height*(.42+k*.08),c.width,99)}q.globalAlpha=1;q.globalCompositeOperation='source-over';
     const d=q.getImageData(0,0,c.width,c.height),p=d.data;for(let x=0;x<c.width;x++)for(let y=0,on=0;y<c.height&&on<1;y++){const i=(y*c.width+x)*4;if(p[i+3]>99){p[i]=168;p[i+1]=180;p[i+2]=216;on=1}}q.putImageData(d,0,0);
-    S.hx=port?Math.round(W*(o.hx||-.12)):Math.round(W*.375);S.hy=Math.round(port?hz+o.hy-c.height*.8:H*.87-c.height*.8);S.hc=Math.round(c.height*.8)}
+    const k=port?.86:.8;S.hx=port?Math.round(W*.045):Math.round(W*.375);S.hy=Math.round((port?hz+o.hy:H*.87)-c.height*k);S.hc=Math.round(c.height*k)}
   // a dropship, and the beam under it
   L.ship=v2px(['........aaaaaaa.........','.....aaabbbbbbbaaa......','..aaabbbbbbbbbbbbbaaaa..','aabbbccbbccbbccbbbbbbbaa','.aaabbbbbbbbbbbbbbbbaaa.','...aa.aaaaaaaaaaaa.aa...','..r....aaa....aaa....r..'],{a:'#05070d',b:'#151b2c',c:'#ffb21e',r:'#ff2e88'});
   {const c=L.beam=mk(60,150),q=c.getContext('2d');for(let y=0;y<150;y++){const w=3+y*.3;ftR(q,'rgba(150,220,235,.07)',30-w-y*.08,y,w*2,1);ftR(q,'rgba(170,235,245,.09)',30-w*.5-y*.08,y,w,1)}}
-  L.boat=v2px(['......l.....','......a.....','.....aa..h..','.....a..aa..','.....a..aa..','aaaaaaaaaaaa','.aaaaaaaaaa.'],{a:'#04060c',l:'#ffe2a0',h:'#04060c'});
-  S.M=M;S.mx=mx-mr;S.my=my-mr;S.port=port;S.bx=port?W*.78:scx-W*.2;S.by=hz+(port?20:13);S.rm=o.still;S.fl=0;S.nf=0;S.sh=-1;S.ns=0;return S}
+  L.boat=v2px(['......l.....','......a.....','.....aa..h..','.....a..aa..','.....a..aa..','rrrrrrrrrrrr','.aaaaaaaaaa.'],{a:'#04060c',r:'#4f7f9a',l:'#ffe2a0',h:'#04060c'});
+  S.M=M;S.mx=mx-mr;S.my=my-mr;S.port=port;S.bx=port?W*.7:scx+W*.07;S.by=hz+(port?20:15);S.rm=o.still;S.fl=0;S.nf=0;S.sh=-1;S.ns=0;return S}
 
 /* one frame. t in seconds, cam: how far the view is tilted up (art px), px: pointer drift -1..1 */
 function ftDraw(g,S,t,cam=0,px=0){const{W,H,hz,M,L}=S,wrap=(im,x,y)=>{const w=im.width;x=((x%w)+w)%w;g.drawImage(im,x-w|0,y|0);if(x<W)g.drawImage(im,x|0,y|0)};
@@ -222,6 +224,8 @@ function ftDraw(g,S,t,cam=0,px=0){const{W,H,hz,M,L}=S,wrap=(im,x,y)=>{const w=im
   g.drawImage(L.near,dx(.65)-M,hz-150+dy(.85));
   const sx=S.spx+dx(1),sy=S.spy+dy(1);g.drawImage(L.sp,sx,sy);
   g.globalCompositeOperation='lighter';g.globalAlpha=.42+.08*Math.sin(t*.7);g.drawImage(L.bloom,sx,sy);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  // birds round the second tier, for scale
+  for(let i=0;i<6;i++){const a=t*(.22+i*.013)+i*1.05,r=62+i*9,x=S.scx+Math.cos(a)*r+dx(1)|0,y=hz-(S.port?176:168)+Math.sin(a)*(7+i*2)+i*5+Math.sin(t*.7+i)*3+dy(1)|0,f=(t*5+i*1.7|0)%3;g.fillStyle=Math.sin(a)>0?(x>S.scx-60&&x<S.scx+60?'#8290b5':'#04050a'):'#4a5678';if(Math.sin(a)<-.15&&Math.abs(Math.cos(a))*r<60)continue;g.fillRect(x-2,y-(f===0),2,1);g.fillRect(x+1,y-(f===0),2,1);g.fillRect(x,y+(f===2?-1:0),1,1)}
   wrap(L.cB,t*1.8+dx(1.1)+W*.4,-14-L.cB.height/3+dy(1.05));
   const wy=hz+dy(1),f=S.rm?0:(t*5|0)%S.water.length;g.drawImage(S.water[f],0,wy);if(wy+S.wh<H)ftR(g,'#04060d',0,wy+S.wh,W,H-wy-S.wh);
   wrap(L.mist,-t*1.6+dx(1),wy-19);
@@ -249,8 +253,8 @@ function v2Skin(){const C=V2.C;
   // crest: a gable with a little lit rose, over the middle of a panel's top bar
   v2Var('crest',v2Cv(46,26,(R,g)=>{ftGable(g,23,9,40,17,FI.b,{o:FI.o,e:FI.r,c:FI.d,r:FI.R});const m=['..ooooo..','.oaacaao.','oaccoccao','oacoooaco','occoooacc'.slice(0,9),'oacoooaco','oaccoccao','.oaacaao.','..ooooo..'],K={o:FI.o,a:C.cobalt,c:C.cyan};m.forEach((r,y)=>[...r].forEach((q,x)=>{if(K[q])R(K[q],18+x,13+y)}));R(C.amber,21,16,3,3);R('#ffe9b0',22,17);R(FI.o,0,25,46,1)}));
   // plates: dark iron, iron lit, sunk well. Slice 7
-  const plate=(face,hi,lo,rim)=>v2Cv(24,24,R=>{R(FI.o,0,0,24,24);R(FI.o,1,0,22,24);R(rim,1,1,22,22);R(FI.a,2,22,21,1);R(FI.a,22,2,1,21);R(FI.o,2,2,20,20);R(face,3,3,18,18);R(hi,3,3,18,1);R(hi,3,4,1,16);R(lo,3,20,18,1);R(lo,20,4,1,17);for(const[x,y]of[[4,4],[18,4],[4,18],[18,18]]){R(FI.o,x,y,2,2);R(rim,x,y)}});
-  v2Var('plate',plate('#131a28','#2a3650','#0a0e17',FI.e));v2Var('plateHi',plate('#1d2740','#4b6190','#0f1524',FI.R));
+  const plate=(face,hi,lo,rim,riv=1)=>v2Cv(24,24,R=>{R(FI.o,0,0,24,24);R(FI.o,1,0,22,24);R(rim,1,1,22,22);R(FI.a,2,22,21,1);R(FI.a,22,2,1,21);R(FI.o,2,2,20,20);R(face,3,3,18,18);R(hi,3,3,18,1);R(hi,3,4,1,16);R(lo,3,20,18,1);R(lo,20,4,1,17);if(riv)for(const[x,y]of[[4,4],[18,4],[4,18],[18,18]]){R(FI.o,x,y,2,2);R(rim,x,y)}});
+  v2Var('plate',plate('#131a28','#2a3650','#0a0e17',FI.e));v2Var('chip',plate('#131a28','#2a3650','#0a0e17',FI.e,0));v2Var('chipHi',plate('#1d2740','#4b6190','#0f1524',FI.R,0));v2Var('plateHi',plate('#1d2740','#4b6190','#0f1524',FI.R));
   v2Var('well',v2Cv(16,16,R=>{R(FI.d,0,0,16,16);R(FI.a,0,0,16,1);R(FI.a,0,0,1,16);R(FI.o,1,1,14,14);R('#060910',2,2,12,12);R('#0c1220',2,13,12,1)}));
   // glass: the frame and its light and shade; the colour itself is the element's background. Slice 7
   const glass=(rim,hot)=>v2Cv(24,24,R=>{R(FI.o,0,0,24,24);R(rim,1,1,22,22);R(FI.a,2,22,21,1);R(FI.a,22,2,1,21);R(FI.o,2,2,20,20);R('#000',3,3,18,18);}),
@@ -269,7 +273,7 @@ function v2Skin(){const C=V2.C;
   // round bosses for thumbs: d across, an iron ring round a dark or a lit face
   const boss=(d,face,rim,lit)=>v2Cv(d,d,R=>{const m=(d-1)/2;for(let y=0;y<d;y++)for(let x=0;x<d;x++){const dx=x-m,dy=y-m,r=Math.hypot(dx,dy),R0=d/2;if(r>R0-.1)continue;const up=(dx+dy)<-R0*.3,dn=(dx+dy)>R0*.5;let c;
       if(r>R0-1.2)c=FI.o;else if(r>R0-2.3)c=up?rim[2]:dn?rim[0]:rim[1];else if(r>R0-4)c=up?rim[1]:dn?FI.a:rim[0];else if(r>R0-5.1)c=FI.o;else{c=face[1];if(up&&r>R0-7.2)c=face[2];if(dn&&r>R0-7.6)c=face[0]}R(c,x,y)}
-    if(d>=26)for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8,x=Math.round(m+Math.cos(a)*(d/2-2.6)-.5),y=Math.round(m+Math.sin(a)*(d/2-2.6)-.5);R(FI.o,x,y,2,2);R(FI.R,x,y)}});
+    });
   const iron=[FI.b,FI.d,FI.r],hot=[FI.c,FI.e,FI.R];
   v2Var('fire',boss(40,['#c96f12','#ffae1c','#ffdc86'],hot));v2Var('fireOn',boss(40,['#ffae1c','#ffdc86','#fff3cf'],hot));
   v2Var('jump',boss(28,['#0c111c','#161e2f','#26324b'],iron));v2Var('jumpOn',boss(28,['#26324b','#3a4a6c','#5a6e98'],hot));
@@ -364,7 +368,7 @@ function v2Win(o,w,h){const col=o.rar?FT_RC[o.rar]||FT_KC.mod:(o.kind==='oath'||
   let iw=w-fr*2,ih=h-fr*2,x0=fr,y0=fr;
   if(big){const b=mk(iw,ih),p=b.getContext('2d');ftLan(p,'#a31b36',0,0,iw,ih);p.globalCompositeOperation='source-atop';for(let y=0,k=0;y<ih;y+=8,k++){ftR(p,k%2?'#c9922a':'#a31b36',0,y,iw,8);ftR(p,k%2?'#f0c766':'#e0274f',0,y+1,iw,2);ftR(p,'#04050a',0,y+7,iw,1)}g.drawImage(b,x0,y0);
     ftLan(g,'#04050a',x0+bw-2,y0+bw-1,iw-bw*2+4,ih-bw*2+3);iw-=bw*2;ih-=bw*2;x0+=bw;y0+=bw}
-  const two=o.weapon&&big,cx=iw>>1,R=Math.round(iw*(big?.37:.4)),cy=two?ih-Math.round(iw*.5)-R-3:big?Math.round(ih*.5):Math.round(ih*.53);
+  const two=o.weapon&&big&&!!ftG(o.id),cx=iw>>1,R=Math.round(iw*(big?.37:.4)),cy=two?ih-Math.round(iw*.5)-R-3:big?Math.round(ih*.5):Math.round(ih*.53);
   g.drawImage(ftQuarry(iw,ih,cx,cy,R,col,{rays:o.rar==='Legendary'||o.kind==='oath'||o.kind==='wrath'?(big?2:1):0},big?10:8),x0,y0);
   // the roundel: a ring of small panes round a dark ground
   const X=x0+cx,Y=y0+cy,rg=big?5:0,n=16,pale=ftMix('#fff4d8',col,.12),gr=ftMix('#05070d',col,.16),gr2=ftMix('#05070d',col,.3);
@@ -388,13 +392,14 @@ function v2Lans(box,tm){const gaunt=!!(S.cfg&&S.cfg.gaunt),foe=gaunt&&GT&&tm===G
 // the floor's objective, under your squad. Takes the text the canvas used to draw
 function v2Obj(s){let el=$('#v2obj');const box=$('#tl');if(!s){if(el)el.remove();return}if(!el||el.parentNode!==box){if(el)el.remove();el=document.createElement('div');el.id='v2obj';box.append(el);el._s=''}
   if(el._s===s)return;el._s=s;const p=s.split(' · '),low=x=>{x=x.toLowerCase();return x.replace(/^floor (\d)\/(\d)$/,'Floor $1 of $2').replace(/\bbellwarden\b/,'Bellwarden').replace(/\bprior\b/,'Prior').replace(/ hp\b/,' HP')};
-  const a=low(p[0]||''),b=p.slice(1).map((x,i)=>{x=low(x);return i?x:x[0].toUpperCase()+x.slice(1)});el.replaceChildren(Object.assign(document.createElement('b'),{textContent:b[0]||a}),Object.assign(document.createElement('span'),{textContent:b.slice(1).join(', ')||a}));el.title=a}
+  const a=low(p[0]||'').replace(/ of \d$/,''),b=p.slice(1).map((x,i)=>{x=low(x);return i?x:x[0].toUpperCase()+x.slice(1)});el.replaceChildren(Object.assign(document.createElement('b'),{textContent:[a,b[0]].filter(Boolean).join(', ')}),Object.assign(document.createElement('span'),{textContent:b.slice(1).join(', ')}))}
 /* ---- reward cards: the window at the head of the card, then what it is and what it does ---- */
 const v2Tall=()=>innerWidth>=760&&innerHeight>=600;
-function v2Card(b,kind,rar,p){p=p||{};const st=p.mod&&p.id?['mortar','frag','rail'].find(s=>String(p.id).startsWith(s)):null,raw=String(p.id||''),id=st?raw.slice(st.length):raw.replace(/^(oath|doc)/,'');
+function v2Card(b,kind,rar,p){p=p||{};const FN={Mend:'med',Rally:'conscript',Ceramite:'ceramite','Field dressing':'rites'},nm=gtTxt(p.name)||'';if(!p.id&&!p.mod){const w=ARS.find(w=>nm===w.name||nm.startsWith(w.name+' ×'));p=Object.assign({},p,w?{weapon:w.id}:{glyph:FN[nm]||p.glyph});b.classList.add('same')}
+  const st=p.mod&&p.id?['mortar','frag','rail'].find(s=>String(p.id).startsWith(s)):null,raw=String(p.id||''),id=st?raw.slice(st.length):raw.replace(/^(oath|doc)/,'');
   const wid=st||(/^a/.test(raw)&&WP[raw.slice(1)]?raw.slice(1):WP[raw]?raw:p.weapon||null),o={kind,id:FT_GLYPH[id]?id:p.glyph||'',rar:rar&&rar.n,weapon:wid};
   b.classList.add('v2card');if(rar)b.classList.add('r-'+rar.n.toLowerCase());b.style.setProperty('--gc',rar?FT_RC[rar.n]||'#8f9a94':FT_KC[kind]||'#7d8aa6');
-  const pic=document.createElement('span');pic.className='v2pic';pic.setAttribute('aria-hidden','true');const draw=()=>{const big=v2Tall(),c=big?v2Win(o,104,146):v2Win(o,44,60);c.style.width=c.width*2+'px';c.style.height=c.height*2+'px';pic.replaceChildren(c)};o.again=draw;draw();b.prepend(pic);
+  const pic=document.createElement('span');pic.className='v2pic';pic.setAttribute('aria-hidden','true');const draw=()=>{const big=v2Tall(),c=big?v2Win(o,104,innerHeight<800?132:146):v2Win(o,44,60);c.style.width=c.width*2+'px';c.style.height=c.height*2+'px';pic.replaceChildren(c)};o.again=draw;draw();b.prepend(pic);
   const k=b.querySelector('.gtk');if(k)k.textContent=(GT_KINDS[kind]||{}).n||'';if(kind==='oath'||kind==='doc')b.classList.add('same')}
 /* ---- the run record: best floor, wins, runs, and everyone who fell. Other modules extend the same object ---- */
 function v2Run(){let o=null;try{o=JSON.parse(localStorage.getItem('gs2-run')||'null')}catch(e){}if(!o||typeof o!=='object')o={};return Object.assign({best:0,wins:0,runs:0},o,{graves:Array.isArray(o.graves)?o.graves:[]})}
@@ -411,7 +416,7 @@ function ftSize(){const cw=innerWidth,ch=innerHeight,dpr=window.devicePixelRatio
 function ftBuild(){const z=ftSize(),r=v2Run(),key=[z.W,z.H,z.k].join();if(FT.S&&key===FT.key&&!FT.stale)return;
   const same=FT.S&&key===FT.key;FT.key=key;FT.stale=false;const cv=FT.cv||(FT.cv=$('#ftCv'));cv.width=z.W;cv.height=z.H;cv.style.width=z.W*z.k+'px';cv.style.height=z.H*z.k+'px';FT.g=cv.getContext('2d',{alpha:false});FT.k=z.k;
   const art=c=>{try{return typeof labArt!=='undefined'&&labArt.has(c)?labArt.get(c).frames[0].body:null}catch(e){return null}};
-  FT.S=ftScene(z.W,z.H,z.port?{port:true,hz:.5,shore:Math.round(z.H*.11),ceil:Math.round(z.H*.15),hx:-.2,hy:22,best:r.best,graves:r.graves,art,ex:200,still:false}:{best:r.best,graves:r.graves,art,ex:240,still:false});
+  FT.S=ftScene(z.W,z.H,z.port?{port:true,hz:.5,shore:Math.round(z.H*.11),ceil:Math.round(z.H*.15),hy:30,best:r.best,graves:r.graves,art,ex:200,still:false}:{best:r.best,graves:r.graves,art,ex:240,still:false});
   if(!same)FT.S.sh=-1;
   const G=FT.S.graves.filter(e=>e.n);cv.setAttribute('aria-label','The Spire at night, over black water.'+(G.length?' Graves on the shore: '+G.map(e=>e.n).join(', ')+'.':''));
   const b=$('#ftBest');b.hidden=!r.runs;b.textContent=r.wins?`Reached the top ${r.wins===1?'once':r.wins+' times'}`:`Best climb: floor ${Math.max(1,r.best)} of ${typeof GT_STAGES==='number'?GT_STAGES:4}`}
@@ -439,5 +444,9 @@ function v2Front(){v2Skin();const ov=$('#ov'),menu=$('#ftMenu');
   addEventListener('keydown',e=>{if(ov.hidden||ftModal()||S.phase!=='title')return;const L=ftItems();if(!L.length)return;FT.skip=true;let i=L.findIndex(b=>b.classList.contains('sel'));const c=e.code;
     if(c==='ArrowDown'||c==='ArrowUp'||c==='KeyS'||c==='KeyW'){e.preventDefault();e.stopPropagation();i=(i+(c==='ArrowDown'||c==='KeyS'?1:-1)+L.length)%L.length;L[i].focus({preventScroll:true})}
     else if((c==='Enter'||c==='Space')&&!(document.activeElement&&document.activeElement.closest('#ov button'))){e.preventDefault();(L[i]||L[0]).click()}},true);
-  ftSel($('#goAscent'))}
+  // the result is as big as its own width allows
+  const k=$('#eKick'),fit=()=>{const w=Math.min(innerWidth-28,920);k.style.fontSize=([129,86,64.5,53.75,43].find(z=>z<=Math.min(innerHeight<480?70:140,innerWidth<700?90:140,w/(Math.max(5,k.textContent.length)*.47)))||43)+'px'};new MutationObserver(fit).observe(k,{childList:true,characterData:true,subtree:true});addEventListener('resize',fit);
+  ftSel($('#goAscent'));
+  // the squad chips hang under the left column, whatever it holds
+  const tl=$('#tl');new ResizeObserver(()=>{document.documentElement.style.setProperty('--tlh',Math.round(tl.getBoundingClientRect().bottom)+'px')}).observe(tl)}
 function v2WinW(){const w=innerWidth>=760?Math.min(440,(innerHeight-(innerHeight<480?70:170))*.664):Math.min(340,innerWidth-70,(innerHeight-424)*.664);document.documentElement.style.setProperty("--ww",Math.round(w)+"px");return Math.round(w)}
