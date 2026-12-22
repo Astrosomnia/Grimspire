@@ -3,7 +3,7 @@ Usage from python: from gs import *; with G() as g: g.battle(23); g.shot('a.png'
 import sys,os,time,threading,http.server,socketserver,functools,base64
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-ROOT='/home/claude/grimspire'
+ROOT=str(Path(__file__).resolve().parents[2])
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
     def do_GET(self):
@@ -17,8 +17,8 @@ class H(http.server.SimpleHTTPRequestHandler):
         return super().do_GET()
 class T(socketserver.ThreadingMixIn,http.server.HTTPServer):daemon_threads=True
 class G:
-    def __init__(s,w=1366,h=768,phone=False,hash='',game=ROOT+'/index.html',raf=False,dpr=1):
-        s.w,s.h,s.phone,s.hash,s.game,s.raf,s.dpr=w,h,phone,hash,game,raf,dpr
+    def __init__(s,w=1366,h=768,phone=False,hash='',game=None,raf=False,dpr=1):
+        s.w,s.h,s.phone,s.hash,s.game,s.raf,s.dpr=w,h,phone,hash,str(game or ROOT+'/index.html'),raf,dpr
     def __enter__(s):
         s.srv=T(('127.0.0.1',0),functools.partial(H,directory=ROOT));s.srv.game=s.game;s.srv.phone=s.phone
         threading.Thread(target=s.srv.serve_forever,daemon=True).start()
@@ -29,7 +29,7 @@ class G:
         s.p.on('pageerror',lambda e:s.err.append(str(e)))
         s.p.on('console',lambda m:s.err.append('C '+m.text) if m.type=='error' else None)
         import base64 as B
-        F='/home/claude/work/fonts/'
+        F='/home/claude/work/fonts/'  # npm @fontsource packs; without them the page falls back to a system mono
         def ff(fam,wt,path):return "@font-face{font-family:'%s';font-weight:%s;src:url(data:font/woff2;base64,%s) format('woff2')}"%(fam,wt,B.b64encode(open(F+path,'rb').read()).decode())
         import glob
         cp=glob.glob(F+'fontsource-chakra*')[0].split('/')[-1];pi=glob.glob(F+'fontsource-pirata*')[0].split('/')[-1];nr=glob.glob(F+'fontsource-new*')[0].split('/')[-1]
