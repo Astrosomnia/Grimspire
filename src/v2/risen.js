@@ -4,7 +4,7 @@
 const RISEN={col:'#ff7a4a',rgb:[255,108,54],
   pavise:{hp:60,light:.8,
     front:.4,        // share of a blast's damage that gets round the door
-    brace:.36,       // share of its shove
+    brace:.31,       // share of its shove (a plain Mortar shell slides them back; Concussion floors them)
     hard:25,hits:3,  // a hit this hard cracks the door; this many cracks and it's gone
     bash:10,push:255,lift:-125, // the shove: damage, sideways and upward speed
     sp:.62,run:1.15, // rush speed and time against a Peon's
@@ -18,7 +18,7 @@ GT_FOES.prior.more={bh:33,bw:2};
 /* Who turns up. HP and one rush's worth of melee, against 1.0 in brackets:
    Purge 1: 260 HP, 48 + one censer (270, 60) · Purge 2: 320, 46 (300, 48) · Purge 3: 310, 34 + censer (300, 48)
    Hunt 2: 320, 22 (300, 24) · Hunt 3: 310, 10 + censer (300, 24) · Tide 2: 210, 34 (190, 36) · Tide 3: 200, 22 + censer (190, 36) · Boss escort: 170, 22 (150, 24) */
-GT_FIGHTS.purge.foes=st=>st<=1?['peon','acolyte','peon','thurifer','peon','peon']:st===2?['peon','acolyte','pavise','peon','acolyte','peon']:['peon','acolyte','pavise','thurifer','acolyte','peon'];
+GT_FIGHTS.purge.foes=st=>st<=1?['peon','acolyte','peon','peon','thurifer','peon']:st===2?['peon','acolyte','pavise','peon','acolyte','peon']:['peon','acolyte','pavise','thurifer','acolyte','peon'];
 GT_FIGHTS.hunt.foes=st=>st<=2?['prior','peon','acolyte','pavise']:['prior','thurifer','acolyte','pavise'];
 GT_FIGHTS.hunt.waves={every:2,foes:[['peon','peon'],['thurifer','peon'],['pavise','peon']]};
 GT_FIGHTS.tide.foes=st=>st<=2?['peon','acolyte','pavise','peon']:['peon','acolyte','pavise','thurifer'];
