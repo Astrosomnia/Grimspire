@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-22 · Claude · Bigger rose, centred weapon ring, two arsenal stats (branches only)
+
+- **Jarred:** make the rose substantially bigger with wider wedges, at least 180°; centre the third-tier weapon circles in their ring; arsenal shows damage and blast size only, two things at most.
+- **Rose:** spans 180° (-215° to -35°), six 30° wedges, radius up to 185 px (154 px on a 320 px phone so the outer circles stay on screen). The weapon tier is drawn as its own band and every circle (now 46 px) sits on its centre line, kept inside the fan's ends. Gain ×2.4, so the thumb still moves at most 45 px right and 64 px up from the tile.
+- **Arsenal and rose card:** Damage and Blast only (Rapture shows what it takes). Panel heights shrunk to match; the Arm button still never moves.
+- **Checks:** script parses; jsdom: every weapon reachable, all circles on the ring and on screen at 320, 360, 390, 412 px portrait and 844 × 390 landscape. Previews updated. Not tried on a real phone here.
+
 ## 2026-12-22 · Claude · Rose window and arsenal: Jarred's first-try notes (branches only)
 
 - **Jarred:** right side of the rose too far from the thumb (Moth); add light magnetism; a small fade; popup shows the name only; arsenal Arm button mustn't jump; fixed-size panels and cleaner wrapping; rose cards one size in one place; no desktop "click to arm" line.
