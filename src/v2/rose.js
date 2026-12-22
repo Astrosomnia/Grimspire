@@ -58,7 +58,7 @@ function roseKill2(t,aby){S.dead&&S.dead.push(troopers.indexOf(t));const a=S.act
   if(aby)roseFeat('drown',x,y);if(F.k===2)roseFeat('two',x,y);else if(F.k===3){roseFeat('three',x,y);deed('three')}else if(F.k>=4)roseFeat('many',x,y);
   if(F.k>=3)V2R.impact=.085;
   if(t.blood)roseFeat('paid',x,y);
-  if(['melee','saw'].includes(curW().kind)&&S.team===a.team)roseFeat('close',x,y);
+  if(['melee','saw'].includes(curW().kind)&&S.team===a.team&&!aby){roseFeat('close',x,y);if(curW().kind==='saw'&&!t.warden){clawMoment((a.x+t.x)/2,t.y-14,TEAM[a.team].rgb);for(let i=0;i<14;i++)debris(t.x,t.y-14)}}
   const mine=troopers.filter(o=>o.team===a.team);if(mine.length>=3&&mine.filter(o=>o.alive).length===1&&a.alive)roseFeat('last',x,y)}
 
 /* ---- Amen: press fire at the very top of the arc ---- */
