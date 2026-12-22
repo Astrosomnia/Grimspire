@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-22 · Claude · Deluge on the shared controls, Peons that find their way, harder Vigil (branch `claude/ascent-siege-and-climb`, GV 113)
+
+- **Jarred:** don't change controls per level. MP, SP and individual levels should feel like one consistent sandbox: "that's a neat idea in this world that I understand". Loves the tower's look and lighting and would like a whole battle level on one. Vigil sounds too easy.
+- **Rule from now on:** a new level or mode uses the same buttons, aim, weapons and HUD as every other. Leave things out if they can't work; don't remap or replace them.
+- **Deluge:** the remapped keys, relabelled touch buttons and special Breach Charges are gone. Your own arsenal works as usual (hold fire to charge, stand still to shoot, Grapnel, Seraph Pack, mods), in real time with the Tactical Sim's cooldowns. Any blast opens the cracks and throws you. Left out (`ESC_KIT`): things that need a target, a clock or open sky. Opening the arsenal holds the water. **Still different:** you run about three times walking pace, jump a bit higher, and jumping off a wall kicks away from it.
+- **Peons, everywhere:** `gtNavBuild` / `gtNavFrom` give them a real route (walks, stairs, scrambles, drops) instead of a straight line; they had been bunching up a storey above or below. They can also strike past each other instead of queueing. About 9 ms per rush here. This makes the ordinary Ascent floors harder too.
+- **Vigil:** bigger waves, up to 11 alive, claws 17, arrivals where they have a way to you; if you're out of reach they bring gunners, and stranded Peons re-form with the next wave. An idle squad used to finish nearly unhurt; it now loses none to three of its four depending on the map and still survives. Expect more tuning.
+- **Checked:** `ascent.py` desktop and portrait, with new tests that fire, jump, the pack and cracks work as elsewhere. Not played by a person.
+
+---
+
 ## 2026-12-22 · Claude · Peons fixed, plus two new Ascent floors: Deluge and Vigil (branch `claude/ascent-siege-and-climb` off `ascent`, GV 112)
 
 - **Jarred:** Peons are too easy to trap and their hits blur together; wants a real-time escape up a flooding tower (squad = lives, the drowned come back on 15 HP) and a floor where you dig in, then hold, with a sentry gun.

@@ -23,7 +23,7 @@ def game(browser, source, phone=False):
     # Only the test copy exposes the private functions. Keep WebGL same-origin and block network.
     hooks = """window.testAscent={gtStartTest,GT_DEV,gtReward,gtCrate,gtModOffer,GT_MODS,
       gtStart,gtRoutes,gtRail,gtGet,gtBoss,localFrame,gtModLine,gtArsLine,gtFxOf,gtIntroOut,
-      carve,escMove,escBody,escFree,escFoot,DELUGE,SHAFT,VIGIL,vgTap,vgStart,vgSnap,vgMid,get sump(){return sump},set sump(v){sump=v},isRung,isSolid,get H(){return H},gtRoute,gtDoc,gtTake:typeof gtTake==='function'?gtTake:null,ray,detonate,
+      carve,gtNavBuild,gtNavFrom,escMove,escBody,escFree,escFoot,DELUGE,SHAFT,VIGIL,vgTap,vgStart,vgSnap,vgMid,get sump(){return sump},set sump(v){sump=v},isRung,isSolid,get H(){return H},gtRoute,gtDoc,gtTake:typeof gtTake==='function'?gtTake:null,ray,detonate,
       gtGunner:typeof gtGunner==='function'?gtGunner:null,get tpl(){return NS.tpl}};"""
     assert src.count('window.__G={') == 1
     src = src.replace('window.__G={', hooks + 'window.__G={')
@@ -157,7 +157,7 @@ def regression(pg):
       const peons=g.troopers.filter(t=>t.gk==='peon');
       for(const t of g.troopers)if(t!==s.active&&!peons.includes(t))t.alive=false;
       peons.forEach((p,i)=>Object.assign(p,{x:240-i*60,y:299,stag:i===2}));
-      pass();check(s.active.hp<=88&&s.active.hp>=76&&peons[1].x>180&&peons[2].x===120,'rush together, strike in turn, stagger stops one');
+      pass();check(s.active.hp<=88&&s.active.hp>=64&&peons[1].x>180&&peons[2].x===120,'rush together, strike in turn, stagger stops one');
       // (22 Dec) out of a pit, off a ledge, never across a chasm to the sump
       const col=(x0,x1,y)=>{for(let q=y+360;q>=y;q-=30)g.testFlat(x0,x1,q)};
       const lone=(build,at,hero)=>{start(1,'bridge');g.testClear();build();Object.assign(s.active,{x:hero[0],y:hero[1],hp:500,vx:0,vy:0,air:false});
@@ -175,6 +175,11 @@ def regression(pg):
       go();f([],2,0);n=0;while(s.esc.i<1&&++n<4000)f();check(s.esc.lost.length===1,'one drowned');
       const E=s.esc;for(let y=a.tpl.top-1,x=60;x<500;x+=8)if(a.escFree(x,y)&&a.isSolid(x,y+1)){Object.assign(E.b,a.escBody(x,y));break}
       n=0;while(s.phase!=='over'&&++n<400)f();check(gt.roster.length===4&&gt.roster.filter(r=>r.hp===15).length===1,'the drowned come back '+JSON.stringify(gt.roster));
+      // same buttons and arsenal as anywhere: jump jumps, fire draws the weapon in hand, a blast opens a crack, the grapnel hauls
+      go();f([],2,0);const J=32,F=16;for(let i=0;i<20;i++)f();const y0=s.esc.b.y;f([],J,J);for(let i=0;i<8;i++)f([],J);check(s.esc.b.y<y0-20,'jump is jump');for(let i=0;i<60;i++)f();
+      f([['w','frag']]);check(s.weapon[gt.me]==='frag','picks a weapon');const y1=s.esc.b.y;f([],F,F);for(let i=0;i<20;i++)f([],F);check(s.charging&&s.esc.b.y===y1,'fire draws the shot, it does not jump');f();check(g.projs.length===1,'thrown');f();check(s.phase==='aim'&&s.cd.frag>0,'you have your trooper back, frag cooling');
+      const c=a.tpl.cracks.find(c=>!c.open);if(c){g.explode(c.x0+5,c.y1+4,30,0);check(c.open&&!a.isSolid((c.x0+c.x1)>>1,(c.y0+c.y1)>>1),'a blast opens a crack')}
+      const n0=s.ammo[gt.me].jet;f([['w','jet']]);f([],F,F);for(let i=0;i<40;i++)f([],F);check(s.ammo[gt.me].jet===n0-1&&s.esc.b.y<y1-40,'the pack flies '+[n0,s.ammo[gt.me].jet,s.esc.b.y,y1]);
       a.GT_DEV.fight=null;start(1,'bridge');check(a.H===900&&!s.esc,'back to an ordinary map');
     }""")
     # (22 Dec) Vigil: dig in, spend, hold six turns; the Sentinel covers its arc and nothing behind it
@@ -185,7 +190,7 @@ def regression(pg):
       s.prep.sel=0;to(400,340);check(Math.abs(me()[0].x-400)<8,'placed a trooper '+me()[0].x);
       s.prep.sel='sentry';to(620,340);s.prep.sel='mine';to(700,340);s.prep.sel='wall';to(660,340);check(s.prep.pts===1&&g.sentries.length===1,'spent '+s.prep.pts);
       s.prep.sel='sentry';to(640,340);check(g.sentries.length===1,'cannot overspend');for(let i=0;i<70;i++)f();
-      a.vgStart();until(()=>s.phase==='aim'&&s.team===gt.me);check(gt.pend.length===3&&gt.myTurns===1,'first wave on its way');
+      a.vgStart();until(()=>s.phase==='aim'&&s.team===gt.me);check(gt.pend.length===4&&gt.myTurns===1,'first wave on its way');
       const q=g.sentries[0];gt.pend=[];gt.shimmer=false;const mk=x=>{const o={team:gt.foe,name:'T',x,y:354,vx:0,vy:0,hp:200,alive:true,face:1,aim:0,air:false,anim:0,lastPow:{},risen:true,gk:'peon',light:1.6,gtMax:200};g.troopers.push(o);return o};
       const back=mk(q.x-60);for(const t of me())t.x=300;q.f=1;q.a=0;q.turn=-1;const h0=back.hp;for(let i=0;i<120;i++)f();check(back.hp===h0,'nothing behind it');q.f=-1;q.turn=-1;for(let i=0;i<120;i++)f();check(back.hp<h0,'covers its arc '+back.hp);
       go();a.vgStart();until(()=>s.phase==='aim');for(const t of me())t.hp=999;let n=0;while(s.phase!=='over'&&++n<9)pass();check(gt.roster.length&&gt.lift,'held '+n);
@@ -193,7 +198,8 @@ def regression(pg):
     }""")
     # On this Climb the idle squad drowns. Use the starting pack to flee up the steps.
     pg.evaluate("""()=>{
-      const finish=()=>{for(let i=0;i<6&&s.phase==='aim';i++)pass()};
+      // this is about the water: Peons can find their way up now (22 Dec), so they're taken out of it
+      const finish=()=>{for(let i=0;i<6&&s.phase==='aim';i++){for(const o of g.troopers)if(o.gk==='peon')o.alive=false;gt.pend=gt.pend.filter(o=>o.gk!=='peon');pass()}};
       // (21 Dec) the jet route below was recorded on the map before caves were opened round Effigies; keep that map here
       a.GT_DEV.open=false;
       start(3,'climb',41000);finish();

@@ -364,8 +364,8 @@ body.intitle #dbg{display:none}
 #chatBtn svg{width:12px;height:12px}
 #chatBtn.ping{box-shadow:none}#chatBtn.ping:before{border-color:var(--bone)}
 @media(max-width:640px){#tl .bar{margin-right:14px}#tr .bar{margin-left:14px}}
-/* (22 Dec) the Deluge: no guns, no clock, no wind, nobody to fight */
-body.esc :is(#timer,.ui-clock-frame,.ui-wind-slot,#tr,#desk,#bArs,#bFuse,#sAim,#bSwap,#uiContext,#recenter){visibility:hidden!important;pointer-events:none!important}
+/* (22 Dec) the Deluge: no turn clock, no wind indoors, nobody to fight. Everything else is as it always is */
+body.esc :is(#timer,.ui-clock-frame,.ui-wind-slot,#tr,#bSwap,#recenter){visibility:hidden!important;pointer-events:none!important}
 /* END GRIMSPIRE_UI_PASS */
 </style>
 
@@ -813,7 +813,7 @@ const foe=(a,b)=>S.ally?S.ally[a]!==S.ally[b]:a!==b;
 const windAcc=()=>Math.sign(S.wind)*WINDF[Math.min(10,Math.round(Math.abs(S.wind)*10))];
 const aimVec=t=>[Math.cos(t.aim)*t.face,Math.sin(t.aim)];
 const curW=()=>WP[S.weapon[S.team]];
-const ammoOf=(team,w)=>{const k=S.cfg&&S.cfg.gaunt&&gtKit(team);if(k)return k.includes(w.id)?Infinity:0;return w.ammo<0?Infinity:(S.ammo[team][w.id]||0)};
+const ammoOf=(team,w)=>{if(S.esc&&!ESC_KIT.has(w.id))return 0;const k=S.cfg&&S.cfg.gaunt&&gtKit(team);if(k)return k.includes(w.id)?Infinity:0;return w.ammo<0?Infinity:(S.ammo[team][w.id]||0)};
 const hasAmmo=w=>ammoOf(S.team,w)>0||(w.kind==='votive'&&!!votiveOf(S.team));
 const votiveOf=team=>votives.find(v=>v.team===team);
 const useAmmo=w=>{if(w.ammo>=0)S.ammo[S.team][w.id]--};
@@ -3229,7 +3229,7 @@ function winCheck(){if(NS.labTestOn||S.train||S.esc)return false;const g=aliveGr
 function nextSide(f){const o=S.order,n=o.length,i=o.indexOf(f);for(let k=1;k<=n;k++){const g=o[(i+k+n)%n];if(troopers.some(t=>t.alive&&t.team===g))return g}return f}
 function nextTurn(){
   if(S.prep){gtIntro();return}
-  if(S.esc){S.turnN++;S.phase='aim';S.armed=false;S.charging=S.fired=S.ars=false;S.events=[];S.ev=null;S.camSnap=true;S.weapon[S.esc.order[0].team]='rail';escTake();gtIntro();updWeapUI();return}
+  if(S.esc){S.turnN++;S.phase='aim';S.armed=false;S.charging=S.fired=S.ars=false;S.events=[];S.ev=null;S.camSnap=true;escTake();gtIntro();updWeapUI();return}
   statTurnEnd();if(winCheck())return;
   S.turnN++;const ev=[];for(const z of zones)z.left--;zones=zones.filter(z=>z.left>0);
   {const o=S.order,nx=nextSide(S.team);if(o.indexOf(nx)<=o.indexOf(S.team)){S.rnd=(S.rnd||0)+1;if(S.rnd>SD_ROUND)ev.push('rise')}}
@@ -3399,7 +3399,7 @@ function buildArsenal(){
       b.addEventListener('click',()=>{act('w',w.id);closeArsenal()});grid.append(b)}
     sec.append(grid);root.append(sec)}
 }
-function openArsenal(){if(S.esc)return;if(!canPick()||!localTurn())return;buildArsenal();$('#arsenal').hidden=false;act('a',1);LH.clear();LS.x=0;LS.y=0;
+function openArsenal(){if(!canPick()||!localTurn())return;buildArsenal();$('#arsenal').hidden=false;act('a',1);LH.clear();LS.x=0;LS.y=0;
   const sel=$('#agrid .tile[aria-pressed="true"]')||$('#agrid .tile:not(:disabled)');if(sel&&!coarse)sel.focus({preventScroll:true})}
 function navArsenal(code){const tiles=[...document.querySelectorAll('#agrid .tile:not(:disabled)')];if(!tiles.length)return;
   const cur=tiles.includes(document.activeElement)?document.activeElement:(tiles.find(b=>b.getAttribute('aria-pressed')==='true')||tiles[0]);
@@ -3451,7 +3451,7 @@ function shove(o,vx,vy){if(!o.alive||o.warden)return;if(S.cfg&&S.cfg.gaunt){cons
   else if(Math.abs(o.vx)>28){o.skid=true;o.vy=0;if(Math.abs(o.vx)>150){o.down=Math.max(o.down||0,.7);o.downDir=Math.sign(o.vx)}}
   else{o.vx=0;o.vy=0}}
 function hurt(t,d,soft){if(d<=0||!t.alive)return;if(t.warden){t.wdHit=time;if(wardenPartHit(t,d))d=Math.max(1,Math.round(d*WARDEN.part.armour));if(t.wdRage)d=Math.round(d*WARDEN.rage.dmgK)}if(S.cfg&&S.cfg.gaunt){d=gtDmg(t,d);if(d<=0)return}if((NS.labTestOn||S.train==='free')&&t===troopers[0])return;/* (15 Dec, Jarred) building-lab god mode */const was=t.hp;t.hp=Math.max(0,t.hp-d);HITFX.set(t,time);statHurt(t,was-t.hp);if(was>0&&t.hp===0){slowmo(1.4);statKill(t)}sfx('clank');
-  if(!soft&&!S.train&&t===S.active&&(S.phase==='aim'||S.phase==='retreat')){if(S.phase==='aim')texts.push({x:t.x,y:t.y-58,txt:'Turn lost',life:1.6,col:BONE,small:true});S.phase='end';S.charging=false;S.jet=null;S.wait=0}const prev=texts.find(x=>x.who===t&&x.life>.85);if(prev){prev.dmg+=d;prev.txt='-'+prev.dmg;prev.life=1.5}else texts.push({x:t.x,y:t.y-38,txt:'-'+d,life:1.5,col:TEAM[t.team].col,who:t,dmg:d})}
+  if(!soft&&!S.train&&!S.esc&&t===S.active&&(S.phase==='aim'||S.phase==='retreat')){if(S.phase==='aim')texts.push({x:t.x,y:t.y-58,txt:'Turn lost',life:1.6,col:BONE,small:true});S.phase='end';S.charging=false;S.jet=null;S.wait=0}const prev=texts.find(x=>x.who===t&&x.life>.85);if(prev){prev.dmg+=d;prev.txt='-'+prev.dmg;prev.life=1.5}else texts.push({x:t.x,y:t.y-38,txt:'-'+d,life:1.5,col:TEAM[t.team].col,who:t,dmg:d})}
 function deathCam(x,y,d=1.7){S.deathCam={x:clamp(x,20,W-20),y:Math.min(y,sump-10),t:d}}
 const SEWERS_ON=!/(^#|&)nosewers\b/.test(location.hash),SEWER_CHANCE=1,SEW_ROOF=60,DEATH_HOLD=3.2,DEATH_LINGER=1.2;// the hold counts down only once the grave is up (Jarred 12 Nov: the camera left before it rose) // a killed trooper keeps the camera through their last act and the grave rising (grave at 1.75 s)
 function abyss(t){if(labSave(t))return;if(S.cfg&&S.cfg.gaunt&&GT&&t.alive)gtEmit('drown',{t});statKill(t,true);deathCam(t.x,t.y);t.alive=false;t.hp=0;t.wet=false;slowmo(1);texts.push({x:clamp(t.x,40,W-40),y:sump-40,txt:t.name+' · lost to the abyss',life:2.4,col:BONE,small:true});sfx('splash')}
@@ -3586,6 +3586,7 @@ function origin(t){const[dx,dy]=aimVec(t);return[t.x+dx*13,t.y-12+dy*13,dx,dy]}
 
 function tryFire(){
   const t=S.active,w=curW();
+  if(S.esc&&S.cd[w.id]>0){if(t)texts.push({x:t.x,y:t.y-52,txt:'Cooling',life:.7,col:BONE,small:true});return}
   if(S.train&&!trainReady(w)){if(t)texts.push({x:t.x,y:t.y-52,txt:S.setupT>0?'Setting up':'Cooling',life:.7,col:BONE,small:true});return}
   // a parked jump pack lights up again on fire, using the fuel it has left
   if(t&&S.jet&&S.jet.parked&&w.kind==='jet'&&S.phase==='aim'){S.jet.parked=false;S.jet.age=0;t.air=true;t.vy=Math.min(t.vy,-80);t.y-=1;return}
@@ -3725,6 +3726,7 @@ function fabValid(){const t=S.active,b=S.target;if(!t||!b)return false;if(Math.h
   for(const o of troopers){if(!o.alive)continue;for(const oy of[o.y-2,o.y-12,o.y-22]){const dx=o.x-b.x,dy=oy-b.y,lx=dx*c+dy*s,ly=-dx*s+dy*c;if(Math.abs(lx)<48*(S.span||1)+6&&Math.abs(ly)<12)return false}}
   return b.y<sump-6}
 function explode(x,y,r,dmg,o={}){
+  if(S.esc)escCrack(x,y,r);
   if(S.cfg&&S.cfg.gaunt&&gtBlessed()){r*=GT_W.blessed;dmg=Math.round(dmg*GT_W.blessed)}
   if(GT_SHOT){r*=GT_SHOT.r;dmg=Math.round(dmg*GT_SHOT.d)}
   if(!(GT_SHOT&&GT_SHOT.nocarve))carve(x,y,S.cfg&&S.cfg.gaunt&&GT&&GT.oath==='sanctity'&&S.active&&S.active.team===GT.me?r*GT_OATHW.sanctity.carve:r,true,true);
@@ -4796,7 +4798,7 @@ function localFrame(){const tk=S.turnN+':'+(S.active?troopers.indexOf(S.active):
   let h=0,p=0;KBIT.forEach((k,i)=>{if(LSTALE.has(k))return;if(LH.has(k))h|=1<<i;if(LP.has(k))p|=1<<i});LP.clear();const ns=coarse&&S.cherub;/* (20 Dec, Jarred) on touch the stick doesn't steer the Cherub: hold a finger where you want it */
   return[h,p,ns?0:Math.round(LS.x*100)/100,ns?0:Math.round(LS.y*100)/100,LA.splice(0)]}
 /* (21 Nov, Lyra) previous / next weapon from the keyboard, so the WASD player never needs the arrows */
-function cycleWeapon(d){if(S.esc)return;if(!canPick()||!localTurn())return;const ids=ARS.filter(w=>!w.off).map(w=>w.id).filter(id=>WP[id]&&hasAmmo(WP[id])&&!(WP[id].kind==='jet'&&S.usedJet));if(!ids.length)return;
+function cycleWeapon(d){if(!canPick()||!localTurn())return;const ids=ARS.filter(w=>!w.off).map(w=>w.id).filter(id=>WP[id]&&hasAmmo(WP[id])&&!(WP[id].kind==='jet'&&S.usedJet));if(!ids.length)return;
   const i=ids.indexOf(S.weapon[S.team]);act('w',ids[((i<0?0:i+d)%ids.length+ids.length)%ids.length])}
 function feed(f){const[h,p,sx,sy,acts]=f;if(acts.length&&S.phase==='aim'&&(!gtFreeSwitch()||acts.some(([k])=>k!=='s'&&k!=='a')))S.armed=true;held.clear();press.clear();for(let i=0;i<8;i++){if(h>>i&1)held.add(KBIT[i]);if(p>>i&1)press.add(KBIT[i])}stick.x=sx;stick.y=sy;for(const a of acts)applyAct(a)}
 const key=k=>held.has(k),pressed=k=>press.has(k);
@@ -4816,7 +4818,7 @@ addEventListener('keydown',e=>{
   if(ka==='center'){S.camFree=false;S.camSnap=true;return}
   if(e.code==='KeyL'&&!ka){nsToggle();return}
   if(ka==='swap'){e.preventDefault();act('s',-1);return}
-  if((ka==='rotl'||ka==='rotr')&&!S.esc&&!e.repeat&&curW().kind!=='build'&&$('#arsenal').hidden&&!S.paused){e.preventDefault();cycleWeapon(ka==='rotl'?-1:1);return}
+  if((ka==='rotl'||ka==='rotr')&&!e.repeat&&curW().kind!=='build'&&$('#arsenal').hidden&&!S.paused){e.preventDefault();cycleWeapon(ka==='rotl'?-1:1);return}
   if(/^Digit[1-5]$/.test(e.code)&&curW().kind==='grenade'&&!S.charging){act('f',+e.code.slice(5));return}
   if(/^Digit[12]$/.test(e.code)&&curW().kind==='build'){act('g',+e.code.slice(5));return}
   if(ka==='zoomIn'){setZoom(S.zoom*1.15);return}
@@ -5059,7 +5061,7 @@ function drawTrainFx(){if(!S.train)return;const tt=time-S.trainT0,T=TRAIN_IN;
   const me=trainMe();ctx.save();ctx.font=`600 ${coarse?10:11}px "Chakra Petch",monospace`;ctx.textAlign='center';ctx.fillStyle='rgba(127,246,255,.85)';ctx.shadowColor='#000';ctx.shadowBlur=4;
   ctx.fillText(`TRAINING GROUNDS · ${S.train==='tac'?'TACTICAL SIM':'FREE FIRE'} · RISEN DOWNED ${S.tk}`+(S.train==='tac'?` · YOU DOWNED ${S.td}`:''),cw/2,(coarse?62:88));ctx.restore()}
 // the cooldown / setup pie over your trooper
-function drawTrainPie(){if(S.train!=='tac')return;const me=trainMe();if(!me||!me.alive)return;const w=curW(),cd=S.cd[w.id]||0,su=S.setupT||0;if(!(cd>0||su>0))return;
+function drawTrainPie(){if(S.train!=='tac'&&!S.esc)return;const me=S.esc?escMe():trainMe();if(!me||!me.alive)return;const w=curW(),cd=S.cd[w.id]||0,su=S.setupT||0;if(!(cd>0||su>0))return;
   const tot=su>0?(TRAIN.setup[w.id]||1):(TRAIN.cool[w.id]||1),f=1-(su>0?su:cd)/tot,x=me.x+me.face*-14,y=me.y-40,r=6;ctx.save();ctx.globalAlpha=.9;
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.arc(x,y,r+1.5,0,Math.PI*2);ctx.fill();ctx.fillStyle=su>0?'#ffb21e':'#7ff6ff';ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,r,-Math.PI/2,-Math.PI/2+f*Math.PI*2);ctx.closePath();ctx.fill();ctx.restore()}
 
@@ -5068,15 +5070,18 @@ function drawTrainPie(){if(S.train!=='tac')return;const me=trainMe();if(!me||!me
    One trooper at a time, a tower over four maps tall, and the sump coming up behind. The rest of the squad are your lives: drown and
    the next one takes over from your last safe ledge, and anyone who drowned limps back on DELUGE.back HP if somebody gets out.
    Nothing to fight. Built from hand-designed chambers in a random order (SHAFT.kinds), each dressed and varied by its seed.
-   Fire throws a Breach Charge: it breaks the stone it hits, opens cracked walls and ceilings (short cuts), and a blast under your
-   feet throws you up. Everything here runs only while S.esc is set; EVERY NUMBER IS A FIRST GUESS. */
-const DELUGE={w:560,h:3840,back:15,charges:3,
+   Your own weapons work as they always do: any blast breaks stone, opens the cracked walls and ceilings (short cuts), and throws you if
+   you're close. Grapnel and Seraph Pack too. Everything here runs only while S.esc is set; EVERY NUMBER IS A FIRST GUESS. */
+const DELUGE={w:560,h:3840,back:15,
   run:165,acc:1500,air:1000,grav:1050,fall:1250,maxFall:560,jump:366,cut:.45,coyote:.1,buffer:.13, // movement
   slide:75,kickX:195,kickY:340,kickLock:.13,step:9,lip:11,                                          // walls, stairs and lips
   water:26,waterEnd:40,start:2.2,far:320,catch:2.4,                 // px/s at the bottom and the top; delay; beyond `far` px it hurries
   surgeAt:[.3,.66],surge:80,surgeT:2.3,surgeWarn:1.3,               // two surges, by share of the height climbed
   fallBack:200,grace:1.4,                                           // after a drowning: how far below you the water drops, and for how long it waits
-  charge:{fuse:.42,r:34,v:330,boost:430,push:210,dmg:4},mine:{r:44,dmg:20,near:24,fuse:.55},crumble:.5};
+  mine:{r:44,dmg:20,near:24,fuse:.55},crumble:.5};
+// (22 Dec, Jarred) one game, one set of controls: the climb uses the same buttons, aim and arsenal as every other level, in real time with
+// the Tactical Sim's cooldowns (TRAIN.cool). Only things that need a target, a clock or open sky are left out
+const ESC_KIT=new Set(['mortar','frag','bell','rail','scatter','bolter','las','flamer','chain','fist','sun','mine','buster','votive','grapnel','jet','cutter']);
 const SHAFT={wall:36,ch:448,kinds:['stair','beams','flue','scaffold','crumble','cloister','pillars','bell','vault']};
 function setMapSize(w,h){if(w===W&&h===H)return;W=w;H=h;
   for(const c of[mask,terr,back,rim,graf,scorchC,topl,hollow,gutsC,gutsBand,decoC,unionC,backArt,brokenC,brokenH]){c.width=W;c.height=H}
@@ -5225,45 +5230,59 @@ function escMove(b,ax,jp,jh,dn,dt){const D=DELUGE;b.ev=0;
   return b}
 const escBody=(x,y)=>({x,y,vx:0,vy:0,g:true,co:0,bu:0,wl:0,lk:0,hold:false,rx:0,ry:0});
 /* ---- the run ---- */
-function escSetup(mine){const T=NS.tpl,E=S.esc={b:escBody(T.start[0],T.start[1]),order:mine.slice(),i:0,lost:[],t:0,go:false,v:0,surge:-1,done:[false,false],warn:-1,grace:0,charges:DELUGE.charges,bombs:[],safe:[T.start[0],T.start[1]],best:T.start[1],drown:0,win:0,inv:0,y0:T.start[1],to:null,mt:0};
+function escSetup(mine){const T=NS.tpl,E=S.esc={b:escBody(T.start[0],T.start[1]),order:mine.slice(),i:0,lost:[],t:0,go:false,v:0,surge:-1,done:[false,false],warn:-1,grace:0,safe:[T.start[0],T.start[1]],best:T.start[1],drown:0,win:0,inv:0,y0:T.start[1],to:null,mt:0};
   while(!escFree(E.b.x,E.b.y))E.b.y--;for(const t of mine){t.podded=true;t.x=T.start[0];t.y=T.start[1];t.air=false}
-  mines=T.mines.map(([x,y])=>{let yy=y;for(let k=0;k<60&&!isSolid(x,yy+1);k++)yy++;return{x,y:yy,vy:0,age:9,arm:0,armed:true,trig:-1}});sump=H-52;escTake()}
+  mines=T.mines.map(([x,y])=>{let yy=y;for(let k=0;k<60&&!isSolid(x,yy+1);k++)yy++;return{x,y:yy,vy:0,age:9,arm:0,armed:true,trig:-1,esc:1}});S.cd={};sump=H-52;escTake()}
 const escMe=()=>S.esc&&S.esc.order[S.esc.i];
-function escTake(){const E=S.esc,t=escMe();t.podded=false;t.x=E.b.x;t.y=E.b.y;t.vx=t.vy=0;t.aim=0;t.face=E.b.x<W/2?1:-1;t.knocked=t.skid=false;t.down=0;S.active=t;S.team=t.team}
+function escTake(){const E=S.esc,t=escMe();t.podded=false;t.x=E.b.x;t.y=E.b.y;t.vx=t.vy=0;t.aim=0;t.face=E.b.x<W/2?1:-1;t.knocked=t.skid=false;t.down=0;t.haul=t.rope=null;S.active=t;S.team=t.team;S.jet=S.cut=S.saw=S.hook=S.burst=S.flame=S.swing=null;escRearm()}
+// the moment a shot is away you have your trooper back; that weapon cools
+function escRearm(){const w=curW();if(S.fired&&TRAIN.cool[w.id])S.cd[w.id]=TRAIN.cool[w.id];S.phase='aim';S.fired=S.locked=S.charging=S.second=S.mobile=S.usedJet=false;S.charge=0;S.wait=0;if(!hasAmmo(w))S.weapon[S.team]=hasAmmo(WP[S.lastAtk[S.team]])?S.lastAtk[S.team]:'mortar';S.shots=gtShots(curW());updWeapUI()}
+// hand the body back after something else has moved the trooper (a haul, the cutter, a blast)
+function escSync(t){const b=S.esc.b;b.x=t.x;b.y=Math.floor(t.y);b.vx=t.vx;b.vy=Math.max(-480,t.vy);b.rx=b.ry=0;b.hold=false;b.co=0;b.wl=0;
+  if(!escFree(b.x,b.y))find:for(let k=0;k<14;k++)for(const d of[0,-2,2,-4,4,-6,6])if(escFree(b.x+d,b.y-k)){b.x+=d;b.y-=k;break find}
+  b.g=b.vy>=0&&escFoot(b.x,b.y)}
 function escDown(why){const E=S.esc,t=escMe();if(E.drown||E.win)return;E.lost.push(t);t.podded=true;E.drown=1.1;E.surge=-1;E.warn=-1;splash(E.b.x,sump);bubbles(E.b.x,sump,12);sfx('gloomp');
   const left=E.order.length-E.i-1;banner(t.name+(why||' is taken by the water'),left?E.order[E.i+1].name+' goes next':'Nobody left to climb','#9fb4d8')}
 function escOver(won){const E=S.esc,b=E.b;S.esc=null;S.active=null;
   for(const t of E.order){t.podded=false;t.x=clamp(b.x+rnd(-60,60),W*.2,W*.8);t.y=b.y;t.air=false;if(E.lost.includes(t)){t.hp=won?Math.max(1,Math.min(t.hp,DELUGE.back)):0;t.alive=won}}
   mines=[];gameOver(won?S.ally[GT.me]:-1)}
 function escUpdate(dt){const E=S.esc,D=DELUGE,T=NS.tpl,b=E.b,t=escMe();
-  updEffects(dt);updParts(dt);S.timer=99;S.wind=0;
+  S.timer=99;S.wind=0;if(S.ars){updParts(dt);return}// picking a weapon holds the water, as it holds the clock elsewhere
+  updProjs(dt);updEffects(dt);updWard(dt);updZones(dt);updSaw(dt);updHook(dt);updVotives(dt);gtPullRun(dt);updParts(dt);for(const k in S.cd)S.cd[k]=Math.max(0,S.cd[k]-dt);
   if(E.win){E.win-=dt;t.moving=false;if(E.win<=0)escOver(true);return}
   if(E.drown){E.drown-=dt;if(E.drown<=0){E.drown=0;if(E.i>=E.order.length-1){escOver(false);return}
-      E.i++;const[sx,sy]=E.safe;Object.assign(b,escBody(sx,sy));while(!escFree(b.x,b.y)&&b.y>sy-30)b.y--;E.to=Math.max(sump,Math.min(H-52,b.y+D.fallBack));E.grace=D.grace;E.charges=Math.max(E.charges,1);E.inv=1;escTake();warpFx(b.x,b.y-12,TEAM[t.team].col);sfx('lance');S.camSnap=true}
+      E.i++;const[sx,sy]=E.safe;Object.assign(b,escBody(sx,sy));while(!escFree(b.x,b.y)&&b.y>sy-30)b.y--;E.to=Math.max(sump,Math.min(H-52,b.y+D.fallBack));E.grace=D.grace;E.inv=1;escTake();warpFx(b.x,b.y-12,TEAM[t.team].col);sfx('lance');S.camSnap=true}
     escWater(dt);return}
   if(!E.go){if(held.size||press.size||Math.abs(stick.x)>.2){E.go=true;S.armed=true}}
-  const kb=!coarse,ax0=axX(),ax=Math.abs(ax0)<.25?0:kb?Math.sign(ax0):clamp(ax0*1.3,-1,1),J=['fire','up'],F=['jump','rotr'],/* the big button jumps */
-    jp=J.some(pressed),jh=J.some(key),dn=key('down')||stick.y>.55;
-  if(F.some(pressed))escCharge(ax,dn);
-  const wet=b.y-6>sump,q=wet?.55:1;E.inv=Math.max(0,E.inv-dt);
-  escMove(b,ax,jp,jh,dn,dt*(wet?.8:1));if(wet&&ax)b.vx*=Math.pow(q,dt*4);
+  if(S.phase!=='aim'&&!trainBusy()&&!t.haul)escRearm();
+  // a blast near you throws you, whoever set it off
+  if(t.knocked){const vx=t.vx,vy=t.vy;escSync(t);b.vx=clamp(vx,-420,420);b.vy=Math.max(-480,vy);b.g=false;b.lk=.16;t.knocked=t.skid=false;t.down=0}
+  const ax0=axX(),ay=axY(),jp=pressed('jump'),jh=key('jump'),wet=b.y-6>sump,J=S.jet&&!S.jet.parked?S.jet:null;E.inv=Math.max(0,E.inv-dt);
+  let ax=Math.abs(ax0)<.25?0:coarse?clamp(ax0*1.3,-1,1):Math.sign(ax0);
+  if(S.phase==='aim'&&ay)t.aim=clamp(t.aim+ay*1.6*dt,-1.52,1.45);
+  if(t.haul){if(jp||pressed('fire'))haulDrop(t);updTrooper(t,dt);escSync(t)}
+  else if(S.cut){if(ay)t.aim=clamp(t.aim+ay*1.2*dt,-1.52,1.45);if(pressed('fire'))S.cut.t=0;escSync(t)}
+  else if(J){J.age+=dt;const th=(key('fire')||ay<-.3)&&J.fuel>0;J.free=th||b.g?0:(J.free||0)+dt;if(b.g&&J.age<.15){b.g=false;b.vy=-80}
+    if(th){J.fuel-=dt;b.g=false;b.vy=Math.max(b.vy-(1150+D.fall)*dt,-230);for(let i=0;i<2;i++)parts.push({k:'fire',x:t.x-t.face*7,y:t.y-8,vx:rnd(-20,20),vy:rnd(80,160),life:rnd(.15,.3),max:.7,s:rnd(2,4)});sfx('jet')}
+    escMove(b,ax,false,false,false,dt);if(J.fuel<=0){S.jet=null;escRearm()}else if(b.g&&J.age>.15&&!th)J.parked=true}
+  else{if(S.charging||S.locked&&S.phase!=='resolve')ax=0;// you stand still to draw a shot, as always
+    if(S.phase==='aim'){if(pressed('fire')&&!S.charging)tryFire();if(S.charging){S.charge+=dt*.8;if(!key('fire')||S.charge>=1){S.charge=Math.min(1,S.charge);launch()}}}
+    if(!t.haul&&!S.cut&&!(S.jet&&!S.jet.parked)){escMove(b,ax,jp&&!S.charging,jh,false,dt*(wet?.8:1));if(wet&&ax)b.vx*=Math.pow(.55,dt*4)}
+    else if(S.jet){b.g=false;b.vy=-80}}
   b.x=clamp(b.x,8,W-8);
   if(b.ev===1){sfx('jump');puff(b.x,b.y)}if(b.ev===2){sfx('jump');puff(b.x-Math.sign(b.vx)*5,b.y-10);sparks(b.x-Math.sign(b.vx)*5,b.y-8,4)}if(b.ev===3){t.sq=Math.min(.5,(b.land||0)/900);if(b.land>200)puff(b.x,b.y)}
   if(b.wl&&b.vy>40&&Math.random()<.4)parts.push({k:'smoke',x:b.x+b.wl*5,y:b.y-6,vx:0,vy:-10,life:.35,max:.35,s:2,c:80});
   // the figure
   t.moving=b.g&&Math.abs(b.vx)>20;if(t.moving){t.anim+=dt*14*Math.abs(b.vx)/62;if(t.anim-(t.stepA||0)>Math.PI){t.stepA=t.anim;sfx('step')}}
-  if(b.wl&&b.vy>0)t.face=-b.wl;else if(ax)t.face=Math.sign(ax);t.x=b.x;t.y=b.y;t.air=!b.g;t.vx=b.vx;t.vy=b.vy;t.aim=0;t.tilt=0;t.sq=Math.max(0,(t.sq||0)-dt*3);
+  if(b.wl&&b.vy>0)t.face=-b.wl;else if(ax)t.face=Math.sign(ax);t.x=b.x;t.y=b.y;t.air=t.haul?false:!b.g;t.vx=b.vx;t.vy=b.vy;t.tilt=0;t.wet=false;t.sq=Math.max(0,(t.sq||0)-dt*3);
   // the last ledge worth coming back to
   if(b.g&&!wet&&!T.crumb.some(c=>c.t>-2&&b.x>c.x0-4&&b.x<c.x1+4&&Math.abs(b.y+1-c.y)<3)&&b.y<E.safe[1]-20&&!mines.some(m=>Math.hypot(m.x-b.x,m.y-b.y)<70))E.safe=[b.x,b.y];
   E.best=Math.min(E.best,b.y);
   for(const c of T.crumb){if(c.t===-2)continue;if(c.t<0&&b.g&&b.x>c.x0-4&&b.x<c.x1+4&&Math.abs(b.y+1-c.y)<3){c.t=D.crumble;sfx('clank')}
     if(c.t>=0){c.t-=dt;if(Math.random()<.5)parts.push({k:'debris',x:rnd(c.x0,c.x1),y:c.y+c.h,vx:rnd(-10,10),vy:rnd(10,60),life:.6,max:.6,s:rnd(1,2.4),col:'#6d717b'});if(c.t<=0){c.t=-2;shaftCut(c.x0-1,c.y-1,c.x1+1,c.y+c.h+6);shake=Math.min(8,shake+3);sfx('thud')}}}
-  for(const m of mines){if(m.trig<0&&Math.hypot(m.x-b.x,m.y-b.y+8)<D.mine.near){m.trig=D.mine.fuse;sfx('mineTrip')}
-    else if(m.trig>=0){m.trig-=dt;if(m.trig<=0){m.dead=true;escBlast(m.x,m.y-4,D.mine.r,D.mine.dmg,300)}}}
+  for(const m of mines){if(!m.esc)continue;if(m.trig<0&&Math.hypot(m.x-b.x,m.y-b.y+8)<D.mine.near){m.trig=D.mine.fuse;sfx('mineTrip')}
+    else if(m.trig>=0){m.trig-=dt;if(m.trig<=0){m.dead=true;explode(m.x,m.y-4,D.mine.r,E.inv>0?0:D.mine.dmg)}}}
   mines=mines.filter(m=>!m.dead);
-  for(const p of E.bombs){p.t-=dt;if(!p.stuck){p.vy+=700*dt;const n=Math.ceil(Math.hypot(p.vx,p.vy)*dt/2)||1;for(let i=0;i<n&&!p.stuck;i++){const nx=p.x+p.vx*dt/n,ny=p.y+p.vy*dt/n;if(stoneAt(nx,ny)){p.stuck=true;sfx('clank')}else{p.x=nx;p.y=ny}}}
-    if(p.t<=0&&(p.stuck||p.t<-1)){p.dead=true;escBlast(p.x,p.y,D.charge.r,D.charge.dmg,D.charge.boost,true)}}
-  E.bombs=E.bombs.filter(p=>!p.dead);
   escWater(dt);
   if(t.hp<=0)escDown(' is down');else if(b.y-15>sump)escDown();
   else if(b.y<T.top+2&&b.g){E.win=1.1;sfx('pickup');banner('Out',E.lost.length?`${E.lost.length} pulled from the water, on ${D.back} HP`:'Nobody lost','#7ff6ff')}}
@@ -5276,18 +5295,14 @@ function escWater(dt){const E=S.esc,D=DELUGE,b=E.b,T=NS.tpl;if(!E.go)return;E.t+
   let v=D.water+(D.waterEnd-D.water)*u;if(gap>D.far)v*=Math.min(D.catch,1+(gap-D.far)/170);if(E.surge>0){E.surge-=dt;v+=D.surge;shake=Math.max(shake,2.5)}
   E.v+=(v-E.v)*Math.min(1,dt*4);sump=Math.max(T.top+30,sump-E.v*dt);
   if(Math.random()<.5){const x=rnd(T.x0,T.x1);if(!isSolid(x,sump-2))parts.push({k:'splash',x,y:sump,vx:rnd(-30,30),vy:rnd(-60,-20)*(E.surge>0?2.4:1),life:.5,max:.5})}}
-function escCharge(ax,dn){const E=S.esc,D=DELUGE.charge,b=E.b;if(E.charges<=0){sfx('clank');return}E.charges--;
-  const dn2=dn||!b.g&&!ax,dx=dn2?0:ax,dy=dn2?1:ax?-.25:-1,L=Math.hypot(dx,dy);E.bombs.push({x:b.x,y:b.y-12,vx:dx/L*D.v+b.vx*.4,vy:dy/L*D.v,t:D.fuse,stuck:false});sfx('launch')}
-function escBlast(x,y,r,dmg,boost,own){const E=S.esc,b=E.b,t=escMe(),T=NS.tpl;t.podded=true;try{explode(x,y,r,0)}finally{t.podded=false}
-  for(const c of T.cracks)if(!c.open&&x>c.x0-r&&x<c.x1+r&&y>c.y0-r&&y<c.y1+r){c.open=true;shaftCut(c.x0,c.y0-1,c.x1,c.y1+1);shake=Math.min(18,shake+8)}
-  const d=Math.hypot(b.x-x,b.y-11-y),R=r*1.9;if(d<R){const k=1-d/R*.55,a=Math.atan2(b.y-11-y,b.x-x);b.g=false;b.co=0;b.lk=.1;b.hold=false;
-    b.vy=own?Math.min(b.vy,-boost*k*Math.max(.55,-Math.sin(a))):-boost*.8*k;b.vx+=Math.cos(a)*DELUGE.charge.push*k;if(dmg&&!(E.inv>0)&&(d<r||!own)){hurt(t,dmg);if(!own)E.inv=.8}}}
-const escObj=()=>{const E=S.esc,m=Math.max(0,Math.round((E.b.y-NS.tpl.top)/13)),n=E.order.length-E.i-1;return`DELUGE · ${m} M · ${E.charges} CHARGE${E.charges===1?'':'S'} · ${n?n+(n===1?' LIFE':' LIVES')+' LEFT':'LAST ONE'}`};
+// cracked stone gives way whole to any blast that reaches it
+function escCrack(x,y,r){for(const c of NS.tpl.cracks)if(!c.open&&x>c.x0-r&&x<c.x1+r&&y>c.y0-r&&y<c.y1+r){c.open=true;shaftCut(c.x0,c.y0-1,c.x1,c.y1+1);shake=Math.min(18,shake+8)}}
+const escObj=()=>{const E=S.esc,m=Math.max(0,Math.round((E.b.y-NS.tpl.top)/13)),n=E.order.length-E.i-1;return`DELUGE · ${m} M · ${n?n+(n===1?' LIFE':' LIVES')+' LEFT':'LAST ONE'}`};
 /* ---- drawing ---- */
 function escDraw(k){const E=S.esc,T=NS.tpl;if(!E||!T||T.kind!=='shaft')return;ctx.save();
   // the tower's own mass either side, so a wide screen doesn't show the outside
   ctx.fillStyle='#07080c';const xl=-cam.x*k,xr=(W-cam.x)*k,yT=(T.top-30-cam.y)*k;if(xl>0)ctx.fillRect(0,Math.max(0,yT),xl+1,ch);if(xr<cw)ctx.fillRect(xr-1,Math.max(0,yT),cw-xr+1,ch);
-  // cracked stone glows along its seams: a charge opens it
+  // cracked stone glows along its seams: a blast opens it
   for(const c of T.cracks){if(c.open)continue;const x=(c.x0-cam.x)*k,y=(c.y0-cam.y)*k,w=(c.x1-c.x0)*k,h=(c.y1-c.y0)*k;if(y>ch||y+h<0)continue;const R=hrand(c.x0*31+c.y0);
     ctx.strokeStyle='#120a06';ctx.lineWidth=2.6*k;const path=new Path2D();for(let i=0;i<3;i++){let px=x+w*(.15+i*.33),py=y;path.moveTo(px,py);for(let q=1;q<=4;q++){px+=(R()-.5)*w*.24;py=y+h*q/4;path.lineTo(px,py)}}
     ctx.stroke(path);ctx.strokeStyle=`rgba(255,168,70,${.55+.3*Math.sin(time*3+c.x0)})`;ctx.lineWidth=1*k;ctx.shadowColor='#ff9a3c';ctx.shadowBlur=8;ctx.stroke(path);ctx.shadowBlur=0}
@@ -5295,13 +5310,12 @@ function escDraw(k){const E=S.esc,T=NS.tpl;if(!E||!T||T.kind!=='shaft')return;ct
   ctx.fillStyle='rgba(150,190,215,.5)';for(const[x,y,w]of NS.labRungs){const yy=(y-cam.y)*k;if(yy<-9||yy>ch)continue;for(let q=x;q<x+w-2;q+=6)ctx.fillRect((q-cam.x)*k,yy,4*k,1.1*k);ctx.fillStyle='rgba(20,24,32,.9)';ctx.fillRect((x-cam.x)*k,yy+1.6*k,w*k,1.6*k);ctx.fillStyle='rgba(150,190,215,.5)'}
   // slabs about to go
   ctx.strokeStyle='rgba(10,10,14,.85)';ctx.lineWidth=1.2*k;for(const c of T.crumb){if(c.t===-2)continue;const y=(c.y-cam.y)*k;if(y>ch||y<-20)continue;const j=c.t>=0?(RR()-.5)*2*k:0;ctx.beginPath();for(let x=c.x0+7;x<c.x1-4;x+=13){ctx.moveTo((x-cam.x)*k+j,y);ctx.lineTo((x+4-cam.x)*k+j,y+4*k);ctx.lineTo((x+1-cam.x)*k+j,y+c.h*k)}ctx.stroke()}
-  for(const p of E.bombs){const x=(p.x-cam.x)*k,y=(p.y-cam.y)*k;ctx.fillStyle='#0b0c10';ctx.strokeStyle='#ffb21e';ctx.lineWidth=1.2*k;ctx.beginPath();ctx.arc(x,y,3.2*k,0,7);ctx.fill();ctx.stroke();if(Math.sin(time*50)>0){ctx.fillStyle='#ffe9b0';ctx.beginPath();ctx.arc(x,y,1.5*k,0,7);ctx.fill()}}
   // how far below the water is, when you can't see it
   const ws=(sump-cam.y)*k;if(ws>ch&&E.go){const d=Math.round((sump-E.b.y)/13),hot=E.surge>0||E.warn>0;ctx.font=`600 ${coarse?11:12}px "Chakra Petch",monospace`;ctx.textAlign='center';ctx.fillStyle=hot?'#ff5a6a':'#9fe6ff';ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.fillText(`▼ WATER ${d} M`,cw/2,ch-(coarse?14:18));ctx.shadowBlur=0}
   // height climbed, down the right edge
   const u=clamp((E.y0-E.b.y)/(E.y0-T.top),0,1),wu=clamp((E.y0-sump)/(E.y0-T.top),0,1),bx=cw-10,b0=ch*.72,b1=ch*.24;ctx.fillStyle='rgba(10,12,18,.7)';ctx.fillRect(bx-2,b1,4,b0-b1);ctx.fillStyle='#3a9fd0';ctx.fillRect(bx-2,b0-(b0-b1)*wu,4,(b0-b1)*wu);ctx.fillStyle=TEAM[GT.me].col;ctx.fillRect(bx-6,b0-(b0-b1)*u-1.5,12,3);
   if(!E.go){ctx.font=`600 ${coarse?12:13}px "Chakra Petch",monospace`;ctx.textAlign='center';ctx.fillStyle=BONE;ctx.shadowColor='#000';ctx.shadowBlur=6;
-    (coarse?['Slide to run. JUMP, off walls too','BLAST breaks stone above you,','or throws you up in mid-air','The water waits until you move']:['A D run · SPACE or W jump, off walls too','E throws a breach charge: up from the ground, below you in mid-air','The water waits until you move']).forEach((t,i)=>ctx.fillText(t,cw/2,ch*.3+i*20))}
+    (coarse?['Same controls. Real time.','Jump again off a wall to kick away from it','Any blast opens the glowing cracks','The water waits until you move']:['Same controls. Real time. Every shot has a short cooldown','Jump off a wall to kick away from it. Any blast opens the glowing cracks','The water waits until you move']).forEach((t,i)=>ctx.fillText(t,cw/2,ch*.3+i*20))}
   ctx.restore()}
 // END GRIMSPIRE_DELUGE
 // BEGIN GRIMSPIRE_VIGIL
@@ -5309,10 +5323,11 @@ function escDraw(k){const E=S.esc,T=NS.tpl;if(!E||!T||T.kind!=='shaft')return;ct
    You see the ground first. Stand your four wherever you like, spend VIGIL.points on works (Sentinel, Fusion Mine, barricade, dig),
    then start. Five waves come, one a round. You're told which sides they favour; one wave comes from somewhere else.
    Hold until your last turn is done. NUMBERS ARE FIRST GUESSES. */
-const VIGIL={points:7,rounds:6,near:170,far:340,rushK:1.6,
+const VIGIL={points:7,rounds:6,near:130,far:270,rushK:1.8,
   works:{sentry:{n:'Sentinel',c:3,d:'Shoots what crosses its arc, yours included. Tap one to turn it round'},mine:{n:'Fusion Mine',c:2,d:'Blows when anyone comes close. Anyone'},
     wall:{n:'Barricade',c:1,d:'A waist-high girder, stood on end'},dig:{n:'Dig',c:1,d:'Bite a hole: a window, a pit, a cut in a bridge'}},
-  waves:[{k:['peon','peon','peon'],s:0},{k:['peon','peon','acolyte'],s:1},{k:['peon','peon','peon','peon'],s:2},{k:['peon','peon','peon'],s:3},{k:['peon','peon','peon','peon','acolyte'],s:2}],// s: 0 first side, 1 the other, 2 both, 3 overhead and unannounced
+  cap:11,claw:17,// most alive at once; a Peon's hit in here
+  waves:[{k:['peon','peon','peon','peon'],s:0},{k:['peon','peon','peon','acolyte'],s:1},{k:['peon','peon','peon','peon','acolyte'],s:2},{k:['peon','peon','peon','peon'],s:3},{k:['peon','peon','peon','peon','peon','acolyte'],s:2}],// s: 0 first side, 1 the other, 2 both, 3 overhead and unannounced
   gun:{hp:45,ammo:40,burst:5,dmg:6,arc:.96,claw:16}};
 let VG_BTN='';
 function vgSetup(){const P=S.prep={pts:VIGIL.points,sel:0,side:Math.random()<.5?-1:1,z:S.zoom,placed:[]};GT.vigil={side:P.side};S.phase='prep';S.active=null;S.team=GT.me;
@@ -5342,9 +5357,16 @@ function vgUpdate(dt){updEffects(dt);updParts(dt);S.timer=99;for(const t of troo
 // this round's wave: where each of them will build itself. Your last look before they arrive, except the fourth
 function vgWave(n){const w=VIGIL.waves[n-1];if(!w)return;const g=vgMid(),mine=troopers.filter(t=>t.alive&&t.team===GT.me),s0=GT.vigil.side,kinds=w.k.concat(GT.floor>=3&&n%2?['peon']:[]);
   const all=tplStands(20,W-20,40,sump-20,false),near=p=>mine.reduce((m,t)=>Math.min(m,Math.hypot(t.x-p[0],t.y-p[1])),1e9);
+  // spots with a way to you, a rush and a bit to three rushes off. Where you've put yourselves out of reach, they bring guns instead
+  const M=gtNavBuild();gtNavFrom(M,true);const way=p=>{const n=gtNavAt(M,{x:p[0],y:p[1]});return n?n.d:1e9},routed=all.filter(p=>{const d=way(p);return d>.9&&d<4&&near(p)>95});
+  const guns=routed.length<12;
+  // anyone already here with no way to you comes apart and builds itself again somewhere better, with this wave
+  const lost=troopers.filter(o=>o.alive&&o.gk==='peon'&&o.hp>0&&way([o.x,o.y])>=1e9&&near([o.x,o.y])>60);
+  for(const o of lost){warpFx(o.x,o.y-12,'#ff2b3d');kinds.push('peon')}if(lost.length)troopers=troopers.filter(o=>!lost.includes(o));
   const lvl=p=>Math.min(...mine.map(t=>Math.abs(t.y-p[1])));
-  const pool=(side,over)=>{for(const[a,b,h]of[[VIGIL.near,VIGIL.far,55],[130,480,55],[VIGIL.near,VIGIL.far,150],[130,480,1e9],[90,1e9,1e9]]){const l=all.filter(p=>{const d=near(p);return d>=a&&d<=b&&(over||lvl(p)<h)&&/* on a level with somebody, so they have a way to you */(over?p[1]<g.y-20&&Math.abs(p[0]-g.x)<330:Math.sign(p[0]-g.x)===side)});if(l.length>8)return l}return all.filter(p=>near(p)>90)};
-  const taken=troopers.filter(t=>t.alive).slice();let i=0;for(const k of kinds){if(troopers.filter(t=>t.alive&&t.team===GT.foe).length+GT.pend.length>=8)break;gtMakeFoe(k,true);const o=GT.pend[GT.pend.length-1],side=w.s===0?s0:w.s===1?-s0:w.s===2?(i%2?s0:-s0):s0,p=tplPick(pool(side,w.s===3),taken,20);i++;
+  const pool=(side,over)=>{if(!guns){for(const f of[p=>way(p)<2.6&&(over?p[1]<g.y-20:Math.sign(p[0]-g.x)===side),p=>over?p[1]<g.y:Math.sign(p[0]-g.x)===side,()=>true]){const l=routed.filter(f);if(l.length>8)return l}}
+    for(const[a,b,h]of[[VIGIL.near,VIGIL.far,55],[130,480,55],[VIGIL.near,VIGIL.far,150],[130,480,1e9],[90,1e9,1e9]]){const l=all.filter(p=>{const d=near(p);return d>=a&&d<=b&&(over||lvl(p)<h)&&/* on a level with somebody, so they have a way to you */(over?p[1]<g.y-20&&Math.abs(p[0]-g.x)<330:Math.sign(p[0]-g.x)===side)});if(l.length>8)return l}return all.filter(p=>near(p)>90)};
+  const taken=troopers.filter(t=>t.alive).slice();let i=0;for(let k of kinds){if(guns&&k==='peon'&&i%2)k='acolyte';if(troopers.filter(t=>t.alive&&t.team===GT.foe).length+GT.pend.length>=VIGIL.cap)break;gtMakeFoe(k,true);const o=GT.pend[GT.pend.length-1],side=w.s===0?s0:w.s===1?-s0:w.s===2?(i%2?s0:-s0):s0,p=tplPick(pool(side,w.s===3),taken,20);i++;
     if(!p){GT.pend.pop();continue}o.x=p[0];o.y=p[1];o.face=p[0]<g.x?1:-1;taken.push(o)}
   GT.shimmer=true;GT.hush=w.s===3;if(GT.pend.length)banner(`Wave ${n} of ${VIGIL.waves.length}`,w.s===3?'Nothing on either side. Too quiet':w.s===2?'Both sides':(w.s?-s0:s0)<0?'From the left':'From the right','#ffd76a')}
 const vgObj=()=>S.prep?`VIGIL · DIG IN · ${S.prep.pts} TO SPEND`:`VIGIL · ROUND ${Math.min(VIGIL.rounds,Math.max(1,GT.myTurns))} OF ${VIGIL.rounds}`;
@@ -5397,7 +5419,7 @@ const GT_FIGHTS={
     sub:'The Bellwarden. Bring it down. Stay out of the circle',how:['Bring down the Bellwarden. Its escorts don\'t need clearing.','It stomps, then opens up with its rotary gun or a rocket volley. It marks a red circle when it acts. The Toll falls there after your next turn.','Its rocket pods and rotary gun can be shot off. Strip all three and it rages: it leaps at you and slams.']}};
 // (22 Dec, Jarred) two that aren't a straight fight. escape: the flooding tower, in real time (see DELUGE)
 GT_FIGHTS.escape={type:'escape',name:'Deluge',foes:()=>[],extra:1,
-  sub:'Deluge. Climb. The water is right behind you',how:['Real time. One trooper climbs; the rest are your lives.','Whoever drowns comes back on 15 HP, as long as somebody gets out.','Breach charges open glowing cracks, and throw you up if you stand over one.']};
+  sub:'Deluge. Climb. The water is right behind you',how:['Real time. One trooper climbs; the rest are your lives.','Whoever drowns comes back on 15 HP, as long as somebody gets out.','Your weapons work as always, with a short cooldown. Any blast opens the glowing cracks.']};
 // siege: dig in, then hold (see VIGIL)
 GT_FIGHTS.siege={type:'siege',name:'Vigil',foes:()=>[],rounds:VIGIL.rounds,
   sub:'Vigil. Dig in, then hold',how:['Place your four anywhere, spend your points on works, then start.','Five waves, one a round. Hold until your sixth turn is done.','Most come from the sides marked. Not all of them.']};
@@ -5743,7 +5765,8 @@ function gtRushStart(){
   }
   wave.sort((a,b)=>a.dist-b.dist);
   if(!wave.length)return;
-  S.ev={k:'rush',t:0,wave,focus:wave[0].p,st:'move',i:0,at:0};
+  const M=gtNavBuild();gtNavFrom(M,true);
+  S.ev={k:'rush',M,t:0,wave,focus:wave[0].p,st:'move',i:0,at:0};
   banner('The rush',wave.length===1?'One Peon advances':wave.length+' Peons advance','#ff786a')
 }
 const gtPeonHeld=p=>!p.alive||p.hp<=0||p.air||p.wet||p.skid||p.down>0;
@@ -5754,12 +5777,29 @@ function gtLedge(p){let bx=null;for(const b of[0,2,4,6,8])if(bodyClear(p.x-p.fac
     if(x<6||x>W-6||y<30)continue;
     if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)&&mantlePath(bx,p.y-1,x,y))return[x,y,bx]}
   return null}
+/* (22 Dec) routes. They used to head straight at you and bunch up a storey above or below. Now one map of every foothold is made as
+   the rush starts (columns GTN.c px apart; edges are the walks, scrambles and drops a Peon can really make) and measured back from
+   your squad, so each Peon knows its next step. Frost: no climbing. Null where there's no way: then it's the old straight line, and clawing. */
+const GTN={c:6};
+// room to stand the way walk() sees it: a stair tread at your shin doesn't count against you
+function gtStand(x,y){for(let j=1;j<BH;j+=2)if(isSolid(x,y-j))return false;for(let j=11;j<BH;j+=3)if(isSolid(x-3,y-j)||isSolid(x+3,y-j))return false;return true}
+function gtNavBuild(){const c=GTN.c,N=[],col=[];for(let i=0;i*c<W;i++){col[i]=[];const x=i*c;if(x<6||x>W-6)continue;for(let y=30;y<Math.min(H-2,sump-10);y++)if(isSolid(x,y+1)&&!isSolid(x,y)&&gtStand(x,y)){const n={i:N.length,x,y,r:[],d:1e9,nx:null};N.push(n);col[i].push(n)}}
+  const link=(a,b,w,k)=>b.r.push([a,w,k]);
+  for(let i=0;i<col.length;i++)for(const a of col[i])for(const s of[-1,1]){let flat=false;
+    for(const b of col[i+s]||[])if(b.y-a.y<=9&&a.y-b.y<=10){link(a,b,c/98,'w');flat=true}
+    for(const j of[1,2,3])for(const b of col[i+s*j]||[]){const h=a.y-b.y;if(h>10&&h<=GT_RUSH.climb&&mantlePath(a.x,a.y-1,b.x,b.y))link(a,b,h/GT_RUSH.climbRate+.15,'c')}
+    if(!flat)for(const j of[1,2]){const x=a.x+s*j*c;if(x<6||x>W-6||!gtStand(x,a.y))break;const d=dropDepth(x,a.y);if(d<=8)continue;if(d<=GT_RUSH.drop&&a.y+d<sump-14){const b=(col[i+s*j]||[]).find(b=>Math.abs(b.y-a.y-d)<4);if(b){link(a,b,.35+d/500,'d');break}}}}
+  return{N,col}}
+function gtNavFrom(M,climb){for(const n of M.N){n.d=1e9;n.nx=null}const c=GTN.c,B=[];const push=n=>{const k=Math.floor(n.d*20);(B[k]||(B[k]=[])).push(n)};// bucket queue: a twentieth of a second each
+  for(const t of troopers)if(t.team===GT.me&&t.alive&&t.hp>0&&!t.podded)for(let i=Math.floor((t.x-12)/c);i<=(t.x+12)/c;i++)for(const n of M.col[i]||[])if(Math.abs(n.y-t.y)<16){n.d=0;push(n)}
+  for(let k=0;k<B.length&&k<1200;k++){const q=B[k];if(!q)continue;for(let h=0;h<q.length;h++){const b=q[h];if(Math.floor(b.d*20)!==k)continue;for(const[a,w,e]of b.r){if(e==='c'&&!climb)continue;const d=b.d+w;if(d<a.d-1e-6){a.d=d;a.nx=b;a.e=e;push(a)}}}}}
+function gtNavAt(M,p){let best=null,bd=1e9;const i=Math.round(p.x/GTN.c);for(let k=-1;k<=1;k++)for(const n of M.col[i+k]||[]){if(n.d>=1e9)continue;const d=Math.abs(n.x-p.x)+Math.abs(n.y-p.y)*1.5;if(Math.abs(n.y-p.y)<13&&d<bd){bd=d;best=n}}return best}
 // dry ground within reach below the next step
 function gtDropOk(x,y){const d=dropDepth(x,y);return d<=GT_RUSH.drop&&y+d<sump-14}
 function gtInReach(p,t,extra=0){return t&&t.alive&&t.hp>0&&Math.abs(t.x-p.x)<GT_RUSH.reach+extra&&Math.abs(t.y-p.y)<21&&meleeClear(p,t)}
-function gtStep(a,dt,speed){const p=a.p,nx=p.x+p.face*3,bx=p.x;
+function gtStep(a,dt,speed,through){const p=a.p,nx=p.x+p.face*3,bx=p.x;
   if(!isSolid(nx,p.y)&&dropDepth(nx,p.y)>8&&!gtDropOk(nx,p.y)){a.edge=true;return false}
-  if(troopers.some(q=>q!==p&&q.alive&&q.gk&&(q.x-p.x)*p.face>0&&(q.x-p.x)*p.face<13&&Math.abs(p.y-q.y)<20))return false;
+  if(!through&&troopers.some(q=>q!==p&&q.alive&&q.gk&&!(q.moving&&!q.gtHeld)&&(q.x-p.x)*p.face>0&&(q.x-p.x)*p.face<9&&Math.abs(p.y-q.y)<20)){a.queue=true;return false}
   walk(p,p.face,dt,speed);return p.x!==bx||p.clA>CLIMB.burst}
 // the moving half for one Peon; false once it has nothing left to do
 function gtPeonMove(a,dt){const p=a.p,R=GT_RUSH;p.moving=false;
@@ -5773,6 +5813,13 @@ function gtPeonMove(a,dt){const p=a.p,R=GT_RUSH;p.moving=false;
   if(a.run<=0||gtPeonHeld(p))return false;
   a.run-=dt;const t=a.target=a.target.alive&&a.target.hp>0?a.target:gtPrey(p);if(!t)return false;
   if(gtInReach(p,t))return false;
+  const M=S.ev.M,n=p.gtFrost?null:gtNavAt(M,p);
+  if(n&&n.d>0&&n.nx){// follow the route
+    const b=n.nx,far=n.d>.9;a.nav=true;p.gtRound=0;
+    if(n.e==='c'){if(Math.abs(p.x-n.x)<4){a.climb=[b.x,b.y,n.x];p.gtClimb=1;p.face=Math.sign(b.x-n.x)||p.face;return true}p.face=Math.sign(n.x-p.x)||p.face}
+    else p.face=Math.sign(b.x-p.x)||Math.sign(b.x-n.x)||p.face;
+    if(n.e==='c'&&Math.abs(p.x-n.x)<7){p.x+=Math.sign(n.x-p.x)*Math.min(Math.abs(n.x-p.x),90*dt);p.moving=true;return true}
+    gtStep(a,dt,R.speed,far);return true}
   const dx=t.x-p.x,over=Math.abs(dx)<12&&Math.abs(t.y-p.y)>=21;
   // straight above or below its prey: keep going one way until something opens up, and remember which way
   if(over||p.gtRound>0){if(!(p.gtRound>0)){p.gtRound=125;p.gtWay=p.gtWay||(p.face||1)}p.face=p.gtWay;p.gtRound-=100*dt}
@@ -5791,7 +5838,7 @@ function gtPeonClaw(a){const p=a.p,moved=Math.hypot(p.x-a.x0,p.y-a.y0),t=gtPrey(
   if(!p.alive||p.gtFrost||!t){return false}
   const nearer=a.d0-Math.hypot(t.x-p.x,t.y-p.y);
   if(gtInReach(p,t,GT_RUSH.lunge)||moved>=16&&nearer>8){p.gtStuck=0;return false}
-  if(!a.wall)return false;// a gap or the water holds it, not stone
+  if(!a.wall||a.nav)return false;// a gap or the water holds it, not stone
   p.gtStuck=(p.gtStuck||0)+1;if(p.gtStuck<GT_RUSH.stuck)return false;
   p.gtStuck=0;p.face=Math.sign(t.x-p.x)||p.face;const n0=GT.solid0?gtSolidN():0,up=t.y<p.y-10;
   for(let i=0;i<3;i++)carve(p.x+p.face*(9+i*11),p.y-14-(up?i*10:0),GT_RUSH.claw);
@@ -5820,10 +5867,10 @@ function gtRush(e,dt){
   if(e.st==='wind'){
     if(gtPeonHeld(p)||!t.alive){p.gtWind=0;e.st='next';return}
     p.face=Math.sign(t.x-p.x)||p.face;
-    if(!gtInReach(p,t)&&e.go>0){const bx=p.x;gtStep(a,dt,GT_RUSH.speed);e.go-=Math.abs(p.x-bx)+dt*70;return}
+    if(!gtInReach(p,t)&&e.go>0){const bx=p.x;gtStep(a,dt,GT_RUSH.speed,true);e.go-=Math.abs(p.x-bx)+dt*70;return}
     if(e.at<GT_RUSH.wind)return;
     p.gtWind=0;p.gtClaw=time;
-    if(gtInReach(p,t)){a.hit=true;hurt(t,GT_RUSH.damage);shove(t,p.face*GT_RUSH.push,-65);sparks(t.x,t.y-11,9);sfx('clank');shake=Math.min(9,shake+3);
+    if(gtInReach(p,t)){a.hit=true;hurt(t,gtL().type==='siege'?VIGIL.claw:GT_RUSH.damage);shove(t,p.face*GT_RUSH.push,-65);sparks(t.x,t.y-11,9);sfx('clank');shake=Math.min(9,shake+3);
       texts.push({x:p.x,y:p.y-46,txt:p.name,life:1.1,col:'#ff786a',small:true});e.vic=t}else e.vic=null;
     e.st='hold';e.at=0;return}
   // hold on the hit until whoever was struck has landed
@@ -6520,7 +6567,7 @@ function gtStatusFx(k){for(const t of troopers){if(!t.alive||t.team!==GT.foe||t.
       for(let i=0;i<5;i++){x+=3.5*k;y+=(i%2?-5:5)*k*Math.sin(time*20+i);ctx.lineTo(x,y)}ctx.stroke();ctx.globalAlpha=1}
     if(GT.judged&&GT.judged.t===t){ctx.font='600 10px "Chakra Petch",monospace';ctx.textAlign='center';ctx.fillStyle='#e6d3a0';ctx.globalAlpha=.75+.25*Math.sin(time*3);
       ctx.fillText('JUDGED · '+WP[GT.judged.w].name.toUpperCase(),sx,sy-(t.bh||BH)*k-30);ctx.globalAlpha=1;ctx.textAlign='left'}}}
-function drawGauntFx(){if(document.body.classList.contains('prep')!==!!S.prep)document.body.classList.toggle('prep',!!S.prep);if(document.body.classList.contains('esc')!==!!S.esc){document.body.classList.toggle('esc',!!S.esc);$('#bFire').textContent=S.esc?'JUMP':'FIRE';$('#bJump').textContent=S.esc?'BLAST':'JUMP'}if(S.esc)escDraw(scale);if(S.cfg&&S.cfg.gaunt&&GT&&S.phase!=='title')vgDraw(scale);else if(!$('#vgBar').hidden)$('#vgBar').hidden=true;gtSquadUI();gtKneelBtn();if(!(S.cfg&&S.cfg.gaunt&&GT)||S.phase==='title')return;const k=scale;ctx.save();gtGraveGlow(k);gtStatusFx(k);gtPullFx(k);gtLiftDraw(k);gtTideGuide(k);
+function drawGauntFx(){if(document.body.classList.contains('prep')!==!!S.prep)document.body.classList.toggle('prep',!!S.prep);if(document.body.classList.contains('esc')!==!!S.esc){document.body.classList.toggle('esc',!!S.esc);}if(S.esc)escDraw(scale);if(S.cfg&&S.cfg.gaunt&&GT&&S.phase!=='title')vgDraw(scale);else if(!$('#vgBar').hidden)$('#vgBar').hidden=true;gtSquadUI();gtKneelBtn();if(!(S.cfg&&S.cfg.gaunt&&GT)||S.phase==='title')return;const k=scale;ctx.save();gtGraveGlow(k);gtStatusFx(k);gtPullFx(k);gtLiftDraw(k);gtTideGuide(k);
   for(const t of troopers){if(!t.gtFrost||!t.alive)continue;const sx=(t.x-cam.x)*k,sy=(t.y-14-cam.y)*k;ctx.globalAlpha=.5+.2*Math.sin(time*4);ctx.strokeStyle='#bfeaff';ctx.lineWidth=1.5;
     ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+time*.4;ctx.moveTo(sx+Math.cos(a)*6*k,sy+Math.sin(a)*8*k);ctx.lineTo(sx+Math.cos(a)*15*k,sy+Math.sin(a)*19*k)}ctx.stroke();ctx.globalAlpha=1;
     if(t===S.active&&t.gtChill<GT_CHILL.walk){const bw=24*k,bx=sx-bw/2,by=sy-26*k,u=t.gtChill/GT_CHILL.walk;ctx.fillStyle='rgba(10,16,24,.75)';ctx.fillRect(bx-1,by-1,bw+2,4*k+2);ctx.fillStyle='#bfeaff';ctx.fillRect(bx,by,bw*u,4*k)}}
@@ -6696,7 +6743,7 @@ function runEvent(dt){
 }
 function mineBoom(m){m.dead=true;explode(m.x,m.y-3,WP.mine.r,WP.mine.dmg,{col:[200,240,255],ring:[200,245,255],hot:true})}
 function updMines(dt){
-  for(const m of mines){if(m.dead)continue;m.age+=dt;
+  for(const m of mines){if(m.dead||m.esc)continue;m.age+=dt;
     if(!isSolid(m.x,m.y+1)){m.vy=Math.min(m.vy+G*dt,500);const n=Math.max(1,Math.ceil(m.vy*dt));for(let k=0;k<n;k++){if(isSolid(m.x,m.y+1)){m.vy=0;break}m.y+=m.vy*dt/n}
       if(m.y>=sump){if(m.x>=0&&m.x<=W){splash(m.x,sump);bubbles(m.x,sump,10);steam(m.x,sump,10);sfx('gloomp')}m.dead=true;continue}}
     if(!m.armed){m.arm-=dt;if(m.arm<=0){m.armed=true;sfx('mineArm')}}
@@ -7046,7 +7093,7 @@ function updCamera(dt){
     const k=S.punch&&punchZ>.04&&S.punch.t<.3?1:1-Math.exp(-dt*(S.deathCam&&!S.punch?12:fast?8:snap?3.5:5+3*clamp((S.zoom-1)/.5,0,1)));cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
     if(S.camSnap&&Math.abs(tx-cam.x)<6&&Math.abs(ty-cam.y)<6)S.camSnap=false}
   cam.x=vw>=W-1?(W-vw)/2:S.esc?clamp(cam.x,0,W-vw):clamp(cam.x,-60,W-vw+60);
-  const maxY=H-vh+bot,minY=Math.min(S.pod&&!S.pod.landed?-1600:-300,maxY);cam.y=clamp(cam.y,minY,maxY);
+  const maxY=H-vh+(S.esc&&coarse?Math.min(250,ch*.3)/scale:bot),minY=Math.min(S.pod&&!S.pod.landed?-1600:-300,maxY);cam.y=clamp(cam.y,minY,maxY);
 }
 function gatherLights(){
   const L=[];
@@ -7526,7 +7573,7 @@ function render(dt){
     const t=S.active,w=curW();
     if(t&&t.alive&&(S.phase==='aim'||S.phase==='retreat')){const col=TEAM[t.team].col,y=t.y-(t.bh?t.bh+12:30)-22*s+Math.sin(time*6)*2*s;
       ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(t.x-5*s,y-6*s);ctx.lineTo(t.x+5*s,y-6*s);ctx.lineTo(t.x,y);ctx.fill()}
-    if(t&&t.alive&&S.phase==='aim'&&!S.esc&&!S.jet&&!S.cherub&&!S.drone&&!S.moth&&!t.haul&&!S.hook&&curW().id!=='moth'){const col=TEAM[t.team].col;
+    if(t&&t.alive&&S.phase==='aim'&&!S.jet&&!S.cherub&&!S.drone&&!S.moth&&!t.haul&&!S.hook&&curW().id!=='moth'){const col=TEAM[t.team].col;
       if(w.kind==='target'&&S.target){const gy=surf(S.target.x);ctx.strokeStyle='rgba(255,60,60,.8)';ctx.lineWidth=1.2;ctx.setLineDash([5,7]);ctx.beginPath();ctx.moveTo(S.target.x,cam.y);ctx.lineTo(S.target.x,gy);ctx.stroke();ctx.setLineDash([]);
         ctx.beginPath();ctx.arc(S.target.x,gy,12,0,Math.PI*2);ctx.moveTo(S.target.x-20,gy);ctx.lineTo(S.target.x+20,gy);ctx.stroke()}
       else if(w.kind==='warp'&&S.target){const ok=warpValid(),c=ok?'150,230,255':'255,60,60';ctx.strokeStyle=`rgba(${c},.25)`;ctx.setLineDash([4,6]);ctx.beginPath();ctx.arc(t.x,t.y-12,520,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
@@ -7774,7 +7821,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=112;// bump on every release that changes the sim
+const GV=113;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
