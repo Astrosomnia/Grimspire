@@ -2116,6 +2116,7 @@ void main(){
     c=vec3(.006,.015,.032)+r*k*brk;
     for(int i=0;i<${NL};i++){if(i>=uNL)break;float ly=uL[i].y;if(ly>uSump)continue;float dx=abs(uL[i].x-w.x);
       float hgt=uSump-ly;c+=uLC[i]*exp(-dx/(6.+d*.12))*exp(-d/(70.+hgt*.2))*exp(-hgt/260.)*.6*brk;}
+    if(uNave>.5)c+=LMs(vec2(w.x+jit*1.5,uSump-5.))*exp(-d/52.)*.55*brk;// V2 nave: coloured light on the black water
     float hg=h1(vec2(floor(w.x*.5),row+floor(uTime*4.)));c+=mix(HOR,CYA,step(.9975,hg))*step(.995,hg)*exp(-d/90.)*.8;
     float mx_=uCam.x+.3*uRes.x/uScale;c+=MOONC*exp(-abs(w.x-mx_)/(30.+d*.7))*step(.55,h1(vec2(floor(w.x/3.),row+floor(uTime*3.5))))*.3*exp(-d/260.);
     if(d<1.6)c+=(r*.5+CYA*.08)*step(.5,alb(vec2(w.x,uSump-1.5)).a);
@@ -2316,6 +2317,7 @@ void main(){
     c=vec3(.006,.015,.032)+r*k*brk;
     for(int i=0;i<${NL};i++){if(i>=uNL)break;float ly=uL[i].y;if(ly>uSump)continue;float dx=abs(uL[i].x-w.x);
       float hgt=uSump-ly;c+=uLC[i]*exp(-dx/(6.+d*.12))*exp(-d/(70.+hgt*.2))*exp(-hgt/260.)*.6*brk;}
+    if(uNave>.5)c+=LMs(vec2(w.x+jit*1.5,uSump-5.))*exp(-d/52.)*.55*brk;
     float hg=h1(vec2(floor(tf.x/3.),row+floor(uTime*4.)));c+=mix(HOR,CYA,step(.9975,hg))*step(.995,hg)*exp(-d/90.)*.8;
     float mx_=uCam.x+.3/uDS.x;c+=MOONC*exp(-abs(w.x-mx_)/(30.+d*.7))*step(.55,h1(vec2(floor(tf.x/5.),row+floor(uTime*3.5))))*.3*exp(-d/260.);
     if(row<2.)c+=(r*.5+CYA*.08)*step(.5,alb(vec2(w.x,uSump-1.5)).a);
