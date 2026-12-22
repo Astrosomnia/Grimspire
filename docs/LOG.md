@@ -6,6 +6,23 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-23 · Claude · Grimspire 2.0: the Glass (branch `claude/grimspire-2`, GV 200)
+
+- **Jarred:** the Visionary. Tear it down and build it back better, overnight; nothing off the table. Everything is on a branch; `main` is untouched until he says "push".
+- **Design, numbers and how the build works:** [`GRIMSPIRE-2.md`](GRIMSPIRE-2.md). New code lives in `src/v2/`, packed into `index.html` by `tools/v2.py`.
+- **The Rose:** good shooting (named feats) lights panes in a twelve-pane window; a full window is a Miracle, one per faction. Amen: press fire at the top of a shell's arc for a stronger shot.
+- **The Nave:** battles inside the cathedral, with glass that breaks pane by pane and chandeliers to drop.
+- **The Risen:** full-colour enemies in place of the grey Effigies, plus the Pavise (shield) and the Thurifer (bursts when killed).
+- **The run:** ten Relics, Deeds that unlock them, a Reliquary. A five-pane turn drops a Forge crate. The Ascent is the first item on the title.
+- **Look:** six skies, new title, new interface, pixel-art explosions, camera that holds the shell and its landing.
+- **Number changed on something that already existed:** kneel revives at 35 (was 20), as the roadmap suggested. For the Balance Sheet if this ships.
+- **Fixed, and also wrong on `main`:** starting a floor with Space also fired your weapon, usually into your own feet (about 30 damage). The key or tap that closes the card now does only that.
+- **Art:** all drawn in canvas code. Codex wasn't reachable from here, and `LAB_PAYLOAD` is untouched.
+- **Checked:** `ascent.py`, `risen.py`, `dsim.py`, `dsim2.py`, `dsimart.py`, and the new `v2det.py`, `autorun.py` and `netplay.py` (a whole online match between two simulated devices, Miracles included). **Not played by a person; frame rate not measured on a real device.**
+- **Ask (Jarred):** play it. Is the window fun or fussy? Is Amen's timing fair on a phone? Is the boss too much?
+
+---
+
 ## 2026-12-22 · Claude · Deluge uses the game's own movement; Vigil on ice (branch `claude/ascent-siege-and-climb`, GV 114)
 
 - **Jarred:** don't change speed or functionality per level: same running and jumping as always; the water can be slower. After a drowning, only dip the water a tad, wait until the next trooper moves, then give a 3–4 second head start. Vigil is too fast and abrupt and the buying isn't right: on ice.

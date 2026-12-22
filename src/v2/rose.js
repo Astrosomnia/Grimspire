@@ -27,7 +27,7 @@ const RISE={hp:60,heal:30,R:120,end:1.5};
   ARS.push(w);WP.miracle=w}
 function roseFull(team){const R=S.rose&&S.rose[team];return!!R&&R.length>=12}
 const roseOn=team=>!!(S.rose&&S.rose[team]&&!S.train&&!S.esc&&!(S.cfg&&S.cfg.gaunt&&GT&&team!==GT.me));
-function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.dead=[];AMK=0;BNK=0;V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.shown=null}
+function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.dead=[];AMK=0;BNK=0;V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.shown=null;FXL.length=0;FXM.length=0}
 function roseCarry(){if(S.cfg&&S.cfg.gaunt&&GT&&GT.rose)S.rose[GT.me]=GT.rose.slice()}
 let AMK=0,BNK=0;// set while a consecrated or banked shell is going off, so the damage it does knows where it came from
 const V2R={shards:[],feats:[],brk:[],shown:null,flash:0,cv:null,ov:null,pulse:0};

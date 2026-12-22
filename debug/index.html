@@ -772,7 +772,7 @@ body #gtPickL>button.go:not(.v2card){text-align:center}body #gtPickL>button.go:n
 .etab td:first-child{font:400 24px/1 var(--gs);color:var(--tc)}.etab tr.won td:first-child::after{content:' won';font:600 13px/1 var(--rd);color:#ffd98a}
 #end .btns{width:100%;max-width:560px;margin-top:16px;grid-template-columns:1.4fr 1fr}#end .btns .go{text-align:center}
 @media (max-width:700px){#end .eart{height:min(40vh,340px);background-position:28% 40%}#end:has(.etab tr) .eart{height:min(30vh,300px)}.etab td:first-child,.etab tr.won td:first-child::after{font:600 13px/1.2 var(--rd)}.ehi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.ehi div{padding:7px 4px}.ehi b{font-size:26px}.ehi div:has(i){min-width:0}.etab th,.etab td{padding:4px 3px;font-size:12px}.etab th{font-size:12px}#end .btns{grid-template-columns:1.4fr 1fr;gap:8px}#end .btns .go{font-size:26px;padding-inline:4px}}
-@media (max-height:480px){#end .eart{height:46vh;margin-top:0}#end .result{margin:4px 0 6px;font-size:14px}.ehi b{font-size:24px}#end .btns{margin-top:8px}}
+@media (max-height:480px){#end .eart{height:31vh;margin-top:0}#end .result{margin:4px 0 6px;font-size:14px}.ehi b{font-size:24px}#end{padding-top:4px}.etab{padding-top:6px}.etab th,.etab td{padding-block:2px}.ehi{padding-top:6px}.ehi div{padding:4px 14px 5px}#end .btns{margin-top:2px;position:sticky!important;bottom:0;z-index:2;padding:6px 0 max(6px,env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#04050a 10px)}#end .btns .go{min-height:44px;padding-block:4px 7px}}
 
 /* ---------- weapon wheel (looks only) ---------- */
 #rose .rveil{background:rgba(4,5,10,.5)}
@@ -894,7 +894,7 @@ body #bFire.amen{background:var(--v2-fireOn) 0 0/100% 100% no-repeat!important;c
       <button class="go alt" id="pKeys" type="button" hidden>Keyboard</button>
       <button class="go alt" id="pReport" type="button">Report a bug or idea</button>
       <button class="go alt" id="pForfeit" type="button" hidden>Forfeit and leave</button>
-      <button class="go alt" id="pQuit" type="button">Quit to title</button>
+      <button class="go alt" id="pQuit" type="button">Back to title</button>
     </div>
   </div>
 </div>
@@ -1055,7 +1055,7 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
     <table class="etab" id="eTab"></table>
     <div class="btns">
       <button class="go" id="eAgain" type="button">Fight again</button>
-      <button class="go alt" id="eQuit" type="button">Quit to title</button>
+      <button class="go alt" id="eQuit" type="button">Back to title</button>
     </div>
   </div>
 </div>
@@ -3831,7 +3831,7 @@ function gameOver(w){
   {const key=mine?pov+(won?'-win':'-loss'):win.length?win[0]+'-win':'',src=key?endArt(key):null,a=$('#eArt');a.classList.toggle('on',!!src);E.classList.toggle('art',!!src);a.style.backgroundImage=src?`url("${src}")`:''}
   // highlights
   const st=S.stats||{},H=[],tn=i=>troopers[i]?troopers[i]:null,cell=(k,v,sub,c)=>{const d=document.createElement('div'),a=document.createElement('small'),b=document.createElement('b');a.textContent=k;b.textContent=v;if(c)b.style.color=c;d.append(a,b);if(sub){const e=document.createElement('i');for(const p of[].concat(sub)){const sp=document.createElement('span');if(Array.isArray(p)){sp.textContent=p[0];sp.style.color=p[1]}else sp.textContent=p;e.append(sp)}d.append(e)}H.push(d)};/* sub: text, or parts [text,colour] */
-  cell('Battle time',fmtDur(time-(st.t0||0)),(st.turns||0)+' turns');
+  cell('Battle time',fmtDur(time-(st.t0||0)),(st.turns||0)+(st.turns===1?' turn':' turns'));
   if(st.best){const t=tn(st.best.i);if(t)cell('Biggest turn',st.best.d+' dmg',t.name+' · '+TEAM[t.team].name,TEAM[t.team].col)}
   {let bi=-1,bd=0;for(const k in st.tr||{})if(st.tr[k]>bd){bd=st.tr[k];bi=+k}const t=tn(bi);if(t)cell('Deadliest',t.name,bd+' dmg dealt',TEAM[t.team].col)}
   if(st.hit)cell('Hardest hit',st.hit+' dmg','in one blow');
@@ -6575,7 +6575,9 @@ function gtIntro(){const L=gtL(),R=L.reward&&GT_REWARDS[L.reward],el=$('#gtIntro
   $('#gtIntroR').textContent=R?'Reward: '+R.name:'The last floor';$('#gtIntroR').style.color=R?R.col:'#ff5a6a';
   el.hidden=false;el.classList.remove('out');clearTimeout(gtIntro.to);gtIntro.to=setTimeout(gtIntroOut,6500)}
 function gtIntroOut(){const el=$('#gtIntro');if(el.hidden||el.classList.contains('out'))return;el.classList.add('out');setTimeout(()=>{if(el.classList.contains('out'))el.hidden=true},700)}
-addEventListener('keydown',()=>{if(!$('#gtIntro').hidden)gtIntroOut()},true);addEventListener('pointerdown',()=>{if(!$('#gtIntro').hidden)gtIntroOut()},true);
+/* (23 Dec) the key or tap that sends the card away does only that: Space used to fire a mortar into your own feet */
+function gtIntroEat(e){const el=$('#gtIntro'),up=!el.hidden&&!el.classList.contains('out');if(up){gtIntro.key=e.code;gtIntroOut()}if(up||e.repeat&&e.code&&e.code===gtIntro.key){e.preventDefault();e.stopImmediatePropagation()}else if(e.code)gtIntro.key=null}
+addEventListener('keydown',gtIntroEat,true);addEventListener('pointerdown',gtIntroEat,true);
 /* ---- (21 Dec, Jarred) the Arsenal shows what's acting on what: each weapon's mods, effects it picks up from a starter,
    and a "Your build" section with every mod and doctrine and what they do */
 function gtArsLine(id){if(!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me))return'';const own=gtList(id).map(m=>GT_MODS[id][m.id].name+' ('+GT_TIERS[m.tier].n+')');
@@ -7694,13 +7696,13 @@ function updCamera(dt){
     if(snap){tx=fx-vw/2;ty=fy-(top+(vh-bot))/2}
     else{// dead zone: only move when the subject drifts out of the middle of the screen
       // (14 Nov, Jarred) zoomed in past ~1.5x the middle box was too big and the trooper got too near the edge: from 1x to 1.5x zoom it shrinks by about a quarter
-      const zf=clamp((S.zoom-1)/.5,0,1),mx=Math.min(vw*(.24+.07*zf),220/scale+vw*(.08+.1*zf)),mt=top+vh*(.12+.06*zf),mb=bot+vh*(.18+.06*zf);tx=cam.x;ty=cam.y;
+      const zf=clamp((S.zoom-1)/.5,0,1),mx=Math.min(vw*(.24+.07*zf),220/scale+vw*(.08+.1*zf)),mt=top+vh*(.12+.06*zf),mb=Math.max(bot+vh*(.18+.06*zf),coarse&&ch>cw?230/scale:0);/* (23 Dec) upright phone: stay above the thumb controls */tx=cam.x;ty=cam.y;
       if(fx<cam.x+mx)tx=fx-mx;else if(fx>cam.x+vw-mx)tx=fx-vw+mx;
       if(fy<cam.y+mt)ty=fy-mt;else if(fy>cam.y+vh-mb)ty=fy-vh+mb}
     const k=S.punch&&punchZ>.04&&S.punch.t<.3?1:1-Math.exp(-dt*(S.deathCam&&!S.punch?12:fast?8:snap?3.5:5+3*clamp((S.zoom-1)/.5,0,1)));cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
     if(S.camSnap&&Math.abs(tx-cam.x)<6&&Math.abs(ty-cam.y)<6)S.camSnap=false}
   cam.x=vw>=W-1?(W-vw)/2:S.esc?clamp(cam.x,0,W-vw):clamp(cam.x,-60,W-vw+60);
-  const maxY=H-vh+(S.esc&&coarse?Math.min(250,ch*.3)/scale:bot),minY=Math.min(S.pod&&!S.pod.landed?-1600:-300,maxY);cam.y=clamp(cam.y,minY,maxY);
+  const maxY=H-vh+(S.esc&&coarse?Math.min(250,ch*.3)/scale:coarse&&ch>cw&&live?130/scale:bot),minY=Math.min(S.pod&&!S.pod.landed?-1600:-300,maxY);cam.y=clamp(cam.y,minY,maxY);
 }
 function gatherLights(){
   const L=[];
@@ -8359,7 +8361,7 @@ const RISE={hp:60,heal:30,R:120,end:1.5};
   ARS.push(w);WP.miracle=w}
 function roseFull(team){const R=S.rose&&S.rose[team];return!!R&&R.length>=12}
 const roseOn=team=>!!(S.rose&&S.rose[team]&&!S.train&&!S.esc&&!(S.cfg&&S.cfg.gaunt&&GT&&team!==GT.me));
-function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.dead=[];AMK=0;BNK=0;V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.shown=null}
+function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.dead=[];AMK=0;BNK=0;V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.shown=null;FXL.length=0;FXM.length=0}
 function roseCarry(){if(S.cfg&&S.cfg.gaunt&&GT&&GT.rose)S.rose[GT.me]=GT.rose.slice()}
 let AMK=0,BNK=0;// set while a consecrated or banked shell is going off, so the damage it does knows where it came from
 const V2R={shards:[],feats:[],brk:[],shown:null,flash:0,cv:null,ov:null,pulse:0};
@@ -9466,7 +9468,7 @@ function naveDrop(avoid){const ok=[];for(let x=NS.tpl.L+12;x<NS.tpl.R-12;x+=4){c
 function naveSky(x,y){if(!naveOn())return y;let v=0;while(v<NVC.spring+30&&!isSolid(x,v))v++;if(v>=NVC.spring+30)return y;while(v<NVC.spring+40&&isSolid(x,v))v++;return v+4}
 
 /* ---- drawing what moves ---- */
-function naveLift(y,vh){return Math.min(74,vh*.18)*clamp((y-NVC.gal+40)/60,0,1)}// the camera sits a little high over the floor
+function naveLift(y,vh){return(coarse&&ch>cw?0:Math.min(74,vh*.18))*clamp((y-NVC.gal+40)/60,0,1)}// the camera sits a little high over the floor, except on an upright phone, where that would put the squad under the thumb controls
 function naveSprites(){const S_=NAVE.spr={},I=['#07090d','#131922','#222c3b','#374660','#5b7092'],R=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   {const c=S_.chain=mk(6,900),g=c.getContext('2d');for(let y=0;y<900;y+=9){R(g,I[0],0,y,6,7);R(g,I[3],1,y+1,1,5);R(g,I[2],4,y+1,1,5);g.clearRect(2,y+2,2,3);R(g,I[0],2,y+6,2,4);R(g,I[4],2,y+7,1,2)}}
   {const c=S_.ring=mk(108,66),g=c.getContext('2d'),X=54,Y=46,A=47,B=9;S_.fp=[];// a wide iron hoop seen a little from below, three chains to a hub, candles all the way round
@@ -9936,6 +9938,8 @@ function v2Front(){v2Skin();const ov=$('#ov'),menu=$('#ftMenu');
   ov.addEventListener('pointerdown',e=>{FT.skip=true;ftTip(e.target.closest('button,a')?null:ftGraveAt(e.clientX,e.clientY))});
   menu.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&e.pointerType!=='touch')ftSel(b)});
   menu.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b)ftSel(b)});
+  // Escape closes whatever is open over the title
+  addEventListener('keydown',e=>{if(e.code!=='Escape'||ov.hidden||S.phase!=='title')return;const m=[...document.querySelectorAll('.modal')].filter(q=>q.id!=='ov'&&!q.hidden).pop(),b=m&&[...m.querySelectorAll('button')].find(q=>/^(Close|Back|Cancel)$/.test(q.textContent.trim())&&q.offsetParent);if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}},true);
   addEventListener('keydown',e=>{if(ov.hidden||ftModal()||S.phase!=='title')return;const L=ftItems();if(!L.length)return;FT.skip=true;let i=L.findIndex(b=>b.classList.contains('sel'));const c=e.code;
     if(c==='ArrowDown'||c==='ArrowUp'||c==='KeyS'||c==='KeyW'){e.preventDefault();e.stopPropagation();i=(i+(c==='ArrowDown'||c==='KeyS'?1:-1)+L.length)%L.length;L[i].focus({preventScroll:true})}
     else if((c==='Enter'||c==='Space')&&!(document.activeElement&&document.activeElement.closest('#ov button'))){e.preventDefault();(L[i]||L[0]).click()}},true);

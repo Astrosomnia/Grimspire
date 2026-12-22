@@ -473,7 +473,7 @@ function naveDrop(avoid){const ok=[];for(let x=NS.tpl.L+12;x<NS.tpl.R-12;x+=4){c
 function naveSky(x,y){if(!naveOn())return y;let v=0;while(v<NVC.spring+30&&!isSolid(x,v))v++;if(v>=NVC.spring+30)return y;while(v<NVC.spring+40&&isSolid(x,v))v++;return v+4}
 
 /* ---- drawing what moves ---- */
-function naveLift(y,vh){return Math.min(74,vh*.18)*clamp((y-NVC.gal+40)/60,0,1)}// the camera sits a little high over the floor
+function naveLift(y,vh){return(coarse&&ch>cw?0:Math.min(74,vh*.18))*clamp((y-NVC.gal+40)/60,0,1)}// the camera sits a little high over the floor, except on an upright phone, where that would put the squad under the thumb controls
 function naveSprites(){const S_=NAVE.spr={},I=['#07090d','#131922','#222c3b','#374660','#5b7092'],R=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   {const c=S_.chain=mk(6,900),g=c.getContext('2d');for(let y=0;y<900;y+=9){R(g,I[0],0,y,6,7);R(g,I[3],1,y+1,1,5);R(g,I[2],4,y+1,1,5);g.clearRect(2,y+2,2,3);R(g,I[0],2,y+6,2,4);R(g,I[4],2,y+7,1,2)}}
   {const c=S_.ring=mk(108,66),g=c.getContext('2d'),X=54,Y=46,A=47,B=9;S_.fp=[];// a wide iron hoop seen a little from below, three chains to a hub, candles all the way round

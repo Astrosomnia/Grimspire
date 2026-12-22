@@ -170,3 +170,26 @@ The squad talks, rarely: a fall, a miss, a near thing. Draw-only, at least 9 sec
 ## Effects (`src/v2/fx.js`)
 
 Fire, smoke, blasts, shock rings and muzzle flashes are flat-toned pixel sprites baked while the title is up. The sim's particles are the same ones; only how they're drawn changed.
+
+## The Nave (`src/v2/nave.js`)
+A whole battle inside a drowned cathedral. One generator lays out the bones (altar at one end, mirrored half the time), the glass and the stone are drawn in code.
+- **When:** about 15% of ordinary battles by their own seed (`NVC.chance`), and wherever the Ascent asks for it. `#nave` in the address forces it on this device only, so never use it online.
+- **Glass:** every window is made of real panes. A blast knocks out the ones it reaches and moonlight comes in through the gap. Drawing only; it doesn't change the battle.
+- **Chandeliers:** cut the chain and it lands for 30 damage in a 30 px reach, and spills three fires (`NVC.drop`).
+- **State:** `S.nave` travels in the snapshot; the rest is rebuilt from the seed.
+- **Camera:** sits high to keep the windows in view, except on an upright phone, where that put the squad under the thumb controls.
+
+## Light, sky and weather (`src/v2/light.js`)
+Every battle rolls one of six moods from its seed: Vesper, Storm, Ashfall, Choirlight, Bloodmoon, Above the cloud. A mood sets the sky, moon, haze, weather, the direction and colour of the moonlight, the water and the final grade. Drawing only.
+- `#mood=storm` or `V2.mood='storm'` forces one. All the colours are in `V2_MOODS`.
+- Steps itself down on a machine that can't keep up (first the shafts, then half-rate sky and thinner weather). `V2.quality` pins it.
+
+## The front door and interface (`src/v2/front.js`, `front.css`)
+- **Title:** the cathedral, with a grave for squads you've lost. Arrow keys or W/S, Enter, Escape closes a panel.
+- **Skin:** iron frames, gold for the one main action on a screen, blackletter only for names and titles (43 or 86 px, where its pixels are square). The blackletter Q reads as a V, so no label starts with one.
+- **HUD:** squads are lancets that empty from the top. On short screens the end screen keeps its buttons on show.
+
+## What has and hasn't been checked (23 Dec)
+- Machine-played only: `autorun.py` (both sides), `ascent.py`, `risen.py`, `v2det.py`, and `netplay.py` (a whole online match between two simulated devices). **Nobody has played it by hand**, and frame rate hasn't been measured on a real graphics card or phone.
+- Machine win rate over 8 runs a floor, same bot for squad and Risen: 7, 7, 4 and 1. The old build over 9: 7, 7, 2 and 1. Too few runs to tune from; the boss is hard for a bot in both.
+- `v2det.py` compares four devices: drawn, undrawn, never reloaded, and reloaded over another battle. The device that just played a turn does **not** reload at a hand-over, so all four have to agree.

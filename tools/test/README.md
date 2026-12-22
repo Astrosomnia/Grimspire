@@ -23,3 +23,9 @@ Node tests that run the game's art runtime (between the `GRIMSPIRE_ART_RUNTIME` 
 - `node tools/test/art/categories.cjs`: Forge test grounds (props, trooper dummy, timer)
 
 Set `GRIMSPIRE_GAME` to test another build.
+
+## 2.0
+- `v2det.py`: the same battle drawn, undrawn, never reloaded, and reloaded over another battle must agree (open map and Nave, with Miracles and Amens).
+- `netplay.py [turns]`: two simulated devices play a whole online match through the game's own `?mock=1` stand-in. Compares them at every hand-over and at the end. Random map each run, so run it a few times.
+- `autorun.py`: the machine plays both sides of Ascent floors; win rates and stalls.
+- `risen.py`: the Risen's rules.
