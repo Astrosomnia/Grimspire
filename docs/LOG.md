@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-22 · Claude · Rose window and arsenal grid live on `main`
+
+- **Jarred:** "good to ship", after removing "drops only" (now gone: empty weapons show their group only). He may tweak later.
+- **What went live:** the arsenal as an icon grid with one fixed-size detail panel (desktop: hover reads, click or Enter arms, Tab/arrows/Esc; touch: tap reads, tap again or Arm), damage and blast only; and the rose-window wheel on touch (hold or slide from the weapon tile, 180° fan up and left, light snapping, rest to read, let go to arm; a tap still opens the grid). Details in the four entries below.
+- **Sim:** untouched, GV stays 98. Checked here with a parse check and jsdom tests only; no Chromium in this session, so dsim/det and phone screenshots were not rerun. First real-phone play is Jarred's.
+
 ## 2026-12-22 · Claude · Bigger rose, centred weapon ring, two arsenal stats (branches only)
 
 - **Jarred:** make the rose substantially bigger with wider wedges, at least 180°; centre the third-tier weapon circles in their ring; arsenal shows damage and blast size only, two things at most.
