@@ -3280,7 +3280,7 @@ function showArsDetail(w){const det=$('#adet');if(!det||!w)return;arsPeek=w.id;
   const dl=document.createElement('dl');for(const[k,v]of arsStats(w)){const r=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;r.append(dt,dd);dl.append(r)}
   const arm=document.createElement('button');arm.type='button';arm.id='aArm';arm.disabled=dis;arm.textContent=dis?(w.kind==='jet'&&S.usedJet?'Used this turn':'None left'):(pv?'Detonate':'Arm '+(w.short||w.name));
   arm.addEventListener('click',()=>{if(!arm.disabled){act('w',w.id);closeArsenal()}});
-  const hint=document.createElement('div');hint.className='dhint';hint.textContent=dis?'Not available this turn':'Click to arm';
+  const hint=document.createElement('div');hint.className='dhint';hint.textContent=dis?'Not available this turn':'Click or Enter to arm · arrows move · Esc closes';
   det.append(head,p);if(dl.children.length)det.append(dl);det.append(arm,hint)}
 function buildArsenal(){
   const root=$('#agrid');root.innerHTML='';root.className='ag2';let cur=null;
