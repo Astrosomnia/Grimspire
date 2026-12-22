@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-22 · Claude · Peons fixed, plus two new Ascent floors: Deluge and Vigil (branch `claude/ascent-siege-and-climb` off `ascent`, GV 112)
+
+- **Jarred:** Peons are too easy to trap and their hits blur together; wants a real-time escape up a flooding tower (squad = lives, the drowned come back on 15 HP) and a floor where you dig in, then hold, with a sentry gun.
+- **Peons (`GT_RUSH`):** drop up to 120 px onto dry ground, scramble up faces to 62 px, and claw a notch after two rushes with no headway against stone. Gaps over the sump still hold them. All move together, then each one in reach attacks alone with the camera on it (0.34 s wind-up; from the fourth on they come quicker). A Peon may step 34 px to follow its target. Damage still 12.
+- **Deluge (`DELUGE`, `SHAFT`, fight `escape`):** real time, own movement controller (run, variable jump, wall slide and kick, step-up, one-way iron grates). 560 × 3840 tower, about 4.3 maps tall: 3840 because lit textures are drawn at 2× and many phones stop at 8192. Seven chambers in random order from nine designs. Rising water with two surges and catch-up; the water drops back when a trooper drowns. Three Breach Charges open cracked stone and blast-jump. Hazards are mines and crumbling slabs; no enemies yet. Pays one extra choice.
+- **Vigil (`VIGIL`, fight `siege`):** free placement, 7 points on Sentinel 3, Fusion Mine 2, Barricade 1, Dig 1; five waves over six turns, the fourth unannounced and from overhead. The old, switched-off Sentinel now has a facing and a firing arc, shoots through the rush, hits your own if they're in the way, and Peons claw it.
+- **Roads:** both can come up on floors 2 and 3, with their own medallions in the window. Quick play: Training Grounds → Try the Deluge / Try the Vigil.
+- **Engine:** the map height is now a variable (`H`, `setMapSize`); every other map is still 900.
+- **Checked headless:** `ascent.py` desktop and portrait (new tests for all three), `dsim`, `dsim2`, `dsimart`; ordinary maps and spawns identical to `ascent`. A search using the real movement code found a way up every one of 30-odd towers (27–37 s at a perfect run). **Not played by a person, and no frame rate measured on a phone.** Every number is a first guess.
+
+---
+
 ## 2026-12-21 · Claude · Glass UI experiments parked for later
 
 - **Jarred:** very interested; leave the game as is for now, revisit later.

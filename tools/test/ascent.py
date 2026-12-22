@@ -23,7 +23,7 @@ def game(browser, source, phone=False):
     # Only the test copy exposes the private functions. Keep WebGL same-origin and block network.
     hooks = """window.testAscent={gtStartTest,GT_DEV,gtReward,gtCrate,gtModOffer,GT_MODS,
       gtStart,gtRoutes,gtRail,gtGet,gtBoss,localFrame,gtModLine,gtArsLine,gtFxOf,gtIntroOut,
-      carve,escMove,escBody,escFree,escFoot,DELUGE,SHAFT,get sump(){return sump},set sump(v){sump=v},isRung,isSolid,get H(){return H},gtRoute,gtDoc,gtTake:typeof gtTake==='function'?gtTake:null,ray,detonate,
+      carve,escMove,escBody,escFree,escFoot,DELUGE,SHAFT,VIGIL,vgTap,vgStart,vgSnap,vgMid,get sump(){return sump},set sump(v){sump=v},isRung,isSolid,get H(){return H},gtRoute,gtDoc,gtTake:typeof gtTake==='function'?gtTake:null,ray,detonate,
       gtGunner:typeof gtGunner==='function'?gtGunner:null,get tpl(){return NS.tpl}};"""
     assert src.count('window.__G={') == 1
     src = src.replace('window.__G={', hooks + 'window.__G={')
@@ -177,6 +177,20 @@ def regression(pg):
       n=0;while(s.phase!=='over'&&++n<400)f();check(gt.roster.length===4&&gt.roster.filter(r=>r.hp===15).length===1,'the drowned come back '+JSON.stringify(gt.roster));
       a.GT_DEV.fight=null;start(1,'bridge');check(a.H===900&&!s.esc,'back to an ordinary map');
     }""")
+    # (22 Dec) Vigil: dig in, spend, hold six turns; the Sentinel covers its arc and nothing behind it
+    pg.evaluate("""()=>{
+      const X=__GTX,to=(x,y)=>a.vgTap((x-g.cam.x)*X.scale,(y-g.cam.y)*X.scale),me=()=>g.troopers.filter(t=>t.team===gt.me&&t.alive);
+      const go=()=>{Object.assign(a.GT_DEV,{tpl:'bridge',seed:41000,fight:'siege'});a.gtStartTest('',2);window.gt=__GT();g.testClear();g.testFlat(40,W1,355);let i=0;for(const t of me())Object.assign(t,{x:460+30*i++,y:354,air:false,vx:0,vy:0});for(let i=0;i<5;i++)f()};
+      const W1=g.W-40;go();check(s.phase==='prep'&&s.prep.pts===7,'Vigil starts with digging in');
+      s.prep.sel=0;to(400,340);check(Math.abs(me()[0].x-400)<8,'placed a trooper '+me()[0].x);
+      s.prep.sel='sentry';to(620,340);s.prep.sel='mine';to(700,340);s.prep.sel='wall';to(660,340);check(s.prep.pts===1&&g.sentries.length===1,'spent '+s.prep.pts);
+      s.prep.sel='sentry';to(640,340);check(g.sentries.length===1,'cannot overspend');for(let i=0;i<70;i++)f();
+      a.vgStart();until(()=>s.phase==='aim'&&s.team===gt.me);check(gt.pend.length===3&&gt.myTurns===1,'first wave on its way');
+      const q=g.sentries[0];gt.pend=[];gt.shimmer=false;const mk=x=>{const o={team:gt.foe,name:'T',x,y:354,vx:0,vy:0,hp:200,alive:true,face:1,aim:0,air:false,anim:0,lastPow:{},risen:true,gk:'peon',light:1.6,gtMax:200};g.troopers.push(o);return o};
+      const back=mk(q.x-60);for(const t of me())t.x=300;q.f=1;q.a=0;q.turn=-1;const h0=back.hp;for(let i=0;i<120;i++)f();check(back.hp===h0,'nothing behind it');q.f=-1;q.turn=-1;for(let i=0;i<120;i++)f();check(back.hp<h0,'covers its arc '+back.hp);
+      go();a.vgStart();until(()=>s.phase==='aim');for(const t of me())t.hp=999;let n=0;while(s.phase!=='over'&&++n<9)pass();check(gt.roster.length&&gt.lift,'held '+n);
+      a.GT_DEV.fight=null;
+    }""")
     # On this Climb the idle squad drowns. Use the starting pack to flee up the steps.
     pg.evaluate("""()=>{
       const finish=()=>{for(let i=0;i<6&&s.phase==='aim';i++)pass()};
@@ -211,9 +225,13 @@ def regression(pg):
       a.gtStart();window.gt=__GT();check(el('#gtPickL').children.length===3,'oaths');pick();check(!!gt.oath,'oath taken');
       window.__GTLIFTA=5;
       for(let floor=1;floor<=4;floor++){
+        // the roads are random: dig in and start a Vigil, or step straight out of the top of a Deluge
+        if(s.prep){for(let i=0;i<3;i++)f();check(g.troopers.some(t=>t.hp===67)||floor>2,'carry into a Vigil');a.vgStart()}
+        if(s.esc){check(g.troopers.some(t=>t.hp===67)||floor>2,'carry into a Deluge');f([],2,0);const E=s.esc;for(let y=a.tpl.top-1,x=60;x<500;x+=8)if(a.escFree(x,y)&&a.isSolid(x,y+1)){Object.assign(E.b,a.escBody(x,y));break}
+          let n=0;while(s.phase!=='over'&&++n<400)f();check(gt.roster.length===4,'out of the Deluge');check(__GTLIFT()==='done','extraction');pick();if(el('#gtPickH').textContent==='Sockets full')pick();pick();continue}
         until(()=>s.phase==='aim');check(gt.floor===floor&&s.team===gt.me,'floor '+floor);
         if(floor===1){s.active.hp=67;s.ammo[gt.me].las=3}
-        if(floor===2)check(s.active.hp===67&&s.ammo[gt.me].las===3,'carry');
+        if(floor===2)check(g.troopers.some(t=>t.hp===67)&&s.ammo[gt.me].las===3,'carry');
         for(const t of g.troopers)if(t.gk)t.alive=false;
         gt.pend=[];gt.myTurns=6;pass();check(s.phase==='over','objective');
         if(floor===4)break;
