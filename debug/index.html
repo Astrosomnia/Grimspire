@@ -3201,7 +3201,7 @@ function newGameInner(mode){
   crates=[];for(const w of NS.sewers||[])if(w.loot)crates.push({x:w.loot.x,y:w.loot.y,vy:0,type:'heavy',landed:false,para:false});ships=[];fires=[];flames=[];mines=[];votives=[];girders=[];zones=[];sentries=[];S.rapt=null;S.saw=S.mini=S.drone=S.pod=S.hook=S.cherub=S.moth=S.flood=null;S.stag=false;S.turnN=0;S.rnd=0;statsReset();S.events=[];S.ev=null;S.slow=null;S.cine=0;S.punch=null;S.deathCam=null;S.hitstop=0;S.flame=null;
   const n0=S.order.length,first=Math.floor(Math.random()*n0);S.team=S.order[(first+n0-1)%n0];S.ptr=[-1,-1,-1,-1];SDSHOWN=false;SDT=-1e9;S.swapsLeft=[SWAPS,SWAPS,SWAPS,SWAPS];S.swapFrom=-1;S.fuseT=[3,3,3,3];S.weapon=['mortar','mortar','mortar','mortar'];S.lastAtk=['mortar','mortar','mortar','mortar'];S.deathCd=0;S.paused=false;
   $('#ov').hidden=true;$('#end').hidden=true;$('#end').classList.remove('reveal');document.querySelectorAll('.endEdge').forEach(e=>e.remove());$('#pause').hidden=true;document.body.classList.remove('intitle');preloadEnd();
-  dressSeed=null;dressWard();if(window.GRIMSPIRE_SET_PIECES)setPiecesPlace();
+  dressSeed=null;dressWard();if(window.GRIMSPIRE_SET_PIECES&&GEN_TPL!=='shaft')setPiecesPlace();
   if(S.cfg&&S.cfg.gaunt)gtSetup();
   nextTurn();
 }
@@ -5300,7 +5300,8 @@ function escDraw(k){const E=S.esc,T=NS.tpl;if(!E||!T||T.kind!=='shaft')return;ct
   const ws=(sump-cam.y)*k;if(ws>ch&&E.go){const d=Math.round((sump-E.b.y)/13),hot=E.surge>0||E.warn>0;ctx.font=`600 ${coarse?11:12}px "Chakra Petch",monospace`;ctx.textAlign='center';ctx.fillStyle=hot?'#ff5a6a':'#9fe6ff';ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.fillText(`▼ WATER ${d} M`,cw/2,ch-(coarse?14:18));ctx.shadowBlur=0}
   // height climbed, down the right edge
   const u=clamp((E.y0-E.b.y)/(E.y0-T.top),0,1),wu=clamp((E.y0-sump)/(E.y0-T.top),0,1),bx=cw-10,b0=ch*.72,b1=ch*.24;ctx.fillStyle='rgba(10,12,18,.7)';ctx.fillRect(bx-2,b1,4,b0-b1);ctx.fillStyle='#3a9fd0';ctx.fillRect(bx-2,b0-(b0-b1)*wu,4,(b0-b1)*wu);ctx.fillStyle=TEAM[GT.me].col;ctx.fillRect(bx-6,b0-(b0-b1)*u-1.5,12,3);
-  if(!E.go){ctx.font=`600 ${coarse?12:13}px "Chakra Petch",monospace`;ctx.textAlign='center';ctx.fillStyle=BONE;ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText(coarse?'Slide to run · JUMP, off walls too · BLAST breaks stone above you, or below you in mid-air':'A D run · SPACE or W jump, off walls too · E throws a breach charge up, or below you in mid-air',cw/2,ch*.8)}
+  if(!E.go){ctx.font=`600 ${coarse?12:13}px "Chakra Petch",monospace`;ctx.textAlign='center';ctx.fillStyle=BONE;ctx.shadowColor='#000';ctx.shadowBlur=6;
+    (coarse?['Slide to run. JUMP, off walls too','BLAST breaks stone above you,','or throws you up in mid-air','The water waits until you move']:['A D run · SPACE or W jump, off walls too','E throws a breach charge: up from the ground, below you in mid-air','The water waits until you move']).forEach((t,i)=>ctx.fillText(t,cw/2,ch*.3+i*20))}
   ctx.restore()}
 // END GRIMSPIRE_DELUGE
 // BEGIN GRIMSPIRE_VIGIL
@@ -7001,7 +7002,7 @@ let camPull=1,punchZ=0,flung=null;
 const flingWorthy=t=>t.alive&&t.knocked&&t.air&&(Math.hypot(t.vx,t.vy)>420||t.vy<-380||t.hp<=0);
 function updCamera(dt){
   {const P=S.punch,pk=P?(P.t<.24?1:Math.max(0,1-(P.t-.24)/.95)):0;punchZ+=(pk-punchZ)*Math.min(1,dt*(pk>punchZ?30:5))}
-  S.cine+=((S.slow?1:0)-S.cine)*Math.min(1,dt*5);{const flying=S.pod&&!S.pod.landed&&S.pod.stage!=='build',fl=!!S.flood;camPull+=((fl?.6:flying?.68:1)-camPull)*Math.min(1,dt*(flying||fl?2:1.4))}scale=baseScale*S.zoom*(1+S.cine*.14)*camPull*(1+punchZ*2.4);if(S.esc)scale=Math.min(cw/530,ch/430)*clamp(S.zoom,.7,1.6);
+  S.cine+=((S.slow?1:0)-S.cine)*Math.min(1,dt*5);{const flying=S.pod&&!S.pod.landed&&S.pod.stage!=='build',fl=!!S.flood;camPull+=((fl?.6:flying?.68:1)-camPull)*Math.min(1,dt*(flying||fl?2:1.4))}scale=baseScale*S.zoom*(1+S.cine*.14)*camPull*(1+punchZ*2.4);if(S.esc)scale=Math.min(cw/W,ch/430);
   const vw=cw/scale,vh=ch/scale,top=70/scale,bot=(coarse?40:70)/scale,live=S.phase!=='title'&&S.phase!=='over';
   // desktop: push the mouse against a screen edge to pan
   if(!coarse&&mouse.in&&live&&!S.paused&&$('#arsenal').hidden){const E=26;
@@ -7044,7 +7045,7 @@ function updCamera(dt){
       if(fy<cam.y+mt)ty=fy-mt;else if(fy>cam.y+vh-mb)ty=fy-vh+mb}
     const k=S.punch&&punchZ>.04&&S.punch.t<.3?1:1-Math.exp(-dt*(S.deathCam&&!S.punch?12:fast?8:snap?3.5:5+3*clamp((S.zoom-1)/.5,0,1)));cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
     if(S.camSnap&&Math.abs(tx-cam.x)<6&&Math.abs(ty-cam.y)<6)S.camSnap=false}
-  cam.x=vw>=W?(W-vw)/2:clamp(cam.x,-60,W-vw+60);
+  cam.x=vw>=W-1?(W-vw)/2:S.esc?clamp(cam.x,0,W-vw):clamp(cam.x,-60,W-vw+60);
   const maxY=H-vh+bot,minY=Math.min(S.pod&&!S.pod.landed?-1600:-300,maxY);cam.y=clamp(cam.y,minY,maxY);
 }
 function gatherLights(){
