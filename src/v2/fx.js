@@ -28,8 +28,10 @@ function fxPuff(r,k,st,fire){const key='p'+r+'_'+k+'_'+st+(fire||'');let c=FXB[k
   return FXB[key]=c}
 const FXL=[];
 function fxBoom(x,y,r,o){if(r<10)return;const ramp=o.am?'arc':o.fx||(o.hot?'cyan':o.big?'acid':'fire');const N=r<20?48:r<32?72:r<58?112:r<95?168:128;FXL.push({x,y,t:0,d:o.big?1.05:r<20?.42:r<58?.62:.8,B:fxBoomBake(N,ramp,ramp==='fire'?FXK.n++%2+1:1),r,ramp});if(FXL.length>24)FXL.shift();
-  FXK.x=(x-cam.x)*scale>cw/2?-1:1;FXK.v=Math.min(9,FXK.v+r*.09)}
-const FXK={v:0,x:1,n:0};
+  {const dx=cw/2-(x-cam.x)*scale,dy=ch/2-(y-cam.y)*scale,d=Math.hypot(dx,dy)||1,v=Math.min(13,r*.16);FXK.dx+=dx/d*v;FXK.dy+=dy/d*v}}
+const FXK={dx:0,dy:0,n:0};
+/* the view is knocked away from a blast and swings back: a shove, on top of the shake */
+function fxKick(dt){const k=Math.exp(-dt*11);FXK.dx*=k;FXK.dy*=k;return reduce?[0,0]:[FXK.dx,FXK.dy]}
 /* behind the fighters: smoke. in front: fire, the blast itself, the shock */
 function fxSmoke(p,a){const r=Math.max(2,Math.min(26,Math.round(p.s))),k=p.c<60?0:p.c<88?1:2,st=a>.62?0:a>.42?1:a>.22?2:3;const c=fxPuff(r>12?r-r%2:r,k,st);ctx.drawImage(c,Math.round(p.x-c.width/2),Math.round(p.y-c.height/2))}
 function fxFire(p,a){const r=Math.max(2,Math.min(20,Math.round(p.s*.92))),st=a>.7?0:a>.45?1:a>.22?2:3;const c=fxPuff(r>10?r-r%2:r,0,st,p.hot?'cyan':'fire');ctx.drawImage(c,Math.round(p.x-c.width/2),Math.round(p.y-c.height/2))}
