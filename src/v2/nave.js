@@ -465,7 +465,7 @@ function naveSpot(role,taken){const T=NS.tpl,z=naveZones(),W1=T.start,off=p=>!(p
   if(role==='gallery')return pick(z.gal.filter(far))||pick(z.high.filter(far))||pick(z.altar);
   if(role==='ledge')return pick(z.high.filter(far))||pick(z.gal.filter(far))||pick(z.altar);
   return pick(z.floor.filter(p=>far(p)&&off(p)))||pick(z.gal.filter(far))||pick(z.floor.filter(off))}
-function naveRole(o){const r=Math.random();if(o.warden)return'boss';if(o.boss||o.prior)return'altar';if(o.gk==='peon')return r<.62?'nave':r<.85?'gallery':'altar';return r<.45?'gallery':r<.65?'ledge':'altar'}
+function naveRole(o){const r=Math.random();if(o.warden)return'boss';if(o.boss||o.prior)return'altar';if(risenRusher(o))return r<.62?'nave':r<.85?'gallery':'altar';return r<.45?'gallery':r<.65?'ledge':'altar'}
 // supplies come down through the holes in the vault, wherever there's dry stone under one
 function naveDrop(avoid){const ok=[];for(let x=NS.tpl.L+12;x<NS.tpl.R-12;x+=4){const y=surf(x);if(y>NVC.spring+20&&y<sump-30&&surf(x-6)>NVC.spring+20&&surf(x+6)>NVC.spring+20&&!isSolid(x,y-30)&&!avoid.some(a=>Math.abs(a-x)<34))ok.push([x,y])}
   if(!ok.length)return null;let best=null,bd=-1;for(let i=0;i<8;i++){const[x,y]=ok[Math.floor(Math.random()*ok.length)];let d=1e9;for(const t of troopers)if(t.alive)d=Math.min(d,Math.hypot(t.x-x,t.y-y));if(d>bd){bd=d;best=x}if(d>=CRATE_CLEAR)break}return best}
