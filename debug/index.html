@@ -3301,13 +3301,13 @@ function arsStats(w){const sd=typeof SCATTER_DMG!=='undefined'?SCATTER_DMG:5,bd=
   if(w.id==='rapture')return[['Takes','30 HP or less']];
   const s=[];if(dmg)s.push(['Damage',dmg]);if(w.r)s.push(['Blast',blastWord(w.r)]);return s}
 let arsPeek=null;
-function ammoTxt(w,a,pv){return pv?'primed':a===Infinity?'∞':a>0?'×'+a:RARE.has(w.id)?'drops only':'none left'}
+function ammoTxt(w,a,pv){return pv?'primed':a===Infinity?'∞':a>0?'×'+a:''}
 function showArsDetail(w){const det=$('#adet');if(!det||!w)return;arsPeek=w.id;
   for(const b of document.querySelectorAll('#agrid .tile'))b.classList.toggle('peek',b.dataset.w===w.id);
   const a=ammoOf(S.team,w),pv=w.kind==='votive'&&votiveOf(S.team),dis=(a<=0&&!pv)||(w.kind==='jet'&&S.usedJet),col=CATCOL[w.cat]||'var(--bone)';
   det.style.setProperty('--c',col);det.innerHTML='';
   const head=document.createElement('div');head.className='dhead';head.innerHTML=`<div class="dico">${icon(pv?'votive_primed':w.id)}</div>`;
-  const t=document.createElement('div'),h=document.createElement('h3'),m=document.createElement('div');h.textContent=pv?'Detonate Votive':w.name;m.className='dmeta';m.textContent=`${w.cat} · ${ammoTxt(w,a,pv)}`;t.append(h,m);head.append(t);
+  const t=document.createElement('div'),h=document.createElement('h3'),m=document.createElement('div');h.textContent=pv?'Detonate Votive':w.name;m.className='dmeta';m.textContent=ammoTxt(w,a,pv)?`${w.cat} · ${ammoTxt(w,a,pv)}`:w.cat;t.append(h,m);head.append(t);
   const p=document.createElement('p');p.textContent=w.desc;
   const dl=document.createElement('dl');for(const[k,v]of arsStats(w)){const r=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;r.append(dt,dd);dl.append(r)}
   const arm=document.createElement('button');arm.type='button';arm.id='aArm';arm.disabled=dis;arm.textContent=dis?(w.kind==='jet'&&S.usedJet?'Used this turn':'None left'):(pv?'Detonate':'Arm '+(w.short||w.name));
@@ -3321,7 +3321,7 @@ function buildArsenal(){
     for(const w of list){const a=ammoOf(S.team,w);const b=document.createElement('button');b.type='button';b.className='tile';b.dataset.w=w.id;
       const sel=S.weapon[S.team]===w.id;if(sel)cur=w;b.setAttribute('aria-pressed',String(sel));
       const pv=w.kind==='votive'&&votiveOf(S.team),dis=(a<=0&&!pv)||(w.kind==='jet'&&S.usedJet);if(dis)b.setAttribute('aria-disabled','true');if(pv)b.classList.add('primed');
-      b.setAttribute('aria-label',`${pv?'Detonate Votive':w.name}, ${ammoTxt(w,a,pv)}`);
+      b.setAttribute('aria-label',`${pv?'Detonate Votive':w.name}, ${ammoTxt(w,a,pv)||'not available'}`);
       b.insertAdjacentHTML('afterbegin',icon(pv?'votive_primed':w.id));
       if(!dis&&a!==Infinity){const i=document.createElement('i');i.textContent=pv?'!':a;b.append(i)}
       if(!coarse){b.addEventListener('mouseenter',()=>showArsDetail(w));b.addEventListener('focus',()=>showArsDetail(w))}
