@@ -5,8 +5,8 @@
    Bones are laid out with the altar on the right and mirrored at the end. Units are world px; art is two texels to the px, like the kit. */
 const NVC={chance:.15,bay:164,floor:740,gal:597,ledge:441,sill:548,spring:300,rise:122,roof:128,shell:46,
   drop:{dmg:30,reach:30,shove:170,g:620,fires:3},      // a chandelier landing on someone
-  light:{glass:.03,moon:.5,pool:2.1,wash:.8,sat:1.5,slope:.448,fade:.9945}};// the baked shafts
-const NAVE={wall:null,win:[],litGen:-1,shards:[],lm:null,lmVer:0,prog:null,tex:null};
+  light:{glass:.03,moon:.5,pool:2.1,wash:.8,sat:1.5,glow:.36,slope:.448,fade:.9945}};// the baked shafts
+const NAVE={wall:null,win:[],shards:[],lm:null,lmVer:0,lmDirty:true,lmBand:null,prog:null,tex:null};
 const NVY=112;// the back wall's canvas starts here
 function naveOn(){return!!(NS.tpl&&NS.tpl.kind==='nave')}
 function naveWant(){if(GEN_TPL)return GEN_TPL==='nave';const c=S.cfg;if(!c||c.gaunt||c.train||NS.drowned||NS.labTestOn||/(^#|&)bldtest\b/.test(location.hash))return false;
@@ -90,13 +90,13 @@ function nvSign(q,s,cx,cy){const P=(p,k,l)=>nvPoly(q,p.map(([x,y])=>[cx+x,cy+y])
   else{// the spire
     P([[0,-44],[9,-6],[9,4],[24,4],[24,34],[-24,34],[-24,4],[-9,4],[-9,-6]],'opal',3);P([[-5,34],[5,34],[5,18],[0,10],[-5,18]],'cobalt',2);L(-16,12,-16,24,3);L(16,12,16,24,3);L(0,-28,0,-2,2)}}
 // find the panes the lead makes, give each one flat tone, and paint it: { c: canvas, id: which pane each texel is in, n: panes }
-function nvLeadUp(q,inside,R){const{w,h,r,l}=q,id=new Int16Array(w*h),st=[];
+function nvLeadUp(q,inside,R,dim=0){const{w,h,r,l}=q,id=new Int16Array(w*h),st=[];
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!inside(x,y)){id[i]=-1;continue}if(!l[i]&&x+1<w&&y+1<h){if((r[i+1]!==r[i]&&!l[i+1])||(r[i+w]!==r[i]&&!l[i+w]))l[i]=1}}
   const c=mk(w,h),g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data,rgb=NVGK.map(k=>NVG[k].map(v2rgb));let n=0;const pane=[];
   for(let i0=0;i0<w*h;i0++){if(id[i0]||l[i0])continue;n++;const k=r[i0]-1;st.length=0;st.push(i0);id[i0]=n;let m=0,sy=0,sx=0;const mem=[];
     while(st.length){const i=st.pop(),x=i%w,y=(i-x)/w;mem.push(i);m++;sx+=x;sy+=y;for(const j of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<w*h&&!id[j]&&!l[j]&&r[j]===r[i0]){id[j]=n;st.push(j)}}
     // one tone a pane: mostly the middle two, the brightest up high where the moon is, the odd dark one
-    const u=R(),hi=1-sy/m/h,t=k<0?0:u<.12?0:u<.5-hi*.2?1:u<.92-hi*.2?2:3,v=rgb[k<0?0:k][t],v0=rgb[k<0?0:k][Math.max(0,t-1)];pane.push([sx/m,sy/m,m,k,t]);
+    const u=R(),hi=1-sy/m/h,t=k<0?0:dim?(u<.45?0:u<.93?1:2):u<.12?0:u<.5-hi*.2?1:u<.92-hi*.2?2:3,v=rgb[k<0?0:k][t],v0=rgb[k<0?0:k][Math.max(0,t-1)];pane.push([sx/m,sy/m,m,k,t]);
     for(const i of mem){const e=m>40&&(l[i+w]||l[i+1])?v0:v;d[i*4]=e[0];d[i*4+1]=e[1];d[i*4+2]=e[2];d[i*4+3]=255}}
   for(let i=0;i<w*h;i++)if(id[i]===0){const S_=r[i]===0,e=S_&&(i>=w&&r[i-w]!==0||r[i-1]!==0);d[i*4]=S_?e?65:37:4;d[i*4+1]=S_?e?81:48:5;d[i*4+2]=S_?e?111:70:9;d[i*4+3]=S_?250:255}// lead, or stone tracery where no glass was drawn
   g.putImageData(im,0,0);return{w,h,c,id,pane,n}}
@@ -119,7 +119,7 @@ function nvRose(rad,o,R){const w=rad*2+4,q=nvGlass(w,w),c=w/2,N=12,K=nvK;
     q.r[i]=k||K('night');if(L)q.l[i]=1;if(L===2)q.r[i]=0}
   const S=nvLeadUp(q,(x,y)=>{const dx=x+.5-c,dy=y+.5-c;return dx*dx+dy*dy<=rad*rad},R);S.stone=q.r;return S}
 /* ---- stone: a tone and a height for every texel, then one pass of edges so every top is pale, every side has a keyline ---- */
-const NVS=['#000','#2b3448','#42506a','#5a6b88','#6d80a0','#7f94b6','#93a9ca','#a9bfdd','#c3d7ee','#e3f0fb','#39404f','#79859c','#6b5a34','#b89a55'].map(v2rgb);// 10,11 iron; 12,13 old gold
+const NVS=['#000','#2b3448','#42506a','#5a6b88','#6d80a0','#7f94b6','#93a9ca','#a9bfdd','#b9cde4','#cbddf0','#39404f','#8b98b2','#6b5a34','#b89a55'].map(v2rgb);// 10,11 iron; 12,13 old gold
 // blocks laid in courses: calls put(i, tone offset 0..2, joint 0|1, edge -1|0|1) over a texel rect
 function nvBlocks(r,x0,y0,x1,y1,o){const{ch=16,bw=42,lo=4,z=124,seed=0,ins,oy=0}=o,w=r.w;x0=Math.max(0,x0|0);x1=Math.min(w,x1|0);y0=Math.max(0,y0|0);y1=Math.min(r.h,y1|0);
   for(let y=y0;y<y1;y++){const row=Math.floor((y+oy)/ch),fy=y+oy-row*ch,b=Math.round(bw*(.78+.5*v2h(row,seed,3))),off=Math.floor(v2h(row,seed,5)*b);let id=-1e9,tn=0,zz=z;
@@ -134,7 +134,7 @@ function nvRing(r,A,cx,ys,a,rise,x0,y0,x1,y1,th,t,z,len=30){const Rr=(a*a+rise*r
 function nvEdges(r){const{w,h,t,z}=r,up=new Uint8Array(w),n=new Uint8Array(w*h);n.set(t);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!n[i]){up[x]=0;continue}const u=up[x]<30?++up[x]:30;if(n[i]>=10)continue;
       const L=x>0&&!n[i-1],Rt=x<w-1&&!n[i+1],L2=x>1&&!n[i-2],R2=x<w-2&&!n[i+2];let d=0;for(let k=1;k<=6;k++)if(y+k<h&&!n[i+k*w]){d=k;break}
-      if(u<=2){t[i]=9;z[i]=210}else if(u<=4){t[i]=v2h(x>>5,y>>5,1)<.5?7:8;z[i]=204}else if(u===5||u===6){t[i]=2;z[i]=120}
+      if(u<=2){t[i]=9;z[i]=206}else if(u<=4){t[i]=v2h(x>>5,y>>5,1)<.5?6:7;z[i]=200}else if(u===5||u===6){t[i]=2;z[i]=120}
       else if(L||Rt){t[i]=1;z[i]=70}else if(L2){t[i]=Math.min(8,t[i]+2);z[i]+=10}else if(R2)t[i]=2;
       else if(d&&d<=2){t[i]=1;z[i]=60}else if(d&&d<=5){t[i]=Math.max(2,t[i]-2);z[i]-=14}}}
 /* the bones. Returns NS.tpl and the texel layers. R is seeded from the sim's generator, so every device builds the same church */
@@ -182,7 +182,7 @@ function naveBones(R){const B=NVC.bay,F=NVC.floor,G=NVC.gal,C=NVC.ledge,n=Math.f
     // ways up. A broken flight hangs off an open end: its foot is a jump above the floor, so you can still walk under it. Or iron rungs
     const ends=[];if(wEnd)ends.push([a,-1,i0-1]);if(eEnd)ends.push([b,1,i1+1]);const pick=ends.sort(()=>R()-.5),nW=Math.max(1,Math.min(ends.length||1,i1-i0>1||R()<.4?2:1));let made=0;
     for(const[x,d,bay]of pick){if(made>=nW)break;const len=116,x0=d>0?x:x-len,ok=free(Math.min(x,x+d*(len+20)),Math.max(x,x+d*(len+20)),0);
-      if(bay!==mb&&ok&&R()<.62&&(d>0?x+len+26<ax-4:x-len-26>L+30)){const N=14,rise=(F-42-G)/N,run=8;for(let k=0;k<N;k++){const y=G+rise*(k+1)-rise,sx=d>0?x+k*run:x-(k+1)*run;mas(sx,Math.round(y+rise),sx+run,Math.round(y+rise)+13+(k<2?5:0),{ch:14,bw:30,lo:5,seed:71})}
+      if(bay!==mb&&ok&&R()<(n<6?.25:.62)&&(d>0?x+len+26<ax-4:x-len-26>L+30)){const N=14,rise=(F-42-G)/N,run=8;for(let k=0;k<N;k++){const y=G+rise*(k+1)-rise,sx=d>0?x+k*run:x-(k+1)*run;mas(sx,Math.round(y+rise),sx+run,Math.round(y+rise)+13+(k<2?5:0),{ch:14,bw:30,lo:5,seed:71})}
         bite(d>0?x+N*run:x-N*run-6,F-50,d>0?x+N*run+6:x-N*run,F-20,6,5);occ.push([Math.min(x,x+d*150),Math.max(x,x+d*150)]);made++}
       else{nvLadder(d>0?x+1:x-35,G,F);made++}}
     if(!made){const x=line(i0)+(i0?B/2:B-46)-17;cut(x,G-1,x+34,G+60);nvLadder(x,G,F)}}
@@ -194,10 +194,10 @@ function naveBones(R){const B=NVC.bay,F=NVC.floor,G=NVC.gal,C=NVC.ledge,n=Math.f
   // ---- the crossing: a pulpit on the floor and a rood beam on chains over it
   if(mb>0){const x=line(mb)+B/2,px=x+rr(-16,16);T.mid=x;const by=F-108;rc(x-64,by,x+64,by+9,5,150);rc(x-64,by+3,x+64,by+4,2,90);for(let k=-60;k<64;k+=15)rc(x+k,by+4,x+k+9,by+8,k%2?12:6,170);for(const s of[-1,1]){rc(x+s*64-4,by-3,x+s*64+4,by+13,7,190)}
     T.beam=[x-64,x+64,by];
-    mas(px-39,F-14,px+39,F,{ch:14,bw:40,lo:5,seed:91});mas(px-31,F-27,px+31,F-14,{ch:13,bw:34,lo:5,seed:92});mas(px-20,F-46,px+20,F-27,{ch:19,bw:80,lo:5,seed:93});for(let k=-1;k<=1;k++){rc(px+k*12-4,F-42,px+k*12+4,F-30,2,80);nvDisc(r,X(px+k*12),Y(F-36),6,6,170)}occ.push([px-44,px+44]);T.pulpit=px}else T.mid=(L+ax)/2;
+    mas(px-39,F-14,px+39,F,{ch:14,bw:40,lo:5,seed:91});mas(px-31,F-27,px+31,F-14,{ch:13,bw:34,lo:5,seed:92});mas(px-20,F-46,px+20,F-27,{ch:19,bw:80,lo:5,seed:93});for(let k=-1;k<=1;k++){rc(px+k*12-4,F-42,px+k*12+4,F-30,2,80);nvDisc(r,X(px+k*12),Y(F-36),6,6,170)}nvLadder(px-17,by,F-46);occ.push([px-44,px+44]);T.pulpit=px}else T.mid=(L+ax)/2;
   // ---- holes in the floor, down to the water
-  {const want=n<6?2:n<10?2:3,cand=[];for(let x=L+B*.8;x<ax-40;x+=6)cand.push(x);let k=0;while(T.holes.length<want&&k++<400){const x=cand[R()*cand.length|0],wide=R()<.55&&k<200,hw=wide?rr(50,64):rr(28,33),side=T.holes.length===0?x<T.mid:T.holes.length===1?x>T.mid:true;if(k<250&&!side)continue;if(k<300&&T.holes.some(q=>Math.abs(q[2]-x)<150))continue;
-      if(!free(x-hw,x+hw,k<340?14:4)||x+hw>ax-14)continue;bite(x-hw,F-1,x+hw,H,10,9);
+  {const want=(n<6?2:n<9?2:3)+(n>6&&R()<.5?1:0),cand=[];for(let x=L+B*.8;x<ax-40;x+=6)cand.push(x);let k=0;while(T.holes.length<want&&k++<400){const x=cand[R()*cand.length|0],wide=R()<.55&&k<200,hw=wide?rr(50,64):rr(28,33),side=T.holes.length===0?x<T.mid:T.holes.length===1?x>T.mid:true;if(k<250&&!side)continue;if(T.holes.some(q=>Math.abs(q[2]-x)<(k<300?150:98)))continue;
+      if(!free(x-hw,x+hw,k<300?14:k<360?4:0)||x+hw>ax-14)continue;bite(x-hw,F-1,x+hw,H,10,9);
       if(wide){const sx=x+rr(-10,10),y0=F+ri(4,16);mas(sx-14,y0,sx+14,H,{ch:18,bw:60,seed:95});rc(sx-17,y0+8,sx+17,y0+12,7,196);for(let q=0;q<3;q++)cut(sx-14+q*10,y0-1,sx-8+q*10,y0+ri(0,3))}
       T.holes.push([Math.round(x-hw),Math.round(x+hw),x,wide]);occ.push([x-hw,x+hw])}}
   // ---- breaches: whole bays of the vault down, and the rubble they left
@@ -210,7 +210,7 @@ function naveBones(R){const B=NVC.bay,F=NVC.floor,G=NVC.gal,C=NVC.ledge,n=Math.f
   for(let i=1;i<n-2;i++){const x=line(i);if(R()<.42&&free(x-16,x+16,10)){const hh=ri(22,40);mas(x-14,F-6,x+14,F,{lo:5});mas(x-10,F-hh,x+10,F-6,{ch:18,bw:60,lo:5,seed:i});for(let q=0;q<4;q++)cut(x-10+q*5,F-hh-1,x-5+q*5,F-hh+ri(0,6));rc(x-3,F-hh+7,x-1,F-6,7,190);rc(x+4,F-hh+7,x+5,F-6,3,90);occ.push([x-16,x+16])}}
   // ---- doors: west at the floor, east at the altar. Each opens on a ledge over open water
   cut(L-SH-1,F-50,L+1,F);cut(Rt-1,aT-50,Rt+SH+1,aT);for(const[x0,x1,y]of[[L-SH,L,F-50],[Rt,Rt+SH,aT-50]]){mas(x0-2,y-9,x1+2,y,{ch:18,bw:22,lo:6,z:170,seed:97})}
-  for(const[x0,d,y]of[[L-SH,-1,F],[Rt+SH,1,aT]]){const ln=Math.min(34,L-SH-8);for(let k=0;k<6;k++){const q=ln*(1-k*.15);mas(d<0?x0-q:x0,y+k*(k?14:0),d<0?x0:x0+q,y+(k+1)*14,{ch:14,bw:36,seed:98+k})}}
+  for(const[x0,d,y]of[[L-SH,-1,F],[Rt+SH,1,aT]]){const ln=Math.min(24,L-SH-8);for(let k=0;k<6;k++){const q=ln*(1-k*.15);mas(d<0?x0-q:x0,y+k*(k?14:0),d<0?x0:x0+q,y+(k+1)*14,{ch:14,bw:36,seed:98+k})}}
   for(const[x,y,q]of T.rungs)rc(x,y,x+q,y+3,10,170),rc(x,y,x+q,y+1,11,210);
   T.free=occ;return{T,r,Y0,runs,gal}}
 function nvDisc(r,cx,cy,rad,t,z){for(let y=Math.floor(cy-rad);y<=cy+rad;y++)for(let x=Math.floor(cx-rad);x<=cx+rad;x++)if((x+.5-cx)**2+(y+.5-cy)**2<=rad*rad&&x>=0&&y>=0&&x<r.w&&y<r.h){r.t[y*r.w+x]=t;if(r.z)r.z[y*r.w+x]=z}}
@@ -240,7 +240,7 @@ function nvBay(o){const wd=o.w||328,h=(H-NVY)*2,r={w:wd,h,t:new Uint8Array(wd*h)
     for(const c of o.big?[164,492]:[cx]){const ys=nvW(684),a=116,rs=132,A=nvArch(c,ys,a,rs);nvFill(r,A,c-a-20,ys-rs-20,c+a+20,F,1);
       const IA=nvArch(c,ys+6,a-26,rs-28);nvFill(r,IA,c-a,ys-rs,c+a,F,2,-1e9,-8);nvFill(r,IA,c-a,ys-rs,c+a,F,4,-8,-3);nvFill(r,IA,c-a,ys-rs,c+a,F,1,-3,0);
       for(let y=ys-20;y<F-4;y+=16)nvRect(r,c-a+34,y,c+a-34,y+1.4,1);
-      for(const s of[-1,1]){const W2=nvArch(c+s*42,ys-10,15,26);nvFill(r,W2,c+s*42-22,ys-46,c+s*42+22,ys+68,1,0,3);nvFill(r,W2,c+s*42-22,ys-46,c+s*42+22,ys+66,13);for(let y=ys-40;y<ys+66;y++)for(let x=c+s*42-15;x<c+s*42+15;x++){const i=y*wd+(x|0);if(r.t[i]===13){if(Math.abs(x-c-s*42)<1.2||(y+40)%22<2)r.t[i]=1;else if(((x+y)>>3)%3===0)r.t[i]=14}}}
+      nvBand(r,c-a+34,c+a-34,nvW(708),[[2,3],[2,1]]);
       nvRing(r,A,c,ys,a,rs,c-a-18,ys-rs-18,c+a+18,ys+2,15,4,0,26);nvFill(r,A,c-a-18,ys-rs-18,c+a+18,ys,1,15,17);
       for(const s of[-1,1]){nvShaft(r,c+s*(a+6),ys,F-12,[[13,4],[7,6]]);nvBand(r,c+s*(a+6)-17,c+s*(a+6)+17,ys-8,[[3,7],[3,5],[4,2]]);nvBand(r,c+s*(a+6)-17,c+s*(a+6)+17,F-18,[[3,6],[8,4],[7,5]])}}}
   // the great piers at the bay lines
@@ -248,12 +248,21 @@ function nvBay(o){const wd=o.w||328,h=(H-NVY)*2,r={w:wd,h,t:new Uint8Array(wd*h)
     nvBand(r,x-38,x+38,nvW(322),[[4,8],[3,5],[2,1]]);for(let k=0;k<9;k++)nvRect(r,x-36+k*.8,nvW(322)+9+k*2,x+36-k*.8,nvW(322)+11+k*2,k%3===2?2:5);for(let q=-28;q<=28;q+=8)nvRect(r,x+q-1,nvW(322)+11,x+q+2,nvW(322)+24,2);
     nvBand(r,x-36,x+36,F-26,[[4,6],[10,4],[4,6],[8,3]])}
   // the crypt under it
-  {nvRect(r,0,F,wd,h,1);const p=82;for(let x=p/2;x<wd;x+=p){const A=nvArch(x,F+128,34,44);nvFill(r,A,x-p/2,F+60,x+p/2,h,2,0,1e9);nvFill(r,A,x-p/2,F+60,x+p/2,F+128,4,0,5);for(let y=F+128;y<h;y+=14)nvRect(r,x-p/2,y,x-34,y+1,1),nvRect(r,x+34,y,x+p/2,y+1,1)}for(let x=0;x<=wd;x+=p){nvRect(r,x-7,F+128,x+7,h,3);nvRect(r,x-6,F+128,x-3,h,4);nvBand(r,x-9,x+9,F+122,[[3,5],[3,2]])}}
+  {nvRect(r,0,F,wd,h,1);nvBlocks(r,0,F,wd,F+70,{ch:16,bw:50,lo:2,seed:15});nvBand(r,0,wd,F,[[2,5],[4,3],[2,1]]);const p=82;for(let x=p/2;x<wd;x+=p){const A=nvArch(x,F+128,34,44);nvFill(r,A,x-p/2,F+60,x+p/2,h,2,0,1e9);nvFill(r,A,x-p/2,F+60,x+p/2,F+128,4,0,5);for(let y=F+128;y<h;y+=14)nvRect(r,x-p/2,y,x-34,y+1,1),nvRect(r,x+34,y,x+p/2,y+1,1)}for(let x=0;x<=wd;x+=p){nvRect(r,x-7,F+128,x+7,h,3);nvRect(r,x-6,F+128,x-3,h,4);nvBand(r,x-9,x+9,F+122,[[3,5],[3,2]])}}
   if(o.organ)nvOrgan(r,cx);if(o.big)nvReredos(r,cx);
   // age: lost blocks, and cracks that follow the courses
   {const R=hrand(o.seed*977+5);for(let k=0;k<26;k++){const x=R()*wd|0,y=R()*(F-40)|0,i=y*wd+x;if(r.t[i]===3||r.t[i]===4){const X0=x-(x%23),Y0=y-(y%18)+1;for(let yy=Y0;yy<Y0+16;yy++)for(let xx=X0;xx<X0+22&&xx<wd;xx++){const j=yy*wd+xx;if(r.t[j]===3||r.t[j]===4||r.t[j]===2)r.t[j]=yy<Y0+3?1:2}}}
     for(let k=0;k<3;k++){let x=40+R()*(wd-80),y=nvW(560)+R()*80;for(let s=0;s<16;s++){nvRect(r,x,y,x+2,y+5,1);x+=(R()-.5)*8;y+=5}}}
   return r}
+// a filled polygon on a tone raster, and the one figure every statue here is cut from: hood, cloak, hands on a sword
+function nvPl(r,pts,t){let y0=1e9,y1=-1e9;for(const p of pts){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}const n=pts.length;for(let y=Math.max(0,Math.floor(y0));y<=Math.min(r.h-1,Math.ceil(y1));y++){const c=y+.5,xs=[];for(let i=0,j=n-1;i<n;j=i++){const a=pts[i],b=pts[j];if(a[1]>c!==b[1]>c)xs.push(a[0]+(c-a[1])/(b[1]-a[1])*(b[0]-a[0]))}xs.sort((a,b)=>a-b);
+    for(let i=0;i+1<xs.length;i+=2)for(let x=Math.max(0,Math.ceil(xs[i]-.5));x<Math.min(r.w,xs[i+1]-.5);x++)r.t[y*r.w+x]=t}}
+function nvSaint(r,cx,y,k=1){const P=(p,t)=>nvPl(r,p.map(([a,b])=>[cx+a*k,y+b*k]),t);nvDisc(r,cx,y+17*k,20*k,1);nvDisc(r,cx,y+17*k,18.5*k,11);nvDisc(r,cx,y+17*k,15*k,9);
+  P([[0,-5],[13,4],[17,20],[21,34],[27,46],[29,133],[-29,133],[-27,46],[-21,34],[-17,20],[-13,4]],1);P([[0,-2],[11,6],[14,20],[18,34],[24,46],[26,130],[-26,130],[-24,46],[-18,34],[-14,20],[-11,6]],5);
+  P([[-3,-1],[-11,6],[-14,20],[-18,34],[-24,46],[-26,130],[-19,130],[-17,50],[-11,36],[-8,20],[-6,8]],7);P([[4,0],[11,6],[14,20],[18,34],[24,46],[26,130],[13,130],[12,56],[10,38],[9,20]],3);
+  P([[0,7],[6,12],[7,23],[0,31],[-7,23],[-6,12]],1);P([[-8,48],[8,48],[11,130],[-11,130]],4);for(const q of[-15,-5,5,15])P([[q*.8,62],[q*.8+1.6,62],[q+1.8,130],[q-.4,130]],2);
+  P([[-2.4,60],[2.4,60],[2.4,122],[0,128],[-2.4,122]],1);P([[-1.4,60],[1.4,60],[1.4,121],[0,126],[-1.4,121]],8);P([[-10,56],[10,56],[10,60],[-10,60]],11);P([[-8,48],[8,48],[7,57],[-7,57]],7);P([[1,48],[8,48],[7,57],[1,57]],5);
+  P([[-31,130],[31,130],[33,140],[-33,140]],1);P([[-30,131],[30,131],[31,138],[-31,138]],6);P([[-30,131],[30,131],[30,133],[-30,133]],8)}
 // organ pipes over the west door: two towers and a dip between, dull tin and old gold
 function nvOrgan(r,cx){const G=nvW(NVC.gal),top=nvW(424),base=G+20;nvRect(r,cx-140,top+60,cx+140,base,2);
   const pw=17;for(let k=-8;k<=8;k++){const u=Math.abs(k)/8,t=Math.abs(Math.abs(k)-5),ht=250-t*30-(Math.abs(k)>7?26:0)+(k===0?26:0),x=cx+k*pw,y0=base-46-ht*.86;
@@ -264,10 +273,7 @@ function nvOrgan(r,cx){const G=nvW(NVC.gal),top=nvW(424),base=G+20;nvRect(r,cx-1
 // behind the altar: five gilt niches, a king in each
 function nvReredos(r,cx){const F=nvW(NVC.floor-56),y0=nvW(598);nvRect(r,cx-250,y0-6,cx+250,F+4,1);nvRect(r,cx-246,y0-2,cx+246,F,3);nvBand(r,cx-252,cx+252,y0-10,[[4,11],[3,9],[3,1]]);
   for(let k=-2;k<=2;k++){const x=cx+k*94,A=nvArch(x,y0+62,34,46);nvFill(r,A,x-44,y0+4,x+44,F-10,1);nvFill(r,A,x-44,y0+4,x+44,y0+62,11,0,3);nvFill(r,A,x-44,y0+4,x+44,y0+62,9,3,6);
-    // the figure: crown, head, long robe, hands on a blade
-    const t=k%2?0:1;nvRect(r,x-13,y0+46,x+13,y0+52,10);for(const q of[-11,-3,5])nvRect(r,x+q+1,y0+38,x+q+5,y0+47,11);nvDisc(r,x,y0+60,11,6);nvRect(r,x-5,y0+58,x-2,y0+60,1);nvRect(r,x+2,y0+58,x+5,y0+60,1);
-    for(let y=y0+70;y<F-10;y++){const u=(y-y0-70)/(F-y0-80),hw=15+u*12;nvRect(r,x-hw,y,x+hw,y+1,5);nvRect(r,x-hw,y,x-hw+3,y+1,7);nvRect(r,x+hw-4,y,x+hw,y+1,3);nvRect(r,x-6-u*4,y,x-3-u*4,y+1,3);nvRect(r,x+4+u*4,y,x+7+u*4,y+1,3)}
-    nvRect(r,x-2,y0+86,x+2,F-14,8);nvRect(r,x-9,y0+84,x+9,y0+88,t?11:8);nvRect(r,x-7,y0+78,x+7,y0+84,6)}
+    nvSaint(r,x,y0+26,.98)}
   for(let k=-2.5;k<=2.5;k++){const x=cx+k*94;nvShaft(r,x,y0+4,F-6,[[7,5]]);for(let q=0;q<18;q++)nvRect(r,x-6+q/3,y0-10-q*2,x+6-q/3,y0-8-q*2,q%5===4?11:9)}}
 // tones to a canvas. alpha 250 marks stone; full alpha is glass and glows
 function nvPaint(r,pal,al){const c=mk(r.w,r.h),g=c.getContext('2d'),im=g.createImageData(r.w,r.h),u=new Uint32Array(im.data.buffer),lut=pal.map((p,i)=>i?(al<<24|p[2]<<16|p[1]<<8|p[0])>>>0:0);for(let i=0;i<u.length;i++)u[i]=lut[r.t[i]];g.putImageData(im,0,0);return c}
@@ -283,7 +289,7 @@ const NVSAINT=[{bg:['cobalt','night'],c:['ruby','violet','opal','amber'],edge:['
 function naveGen(){const R=hrand((Math.random()*2147483647)|0),mir=R()<.5,{T,r,Y0}=naveBones(R),w=r.w;
   if(mir){nvMirror(r);const f=a=>W-a,iv=q=>[f(q[1]),f(q[0]),...q.slice(2)];[T.L,T.R]=[f(T.R),f(T.L)];for(const k of['holes','gal','ledges','breach'])T[k]=T[k].map(iv);T.holes=T.holes.map(q=>[q[0],q[1],f(q[2]),q[3]]);T.rungs=T.rungs.map(([x,y,q])=>[f(x+q),y,q]);T.lad=(T.lad||[]).map(([x,a,b])=>[f(x+34),a,b]);
     T.start=iv(T.start);T.alt=iv(T.alt);if(T.beam)T.beam=iv(T.beam);T.mid=f(T.mid);if(T.pulpit)T.pulpit=f(T.pulpit);T.free=T.free.map(iv)}
-  T.mir=mir;NS.tpl=T;nvEdges(r);
+  T.mir=mir;NS.tpl=T;nvEdges(r);for(const c of[hollow,gutsC,baCtx.canvas,back])c.getContext('2d').clearRect(0,0,W,H);
   for(let y=Y0;y<H;y++)for(let x=0,a=(y-Y0)*2*w,b=y*W;x<W;x++)solid[b+x]=r.t[a+x*2]?1:0;
   {const im=mctx.createImageData(W,H),u=new Uint32Array(im.data.buffer);for(let i=0;i<W*H;i++)if(solid[i])u[i]=0xffffffff;mctx.putImageData(im,0,0)}
   tctx.globalCompositeOperation='copy';tctx.drawImage(mask,0,0);tctx.globalCompositeOperation='source-in';tctx.fillStyle='#8c909a';tctx.fillRect(0,0,W,H);tctx.globalCompositeOperation='source-over';
@@ -307,10 +313,11 @@ function naveGen(){const R=hrand((Math.random()*2147483647)|0),mir=R()<.5,{T,r,Y
   hang((T.alt[0]+T.alt[1])/2,T.F-56-128);{const c=[];for(let i=1;i<T.n-2;i++)if(!T.breach.some(b=>b[2]===i))c.push(i);const want=W>1200?2:1;for(let q=0;q<want&&c.length;q++){const i=c.splice(R()*c.length|0,1)[0];hang(bx(i)+(R()-.5)*20,T.F-250-R()*40)}}
   S.nave={ch,br:[]};NAVE.src=S.nave;NAVE.shards=[]}
 // windows, the wall they sit in, and where the sky gets through
-function naveWall(T,R){const c=NAVE.wall||(NAVE.wall=mk(1,1)),ww=W*2,hh=(H-NVY)*2;c.width=ww;c.height=hh;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+function naveWall(T,R){const c=NAVE.wall||(NAVE.wall=mk(1,1)),ww=W*2,hh=(H-NVY)*2;c.width=ww;c.height=hh;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;
   const B=NAVE.bays||(NAVE.bays={a:nvPaint(nvBay({seed:3}),NVB,250),b:nvPaint(nvBay({seed:8}),NVB,250),org:nvPaint(nvBay({seed:5,organ:1,noTri:1}),NVB,250),big:nvPaint(nvBay({seed:6,w:656,big:1,noTri:1,noAisle:1}),NVB,250)}),
     bx=i=>(T.mir?W-T.R:T.L)+i*T.bay,at=(x,w)=>T.mir?W-x-w:x;
   for(let i=0;i<T.n-2;i++)g.drawImage(i===0?B.org:i%2?B.a:B.b,at(bx(i),T.bay)*2,0);g.drawImage(B.big,at(bx(T.n-2),T.bay*2)*2,0);
+  g.clearRect(0,0,ww,(NVC.roof+3-NVY)*2);
   // iron uprights behind the rungs
   for(const[x,yt,yb]of T.lad||[])for(const o of[3,29]){g.globalCompositeOperation='source-atop';g.fillStyle='#04060a';g.fillRect((x+o)*2-1,(yt-NVY)*2,7,(yb-yt)*2);g.fillStyle='#41516f';g.fillRect((x+o)*2,(yt-NVY)*2,4,(yb-yt)*2);g.globalCompositeOperation='source-over'}
   if(T.beam){g.globalCompositeOperation='source-atop';for(const s of[0,1]){const x=T.beam[s]+(s?-3:3),y1=T.beam[2]-3;for(let y=NVC.spring+20;y<y1;y+=5){g.fillStyle='#41516f';g.fillRect(x*2-((y/5|0)%2?3:1),(y-NVY)*2,(y/5|0)%2?6:3,8);g.fillStyle='#1a2336';g.fillRect(x*2,(y-NVY)*2+2,1,5)}}g.globalCompositeOperation='source-over';
@@ -320,41 +327,46 @@ function naveWall(T,R){const c=NAVE.wall||(NAVE.wall=mk(1,1)),ww=W*2,hh=(H-NVY)*
   for(const[a,b]of T.breach){const m=(a+b)/2+7,hw=(b-a)/2+4;const pts=k=>{const RR_=hrand(a*31+7),q=[],y1=NVC.spring-14;for(let y=NVY;y<=y1;y+=9){const u=(y-NVY)/(y1-NVY);q.push([m-(hw+k)*(1-u*u*.75)+(RR_()-.5)*13,y+(k?3:0)],[m-(hw+k)*(1-u*u*.75)+(RR_()-.5)*13,y+9+(k?3:0)])}const p2=[];for(let y=NVY;y<=y1;y+=9){const u=(y-NVY)/(y1-NVY);p2.push([m+(hw+k)*(1-u*u*.75)+(RR_()-.5)*13,y+9+(k?3:0)],[m+(hw+k)*(1-u*u*.75)+(RR_()-.5)*13,y+(k?3:0)])}return q.concat(p2.reverse()).map(([x,y])=>[Math.round(x)*2,Math.round((y-NVY))*2])};
     g.globalCompositeOperation='source-atop';g.fillStyle='#41516f';poly(g,pts(3));g.globalCompositeOperation='destination-out';g.fillStyle='#000';poly(g,pts(0));g.globalCompositeOperation='source-over'}
   // glass
-  NAVE.win=[];const add=(q,x,y,frame)=>{const o={x:Math.round(x),y:Math.round(y),w:q.w/2,h:q.h/2,c:q.c,id:q.id,pane:q.pane,n:q.n,frame,lost:0};o.c0=mk(q.w,q.h);o.c0.getContext('2d').drawImage(q.c,0,0);o.id0=q.id.slice();let r=0,gg=0,b=0,m=0;for(const p of q.pane){if(p[3]<0)continue;const v=v2rgb(NVG[NVGK[p[3]]][p[4]]);r+=v[0]*p[2];gg+=v[1]*p[2];b+=v[2]*p[2];m+=p[2]}o.avg=[r/m,gg/m,b/m];const k=235/Math.max(...o.avg);o.avg=o.avg.map(v=>v*k|0);o.m=m;NAVE.win.push(o)};
-  const deal=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},sa=deal(NVSAINT),ro=deal(NVROUND);let si=0,ri=0;const first=R()<.5?0:1;
-  for(let i=1;i<T.n-2;i++){const sn=(i+first)%2===0,o=sn?Object.assign({kind:'saint'},sa[si++%sa.length]):Object.assign({kind:'roundels'},ro[ri++%ro.length]);add(nvWindow(o,R),at(bx(i)+T.bay/2-NVW.w/4,NVW.w/2),NVC.sill-NVW.sill/2,'lancet')}
-  const rx=T.mir?W-(bx(T.n-2)+T.bay):bx(T.n-2)+T.bay,rose=nvRose(200,NVROSE[R()*NVROSE.length|0],R);add(rose,rx-rose.w/4,NVC.sill-154-rose.w/4,'rose');
-  for(let k=-2;k<=2;k++)add(nvLight(R,k),rx+k*36-15,NVC.sill-42,'light');
-  add(nvRose(66,NVROSE[R()*NVROSE.length|0],R),at(bx(0)+T.bay/2-34,68),344,'oculus');
-  for(const o of NAVE.win){naveFrame(g,o);// a few panes long gone
-    for(let k=0,n=R()*4|0;k<n;k++){const p=1+(R()*o.n|0),q=o.pane[p-1];if(q&&q[2]<420)naveDropPane(o,p)}o.c0.getContext('2d').globalCompositeOperation='copy';o.c0.getContext('2d').drawImage(o.c,0,0);o.id0=o.id.slice();o.lost=0;naveStamp(g,o)}
-  NAVE.lmDirty=true;NAVE.k=(NAVE.k||0)+1}
+  // (each design is drawn once a session; a window keeps its own copy to break)
+  NAVE.win=[];const D=NAVE.designs||(NAVE.designs={}),des=(k,f)=>D[k]||(D[k]=f(hrand(k.length*7919+k.charCodeAt(k.length-1)*131+k.charCodeAt(0)))),add=(q,x,y,frame)=>{const o={x:Math.round(x),y:Math.round(y),w:q.w/2,h:q.h/2,q,pane:q.pane,n:q.n,frame,miss:[],lost:0};
+    if(!q.avg){let r=0,a=0,b=0,m=0;for(const p of q.pane){if(p[3]<0)continue;const v=v2rgb(NVG[NVGK[p[3]]][p[4]]);r+=v[0]*p[2];a+=v[1]*p[2];b+=v[2]*p[2];m+=p[2]}const k=235/Math.max(r,a,b);q.avg=[r*k|0,a*k|0,b*k|0];q.m=m}o.avg=q.avg;o.m=q.m;NAVE.win.push(o)};
+  const deal=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},sa=deal(NVSAINT.map((_,i)=>i)),ro=deal(NVROUND.map((_,i)=>i));let si=0,ri=0;const first=R()<.5?0:1;
+  for(let i=1;i<T.n-2;i++){const sn=(i+first)%2===0,k=sn?sa[si++%sa.length]:ro[ri++%ro.length],q=des((sn?'s':'r')+k,rr=>nvWindow(Object.assign({kind:sn?'saint':'roundels'},(sn?NVSAINT:NVROUND)[k]),rr));add(q,at(bx(i)+T.bay/2-NVW.w/4,NVW.w/2),NVC.sill-NVW.sill/2,'lancet')}
+  // the aisle's own windows, small and far: two to a bay, kept dim and above head height
+  const far=deal([['cobalt','cyan'],['ruby','amber'],['viridian','cyan'],['violet','cobalt'],['cobalt','ruby']]);for(let i=0;i<T.n-2;i++)for(const s of[-1,1])add(des('far'+far[i%far.length].join(''),rr=>nvLight(rr,0,far[i%far.length],1)),at(bx(i)+T.bay/2+s*21-13,26),650,'far');
+  const rx=T.mir?W-(bx(T.n-2)+T.bay):bx(T.n-2)+T.bay,rk=R()*NVROSE.length|0,rose=des('w'+rk,rr=>nvRose(200,NVROSE[rk],rr));add(rose,rx-rose.w/4,NVC.sill-154-rose.w/4,'rose');
+  for(let k=-2;k<=2;k++)add(des('l'+(k+2),rr=>nvLight(rr,k)),rx+k*36-15,NVC.sill-42,'light');
+  {const k=R()*NVROSE.length|0;add(des('o'+k,rr=>nvRose(66,NVROSE[k],rr)),at(bx(0)+T.bay/2-34,68),344,'oculus')}
+  for(const o of NAVE.win){naveFrame(g,o);for(let k=0,n=R()*4|0;k<n;k++){const p=1+(R()*o.n|0),q=o.pane[p-1];if(q&&q[2]<420)o.miss.push(p)}naveFresh(o);naveStamp(g,o)}// a few panes long gone
+  NAVE.lmDirty=true;NAVE.ls=null}
 // a plain narrow light: a column of lozenges in one colour
-function nvLight(R,k){const w=60,h=92,q=nvGlass(w,h),A=nvArch(30,34,26,31),c=[['cobalt','cyan'],['ruby','amber'],['violet','opal']][Math.abs(k)];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=x-30+600,v=y+600,i=y*w+x,p=Math.floor((u+v)/22),s=Math.floor((u-v+1100)/22),d=A(x,y);q.r[i]=nvK(d>-6?c[1]:c[(p+s)%2&&p%3===0?1:0]);if(d>-7.5&&d<-6||d<=-7.5&&((u+v)%22<2||(u-v+1100)%22<2)||d>-6&&y%16<2)q.l[i]=1}return nvLeadUp(q,(x,y)=>A(x,y)<0&&y<h-2,R)}
-// the angel over the crossing: big planes, no fuss
-function nvAngel(g,cx,by){const P=(p,c)=>{g.fillStyle=c;poly(g,p.map(([x,y])=>[cx+x,by+y]))},M=p=>p.map(([x,y])=>[-x,y]),b=(p,c1,c2)=>{P(p,c1);P(M(p),c2||c1)};g.save();g.globalCompositeOperation='source-atop';
-  b([[8,-120],[34,-190],[74,-226],[92,-214],[96,-150],[84,-96],[66,-60],[44,-44],[20,-60]],'#05070c');b([[12,-120],[37,-186],[74,-221],[88,-211],[92,-150],[80,-98],[64,-64],[44,-50],[22,-64]],'#2f3c57','#232e45');
-  for(let k=0;k<6;k++)b([[24+k*3,-112+k*9],[84-k*3,-196+k*24],[88-k*4,-186+k*24],[26+k*3,-104+k*9]],'#131a29');b([[37,-186],[74,-221],[88,-211],[84,-200],[72,-209],[40,-174]],'#51648a','#41516f');
-  P([[-24,0],[-18,-96],[-13,-132],[13,-132],[18,-96],[24,0]],'#05070c');P([[-21,-2],[-15,-96],[-10,-129],[10,-129],[15,-96],[21,-2]],'#2f3c57');P([[-21,-2],[-15,-96],[-10,-129],[-3,-129],[-7,-60],[-10,-2]],'#51648a');P([[4,-110],[8,-110],[12,-2],[6,-2]],'#1a2336');P([[-3,-100],[0,-100],[0,-2],[-5,-2]],'#1a2336');
-  g.fillStyle='#05070c';g.beginPath();g.arc(cx,by-144,16,0,7);g.fill();g.fillStyle='#51648a';g.beginPath();g.arc(cx,by-144,13,0,7);g.fill();P([[-6,-147],[6,-147],[7,-134],[0,-130],[-7,-134]],'#05070c');g.strokeStyle='#a98a48';g.lineWidth=3;g.beginPath();g.arc(cx,by-148,25,0,7);g.stroke();
-  P([[-2,-118],[3,-118],[3,-8],[0,0],[-2,-8]],'#8296b8');P([[-12,-110],[13,-110],[13,-105],[-12,-105]],'#a98a48');g.restore()}
+function nvLight(R,k,c0,far){const w=far?52:60,h=far?112:92,q=nvGlass(w,h),A=far?nvArch(26,30,22,28):nvArch(30,34,26,31),c=c0||[['cobalt','cyan'],['ruby','amber'],['violet','opal']][Math.abs(k)],m=w/2;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=x-m+600,v=y+600,i=y*w+x,p=Math.floor((u+v)/22),s=Math.floor((u-v+1100)/22),d=A(x,y);q.r[i]=nvK(d>-6?c[1]:c[(p+s)%2&&p%3===0?1:0]);if(d>-7.5&&d<-6||d<=-7.5&&((u+v)%22<2||(u-v+1100)%22<2)||d>-6&&y%16<2)q.l[i]=1}return nvLeadUp(q,(x,y)=>A(x,y)<0&&y<h-2,R,far?1:0)}
+// the angel over the crossing: a hooded figure on the beam with its wings up, in the far wall's stone
+function nvAngel(g,cx,by){const w=260,h=250,r={w,h,t:new Uint8Array(w*h)},X=w/2,Y=h-168;for(const s of[1,-1]){const P=(p,t)=>nvPl(r,p.map(([x,y])=>[X+s*x*1.2,Y+y*1.2]),t),lt=s<0?1:0;// lit from the left
+    P([[10,50],[24,10],[42,-26],[62,-54],[80,-64],[92,-50],[95,-14],[90,26],[78,58],[60,86],[40,98],[22,92]],1);P([[14,50],[27,12],[45,-24],[64,-50],[79,-59],[88,-47],[91,-14],[86,25],[75,56],[58,82],[40,93],[24,87]],3+lt);
+    for(let k=0;k<7;k++){const a=k/6;P([[30+a*26,80-a*22],[34+a*26,82-a*24],[88-a*4,-40+k*17],[84-a*4,-44+k*17]],1)}
+    P([[14,50],[27,12],[45,-24],[56,-32],[62,-8],[54,24],[38,48],[22,62]],4+lt);for(let k=0;k<4;k++)P([[20+k*6,56-k*8],[22+k*6,58-k*8],[60-k*2,-14+k*13],[58-k*2,-18+k*13]],2);
+    P([[14,50],[27,12],[45,-24],[64,-50],[79,-59],[82,-55],[66,-44],[49,-20],[32,14],[20,48]],6+lt)}
+  nvSaint(r,X,Y,1.2);const c=nvPaint(r,NVB,250);g.save();g.globalCompositeOperation='source-atop';g.drawImage(c,Math.round(cx-w/2),Math.round(by-h+4));g.restore()}
 // stone round an opening, then the glass over it
 function naveFrame(g,o){const x=o.x*2,y=(o.y-NVY)*2,w=o.w*2,h=o.h*2,c=mk(w+40,h+40),q=c.getContext('2d'),im=q.createImageData(w+40,h+40),u=new Uint32Array(im.data.buffer),put=(i,t)=>{const p=NVB[t];u[i]=(250<<24|p[2]<<16|p[1]<<8|p[0])>>>0},cx=w/2+20;
-  const A=o.frame==='lancet'?nvArch(cx,NVW.ys+20,NVW.a,NVW.rise):o.frame==='light'?nvArch(cx,54,26,31):null,rad=w/2-2,bot=o.frame==='lancet'?NVW.sill+20:h+18;
-  for(let j=0;j<h+40;j++)for(let i=0;i<w+40;i++){const d=A?(j>bot?1e9:A(i,j)):Math.sqrt((i+.5-cx)**2+(j+.5-cx)**2)-rad,k=j*(w+40)+i,dp=A&&o.frame==='light'?9:18;if(d<-1||d>dp)continue;put(k,d<2?1:d<dp*.35?4:d<dp*.42?1:d<dp*.8?7:d<dp*.88?5:1);if(d>dp*.42&&d<dp*.8&&d<dp*.55)put(k,8)}
+  const A=o.frame==='lancet'?nvArch(cx,NVW.ys+20,NVW.a,NVW.rise):o.frame==='light'?nvArch(cx,54,26,31):o.frame==='far'?nvArch(cx,50,22,28):null,rad=w/2-2,bot=o.frame==='lancet'?NVW.sill+20:h+18;
+  for(let j=0;j<h+40;j++)for(let i=0;i<w+40;i++){const d=A?(j>bot?1e9:A(i,j)):Math.sqrt((i+.5-cx)**2+(j+.5-cx)**2)-rad,k=j*(w+40)+i,dp=o.frame==='light'?9:o.frame==='far'?6:18;if(d<-1||d>dp)continue;put(k,d<2?1:d<dp*.35?4:d<dp*.42?1:d<dp*.8?7:d<dp*.88?5:1);if(d>dp*.42&&d<dp*.8&&d<dp*.55)put(k,8)}
   q.putImageData(im,0,0);g.globalCompositeOperation='source-atop';g.drawImage(c,x-20,y-20);g.globalCompositeOperation='source-over';
   const e=o.avg.map(v=>v*.34|0);o.rim=`rgb(${e})`;// the splay catches the glass's own colour
   g.globalCompositeOperation='source-atop';g.strokeStyle=o.rim;g.lineWidth=1.5;g.beginPath();if(!A)g.arc(x+w/2,y+w/2,rad+3,0,7);else for(let j=0;j<h;j++){}g.stroke();g.globalCompositeOperation='source-over';
   // the opening itself starts as night
   g.globalCompositeOperation='destination-out';g.fillStyle='#000';if(A){for(let j=0;j<h;j++){let a=-1;for(let i=0;i<w+40;i++)if(A(i,j+20)<-1&&j+20<=bot-1){if(a<0)a=i;}else if(a>=0){g.fillRect(x-20+a,y+j,i-a,1);a=-1}}}else{g.beginPath();g.arc(x+w/2,y+w/2,rad,0,7);g.fill()}g.globalCompositeOperation='source-over'}
 function naveStamp(g,o){g.drawImage(o.c,o.x*2,(o.y-NVY)*2)}
-function naveDropPane(o,p){const{id}=o,g=o.c.getContext('2d'),w=o.c.width,h=o.c.height,im=g.getImageData(0,0,w,h),u=new Uint32Array(im.data.buffer);for(let i=0;i<id.length;i++)if(id[i]===p){u[i]=0;id[i]=-1;o.lost++}g.putImageData(im,0,0)}
+// a window as the match began: the design, less the panes this church had already lost
+function naveFresh(o){const q=o.q,w=q.w,h=q.h;if(!o.c)o.c=mk(w,h);const g=o.c.getContext('2d',{willReadFrequently:true});g.globalCompositeOperation='copy';g.drawImage(q.c,0,0);g.globalCompositeOperation='source-over';o.id=q.id.slice();o.lost=0;
+  if(o.miss.length){const im=g.getImageData(0,0,w,h),u=new Uint32Array(im.data.buffer);for(let i=0;i<u.length;i++)if(o.id[i]>0&&o.miss.includes(o.id[i])){u[i]=0;o.id[i]=-1}g.putImageData(im,0,0)}}
 /* ---- breaking it. S.nave.br lists every blast that reached the glass, so a loaded match (or a watcher's) rebuilds the same holes ---- */
-function naveSync(){if(!S.nave||NAVE.src===S.nave)return;NAVE.src=S.nave;for(const o of NAVE.win){const g=o.c.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(o.c0,0,0);g.globalCompositeOperation='source-over';o.id=o.id0.slice();o.lost=0;const G=NAVE.wall.getContext('2d');G.clearRect(o.x*2,(o.y-NVY)*2,0,0);naveRestamp(o)}
-  for(const[x,y,r]of S.nave.br)naveBreak(x,y,r,true);NAVE.lmDirty=true;LIT.key=null}
+function naveSync(){if(!S.nave||NAVE.src===S.nave)return;NAVE.src=S.nave;for(const o of NAVE.win){naveFresh(o);naveRestamp(o)}for(const[x,y,r]of S.nave.br)naveBreak(x,y,r,true);NAVE.lmDirty=true;NAVE.ls=null;LIT.key=null}
 function naveGlassAt(x,y){if(!naveOn())return false;for(const o of NAVE.win){const i=Math.floor((x-o.x)*2),j=Math.floor((y-o.y)*2);if(i>=0&&j>=0&&i<o.c.width&&j<o.c.height&&o.id[j*o.c.width+i]>=0)return true}return false}
 function naveRestamp(o){const g=NAVE.wall.getContext('2d'),w=o.c.width,h=o.c.height,x=o.x*2,y=(o.y-NVY)*2;// wipe the old glass (full alpha only; the stone round it stays), then lay down what's left
-  const im=g.getImageData(x,y,w,h),d=im.data,s=o.c.getContext('2d').getImageData(0,0,w,h).data;for(let i=0;i<w*h;i++){if(o.id0[i]<0&&!s[i*4+3])continue;const k=i*4;d[k]=s[k];d[k+1]=s[k+1];d[k+2]=s[k+2];d[k+3]=s[k+3]}g.putImageData(im,x,y);litDirty(o.x-2,o.y-2,o.x+o.w+2,o.y+o.h+2)}
+  const im=g.getImageData(x,y,w,h),d=im.data,s=o.c.getContext('2d').getImageData(0,0,w,h).data;for(let i=0;i<w*h;i++){if(o.q.id[i]<0&&!s[i*4+3])continue;const k=i*4;d[k]=s[k];d[k+1]=s[k+1];d[k+2]=s[k+2];d[k+3]=s[k+3]}g.putImageData(im,x,y);litDirty(o.x-2,o.y-2,o.x+o.w+2,o.y+o.h+2)}
 // how much glass a blast takes (texels). Whole panes go with it: the hole follows the lead
 function naveBreak(cx,cy,r,quiet){let all=0;const sd=Math.round(cx)*31+Math.round(cy)*17+Math.round(r);
   for(const o of NAVE.win){if(cx+r<o.x||cx-r>o.x+o.w||cy+r<o.y||cy-r>o.y+o.h)continue;const w=o.c.width,h=o.c.height,ox=(cx-o.x)*2,oy=(cy-o.y)*2,R2=r*2,cnt=new Uint16Array(o.n+1),g=o.c.getContext('2d'),im=g.getImageData(0,0,w,h),u=new Uint32Array(im.data.buffer),
@@ -365,11 +377,11 @@ function naveBreak(cx,cy,r,quiet){let all=0;const sd=Math.round(cx)*31+Math.roun
       if(p===0){// lead holds on where a pane still does; bare ends are snapped short
         const dx=x+.5-ox,dy=y+.5-oy,q=dx*dx+dy*dy;if(q>R2*R2*1.6)continue;let keep=false;for(const j of[i-1,i+1,i-w,i+w,i-2,i+2,i-2*w,i+2*w])if(o.id[j]>0&&!gone[o.id[j]]&&!hit(j%w,(j/w)|0)){keep=true;break}if(keep||(q>R2*R2*.55&&v2h(x>>3,y>>3,sd)<.3))continue;u[i]=0;o.id[i]=-1;continue}
       if(gone[p]||(x>=x0&&x<x1&&y>=y0&&y<y1&&hit(x,y))){if(!quiet&&n%46===0&&NAVE.shards.length<260)naveShard(o.x+x/2,o.y+y/2,u[i],cx,cy);u[i]=0;o.id[i]=-1;o.lost++;n++}}
-    if(!n)continue;all+=n;g.putImageData(im,0,0);naveRestamp(o)}
+    if(!n)continue;all+=n;g.putImageData(im,0,0);naveRestamp(o);naveLo(o);naveRelight(o.x-24,o.y-24,o.x+o.w+24,o.y+o.h+24)}
   return all}
 function naveShard(x,y,c,cx,cy){const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,s=40+RR()*150;NAVE.shards.push({x,y,vx:dx/d*s+(RR()-.5)*60,vy:dy/d*s*.7-50-RR()*70,s:1.2+RR()*2.6,c:`rgb(${c&255},${c>>8&255},${c>>16&255})`,l:2.6+RR()*2.4,b:0,p:RR()*6})}
 // carve() calls this for every blast, carveLine() for every cut. Chains and coronas are sim; the glass is only what you see
-function naveCarve(cx,cy,r){if(!naveOn()||!S.nave)return;naveSync();NAVE.lmDirty=true;
+function naveCarve(cx,cy,r){if(!naveOn()||!S.nave)return;naveSync();naveRelight(cx-r*1.6,cy-r*1.6,cx+r*1.6,cy+r*1.6);
   for(const c of S.nave.ch)if(c.st===0&&((Math.abs(c.x-cx)<r+2&&cy+r>c.ay&&cy-r<c.y)||(Math.abs(c.x-cx)<r*.8+22&&Math.abs(c.y-cy)<r*.8+9)))naveCut(c);
   if(r<9)return;if(NAVE.win.some(o=>cx+r>o.x&&cx-r<o.x+o.w&&cy+r>o.y&&cy-r<o.y+o.h)){const b=[Math.round(cx),Math.round(cy),Math.round(r)],n=naveBreak(b[0],b[1],b[2]);
     if(n>60){S.nave.br.push(b);if(S.nave.br.length>120)S.nave.br.shift();sfx('glass',n);if(n>1400&&typeof roseEvent==='function')roseEvent('glass',{x:cx,y:cy})}}
@@ -383,21 +395,29 @@ function naveChar(cx,cy,r){const g=NAVE.wall.getContext('2d'),x=cx*2,y=(cy-NVY)*
 
 /* ---- the light: every shaft in the building, baked to one small map. Down each beam the glass above adds its colour, stone in the way
    takes a bright pool and casts a shadow, and moonlight comes in wherever the roof is open. Runs again only when something breaks ---- */
-function naveBake(){NAVE.lmDirty=false;const T=NS.tpl,Q=3,gw=Math.ceil(W/Q),gh=Math.ceil(H/Q),K=NVC.light,gl=NAVE.lo||(NAVE.lo=mk(1,1));gl.width=gw;gl.height=gh;const g=gl.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  for(const o of NAVE.win)g.drawImage(o.c,o.x/Q,o.y/Q,o.w/Q,o.h/Q);const s=g.getImageData(0,0,gw,gh).data;
-  // the glow round each window: the same picture, small and soft
-  const sm=NAVE.sm||(NAVE.sm=mk(1,1));sm.width=Math.ceil(gw/12);sm.height=Math.ceil(gh/12);const sg=sm.getContext('2d');sg.imageSmoothingEnabled=true;sg.imageSmoothingQuality='high';sg.drawImage(gl,0,0,sm.width,sm.height);g.clearRect(0,0,gw,gh);g.drawImage(sm,0,0,gw,gh);const b=g.getImageData(0,0,gw,gh).data;
-  const off=Math.ceil(gh*K.slope)+2,n=gw+off+2,ar=new Float32Array(n),ag=new Float32Array(n),ab=new Float32Array(n),mr=new Float32Array(n).fill(K.moon),out=NAVE.lm&&NAVE.lm.length===gw*gh*4?NAVE.lm:new Uint8Array(gw*gh*4);out.fill(0);
-  const xi=T.L-NVC.shell+4,xo=T.R+NVC.shell-4;
-  for(let y=0;y<gh;y++){const sh=K.slope*y,fi=Math.floor(sh),f=sh-fi,wy=Math.min(H-1,y*Q+1),in_=wy>NVC.roof+6;
-    for(let x=0;x<gw;x++){const k=x-fi+off,i=(y*gw+x)*4,wx=Math.min(W-1,x*Q+1),so=solid[wy*W+wx];if(s[i+3]>8){const m=s[i+3]/255*K.glass/255,u=1-f;for(let c=0;c<2;c++){const q=c?u:f,j=k-1+c;ar[j]+=s[i]*m*q;ag[j]+=s[i+1]*m*q;ab[j]+=s[i+2]*m*q}}
-      let r=ar[k]*(1-f)+ar[k-1]*f,gg=ag[k]*(1-f)+ag[k-1]*f,bb=ab[k]*(1-f)+ab[k-1]*f;{const m=Math.min(r,gg,bb)*K.wash;r=(r-m)*K.sat;gg=(gg-m)*K.sat;bb=(bb-m)*K.sat;const p=(mr[k]*(1-f)+mr[k-1]*f);r+=.56*p;gg+=.7*p;bb+=.95*p}/* overlapping colours wash out to white: take most of the white back out */
-      if(so){r*=K.pool;gg*=K.pool;bb*=K.pool;ar[k]*=.62;mr[k]*=.55;mr[k-1]*=.55;ag[k]*=.62;ab[k]*=.62;ar[k-1]*=.62;ag[k-1]*=.62;ab[k-1]*=.62}
-      if(!in_||wx<xi||wx>xo)continue;const e=b[i+3]/255*.36/255,mx=Math.max(r,gg,bb);out[i]=Math.min(255,(r+b[i]*e)*127);out[i+1]=Math.min(255,(gg+b[i+1]*e)*127);out[i+2]=Math.min(255,(bb+b[i+2]*e)*127);out[i+3]=so?0:Math.min(255,mx*520)}
-    for(let k=0;k<n;k++){mr[k]*=K.fade;ar[k]*=K.fade;ag[k]*=K.fade;ab[k]*=K.fade}}
-  NAVE.lm=out;NAVE.gw=gw;NAVE.gh=gh;NAVE.lmVer++;NAVE.lmC=null}
+const NVQ=3;// one cell of light is this many px
+function naveRelight(x0,y0,x1,y1){// only the beams that cross the damage are worked out again
+  const a=(x0-NVC.light.slope*y1)/NVQ-4,b=(x1-NVC.light.slope*y0)/NVQ+4,d=NAVE.lmBand;if(NAVE.lmDirty)return;NAVE.lmBand=d?[Math.min(d[0],a),Math.max(d[1],b)]:[a,b]}
+// one window's colours at the size of the light map
+function naveLo(o){const L=NAVE.ls;if(!L)return;const x0=Math.floor(o.x/NVQ),y0=Math.floor(o.y/NVQ),w=Math.ceil(o.w/NVQ)+1,h=Math.ceil(o.h/NVQ)+1,c=NAVE.lc||(NAVE.lc=mk(1,1));c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalAlpha=o.frame==='rose'||o.frame==='far'?.5:1;g.drawImage(o.c,o.x/NVQ-x0,o.y/NVQ-y0,o.w/NVQ,o.h/NVQ);
+  const d=g.getImageData(0,0,w,h).data,S_=12;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=x0+x,Y=y0+y;if(X<0||Y<0||X>=L.gw||Y>=L.gh)continue;const i=(Y*L.gw+X)*4,k=(y*w+x)*4,m=((Y/S_|0)*L.sw+(X/S_|0))*3,a=d[k+3]/255;for(let c=0;c<3;c++){const v=d[k+c]*a;L.sm[m+c]+=(v-L.s[i+c])/(S_*S_);L.s[i+c]=v}L.s[i+3]=a>.03?1:0}}
+function naveBake(){const T=NS.tpl,gw=Math.ceil(W/NVQ),gh=Math.ceil(H/NVQ),K=NVC.light;let L=NAVE.ls;if(!L||L.gw!==gw){const sw=Math.ceil(gw/12),sh=Math.ceil(gh/12);L=NAVE.ls={gw,gh,sw,sh,s:new Float32Array(gw*gh*4),sm:new Float32Array(sw*sh*3)};for(const o of NAVE.win)naveLo(o);NAVE.lmDirty=true}
+  const off=Math.ceil(gh*K.slope)+2,n=gw+off+2,full=NAVE.lmDirty||!NAVE.lm||NAVE.lm.length!==gw*gh*4,out=full&&(!NAVE.lm||NAVE.lm.length!==gw*gh*4)?new Uint8Array(gw*gh*4):NAVE.lm,k0=full?1:Math.max(1,Math.floor(NAVE.lmBand[0]+off)),k1=full?n-1:Math.min(n-1,Math.ceil(NAVE.lmBand[1]+off));NAVE.lmDirty=false;NAVE.lmBand=null;
+  const A=new Float32Array(n*4);for(let k=0;k<n;k++)A[k*4+3]=K.moon;const s=L.s,sm=L.sm,sw=L.sw,sh=L.sh,xi=T.L-NVC.shell+4,xo=T.R+NVC.shell-4,gn=K.glass/255;
+  // each beam k runs down and to the right; a cell sits between beams k-1 and k
+  for(let y=0;y<gh;y++){const sl=K.slope*y,fi=Math.floor(sl),f=sl-fi,g=1-f,wy=Math.min(H-1,y*NVQ+1),in_=wy>NVC.roof+6,xa=Math.max(0,k0+fi-off),xb=Math.min(gw,k1+1+fi-off),gy=Math.max(0,Math.min(sh-1.001,(y+.5)/12-.5)),gy0=gy|0,gfy=gy-gy0;
+    for(let x=xa;x<xb;x++){const k=(x-fi+off)*4,i=(y*gw+x)*4,wx=Math.min(W-1,x*NVQ+1),so=solid[wy*W+wx];if(s[i+3])for(let c=0;c<3;c++){const v=s[i+c]*gn;A[k+c]+=v*g;A[k-4+c]+=v*f}
+      const kk=k>>2;let r=A[k]*g+A[k-4]*f,gg=A[k+1]*g+A[k-3]*f,bb=A[k+2]*g+A[k-2]*f;const mn=(r<gg?r<bb?r:bb:gg<bb?gg:bb)*K.wash,p=A[k+3]*g+A[k-1]*f;
+      r=(r-mn)*K.sat+.56*p;gg=(gg-mn)*K.sat+.7*p;bb=(bb-mn)*K.sat+.95*p;// overlapping colours wash out to white: take most of the white back out
+      if(so){r*=K.pool;gg*=K.pool;bb*=K.pool;for(let c=0;c<3;c++){A[k+c]*=.62;A[k-4+c]*=.62}A[k+3]*=.55;A[k-1]*=.55}
+      if(!full&&(kk<=k0||kk>=k1))continue;// the band's own edges are missing a neighbour
+      if(!in_||wx<xi||wx>xo){out[i]=out[i+1]=out[i+2]=out[i+3]=0;continue}
+      const gx=Math.max(0,Math.min(sw-1.001,(x+.5)/12-.5)),gx0=gx|0,gfx=gx-gx0,m=(gy0*sw+gx0)*3,e=K.glow/255,mx=Math.max(r,gg,bb),q=c=>((sm[m+c]*(1-gfx)+sm[m+3+c]*gfx)*(1-gfy)+(sm[m+sw*3+c]*(1-gfx)+sm[m+sw*3+3+c]*gfx)*gfy)*e;
+      r=(r+q(0))*127;gg=(gg+q(1))*127;bb=(bb+q(2))*127;out[i]=r>255?255:r;out[i+1]=gg>255?255:gg;out[i+2]=bb>255?255:bb;out[i+3]=so?0:mx>.49?255:mx*520}
+    for(let k=Math.max(0,k0-1)*4;k<(k1+1)*4;k++)A[k]*=K.fade}
+  NAVE.lm=out;NAVE.gw=gw;NAVE.gh=gh;NAVE.lmVer=(NAVE.lmVer||0)+1;NAVE.lmC=null}
 // called by the lit renderer while it adds up the frame's lights: one more light, the shape of the whole church
-function naveLM(ls){if(!naveOn())return;const gl=LIT.gl;if(NAVE.lmDirty||!NAVE.lm)naveBake();
+function naveLM(ls){if(!naveOn())return;const gl=LIT.gl;if(NAVE.lmDirty||NAVE.lmBand||!NAVE.lm)naveBake();
   if(!NAVE.prog||NAVE.pgl!==gl){const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(x));return x},p=gl.createProgram();
     gl.attachShader(p,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'));
     gl.attachShader(p,sh(gl.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;in vec2 v;uniform sampler2D t;uniform float s;layout(location=0) out vec4 o;layout(location=1) out vec4 o2;void main(){vec4 q=texture(t,v);vec3 c=q.rgb*2.*s;o=vec4(c,q.a);float w=dot(c,vec3(.3,.59,.11));o2=vec4(normalize(vec3(-.409,-.913,.35))*w,w);}'));
@@ -407,11 +427,11 @@ function naveLM(ls){if(!naveOn())return;const gl=LIT.gl;if(NAVE.lmDirty||!NAVE.l
   gl.uniform1i(NAVE.ut,0);gl.uniform1f(NAVE.us,ls);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindTexture(gl.TEXTURE_2D,LIT.T.alb)}// unit 0 is the stone's
 // the wall and its glass ride in the texture the lit renderer keeps for lit windows; the shader tells them apart by alpha
 function naveEmis(g,K){g.save();g.setTransform(K/2,0,0,K/2,0,0);g.imageSmoothingEnabled=false;g.globalCompositeOperation='copy';g.drawImage(NAVE.wall,0,NVY*2);g.restore()}
-function naveFlush(x0,y0,w,h){const gl=LIT.gl,K=LIT.px?LIT.G:2,c=NAVE.pc||(NAVE.pc=mk(1,1)),ax=Math.floor(x0*K),ay=Math.floor(y0*K),aw=Math.ceil(w*K),ah=Math.ceil(h*K);c.width=aw;c.height=ah;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.setTransform(K/2,0,0,K/2,-ax,-ay);g.drawImage(NAVE.wall,0,NVY*2);
+function naveFlush(x0,y0,w,h){const gl=LIT.gl,K=LIT.px?LIT.G:2,c=NAVE.pc||(NAVE.pc=mk(1,1)),ax=Math.floor(x0*K),ay=Math.floor(y0*K),aw=Math.ceil(w*K),ah=Math.ceil(h*K);c.width=aw;c.height=ah;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.setTransform(K/2,0,0,K/2,-ax,-ay);g.drawImage(NAVE.wall,0,NVY*2);
   gl.bindTexture(gl.TEXTURE_2D,LIT.T.emis);gl.texSubImage2D(gl.TEXTURE_2D,0,ax,ay,gl.RGBA,gl.UNSIGNED_BYTE,c)}
 // without the lit renderer: the same wall and the same light, laid on flat
-function naveFlat(){if(!naveOn())return;ctx.drawImage(NAVE.wall,0,NVY,W,H-NVY);if(NAVE.lmDirty||!NAVE.lm)naveBake();if(!NAVE.lmC){const c=NAVE.lmC=mk(NAVE.gw,NAVE.gh),g=c.getContext('2d'),im=g.createImageData(NAVE.gw,NAVE.gh);for(let i=0;i<NAVE.lm.length;i+=4){im.data[i]=NAVE.lm[i];im.data[i+1]=NAVE.lm[i+1];im.data[i+2]=NAVE.lm[i+2];im.data[i+3]=70}g.putImageData(im,0,0)}ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(NAVE.lmC,0,0,W,H);ctx.restore()}
-function naveLights(L){if(!naveOn())return;for(const o of NAVE.win){const k=Math.max(0,1-o.lost/o.m);if(k>.05)L.push({x:o.x+o.w/2,y:o.y+o.h*.62,r:o.frame==='rose'?180:o.frame==='lancet'?120:46,c:o.avg,i:(o.frame==='rose'?.5:.34)*k,h:.02})}
+function naveFlat(){if(!naveOn())return;ctx.drawImage(NAVE.wall,0,NVY,W,H-NVY);if(NAVE.lmDirty||NAVE.lmBand||!NAVE.lm)naveBake();if(!NAVE.lmC){const c=NAVE.lmC=mk(NAVE.gw,NAVE.gh),g=c.getContext('2d'),im=g.createImageData(NAVE.gw,NAVE.gh);for(let i=0;i<NAVE.lm.length;i+=4){im.data[i]=NAVE.lm[i];im.data[i+1]=NAVE.lm[i+1];im.data[i+2]=NAVE.lm[i+2];im.data[i+3]=70}g.putImageData(im,0,0)}ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(NAVE.lmC,0,0,W,H);ctx.restore()}
+function naveLights(L){if(!naveOn())return;for(const o of NAVE.win){if(o.frame==='far'||o.frame==='light')continue;const k=Math.max(0,1-o.lost/o.m);if(k>.05)L.push({x:o.x+o.w/2,y:o.y+o.h*.62,r:o.frame==='rose'?180:o.frame==='lancet'?120:46,c:o.avg,i:(o.frame==='rose'?.5:.34)*k,h:.02})}
   if(S.nave)for(const c of S.nave.ch)if(c.st<2)L.push({x:c.x,y:c.y-4,r:150,c:[255,178,96],i:.62*(.94+.06*Math.sin(time*5.1+c.ay+c.x)),h:.05})}
 
 /* ---- chandeliers (sim) ---- */
@@ -429,7 +449,7 @@ function naveUpdate(dt){if(!naveOn()||!S.nave)return;naveSync();const D=NVC.drop
       if(c.vy>90)troopers.forEach((t,i)=>hitAt(t,i,20));
       if(land){const hard=c.vy>150;c.st=2;c.vy=0;if(hard){troopers.forEach((t,i)=>hitAt(t,i,D.reach));for(let k=0;k<D.fires;k++)addFire(c.x+(k-(D.fires-1)/2)*15,c.y+5);shake=Math.min(18,shake+9);sfx('corona');puff(c.x-12,c.y+7);puff(c.x+12,c.y+7);sparks(c.x,c.y+4,18);boom={x:c.x,y:c.y,t:.7};flashes.push({x:c.x,y:c.y,r:120,c:FIRE,life:.35,max:.35,i:.9})}}
       else if(c.y>sump){c.st=3;splash(c.x,sump);steam(c.x,sump,14);sfx('gloomp')}
-    }else if(c.st===2&&!isSolid(c.x,c.y+9)&&!isSolid(c.x-15,c.y+9)&&!isSolid(c.x+15,c.y+9)){c.st=1;c.vy=0}}}
+    }else if(c.st===2&&![-15,0,15].some(d=>isSolid(c.x+d,c.y+8)||isSolid(c.x+d,c.y+9))){c.st=1;c.vy=0}}}
 
 /* ---- where people stand (sim) ---- */
 function naveTop(y){return naveOn()?Math.max(y,NVC.spring+20):y}// nobody and nothing is placed on the roof
@@ -453,21 +473,23 @@ function naveDrop(avoid){const ok=[];for(let x=NS.tpl.L+12;x<NS.tpl.R-12;x+=4){c
 function naveSky(x,y){if(!naveOn())return y;let v=0;while(v<NVC.spring+30&&!isSolid(x,v))v++;if(v>=NVC.spring+30)return y;while(v<NVC.spring+40&&isSolid(x,v))v++;return v+4}
 
 /* ---- drawing what moves ---- */
-function naveSprites(){const S_=NAVE.spr={},I=['#0a0d13','#1c2431','#33415a','#53668a','#8aa0c4'],R=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+function naveLift(y,vh){return Math.min(74,vh*.18)*clamp((y-NVC.gal+40)/60,0,1)}// the camera sits a little high over the floor
+function naveSprites(){const S_=NAVE.spr={},I=['#07090d','#131922','#222c3b','#374660','#5b7092'],R=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   {const c=S_.chain=mk(6,900),g=c.getContext('2d');for(let y=0;y<900;y+=9){R(g,I[0],0,y,6,7);R(g,I[3],1,y+1,1,5);R(g,I[2],4,y+1,1,5);g.clearRect(2,y+2,2,3);R(g,I[0],2,y+6,2,4);R(g,I[4],2,y+7,1,2)}}
-  {const c=S_.ring=mk(100,64),g=c.getContext('2d');// three chains to a hub, a wide iron band with little towers, ten candles
-    const ln=(x0,y0,x1,y1)=>{const n=Math.abs(y1-y0);for(let i=0;i<=n;i++){const x=Math.round(x0+(x1-x0)*i/n),y=y0+i;R(g,I[0],x-1,y,4,1);R(g,i%4<2?I[3]:I[1],x,y,2,1)}};ln(50,4,8,42);ln(50,4,91,42);ln(50,4,49,42);R(g,I[0],44,0,12,8);R(g,I[3],45,1,10,2);R(g,I[2],45,3,10,4);
-    R(g,I[0],2,40,96,16);R(g,I[2],4,42,92,11);R(g,I[4],4,42,92,2);R(g,I[1],4,50,92,3);for(let x=8;x<92;x+=12){R(g,I[0],x,45,6,4);R(g,I[3],x+1,46,4,1)}
-    for(let k=0;k<5;k++){const x=4+k*21.5|0;R(g,I[0],x-2,36,12,22);R(g,I[2],x,38,8,18);R(g,I[4],x,38,2,18);R(g,I[1],x+3,44,3,7);R(g,I[0],x+1,58,6,4);R(g,I[3],x+3,58,2,3);R(g,'#c9b083',x+1,27,6,10);R(g,'#efe0b8',x+1,27,2,10);R(g,'#7d6a48',x+5,29,2,8)}
-    for(let k=0;k<4;k++){const x=15+k*21.5|0;R(g,'#8f7b55',x+1,32,5,9);R(g,'#c9b083',x+1,32,2,9)}}
+  {const c=S_.ring=mk(108,66),g=c.getContext('2d'),X=54,Y=46,A=47,B=9;S_.fp=[];// a wide iron hoop seen a little from below, three chains to a hub, candles all the way round
+    const ln=(x0,y0,x1,y1)=>{const n=Math.abs(y1-y0);for(let i=0;i<=n;i++){const x=Math.round(x0+(x1-x0)*i/n);R(g,I[0],x-1,y0+i,4,1);R(g,i%5<3?I[3]:I[1],x,y0+i,2,1)}},candle=(t,near)=>{const x=Math.round(X+Math.cos(t)*A),y=Math.round(Y+Math.sin(t)*B);R(g,I[0],x-4,y-3,9,6);R(g,near?I[4]:I[2],x-3,y-2,7,2);R(g,near?'#d9c69a':'#8f7b55',x-2,y-13,5,11);R(g,near?'#f3e8c8':'#b39c6e',x-2,y-13,2,11);R(g,near?'#8f7b55':'#5d4f36',x+2,y-11,1,9);S_.fp.push([(x+.5)/2-27,(y-13)/2-16.5,near])};
+    const hoop=(a0,a1,near)=>{for(let q=a0;q<=a1;q+=.012){const x=Math.round(X+Math.cos(q)*A),y=Math.round(Y+Math.sin(q)*B),e=Math.cos(q-2.6);R(g,I[0],x,y-1,1,near?13:9);R(g,I[near?(e>.35?4:e>-.2?3:2):1],x,y,1,near?10:6);if(near){R(g,I[4],x,y,1,1);R(g,I[1],x,y+7,1,1);if(Math.floor(q*9)%2)R(g,I[1],x,y+3,1,3)}}};
+    ln(X,6,X-26,Y-8);ln(X,6,X+26,Y-8);hoop(Math.PI,Math.PI*2,0);for(const d of[200,235,270,305,340])candle(d*Math.PI/180,0);ln(X,6,X-34,Y+6);ln(X,6,X+34,Y+6);hoop(0,Math.PI,1);for(const d of[178,148,118,90,62,32,2])candle(d*Math.PI/180,1);
+    for(const d of[160,125,90,55,20]){const x=Math.round(X+Math.cos(d*Math.PI/180)*A),y=Math.round(Y+Math.sin(d*Math.PI/180)*B)+10;R(g,I[0],x-2,y,5,5);R(g,I[3],x-1,y,3,3);R(g,I[0],x-1,y+5,3,2)}
+    R(g,I[0],X-6,0,12,9);R(g,I[4],X-5,1,10,2);R(g,I[2],X-5,3,10,4)}
   S_.fl=[0,1,2].map(i=>{const c=mk(8,14),g=c.getContext('2d'),o=[0,1,-1][i];R(g,'#ff8a1e',2,5,4,7);R(g,'#ff8a1e',3+o*.5|0,2,2,4);R(g,'#ffc23c',2,7,4,5);R(g,'#fff3b8',3,8,2,4);R(g,'#ffb21e',3+(o>0?1:0),1+(i&1),1,3);return c});
   return S_}
 function naveDraw(dt){if(!naveOn())return;const P=NAVE.spr||naveSprites(),x0=cam.x-60,x1=cam.x+cw/scale+60;ctx.save();ctx.imageSmoothingEnabled=false;
   const flame=(x,y,k)=>ctx.drawImage(P.fl[Math.floor(time*8+k*1.7)%3],x-2,y-7,4,7);
   // candles on the altar
   const T=NS.tpl,ax=T.mir?T.L+16:T.R-66,ay=T.alt[2]-22;for(let k=0;k<5;k++){const x=ax+4+k*10.5,h=k===2?11:7;if(!isSolid(x,ay+2)||isSolid(x,ay-3))continue;ctx.fillStyle='#c9b083';ctx.fillRect(x-1.5,ay-h,3,h);ctx.fillStyle='#7d6a48';ctx.fillRect(x+.5,ay-h,1,h);flame(x,ay-h,k)}
-  if(S.nave)for(const c of S.nave.ch){if(c.st===3||c.x<x0||c.x>x1)continue;ctx.save();if(c.st===0){const a=Math.sin(time*.7+c.x)*.008,ln=c.y-30-c.ay;ctx.translate(c.x,c.ay);ctx.rotate(a);ctx.drawImage(P.chain,0,0,6,Math.round(ln*2),-1.5,0,3,ln);ctx.translate(0,ln);ctx.drawImage(P.ring,-25,0,50,32);for(let k=0;k<5;k++)flame(-21+k*10.75,13.5,k+c.x);for(let k=0;k<4;k++)flame(-15.6+k*10.75,16,k*3+c.x)}
-    else{ctx.translate(c.x,c.y+(c.st===2?6:0));ctx.rotate(c.st===2?.13*(Math.round(c.x)%2?1:-1):Math.sin(c.y*.02)*.1);ctx.drawImage(P.ring,-25,-24,50,32);if(c.st===1)for(let k=0;k<5;k++)flame(-21+k*10.75,-10.5,k)}ctx.restore()}
+  if(S.nave)for(const c of S.nave.ch){if(c.st===3||c.x<x0||c.x>x1)continue;ctx.save();if(c.st===0){const a=Math.sin(time*.7+c.x)*.008,ln=c.y-30-c.ay;ctx.translate(c.x,c.ay);ctx.rotate(a);ctx.drawImage(P.chain,0,0,6,Math.round(ln*2),-1.5,0,3,ln);ctx.translate(0,ln);ctx.drawImage(P.ring,-27,0,54,33);P.fp.forEach(([x,y],k)=>flame(x,y+16.5,k+c.x))}
+    else{ctx.translate(c.x,c.y+(c.st===2?6:0));ctx.rotate(c.st===2?.13*(Math.round(c.x)%2?1:-1):Math.sin(c.y*.02)*.1);ctx.drawImage(P.ring,-27,-26,54,33);if(c.st===1)P.fp.forEach(([x,y],k)=>flame(x,y-9.5,k))}ctx.restore()}
   // falling glass: each piece keeps its colour, tumbles, and lies where it lands for a moment
   const A=NAVE.shards;if(dt>0&&!S.paused)for(let i=A.length-1;i>=0;i--){const s=A[i];s.l-=dt;if(s.l<=0||s.y>sump){if(s.y>sump&&RR()<.4)parts.push({k:'splash',x:s.x,y:sump,vx:(RR()-.5)*30,vy:-30-RR()*50,life:.4,max:.5});A.splice(i,1);continue}if(s.b>1)continue;s.vy+=G*.9*dt;s.vx*=.995;const ny=s.y+s.vy*dt,nx=s.x+s.vx*dt;if(isSolid(nx,ny)){s.b++;s.vy*=-.28;s.vx*=.4;if(s.b>1){s.vx=s.vy=0}}else{s.x=nx;s.y=ny}}
   for(const s of A){if(s.x<x0||s.x>x1)continue;const t=Math.sin(time*13+s.p),w=s.b>1?s.s:s.s*(.35+.65*Math.abs(t)),h=s.b>1?1:s.s*(1.35-.5*Math.abs(t));ctx.globalAlpha=Math.min(1,s.l*1.5);ctx.fillStyle=s.b<2&&t>.86?'#ffffff':s.c;ctx.fillRect(s.x-w/2,s.y-h/2,w,h)}
