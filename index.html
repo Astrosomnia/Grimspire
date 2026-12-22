@@ -6509,10 +6509,9 @@ function gtArsBuild(root){if(!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me))return;co
     const b=document.createElement('b');b.textContent=n+(t?' · '+t:'');b.style.cssText=`display:block;color:${c};letter-spacing:.06em`;const sp=document.createElement('span');sp.textContent=d;r.append(b,sp);ul.append(r)}
   sec.append(ul);root.append(sec)}
 function gtOver(w){statTurnEnd();S.phase='over';const st=S.stats||{};GT.kills+=(st.kills||[])[GT.me]||0;
-  const dead=troopers.filter(t=>t.team===GT.me&&!t.alive).map(t=>t.name);GT.fallen.push(...dead);GT.lost+=dead.length;const v2w=w>=0&&w===S.ally[GT.me];
-  GT.roster=troopers.filter(t=>t.team===GT.me&&t.alive).map(t=>({name:t.name,hp:t.hp}));
+  const dead=troopers.filter(t=>t.team===GT.me&&!t.alive).map(t=>t.name);GT.fallen.push(...dead);GT.lost+=dead.length;
+  GT.roster=troopers.filter(t=>t.team===GT.me&&t.alive).map(t=>({name:t.name,hp:t.hp}));if(typeof v2Over==='function')v2Over(dead,w>=0&&w===S.ally[GT.me]);
   GT.inv={};for(const w of ARS)if(w.ammo>=0&&!GT_KIT[w.id]&&(S.ammo[GT.me][w.id]||0)>0)GT.inv[w.id]=S.ammo[GT.me][w.id];
-  if(typeof v2Over==='function')v2Over(dead,v2w);
   if(w<0||w!==S.ally[GT.me]||!GT.roster.length){gtEnd(false);return}
   if(GT.floor>=GT_STAGES){gtEnd(true);return}
   const done=gtL(),extra=gtOathExtra()+(done.extra||0),note=gtOathNote(),ab=gtOath('abyss')?Math.min(GT_OATHW.abyss.picks,GT.abyssN||0):0;
@@ -7937,7 +7936,8 @@ function drawGrave(g){const r=g.rise===undefined?1:g.rise,h=18*r;if(g.bx===undef
 
 // sudden death: the sky bleeds crimson and the moon turns to blood (cosmetic, eased over a few seconds)
 let BLEED=0;const mixc=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')})`,mixa=(a,b,k,al)=>`rgba(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')},${al})`;
-function render(dt){
+function render(dt){if(S.phase==='title'&&typeof v2Title==='function'&&v2Title(last))return;// the title draws its own scene
+ 
   {const tgt=troopers.length&&(S.rnd||0)>=SD_ROUND?1:0;BLEED+=(tgt-BLEED)*Math.min(1,dt*.35);if(BLEED<.002)BLEED=tgt?BLEED:0}
   updCamera(dt);if(rimDirty)rebuildRim();
   const s=1/scale,shx=(Math.random()-.5)*shake,shy=(Math.random()-.5)*shake;
@@ -8948,7 +8948,7 @@ function frame(now){const real=Math.min(.1,(now-last)/1000);last=now;if(FPS)fpsT
   const max=netMaxSteps();let n=0;while(acc>=STEP&&n<max){acc-=STEP;n++;tick()}if(n>=max)acc=Math.min(acc,STEP);netCatchUp();
   {const a=Math.min(1,acc/STEP),sw=[];
   if(a<.999)for(const L of LERP())for(const o of L)if(o._px!==undefined&&Math.abs(o.x-o._px)+Math.abs(o.y-o._py)<60){sw.push(o,o.x,o.y);o.x=o._px+(o.x-o._px)*a;o.y=o._py+(o.y-o._py)*a}
-  if(!(S.phase==='title'&&typeof v2Title==='function'&&v2Title(now)))render(Math.min(.033,real));for(let i=0;i<sw.length;i+=3){sw[i].x=sw[i+1];sw[i].y=sw[i+2]}}if(S.phase!=='title')updHud();requestAnimationFrame(frame)}
+  render(Math.min(.033,real));for(let i=0;i<sw.length;i+=3){sw[i].x=sw[i+1];sw[i].y=sw[i+2]}}if(S.phase!=='title')updHud();requestAnimationFrame(frame)}
 // BEGIN GRIMSPIRE_TROOPER_KITS
 // (20 Dec) One body kit per faction (team index: 0 Ash Legion, 1 Neon Choir, 2 The Hollow, 3 Halo Guard), drawn by ChatGPT
 // (art/trooper-parts on art/trooper-build-20261220). Draw-only: each kit must match the payload kit's rig geometry
