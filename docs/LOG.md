@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-22 · Claude · Arsenal as an icon grid (branch `claude/arsenal-grid`, not on main)
+
+- **Jarred:** from the UI pass canvas, build the arsenal grid; on desktop it should change on hover, no Arm click needed.
+- **Change:** the arsenal is one icon tile per weapon, grouped by category, with one detail panel (name, group, ammo, description, damage/blast/fuse/power/wind where the game has a figure). Desktop: hover or keyboard focus reads, click arms. Touch: first tap reads, second tap or Arm picks. Weapons with no ammo stay readable but can't be armed ("drops only" for crate weapons). Portrait phones stack labels above rows and the detail under the grid; short landscape screens shrink the tiles. Presentation only: picking still goes through `act('w',id)`; no sim change, GV stays 98.
+- **Checks:** script parses; the arsenal module tested in jsdom (26 tiles in 6 groups, hover/click on desktop, tap-tap and Arm on touch, empty weapons can't be armed). Not checked in a real browser here (no Chromium in this session), and dsim/det not rerun. Standalone preview of the same CSS and code: https://claude.ai/artifact/DSXDY6ESaifQ5SJSVPpBeU
+- **Thin info:** Plasma Cutter, Fabricator and Teleporter have no figures to show; Grapnel and Seraph Pack show one line each; Flamer, Chainblade, Litany Gun and Dirge Cannon only have per-hit numbers, no totals.
+
 ## 2026-12-21 · ChatGPT · Ascent lancets and Prior halo
 
 - [b381d2b](https://github.com/Astrosomnia/Grimspire/commit/b381d2baf242b045f94a37a9ea8ae62203fd602d) on `ascent` gives the card windows twin pointed lights with trefoil or rose tracery and the Prior a cracked ring. Same filenames and dimensions.

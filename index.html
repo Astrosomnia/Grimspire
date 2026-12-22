@@ -364,6 +364,45 @@ body.intitle #dbg{display:none}
 #chatBtn.ping{box-shadow:none}#chatBtn.ping:before{border-color:var(--bone)}
 @media(max-width:640px){#tl .bar{margin-right:14px}#tr .bar{margin-left:14px}}
 /* END GRIMSPIRE_UI_PASS */
+/* BEGIN GRIMSPIRE_ARSENAL_GRID (22 Dec): icon grid by group, one detail panel; hover reads on desktop, tap reads then tap again arms on touch */
+#arsenal .apanel.ars2{max-width:880px;grid-template-columns:minmax(0,1fr) 270px;column-gap:18px;row-gap:10px;padding:14px 16px}
+.ars2 .ahead{grid-column:1/-1}
+.ars2 .ahead h2{font-size:26px}
+#agrid.ag2{display:grid;gap:8px;align-content:start;min-width:0}
+.ag2 .acat{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;column-gap:8px}
+.ag2 .acat h3{font-size:9px;letter-spacing:.22em}
+.ag2 .agrid{display:flex;flex-wrap:wrap;gap:6px}
+.ag2 .tile{position:relative;width:48px;height:48px;padding:0;display:grid;place-items:center;grid-template-columns:none;min-width:0}
+.ag2 .tile .ico{grid-row:auto;width:34px!important;height:34px!important}
+.ag2 .tile b,.ag2 .tile>span:not(.ico){display:none}
+.ag2 .tile i{position:absolute;right:3px;bottom:1px;font:11px/13px Georgia,serif;font-style:normal;color:#cbd0d8;pointer-events:none}
+.ag2 .tile[aria-disabled="true"]{opacity:.32}
+.ag2 .tile[aria-disabled="true"]:hover{border-color:#69758455}
+.ag2 .tile.peek{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 14px var(--g);background:color-mix(in srgb,var(--c) 12%,#10151eb8)}
+#adet{border-left:1px solid rgba(230,228,222,.12);padding-left:18px;display:grid;gap:9px;align-content:start;min-width:0;--c:var(--bone)}
+#adet .dhead{display:flex;gap:12px;align-items:center}
+#adet .dico{flex:none;width:64px;height:64px;display:grid;place-items:center;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+#adet .dico .ico{width:46px!important;height:46px!important}
+#adet h3{margin:0;font:small-caps 400 22px/1.05 Georgia,serif;color:var(--bone)}
+#adet .dmeta{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--c);margin-top:4px}
+#adet p{margin:0;font-size:12px;line-height:1.45;color:#c3c8d0}
+#adet dl{margin:0;display:grid}
+#adet dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(230,228,222,.1);padding:5px 0}
+#adet dt{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#a6afbd}
+#adet dd{margin:0;font-size:12px;color:var(--bone);text-align:right}
+#aArm{height:44px;font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#0a0a0a;background:var(--c);border:0}
+#aArm:disabled{background:transparent;color:#a6afbd;border:1px solid rgba(230,228,222,.18)}
+#adet .dhint{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#a6afbd}
+body:not(.coarse) #aArm{display:none}
+.coarse #adet .dhint{display:none}
+@media (max-height:480px){#arsenal .apanel.ars2{row-gap:6px;padding:10px 14px}.ars2 .ahead h2{font-size:22px}#agrid.ag2{gap:5px}.ag2 .tile{width:42px;height:42px}.ag2 .tile .ico{width:30px!important;height:30px!important}#adet{gap:6px}#adet .dico{width:52px;height:52px}#adet .dico .ico{width:38px!important;height:38px!important}#adet p{font-size:11px}#adet dl div{padding:3px 0}#aArm{height:40px}}
+@media (max-width:640px){#arsenal .apanel.ars2{grid-template-columns:minmax(0,1fr)}
+ .ag2 .acat{grid-template-columns:minmax(0,1fr);row-gap:4px}
+ .ag2 .tile{width:44px;height:44px}
+ #adet{border-left:0;padding-left:0;border-top:1px solid rgba(230,228,222,.12);padding-top:12px}
+ #adet dl{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}}
+@media (max-width:360px){.ag2 .agrid{gap:5px}.ag2 .tile{width:40px;height:40px}.ag2 .tile .ico{width:30px!important;height:30px!important}}
+/* END GRIMSPIRE_ARSENAL_GRID */
 </style>
 
 <canvas id="cv" aria-label="Grimspire battlefield"></canvas>
@@ -400,9 +439,10 @@ body.intitle #dbg{display:none}
 </div>
 
 <div class="modal" id="arsenal" hidden>
-  <div class="apanel" role="dialog" aria-label="Arsenal">
+  <div class="apanel ars2" role="dialog" aria-label="Arsenal">
     <div class="ahead"><h2>Arsenal</h2><button id="aClose" type="button">Close</button></div>
-    <div id="agrid" style="display:grid;gap:14px"></div>
+    <div id="agrid" class="ag2"></div>
+    <aside id="adet" aria-live="polite"></aside>
   </div>
 </div>
 
@@ -3213,18 +3253,54 @@ const UI_ICONS_DATA={"rapture":{"scale":0.88,"x":50,"y":50,"path":"assets/ui/ico
 const icon=id=>{const a=UI_ICONS_DATA[id];return a?`<span class="ico ui-png" aria-hidden="true" style="--ui-scale:${a.scale};--ui-x:${a.x};--ui-y:${a.y}"><img src="${UI_ICON_BASE+a.path}" alt="" draggable="false"></span>`:`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]||''}</svg>`};
 function uiSelectedWeapon(w,ammo){return `<span class="ui-weapon-tile"><svg viewBox="0 0 80 66" aria-hidden="true"><path d="M10 2H69L78 11V55L69 64H10L2 56V11Z"/></svg>${icon(w.id)}</span><span class="ui-weapon-caption"><span class="ui-weapon-name">${w.short||w.name}</span><span class="ui-weapon-ammo"><b>AMMO</b><em>${ammo}</em></span></span>`}
 
+/* (22 Dec, Claude) arsenal as an icon grid by group with one detail panel. Presentation only: picking still goes through act('w',id). */
+const blastWord=r=>r>=80?'Large':r>=50?'Medium':'Small';
+// what each weapon does, in numbers the code actually uses; null where the game has no single figure yet
+function arsStats(w){const s=[],G=typeof SCATTER_DMG!=='undefined';
+  const per={rail:['8 per slug, then a small blast','2 slugs'],scatter:[(G?SCATTER_DMG:5)+' per pellet, 7 pellets','2 blasts'],bolter:[(typeof BOLT!=='undefined'?BOLT.dmg:5)+' per round','14 rounds'],
+    las:['22 to each trooper it crosses','1 beam'],flamer:[(typeof FLAMER!=='undefined'?FLAMER.dmg:5)+' per lick, and the ground burns',null],minigun:[(typeof MINI!=='undefined'?MINI.dmg:1)+' per round','75 rounds'],
+    chain:[w.dmg+' per bite, last bite staggers',null],fist:[w.dmg+', launches them',null],rapture:['Takes anyone at '+(w.hp||30)+' or less',null]}[w.id];
+  if(per){s.push(['Damage',per[0]]);if(per[1])s.push(['Shots',per[1]])}else if(w.dmg)s.push(['Damage',String(w.dmg)]);
+  if(w.r)s.push(['Blast',blastWord(w.r)]);
+  if(w.kind==='grenade')s.push(['Fuse','1 to 5 s, you set it']);
+  if(w.kind==='mine')s.push(['Arms','after 3 s']);
+  if(w.charge)s.push(['Power','Hold to charge']);
+  if(w.wind)s.push(['Wind','Bends it']);else if(w.charge)s.push(['Wind','No']);
+  if(w.kind==='jet')s.push(['Turn','Doesn\'t end it']);
+  return s}
+let arsPeek=null;
+function ammoTxt(w,a,pv){return pv?'primed':a===Infinity?'∞':a>0?'×'+a:RARE.has(w.id)?'drops only':'none left'}
+function showArsDetail(w){const det=$('#adet');if(!det||!w)return;arsPeek=w.id;
+  for(const b of document.querySelectorAll('#agrid .tile'))b.classList.toggle('peek',b.dataset.w===w.id);
+  const a=ammoOf(S.team,w),pv=w.kind==='votive'&&votiveOf(S.team),dis=(a<=0&&!pv)||(w.kind==='jet'&&S.usedJet),col=CATCOL[w.cat]||'var(--bone)';
+  det.style.setProperty('--c',col);det.innerHTML='';
+  const head=document.createElement('div');head.className='dhead';head.innerHTML=`<div class="dico">${icon(pv?'votive_primed':w.id)}</div>`;
+  const t=document.createElement('div'),h=document.createElement('h3'),m=document.createElement('div');h.textContent=pv?'Detonate Votive':w.name;m.className='dmeta';m.textContent=`${w.cat} · ${ammoTxt(w,a,pv)}`;t.append(h,m);head.append(t);
+  const p=document.createElement('p');p.textContent=w.desc;
+  const dl=document.createElement('dl');for(const[k,v]of arsStats(w)){const r=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;r.append(dt,dd);dl.append(r)}
+  const arm=document.createElement('button');arm.type='button';arm.id='aArm';arm.disabled=dis;arm.textContent=dis?(w.kind==='jet'&&S.usedJet?'Used this turn':'None left'):(pv?'Detonate':'Arm '+(w.short||w.name));
+  arm.addEventListener('click',()=>{if(!arm.disabled){act('w',w.id);closeArsenal()}});
+  const hint=document.createElement('div');hint.className='dhint';hint.textContent=dis?'Not available this turn':'Click to arm';
+  det.append(head,p);if(dl.children.length)det.append(dl);det.append(arm,hint)}
 function buildArsenal(){
-  const root=$('#agrid');root.innerHTML='';
-  for(const cat of CATS){const sec=document.createElement('div');sec.className='acat c-'+cat.toLowerCase();const h=document.createElement('h3');h.textContent=cat;sec.append(h);
+  const root=$('#agrid');root.innerHTML='';root.className='ag2';let cur=null;
+  for(const cat of CATS){const list=ARS.filter(x=>x.cat===cat&&!x.off&&(!x.train||S.train));if(!list.length)continue;
+    const sec=document.createElement('div');sec.className='acat c-'+cat.toLowerCase();const h=document.createElement('h3');h.textContent=cat;sec.append(h);
     const grid=document.createElement('div');grid.className='agrid';
-    for(const w of ARS.filter(x=>x.cat===cat&&!x.off&&(!x.train||S.train))){const a=ammoOf(S.team,w);const b=document.createElement('button');b.type='button';b.className='tile';
-      b.setAttribute('aria-pressed',String(S.weapon[S.team]===w.id));const pv=w.kind==='votive'&&votiveOf(S.team);b.disabled=(a<=0&&!pv)||(w.kind==='jet'&&S.usedJet);if(pv)b.classList.add('primed');
-      const n=document.createElement('b');n.textContent=pv?'Detonate Votive':w.name;const em=document.createElement('em');em.textContent=pv?'primed':a===Infinity?'∞':'×'+a;n.append(em);
-      const d=document.createElement('span');d.textContent=w.desc;b.insertAdjacentHTML('afterbegin',icon(pv?'votive_primed':w.id));b.append(n,d);
-      b.addEventListener('click',()=>{act('w',w.id);closeArsenal()});grid.append(b)}
+    for(const w of list){const a=ammoOf(S.team,w);const b=document.createElement('button');b.type='button';b.className='tile';b.dataset.w=w.id;
+      const sel=S.weapon[S.team]===w.id;if(sel)cur=w;b.setAttribute('aria-pressed',String(sel));
+      const pv=w.kind==='votive'&&votiveOf(S.team),dis=(a<=0&&!pv)||(w.kind==='jet'&&S.usedJet);if(dis)b.setAttribute('aria-disabled','true');if(pv)b.classList.add('primed');
+      b.setAttribute('aria-label',`${pv?'Detonate Votive':w.name}, ${ammoTxt(w,a,pv)}`);
+      b.insertAdjacentHTML('afterbegin',icon(pv?'votive_primed':w.id));
+      if(!dis&&a!==Infinity){const i=document.createElement('i');i.textContent=pv?'!':a;b.append(i)}
+      if(!coarse){b.addEventListener('mouseenter',()=>showArsDetail(w));b.addEventListener('focus',()=>showArsDetail(w))}
+      // touch: the first tap reads, a second tap on the same weapon (or Arm) picks it. Desktop: hover reads, click picks.
+      b.addEventListener('click',()=>{if(dis){showArsDetail(w);return}if(coarse&&arsPeek!==w.id){showArsDetail(w);return}act('w',w.id);closeArsenal()});
+      grid.append(b)}
     sec.append(grid);root.append(sec)}
+  const keep=arsPeek&&WP[arsPeek]&&!WP[arsPeek].off?WP[arsPeek]:cur;showArsDetail(keep||cur)
 }
-function openArsenal(){if(!canPick()||!localTurn())return;buildArsenal();$('#arsenal').hidden=false;act('a',1);LH.clear();LS.x=0;LS.y=0;
+function openArsenal(){if(!canPick()||!localTurn())return;arsPeek=null;buildArsenal();$('#arsenal').hidden=false;act('a',1);LH.clear();LS.x=0;LS.y=0;
   const sel=$('#agrid .tile[aria-pressed="true"]')||$('#agrid .tile:not(:disabled)');if(sel&&!coarse)sel.focus({preventScroll:true})}
 function navArsenal(code){const tiles=[...document.querySelectorAll('#agrid .tile:not(:disabled)')];if(!tiles.length)return;
   const cur=tiles.includes(document.activeElement)?document.activeElement:(tiles.find(b=>b.getAttribute('aria-pressed')==='true')||tiles[0]);
