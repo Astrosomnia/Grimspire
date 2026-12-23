@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-23 · Claude · Trooper redesign: a look, not in the game
+
+- **Jarred:** curious how the trooper updates would look.
+- **Why:** the four live kits share a body, stance and limbs; only helmet, cape and colour differ. The December concepts had the character, and lost it on the way to game size.
+- **Drawn:** all four from scratch in code at the game's own pixel size, on the live joints (`art/experiments/trooper-redesign/`). Ash Legion: wide, blades swept off the helm, layered shoulder, torn standard as a cape. Neon Choir: tall and thin, faceless, three horns fanned behind the head. The Hollow: hunched under a crook with a lantern hung out front. Halo Guard: folded plate wings, upright halo, blindfold.
+- **Try it:** `python3 art/experiments/trooper-redesign/inject.py out.html` writes a copy of the game wearing them. `index.html` is unchanged.
+- **Seen in that copy:** all four load on the live rig, walk and jump without gaps, no page errors. Not checked: hits, falls, getting up, deaths, every weapon, phones.
+- **To settle first:** they stand about a quarter to a third taller than the live troopers while the hit area stays the same, so a shot can pass through a halo or a crook. Name tags need lifting (done in the copy).
+
+---
+
 ## 2026-12-23 · Claude · 2.0 test build was missing its outside art (packing only)
 
 - **Jarred, first look at 2.0:** loves the vibe and how consistent it is. Wants more set pieces and stronger trooper designs; a lot more feedback to come. Weapon icons weren't showing.
