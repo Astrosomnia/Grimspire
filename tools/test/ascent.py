@@ -157,7 +157,7 @@ def regression(pg):
       const peons=g.troopers.filter(t=>t.gk==='peon');
       for(const t of g.troopers)if(t!==s.active&&!peons.includes(t))t.alive=false;
       peons.forEach((p,i)=>Object.assign(p,{x:240-i*60,y:299,stag:i===2}));
-      pass();check(s.active.hp<=88&&s.active.hp>=64&&peons[1].x>180&&peons[2].x===120,'rush together, strike in turn, stagger stops one');
+      pass();check(s.active.hp<=88&&s.active.hp>=64&&peons[1].x>180&&peons[2].x===120,'rush together, strike in turn, stagger stops one '+[s.active.hp,peons.map(p=>[p.x|0,p.y|0,p.alive])]);
       // (22 Dec) out of a pit, off a ledge, never across a chasm to the sump
       const col=(x0,x1,y)=>{for(let q=y+360;q>=y;q-=30)g.testFlat(x0,x1,q)};
       const lone=(build,at,hero)=>{start(1,'bridge');g.testClear();build();Object.assign(s.active,{x:hero[0],y:hero[1],hp:500,vx:0,vy:0,air:false});
@@ -165,7 +165,8 @@ def regression(pg):
         return Object.assign(ps[0],{x:at[0],y:at[1],air:false,vx:0,vy:0})};
       let p=lone(()=>{col(40,900,355);col(40,270,300);col(340,900,300)},[300,354],[600,299]);pass();check(Math.abs(p.y-299)<2,'climbs out of a pit '+[p.x,p.y]);
       p=lone(()=>{col(340,900,400);col(40,340,300)},[300,299],[600,399]);pass();check(Math.abs(p.y-399)<2&&p.x>340,'drops off a ledge '+[p.x,p.y]);
-      p=lone(()=>{col(600,900,300);col(40,340,300)},[300,299],[700,299]);pass();pass();pass();check(p.alive&&p.x<342,'holds at a chasm '+[p.x,p.y]);
+      p=lone(()=>{col(600,900,300);col(40,340,300)},[300,299],[700,299]);pass();pass();check(p.alive&&p.x<342,'holds at a chasm '+[p.x,p.y]);
+      pass();check(p.alive&&p.x>=600,'cut off for three rushes, it sinks and comes up on your side '+[p.x,p.y]);
     }""")
     # (22 Dec) Deluge: idle, the water takes all four in turn; at the top, whoever drowned comes back on 15
     pg.evaluate("""()=>{
@@ -235,7 +236,10 @@ def regression(pg):
     }""")
     # Force objective completions to exercise the real extraction, rewards and next-floor path.
     pg.evaluate("""()=>{
-      a.gtStart();window.gt=__GT();check(el('#gtPickL').children.length===3,'oaths');pick();check(!!gt.oath,'oath taken');
+      el('#gtPickL').replaceChildren();a.gtStart()}""")
+    pg.wait_for_selector('#gtPickL .faccard', state='attached')
+    pg.evaluate("""()=>{
+      window.gt=__GT();pick();check(el('#gtPickL').children.length===3,'oaths '+el('#gtPickL').children.length);pick();check(!!gt.oath,'oath taken');
       window.__GTLIFTA=5;
       for(let floor=1;floor<=4;floor++){
         // the roads are random: dig in and start a Vigil, or step straight out of the top of a Deluge
@@ -253,7 +257,10 @@ def regression(pg):
         check(el('#gtPickL').querySelectorAll('.gtroads .road').length===(floor===3?1:2),'routes');pick()
       }
       check(el('#eKick').textContent==='Ascent complete','victory');
-      el('#eAgain').click();pick();until(()=>s.phase==='aim');window.gt=__GT();
+      el('#gtPickL').replaceChildren();el('#eAgain').click()}""")
+    pg.wait_for_selector('#gtPickL .faccard', state='attached')
+    pg.evaluate("""()=>{
+      pick();pick();until(()=>s.phase==='aim');window.gt=__GT();
       check(gt.floor===1&&!gt.found&&s.active.hp===100,'again');
       for(const t of g.troopers)if(!t.gk)t.alive=false;
       pass();check(el('#eKick').textContent==='The squad fell','defeat');
@@ -263,10 +270,9 @@ def regression(pg):
 def screen(pg):
     pg.evaluate("""()=>{
       start(2,'climb');a.gtIntroOut();g.render(.016);
-      const buttons=[...el('#gtSquad').children];
-      check(buttons.length===4&&buttons.every(b=>b.getBoundingClientRect().right<=innerWidth),'squad fit');
-      const next=g.troopers[1];buttons[1].click();
-      g.simStep(a.localFrame());check(s.active===next&&!s.armed,'free switch');
+      // (24 Dec) the squad chips are gone: Switch trooper (X) does it, free until you move or fire
+      check(el('#gtSquad').hidden,'no squad chips');const was=s.active;
+      f([['s',-1]]);check(s.active!==was&&!s.armed,'free switch');
       a.gtRoutes();check(el('#gtPick').scrollWidth<=innerWidth,'route fit')
     }""")
 

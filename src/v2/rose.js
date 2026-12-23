@@ -39,7 +39,8 @@ const V2R={shards:[],feats:[],brk:[],shown:null,flash:0,cv:null,ov:null,pulse:0}
 function roseTally(){if(!S.feat||S.feat.n!==S.turnN)S.feat={n:S.turnN,k:0,d:0,sol:0,g:{}};return S.feat}
 function roseLight(team,n,c,x,y){const R=S.rose[team],was=R.length;
   if(n<0){for(let i=0;i<-n&&R.length;i++)R.pop();if(R.length<was)V2R.brk.push({n:was-R.length,team});return}
-  for(let i=0;i<n&&R.length<RW.cap;i++){if(R.length>=RW.n){R.push(c);continue}V2R.shards.push({x,y,c,i:R.length,team,t:-i*.09-RR()*.05,a:RR()*6.28,s:RR()<.5?-1:1});R.push(c)}
+  let q0=.08;for(const s of V2R.shards)if(!s.hit)q0=Math.min(q0,s.t);/* one queue for every shard in flight, so the notes climb in pane order however many feats land at once */
+  for(let i=0;i<n&&R.length<RW.cap;i++){if(R.length>=RW.n){R.push(c);continue}V2R.shards.push({x,y,c,i:R.length,team,t:q0-=.08,a:RR()*6.28,s:RR()<.5?-1:1});R.push(c)}
   if(R.length>was)runPanes(team,R.length-was,x,y);
   if(was<RW.n&&R.length>=RW.n){V2R.pulse=1;if(!isCPU()){updWeapUI();voice('full',S.active)}}}
 function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id],F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;if(S.cfg&&S.cfg.gaunt&&GT){const T=GT.feats||(GT.feats={});T[id]=(T[id]||0)+1;if(team===GT.me){if(id==='long')deed('long');if(id==='chandelier')deed('chand')}}
@@ -274,3 +275,12 @@ let MAWC=null;function mawDraw(x,y,a){const Z=1.5,N=150,c=MAWC||(MAWC=mk(N,N)),g
     else{const s=(((q+Math.log(r)*2.3-t*3.2)/2.0944)%1+1)%1,f=(1-(r-e*1.13)/(h-1-e*1.13))*a,z=s<.34?1-s/.34:0,b=((i&3)*4+(j&3)*7+(i>>1&1)*3)%16/16;if(z*f>b*.9)k=swirl[Math.min(3,(z*f*3.6)|0)]}
     D[j*N+i]=k}
   g.putImageData(im,0,0);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x-h*Z),Math.round(y-h*Z),N*Z,N*Z);ctx.imageSmoothingEnabled=sm}
+/* ---- the list in the pause menu ---- written from FEATS and RW, so the numbers can't go stale */
+const FEATHOW={drown:'One of them drowns',two:'Your second kill of the turn',three:'Your third',many:'Your fourth',long:'Hit somebody from most of a screen away',bank:'Bounce a grenade off a wall first',
+  slam:'Throw somebody hard into stone',fling:'Throw somebody a long way',close:'Kill with a melee weapon',over:`Do ${RW.over} more damage than it took`,paid:'Kill whoever killed one of yours',last:'Kill with your last trooper',
+  amen:'Press fire again at the top of the shell\u2019s arc, then hit',chandelier:'Drop a chandelier on somebody',shieldbreak:'Break a Pavise\u2019s door',censer:'One Thurifer\u2019s blast catches another of them',sin:'Kill one of your own'};
+function glassList(){const row=(col,n,how,p,max)=>{const l=document.createElement('li'),i=document.createElement('i'),d=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small'),e=document.createElement('em');
+    i.style.background=col;b.textContent=n;s.textContent=how+(max>1?`. Up to ${max} times a turn`:'');d.append(b,s);e.textContent=p>0?'+'+p:'\u2212'+-p;if(p<0)l.className='bad';l.append(i,d,e);return l};
+  $('#gmList').replaceChildren(row(V2.C.opal,'Any kill','On top of everything below',1),row(V2.C.opal,'A solid turn',`${RW.solid} damage in one turn`,1),...Object.keys(FEATHOW).map(k=>{const f=FEATS[k];return row(V2.C[RC[f.c]],f.n,FEATHOW[k],f.p,f.max||1)}))}
+$('#pGlass').addEventListener('click',()=>{glassList();$('#pause').hidden=true;$('#glassM').hidden=false;$('#gmClose').focus()});
+$('#gmClose').addEventListener('click',()=>{$('#glassM').hidden=true;$('#pause').hidden=!S.paused;$('#pGlass').focus()});

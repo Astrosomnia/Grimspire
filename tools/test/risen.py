@@ -19,9 +19,9 @@ window.shell=(me,x,y,w='mortar')=>{S.phase='resolve';S.fired=true;detonate({w:WP
 """
 
 CASES = {
- 'direct fire on the door does nothing; from behind it hurts': r"""
+ 'direct fire on the door does no damage; from behind it hurts': r"""
    let[me,p]=stage(['pavise']);const x0=p.x;
-   railShot(me,340,340,1,0);ok(p.hp===60&&p.sh===0,'Lancet '+p.hp);
+   railShot(me,340,340,1,0);ok(p.hp===60&&p.sh===1,'a Lancet cracks the door once, and nothing gets through '+[p.hp,p.sh]);
    for(let i=0;i<60;i++)simStep([0,0,0,0,[]]);scatterShot(me,p.x-40,340,1,0);ok(p.hp===60,'Last Rites '+p.hp);
    lasShot(me,340,340,1,0);ok(p.hp===60,'Vesper '+p.hp);ok(p.x>x0&&p.x-x0<16,'tiny shove '+(p.x-x0));
    p.face=1;railShot(me,340,340,1,0);ok(p.hp<=38,'from behind '+p.hp)""",

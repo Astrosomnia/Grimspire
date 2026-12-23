@@ -12,7 +12,7 @@ const RISEN={col:'#ff7a4a',rgb:[255,108,54],
   pontifex:{hp:45,light:1,sp:.9,run:1.1, // the bridge-builder: lays a girder where the others can't get across
     hit:8,push:150,look:230},  // what its hammer does; how far ahead of itself it will look for the gap
   thurifer:{hp:30,light:1.6,sp:1.3,run:.85,
-    fuse:.3,r:34,dmg:28,fires:4,cap:6}}; // the censer: a beat before it bursts, radius, damage, fires spilled, most bursts in one turn
+    fuse:.3,r:34,dmg:28,shove:.5,fires:4,cap:6}}; // the censer: a beat before it bursts, radius, damage, fires spilled, most bursts in one turn
 Object.assign(GT_FOES,{
   pavise:{name:'Pavise',hp:RISEN.pavise.hp,light:RISEN.pavise.light,dmgK:.45,more:{bh:30,sh:0,shA:0,shT:-9,shC:0}},
   pontifex:{name:'Pontifex',hp:RISEN.pontifex.hp,light:RISEN.pontifex.light,dmgK:.45},
@@ -106,7 +106,7 @@ function risenFall(t){risenGhost(t);
   if(t.gk==='thurifer'&&t.y<sump-3)projs.push({w:GT_CENSER,x:t.x+t.face*4,y:t.y-15,vx:t.face*18,vy:-60,owner:t,age:0,fuse:RISEN.thurifer.fuse,rest:false});
   return true}
 function risenCenser(p){const K=RISEN.thurifer,c=GT.cens&&GT.cens.turn===S.turnN?GT.cens:GT.cens={turn:S.turnN,n:0};if(++c.n>K.cap){sparks(p.x,p.y,12);return}
-  const near=troopers.filter(t=>t.alive&&t.hp>0&&t.team===GT.foe),was=near.map(t=>t.hp);{HBY='censer';try{explode(p.x,p.y,K.r,K.dmg,{col:[255,120,44],ring:[255,190,120]})}finally{HBY=''}};const n=near.filter((t,i)=>was[i]-t.hp>=8).length;
+  const near=troopers.filter(t=>t.alive&&t.hp>0&&t.team===GT.foe),was=near.map(t=>t.hp);{HBY='censer';try{explode(p.x,p.y,K.r,K.dmg,{shove:K.shove,col:[255,120,44],ring:[255,190,120]})}finally{HBY=''}};const n=near.filter((t,i)=>was[i]-t.hp>=8).length;
   for(let i=0;i<K.fires;i++)fires.push({x:p.x+rnd(-K.r*.7,K.r*.7),y:p.y-rnd(2,10),vy:-rnd(40,130),air:true,life:rnd(5,8),tick:rnd(0,.5)});
   if(n&&typeof roseEvent==='function')roseEvent('censer',{x:p.x,y:p.y,n})}// n: how many of its own it caught
 
