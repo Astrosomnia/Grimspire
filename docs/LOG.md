@@ -15,11 +15,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 - **Risen:** longer rush, leaps, climbs, a way back up if cut off, and the Pontifex, who throws girders. A Lancet now cracks a Pavise's door. The Thurifer's blast shoves half as hard.
 - **Weapons:** new Guillotine. Real weapon art in the arsenal, new wheel, a hand on everything held, shots leave the barrel, new deaths and turning frames.
 - **World:** rock ground with rough map ends (`ROCKS=false` goes back), Nave holes and pixel glass, Deluge rooms with stairs, ladders and a gallery, birds, barges, candles, ripples, wind dial, cursor. Skirmish and Pass and play can pick the battlefield.
+- **Short phones:** the title menu and footer fit at 320 × 568 and 360 × 640.
 - **Voices:** 189 lines, 49 shared and 35 a squad. The bubble sits over the head.
 - **Fixed on the way:** if two or more Risen arrived at once, the turn could move on before the rest had come up. Restart after a death no longer locks.
 - **My mistake, put right:** a rename of mine changed one word inside the Forge's `LAB_PAYLOAD` on this branch. It's back, byte for byte.
 - **Checked by machine:** `ascent.py` (desktop, portrait), `risen.py`, `v2det.py`, `netplay.py`, art tests. `lit-height.cjs` fails, as it did before 2.0. Three checks in `ascent.py` and one in `risen.py` were rewritten because the rules they tested changed.
 - **Bot win rate, same bot both builds, 12 runs a floor:** floor 3 was 6 on GV 200 and is 5 now. Floors 1, 2 and 4 were last run just before the final fixes: 11, 6 and 1 of 9, against 8, 10 and 2 of 9. Small samples.
+- **For Jarred:** [every change, with all the voice lines](https://claude.ai/artifact/UFbFfoEQFTEMPZWBt6dEs1), and the [Reliquary options sheet](https://claude.ai/artifact/NjDaH7o5MpDqAz2qnQkrQC). His calls go in its "Your call" column.
 - **Not done:** the machine never uses the Guillotine; the Guillotine and Kneel aren't in the Balance Sheet; the choir can still come in late; no ducking between music and effects.
 
 ---
