@@ -10,7 +10,7 @@ var COLI={img:{},mask:{},wait:0};
 const COLS={
   saint:{w:1500,h:1260,need:[486,392],rocks:[-300,-120,90],
     rungs:[[-14,70,34],[-14,108,34],[-14,147,34],[-14,186,34],[-14,222,34],[-14,258,34],[-104,332,36],[-104,368,36],[-104,404,36],[-104,440,36],[0,512,24,'R'],[0,547,24,'R'],[0,582,22,'R'],[0,512,24,'L'],[0,547,24,'L'],[0,582,22,'L'],[327,24,24],[326,60,24],[325,96,24],[325,132,24],[325,168,24],[324,204,24],[324,240,24],[396,204,26],[396,238,26],[396,272,26],[396,306,26],[322,334,22],[322,366,20]],
-    decks:[[-262,44,52],[-262,80,62],[-262,116,72],[-262,152,82],[-262,188,92],[-262,224,102],[-262,260,114],[-262,296,138]],posts:[[-258,-30,322],[-218,-30,322],[-178,90,322],[-11,34,150],[17,34,150]],chains:[[399,196,322],[417,196,322]],high:632,
+    decks:[[-488,44,226],[-262,44,52],[-262,80,62],[-262,116,72],[-262,152,82],[-262,188,92],[-262,224,102],[-262,260,114],[-262,296,138]],posts:[[-480,-30,72],[-376,-30,44],[-318,-30,44],[-258,-30,322],[-218,-30,322],[-178,90,322],[-11,34,150],[17,34,150]],chains:[[399,196,322],[417,196,322]],high:632,
     lamp:[-428,300],candles:[[-46,292],[-34,292],[40,292],[50,292],[-62,34],[-52,34],[-41,34],[52,34],[62,34]],lights:[[0,318,150],[0,70,150]],
     towers:[330,430,250,360],deck:[500,540]},
   sleeper:{w:1700,h:1080,need:[622,624],rocks:[-700,-480,360,560],
@@ -20,7 +20,8 @@ const COLS={
     towers:[270,400,270,400]}};
 /* smaller pieces the ordinary maps can use, too: width, how far to lift it out of the water, whether it needs rock under it */
 const COLP={hand:{w:236,x:-134,k:1.2},queen:{w:352,x:-180,k:1.1},bell:{w:232,x:-118,up:16,rock:1,k:.8},organ:{w:318,x:-159,k:1}};
-function colKind(){const k=Object.keys(COLS);return k[hrand((S.seed^0x434f4c)|0)()*k.length|0]}
+const COLN={saint:'The Lantern Saint',sleeper:'The Sleeper'};
+function colKind(seed=S.seed){const k=Object.keys(COLS);return k[hrand((seed^0x434f4c)|0)()*k.length|0]}
 function colPre(){if(typeof COLD==='undefined')return;for(const k in COLD)if(!COLI.img[k]){const o=COLI.img[k]={};for(const p of['art','back','height']){const i=new Image();i.decoding='sync';i.onload=()=>{o[p].ok=1;if(o.todo){for(const f of o.todo.splice(0))f();toplAll=true;rimDirty=true;NS.backGen=-1;NS.layers=null;if(typeof LIT!=='undefined')LIT.key=null}};o[p]=i;i.src=COLD[k][p]}}}
 function colMask(k){let m=COLI.mask[k];if(m)return m;const D=COLD[k],n=D.w*D.h,u=new Uint8Array(n),A=[];for(let c=35;c<126;c++){const s=String.fromCharCode(c);if(s!=='\\'&&s!=='`'&&s!=='$')A.push(s)}const N=A.length-44,ix={};A.forEach((c,i)=>ix[c]=i);
   let p=0,on=0,dd=[];for(const ch_ of D.rle){const v=ix[ch_];if(v>=44)dd.push(v-44);else{let r=v;for(let q=dd.length-1;q>=0;q--)r=r*N+dd[q]+44;dd.length=0;if(on)u.fill(1,p,p+r);p+=r;on^=1}}
@@ -70,6 +71,8 @@ function colBuild(g,L,mir,rockArt,RW){const[,k,m]=L,C=COLS[k],cx=mir?W-m:m,f=(x,
   NS.tpl.x=cx;NS.tpl.mid=cx;NS.tpl.mir=mir;NS.tpl.top=sump-C.high;const iv=([a,b])=>mir?[W-b,W-a]:[a,b];NS.tpl.span=iv(NS.tpl.span);NS.tpl.start=iv(NS.tpl.start)}
 // once the ground is final: hang the lantern from whatever stone is over it
 function colHang(){if(!colOn()||!S.nave)return;for(const c of S.nave.ch){let y=c.y-COLK.lamp.hh*2-6;while(y>60&&!isSolid(c.x,y))y--;c.ay=y+1;if(y<=60)c.st=3}}
+// is there a staple or a deck within a stride of this box?
+function colNear(g){return(NS.labRungs||[]).some(([x,y,w])=>g.x1>x-34&&g.x0<x+(w||11)+34&&g.y1>y-40&&g.y0<y+50)}
 function colOn(){return!!(NS.tpl&&NS.tpl.kind==='colossus')}
 /* ---- where people stand (sim) ---- */
 function colSpot(role,taken){const T=NS.tpl,X=T.x,up=(a,b,x0,x1)=>tplStands(x0,x1,sump-b,sump-a,false).filter(p=>!isRung(p[0],p[1]+1)),pick=(l,g=20)=>tplPick(l,taken,g);

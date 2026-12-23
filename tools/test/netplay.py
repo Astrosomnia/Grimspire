@@ -1,9 +1,10 @@
 """Two devices play a real online match against each other through the game's own local stand-in (?mock=1, nothing leaves the
 machine): the lobby, turns, a Miracle, hand-overs. After every hand-over both must hold the same battle, and the watcher's own
-replay must already agree with the state it is then sent. Run: python3 tools/test/netplay.py [turns]"""
+replay must already agree with the state it is then sent. Run: python3 tools/test/netplay.py [turns] [seed: 40 is the Saint, 32 the Nave]"""
 import sys,json,time;sys.path.insert(0,__file__.rsplit('/',1)[0])
 from gs import G
 N=int(sys.argv[1]) if len(sys.argv)>1 else 8
+SEED=sys.argv[2] if len(sys.argv)>2 else ''
 F='''([n,ms])=>{for(let i=0;i<n;i++){const q=window.__raf;window.__raf=[];window.__now+=ms;for(const f of q)f(window.__now)}}'''
 with G(520,340,hash='?mock=1') as g:
     a=g.p;a.evaluate("sessionStorage.setItem('gsuid','devA')")
@@ -15,12 +16,14 @@ with G(520,340,hash='?mock=1') as g:
         for _ in range(k):
             for p in(a,b):p.evaluate(F,[12,33])
             a.wait_for_timeout(15)
+    if SEED:
+        for p in(a,b):ev(p,'{const n=newGame;newGame=(m,s,c)=>n(m,m==="online"?%s:s,c)}'%SEED)
     run();ev(a,"$('#goNet').click()");ev(b,"$('#goNet').click()");run()
     ev(a,"$('#nCreate').click()");a.wait_for_timeout(400);run(3)
     code=ev(a,"NET.code||(Object.keys(localStorage).filter(k=>k.startsWith('gsm:m:')).pop()||'').slice(6)");print('code',code)
     t0=time.time();ev(b,"netJoin(%r)"%code);b.wait_for_timeout(400);run(6)
     for z in(a,b):ev(z,'render=()=>{};window.__cmp=[];{const o=loadState;loadState=x=>{const d=JSON.parse(x);if(S.seed===d.seed)__cmp.push([stateHash(),JSON.stringify(S.rose)===JSON.stringify(d.S.rose),SR.s===d.rng,S.turnN===d.S.turnN,sump===d.sump,troopers.every((t,i)=>t.hp===d.troopers[i].hp&&t.x===d.troopers[i].x&&t.y===d.troopers[i].y)]);o(x)}}')# v2det.py shows drawing can't change a battle; without it a turn takes a second or two, not forty
-    print('seed',ev(a,'S.seed'),'started',ev(a,"NET.started+' '+NET.role"),ev(b,"NET.started+' '+NET.role"),'nave',ev(a,"!!S.nave"))
+    print('seed',ev(a,'S.seed'),'started',ev(a,"NET.started+' '+NET.role"),ev(b,"NET.started+' '+NET.role"),'map',ev(a,"[NS.tpl&&NS.tpl.kind,W,H].join()"),ev(b,"[NS.tpl&&NS.tpl.kind,W,H].join()"))
     same=True;casts=0;ST="JSON.stringify([stateHash(),SR.s,S.rose,S.turnN,S.team])"
     for q in range(N):
         for _ in range(400):

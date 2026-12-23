@@ -2104,7 +2104,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
     const want=nW(L==='ruins'?7+(Math.random()*3|0):L==='spires'?4:3,2),placed=[];
     for(let k=0;k<160&&placed.length<want;k++){const x=rnd(110,W-110)|0;
       // every standable top in this column: ground, bridge decks, tower tops
-      const tops=[];for(let y=40;y<sump-30;y++)if(solid[y*W+x]&&!solid[(y-1)*W+x]){let air=0;while(air<50&&y-1-air>0&&!solid[(y-1-air)*W+x])air++;if(air>=50)tops.push(y)}
+      const tops=[];for(let y=40;y<sump-30;y++)if(solid[y*W+x]&&!solid[(y-1)*W+x]){let air=0;while(air<50&&y-1-air>0&&!solid[(y-1-air)*W+x])air++;if(air>=50&&!(colOn()&&colNear({x0:x-16,x1:x+16,y0:y-46,y1:y})))tops.push(y)}
       if(!tops.length)continue;const y=tops[Math.random()*tops.length|0];
       if(!solid[y*W+x-7]||!solid[y*W+x+7]||solid[(y-3)*W+x-7]||solid[(y-3)*W+x+7]||placed.some(q=>Math.abs(q-x)<70))continue;placed.push(x);
       const type=['cross','angel','angel','saint'][Math.random()*4|0],broken=Math.random()<.3,fallen=Math.random()<.12,tilt=fallen?(Math.random()<.5?-1:1)*rnd(1.25,1.45):rnd(-.3,.3),sc=rnd(1,1.25),fl=Math.random()<.5?-1:1;
@@ -6169,7 +6169,10 @@ GT_FIGHTS.siege={type:'siege',name:'Vigil',foes:()=>[],rounds:VIGIL.rounds,
 const GT_STAGES=4;
 const GT_REWARDS={doc:{name:'Doctrine',col:'#ffd76a'},mod:{name:'Forge',col:'#ff7a3d'},arms:{name:'Arms',col:'#8fb3dc'},rites:{name:'Rites',col:'#a0ff46'},relic:{name:'Relic',col:'#e6d3a0'}};
 const GT_TPLN={bridge:'The Bridge',climb:'The Climb',room:'The Keep',nave:'The Nave',colossus:'The Colossus',open:'Open ground',shaft:'The Shaft'};
-const GT_TPLHOW={bridge:'Most of them are out on the span, and it only stands as long as its piers do.',climb:'You start down by the water with all of them above you. Grapnel, pack or build your way up.',room:'There\u2019s a roof over everything, so a lob hits the ceiling. Shoot flat, bank off the walls or make a new door.',nave:'They hold the altar and the galleries. The floor is thin with black water under it, and a chandelier comes down if you hit its chain.',colossus:'They hold the high stone. There are staples to climb by, inside and out. Shoot the arm and the lantern falls with it.',open:'',shaft:''};
+// which statue it is only comes with the floor's seed, so the road signs say less than the briefing does
+function gtHow(L){const t=GT_TPLHOW[L.tpl==='colossus'&&L.seed!=null?colKind(L.seed):L.tpl];return t?[t]:[]}
+function gtTplN(L){return L.tpl==='colossus'&&L.seed!=null?COLN[colKind(L.seed)]:GT_TPLN[L.tpl]}
+const GT_TPLHOW={bridge:'Most of them are out on the span, and it only stands as long as its piers do.',climb:'You start down by the water with all of them above you. Grapnel, pack or build your way up.',room:'There\u2019s a roof over everything, so a lob hits the ceiling. Shoot flat, bank off the walls or make a new door.',nave:'They hold the altar and the galleries. The floor is thin with black water under it, and a chandelier comes down if you hit its chain.',colossus:'They hold the high stone. There are ways up through the statue as well as round it.',saint:'They hold the high stone. Climb the staples, inside and out. There\u2019s a pier under the lantern, and the lantern drops if you hit its chain.',sleeper:'They hold the high stone. The king is hollow, so there\u2019s a way up through him as well as over.',open:'',shaft:''};
 // a route: a fight type on a template, and what clearing it pays
 function gtRoute(stage,type,reward,avoid){const F=GT_FIGHTS[type];return Object.assign({},F,{foes:F.foes(stage),diff:stage<=1?'recruit':'inquisitor',tpl:type==='escape'?'shaft':gtPickTpl(type,avoid,stage),reward:stage>=GT_STAGES?null:reward})}
 const gtL=()=>GT.plan[GT.floor-1];
@@ -6730,8 +6733,8 @@ function gtLiftDraw(k){const L=GT.lift;if(!L)return;const a=window.__GTLIFTA!=nu
   if(a>A.arrive+A.beam+A.leave&&!L.fired){L.fired=true;const then=L.then;GT.lift=null;then()}}
 /* ---- (21 Dec, Jarred) a clear brief at the start of each floor, then it fades to the line top left */
 function gtIntro(){const L=gtL(),R=L.reward&&GT_REWARDS[L.reward],el=$('#gtIntro');
-  $('#gtIntroH').textContent=L.name;$('#gtIntroT').textContent=`Floor ${GT.floor} of ${GT_STAGES}`+(GT_TPLN[L.tpl]?', '+GT_TPLN[L.tpl].replace(/^The/,'the').replace(/^Open/,'open'):'');
-  $('#gtIntroL').replaceChildren(...L.how.concat(GT_TPLHOW[L.tpl]?[GT_TPLHOW[L.tpl]]:[],risenHow(L)).map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
+  $('#gtIntroH').textContent=L.name;$('#gtIntroT').textContent=`Floor ${GT.floor} of ${GT_STAGES}`+(gtTplN(L)?', '+gtTplN(L).replace(/^The/,'the').replace(/^Open/,'open'):'');
+  $('#gtIntroL').replaceChildren(...L.how.concat(gtHow(L),risenHow(L)).map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
   $('#gtIntroR').textContent=R?'Reward: '+R.name:'The last floor';$('#gtIntroR').style.color=R?R.col:'#ff5a6a';
   el.hidden=false;el.classList.remove('out')/* (24 Dec, Jarred) it waits for you: no timer */}
 function gtIntroOut(){const el=$('#gtIntro');if(el.hidden||el.classList.contains('out'))return;el.classList.add('out');setTimeout(()=>{if(el.classList.contains('out'))el.hidden=true},700)}
@@ -7044,7 +7047,7 @@ const GT_TPLS={bridge:1,climb:1,room:1,open:1,nave:1,colossus:1.1};// weights pe
 const GT_TPL_FLOOR=['open',null,null,null];// set a template per floor to force it
 // (21 Dec) Random with rules: never the same template twice in a row, a named template at most twice a run, the two roads
 // offered always differ, and some fights lean to the ground that suits them (the Tide to the Climb).
-const GT_TPL_LEAN={siege:{climb:0,room:1.6,bridge:1.4,nave:0,colossus:0},tide:{climb:2.5,room:.5,colossus:1.6},hunt:{bridge:1.5,room:1.5,nave:2},boss:{climb:1.3,bridge:1.3,room:0,nave:2.6}};
+const GT_TPL_LEAN={siege:{climb:0,room:1.6,bridge:1.4,nave:0,colossus:0},tide:{climb:2.5,room:.5,colossus:1.6},hunt:{bridge:1.5,room:1.5,nave:2},boss:{climb:1.3,bridge:1.3,room:0,nave:2.6,colossus:0}};
 function gtPickTpl(type,avoid=[],stage){if(GT.test&&GT_DEV.tpl)return GT_DEV.tpl;const f=GT_TPL_FLOOR[(stage||GT.floor)-1];if(f)return f;
   const done=(GT.plan||[]).slice(0,(stage||GT.floor)-1).map(r=>r&&r.tpl),prev=done[done.length-1],lean=GT_TPL_LEAN[type]||{};
   const ok=Object.keys(GT_TPLS).filter(k=>lean[k]!==0&&!avoid.includes(k)&&k!==prev&&(k==='open'||done.filter(d=>d===k).length<2));
@@ -7259,7 +7262,7 @@ function gtSpire(st,opts){const N=GT_STAGES,wrap=document.createElement('div');w
     x.globalCompositeOperation='lighter';x.globalAlpha=.3+.06*Math.sin(ms/900);x.imageSmoothingEnabled=true;x.drawImage(glow,0,0,cv.width,cv.height);x.globalAlpha=1;x.globalCompositeOperation='source-over'};
   const loop=ms=>{if($('#gtPick').hidden||!cv.isConnected)return;frame(ms);raf=requestAnimationFrame(loop)};
   const pick=i=>{state.sel=i;const r=opts[i].r;roadsEl.querySelectorAll('.road').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));paint();
-    plate.replaceChildren();const h=document.createElement('b');h.textContent=r.name+(GT_TPLN[r.tpl]?', '+GT_TPLN[r.tpl].replace(/^The/,'the').replace(/^Open/,'open'):'');plate.append(h,...r.how.concat(GT_TPLHOW[r.tpl]?[GT_TPLHOW[r.tpl]]:[]).map(x=>Object.assign(document.createElement('p'),{textContent:x})));plate.scrollTop=0;go.disabled=false;if(!document.body.classList.contains('kb'))go.focus({preventScroll:true})};
+    plate.replaceChildren();const h=document.createElement('b');h.textContent=r.name+(GT_TPLN[r.tpl]?', '+GT_TPLN[r.tpl].replace(/^The/,'the').replace(/^Open/,'open'):'');plate.append(h,...r.how.concat(gtHow(r)).map(x=>Object.assign(document.createElement('p'),{textContent:x})));plate.scrollTop=0;go.disabled=false;if(!document.body.classList.contains('kb'))go.focus({preventScroll:true})};
   opts.forEach((o,i)=>{const r=o.r,b=document.createElement('button');b.type='button';b.className='road';b.setAttribute('aria-pressed','false');
     const n=document.createElement('b');n.textContent=GT_RNAME[r.type]||r.name;b.append(n);
     if(r.reward){const R=GT_REWARDS[r.reward],sm=document.createElement('small');sm.textContent=R.name;b.append(sm)}
@@ -9837,7 +9840,7 @@ var COLI={img:{},mask:{},wait:0};
 const COLS={
   saint:{w:1500,h:1260,need:[486,392],rocks:[-300,-120,90],
     rungs:[[-14,70,34],[-14,108,34],[-14,147,34],[-14,186,34],[-14,222,34],[-14,258,34],[-104,332,36],[-104,368,36],[-104,404,36],[-104,440,36],[0,512,24,'R'],[0,547,24,'R'],[0,582,22,'R'],[0,512,24,'L'],[0,547,24,'L'],[0,582,22,'L'],[327,24,24],[326,60,24],[325,96,24],[325,132,24],[325,168,24],[324,204,24],[324,240,24],[396,204,26],[396,238,26],[396,272,26],[396,306,26],[322,334,22],[322,366,20]],
-    decks:[[-262,44,52],[-262,80,62],[-262,116,72],[-262,152,82],[-262,188,92],[-262,224,102],[-262,260,114],[-262,296,138]],posts:[[-258,-30,322],[-218,-30,322],[-178,90,322],[-11,34,150],[17,34,150]],chains:[[399,196,322],[417,196,322]],high:632,
+    decks:[[-488,44,226],[-262,44,52],[-262,80,62],[-262,116,72],[-262,152,82],[-262,188,92],[-262,224,102],[-262,260,114],[-262,296,138]],posts:[[-480,-30,72],[-376,-30,44],[-318,-30,44],[-258,-30,322],[-218,-30,322],[-178,90,322],[-11,34,150],[17,34,150]],chains:[[399,196,322],[417,196,322]],high:632,
     lamp:[-428,300],candles:[[-46,292],[-34,292],[40,292],[50,292],[-62,34],[-52,34],[-41,34],[52,34],[62,34]],lights:[[0,318,150],[0,70,150]],
     towers:[330,430,250,360],deck:[500,540]},
   sleeper:{w:1700,h:1080,need:[622,624],rocks:[-700,-480,360,560],
@@ -9847,7 +9850,8 @@ const COLS={
     towers:[270,400,270,400]}};
 /* smaller pieces the ordinary maps can use, too: width, how far to lift it out of the water, whether it needs rock under it */
 const COLP={hand:{w:236,x:-134,k:1.2},queen:{w:352,x:-180,k:1.1},bell:{w:232,x:-118,up:16,rock:1,k:.8},organ:{w:318,x:-159,k:1}};
-function colKind(){const k=Object.keys(COLS);return k[hrand((S.seed^0x434f4c)|0)()*k.length|0]}
+const COLN={saint:'The Lantern Saint',sleeper:'The Sleeper'};
+function colKind(seed=S.seed){const k=Object.keys(COLS);return k[hrand((seed^0x434f4c)|0)()*k.length|0]}
 function colPre(){if(typeof COLD==='undefined')return;for(const k in COLD)if(!COLI.img[k]){const o=COLI.img[k]={};for(const p of['art','back','height']){const i=new Image();i.decoding='sync';i.onload=()=>{o[p].ok=1;if(o.todo){for(const f of o.todo.splice(0))f();toplAll=true;rimDirty=true;NS.backGen=-1;NS.layers=null;if(typeof LIT!=='undefined')LIT.key=null}};o[p]=i;i.src=COLD[k][p]}}}
 function colMask(k){let m=COLI.mask[k];if(m)return m;const D=COLD[k],n=D.w*D.h,u=new Uint8Array(n),A=[];for(let c=35;c<126;c++){const s=String.fromCharCode(c);if(s!=='\\'&&s!=='`'&&s!=='$')A.push(s)}const N=A.length-44,ix={};A.forEach((c,i)=>ix[c]=i);
   let p=0,on=0,dd=[];for(const ch_ of D.rle){const v=ix[ch_];if(v>=44)dd.push(v-44);else{let r=v;for(let q=dd.length-1;q>=0;q--)r=r*N+dd[q]+44;dd.length=0;if(on)u.fill(1,p,p+r);p+=r;on^=1}}
@@ -9897,6 +9901,8 @@ function colBuild(g,L,mir,rockArt,RW){const[,k,m]=L,C=COLS[k],cx=mir?W-m:m,f=(x,
   NS.tpl.x=cx;NS.tpl.mid=cx;NS.tpl.mir=mir;NS.tpl.top=sump-C.high;const iv=([a,b])=>mir?[W-b,W-a]:[a,b];NS.tpl.span=iv(NS.tpl.span);NS.tpl.start=iv(NS.tpl.start)}
 // once the ground is final: hang the lantern from whatever stone is over it
 function colHang(){if(!colOn()||!S.nave)return;for(const c of S.nave.ch){let y=c.y-COLK.lamp.hh*2-6;while(y>60&&!isSolid(c.x,y))y--;c.ay=y+1;if(y<=60)c.st=3}}
+// is there a staple or a deck within a stride of this box?
+function colNear(g){return(NS.labRungs||[]).some(([x,y,w])=>g.x1>x-34&&g.x0<x+(w||11)+34&&g.y1>y-40&&g.y0<y+50)}
 function colOn(){return!!(NS.tpl&&NS.tpl.kind==='colossus')}
 /* ---- where people stand (sim) ---- */
 function colSpot(role,taken){const T=NS.tpl,X=T.x,up=(a,b,x0,x1)=>tplStands(x0,x1,sump-b,sump-a,false).filter(p=>!isRung(p[0],p[1]+1)),pick=(l,g=20)=>tplPick(l,taken,g);
@@ -11568,7 +11574,7 @@ function loadState(str){LIT.key=null;const d=JSON.parse(str);
   // same map: keep this device's scorch marks and just apply the authoritative shape; new seed: rebuild from scratch
   // the map width travels with the snapshot, so a joiner rebuilds the same map at the same size
   if(d.w&&(d.w!==W||(d.h||H0)!==H)){setMapSize(d.w,d.h||H0);S.genOK=false}
-  if(S.seed!==d.seed||!S.genOK){S.seed=d.seed;SR.seed(d.seed);sump=H-40;{const T0=GEN_TPL,m=mapTpl();if(m)GEN_TPL=m;/* (24 Dec) a Bridge, Climb or Colossus has to come back as one */try{inSim(()=>genTerrain())}finally{GEN_TPL=T0}}girders=[];S.genOK=true}
+  if(S.seed!==d.seed||!S.genOK){S.seed=d.seed;SR.seed(d.seed);sump=H-40;{const T0=GEN_TPL,m=mapTpl();if(m)GEN_TPL=m;/* a rejoin builds its map in newGame first; this only covers a snapshot loaded over a different battle */try{inSim(()=>genTerrain())}finally{GEN_TPL=T0}}girders=[];S.genOK=true}
   for(const g of d.girders)if(!girders.some(q=>q.x===g.x&&q.y===g.y&&q.rot===g.rot&&(q.len||1)===(g.len||1)))stampGirder(g);
   rleDec(d.terr,solid);
   const img=mctx.createImageData(W,H),px=img.data;for(let i=0;i<W*H;i++)if(solid[i])px[i*4+3]=255;mctx.putImageData(img,0,0);
@@ -12259,6 +12265,7 @@ function setPiecesPlace(force,inGen){
   const busy=(g,slot,x)=>{
     if(SPS.pieces.some(p=>g.x0<p.x1+24&&g.x1>p.x0-24&&g.y0<p.y1+24&&g.y1>p.y0-24))return true;
     if((NS.sewers||[]).some(w=>w.keep.some(k=>g.x1>k[0]&&g.x0<k[2]&&g.y1>k[1]&&g.y0<k[3])))return true;// keep sewers clear
+    if(colOn()&&colNear(g))return true;// nor block the ledge beside a ladder
     if(SPS.pieces.some(p=>p.slot===slot&&Math.abs(p.x-x)<(test?220:600)))return true;
     if(!inGen&&troopers.some(t=>t.alive&&t.x>g.x0-26&&t.x<g.x1+26&&t.y>g.y0-10&&t.y-30<g.y1+10))return true;
     if(!inGen&&barrels.some(b=>b.x>g.x0-14&&b.x<g.x1+14&&b.y>g.y0&&b.y-20<g.y1))return true;

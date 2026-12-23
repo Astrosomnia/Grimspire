@@ -78,6 +78,8 @@ A rendered frame costs about a second here (software GL), and several people sha
 | `front` | Title scene, interface skin, HUD frames, cards, arsenal, end screens |
 | `run` | Relics, Deeds, the Reliquary, run flow and summary |
 | `light` | Sky moods, moon, shafts, weather, the grade |
+| `colossus` | The statue battlefields and the big stone pieces |
+| `land` | The plans for the three rock maps |
 
 ### Shared palette (`V2.C`)
 Ink `#07090f`, iron `#1b202b`, iron light `#3a4252`, bone `#e6e4de`, ash `#9aa0ab`, gold leaf `#e2b04a`; glass: ruby `#e0274f`, magenta `#ff2e88`, cobalt `#2f5bff`, cyan `#3ff3ff`, amber `#ffb21e`, viridian `#21c78a`, violet `#8b5cff`, opal `#e8f4ff`.
@@ -180,6 +182,18 @@ A whole battle inside a drowned cathedral. One generator lays out the bones (alt
 - **State:** `S.nave` travels in the snapshot; the rest is rebuilt from the seed.
 - **Camera:** sits high to keep the windows in view, except on an upright phone, where that put the squad under the thumb controls.
 
+## The Colossus (`src/v2/colossus.js`, `statuedata.js`)
+A drowned statue as the whole battlefield. Two so far: the Lantern Saint (1500 × 1260) and the Sleeper (1700 × 1080). Mirrored half the time.
+- **When:** about 10% of skirmishes on Any (`COLK.chance`), the map picker, and Hunt or Tide floors in the Ascent. Odds on Any, measured over 20,000 seeds: open ground 57%, Nave 15%, Colossus 10%, Bridge 9%, Climb 9%.
+- **`COLS`** lists each statue's staples, decks, posts, candles and lights, in world px from its middle and up from the water. A staple with `'L'`, `'R'` or `'C'` finds the nearest edge by itself and is dropped if there isn't one.
+- **The lantern** is a Nave chandelier with `lamp:1`, so its fall, damage and snapshot are the same code.
+- **Set pieces (`COLP`):** hand, queen, bell and organ on ordinary maps. `#noset` hides them on this device.
+- **Look at one:** `#colossus` forces it on this device, so never use it online.
+- **To change a statue:** edit the shape in `tools/colossus/sculpt.c` or the rooms and cracks in `statues.py`, then `python3 tools/colossus/bake.py saint` and `python3 tools/v2.py`. With no names it bakes all six; do that first on a new machine.
+
+## Rock maps (`src/v2/land.js`)
+Three plans replace the old spires, islands and canyon: the Crag, the Stacks and the Gorge. `landPlan` places the landmark first, then ground, towers, spans and water round it; spans always get piers. `LAND.on=false` goes back, `#oldland` does it on this device.
+
 ## Light, sky and weather (`src/v2/light.js`)
 Every battle rolls one of six moods from its seed: Vesper, Storm, Ashfall, Choirlight, Bloodmoon, Above the cloud. A mood sets the sky, moon, haze, weather, the direction and colour of the moonlight, the water and the final grade. Drawing only.
 - `#mood=storm` or `V2.mood='storm'` forces one. All the colours are in `V2_MOODS`.
@@ -204,6 +218,6 @@ Everything held has a hand on it, and shots leave the barrel you can see. The ar
 `grimspire-gothic` is the blackletter, set in one place. `#type-b` tries the second cut, `#type-old` the previous Jacquard. All are open licence (`src/v2/fonts/OFL.txt`).
 
 ## What has and hasn't been checked (24 Dec)
-- Machine-played only: `ascent.py`, `risen.py`, `v2det.py`, `netplay.py`, `autorun.py` and the art tests pass. **Nobody has played this round by hand**, and frame rate hasn't been measured on a real phone.
+- Machine-played only: `ascent.py`, `risen.py`, `v2det.py`, `netplay.py` and the art tests pass; `autorun.py` compares bot win rates. **Nobody has played this round by hand**, and frame rate hasn't been measured on a real phone.
 - `lit-height.cjs` fails, and did before 2.0.
 - The machine never uses the Guillotine.
