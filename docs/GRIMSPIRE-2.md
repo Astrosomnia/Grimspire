@@ -201,7 +201,7 @@ Everything held has a hand on it, and shots leave the barrel you can see. The ar
 - `dress.js` draws birds, barges, candles, ripples, the wind dial, the cursor and the Deluge's furniture.
 
 ## Lettering
-`grimspire-gothic` is the blackletter, set in one place. `#type=b` tries the second cut, `#type=old` the previous Jacquard. All are open licence (`src/v2/fonts/OFL.txt`).
+`grimspire-gothic` is the blackletter, set in one place. `#type-b` tries the second cut, `#type-old` the previous Jacquard. All are open licence (`src/v2/fonts/OFL.txt`).
 
 ## What has and hasn't been checked (24 Dec)
 - Machine-played only: `ascent.py`, `risen.py`, `v2det.py`, `netplay.py`, `autorun.py` and the art tests pass. **Nobody has played this round by hand**, and frame rate hasn't been measured on a real phone.

@@ -10,4 +10,4 @@ function v2px(rows,pal,flip){const h=rows.length,w=Math.max(...rows.map(r=>r.len
   for(let y=0;y<h;y++)for(let x=0;x<rows[y].length;x++){const k=pal[rows[y][x]];if(!k)continue;g.fillStyle=k;g.fillRect(flip?w-1-x:x,y,1,1)}return c}
 // a stable hash in 0..1 for draw-only variation (never the sim's generator)
 function v2h(a,b=0,c=0){let h=(a*374761393+b*668265263+c*2147483647)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}
-{const m=/type=(b|old)\b/.exec(location.hash);if(m)document.documentElement.classList.add('type-'+m[1])}
+{const m=/type[=-](b|old)\b/.exec(location.hash);if(m)document.documentElement.classList.add('type-'+m[1])}
