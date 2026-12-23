@@ -5,7 +5,7 @@ const RISEN={col:'#ff7a4a',rgb:[255,108,54],
   pavise:{hp:60,light:.8,
     front:.4,        // share of a blast's damage that gets round the door
     brace:.31,       // share of its shove (a plain Mortar shell slides them back; Concussion floors them)
-    hard:25,hits:3,  // a hit this hard cracks the door; this many cracks and it's gone
+    hard:22,hits:3,  // a hit this hard cracks the door; this many cracks and it's gone
     bash:10,push:255,lift:-125, // the shove: damage, sideways and upward speed
     sp:.72,run:1.4, // rush speed and time against a Peon's
     tuck:2,near:92,free:62}, // Peons that walk behind it, how near they must start, and how near their prey is when they break out
@@ -42,7 +42,7 @@ function risenGuard(t,dx,dy){return risenDoor(t)&&dx*t.face<0&&Math.abs(dy)<=Mat
 function risenBlast(t,x,y,d,R,dmg){if(t.gk!=='pavise'||!risenDoor(t))return 1;const ex=(x-t.x)*t.face,up=t.y-12-y;if(ex<2||up>ex*1.1+6)return 1;
   if(d<R&&dmg*(1-.55*Math.pow(d/R,1.3))>=RISEN.pavise.hard)risenCrack(t);return RISEN.pavise.front}
 // a slug, pellet or beam on the door. One volley can crack it once
-function risenClang(r,dx,dy,d){const t=r.shield;if(!(time-t.shT<.45)){t.shA=0;t.shC=0}t.shT=time;t.shA+=d;sparks(r.x,r.y,d>15?9:2);risenSfx('door');shake=Math.min(8,shake+(d>15?2.5:.4));
+function risenClang(r,dx,dy,d){const t=r.shield;if(!(time-t.shT<.6)){t.shA=0;t.shC=0}t.shT=time;t.shA+=d;sparks(r.x,r.y,d>15?9:2);risenSfx('door');shake=Math.min(8,shake+(d>15?2.5:.4));
   // a tiny shove, never off an edge
   for(let i=0,s=Math.sign(dx);i<(d>15?3:1);i++){const nx=t.x+s;if(isSolid(nx+s*3,t.y-10)||isSolid(nx,t.y)||!isSolid(nx+s*4,t.y+1))break;t.x=nx}
   if(t.shA>=RISEN.pavise.hard&&!t.shC){t.shC=1;risenCrack(t)}}

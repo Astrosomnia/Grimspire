@@ -329,7 +329,7 @@ function v2Passes(gw,gh,k,cx,cy){const L=LIT.v2;if(!L||!L.m)return;const gl=LIT.
   if(L.lite){if(!L.noise)L.noise=v2Tex(256,256,v2Noise(),2);if(!L.blank)L.blank=v2Tex(1,1,new Uint8Array(4),0);if(L.mlNew){L.mlNew=false;litDerive(null)}L.fl0=0;litePass(L,k,cx,cy);return}
   if(!L.noise)L.noise=v2Tex(256,256,v2Noise(),2);if(!L.blank)L.blank=v2Tex(1,1,new Uint8Array(4),0);
   if(L.mlNew){L.mlNew=false;litDerive(null)}
-  const fl=v2Flash(L),hz=Math.min(sump,H===H0?H*.66:700),hyR=((hz-V2_BANDS[0].hor)-cy)*k;// the far waterline, in pixels down the screen
+  const fl=v2Flash(L),hz=bandHz(),hyR=((hz-V2_BANDS[0].hor)-cy)*k;// the far waterline, in pixels down the screen
   const st=Math.max(2,Math.round(gw/cw*(cw>=1900?3:2)));L.st=st;const sw=Math.ceil(gw/st),sh=Math.ceil(gh/st),port=ch>cw?1:0;
   const mr=m.moon.r*Math.min(gw,gh)*(port?1.12:1),mxp=L.mx*gw-(cx-W/2)*.012*k,myp=(m.moon.y+port*.03)*gh-(cy-hz+430)*.012*k;L.mp=[mxp/gw,1-myp/gh];
   const moved=Math.abs(cx-L.cx)*k>.12||Math.abs(cy-L.cy)*k>.12||L.k0!==k,rt=v2NeedRT(L,'rt',gw,gh,false),sr=v2NeedRT(L,'srt',sw,sh,true);

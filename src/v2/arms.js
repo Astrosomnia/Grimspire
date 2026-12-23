@@ -32,7 +32,7 @@ const GUIL={hang:.13,fall:2.4,side:26,base:30,per:.14,max:40,r:32,miss:.6};// se
 const guilLive=()=>projs.some(p=>p.w.drop&&!p.gl&&p.age>.1);
 function guilStep(p,dt){if(p.gl){if(p.gh>0){p.gh-=dt;p.vx=0;p.vy=-G*dt;if(p.gh<=0){p.vx=GUIL.side*p.gs;p.vy=60}}else p.vy+=G*GUIL.fall*dt;return}
   if(p.age<=.1||S.phase==='aim'||isCPU()||!press.has('fire'))return;press.delete('fire');p.gl=1;p.gh=GUIL.hang;p.gs=Math.sign(p.vx)||1;p.gy=p.y;p.vx=p.vy=0;sfx('clank')}
-function guilHit(p){const f=p.gl?Math.max(0,p.y-p.gy):0,d=p.gl?GUIL.base+Math.min(GUIL.max,f*GUIL.per):p.w.dmg*GUIL.miss;explode(p.x,p.y,p.gl?GUIL.r:26,Math.round(d),{v:[p.vx,p.vy]});if(p.gl){shake=Math.min(16,shake+3+f*.02);sfx('clank')}}
+function guilHit(p){const f=p.gl?Math.max(0,p.y-p.gy):0,d=p.gl?(GUIL.base+Math.min(GUIL.max,f*GUIL.per))*(relHas('hood')&&p.owner&&p.owner.team===GT.me?2:1):p.w.dmg*GUIL.miss,n0=p.gl&&relOn()?troopers.filter(o=>o.alive&&o.team===GT.foe).length:0;explode(p.x,p.y,p.gl?GUIL.r:26,Math.round(d),{v:[p.vx,p.vy]});if(p.gl){shake=Math.min(16,shake+3+f*.02);sfx('clank');if(n0>0&&troopers.filter(o=>o.team===GT.foe&&(o.alive&&o.hp>0)).length<n0)deed('blade')}}
 function guilDraw(p){const c=v2blade(),z=PX;ctx.save();ctx.translate(p.x,p.y);if(!p.gl)ctx.rotate(Math.atan2(p.vy,p.vx)-Math.PI/2);ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
   if(p.gl&&!(p.gh>0)){const n=Math.min(34,(p.y-p.gy)/z*.5|0);ctx.fillStyle='rgba(169,180,189,.35)';for(const x of[-6,-1,4])ctx.fillRect(x,-11-n*(x===-1?1:.7),1,n*(x===-1?1:.7))}ctx.drawImage(c,-9,-20);ctx.restore()}
 

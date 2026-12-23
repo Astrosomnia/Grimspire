@@ -9,8 +9,8 @@ const NVC={chance:.15,bay:164,floor:740,gal:597,ledge:441,sill:548,spring:300,ri
 const NAVE={wall:null,win:[],shards:[],lm:null,lmVer:0,lmDirty:true,lmBand:null,prog:null,tex:null};
 const NVY=112;// the back wall's canvas starts here
 function naveOn(){return!!(NS.tpl&&NS.tpl.kind==='nave')}
-function naveWant(){if(GEN_TPL)return GEN_TPL==='nave';const c=S.cfg;if(!c||c.gaunt||c.train||NS.drowned||NS.labTestOn||/(^#|&)bldtest\b/.test(location.hash))return false;
-  return /(^#|&)nave\b/.test(location.hash)||hrand((S.seed^0x6e617665)|0)()<NVC.chance}
+function naveWant(){if(GEN_TPL)return GEN_TPL==='nave';const c=S.cfg;if(!c||c.map&&c.map!=='any'||c.gaunt||c.train||NS.drowned||NS.labTestOn||/(^#|&)bldtest\b/.test(location.hash))return false;
+  return S.mode!=='online'&&/(^#|&)nave\b/.test(location.hash)||hrand((S.seed^0x6e617665)|0)()<NVC.chance}
 
 /* ---- stained glass, drawn as pixel art: shapes go down as regions, lead runs wherever two regions meet, every pane is one flat tone.
    Two texels to a world pixel, the same density as the kit. ---- */
