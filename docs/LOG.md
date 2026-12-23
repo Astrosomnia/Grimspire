@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-24 · Claude · Grey Grimspire (branch `claude/grayscale`, off `claude/grimspire-2` at 75adbab, no GV change)
+
+- **Jarred:** a grayscale version once the overnight 2.0 work landed. "The Gothic is the world. The Neon is what disturbs it." About 98% monochrome; colour from what's alive and from events; intentional legibility; small colour pips in the menus and arsenal.
+- **Built:** `src/v2/mono.js` and `mono.css`, written up in [`GRAYSCALE.md`](GRAYSCALE.md). The world, its lamps, the interface and the title go grey. Bright pixels on troopers, shots and fire keep colour, their light still colours the stone, a big blast tints the frame, a death leaves a fading pool of squad colour, lightning shows true colour.
+- **Switch:** Pause → Monochrome; `#colour` / `#mono` in the address.
+- **No other module edited:** the block wraps functions from just before `litInit()`. Drawing only; online play is unaffected.
+- **Checked:** shaders pass `glslangValidator`, the script passes `node --check`. **Not seen running and no browser tests run:** no browser in that session.
+
+---
+
 ## 2026-12-24 · Claude · The Colossus, rebuilt rock maps, four new stone pieces (branch `claude/grimspire-2`, GV 203)
 
 - **Jarred:** asked what still needs work, and suggested the level generator, new set pieces or "a big statue level". All three are on the branch; `main` is untouched.
