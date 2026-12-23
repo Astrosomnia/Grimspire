@@ -14,7 +14,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 - **Set pieces:** a raised hand, a toppled queen's head, a cracked bell and a pipe organ, on city and rock maps.
 - **Made by:** `tools/colossus/`, which sculpts them in code and bakes them down to our pixel size. No Forge files touched.
 - **Ascent:** the Colossus can come up on Hunt and Tide floors. Not on the boss floor: the bots lost all 13 tries there, against 5 wins in 21 on other maps.
-- **Off switches:** `COLK.chance=0`, `LAND.on=false`, and `V2SP` for the pieces. `#oldland` and `#noset` do the last two on one device. All of it changes the map, so both online players need the same build.
+- **Off switches:** `COLK.chance=0` (Skirmish) and `GT_TPLS.colossus=0` (Ascent), `LAND.on=false`, and `V2SP=false` for the pieces. `#oldland` and `#noset` do the last two on one device. All of it changes the map, so both online players need the same build.
 - **Checked by machine:** the same battle drawn, undrawn and reloaded on five kinds of map (`v2det.py`); an online match on the Saint between two pages (`netplay.py 8 40`); `ascent.py`, `risen.py`, art tests. Bots won 3 of 6 on both the Hunt and Tide floors on the Colossus.
 - **Not checked:** nobody has played it by hand, and frame rate hasn't been measured on a phone.
 - **Known limits:** on foot you can reach 82 to 91% of either statue's ledges from the water (11 seeds). The upper rim of the Saint's halo needs a Grapnel or pack. The rock maps are cut up by water on purpose, so little of one can be reached on foot.
