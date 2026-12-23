@@ -6,6 +6,24 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-24 · Claude · 2.0 feedback, overnight (branch `claude/grimspire-2`, GV 202)
+
+- **Jarred:** "Action what you can overnight." His notes win on style, the design team review on maths and code. PvP keeps the Glass, no off switch. Squads: first trait only, same starting weapons. All on the branch; `main` is untouched.
+- **Phones:** painted sky, water and mist on the 2D canvas (`lite.js`). A shader that fails now drops to it instead of leaving bare plates, and the pause menu says why. **The cause on his Pixel is a best guess; he needs to look.**
+- **Ascent:** choose a squad, then an Oath, with a way back (`flow.js`). One trait a squad. Sixteen Relics. Restart starts the run again. Reward screens each look different and work from the keyboard. Marksman redesigned.
+- **Glass and Miracles:** Amen lights a pane, nothing else. Consecrate is +25%. No panes carried between floors. The Maw can't take the Prior or the Bellwarden. Miracles drawn in pixels. Pause has a list of what lights the Glass.
+- **Risen:** longer rush, leaps, climbs, a way back up if cut off, and the Pontifex, who throws girders. A Lancet now cracks a Pavise's door. The Thurifer's blast shoves half as hard.
+- **Weapons:** new Guillotine. Real weapon art in the arsenal, new wheel, a hand on everything held, shots leave the barrel, new deaths and turning frames.
+- **World:** rock ground with rough map ends (`ROCKS=false` goes back), Nave holes and pixel glass, Deluge rooms with stairs, ladders and a gallery, birds, barges, candles, ripples, wind dial, cursor. Skirmish and Pass and play can pick the battlefield.
+- **Voices:** 189 lines, 49 shared and 35 a squad. The bubble sits over the head.
+- **Fixed on the way:** if two or more Risen arrived at once, the turn could move on before the rest had come up. Restart after a death no longer locks.
+- **My mistake, put right:** a rename of mine changed one word inside the Forge's `LAB_PAYLOAD` on this branch. It's back, byte for byte.
+- **Checked by machine:** `ascent.py` (desktop, portrait), `risen.py`, `v2det.py`, `netplay.py`, art tests. `lit-height.cjs` fails, as it did before 2.0. Three checks in `ascent.py` and one in `risen.py` were rewritten because the rules they tested changed.
+- **Bot win rate, same bot both builds, 12 runs a floor:** floor 3 was 6 on GV 200 and is 5 now. Floors 1, 2 and 4 were last run just before the final fixes: 11, 6 and 1 of 9, against 8, 10 and 2 of 9. Small samples.
+- **Not done:** the machine never uses the Guillotine; the Guillotine and Kneel aren't in the Balance Sheet; the choir can still come in late; no ducking between music and effects.
+
+---
+
 ## 2026-12-23 · Claude · Trooper redesign: a look, not in the game
 
 - **Jarred:** curious how the trooper updates would look.

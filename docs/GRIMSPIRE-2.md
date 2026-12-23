@@ -94,8 +94,8 @@ Works in every mode with turns: Skirmish, Pass and play, Online, the Ascent. Eac
 | Feat | How | Panes | A turn |
 |---|---|---|---|
 | Baptised | They drown | 1 | 3 |
-| Two at once / Three at once / Clear the pews | Second, third, fourth kill of the turn | 2 / 2 / 3 | 1 each |
-| Off the wall | A grenade that bounced off a wall first | 2 | 1 |
+| Two at once / Three at once / Clear the pews | Second, third, fourth kill of the turn | 3 / 2 / 3 | 1 each |
+| Off the wall | A grenade that bounced off a wall first | 1 | 1 |
 | Paid back | Kill someone who has killed one of yours | 2 | 2 |
 | Long shot | A hit from 620 px or more | 1 | 1 |
 | Slammed | Thrown into stone at 360 px/s or more | 1 | 2 |
@@ -105,9 +105,15 @@ Works in every mode with turns: Skirmish, Pass and play, Online, the Ascent. Eac
 | Last one standing | A kill with your last trooper | 1 | 3 |
 | Amen | A consecrated shell that hits | 1 | 1 |
 | Bring it down, Shieldbreaker, Chain reaction | Chandelier, Pavise's shield, a censer that takes a friend | 2, 1, 1 | 1, 2, 3 |
-| Fratricide | Kill one of your own | -2 | 1 |
+| Fratricide | Kill one of your own | -2 | 3 |
 
-**Amen (`RW.amen`).** Press fire within 0.09 s of the top of the arc. +15% damage, +12% radius, and a pane if it hits. One try a shell; missing costs nothing. It rewards high arcs, which is the point. The machine never does it. On touch the FIRE button reads AMEN while the shell climbs; on a keyboard the key shows by the ring until you've landed three.
+**Amen (`RW.amen`).** Press fire from 0.06 s before to 0.12 s after the top of the arc. It lights a pane if the shell hits, and does nothing else. One try a shell; missing costs nothing.
+
+**Consecrate (`RW.cons`).** Break four panes before you fire and the turn hits 25% harder.
+
+**Past twelve.** Up to four more panes wait behind the window (`RW.cap`) and light the next one. Nothing carries between Ascent floors.
+
+**In the game:** Pause, then *What lights the Glass*. It's written from `FEATS` and `RW`, so it always matches (`glassList`).
 
 **Miracles.** Twelve panes. Press R, tap the window, or pick it from the arsenal. It takes your turn. Damage and drownings from a Miracle light nothing.
 
@@ -115,8 +121,10 @@ Works in every mode with turns: Skirmish, Pass and play, Online, the Ascent. Eac
 |---|---|---|---|
 | Ash Legion | **Pillar of Fire** | A beam from the sky you walk left and right for 3.4 s. About 70 damage a second, digs as it goes | `PILLAR` |
 | Neon Choir | **Chorus** | Every trooper left fires on one spot through anything: 15 along each line, then a blast that grows with the squad | `CHORUS` |
-| The Hollow | **The Maw** | Drags in everyone within 240 px, yours too, then opens a shaft to the sump | `MAW` |
-| Halo Guard | **Resurrection** | Your last fallen rises on 60, the squad heals 30, anyone close is thrown back | `RISE` |
+| The Hollow | **The Maw** | Drags in everyone within 170 px, yours too, then opens a shaft to the sump. The ground won't open under the Prior or the Bellwarden | `MAW` |
+| Halo Guard | **Resurrection** | Your last fallen rises on 80 (never the drowned), the squad heals 40, anyone close is thrown back | `RISE` |
+
+A Miracle takes at most 75 off the Prior and 90 off the Bellwarden (`RW.named`).
 
 Machine against machine, 5 a side, 10 battles: about one Miracle a side per battle, usually after turn 7.
 
@@ -130,10 +138,12 @@ The Ascent's enemies, drawn solid and lit like the squad. Training Grounds keeps
 |---|---|---|---|
 | **Peon** | 40 | Runs, claws for 12 | Anything |
 | **Acolyte** | 70 | The gunner | First |
-| **Pavise** | 60 | Slow, with up to two Peons kept behind the door until they're 62 px from you. Shoves for 10 and throws you hard sideways | The door stops every shot from the front and 60% of a blast (`front`, `brace`). Over the top, from behind, thrown, floored, Staggered or climbing, it covers nothing. Three hits of 25 or more break it (`hard`, `hits`); one volley cracks it once at most. Piercing goes through |
-| **Thurifer** | 30 | Fastest | The censer bursts when they die or reach you: 28 damage, 34 px, four fires. One burst a body, six a turn at most (`cap`). Water puts it out |
+| **Pavise** | 60 | Slow, with up to two Peons kept behind the door until they're 62 px from you. Shoves for 10 and throws you hard sideways | The door stops every shot from the front and 60% of a blast (`front`, `brace`). Over the top, from behind, thrown, floored, Staggered or climbing, it covers nothing. Three hits of 22 or more break it, so a Lancet slug counts (`hard`, `hits`); one volley cracks it once at most. Piercing goes through |
+| **Thurifer** | 30 | Fastest | The censer bursts when they die or reach you: 28 damage, 34 px, half the usual shove, four fires. One burst a body, six a turn at most (`cap`). Water puts it out |
+| **Pontifex** | 45 | Runs, and throws a girder across a gap or up a face once a rush | It's an ordinary girder: walk it, or shoot it out from under them |
 | **Prior** | 150 | Gunner | Kill to end the Hunt. Body widened to match the drawing |
 
+- **Reaching you.** The rush runs longer (`GT_RUSH.seconds` 1.75), they climb and leap, Peons fight anyone in the way, and one with no route for three rushes sinks and comes up somewhere that has one (`RZSINK`).
 - **Facing.** A Pavise turns to your nearest trooper as the enemy phase starts and never in your turn, so getting behind one is a plan.
 - **Who turns up.** Floor 1: three Peons and an Acolyte, then a Thurifer and a Peon. Floor 2 brings the Pavise. HP a floor is within about 10% of 1.0 (sums beside the tables in the module).
 - **The Rose.** `shieldbreak` when a door goes; `censer` when a burst catches at least one of its own.
@@ -146,26 +156,16 @@ Test: `python3 tools/test/risen.py`.
 
 ## The run (`src/v2/run.js`)
 
-- **Relics:** a fifth reward, three a run at most. Three are known from the start; ten in all. **Deeds** put the rest in the pool for good, and the Reliquary on the title shows what each one takes. Numbers in `RELW`.
+- **Before the climb (`src/v2/flow.js`):** choose a squad, take an Oath, go. Escape or Back steps out. Each squad has one trait in the Ascent only (`TRAITS`); three are locked behind a feat (`FACLOCK`).
+- **Relics:** a fifth reward, three a run at most. Three are known from the start; sixteen in all. **Deeds** put the rest in the pool for good, and the Reliquary on the title shows what each one takes. Numbers in `RELW`.
 - **A brilliant turn pays:** the first turn on each floor that lights five panes drops a Forge crate beside you (this is Feats paying Forge).
 - **Kneeling** brings a trooper back on 35, not 20 (roadmap item 7).
 
-| Relic | Does | Deed |
-|---|---|---|
-| First Blood | First hit each floor doubles | Known |
-| Tithe Box | A crate lights two panes and heals 15 | Known |
-| Grave Lantern | Kneel brings them back on 60 | Known |
-| Drowned Bell | A drowning staggers every Risen within 300 px | Drown five in one run |
-| Iron Psalter | Amen's window 1.75 times wider, one more pane | Four Amens in one run |
-| Broken Halo | Floors start with four panes lit | Break the window twice in one run |
-| Sump Charter | Your first drowning each floor crawls out on 15 | Lose a trooper to the water |
-| Martyr's Nail | +25% damage for each of yours who has fallen (up to three) | Clear a floor with one standing |
-| Censer Chain | Your shells and charges leave fire | Three kills in one turn |
-| Shard of the Rose | Breaking the window doesn't end your turn | Bring down the Bellwarden |
+The words and numbers are in `RELICS` and `RELW`; the Reliquary shows them all. Options for more are in the Reliquary sheet linked from `LOG.md`.
 
 ## Voices (`src/v2/voice.js`)
 
-The squad talks, rarely: a fall, a miss, a near thing. Draw-only, at least 9 seconds apart, most chances passed up. All the lines are in `LINES`; `VOICE.odds` sets how often.
+The squad talks, rarely: a fall, a miss, a near thing. Draw-only, at least 9 seconds apart, most chances passed up. `LINES` holds 49 anyone can say and `FLINES` 35 for each squad (189 in all). Three times in four a trooper picks one of their squad's own. `VOICE.odds` sets how often. The bubble sits over the speaker's head and moves with them.
 
 ## Effects (`src/v2/fx.js`)
 
@@ -174,8 +174,9 @@ Fire, smoke, blasts, shock rings and muzzle flashes are flat-toned pixel sprites
 ## The Nave (`src/v2/nave.js`)
 A whole battle inside a drowned cathedral. One generator lays out the bones (altar at one end, mirrored half the time), the glass and the stone are drawn in code.
 - **When:** about 15% of ordinary battles by their own seed (`NVC.chance`), and wherever the Ascent asks for it. `#nave` in the address forces it on this device only, so never use it online.
-- **Glass:** every window is made of real panes. A blast knocks out the ones it reaches and moonlight comes in through the gap. Drawing only; it doesn't change the battle.
-- **Chandeliers:** cut the chain and it lands for 30 damage in a 30 px reach, and spills three fires (`NVC.drop`).
+- **Holes:** two whole bays are already broken through, plus thin gaps in the roof, never over a starting spot.
+- **Glass:** every window is made of real panes, drawn on the pixel grid. A blast knocks out the ones it reaches and moonlight comes in through the gap. Drawing only; it doesn't change the battle.
+- **Chandeliers:** cut the chain and it lands for 42 damage in a 32 px reach, and spills three fires (`NVC.drop`).
 - **State:** `S.nave` travels in the snapshot; the rest is rebuilt from the seed.
 - **Camera:** sits high to keep the windows in view, except on an upright phone, where that put the squad under the thumb controls.
 
@@ -189,7 +190,20 @@ Every battle rolls one of six moods from its seed: Vesper, Storm, Ashfall, Choir
 - **Skin:** iron frames, gold for the one main action on a screen, blackletter only for names and titles (43 or 86 px, where its pixels are square). The blackletter Q reads as a V, so no label starts with one.
 - **HUD:** squads are lancets that empty from the top. On short screens the end screen keeps its buttons on show.
 
-## What has and hasn't been checked (23 Dec)
-- Machine-played only: `autorun.py` (both sides), `ascent.py`, `risen.py`, `v2det.py`, and `netplay.py` (a whole online match between two simulated devices). **Nobody has played it by hand**, and frame rate hasn't been measured on a real graphics card or phone.
-- Machine win rate over 8 runs a floor, same bot for squad and Risen: 7, 7, 4 and 1. The old build over 9: 7, 7, 2 and 1. Too few runs to tune from; the boss is hard for a bot in both.
-- `v2det.py` compares four devices: drawn, undrawn, never reloaded, and reloaded over another battle. The device that just played a turn does **not** reload at a hand-over, so all four have to agree.
+## Phones and weak machines (`src/v2/lite.js`)
+A phone gets a painted sky, water and mist drawn on the 2D canvas instead of the lit renderer's layers. If WebGL2 or the shader fails, the whole game drops to it and the pause menu says why. `#lite` and `#full` force one or the other on this device.
+
+## Weapons in hand (`src/v2/arms.js`, `grip.js`, `wheel.js`)
+Everything held has a hand on it, and shots leave the barrel you can see. The arsenal shows the real weapon art. `arms.js` also holds the Guillotine, the aiming line, the turning frame and the deaths. `WHEEL` tunes the weapon wheel.
+
+## Ground, set dressing and the pointer (`ground.js`, `dress.js`)
+- Ground is the kit's own rock, with uneven map ends. **To go back to brick:** `ROCKS=false` in `ground.js`, or `#brick` in the address to compare. The rough ends change collision, so both online players need the same setting.
+- `dress.js` draws birds, barges, candles, ripples, the wind dial, the cursor and the Deluge's furniture.
+
+## Lettering
+`grimspire-gothic` is the blackletter, set in one place. `#type=b` tries the second cut, `#type=old` the previous Jacquard. All are open licence (`src/v2/fonts/OFL.txt`).
+
+## What has and hasn't been checked (24 Dec)
+- Machine-played only: `ascent.py`, `risen.py`, `v2det.py`, `netplay.py`, `autorun.py` and the art tests pass. **Nobody has played this round by hand**, and frame rate hasn't been measured on a real phone.
+- `lit-height.cjs` fails, and did before 2.0.
+- The machine never uses the Guillotine.

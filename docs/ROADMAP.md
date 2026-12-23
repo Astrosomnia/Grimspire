@@ -2,12 +2,14 @@
 
 What's done, what's next. How we work and where things live are in [`HANDOVER.md`](HANDOVER.md); the long-term game in [`VISION.md`](VISION.md); the look in [`ART-DIRECTION.md`](ART-DIRECTION.md).
 
-## Grimspire 2.0: waiting on Jarred (23 Dec 2026)
+## Grimspire 2.0: waiting on Jarred (24 Dec 2026)
 On branch `claude/grimspire-2` (design in [`GRIMSPIRE-2.md`](GRIMSPIRE-2.md)). Not on `main` until Jarred says "push". It already covers items 4 (feats pay Forge) and the kneel half of 7 below.
-1. **Playtest (Jarred):** the window and its feats, Amen, the Nave, the Risen, relics.
-2. **Frame rate** on his computer and phone.
-3. **Boss:** a bot rarely beats it, in either build. Tune once a person has tried.
-4. **Before it ships:** kneel 35 into the Balance Sheet, and the online notice that both players need to refresh (GV 200).
+1. **Look at it on his Pixel:** does the sky show, and is it quick enough?
+2. **Playtest:** the longer rush, the Guillotine, squads and traits, the wheel, the Deluge's rooms.
+3. **Pick:** rock ground or brick, which blackletter, which Relics to build next.
+4. **Boss:** a bot rarely beats it, in any build. Tune once a person has tried.
+5. **Before it ships:** Guillotine and Kneel into the Balance Sheet, and the online notice that both players need to refresh (GV 202).
+6. **Later:** second and third traits and weapon swaps per squad, the machine using the Guillotine, the sound mix heard as a whole turn.
 
 ## The Ascent: current focus (21 Dec 2026)
 The 4-floor roguelike slice on branch `ascent` (design in [`ASCENT.md`](ASCENT.md), factions in [`ASCENT-FACTIONS.md`](ASCENT-FACTIONS.md)). Not on `main` until Jarred calls it published; from then on, work on `main` with Ascent code gated to its mode.
