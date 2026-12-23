@@ -7,26 +7,29 @@ const RISEN={col:'#ff7a4a',rgb:[255,108,54],
     brace:.31,       // share of its shove (a plain Mortar shell slides them back; Concussion floors them)
     hard:25,hits:3,  // a hit this hard cracks the door; this many cracks and it's gone
     bash:10,push:255,lift:-125, // the shove: damage, sideways and upward speed
-    sp:.62,run:1.15, // rush speed and time against a Peon's
+    sp:.72,run:1.4, // rush speed and time against a Peon's
     tuck:2,near:92,free:62}, // Peons that walk behind it, how near they must start, and how near their prey is when they break out
-  thurifer:{hp:30,light:1.6,sp:1.36,run:1,
+  pontifex:{hp:45,light:1,sp:.9,run:1.1, // the bridge-builder: lays a girder where the others can't get across
+    hit:8,push:150,look:230},  // what its hammer does; how far ahead of itself it will look for the gap
+  thurifer:{hp:30,light:1.6,sp:1.3,run:.85,
     fuse:.3,r:34,dmg:28,fires:4,cap:6}}; // the censer: a beat before it bursts, radius, damage, fires spilled, most bursts in one turn
 Object.assign(GT_FOES,{
   pavise:{name:'Pavise',hp:RISEN.pavise.hp,light:RISEN.pavise.light,dmgK:.45,more:{bh:30,sh:0,shA:0,shT:-9,shC:0}},
+  pontifex:{name:'Pontifex',hp:RISEN.pontifex.hp,light:RISEN.pontifex.light,dmgK:.45},
   thurifer:{name:'Thurifer',hp:RISEN.thurifer.hp,light:RISEN.thurifer.light,dmgK:.45}});
 GT_FOES.prior.more={bh:33,bw:2};
 /* Who turns up. HP and one rush's worth of melee, against 1.0 in brackets:
    Purge 1: 260 HP, 48 + one censer (270, 60) · Purge 2: 320, 46 (300, 48) · Purge 3: 310, 34 + censer (300, 48)
    Hunt 2: 320, 22 (300, 24) · Hunt 3: 310, 10 + censer (300, 24) · Tide 2: 210, 34 (190, 36) · Tide 3: 200, 22 + censer (190, 36) · Boss escort: 170, 22 (150, 24) */
-GT_FIGHTS.purge.foes=st=>st<=1?['peon','acolyte','peon','peon','thurifer','peon']:st===2?['peon','acolyte','pavise','peon','acolyte','peon']:['peon','acolyte','pavise','thurifer','acolyte','peon'];
+GT_FIGHTS.purge.foes=st=>st<=1?['peon','acolyte','peon','peon','thurifer','peon']:st===2?['peon','acolyte','pavise','peon','acolyte','pontifex']:['peon','acolyte','pavise','pontifex','acolyte','thurifer'];
 GT_FIGHTS.hunt.foes=st=>st<=2?['prior','peon','acolyte','pavise']:['prior','thurifer','acolyte','pavise'];
-GT_FIGHTS.hunt.waves={every:2,foes:[['peon','peon'],['thurifer','peon'],['pavise','peon']]};
-GT_FIGHTS.tide.foes=st=>st<=2?['peon','acolyte','pavise','peon']:['peon','acolyte','pavise','thurifer'];
+GT_FIGHTS.hunt.waves={every:2,foes:[['peon','peon'],['thurifer','pontifex'],['pavise','peon']]};
+GT_FIGHTS.tide.foes=st=>st<=2?['peon','acolyte','pavise','pontifex']:['pontifex','acolyte','pavise','thurifer'];
 GT_FIGHTS.tide.waves={every:2,foes:[['peon','acolyte'],['thurifer','acolyte']]};
 GT_FIGHTS.boss.foes=()=>['warden','peon','pavise','acolyte'];
 const GT_CENSER=Object.assign({},WP.frag,{id:'gtcenser',name:'Censer',r:RISEN.thurifer.r,dmg:RISEN.thurifer.dmg});
 
-function risenRusher(o){return o.gk==='peon'||o.gk==='pavise'||o.gk==='thurifer'}
+function risenRusher(o){return o.gk==='peon'||o.gk==='pavise'||o.gk==='thurifer'||o.gk==='pontifex'}
 // a wave list can hold several waves, taken in turn
 function risenWave(L){const F=L.waves.foes;return Array.isArray(F[0])?F[Math.max(0,Math.floor(GT.myTurns/L.waves.every)-1)%F.length]:F}
 
@@ -49,8 +52,31 @@ function risenCrack(t){t.sh++;const x=t.x+t.face*10,y=t.y-16,gone=t.sh>=RISEN.pa
   if(typeof roseEvent==='function')roseEvent('shieldbreak',{x,y})}
 
 // one line in the floor's brief the first time you meet each of them
-function risenHow(L){const M=GT.met||(GT.met={}),T={thurifer:'Thurifer: the censer bursts when they die, or when they reach you. Let them die among friends.',pavise:'Pavise: the door stops shots from the front, and most of a blast. Go over it, get behind it, or throw them.'};
+function risenHow(L){const M=GT.met||(GT.met={}),T={thurifer:'A Thurifer\u2019s censer bursts when it dies, or when it reaches you. Let it die among friends.',pavise:'A Pavise hides behind a church door. Go over it, get behind it, or throw it off its feet.',pontifex:'The Pontifex builds bridges. If there\u2019s no way to you, it makes one.'};
   return Object.keys(T).filter(k=>L.foes.includes(k)&&!M[k]&&(M[k]=1)).map(k=>T[k])}
+
+/* (24 Dec) they stand in formation: a Pavise with its Peons already behind the door, so the floor shows you its puzzle on turn one */
+function risenForm(){for(const v of troopers.filter(t=>t.gk==='pavise')){let k=0;for(const p of troopers)if(p.gk==='peon'&&k<RISEN.pavise.tuck&&!p.formed){
+    for(let q=16+k*13;q<70;q+=4){const x=v.x-v.face*q,y=stands(x,v.y-24,v.y+24).find(y=>y<sump-14&&bodyClear(Math.round(x),y)&&!troopers.some(o=>o!==p&&o.alive&&Math.abs(o.x-x)<9&&Math.abs(o.y-y)<20));if(y===undefined)continue;p.x=x;p.y=y;p.face=v.face;p.formed=1;k++;break}}}}
+/* cut off for good? Three rushes with no way to you and it lets go, sinks, and hauls itself up somewhere that has one (Jarred: it's too easy to lock them out).
+   You still win those rushes, and you see it come up before your turn */
+const RZSINK={after:3,near:1.1,far:3.4};
+function risenSink(e,a){const p=a.p;if(!p.alive||p.hp<=0||p.air||p.wet||p.gtFrost)return;const n=gtNavAt(e.M,p);if(n||gtInReach(p,a.target,GT_RUSH.lunge)){p.gtLost=0;return}
+  if((p.gtLost=(p.gtLost||0)+1)<RZSINK.after)return;const L=e.M.N.filter(n=>n.d>RZSINK.near&&n.d<RZSINK.far&&n.y<sump-20&&Math.abs(n.x-W/2)<W/2-30&&!troopers.some(o=>o.alive&&Math.abs(o.x-n.x)<(o.team===GT.me?90:16)&&Math.abs(o.y-n.y)<30));if(!L.length)return;
+  const q=L[Math.floor(Math.random()*L.length)];risenGhost(p);risenSfx('fall');texts.push({x:p.x,y:p.y-46,txt:p.name+' sinks out of sight',life:1.8,col:'#ff786a',small:true});
+  p.gtLost=0;p.x=q.x;p.y=q.y;p.vx=p.vy=0;p.gin=0;p.sx=undefined;const t=gtPrey(p);if(t)p.face=Math.sign(t.x-p.x)||p.face}
+/* the Pontifex: when somebody in the rush has no way to you, it throws a girder across the gap, or up the face that's in the way.
+   One a rush. The bridge is an ordinary girder: walk it, shoot it out from under them */
+function risenSpan(M,wave){const stuck=wave.some(a=>{const n=gtNavAt(M,a.p);return!n||n.d>=1e9});if(!stuck)return false;
+  for(const a of wave){const p=a.p;if(p.gk!=='pontifex'||p.air||p.wet||p.gtFrost||p.stag||p.down>0)continue;const t=a.target,d0=Math.sign(t.x-p.x)||p.face;let b=null;
+    for(const d of[d0,-d0]){b=pontSpot(p,d,t);if(b)break}if(!b)continue;
+    p.face=Math.sign(b.x-p.x)||p.face;builds.push({x:b.x,y:b.y,rot:b.rot,len:1,t:0});Object.assign(S.ev,{st:'span',at:0,focus:p});p.gtClaw=time;sfx('assemble');banner('The Pontifex',b.rot?'It raises a ramp':'It lays a bridge','#ff786a');return true}
+  return false}
+function pontSpot(p,d,t){let x=p.x,y=p.y;for(let i=0;i*2<RISEN.pontifex.look;i++){const nx=x+d*2;if(nx<30||nx>W-30)return null;let up=0;while(up<12&&isSolid(nx,y-up))up++;
+    if(up>=12){const gx=x+d*34,gy=y-27;if(t.y>y-30||gy<40)return null;return pontOk(gx,gy)?{x:gx,y:gy,rot:-d*.62}:null}// a face: a ramp up it
+    y-=up;let k=0;while(k<40&&!isSolid(nx,y+1+k))k++;
+    if(k>=40){const gx=nx+d*44,gy=y+3;return gy<sump-8&&pontOk(gx,gy)?{x:gx,y:gy,rot:0}:null}y+=k;x=nx}return null}
+const pontOk=(x,y)=>x>50&&x<W-50&&!girders.some(g=>Math.hypot(g.x-x,g.y-y)<40)&&!troopers.some(o=>o.alive&&Math.abs(o.x-x)<50&&o.y>y-2&&o.y-(o.bh||BH)<y+6);
 
 /* ---- the rush ---- */
 // it squares up to whoever is nearest as the enemy phase starts, and never during your turn
@@ -66,6 +92,7 @@ function risenTucked(a,t){const v=a.tuck.p,p=a.p;if(!risenDoor(v)||v.hp<=0||Math
 // their turn to strike has come: the Pavise shoves, the Thurifer is the weapon
 function risenStrike(e,a,p,t){e.st='hold';e.at=0;e.vic=null;if(!gtInReach(p,t))return;a.hit=true;e.vic=t;
   if(p.gk==='thurifer'){p.hp=0;killTrooper(p);return}
+  if(p.gk==='pontifex'){const Q=RISEN.pontifex;hurt(t,Q.hit);shove(t,p.face*Q.push,-90);sparks(t.x,t.y-11,8);risenSfx('door');shake=Math.min(10,shake+4);texts.push({x:p.x,y:p.y-50,txt:GT_FOES.pontifex.name,life:1.1,col:'#ff786a',small:true});return}
   const P=RISEN.pavise;hurt(t,P.bash);shove(t,p.face*P.push,P.lift);sparks(t.x,t.y-11,9);risenSfx('door');shake=Math.min(12,shake+6);
   texts.push({x:p.x,y:p.y-52,txt:GT_FOES.pavise.name,life:1.1,col:'#ff786a',small:true})}
 
@@ -79,7 +106,7 @@ function risenFall(t){risenGhost(t);
   if(t.gk==='thurifer'&&t.y<sump-3)projs.push({w:GT_CENSER,x:t.x+t.face*4,y:t.y-15,vx:t.face*18,vy:-60,owner:t,age:0,fuse:RISEN.thurifer.fuse,rest:false});
   return true}
 function risenCenser(p){const K=RISEN.thurifer,c=GT.cens&&GT.cens.turn===S.turnN?GT.cens:GT.cens={turn:S.turnN,n:0};if(++c.n>K.cap){sparks(p.x,p.y,12);return}
-  const near=troopers.filter(t=>t.alive&&t.hp>0&&t.team===GT.foe),was=near.map(t=>t.hp);explode(p.x,p.y,K.r,K.dmg,{col:[255,120,44],ring:[255,190,120]});const n=near.filter((t,i)=>was[i]-t.hp>=8).length;
+  const near=troopers.filter(t=>t.alive&&t.hp>0&&t.team===GT.foe),was=near.map(t=>t.hp);{HBY='censer';try{explode(p.x,p.y,K.r,K.dmg,{col:[255,120,44],ring:[255,190,120]})}finally{HBY=''}};const n=near.filter((t,i)=>was[i]-t.hp>=8).length;
   for(let i=0;i<K.fires;i++)fires.push({x:p.x+rnd(-K.r*.7,K.r*.7),y:p.y-rnd(2,10),vy:-rnd(40,130),air:true,life:rnd(5,8),tick:rnd(0,.5)});
   if(n&&typeof roseEvent==='function')roseEvent('censer',{x:p.x,y:p.y,n})}// n: how many of its own it caught
 
@@ -176,6 +203,12 @@ RZA.peon=p=>{const w=p.f!=null,run=p.a==='run',c=w?Math.cos(p.f):0,s=w?Math.sin(
   rzPart(()=>{const ux=kN[2]-kN[0],uy=kN[3]-kN[1],n=Math.hypot(ux,uy)||1,q=[kN[0]+ux*.72,kN[1]+uy*.72];rzLimb(q[0]-uy/n*3.4,q[1]+ux/n*3.4,1.2,q[0]+uy/n*3.4,q[1]-ux/n*3.4,1.2,RZM.iron)});
   if(!air&&!haul&&!wind)rzPart(()=>rzChain(kN[0]+(kN[2]-kN[0])*.7-2,kN[1]+(kN[3]-kN[1])*.7+3,kN[2]-6-c*3,Math.min(-1,kN[3]+7),0),0);
   if(cl===0||cl===1)rzPart(()=>{for(const o of[0,4,8]){const r=31-o;for(let a=(cl?-.55:-1.15);a<(cl?.45:-.2);a+=.03)rzp(-2+Math.cos(a)*r,-24+Math.sin(a)*r,o===4?36:31)}},0)};
+
+// Pontifex: a Peon's bones under a yoke, an iron girder roped across its back as long as it is tall, a lamp swinging off the end
+RZA.pontifex=p=>{RZA.peon(p);const w=p.f!=null,s=w?Math.sin(p.f):0,run=p.a==='run',cl=p.a==='claw'||p.a==='wind',by=(w?-Math.abs(s)*1.6:p.b*.8),sy=-40+by+(run?2:0)-(cl?3:0),tl=(run?-.1:.12)+(p.a==='flinch'?.2:0)+(p.a==='air'?.35:0),X=-3,at=(u,v)=>[X+u,sy+v-u*tl];
+  rzPart(()=>{for(let u=-27;u<=27;u++){const a=at(u,0);for(let v=0;v<8;v++){const c=v===0?25:v===1?24:v===6?23:v===7?22:((u+60)%9<2||Math.abs(((u+60)%9)-5.5)<Math.abs(v-3.5)*.9+.6?23:1);rzp(a[0],a[1]+v,c)}}});
+  rzPart(()=>{for(const u of[-8,6]){const a=at(u,-1);rzr(a[0],a[1],3,11,20);rzr(a[0],a[1],1,11,18)}for(const u of[-22,-13,14,23]){const a=at(u,3);rzr(a[0],a[1],2,2,33)}},0);
+  const q=at(26,8),sw=Math.round(Math.sin((p.f||0)+p.b)*2);rzPart(()=>{rzChain(q[0],q[1],q[0]+sw,q[1]+6,0);rzr(q[0]+sw-2,q[1]+7,5,6,22);rzr(q[0]+sw-1,q[1]+8,3,4,35);rzp(q[0]+sw,q[1]+9,37)})};
 
 // Acolyte: upright, narrow, a tall hood bent back at the tip. The long gun is a separate pose laid over this (RZA.gun)
 RZA.acolyte=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-Math.abs(s)*1.4:p.b*.6,air=p.a==='air',fl=p.a==='flinch',ln=fl?-3:w?1.5:0;
@@ -325,7 +358,7 @@ function rzFrame(kind,p){const k=kind+JSON.stringify(p);let f=RZF.get(k);if(!f)R
 /* ==== 5. drawing ==== */
 const RZV=new WeakMap(),RZT=new Map();let RZG=[],RZGLOW=null;
 function risenOn(t){return !S.train&&!!t.risen&&!t.warden&&!!RZA[t.gk]}
-const RZTOP={peon:23,acolyte:31,pavise:36,thurifer:33,prior:46};// how tall each one looks, in world px, for the tags
+const RZTOP={pontifex:29,peon:23,acolyte:31,pavise:36,thurifer:33,prior:46};// how tall each one looks, in world px, for the tags
 function rzGlow(){if(RZGLOW)return RZGLOW;const c=RZGLOW=mk(33,33),g=c.getContext('2d'),q=g.createRadialGradient(16.5,16.5,0,16.5,16.5,16);q.addColorStop(0,'rgba(255,120,50,.42)');q.addColorStop(.3,'rgba(255,92,30,.15)');q.addColorStop(1,'rgba(255,70,20,0)');g.fillStyle=q;g.fillRect(0,0,33,33);return c}
 // a rim mask in the colour of the light that catches it (colours are rounded so few are ever needed)
 function rzTint(m,c){const q=c.map(v=>Math.min(255,(v>>5<<5)+24)),k=q.join();let M=RZT.get(m);if(!M){if(RZT.size>700)RZT.clear();RZT.set(m,M=new Map())}let o=M.get(k);if(!o){o=mk(m.width,m.height);const g=o.getContext('2d');g.drawImage(m,0,0);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${k})`;g.fillRect(0,0,o.width,o.height);M.set(k,o)}return o}
@@ -335,9 +368,10 @@ function rzPose(t,v){const K=t.gk,b=Math.round(Math.sin(time*1.7+v.ph)*2)/2,gun=
   const hit=HITFX.get(t),since=t.gtClaw!==undefined?time-t.gtClaw:9,flung=(t.air||t.skid)&&t.knocked||t.down>0;
   if(K==='pavise'){P.d=t.sh||0;P.up=risenDoor(t)?1:0}
   if(flung||t.air||t.wet){P.b=0;P.a='air';P.i=t.down>0?0:Math.floor(time*(flung?9:4)+v.ph)%4}
+  else if(t.gtLeap){P.b=0;P.a='air';P.i=Math.floor(time*8)%4}
   else if(t.gtClimb){P.b=0;P.a='haul';if(Math.floor(time*7)%2)P.b=1}
   else if(t.gtWind){P.b=0;P.a=K==='thurifer'?'run':'wind';if(K==='thurifer')P.f=0}
-  else if(since>=0&&since<.33&&K!=='thurifer'){P.b=0;P.a=K==='pavise'?'bash':'claw';if(K==='peon')P.i=Math.min(2,Math.floor(since/.11))}
+  else if(since>=0&&since<.33&&K!=='thurifer'){P.b=0;P.a=K==='pavise'?'bash':'claw';if(K==='peon'||K==='pontifex')P.i=Math.min(2,Math.floor(since/.11))}
   else if(hit!==undefined&&time-hit>=0&&time-hit<.2){P.b=0;P.a='flinch'}
   else if(t.moving){P.b=0;P.f=Math.round((((t.anim||0)%6.2832)+6.2832)%6.2832/.7854)%8*.7854;if(rush&&K!=='pavise')P.a='run'}
   let over=null;if(gun&&!(P.a==='air')){const act=t===S.active,to=act?clamp(t.aim??0,-1.5,1.45):.12,k=1-Math.exp(-(FRAME_DT||.016)*(act?30:5));v.aim+=(to-v.aim)*k;over=[gun,{a:Math.round(v.aim*10)/10}]}
@@ -360,7 +394,7 @@ const RZRISE=.95;// seconds the hauling-up takes to look finished (they're solid
 function risenDraw(t){const v=rzState(t),k=scale*DPR*PX;let rise=1;
   if(t.gin<1&&v.r0===null)v.r0=time;if(v.r0!==null){rise=(time-v.r0)/RZRISE;if(rise>=1||rise<0){v.r0=null;rise=1}}
   const[K,P,over]=rzPose(t,v),A=animPose(t),LT=lightOn(t),hit=HITFX.get(t),fl=hit!==undefined&&time-hit>=0&&time-hit<.08?.55:0;
-  if(rise<1&&K==='peon'){P.b=0;P.a='haul';delete P.f}
+  if(rise<1&&(K==='peon'||K==='pontifex')){P.b=0;P.a='haul';delete P.f}
   const f=rzFrame(K,P),bob=t.wet?Math.sin(time*2.4+t.x)*1.2:0,sq=Math.max(t.sq||0,A.sq*.6);
   ctx.save();ctx.translate(t.x,t.y+1+bob);if(A.tilt){ctx.translate(0,-10*Math.min(1,Math.abs(A.tilt)));ctx.rotate(A.tilt);ctx.translate(0,10*Math.min(1,Math.abs(A.tilt)))}ctx.scale(t.face*PX*A.sx*(1+sq*.16),PX*(1-sq*.22));
   const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=k<.95;if(k<.95)ctx.imageSmoothingQuality='high';
@@ -405,6 +439,7 @@ function risenOmen(o,k){if(!risenOn(o))return false;const z=PX*k,wet=risenWetAt(
 const RZSIGN={peon:['x..x..x..','xx.xx.xx.','.x..x..x.','.xx.xx.xx','..x..x..x','..x..x..x','.xxxxxxx.','.xxxxxx..','..xxxx...'],
   acolyte:['.........','.........','xx......x','xxxxxxxxx','xxxxxxxxx','.xx.x....','.xx......','xx.......','.........'],
   pavise:['...xxx...','..xxxxx..','.xxxxxxx.','.xx.x.xx.','.xx.x.xx.','.xxxxxxx.','.xxxxxxx.','.xxxxxxx.','.xxxxxxx.'],
+  pontifex:['.........','x.......x','xx.....xx','xxxxxxxxx','.xxxxxxx.','.x.x.x.x.','.x.x.x.x.','xx.x.x.xx','.........'],
   thurifer:['...x.....','....x....','...x.....','....x....','..xxxxx..','.xx.x.xx.','.x.x.x.x.','.xxxxxxx.','..xxxxx..'],
   prior:['..xxx.x..','.x.....x.','x......xx','x.......x','x.......x','x.......x','x.......x','.x.....x.','..xxxxx..']};
 const RZGL={};function rzGlyph(k){if(RZGL[k])return RZGL[k];const R=RZSIGN[k],c=mk(11,11),g=c.getContext('2d'),a=v2px(R,{x:'#07090f'}),b=v2px(R,{x:RISEN.col});for(const[x,y]of[[0,1],[2,1],[1,0],[1,2]])g.drawImage(a,x,y);g.drawImage(b,1,1);return RZGL[k]=c}

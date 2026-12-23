@@ -25,3 +25,9 @@ body.esc #glass,body.esc #glassGlow,body.labgod #glass,body.labgod #glassGlow,bo
 @media (max-height:480px){#hud .trow{width:70px;height:70px}#glass{width:70px;height:70px}#timer{font-size:16px}#mirCue{top:calc(env(safe-area-inset-top,0px) + 92px)}#feats{top:calc(env(safe-area-inset-top,0px) + 124px)}}
 #timer .ui-digit-slot{height:1em;width:.62em}#timer .ui-digit{line-height:1}
 #bFire.amen{color:#10131b!important;background:#e2b04a!important;border-color:#ffe9a8!important}
+
+/* Consecrate: under the window, beside the Miracle's name. Four panes for this turn's shot */
+#consCue{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 172px);z-index:6;border:0;background:none;color:#ffd98a;font:600 14px/1.2 var(--rd,'Chakra Petch',monospace);padding:9px 14px;min-height:40px;text-shadow:0 0 5px #04050a,0 0 3px #04050a,1px 1px 0 #04050a;cursor:pointer;white-space:pre}
+#consCue[hidden]{display:none}#consCue.low{margin-top:42px}
+#consCue.on{color:#fff3cf;pointer-events:none}
+@media (max-width:640px){#consCue{top:calc(env(safe-area-inset-top,0px) + 118px)}}@media (max-height:480px){#consCue{top:calc(env(safe-area-inset-top,0px) + 92px)}}

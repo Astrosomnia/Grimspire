@@ -475,6 +475,12 @@ body.esc #glass,body.esc #glassGlow,body.labgod #glass,body.labgod #glassGlow,bo
 @media (max-height:480px){#hud .trow{width:70px;height:70px}#glass{width:70px;height:70px}#timer{font-size:16px}#mirCue{top:calc(env(safe-area-inset-top,0px) + 92px)}#feats{top:calc(env(safe-area-inset-top,0px) + 124px)}}
 #timer .ui-digit-slot{height:1em;width:.62em}#timer .ui-digit{line-height:1}
 #bFire.amen{color:#10131b!important;background:#e2b04a!important;border-color:#ffe9a8!important}
+
+/* Consecrate: under the window, beside the Miracle's name. Four panes for this turn's shot */
+#consCue{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 172px);z-index:6;border:0;background:none;color:#ffd98a;font:600 14px/1.2 var(--rd,'Chakra Petch',monospace);padding:9px 14px;min-height:40px;text-shadow:0 0 5px #04050a,0 0 3px #04050a,1px 1px 0 #04050a;cursor:pointer;white-space:pre}
+#consCue[hidden]{display:none}#consCue.low{margin-top:42px}
+#consCue.on{color:#fff3cf;pointer-events:none}
+@media (max-width:640px){#consCue{top:calc(env(safe-area-inset-top,0px) + 118px)}}@media (max-height:480px){#consCue{top:calc(env(safe-area-inset-top,0px) + 92px)}}
 /* END V2CSS:rose */
 
 
@@ -4010,7 +4016,7 @@ function shove(o,vx,vy){if(!o.alive||o.warden)return;if(S.cfg&&S.cfg.gaunt){cons
   if(o.vy<-70){o.air=true;o.skid=false;o.y-=1}
   else if(Math.abs(o.vx)>28){o.skid=true;o.vy=0;if(Math.abs(o.vx)>150){o.down=Math.max(o.down||0,.7);o.downDir=Math.sign(o.vx)}}
   else{o.vx=0;o.vy=0}}
-function hurt(t,d,soft){if(d<=0||!t.alive)return;if(t.warden){t.wdHit=time;if(wardenPartHit(t,d))d=Math.max(1,Math.round(d*WARDEN.part.armour));if(t.wdRage)d=Math.round(d*WARDEN.rage.dmgK)}if(S.cfg&&S.cfg.gaunt){d=gtDmg(t,d);if(d<=0)return}if((NS.labTestOn||S.train==='free')&&t===troopers[0])return;/* (15 Dec, Jarred) building-lab god mode */const was=t.hp;t.hp=Math.max(0,t.hp-d);HITFX.set(t,time);statHurt(t,was-t.hp);roseHurt(t,was-t.hp,d);if(was>0&&t.hp===0){slowmo(1.4);statKill(t)}sfx('clank');
+function hurt(t,d,soft){if(d<=0||!t.alive)return;if(t.warden){t.wdHit=time;if(wardenPartHit(t,d))d=Math.max(1,Math.round(d*WARDEN.part.armour));if(t.wdRage)d=Math.round(d*WARDEN.rage.dmgK)}if(S.cfg&&S.cfg.gaunt){d=gtDmg(t,d);if(d<=0)return}d=consDmg(t,d);if(S.mir){d=mirCap(t,d);if(d<=0)return}if((NS.labTestOn||S.train==='free')&&t===troopers[0])return;/* (15 Dec, Jarred) building-lab god mode */const was=t.hp;t.hp=Math.max(0,t.hp-d);HITFX.set(t,time);statHurt(t,was-t.hp);roseHurt(t,was-t.hp,d);if(was>0&&t.hp===0){slowmo(1.4);statKill(t)}sfx('clank');
   if(!soft&&!S.train&&!S.esc&&t===S.active&&(S.phase==='aim'||S.phase==='retreat')){if(S.phase==='aim')texts.push({x:t.x,y:t.y-58,txt:'Turn lost',life:1.6,col:BONE,small:true});S.phase='end';S.charging=false;S.jet=null;S.wait=0}const prev=texts.find(x=>x.who===t&&x.life>.85);if(prev){prev.dmg+=d;prev.txt='-'+prev.dmg;prev.life=1.5}else texts.push({x:t.x,y:t.y-38,txt:'-'+d,life:1.5,col:TEAM[t.team].col,who:t,dmg:d})}
 function deathCam(x,y,d=1.7){S.deathCam={x:clamp(x,20,W-20),y:Math.min(y,sump-10),t:d}}
 const SEWERS_ON=!/(^#|&)nosewers\b/.test(location.hash),SEWER_CHANCE=1,SEW_ROOF=60,DEATH_HOLD=3.2,DEATH_LINGER=1.2;// the hold counts down only once the grave is up (Jarred 12 Nov: the camera left before it rose) // a killed trooper keeps the camera through their last act and the grave rising (grave at 1.75 s)
@@ -4218,7 +4224,7 @@ function launch(){
     S.moved=true;S.charge=0;sfx('launch');finish();S.mobile=true;S.rb=2;return}
   if(w.kind==='grapnel'){t.lastPow[w.id]=S.charge;{let[hx,hy]=hand(t);{const m=relicPoint(t,'w_grapnel',[22,8]);if(m&&!isSolid(m[0],m[1])&&segClear(hx,hy,m[0],m[1])){hx=m[0];hy=m[1]}}S.hook={x:hx,y:hy,vx:dx*sp+(t.air?t.vx*.5:0),vy:dy*sp+(t.air?t.vy*.5:0),age:0,owner:t,pv:[],Lc:null,st:'fly'}}S.moved=true;S.charging=false;S.charge=0;sfx('rope');updWeapUI();return}
   useAmmo(w);t.lastPow[w.id]=S.charge;if(w.ammo<0){S.lastAtk[S.team]=w.id;t.atk=w.id};
-  projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false});if(S.cfg&&S.cfg.gaunt&&GT){const q=projs[projs.length-1];if(q.w.id==='mortar'&&gtMine(q.owner)){const m=gtGet('mortar','plumb');if(m)q.gtWind=gtVal('mortar',m)}if(GT_MODS[q.w.id]&&gtMine(q.owner)){const m=gtGet(q.w.id,'seeker');if(m)q.gtSeek={turn:gtVal(q.w.id,m),t:null,done:false}}gtTwin(q)}amenArm(projs.filter(q=>q.owner===t).pop());S.moved=true;
+  projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false});if(S.cfg&&S.cfg.gaunt&&GT){const q=projs[projs.length-1];if(q.w.id==='mortar'&&gtMine(q.owner)){const m=gtGet('mortar','plumb');if(m)q.gtWind=gtVal('mortar',m)}if(GT_MODS[q.w.id]&&gtMine(q.owner)){const m=gtGet(q.w.id,'seeker');if(m)q.gtSeek={turn:gtVal(q.w.id,m),t:null,done:false}}gtTwin(q)}amenArm(projs.filter(q=>q.owner===t).pop());if(consOn())for(const q of projs)if(q.owner===t)q.bl=1;S.moved=true;
   muzzle(ox,oy,TEAM[t.team].col);sfx('launch');S.charge=0;finish();if(w.kind==='grenade')S.mobile=true;
 }
 function ray(t,ox,oy,dx,dy,len,ignore){let x=ox,y=oy;
@@ -4287,8 +4293,8 @@ function fabValid(){const t=S.active,b=S.target;if(!t||!b)return false;if(Math.h
   for(const o of troopers){if(!o.alive)continue;for(const oy of[o.y-2,o.y-12,o.y-22]){const dx=o.x-b.x,dy=oy-b.y,lx=dx*c+dy*s,ly=-dx*s+dy*c;if(Math.abs(lx)<48*(S.span||1)+6&&Math.abs(ly)<12)return false}}
   return b.y<sump-6}
 function explode(x,y,r,dmg,o={}){
-  if(S.esc)escCrack(x,y,r);if(AMK){r*=RW.amen.r;dmg=Math.round(dmg*RW.amen.dmg)}
-  if(S.cfg&&S.cfg.gaunt&&gtBlessed()){r*=GT_W.blessed;dmg=Math.round(dmg*GT_W.blessed)}
+  if(S.esc)escCrack(x,y,r);
+  if(S.cfg&&S.cfg.gaunt&&gtBlessed()&&HBY!=='censer'){r*=GT_W.blessed;dmg=Math.round(dmg*GT_W.blessed)}
   if(GT_SHOT){r*=GT_SHOT.r;dmg=Math.round(dmg*GT_SHOT.d)}
   if(!(GT_SHOT&&GT_SHOT.nocarve))carve(x,y,S.cfg&&S.cfg.gaunt&&GT&&GT.oath==='sanctity'&&S.active&&S.active.team===GT.me?r*GT_OATHW.sanctity.carve:r,true,true);
   // blast: full damage inside ~1.2r. Shockwave: shoves out to ~2.6r, with a sting of damage just past the blast edge
@@ -4950,7 +4956,7 @@ function updProjs(dt){
         p.y=ny;if(b.d>=200&&armed){detonate(p);done=true;break}}/* (13 Nov, Jarred) arms after 0.5 s of drilling: till then it just keeps boring */
       if(done){projs.splice(i,1);continue}
       carveLine(p.x,y0-6,p.x,p.y-6,6,'rgba(20,10,6,.9)');if(Math.random()<.6)sparks(p.x,p.y-4,1);continue}
-    p.vy+=G*dt;if(p.w.wind)p.vx+=windAcc()*dt*(p.gtWind??1);if(p.gtSeek)gtSeekStep(p,dt);amenStep(p);
+    p.vy+=G*dt;if(p.w.wind)p.vx+=windAcc()*dt*(p.gtWind??1);if(p.gtSeek)gtSeekStep(p,dt);amenStep(p);amenLate(p,dt);
     const n=Math.max(1,Math.ceil(Math.hypot(p.vx,p.vy)*dt/2));let dead=false;
     for(let k=0;k<n;k++){const nx=p.x+p.vx*dt/n,ny=p.y+p.vy*dt/n;
       if(ny>=sump&&nx>=0&&nx<=W){p.x=nx;p.y=sump;fizzle(p);dead=true;break}
@@ -5054,7 +5060,7 @@ function exposure(P,foes){let e=0;for(const f of foes){const d=Math.hypot(f.x-P.
 function aiErr(dist){const D=aiD(),f=Math.random()<D.fumble?AIX.fumbleK:1;return{aim:(AIX.aim0+AIX.aimPer*dist)*f*D.aimK,pow:(AIX.pow0+AIX.powPer*dist)*f*D.aimK}}
 function los(ax,ay,bx,by){const n=Math.hypot(bx-ax,by-ay)/3|0;for(let i=4;i<n;i++)if(isSolid(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return false;return true}
 function simShell(t,face,a,p,speed=900,wind=true){
-  const dx=Math.cos(a)*face,dy=Math.sin(a);let x=t.x+dx*13,y=t.y-12+dy*13,vx=dx*speed*p,vy=dy*speed*p;const dt=1/60;
+  const dx=Math.cos(a)*face,dy=Math.sin(a);let x=SIMO?SIMO[0]:t.x+dx*13,y=SIMO?SIMO[1]:t.y-12+dy*13,vx=dx*speed*p,vy=dy*speed*p;const dt=1/60;
   for(let s=0;s<330;s++){vy+=G*dt;if(wind)vx+=windAcc()*dt;const n=Math.ceil(Math.max(Math.abs(vx),Math.abs(vy))*dt/3)||1;
     for(let k=0;k<n;k++){x+=vx*dt/n;y+=vy*dt/n;if(x<-50||x>W+50||y>=sump)return null;if(isSolid(x,y))return{x,y};
       if(s>2)for(const o of troopers)if(o.alive&&o!==t&&Math.abs(o.x-x)<6+(o.bw||0)&&y>o.y-(o.bh||BH)&&y<o.y+1)return{x,y}}}
@@ -5070,7 +5076,7 @@ function simPod(t,face,a){const dx=Math.cos(a)*face,dy=Math.sin(a);let x=t.x+dx*
    1/60 steps, 2 px substeps, grates let it through, troopers bounce it (gBounce). The old 1/30, 3 px version mispredicted every
    bounce, so banked throws looked perfect on paper and landed somewhere else. Each fuse second also reports the risky bounces so far (walls, ceilings, anything heading back). */
 function simGrenade(t,face,a,p,speed){
-  const dx=Math.cos(a)*face,dy=Math.sin(a),q={x:t.x+dx*13,y:t.y-12+dy*13,vx:dx*speed*p,vy:dy*speed*p,owner:t,age:0,rest:false},dt=1/60,out={};let bn=0;
+  const dx=Math.cos(a)*face,dy=Math.sin(a),q={x:SIMO?SIMO[0]:t.x+dx*13,y:SIMO?SIMO[1]:t.y-12+dy*13,vx:dx*speed*p,vy:dy*speed*p,owner:t,age:0,rest:false},dt=1/60,out={};let bn=0;
   for(let s=1;s<=300;s++){q.age+=dt;
     if(s%60===0)out[s/60]={x:q.x,y:q.y,bn};
     if(q.rest){if(solidP(q.x,q.y+2))continue;q.rest=false}
@@ -5120,6 +5126,23 @@ function spotRisk(P){let r=0;for(const z of zones)if(Math.hypot(P.x-z.x,P.y-8-z.
   for(const b of barrels)if(b.alive&&Math.hypot(b.x-P.x,b.y-P.y)<42)r+=12;
   if(P.y>sump-6)return 999;return r}
 function crateVal(t,P){let v=0;for(const c of P.crates)v+=c.type==='heavy'?26:c.type==='arms'?18:c.type==='tool'?12:(18+Math.max(0,100-t.hp)*.4);return v}
+/* (24 Dec, Jarred: "these are STILL throwing random grenades backwards") three rules, all of them hard:
+   1. nobody faces away from everyone they're fighting to lob or throw; 2. a throw that comes down behind the thrower is never a plan;
+   3. the shot actually fired, wobble included, is flown once more before it leaves the hand. If it would come back, land at their own
+   feet, or go off nowhere near anybody, the wobble shrinks until it doesn't, and failing that they shoot straight or hold. */
+let SIMO=null;// the real barrel, when a check needs it
+const aiSide=(P,foes,face)=>foes.some(e=>(e.x-P.x)*face>-26);
+function aiThrowOk(t,w,face,a,p,fuse,near){const f0=t.face,a0=t.aim,w0=S.weapon[t.team];t.face=face;t.aim=a;S.weapon[t.team]=w.id;const g=origin(t);t.face=f0;t.aim=a0;S.weapon[t.team]=w0;SIMO=[g[0],g[1]];let o;try{o=w.kind==='grenade'?simGrenade(t,face,a,p,w.speed)[fuse||3]:simShell(t,face,a,p,w.speed,!!w.wind)}finally{SIMO=null}
+  if(!o||(o.x-t.x)*face<6)return false;
+  const own=Math.hypot(o.x-t.x,o.y-(t.y-11));if(own<w.r*1.25+8)return false;if(w.kind!=='grenade'&&!near)return true;return foesOf(t).some(e=>Math.hypot(e.x-o.x,e.y-11-o.y)<w.r*(near||3))}
+function aiFallback(t){const e=nearestFoe(t,foesOf(t));if(!e)return{w:'mortar',face:t.face,aim:-.8,power:.6,P:{x:t.x}};const A=aimAt(t,e);
+  return los(t.x,t.y-12,e.x,e.y-11)?{w:'rail',face:A.face,aim:A.aim,target:e,P:{x:t.x},s:0}:{w:'mortar',face:A.face,aim:-1.05,power:clamp(Math.sqrt(A.d/1100),.3,.9),P:{x:t.x},s:0}}
+// true if there is something sane to fire; pl is corrected in place
+function aiCheckThrow(t,pl,aim0,pow0){const w=WP[pl.w];if(!w||!(w.kind==='grenade'||w.kind==='shell')||pl.path||t.warden)return true;
+  for(const k of[1,.55,.25,0]){const a=aim0+(pl.aim-aim0)*k,p=pow0+(pl.power-pow0)*k;if(aiThrowOk(t,w,pl.face,a,p,pl.fuse,w.kind==='grenade'?3:0)){pl.aim=a;pl.power=p;return true}}
+  const e=nearestFoe(t,foesOf(t));if(!e)return false;const A=aimAt(t,e);if((!t.kit||t.kit.includes('rail'))&&A.d<720&&los(t.x,t.y-12,e.x,e.y-11)){pl.w='rail';pl.face=A.face;pl.aim=A.aim;pl.target=e;pl.fuse=0;S.weapon[S.team]='rail';S.shots=WP.rail.shots||1;updWeapUI();return true}
+  for(const a of[-1.2,-1,-.8])for(let p=.35;p<=1;p+=.05){const m=WP.mortar;if(aiThrowOk(t,m,A.face,a,p,0,4)){pl.w='mortar';pl.face=A.face;pl.aim=a;pl.power=p;pl.fuse=0;S.weapon[S.team]='mortar';updWeapUI();return true}}
+  return false}
 function* planGen(t,quick){
   const sx=t.x,sy=t.y,foes=foesOf(t);if(!foes.length)return null;
   const ch=!!(t.gtFrost&&S.cfg?.gaunt),pMax=ch?GT_CHILL.power:1;
@@ -5129,6 +5152,7 @@ function* planGen(t,quick){
   let best=null,bestNH=null,chip=null;const cands=[];const consider=(c,P,extra)=>{
     // The shared planner also proposes melee weapons. An Effigy can only fire its own kit.
     if(t.gk&&!t.kit.includes(c.w))return;
+    if((WP[c.w].kind==='grenade'||WP[c.w].kind==='shell')&&c.face){const n=nearestFoe(P,foes);if(n&&(n.x-P.x)*c.face<-20&&Math.abs(n.x-P.x)<420)c.s-=14;/* turning your back on the nearest of them has to be worth it */}
     c.s+=extra;c.P=P;cands.push(c);if(!best||c.s>best.s)best=c;if(WP[c.w].ammo<0&&(!bestNH||c.s>bestNH.s))bestNH=c};
   // Rapture doesn't care where you stand either: worth it when it takes more of them than of us
   if(hasAmmo(WP.rapture)){const acc=newAcc();let n=0;for(const o of troopers)if(o.alive&&o.hp>0&&o.hp<=WP.rapture.hp){hitEst(acc,o,t,o.hp,0);n++}if(n)consider({w:'rapture',s:scoreAcc(acc,true)},spots[0],0)}
@@ -5141,7 +5165,7 @@ function* planGen(t,quick){
     const art=(id,speed,wind,r,dmg,heavy)=>{let b=null;const tryIt=(face,a,p)=>{const hit=simShell(t,face,a,p,speed,wind);if(!hit)return;const acc=newAcc();estBlast(acc,hit.x,hit.y,r,dmg,t);
         const sc=scoreAcc(acc,heavy);if(!b||sc>b.s)b={w:id,face,aim:a,power:p,s:sc,hx:hit.x,hy:hit.y};
         if(id==='mortar'&&acc.sf===0&&acc.al===0){let nd=1e9;for(const e of foes)nd=Math.min(nd,Math.hypot(e.x-hit.x,(e.y-11)-hit.y));if(!chip||nd<chip.nd)chip={w:id,face,aim:a,power:p,s:sc,hx:hit.x,hy:hit.y,nd,P,dang:drowns(P,fl)}}};
-      for(const face of[-1,1])for(let a=-1.45;a<=.5;a+=.16)for(let p=.32;p<=pMax+.001;p+=.11)tryIt(face,a,p);
+      for(const face of[-1,1])if(aiSide(P,foes,face))for(let a=-1.45;a<=.5;a+=.16)for(let p=.32;p<=pMax+.001;p+=.11)tryIt(face,a,p);
       if(b){const b0=b;for(let da=-.08;da<=.081;da+=.04)for(let dp=-.06;dp<=.061;dp+=.03)tryIt(b0.face,b0.aim+da,clamp(b0.power+dp,.1,pMax))}
       if(b)consider(b,P,extra)};
     art('mortar',900,true,40,48,false);t.x=sx;t.y=sy;yield;t.x=P.x;t.y=P.y;
@@ -5149,10 +5173,10 @@ function* planGen(t,quick){
     // grenades: one simulated throw gives landing spots for every fuse length
     /* (18 Dec) grenades: score each throw by where it bursts, minus a little per bounce before then and a lot for a bank that
        comes back behind the thrower; then keep the best throw that still works a hair off (aim/power wobble), not a knife-edge one */
-    const gren=(id,speed,r,dmg,heavy)=>{const all=[],at=(face,a,p,f)=>{const o=simGrenade(t,face,a,p,speed)[f];if(!o)return -999;const acc=newAcc();estBlast(acc,o.x,o.y-3,r,dmg,t);
+    const gren=(id,speed,r,dmg,heavy)=>{const all=[],at=(face,a,p,f)=>{const o=simGrenade(t,face,a,p,speed)[f];if(!o||(o.x-t.x)*face<4)return -999;const acc=newAcc();estBlast(acc,o.x,o.y-3,r,dmg,t);
         return scoreAcc(acc,heavy)-o.bn*AIG.bounce-((o.x-t.x)*face<-AIG.backD?AIG.back:0)+(f>=3?3:0)};
-      for(const face of[-1,1])for(let a=-1.3;a<=.4;a+=.21)for(let p=.3;p<=pMax+.001;p+=.17){
-        const o=simGrenade(t,face,a,p,speed);for(const f in o){const acc=newAcc();estBlast(acc,o[f].x,o[f].y-3,r,dmg,t);
+      for(const face of[-1,1])if(aiSide(P,foes,face))for(let a=-1.3;a<=.4;a+=.21)for(let p=.3;p<=pMax+.001;p+=.17){
+        const o=simGrenade(t,face,a,p,speed);for(const f in o){if((o[f].x-t.x)*face<4)continue;const acc=newAcc();estBlast(acc,o[f].x,o[f].y-3,r,dmg,t);
           const sc=scoreAcc(acc,heavy)-o[f].bn*AIG.bounce-((o[f].x-t.x)*face<-AIG.backD?AIG.back:0)+(+f>=3?3:0);all.push({w:id,face,aim:a,power:p,fuse:+f,s:sc,hx:o[f].x,hy:o[f].y})}}
       all.sort((x,y)=>y.s-x.s);let b=null;
       for(const c of all.slice(0,AIG.top)){if(c.s<=AIX.weak)break;let m=0;for(const[da,dp]of AIG.jit)m+=at(c.face,c.aim+da,clamp(c.power+dp,.1,1),c.fuse);c.s=Math.min(c.s,c.s*.8+m/AIG.jit.length*.2);if(!b||c.s>b.s)b=c}
@@ -5289,13 +5313,13 @@ function aiJet(t,dt){const j=S.jet,T=AI.plan&&AI.plan.jet;j.age+=dt;if(!T){S.jet
   if(j.fuel<=0){S.jet=null;S.weapon[S.team]=S.lastAtk[S.team];S.shots=gtShots(curW());updWeapUI();AI.stage='replan'}
   else if(!t.air&&j.age>.4&&!thrust){j.parked=true;t.vx=0;AI.stage='replan'}}
 function aiUpdate(dt){if(S.rose&&S.phase==='aim'&&roseAI())return;
-  const t=S.active;AI.t+=dt;if(risenRusher(t)){S.phase='end';S.wait=.65;return}if(t.warden){wardenAI(t,dt);return}
+  const t=S.active;AI.t+=dt;if(risenRusher(t)){S.phase='end';S.wait=.4;return}if(t.warden){wardenAI(t,dt);return}
   if(AI.stage===0&&t.wet){AI.sw=AI.sw||{dir:landDir(t),t:0,x:t.x};AI.sw.t+=dt;swim(t,AI.sw.dir,dt);
     if(AI.sw.t>.5&&Math.abs(t.x-AI.sw.x)<.5&&t.wet){jump(t);AI.sw.t=0}AI.sw.x=t.x;if(AI.sw.t<4&&t.wet)return;AI.sw=null;AI.t=0}
-  if(AI.stage===0){if(AI.t>(t.gk?.18:.5)){AI.gen=planGen(t,!!t.gk&&S.stag);AI.stage='think'}return}
+  if(AI.stage===0){if(AI.t>(t.gk?.6:.5)){AI.gen=planGen(t,!!t.gk&&S.stag);AI.stage='think'}return}
   if(AI.stage==='think'){const t0=performance.now();let slices=0;
     // Ascent AI gets fixed work per simulation tick, independent of the device's clock.
-    while(t.gk?slices++<2:performance.now()-t0<7){const r=AI.gen.next();if(r.done){AI.plan=r.value||{w:'mortar',face:t.face,aim:-.8,power:.6,P:{x:t.x}};
+    while(t.gk?slices++<2:performance.now()-t0<7){const r=AI.gen.next();if(r.done){AI.plan=r.value||aiFallback(t);
         // a swap is worth a look when we have swaps left and nothing here is already a kill-or-big-hit
         if(!S.moved&&!AI.swapLooked&&S.swapsLeft&&S.swapsLeft[S.team]>0&&AI.plan.s<AIF.big+30&&Math.random()<aiD().swapP&&troopers.some(o=>o.alive&&o!==t&&o.team===t.team)){AI.swapLooked=true;AI.sgen=swapGen(t,AI.plan.s||0);AI.stage='swapthink';break}
         AI.stage='walk';AI.t=0;AI.stuck=0;break}}return}
@@ -5318,13 +5342,14 @@ function aiUpdate(dt){if(S.rose&&S.phase==='aim'&&roseAI())return;
       if(pl.w==='jet'){if(AI.jetted||S.usedJet||!hasAmmo(WP.jet)){AI.replanned=true;AI.gen=planGen(t,true);AI.stage='think';return}AI.jetted=true;S.weapon[S.team]='jet';updWeapUI();tryFire();S.moved=true;AI.stage='jet';AI.t=0;return}
       if(pl.w==='fab'){S.weapon[S.team]='fab';S.span=1;S.rot=0;S.target={x:pl.build.x,y:pl.build.y};updWeapUI();if(fabValid()){tryFire();AI.stage='replan';AI.t=0;return}/* (21 Dec) the Fabricator no longer ends the turn: plan an attack after it */S.target=null;pl.w='rail'}
       const chg=S.weapon[S.team]!==pl.w;S.weapon[S.team]=pl.w;S.shots=WP[pl.w].shots||1;updWeapUI();AI.stage=chg?'arm':'aim';AI.t=0}return}
-  if(AI.stage==='arm'){if(AI.t>(t.gk?.3:AIP.arm)){AI.stage='aim';AI.t=0}return}
+  if(AI.stage==='arm'){if(AI.t>(t.gk?.95:AIP.arm)){AI.stage='aim';AI.t=0}return}
   if(AI.stage==='jet'||AI.stage==='done')return;
   if(AI.stage==='aim'){
     if(pl.aim===undefined){pl.aim=t.aim;pl.face=t.face}
     if(pl.target&&pl.target.alive&&['rail','scatter','bolter','las','flamer','minigun'].includes(pl.w)){const A=aimAt(t,pl.target);pl.face=A.face;pl.aim=pl.w==='flamer'?clamp(A.aim-.12,-1.5,1.4):A.aim}
     if(!AI.noised){AI.noised=true;const tx=pl.target?pl.target.x:pl.hx!==undefined?pl.hx:t.x+pl.face*300,ty=pl.target?pl.target.y:pl.hy!==undefined?pl.hy:t.y,e=aiErr(Math.hypot(tx-t.x,ty-t.y));
-      AI.err=e;pl.aim+=rnd(-e.aim,e.aim);if(pl.power)pl.power=clamp(pl.power+rnd(-e.pow,e.pow),.1,1)}
+      AI.err=e;const a0=pl.aim,p0=pl.power;pl.aim+=rnd(-e.aim,e.aim);if(pl.power)pl.power=clamp(pl.power+rnd(-e.pow,e.pow),.1,1);
+      if(!aiCheckThrow(t,pl,a0,p0)){AI.stage='done';S.phase='end';S.wait=.5;S.charging=false;return}}
     t.face=pl.face;const d=pl.aim-t.aim;t.aim+=Math.sign(d)*Math.min(Math.abs(d),1.4*dt);
     if(Math.abs(d)<.005&&AI.t>AIP.aimHold){AI.stage='fire';AI.t=0;const w=WP[pl.w];
       if(w.charge){if(pl.fuse)S.fuse=pl.fuse;S.charging=true;S.charge=0}
@@ -5350,7 +5375,7 @@ const LH=new Set(),LP=new Set(),LS={x:0,y:0},LA=[];         // what this device'
 const KBIT=['left','right','up','down','fire','jump','rotl','rotr'];
 // UI actions that change the game go through a queue so they land on a step, in order, on every device
 function act(k,v){if(k==='t'||k==='f'||k==='g'||k==='c'){for(let i=LA.length-1;i>=0;i--)if(LA[i][0]===k)LA.splice(i,1)}LA.push([k,v])}
-function applyAct(a){const[k,v]=a;if(k==='kneel'){gtKneel();return}if(k==='a'){S.ars=!!v&&S.phase==='aim';return}if(k==='c'){if(S.cherub)S.cherub.goal=v;return}if(k==='k'){cutChutes();return}if(k==='q'){withdraw(v);return}if(k==='w')selectWeapon(v);else if(k==='f'){if(!S.charging){S.fuse=v;if(S.fuseT)S.fuseT[S.team]=v}}else if(k==='g'){S.span=v===2?2:1}
+function applyAct(a){const[k,v]=a;if(k==='kneel'){gtKneel();return}if(k==='a'){S.ars=!!v&&S.phase==='aim';return}if(k==='c'){if(S.cherub)S.cherub.goal=v;return}if(k==='k'){cutChutes();return}if(k==='cons'){consGo();return}if(k==='q'){withdraw(v);return}if(k==='w')selectWeapon(v);else if(k==='f'){if(!S.charging){S.fuse=v;if(S.fuseT)S.fuseT[S.team]=v}}else if(k==='g'){S.span=v===2?2:1}
   else if(k==='s')switchTo(v<0?undefined:troopers[v]);
   else if(k==='t'){const w=curW();if(S.phase==='aim'&&!isCPU()&&(w.kind==='target'||w.kind==='build'||w.kind==='warp'))S.target={x:v[0],y:v[1]}}}
 /* (21 Nov, Lyra) a key still held when the turn changes hands is ignored until it's let go, so the last player's jump
@@ -6266,7 +6291,7 @@ function gtSetup(){const me=GT.me,fo=GT.foe,L=gtL();
     GT.tide=gtTide(mine.filter(t=>!t.gone),L.rounds)
   }
   GT_PULLS=[];GT_VORTEX=[];GT.abyssN=0;GT.judged=null;GT.ruinAt=undefined;GT.solid0=gtSolidN();
-  L.foes.forEach((kind,i)=>gtMakeFoe(kind,i>=L.foes.length-(L.late||0)));
+  L.foes.forEach((kind,i)=>gtMakeFoe(kind,i>=L.foes.length-(L.late||0)));risenForm();
   // (20 Dec, Jarred) a small kit, plus whatever you've found and not used. Movement tools refill every floor
   for(const w of ARS)if(w.ammo>=0)S.ammo[me][w.id]=(GT_KIT[w.id]||0)+gtOathKit(w.id)+(GT.inv[w.id]||0);
   if(L.type!=='escape')gtPlaceCrates();
@@ -6329,15 +6354,16 @@ const GT_CHILL={walk:60,rush:.5,power:.6,rail:360};// (21 Dec, Jarred) Frost chi
 /* (22 Dec, Jarred) Peons were too easy to trap and their hits came all at once. Two halves now: they all MOVE together (run,
    drop off ledges, scramble up lips and crater walls), then each one in reach ATTACKS on its own with the camera on it.
    Two rushes with no headway against stone and a Peon claws a notch through it. Deep pits, wide gaps and the sump still hold them. */
-const GT_RUSH={seconds:.95,speed:1.9,reach:23,damage:12,push:82,
-  drop:120,       // deepest dry drop it will jump down (px); never into the sump
-  climb:62,       // tallest face it can scramble up (px)
+const GT_RUSH={seconds:1.75,speed:1.7,reach:23,damage:12,push:82,
+  drop:150,       // deepest dry drop it will jump down (px); never into the sump
+  climb:76,       // tallest face it can scramble up (px)
   climbRate:78,   // px a second up a face
-  cap:3.4,        // seconds the moving half may last, falls and climbs included
+  jump:66,        // widest gap it will leap (px), up to 40 above it or 70 below
+  cap:5.6,        // seconds the moving half may last, falls and climbs included
   stuck:2,        // rushes with no headway before it claws
   claw:14,        // size of each bite when it does
   lunge:34,       // how far it will still go to follow a target when its own attack comes
-  wind:.34,beat:.55,settle:1.3}; // seconds: wind-up, least time held on a hit, most time waiting for the victim to land
+  wind:.46,beat:.75,settle:1.4}; // seconds: wind-up, least time held on a hit, most time waiting for the victim to land
 function gtGunner(list){
   const boss=list.find(t=>t.warden&&t.alive);GT.callEscort=false;
   // An escort covers alternate turns until the engines are stripped.
@@ -6367,7 +6393,7 @@ function gtRushStart(){
   if(!wave.length)return;
   risenRush(wave);const M=gtNavBuild();gtNavFrom(M,true);
   S.ev={k:'rush',M,t:0,wave,focus:wave[0].p,st:'move',i:0,at:0};
-  banner('The rush',risenRushLine(wave),'#ff786a')
+  if(!risenSpan(M,wave))banner('The rush',risenRushLine(wave),'#ff786a')
 }
 const gtPeonHeld=p=>!p.alive||p.hp<=0||p.air||p.wet||p.skid||p.down>0;
 // the lowest ledge it can scramble up to from here, or null: straight up a clear column, then a step across
@@ -6383,16 +6409,21 @@ function gtLedge(p){let bx=null;for(const b of[0,2,4,6,8])if(bodyClear(p.x-p.fac
 const GTN={c:6};
 // room to stand the way walk() sees it: a stair tread at your shin doesn't count against you
 function gtStand(x,y){for(let j=1;j<BH;j+=2)if(isSolid(x,y-j))return false;for(let j=11;j<BH;j+=3)if(isSolid(x-3,y-j)||isSolid(x+3,y-j))return false;return true}
+function gtLeapAt(L,u){const top=Math.min(L.y0,L.y1)-(14+Math.abs(L.x1-L.x0)*.34),b=(1-u)*(1-u),m=2*u*(1-u),e=u*u;return[L.x0+(L.x1-L.x0)*u,b*L.y0+m*(2*top-(L.y0+L.y1)/2)+e*L.y1]}
+function gtLeapClear(a,b){const L={x0:a.x,y0:a.y,x1:b.x,y1:b.y};for(let k=1;k<9;k++){const[x,y]=gtLeapAt(L,k/9);if(!bodyClear(Math.round(x),Math.round(y)-1))return false}return true}
 function gtNavBuild(){const c=GTN.c,N=[],col=[];for(let i=0;i*c<W;i++){col[i]=[];const x=i*c;if(x<6||x>W-6)continue;for(let y=30;y<Math.min(H-2,sump-10);y++)if(isSolid(x,y+1)&&!isSolid(x,y)&&gtStand(x,y)){const n={i:N.length,x,y,r:[],d:1e9,nx:null};N.push(n);col[i].push(n)}}
-  const link=(a,b,w,k)=>b.r.push([a,w,k]);
+  const link=(a,b,w,k)=>b.r.push([a,w+(a.f||0)+(b.f||0),k]);
+  for(const f of fires)for(let k=-2;k<=2;k++)for(const n of col[Math.round(f.x/c)+k]||[])if(Math.abs(n.y-f.y)<12)n.f=.4;// they'd rather go round a fire; if there's no way round they go through it
   for(let i=0;i<col.length;i++)for(const a of col[i])for(const s of[-1,1]){let flat=false;
     for(const b of col[i+s]||[])if(b.y-a.y<=9&&a.y-b.y<=10){link(a,b,c/98,'w');flat=true}
     for(const j of[1,2,3])for(const b of col[i+s*j]||[]){const h=a.y-b.y;if(h>10&&h<=GT_RUSH.climb&&mantlePath(a.x,a.y-1,b.x,b.y))link(a,b,h/GT_RUSH.climbRate+.15,'c')}
-    if(!flat)for(const j of[1,2]){const x=a.x+s*j*c;if(x<6||x>W-6||!gtStand(x,a.y))break;const d=dropDepth(x,a.y);if(d<=8)continue;if(d<=GT_RUSH.drop&&a.y+d<sump-14){const b=(col[i+s*j]||[]).find(b=>Math.abs(b.y-a.y-d)<4);if(b){link(a,b,.35+d/500,'d');break}}}}
+    if(!flat)for(const j of[1,2]){const x=a.x+s*j*c;if(x<6||x>W-6||!gtStand(x,a.y))break;const d=dropDepth(x,a.y);if(d<=8)continue;if(d<=GT_RUSH.drop&&a.y+d<sump-14){const b=(col[i+s*j]||[]).find(b=>Math.abs(b.y-a.y-d)<4);if(b){link(a,b,.35+d/500,'d');break}}}
+    // a gap: leap it, if there's somewhere to come down and nothing in the way
+    if(!flat)for(let j=3;j*c<=GT_RUSH.jump;j++){const b=(col[i+s*j]||[]).find(b=>a.y-b.y<=40&&b.y-a.y<=70&&gtLeapClear(a,b));if(b){link(a,b,.4+j*c/150,'j');break}}}
   return{N,col}}
 function gtNavFrom(M,climb){for(const n of M.N){n.d=1e9;n.nx=null}const c=GTN.c,B=[];const push=n=>{const k=Math.floor(n.d*20);(B[k]||(B[k]=[])).push(n)};// bucket queue: a twentieth of a second each
   for(const t of troopers)if(t.team===GT.me&&t.alive&&t.hp>0&&!t.podded)for(let i=Math.floor((t.x-12)/c);i<=(t.x+12)/c;i++)for(const n of M.col[i]||[])if(Math.abs(n.y-t.y)<16){n.d=0;push(n)}
-  for(let k=0;k<B.length&&k<1200;k++){const q=B[k];if(!q)continue;for(let h=0;h<q.length;h++){const b=q[h];if(Math.floor(b.d*20)!==k)continue;for(const[a,w,e]of b.r){if(e==='c'&&!climb)continue;const d=b.d+w;if(d<a.d-1e-6){a.d=d;a.nx=b;a.e=e;push(a)}}}}}
+  for(let k=0;k<B.length&&k<1200;k++){const q=B[k];if(!q)continue;for(let h=0;h<q.length;h++){const b=q[h];if(Math.floor(b.d*20)!==k)continue;for(const[a,w,e]of b.r){if((e==='c'||e==='j')&&!climb)continue;const d=b.d+w;if(d<a.d-1e-6){a.d=d;a.nx=b;a.e=e;push(a)}}}}}
 function gtNavAt(M,p){let best=null,bd=1e9;const i=Math.round(p.x/GTN.c);for(let k=-1;k<=1;k++)for(const n of M.col[i+k]||[]){if(n.d>=1e9)continue;const d=Math.abs(n.x-p.x)+Math.abs(n.y-p.y)*1.5;if(Math.abs(n.y-p.y)<13&&d<bd){bd=d;best=n}}return best}
 // dry ground within reach below the next step
 function gtDropOk(x,y){const d=dropDepth(x,y);return d<=GT_RUSH.drop&&y+d<sump-14}
@@ -6409,6 +6440,8 @@ function gtPeonMove(a,dt){const p=a.p,R=GT_RUSH;p.moving=false;
     else if(p.y>c[1]){p.y=Math.max(c[1],p.y-R.climbRate*dt);if(Math.random()<.25)parts.push({k:'debris',x:p.x+p.face*6,y:p.y-rnd(4,20),vx:-p.face*rnd(10,50),vy:rnd(-40,10),life:.5,max:.5,s:rnd(1,2),col:'#5a5e68'})}
     else{p.x+=Math.sign(c[0]-p.x)*Math.min(Math.abs(c[0]-p.x),90*dt);if(Math.abs(p.x-c[0])<.5){p.x=c[0];p.y=c[1];p.sq=.3;a.climb=null;a.up=0;p.gtClimb=0;sfx('step')}}
     return true}
+  if(a.leap){const L=a.leap;if(p.knocked||p.hp<=0||!p.alive){a.leap=null;p.gtClimb=p.gtLeap=0;return true}
+    L.u=Math.min(1,L.u+dt/L.dur);[p.x,p.y]=gtLeapAt(L,L.u);p.anim+=dt*8;p.moving=true;if(L.u>=1){p.x=L.x1;p.y=L.y1;p.sq=.4;a.leap=null;p.gtClimb=p.gtLeap=0;puff(p.x,p.y);sfx('step')}return true}
   if(p.air)return p.alive;
   if(a.run<=0||gtPeonHeld(p))return false;
   a.run-=dt;const t=a.target=a.target.alive&&a.target.hp>0?a.target:gtPrey(p);if(!t)return false;
@@ -6417,6 +6450,7 @@ function gtPeonMove(a,dt){const p=a.p,R=GT_RUSH;p.moving=false;
   const M=S.ev.M,n=p.gtFrost?null:gtNavAt(M,p);
   if(n&&n.d>0&&n.nx){// follow the route
     const b=n.nx,far=n.d>.9;a.nav=true;p.gtRound=0;
+    if(n.e==='j'){p.face=Math.sign(b.x-n.x)||p.face;if(Math.abs(p.x-n.x)<4){a.leap={x0:p.x,y0:p.y,x1:b.x,y1:b.y,u:0,dur:.34+Math.hypot(b.x-p.x,b.y-p.y)/230};a.run-=.12;p.gtClimb=p.gtLeap=1;sfx('jump');return true}p.x+=Math.sign(n.x-p.x)*Math.min(Math.abs(n.x-p.x),90*dt);p.moving=true;return true}
     if(n.e==='c'){if(Math.abs(p.x-n.x)<4){a.climb=[b.x,b.y,n.x];p.gtClimb=1;p.face=Math.sign(b.x-n.x)||p.face;return true}p.face=Math.sign(n.x-p.x)||p.face}
     else p.face=Math.sign(b.x-p.x)||Math.sign(b.x-n.x)||p.face;
     if(n.e==='c'&&Math.abs(p.x-n.x)<7){p.x+=Math.sign(n.x-p.x)*Math.min(Math.abs(n.x-p.x),90*dt);p.moving=true;return true}
@@ -6438,6 +6472,9 @@ function gtPeonMove(a,dt){const p=a.p,R=GT_RUSH;p.moving=false;
 function gtPeonClaw(a){const p=a.p,moved=Math.hypot(p.x-a.x0,p.y-a.y0),t=gtPrey(p);
   if(!p.alive||p.gtFrost||!t){return false}
   const nearer=a.d0-Math.hypot(t.x-p.x,t.y-p.y);
+  // no way down to somebody underneath: through the floor, if there's dry ground to land on
+  if(!a.nav&&t.y>p.y+34&&Math.abs(t.x-p.x)<150&&!gtInReach(p,t,GT_RUSH.lunge)){let y=p.y+2,k=0;while(k<34&&isSolid(p.x,y)){y++;k++}let d=0;while(d<170&&!isSolid(p.x,y+d))d++;
+    if(k<34&&d<170&&y+d<sump-14){const n0=GT.solid0?gtSolidN():0;for(let q=6;q<k+12;q+=9)carve(p.x,p.y+q,GT_RUSH.claw);if(GT.solid0)GT.solid0-=n0-gtSolidN();for(let q=0;q<8;q++)debris(p.x,p.y+4,.6);sfx('clank');shake=Math.min(10,shake+3);p.gtClaw=time;texts.push({x:p.x,y:p.y-46,txt:p.name+' claws through the floor',life:1.6,col:'#ff786a',small:true});p.gtStuck=0;return true}}
   if(gtInReach(p,t,GT_RUSH.lunge)||moved>=16&&nearer>8){p.gtStuck=0;return false}
   if(!a.wall||a.nav)return false;// a gap or the water holds it, not stone
   p.gtStuck=(p.gtStuck||0)+1;if(p.gtStuck<GT_RUSH.stuck)return false;
@@ -6448,11 +6485,12 @@ function gtPeonClaw(a){const p=a.p,moved=Math.hypot(p.x-a.x0,p.y-a.y0),t=gtPrey(
   texts.push({x:p.x,y:p.y-46,txt:p.name+' claws through',life:1.6,col:'#ff786a',small:true});return true}
 function gtRush(e,dt){
   e.t+=dt;
+  if(e.st==='span'){if((e.at+=dt)<1.35)return;e.M=gtNavBuild();gtNavFrom(e.M,true);e.focus=e.wave[0].p;e.st='move';e.t=0;e.at=0}
   if(e.st==='move'){let busy=false;
     for(const a of e.wave)if(gtPeonMove(a,dt))busy=true;
     const far=e.wave.find(a=>a.p.alive&&!gtPeonHeld(a.p)&&a.p.moving);if(far&&!(e.focus.alive&&e.focus.moving))e.focus=far.p;
-    if((busy&&e.t<GT_RUSH.cap)||!settled())return;
-    for(const a of e.wave){a.p.moving=false;a.climb=null;a.p.gtClimb=0;if(a.p.alive&&!isSolid(a.p.x,a.p.y+1)&&!a.p.air&&!a.p.wet)a.p.air=true;gtPeonClaw(a)}
+    if((busy&&e.t<GT_RUSH.cap)||e.wave.some(a=>a.leap&&a.p.alive)||!settled())return;
+    for(const a of e.wave){a.p.moving=false;a.climb=a.leap=null;a.p.gtClimb=a.p.gtLeap=0;if(a.p.alive&&!isSolid(a.p.x,a.p.y+1)&&!a.p.air&&!a.p.wet)a.p.air=true;if(!gtPeonClaw(a))risenSink(e,a)}
     e.st='next';e.at=0;return}
   if(e.st==='next'){// whoever is left and can reach someone, one at a time
     if(troopers.some(t=>t.alive&&t.hp<=0)&&gtEventDeath())return;// a kill plays out before the next one strikes
@@ -6464,7 +6502,7 @@ function gtRush(e,dt){
     e.n=(e.n||0)+1;e.cur=a;e.st='wind';e.at=0;e.go=GT_RUSH.lunge;e.focus=a.p;a.p.gtWind=1;return}
   e.at+=dt;if(!e.cur){if(e.at>=GT_RUSH.beat)e.st='next';return}
   const a=e.cur,p=a.p,t=a.target;p.moving=false;
-  if(e.n>2)e.at+=dt*.6;// the first three play out in full; after that they come quicker
+  if(e.n>2)e.at+=dt*.4;// the first three play out in full; after that they come quicker
   if(e.st==='wind'){
     if(gtPeonHeld(p)||!t.alive){p.gtWind=0;e.st='next';return}
     p.face=Math.sign(t.x-p.x)||p.face;
@@ -6516,14 +6554,15 @@ function gtTurn(){
    The first wave builds itself out of falling light before your first turn, one at a time with the camera on each.
    The rest ('late' in GT_FLOORS) show as a shimmer from your second turn and phase in before the machine's next turn,
    so you get one turn to get ready, or get clear. Clear a floor early and they come straight in. */
-const GT_IN={each:.43,gap:.08};// seconds to build one Effigy, and the pause before the next
+const GT_IN={each:.6,gap:.18,hold:.85};// hold: how long the camera stays on each one once it's solid (press fire to move on)
+// seconds to build one Effigy, and the pause before the next
 function gtShimmer(){GT.shimmer=true;for(const o of GT.pend){const busy=troopers.concat(GT.pend.filter(q=>q!==o&&q.x)),p=(NS.tpl&&tplSpot(tplRole(o),busy))||trainSpot(busy);if(p){o.x=p[0];o.y=p[1];o.face=p[0]<W/2?1:-1;if(!o.warden)gtOpenUp(o)}}
   GT.pend=GT.pend.filter(o=>o.x);if(GT.pend.length){banner('Something is coming','More of the Risen, after this turn','#ffd76a');sfx('lance')}}
 function gtCallIn(){if(!GT.shimmer)gtShimmer();if(GT.hush&&GT.pend.length)banner('Behind you','They were never going to use the door','#ff5a6a');GT.hush=false;for(const o of GT.pend){o.gin=0;troopers.push(o)}GT.pend=[];GT.shimmer=false}
 function gtPhaseRun(e,dt){for(const q of troopers)if(q.alive&&q.gin<1){if(q.sx===undefined){q.sx=q.x;q.sy=q.y}q.x=q.sx;q.y=q.sy;q.vx=q.vy=0}/* held in place until they're solid */if(!e.cur){e.cur=troopers.find(t=>t.alive&&t.team===GT.foe&&t.gin<1)||null;e.t=0;if(!e.cur){if(settled())S.ev=null;return}}
   const o=e.cur;e.t+=dt;o.gin=Math.max(0,Math.min(1,(e.t-GT_IN.gap)/GT_IN.each));o.vx=0;o.vy=0;
   risenRise(o,dt);
-  if(o.gin>=1){risenUp(o);e.cur=null}}
+  if(o.gin>=1){if(!e.up){e.up=1;risenUp(o);e.k=(e.k||0)+1}const h=GT_IN.hold*(e.k>4?.55:1);if(e.t<GT_IN.gap+GT_IN.each+h&&!press.has('fire'))return;e.up=0;e.cur=null}}
 
 /* ---- (20 Dec, Jarred) kneel to revive: stand your active trooper on a fallen squadmate's grave and kneel (R, or the button)
    before you fire. It spends the turn and brings them back on that spot at GT_KNEEL.hp. Your graves glow in the Ascent so they read
@@ -6593,7 +6632,7 @@ function gtArsBuild(root){if(!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me))return;co
   for(const[n,t,d,c]of rows){const r=document.createElement('div');r.style.cssText=`border-left:3px solid ${c};padding:4px 8px;font:12px 'Chakra Petch',monospace;color:#c9d2de`;
     const b=document.createElement('b');b.textContent=n+(t?' · '+t:'');b.style.cssText=`display:block;color:${c};letter-spacing:.06em`;const sp=document.createElement('span');sp.textContent=d;r.append(b,sp);ul.append(r)}
   sec.append(ul);root.append(sec)}
-function gtOver(w){statTurnEnd();S.phase='over';if(S.rose)GT.rose=S.rose[GT.me].slice();const st=S.stats||{};GT.kills+=(st.kills||[])[GT.me]||0;
+function gtOver(w){statTurnEnd();S.phase='over';const st=S.stats||{};GT.kills+=(st.kills||[])[GT.me]||0;
   const dead=troopers.filter(t=>t.team===GT.me&&!t.alive).map(t=>t.name);GT.fallen.push(...dead);GT.lost+=dead.length;
   GT.roster=troopers.filter(t=>t.team===GT.me&&t.alive).map(t=>({name:t.name,hp:t.hp}));if(typeof v2Over==='function')v2Over(dead,w>=0&&w===S.ally[GT.me]);
   GT.inv={};for(const w of ARS)if(w.ammo>=0&&!GT_KIT[w.id]&&(S.ammo[GT.me][w.id]||0)>0)GT.inv[w.id]=S.ammo[GT.me][w.id];
@@ -7272,7 +7311,7 @@ function slowmo(d){if(reduce&&S.mode!=='online')return;if(!S.slow||S.slow.t<d)S.
 function addFire(x,y){if(fires.length>130)return;if(fires.some(f=>Math.abs(f.x-x)<9&&Math.abs(f.y-y)<9)){const f=fires.find(f=>Math.abs(f.x-x)<9&&Math.abs(f.y-y)<9);f.life=Math.max(f.life,10);return}
   fires.push({x,y,vy:0,air:false,life:rnd(20,26),tick:rnd(0,.5)});
   tctx.globalCompositeOperation='source-atop';tctx.fillStyle='rgba(8,5,4,.35)';tctx.beginPath();tctx.arc(x,y+2,7,0,Math.PI*2);tctx.fill();tctx.globalCompositeOperation='source-over'}
-function burnTrooper(t,d){if(!t.alive)return;if(time>(t.fcd||0)){hurt(t,d);t.fcd=time+.55}t.burn=Math.max(t.burn||0,1.3)}
+function burnTrooper(t,d){if(!t.alive)return;if(time>(t.fcd||0)){const h=HBY;HBY=S.active&&foe(S.active.team,t.team)?h:'fire';try{hurt(t,d)}finally{HBY=h}t.fcd=time+.55}t.burn=Math.max(t.burn||0,1.3)}
 /* troopers who aren't being steered step out of fire on their own. Fire herds people, ledges included */
 function flee(t,dt){
   if(!t.alive||t.air||t.rope||t.skid||t.crouch>0)return;
@@ -7282,6 +7321,7 @@ function flee(t,dt){
   let n=0,sx=0;for(const f of fires)if(Math.abs(f.x-t.x)<20&&f.y>t.y-28&&f.y<t.y+8){n++;sx+=f.x}
   if(!n){t.fleeing=0;if(t!==S.active)radFlee(t,dt);return}
   if(t.escGive===S.turnN)return;// boxed in: they've given up this turn
+  if(t.risen&&!S.train){if(S.ev&&S.ev.k==='rush')return;/* (24 Dec, Jarred) no dancing in and out of the flames: on the move they go through, standing they step out toward you */if(!t.fleeing){const q=GT&&gtPrey(t);t.fleeing=q?Math.sign(q.x-t.x)||1:Math.sign(t.x-sx/n)||1;t.panic=0;t.fhop=0}}
   if(!t.fleeing){t.fleeing=Math.sign(t.x-sx/n)||(Math.random()<.5?1:-1);t.panic=PANIC;texts.push({x:t.x,y:t.y-44,txt:'!',life:.8,col:'#ffb21e'})}
   // first a short panic: stumbling back and forth in the flames (Jarred 4 Nov: they ran out too fast), then run
   if(t.panic>0){t.panic-=dt;const d=(Math.floor(t.panic/PANIC_STEP)%2?1:-1)*t.fleeing;t.face=d;walk(t,d,dt,.55);return}
@@ -7347,7 +7387,7 @@ function runEvent(dt){
   if(e.k==='rise'){e.t+=dt;sump=e.from+(e.to-e.from)*Math.min(1,e.t/1.8);if(e.t>1.8&&settled())S.ev=null}
   else if(ships.length===0&&crates.every(c=>c.landed)&&settled())S.ev=null;
 }
-function mineBoom(m){m.dead=true;explode(m.x,m.y-3,WP.mine.r,WP.mine.dmg,{col:[200,240,255],ring:[200,245,255],hot:true})}
+function mineBoom(m){m.dead=true;HBY='mine';try{explode(m.x,m.y-3,WP.mine.r,WP.mine.dmg,{col:[200,240,255],ring:[200,245,255],hot:true})}finally{HBY=''}}
 function updMines(dt){
   for(const m of mines){if(m.dead||m.esc)continue;m.age+=dt;
     if(!isSolid(m.x,m.y+1)){m.vy=Math.min(m.vy+G*dt,500);const n=Math.max(1,Math.ceil(m.vy*dt));for(let k=0;k<n;k++){if(isSolid(m.x,m.y+1)){m.vy=0;break}m.y+=m.vy*dt/n}
@@ -7496,7 +7536,7 @@ function updWard(dt){
   // burning troopers
   for(const t of troopers){if(!t.alive||!(t.burn>0))continue;t.burn-=dt;
     if(Math.random()<.6)parts.push({k:'fire',x:t.x+rnd(-4,4),y:t.y-rnd(4,20),vx:rnd(-10,10),vy:rnd(-60,-30),life:rnd(.15,.35),max:.7,s:rnd(1.5,3)});
-    if(time>(t.fcd||0)){hurt(t,3);t.fcd=time+.6}}
+    if(time>(t.fcd||0)){HBY='fire';try{hurt(t,3)}finally{HBY=''}t.fcd=time+.6}}
   for(const t of troopers)flee(t,dt);
   // puddles drain when the ground goes
   for(let i=puddles.length-1;i>=0;i--){const p=puddles[i];if(!isSolid(p.x,p.y+2)||!isSolid(p.x-p.w/3,p.y+2)||!isSolid(p.x+p.w/3,p.y+2)||p.y>sump){puddles.splice(i,1);continue}
@@ -7601,7 +7641,7 @@ function update(dt){
       else{
         const tgt=S.phase==='aim'&&(w.kind==='target'||w.kind==='build'||w.kind==='warp')&&!S.fired;
         const canMove=((S.phase==='aim'&&!S.locked&&!S.charging)||S.phase==='retreat'||(S.phase==='resolve'&&S.mobile))&&!tgt;
-        if((S.phase==='retreat'||(S.phase==='resolve'&&S.mobile))&&pressed('fire'))votiveTrigger();
+        if((S.phase==='retreat'||(S.phase==='resolve'&&S.mobile))&&pressed('fire')&&!amenLive())votiveTrigger();
         if(canMove&&!t.air&&!t.skid&&!(t.down>0)&&!(t.crouch>0)&&!(t.recover>0)){if(ax){t.face=Math.sign(ax);const bx=t.x;walk(t,Math.sign(ax),dt,Math.max(.45,Math.abs(ax)));if(t.x!==bx||t.rope)S.moved=true}if(pressed('jump'))jump(t)}
         if(S.phase==='aim'){
           if(tgt&&S.target){S.target.x=clamp(S.target.x+ax*320*dt,10,W-10);if(w.kind==='warp')S.target.y=clamp(S.target.y+ay*320*dt,-200,sump-4);
@@ -7617,7 +7657,7 @@ function update(dt){
       AI.sw=null;S.phase='end';S.wait=0;S.charging=false
     }else if(S.drone){aiDrone(dt)}else if(S.cherub){aiCherub(dt)}else if(S.phase==='aim'&&!S.vchk){S.vchk=true;aiVotive(t)}else if(S.jet&&!S.jet.parked&&S.phase==='aim'){aiJet(t,dt)}else if(!t.air&&!t.skid&&!(t.down>0)){if(S.phase==='aim'&&!S.saw)aiUpdate(dt);else if(S.phase==='retreat'||(S.phase==='resolve'&&S.mobile))aiRetreat(t,dt)}
   }
-  if(S.phase!=='aim'&&press.has('fire')&&crates.some(c=>c.para&&!c.landed))cutChutes();
+  if(S.phase!=='aim'&&press.has('fire')&&!amenLive()&&crates.some(c=>c.para&&!c.landed))cutChutes();
   if(S.phase==='aim'&&!S.armed&&(held.size||press.size||stick.x||stick.y))S.armed=true;
   if(S.phase==='aim'&&!held_&&S.armed&&!S.ars){S.timer-=dt;/* (14 Nov) the clock stops while the weapon picker is open */if(S.timer<=0){if(S.charging)launch();else if(!(S.saw||S.mini||S.drone||S.pod||S.cherub||S.moth)){S.phase='end';S.jet=null}}}
   else if(S.phase==='retreat'){S.retreat-=dt;if(S.retreat<=0)S.phase='end'}
@@ -8337,98 +8377,117 @@ function v2h(a,b=0,c=0){let h=(a*374761393+b*668265263+c*2147483647)|0;h=Math.im
    else here (shards, notes, the window itself) is drawing and sound, and never feeds back into the sim.
    TUNING: RW and FEATS hold every number. */
 const RW={n:12,solid:30,// damage in one turn that lights a plain pane
-  amen:{win:.09,rise:60,dmg:1.15,r:1.12},// Amen: seconds either side of the top of the arc; least upward speed; what it adds
+  cap:16,// panes past the twelfth wait behind the window (up to four) and light the next one
+  amen:{early:.06,late:.12,rise:240},// Amen: seconds before and after the top of the arc (thumbs and screens run late); least upward speed. It lights a pane, nothing else
+  cons:{cost:4,dmg:1.25},// Consecrate: break this many panes before you fire and the turn hits this much harder
+  named:{prior:75,boss:90},// the most one Miracle can take off somebody with a name
+  sin:3,// Fratricide: two panes each, for at most this many a turn
   long:620,fling:300,slam:360,over:35};
 ICONS.miracle='<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 9V2.5M12 15v6.5M9 12H2.5M15 12h6.5M9.9 9.9 5.3 5.3M14.1 9.9l4.6-4.6M9.9 14.1l-4.6 4.6M14.1 14.1l4.6 4.6"/></g>';
 const RC=['cyan','amber','cobalt','viridian','violet','magenta','ruby','opal','gold'];
-const FEATS={drown:{n:'Baptised',p:1,c:0,max:3},two:{n:'Two at once',p:2,c:1},three:{n:'Three at once',p:2,c:1},many:{n:'Clear the pews',p:3,c:1},
-  long:{n:'Long shot',p:1,c:2},bank:{n:'Off the wall',p:2,c:3},slam:{n:'Slammed',p:1,c:4,max:2},fling:{n:'Sent flying',p:1,c:4},
+const FEATS={drown:{n:'Baptised',p:1,c:0,max:3},two:{n:'Two at once',p:3,c:1},three:{n:'Three at once',p:2,c:1},many:{n:'Clear the pews',p:3,c:1},
+  long:{n:'Long shot',p:1,c:2},bank:{n:'Off the wall',p:1,c:3},slam:{n:'Slammed',p:1,c:4,max:2},fling:{n:'Sent flying',p:1,c:4},
   close:{n:'Up close',p:1,c:6,max:2},over:{n:'Overkill',p:1,c:5},paid:{n:'Paid back',p:2,c:6,max:2},last:{n:'Last one standing',p:1,c:7,max:3},
   amen:{n:'Amen',p:1,c:8},chandelier:{n:'Bring it down',p:2,c:1},shieldbreak:{n:'Shieldbreaker',p:1,c:2,max:2},censer:{n:'Chain reaction',p:1,c:1,max:3},
-  sin:{n:'Fratricide',p:-2,c:5}};
+  sin:{n:'Fratricide',p:-2,c:5,max:RW.sin}};
 const MIR=[
   {name:'Pillar of Fire',kind:'target',c:[255,176,70],desc:'Fire from heaven. Walk it left and right while it burns.'},
   {name:'Chorus',kind:'target',c:[63,243,255],desc:'Every trooper you have left fires on one spot, through anything.'},
   {name:'The Maw',kind:'target',c:[151,235,106],desc:'The ground opens and drags in everyone near it. Yours too.'},
   {name:'Resurrection',kind:'miracle',c:[255,216,74],desc:'Your last fallen rises. The squad heals, and anyone close is thrown back.'}];
-const PILLAR={build:.8,burn:3.4,speed:150,drift:34,half:17,dmg:8,tick:.11,r:15,end:[44,30]};
+const PILLAR={build:.8,burn:3.4,speed:150,drift:34,half:17,dmg:8,tick:.11,r:15,dry:40,end:[44,30]};
 const CHORUS={gather:.6,gap:.17,hold:.4,line:15,r:34,rEach:6,dmg:24,dmgEach:9};
-const MAW={crack:.5,pull:1.6,R:240,v:135,w:30,end:3.1};
-const RISE={hp:60,heal:30,R:120,end:1.5};
+const MAW={crack:.5,pull:1.6,R:170,v:135,w:30,end:3.1};
+const RISE={hp:80,heal:40,R:120,end:1.5};
 /* the weapon the full window becomes. Name, targeting and words follow whoever's turn it is */
 {const w={id:'miracle',cat:'Wrath',ammo:0,get name(){return MIR[S.team||0].name},get short(){return MIR[S.team||0].name},get kind(){return MIR[S.team||0].kind},get desc(){return MIR[S.team||0].desc}};
   ARS.push(w);WP.miracle=w}
 function roseFull(team){const R=S.rose&&S.rose[team];return!!R&&R.length>=12}
 const roseOn=team=>!!(S.rose&&S.rose[team]&&!S.train&&!S.esc&&!(S.cfg&&S.cfg.gaunt&&GT&&team!==GT.me));
-function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.dead=[];AMK=0;BNK=0;V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.shown=null;FXL.length=0;FXM.length=0}
-function roseCarry(){if(S.cfg&&S.cfg.gaunt&&GT&&GT.rose)S.rose[GT.me]=GT.rose.slice()}
+function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;HBY='';BNK=0;V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.shown=null;FXL.length=0;FXM.length=0}
+function roseCarry(){}// (24 Dec, Jarred) no glass goes forward between floors: worth spending, not hoarding
+let HBY='';// what is doing the hurting when it isn't somebody's shot: 'fire', 'mine'
 let AMK=0,BNK=0;// set while a consecrated or banked shell is going off, so the damage it does knows where it came from
 const V2R={shards:[],feats:[],brk:[],shown:null,flash:0,cv:null,ov:null,pulse:0};
 function roseTally(){if(!S.feat||S.feat.n!==S.turnN)S.feat={n:S.turnN,k:0,d:0,sol:0,g:{}};return S.feat}
 function roseLight(team,n,c,x,y){const R=S.rose[team],was=R.length;
   if(n<0){for(let i=0;i<-n&&R.length;i++)R.pop();if(R.length<was)V2R.brk.push({n:was-R.length,team});return}
-  for(let i=0;i<n&&R.length<RW.n;i++){V2R.shards.push({x,y,c,i:R.length,team,t:-i*.09-RR()*.05,a:RR()*6.28,s:RR()<.5?-1:1});R.push(c)}
+  for(let i=0;i<n&&R.length<RW.cap;i++){if(R.length>=RW.n){R.push(c);continue}V2R.shards.push({x,y,c,i:R.length,team,t:-i*.09-RR()*.05,a:RR()*6.28,s:RR()<.5?-1:1});R.push(c)}
   if(R.length>was)runPanes(team,R.length-was,x,y);
   if(was<RW.n&&R.length>=RW.n){V2R.pulse=1;if(!isCPU()){updWeapUI();voice('full',S.active)}}}
 function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id],F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;if(S.cfg&&S.cfg.gaunt&&GT){const T=GT.feats||(GT.feats={});T[id]=(T[id]||0)+1}
   V2R.feats.push({id,n:f.n,p:f.p,c:f.c,team,t:0,x,y});if(V2R.feats.length>6)V2R.feats.shift();roseLight(team,f.p,f.c,x,y)}
 /* other modules report what happened through here */
-function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event')return;const t=o.t;
+function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(S.feat&&S.feat.n===S.turnN&&S.feat.mir))return;const t=o.t;
   if(k==='slam'){if(t&&foe(a.team,t.team)&&o.v>=RW.slam)roseFeat('slam',t.x,t.y-12)}
   else if(k==='fling'){if(t&&foe(a.team,t.team)&&o.d>=RW.fling)roseFeat('fling',t.x,t.y-12)}
   else if(FEATS[k])roseFeat(k,o.x,o.y)}
 function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;const F=roseTally();F.d+=d;
   if(d>=10&&Math.hypot(t.x-a.x,t.y-a.y)>=RW.long&&!F.mir)roseFeat('long',t.x,t.y-14);
-  if(AMK&&d>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14);if(!n&&relHas('psalter'))roseLight(a.team,1,8,t.x,t.y-14)}if(BNK&&d>=12)roseFeat('bank',t.x,t.y-14);
+  if(AMK&&d>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}if(BNK&&d>=12)roseFeat('bank',t.x,t.y-14);
   if(!F.sol&&!F.mir&&F.d>=RW.solid){F.sol=1;roseLight(a.team,1,7,t.x,t.y-14)}
   if(t.hp===0&&raw-d>=RW.over&&!F.mir)roseFeat('over',t.x,t.y-14)}
 function roseKill(t,aby){try{roseKill2(t,aby)}finally{voiceKill(t,aby)}}
-function roseKill2(t,aby){S.dead&&S.dead.push(troopers.indexOf(t));const a=S.active;if(!a||!S.rose||a===t||S.phase==='event')return;
-  if(!foe(a.team,t.team)){if(a.team===t.team)roseFeat('sin',t.x,t.y-14);return}
-  a.blood=1;if(!roseOn(a.team))return;const F=roseTally(),x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12);F.k++;
+function roseKill2(t,aby){if(S.dead&&!aby)S.dead.push(troopers.indexOf(t));/* the sump keeps its own: no Miracle brings back the drowned */const a=S.active;if(!a||!S.rose||a===t||S.phase==='event')return;
+  if(!foe(a.team,t.team)){if(a.team===t.team&&!HBY&&!(S.feat&&S.feat.n===S.turnN&&S.feat.mir)){t.bySin=1;if(roseOn(a.team)&&S.rose[a.team].length)roseFeat('sin',t.x,t.y-14)}return}
+  a.blood=(a.blood||0)|1<<t.team;if(!roseOn(a.team))return;const F=roseTally(),x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12);F.k++;
   if(F.mir)return;// a Miracle doesn't pay for the next one
   roseLight(a.team,1,7,x,y);
   if(aby)roseFeat('drown',x,y);if(F.k===2)roseFeat('two',x,y);else if(F.k===3){roseFeat('three',x,y);deed('three')}else if(F.k>=4)roseFeat('many',x,y);
   if(F.k>=3)V2R.impact=.085;
-  if(t.blood)roseFeat('paid',x,y);
+  if(t.blood&&troopers.some(o=>o.team!==t.team&&!foe(o.team,a.team)&&t.blood>>o.team&1))roseFeat('paid',x,y);
   if(['melee','saw'].includes(curW().kind)&&S.team===a.team&&!aby){roseFeat('close',x,y);if(curW().kind==='saw'&&!t.warden){clawMoment((a.x+t.x)/2,t.y-14,TEAM[a.team].rgb);for(let i=0;i<14;i++)debris(t.x,t.y-14)}}
   const mine=troopers.filter(o=>o.team===a.team);if(mine.length>=3&&mine.filter(o=>o.alive).length===1&&a.alive)roseFeat('last',x,y)}
 
 /* ---- Amen: press fire at the very top of the arc ---- */
-function amenArm(p){if(p&&!isCPU()&&p.owner===S.active&&!S.train&&(p.w.kind==='shell'||p.w.kind==='grenade')&&p.vy<-RW.amen.rise)p.am=0}
-function amenStep(p){if(p.am!==0)return;const u=Math.abs(p.vy)/G;
-  if(press.has('fire')&&S.phase!=='aim'){if(u<=RW.amen.win*(relHas('psalter')?RELW.psalter:1)){deed('amen');for(const q of projs)if(q.owner===p.owner){q.am=1;q.bl=1}p.amT=time;V2R.amen={x:p.x,y:p.y,t:0,ok:1}}
-    else{p.am=-1;V2R.amen={x:p.x,y:p.y,t:0,ok:0}}}
-  else if(p.vy>G*RW.amen.win*(relHas('psalter')?RELW.psalter:1))p.am=-1}
+const amenEase=()=>relHas('psalter')?RELW.psalter:1;
+// how far past the top of its arc a shell is, in seconds: negative while it still climbs
+const amenIn=p=>{const u=p.vy/G,k=amenEase();return u<-RW.amen.early*k?-1:u>RW.amen.late*k?1:0};
+function amenArm(p){if(p&&!isCPU()&&roseOn(S.active.team)&&p.owner===S.active&&(p.w.kind==='shell'||p.w.kind==='grenade')&&p.vy<-RW.amen.rise)p.am=0}
+const amenLive=()=>projs.some(p=>p.am===0);// while a shell is asking for its Amen, fire does only that
+function amenStep(p){if(p.am!==0)return;const q=amenIn(p);
+  if(press.has('fire')&&S.phase!=='aim'&&p.age>.08){press.delete('fire');if(q===0){deed('amen');for(const o of projs)if(o.owner===p.owner){o.am=1;o.bl=1}V2R.amen={x:p.x,y:p.y,t:0,ok:1}}
+    else{p.am=-1;V2R.amen={x:p.x,y:p.y,t:0,ok:0,late:0}}}
+  else if(q>0){p.am=-2;p.amL=.35}}
+// a press just after the window: say so, instead of nothing at all
+function amenLate(p,dt){if(p.am!==-2)return;p.amL-=dt;if(press.has('fire')){p.am=-1;V2R.amen={x:p.x,y:p.y,t:0,ok:0,late:1}}else if(p.amL<=0)p.am=-1}
+
+/* ---- Consecrate: spend four panes on this turn's shot ---- */
+const consCan=()=>{const t=S.active;return!!(t&&t.alive&&S.phase==='aim'&&!S.fired&&!S.charging&&!S.cons&&roseOn(S.team)&&S.rose[S.team].length>=RW.cons.cost&&curW().id!=='miracle')};
+function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;R.splice(Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),RW.cons.cost);S.cons=S.turnN||1;V2R.brk.push({n:RW.cons.cost,team:S.team});V2R.key=null;
+  flashes.push({x:t.x,y:t.y-14,r:60,c:[255,216,120],life:.45,max:.45,i:.8});for(let i=0;i<14;i++)parts.push({k:'mote',x:t.x+rnd(-9,9),y:t.y-rnd(2,30),vx:rnd(-14,14),vy:rnd(-60,-14),life:rnd(.5,1.1),max:1.1,col:i%2?'#ffd84a':'#fff6dc'});sfx('relbell');return true}
+const consOn=()=>!!S.cons&&S.cons===(S.turnN||1);
+function consDmg(t,d){const a=S.active;return consOn()&&a&&a!==t&&!HBY&&S.phase!=='event'&&!S.mir?Math.max(1,Math.round(d*RW.cons.dmg)):d}
 
 /* ---- Miracles ---- */
+// somebody with a name survives any one Miracle: the glass can turn the Hunt or the boss, never end it on its own
+function mirCap(t,d){const M=S.mir;if(!M||!(t.prior||t.warden))return d;const i='c'+troopers.indexOf(t),u=M[i]||0,n=Math.max(0,Math.min(d,(t.warden?RW.named.boss:RW.named.prior)-u));M[i]=u+n;return n}
 function roseCast(){const t=S.active,k=S.team;if(!t||t.air||!roseFull(k))return;const T=S.target;let x=T?clamp(T.x,8,W-8):t.x,y=t.y;
   if(k!==3){const near=troopers.filter(o=>o.alive&&foe(o.team,k)&&Math.abs(o.x-x)<30&&(!T||!T.y||T.y<30||Math.abs(o.y-T.y)<90)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
     y=k===1&&near?near.y-11:k===1&&T&&T.y>30?Math.min(T.y,sump-8):surf(x);if(k===2&&near)y=near.y;y=Math.min(y,sump-4)}
-  roseTally().mir=1;deed('smash');S.rose[k]=[];S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
+  roseTally().mir=1;deed('smash');S.rose[k]=S.rose[k].slice(RW.n);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
   if(k===3){for(let i=(S.dead||[]).length-1;i>=0;i--){const o=troopers[S.dead[i]];if(o&&!o.alive&&o.team===k){S.mir.who=S.dead[i];break}}}
   S.lastAtk[k]=S.lastAtk[k]||'mortar';S.moved=true;S.weapon[k]=S.lastAtk[k];S.active.wpn=S.weapon[k];finish();V2R.smash={team:k,t:0};S.hitstop=.12;shake=Math.min(30,shake+12)}
 function mirImpact(x){for(let y=0;y<sump;y+=3)if(isSolid(x,y))return y;return sump}
 function updMiracle(dt){const M=S.mir;if(!M)return;const t=troopers[M.i];M.t+=dt;
   if(M.k===0){const P=PILLAR;if(M.t<P.build)return;const u=M.t-P.build;
-    if(u<P.burn){let want=0;if(isCPU()){const f=troopers.filter(o=>o.alive&&foe(o.team,S.team)&&!o.wet).sort((a,b)=>Math.abs(a.x-M.x)-Math.abs(b.x-M.x))[0];want=f?clamp((f.x-M.x)/26,-1,1)*.75:0}
+    if(u<P.burn){let want=0;if(isCPU()){const f=troopers.filter(o=>o.alive&&o.hp>0&&foe(o.team,S.team)&&!o.wet).sort((a,b)=>Math.abs(a.x-M.x)-Math.abs(b.x-M.x))[0];want=f?clamp((f.x-M.x)/26,-1,1)*.75:0}
         else want=axX();if(want)M.d=want<0?-1:1;const v=want?want*P.speed:M.d*P.drift;M.vx+=(v-M.vx)*Math.min(1,dt*6);M.x=clamp(M.x+M.vx*dt,6,W-6);M.by=mirImpact(M.x);
-      M.tk-=dt;while(M.tk<=0){M.tk+=P.tick;const y=M.by;if(y<sump-2){carve(M.x,y+5,P.r,true,true);for(let i=0;i<3;i++)debris(M.x+rnd(-8,8),y);sparks(M.x,y,3)}else steam(M.x,sump,3);
+      M.tk-=dt;while(M.tk<=0){M.tk+=P.tick;const y=M.by;if(y<sump-2){if(y<sump-P.dry)carve(M.x,y+5,P.r,true,true);for(let i=0;i<3;i++)debris(M.x+rnd(-8,8),y);sparks(M.x,y,3)}else steam(M.x,sump,3);
         for(const o of troopers)if(o.alive&&Math.abs(o.x-M.x)<P.half+(o.bw||0)&&o.y<y+30){hurt(o,P.dmg,true);if(!o.warden){o.vy=Math.min(o.vy,-24);if(!o.air){o.air=true;o.y-=1}o.knocked=true}}
         for(const b of barrels)if(b.alive&&b.fuse<0&&Math.abs(b.x-M.x)<20&&b.y<y+30)ignite(b);if(Math.random()<.4)addFire(M.x+rnd(-14,14),y);shake=Math.min(12,shake+2.2)}}
     else if(!M.done){M.done=true;explode(M.x,Math.min(M.by,sump-6),P.end[0],P.end[1],{col:MIR[0].c,ring:[255,230,180]})}
     if(u>P.burn+.5)S.mir=null;return}
   if(M.k===1){const C=CHORUS,sing=troopers.filter(o=>o.alive&&o.team===1);
     while(M.n<sing.length&&M.t>=C.gather+M.n*C.gap){const o=sing[M.n++],ox=o.x,oy=o.y-14,L=Math.hypot(M.x-ox,M.y-oy)||1,dx=(M.x-ox)/L,dy=(M.y-oy)/L;
-      for(const v of troopers){if(!v.alive||!foe(v.team,1))continue;const px=v.x-ox,py=v.y-11-oy,s=px*dx+py*dy;if(s<0||s>L+6)continue;if(Math.abs(px*dy-py*dx)<8+(v.bw||0)){hurt(v,C.line,true);if(!v.warden)shove(v,dx*70,-60)}}
+      for(const v of troopers){if(!v.alive||!foe(v.team,1))continue;const px=v.x-ox,py=v.y-11-oy,s=px*dx+py*dy;if(s<0||s>L+6)continue;if(Math.abs(px*dy-py*dx)<8+(v.bw||0))hurt(v,C.line,true)}
       V2R.beams=(V2R.beams||[]).concat({x0:ox,y0:oy,x1:M.x,y1:M.y,t:0,n:M.n});o.face=Math.sign(M.x-ox)||o.face;flashes.push({x:ox,y:oy,r:90,c:MIR[1].c,life:.25,max:.25,i:1});sfx('las');shake=Math.min(16,shake+4)}
     if(!M.done&&M.t>=C.gather+sing.length*C.gap+C.hold){M.done=true;M.t2=M.t;explode(M.x,M.y,C.r+C.rEach*sing.length,C.dmg+C.dmgEach*sing.length,{col:MIR[1].c,ring:[210,255,255],hot:true})}
     if(M.done&&M.t>M.t2+.6)S.mir=null;return}
   if(M.k===2){const Q=MAW;if(M.t<Q.crack){if(Math.random()<.5)debris(M.x+rnd(-20,20),M.y);shake=Math.min(8,shake+1);return}
     if(M.t<Q.crack+Q.pull){for(const o of troopers){if(!o.alive||o.warden||o.gin<1)continue;const dx=M.x-o.x,dy=M.y-(o.y-6),d=Math.hypot(dx,dy);if(d>Q.R||d<6)continue;
           const sp=Q.v*(1-.45*d/Q.R);o.rope=null;o.haul=null;if(!o.air){o.air=true;o.skid=false;o.y-=1}o.vx=dx/d*sp;o.vy=Math.min(o.vy,dy/d*sp*.6-10);o.knocked=false}shake=Math.min(10,shake+.8);return}
-    if(!M.done){M.done=true;for(let y=M.y;y<sump+30;y+=16)carve(M.x+((y/16|0)%2?5:-5),y,Q.w,true,true);for(let i=0;i<30;i++)debris(M.x+rnd(-26,26),M.y+rnd(0,20));shake=Math.min(30,shake+22);sfx('gloomp');sfx('nuke');
-      for(const o of troopers)if(o.alive&&!o.warden&&Math.abs(o.x-M.x)<Q.w+8&&Math.abs(o.y-M.y)<70){o.air=true;o.vx=(M.x-o.x)*2.2;o.vy=60;o.knocked=false}}
+    if(!M.done){M.done=true;const named=troopers.some(o=>o.alive&&(o.warden||o.prior)&&Math.abs(o.x-M.x)<Q.w+(o.bw||0)+26);/* the ground won't open under somebody with a name: they take the bite instead */if(named)explode(M.x,M.y-4,46,60,{col:MIR[2].c,ring:[190,255,150]});else for(let y=M.y;y<sump+30;y+=16)carve(M.x+((y/16|0)%2?5:-5),y,Q.w,true,true);for(let i=0;i<30;i++)debris(M.x+rnd(-26,26),M.y+rnd(0,20));shake=Math.min(30,shake+22);sfx('gloomp');sfx('nuke');}
     if(M.t>Q.end)S.mir=null;return}
   if(M.k===3){if(!M.done&&M.t>.7){M.done=true;const o=troopers[M.who];
       if(o&&!o.alive){let bx=null,by=0;for(const q of[14,-14,24,-24,36,-36,50,-50]){const x=clamp(t.x+q,8,W-8),s=stands(x,Math.max(1,t.y-60),t.y+60|0).filter(v=>v<sump-6&&!wAt(x,v-13)).sort((a,b)=>Math.abs(a-t.y)-Math.abs(b-t.y))[0];if(s!==undefined&&!troopers.some(z=>z.alive&&z!==t&&Math.abs(z.x-x)<9&&Math.abs(z.y-s)<20)){bx=x;by=s;break}}
@@ -8444,7 +8503,7 @@ function mirFocus(){const M=S.mir;return M.k===0?[M.x,(M.t<PILLAR.build?mirImpac
 /* the machine breaks its window as soon as there's somebody worth it */
 function roseAI(){const t=S.active;if(!t||t.air||t.wet||S.fired||!roseFull(S.team)||S.timer>TURN_SECS-1.6)return false;const k=S.team,fs=troopers.filter(o=>o.alive&&foe(o.team,k)&&!o.wet);if(!fs.length)return false;
   if(k===3){const down=troopers.some(o=>o.team===3&&!o.alive),hurtN=troopers.filter(o=>o.team===3&&o.alive&&o.hp<75).length;if(!down&&hurtN<2)return false;S.weapon[k]='miracle';S.target=null;roseCast();return true}
-  const R=k===0?110:k===1?64:110;let best=null,bs=.5;for(const f of fs){let s=0;for(const o of troopers)if(o.alive&&Math.hypot(o.x-f.x,(o.y-f.y)*(k===0?.3:1))<R)s+=foe(o.team,k)?1:-1.6;if(k===2&&f.warden)s-=2;if(s>bs){bs=s;best=f}}
+  const R=k===0?110:k===1?64:110;let best=null,bs=.5;for(const f of fs){let s=0;for(const o of troopers)if(o.alive&&Math.hypot(o.x-f.x,(o.y-f.y)*(k===0?.3:1))<R)s+=foe(o.team,k)?1:-1.6;if(k===2&&(f.warden||f.prior))s-=1;if(s>bs){bs=s;best=f}}
   if(!best)return false;S.weapon[k]='miracle';S.target={x:best.x,y:best.y};roseCast();return true}
 function mirLights(L){const M=S.mir;if(!M)return;const c=MIR[M.k].c;
   if(M.k===0){const u=M.t-PILLAR.build,on=u>0&&u<PILLAR.burn;if(!on){L.push({x:M.x,y:mirImpact(M.x)-10,r:80,c,i:.35+.3*Math.min(1,M.t/PILLAR.build),h:.05});return}for(let y=Math.max(cam.y,0);y<M.by;y+=110)L.push({x:M.x,y,r:150,c,i:.75,h:.1});L.push({x:M.x,y:M.by-6,r:230,c,i:1.25,h:.16})}
@@ -8477,10 +8536,12 @@ function rosePaint(cv,lit,wave,dead){const N=cv.width,M=roseMap(N),g=cv.getConte
 {const row=document.querySelector('#hud .trow'),cv=document.createElement('canvas');cv.id='glass';cv.width=cv.height=64;cv.setAttribute('aria-hidden','true');
   const gl=document.createElement('i');gl.id='glassGlow';row.prepend(gl,cv);
   const cue=document.createElement('button');cue.type='button';cue.id='mirCue';cue.hidden=true;document.body.append(cue);
+  const cb=document.createElement('button');cb.type='button';cb.id='consCue';cb.hidden=true;document.body.append(cb);V2R.cb=cb;cb.addEventListener('click',e=>{e.stopPropagation();if(consCan()&&!isCPU()&&localTurn()){initAudio();act('cons',1)}});
   const fe=document.createElement('div');fe.id='feats';fe.setAttribute('aria-live','polite');document.body.append(fe);
   const ov=document.createElement('canvas');ov.id='glassFx';ov.hidden=true;document.body.append(ov);V2R.cv=cv;V2R.ov=ov;V2R.glow=gl;V2R.cue=cue;V2R.fe=fe;
   const go=e=>{e.stopPropagation();if(roseFull(S.team)&&canPick()&&localTurn()){initAudio();act('w','miracle')}};cv.addEventListener('click',go);cue.addEventListener('click',go);
-  addEventListener('keydown',e=>{if(e.code==='KeyR'&&S.phase==='aim'&&!S.paused&&$('#arsenal').hidden&&$('#gtPick').hidden&&!(typeof gtKneelGrave==='function'&&gtKneelGrave())&&roseFull(S.team)&&canPick()&&localTurn()){e.preventDefault();act('w','miracle')}})}
+  addEventListener('keydown',e=>{if(e.code==='KeyG'&&!S.paused&&$('#arsenal').hidden&&$('#gtPick').hidden&&consCan()&&!isCPU()&&localTurn()){e.preventDefault();act('cons',1);return}
+    if(e.code==='KeyR'&&S.phase==='aim'&&!S.paused&&$('#arsenal').hidden&&$('#gtPick').hidden&&!(typeof gtKneelGrave==='function'&&gtKneelGrave())&&roseFull(S.team)&&canPick()&&localTurn()){e.preventDefault();act('w','miracle')}})}
 const roseView=()=>S.cfg&&S.cfg.gaunt&&GT?GT.me:S.team;
 function roseHudAt(){const r=V2R.cv.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width]}
 /* called once a frame from frame(): the window, the shards in flight, the feat names */
@@ -8489,7 +8550,8 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V
   const shown=R.filter((c,i)=>!fly.some(s=>s.i===i)),full=on&&R.length>=RW.n&&!fly.length,mine=full&&S.team===tm&&S.phase==='aim'&&!isCPU()&&localTurn();
   const wave=full&&!reduce?Math.floor(time*10)*.6%12:null,key=tm+':'+shown.join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on)}
   const g=full?1:0;if(V.gl!==g){V.gl=g;V.glow.classList.toggle('on',!!g);V.glow.style.setProperty('--mc',`rgb(${MIR[tm].c})`)}
-  const cue=mine&&curW().id!=='miracle'&&!S.fired?MIR[tm].name+(coarse?'':'  [R]'):'';if(V.ct!==cue){V.ct=cue;V.cue.hidden=!cue;V.cue.textContent=cue;V.cue.style.color=`rgb(${MIR[tm].c})`}
+  const cue=mine&&curW().id!=='miracle'&&!S.fired?MIR[tm].name+(coarse||gtKneelGrave()?'':'  [R]'):'';if(V.ct!==cue){V.ct=cue;V.cue.hidden=!cue;V.cue.textContent=cue;V.cue.style.color=`rgb(${MIR[tm].c})`}
+  {const on=consOn()&&S.phase==='aim'&&!isCPU(),tx=on?'Consecrated':consCan()&&!isCPU()&&localTurn()&&!S.ars?'Consecrate'+(coarse?'':'  [G]'):'';if(V.cbt!==tx+!!V.ct){V.cbt=tx+!!V.ct;V.cb.hidden=!tx;V.cb.textContent=tx;V.cb.classList.toggle('on',on);V.cb.classList.toggle('low',!!V.ct);V.cb.setAttribute('aria-label',on?'This shot is consecrated':'Break four panes. This turn hits a quarter harder')}}
   for(const f of V.feats){if(!f.el){const e=f.el=document.createElement('div');e.className='feat'+(f.p<0?' bad':'');e.style.setProperty('--fc',V2.C[RC[f.c]]);const b=document.createElement('b');b.textContent=f.n;e.append(b);for(let i=0;i<Math.abs(f.p);i++)e.append(document.createElement('i'));V.fe.append(e);while(V.fe.children.length>4)V.fe.firstChild.remove();roseNote(Math.min(11,(S.rose[f.team]||[]).length),f.p<0)}
     f.t+=dt;if(f.t>2.3&&f.el.parentNode&&!f.gone){f.gone=1;f.el.classList.add('fout')}}
   V.feats=V.feats.filter(f=>{if(f.t>2.8){f.el.remove();return false}return true});
@@ -8498,7 +8560,7 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V
   mirSound();
   for(const b of V.brk)for(let i=0;i<b.n;i++)roseFall(roseHudAt(),[7,5],6);V.brk=[];
   roseChoir(on?R.length:0,!!S.mir);
-  {const am=!isCPU()&&localTurn()&&projs.some(p=>p.am===0&&p.vy<0);if(V.amb!==am){V.amb=am;const b=$('#bFire');b.textContent=am?'Amen':'Fire';b.classList.toggle('amen',am)}}
+  {const am=!isCPU()&&localTurn()&&amenLive();if(V.amb!==am){V.amb=am;const b=$('#bFire');b.textContent=am?'Amen':'Fire';b.classList.toggle('amen',am)}}
   // shards: from the body to the window
   const P=V.fall||(V.fall=[]);if(!V.shards.length&&!P.length){if(!V.ov.hidden)V.ov.hidden=true;return}
   const o=V.ov,k=2,w=Math.ceil(cw/k),h=Math.ceil(ch/k);if(o.width!==w||o.height!==h){o.width=w;o.height=h}o.hidden=false;const c2=o.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,w,h);
@@ -8558,10 +8620,11 @@ function mirAim(col){const T=S.target,k=S.team,c=MIR[k].c,x=T.x,s=1/scale;let y=
   if(k===2){ctx.globalAlpha=.35;ctx.setLineDash([4,7]);ctx.beginPath();ctx.arc(x,y,MAW.R*.7,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
   ctx.beginPath();ctx.arc(x,y,12,0,6.283);ctx.moveTo(x-18,y);ctx.lineTo(x-8,y);ctx.moveTo(x+8,y);ctx.lineTo(x+18,y);ctx.moveTo(x,y-18);ctx.lineTo(x,y-8);ctx.stroke();ctx.restore()}
 /* the ring that closes on the shell as it reaches the top of its arc */
-function amenDraw(){for(const p of projs){if(p.am===0&&p.vy<20&&!isCPU()){const u=Math.abs(p.vy)/G,inW=u<=RW.amen.win*(relHas('psalter')?RELW.psalter:1),r=5.5+Math.min(46,u*62),a=u>.75?0:Math.min(.95,(1-u/.75)*1.1);if(a<=0)continue;
+function amenDraw(){for(const p of projs){if(p.am===0&&!isCPU()){const u=Math.abs(p.vy)/G,inW=amenIn(p)===0&&p.age>.08,r=5.5+Math.min(46,u*62),a=u>.75?0:Math.min(.95,(1-u/.75)*1.1);if(a<=0)continue;
       ctx.strokeStyle=inW?'#fff3cf':'#e2b04a';ctx.globalAlpha=inW?1:a*.8;ctx.lineWidth=(inW?2.4:1.3)/Math.max(.7,Math.min(1.4,scale));ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.283);ctx.stroke();ctx.globalAlpha=1;
       if(!coarse&&amenLearnt()<3){const k=keyName(KEYS.fire&&KEYS.fire[0]||'Space'),s=1/scale;ctx.font=`600 ${12*s}px "Chakra Petch",monospace`;const w=ctx.measureText(k).width+12*s,y=p.y+(r+18*s);ctx.fillStyle='#07090f';ctx.fillRect(p.x-w/2-1.5*s,y-13*s,w+3*s,20*s);ctx.fillStyle=inW?'#ffe9a8':'#c9cedb';ctx.fillRect(p.x-w/2,y-11.5*s,w,17*s);ctx.fillStyle='#10131b';ctx.textAlign='center';ctx.fillText(k,p.x,y+1.5*s)}}
     if(p.bl){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.85;ctx.drawImage(roseGlowSprite('255,205,110'),p.x-17,p.y-17,34,34);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.strokeStyle='#ffe9a8';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(p.x,p.y-9,6.5,2.1,0,0,6.283);ctx.stroke()}}
+  if(consOn()&&S.active&&S.active.alive&&S.phase==='aim'){const t=S.active;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5+.14*Math.sin(time*5);ctx.drawImage(roseGlowSprite('255,205,110'),t.x-26,t.y-40,52,52);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   const A=V2R.amen;if(A){if(!A.s){A.s=1;if(A.ok){buzz(14);amenLearnt(1);roseNote(8);if(AC&&soundOn())bellSmall()}else sfx('clink')}A.t+=FRAME_DT||.016;const u=A.t/.5;if(u>=1)V2R.amen=null;else if(A.ok){ctx.strokeStyle=`rgba(255,233,168,${1-u})`;ctx.lineWidth=2.5*(1-u)+.5;ctx.beginPath();ctx.arc(A.x,A.y,8+58*u,0,6.283);ctx.stroke();for(let i=0;i<8;i++){const q=i*.785,r0=12+40*u,r1=r0+13*(1-u);ctx.beginPath();ctx.moveTo(A.x+Math.cos(q)*r0,A.y+Math.sin(q)*r0);ctx.lineTo(A.x+Math.cos(q)*r1,A.y+Math.sin(q)*r1);ctx.stroke()}}
       else{ctx.strokeStyle=`rgba(154,160,171,${.8*(1-u)})`;ctx.lineWidth=1.2;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(A.x,A.y+u*14,16,i*1.57+u,i*1.57+.9+u);ctx.stroke()}}}}
 let amenN=null;function amenLearnt(add){if(amenN===null){try{amenN=+localStorage.getItem('gs2-amen')||0}catch(e){amenN=0}}if(add&&amenN<3){amenN++;try{localStorage.setItem('gs2-amen',amenN)}catch(e){}}return amenN}
@@ -8583,26 +8646,29 @@ const RISEN={col:'#ff7a4a',rgb:[255,108,54],
     brace:.31,       // share of its shove (a plain Mortar shell slides them back; Concussion floors them)
     hard:25,hits:3,  // a hit this hard cracks the door; this many cracks and it's gone
     bash:10,push:255,lift:-125, // the shove: damage, sideways and upward speed
-    sp:.62,run:1.15, // rush speed and time against a Peon's
+    sp:.72,run:1.4, // rush speed and time against a Peon's
     tuck:2,near:92,free:62}, // Peons that walk behind it, how near they must start, and how near their prey is when they break out
-  thurifer:{hp:30,light:1.6,sp:1.36,run:1,
+  pontifex:{hp:45,light:1,sp:.9,run:1.1, // the bridge-builder: lays a girder where the others can't get across
+    hit:8,push:150,look:230},  // what its hammer does; how far ahead of itself it will look for the gap
+  thurifer:{hp:30,light:1.6,sp:1.3,run:.85,
     fuse:.3,r:34,dmg:28,fires:4,cap:6}}; // the censer: a beat before it bursts, radius, damage, fires spilled, most bursts in one turn
 Object.assign(GT_FOES,{
   pavise:{name:'Pavise',hp:RISEN.pavise.hp,light:RISEN.pavise.light,dmgK:.45,more:{bh:30,sh:0,shA:0,shT:-9,shC:0}},
+  pontifex:{name:'Pontifex',hp:RISEN.pontifex.hp,light:RISEN.pontifex.light,dmgK:.45},
   thurifer:{name:'Thurifer',hp:RISEN.thurifer.hp,light:RISEN.thurifer.light,dmgK:.45}});
 GT_FOES.prior.more={bh:33,bw:2};
 /* Who turns up. HP and one rush's worth of melee, against 1.0 in brackets:
    Purge 1: 260 HP, 48 + one censer (270, 60) · Purge 2: 320, 46 (300, 48) · Purge 3: 310, 34 + censer (300, 48)
    Hunt 2: 320, 22 (300, 24) · Hunt 3: 310, 10 + censer (300, 24) · Tide 2: 210, 34 (190, 36) · Tide 3: 200, 22 + censer (190, 36) · Boss escort: 170, 22 (150, 24) */
-GT_FIGHTS.purge.foes=st=>st<=1?['peon','acolyte','peon','peon','thurifer','peon']:st===2?['peon','acolyte','pavise','peon','acolyte','peon']:['peon','acolyte','pavise','thurifer','acolyte','peon'];
+GT_FIGHTS.purge.foes=st=>st<=1?['peon','acolyte','peon','peon','thurifer','peon']:st===2?['peon','acolyte','pavise','peon','acolyte','pontifex']:['peon','acolyte','pavise','pontifex','acolyte','thurifer'];
 GT_FIGHTS.hunt.foes=st=>st<=2?['prior','peon','acolyte','pavise']:['prior','thurifer','acolyte','pavise'];
-GT_FIGHTS.hunt.waves={every:2,foes:[['peon','peon'],['thurifer','peon'],['pavise','peon']]};
-GT_FIGHTS.tide.foes=st=>st<=2?['peon','acolyte','pavise','peon']:['peon','acolyte','pavise','thurifer'];
+GT_FIGHTS.hunt.waves={every:2,foes:[['peon','peon'],['thurifer','pontifex'],['pavise','peon']]};
+GT_FIGHTS.tide.foes=st=>st<=2?['peon','acolyte','pavise','pontifex']:['pontifex','acolyte','pavise','thurifer'];
 GT_FIGHTS.tide.waves={every:2,foes:[['peon','acolyte'],['thurifer','acolyte']]};
 GT_FIGHTS.boss.foes=()=>['warden','peon','pavise','acolyte'];
 const GT_CENSER=Object.assign({},WP.frag,{id:'gtcenser',name:'Censer',r:RISEN.thurifer.r,dmg:RISEN.thurifer.dmg});
 
-function risenRusher(o){return o.gk==='peon'||o.gk==='pavise'||o.gk==='thurifer'}
+function risenRusher(o){return o.gk==='peon'||o.gk==='pavise'||o.gk==='thurifer'||o.gk==='pontifex'}
 // a wave list can hold several waves, taken in turn
 function risenWave(L){const F=L.waves.foes;return Array.isArray(F[0])?F[Math.max(0,Math.floor(GT.myTurns/L.waves.every)-1)%F.length]:F}
 
@@ -8625,8 +8691,31 @@ function risenCrack(t){t.sh++;const x=t.x+t.face*10,y=t.y-16,gone=t.sh>=RISEN.pa
   if(typeof roseEvent==='function')roseEvent('shieldbreak',{x,y})}
 
 // one line in the floor's brief the first time you meet each of them
-function risenHow(L){const M=GT.met||(GT.met={}),T={thurifer:'Thurifer: the censer bursts when they die, or when they reach you. Let them die among friends.',pavise:'Pavise: the door stops shots from the front, and most of a blast. Go over it, get behind it, or throw them.'};
+function risenHow(L){const M=GT.met||(GT.met={}),T={thurifer:'A Thurifer\u2019s censer bursts when it dies, or when it reaches you. Let it die among friends.',pavise:'A Pavise hides behind a church door. Go over it, get behind it, or throw it off its feet.',pontifex:'The Pontifex builds bridges. If there\u2019s no way to you, it makes one.'};
   return Object.keys(T).filter(k=>L.foes.includes(k)&&!M[k]&&(M[k]=1)).map(k=>T[k])}
+
+/* (24 Dec) they stand in formation: a Pavise with its Peons already behind the door, so the floor shows you its puzzle on turn one */
+function risenForm(){for(const v of troopers.filter(t=>t.gk==='pavise')){let k=0;for(const p of troopers)if(p.gk==='peon'&&k<RISEN.pavise.tuck&&!p.formed){
+    for(let q=16+k*13;q<70;q+=4){const x=v.x-v.face*q,y=stands(x,v.y-24,v.y+24).find(y=>y<sump-14&&bodyClear(Math.round(x),y)&&!troopers.some(o=>o!==p&&o.alive&&Math.abs(o.x-x)<9&&Math.abs(o.y-y)<20));if(y===undefined)continue;p.x=x;p.y=y;p.face=v.face;p.formed=1;k++;break}}}}
+/* cut off for good? Three rushes with no way to you and it lets go, sinks, and hauls itself up somewhere that has one (Jarred: it's too easy to lock them out).
+   You still win those rushes, and you see it come up before your turn */
+const RZSINK={after:3,near:1.1,far:3.4};
+function risenSink(e,a){const p=a.p;if(!p.alive||p.hp<=0||p.air||p.wet||p.gtFrost)return;const n=gtNavAt(e.M,p);if(n||gtInReach(p,a.target,GT_RUSH.lunge)){p.gtLost=0;return}
+  if((p.gtLost=(p.gtLost||0)+1)<RZSINK.after)return;const L=e.M.N.filter(n=>n.d>RZSINK.near&&n.d<RZSINK.far&&n.y<sump-20&&Math.abs(n.x-W/2)<W/2-30&&!troopers.some(o=>o.alive&&Math.abs(o.x-n.x)<(o.team===GT.me?90:16)&&Math.abs(o.y-n.y)<30));if(!L.length)return;
+  const q=L[Math.floor(Math.random()*L.length)];risenGhost(p);risenSfx('fall');texts.push({x:p.x,y:p.y-46,txt:p.name+' sinks out of sight',life:1.8,col:'#ff786a',small:true});
+  p.gtLost=0;p.x=q.x;p.y=q.y;p.vx=p.vy=0;p.gin=0;p.sx=undefined;const t=gtPrey(p);if(t)p.face=Math.sign(t.x-p.x)||p.face}
+/* the Pontifex: when somebody in the rush has no way to you, it throws a girder across the gap, or up the face that's in the way.
+   One a rush. The bridge is an ordinary girder: walk it, shoot it out from under them */
+function risenSpan(M,wave){const stuck=wave.some(a=>{const n=gtNavAt(M,a.p);return!n||n.d>=1e9});if(!stuck)return false;
+  for(const a of wave){const p=a.p;if(p.gk!=='pontifex'||p.air||p.wet||p.gtFrost||p.stag||p.down>0)continue;const t=a.target,d0=Math.sign(t.x-p.x)||p.face;let b=null;
+    for(const d of[d0,-d0]){b=pontSpot(p,d,t);if(b)break}if(!b)continue;
+    p.face=Math.sign(b.x-p.x)||p.face;builds.push({x:b.x,y:b.y,rot:b.rot,len:1,t:0});Object.assign(S.ev,{st:'span',at:0,focus:p});p.gtClaw=time;sfx('assemble');banner('The Pontifex',b.rot?'It raises a ramp':'It lays a bridge','#ff786a');return true}
+  return false}
+function pontSpot(p,d,t){let x=p.x,y=p.y;for(let i=0;i*2<RISEN.pontifex.look;i++){const nx=x+d*2;if(nx<30||nx>W-30)return null;let up=0;while(up<12&&isSolid(nx,y-up))up++;
+    if(up>=12){const gx=x+d*34,gy=y-27;if(t.y>y-30||gy<40)return null;return pontOk(gx,gy)?{x:gx,y:gy,rot:-d*.62}:null}// a face: a ramp up it
+    y-=up;let k=0;while(k<40&&!isSolid(nx,y+1+k))k++;
+    if(k>=40){const gx=nx+d*44,gy=y+3;return gy<sump-8&&pontOk(gx,gy)?{x:gx,y:gy,rot:0}:null}y+=k;x=nx}return null}
+const pontOk=(x,y)=>x>50&&x<W-50&&!girders.some(g=>Math.hypot(g.x-x,g.y-y)<40)&&!troopers.some(o=>o.alive&&Math.abs(o.x-x)<50&&o.y>y-2&&o.y-(o.bh||BH)<y+6);
 
 /* ---- the rush ---- */
 // it squares up to whoever is nearest as the enemy phase starts, and never during your turn
@@ -8642,6 +8731,7 @@ function risenTucked(a,t){const v=a.tuck.p,p=a.p;if(!risenDoor(v)||v.hp<=0||Math
 // their turn to strike has come: the Pavise shoves, the Thurifer is the weapon
 function risenStrike(e,a,p,t){e.st='hold';e.at=0;e.vic=null;if(!gtInReach(p,t))return;a.hit=true;e.vic=t;
   if(p.gk==='thurifer'){p.hp=0;killTrooper(p);return}
+  if(p.gk==='pontifex'){const Q=RISEN.pontifex;hurt(t,Q.hit);shove(t,p.face*Q.push,-90);sparks(t.x,t.y-11,8);risenSfx('door');shake=Math.min(10,shake+4);texts.push({x:p.x,y:p.y-50,txt:GT_FOES.pontifex.name,life:1.1,col:'#ff786a',small:true});return}
   const P=RISEN.pavise;hurt(t,P.bash);shove(t,p.face*P.push,P.lift);sparks(t.x,t.y-11,9);risenSfx('door');shake=Math.min(12,shake+6);
   texts.push({x:p.x,y:p.y-52,txt:GT_FOES.pavise.name,life:1.1,col:'#ff786a',small:true})}
 
@@ -8655,7 +8745,7 @@ function risenFall(t){risenGhost(t);
   if(t.gk==='thurifer'&&t.y<sump-3)projs.push({w:GT_CENSER,x:t.x+t.face*4,y:t.y-15,vx:t.face*18,vy:-60,owner:t,age:0,fuse:RISEN.thurifer.fuse,rest:false});
   return true}
 function risenCenser(p){const K=RISEN.thurifer,c=GT.cens&&GT.cens.turn===S.turnN?GT.cens:GT.cens={turn:S.turnN,n:0};if(++c.n>K.cap){sparks(p.x,p.y,12);return}
-  const near=troopers.filter(t=>t.alive&&t.hp>0&&t.team===GT.foe),was=near.map(t=>t.hp);explode(p.x,p.y,K.r,K.dmg,{col:[255,120,44],ring:[255,190,120]});const n=near.filter((t,i)=>was[i]-t.hp>=8).length;
+  const near=troopers.filter(t=>t.alive&&t.hp>0&&t.team===GT.foe),was=near.map(t=>t.hp);{HBY='censer';try{explode(p.x,p.y,K.r,K.dmg,{col:[255,120,44],ring:[255,190,120]})}finally{HBY=''}};const n=near.filter((t,i)=>was[i]-t.hp>=8).length;
   for(let i=0;i<K.fires;i++)fires.push({x:p.x+rnd(-K.r*.7,K.r*.7),y:p.y-rnd(2,10),vy:-rnd(40,130),air:true,life:rnd(5,8),tick:rnd(0,.5)});
   if(n&&typeof roseEvent==='function')roseEvent('censer',{x:p.x,y:p.y,n})}// n: how many of its own it caught
 
@@ -8752,6 +8842,12 @@ RZA.peon=p=>{const w=p.f!=null,run=p.a==='run',c=w?Math.cos(p.f):0,s=w?Math.sin(
   rzPart(()=>{const ux=kN[2]-kN[0],uy=kN[3]-kN[1],n=Math.hypot(ux,uy)||1,q=[kN[0]+ux*.72,kN[1]+uy*.72];rzLimb(q[0]-uy/n*3.4,q[1]+ux/n*3.4,1.2,q[0]+uy/n*3.4,q[1]-ux/n*3.4,1.2,RZM.iron)});
   if(!air&&!haul&&!wind)rzPart(()=>rzChain(kN[0]+(kN[2]-kN[0])*.7-2,kN[1]+(kN[3]-kN[1])*.7+3,kN[2]-6-c*3,Math.min(-1,kN[3]+7),0),0);
   if(cl===0||cl===1)rzPart(()=>{for(const o of[0,4,8]){const r=31-o;for(let a=(cl?-.55:-1.15);a<(cl?.45:-.2);a+=.03)rzp(-2+Math.cos(a)*r,-24+Math.sin(a)*r,o===4?36:31)}},0)};
+
+// Pontifex: a Peon's bones under a yoke, an iron girder roped across its back as long as it is tall, a lamp swinging off the end
+RZA.pontifex=p=>{RZA.peon(p);const w=p.f!=null,s=w?Math.sin(p.f):0,run=p.a==='run',cl=p.a==='claw'||p.a==='wind',by=(w?-Math.abs(s)*1.6:p.b*.8),sy=-40+by+(run?2:0)-(cl?3:0),tl=(run?-.1:.12)+(p.a==='flinch'?.2:0)+(p.a==='air'?.35:0),X=-3,at=(u,v)=>[X+u,sy+v-u*tl];
+  rzPart(()=>{for(let u=-27;u<=27;u++){const a=at(u,0);for(let v=0;v<8;v++){const c=v===0?25:v===1?24:v===6?23:v===7?22:((u+60)%9<2||Math.abs(((u+60)%9)-5.5)<Math.abs(v-3.5)*.9+.6?23:1);rzp(a[0],a[1]+v,c)}}});
+  rzPart(()=>{for(const u of[-8,6]){const a=at(u,-1);rzr(a[0],a[1],3,11,20);rzr(a[0],a[1],1,11,18)}for(const u of[-22,-13,14,23]){const a=at(u,3);rzr(a[0],a[1],2,2,33)}},0);
+  const q=at(26,8),sw=Math.round(Math.sin((p.f||0)+p.b)*2);rzPart(()=>{rzChain(q[0],q[1],q[0]+sw,q[1]+6,0);rzr(q[0]+sw-2,q[1]+7,5,6,22);rzr(q[0]+sw-1,q[1]+8,3,4,35);rzp(q[0]+sw,q[1]+9,37)})};
 
 // Acolyte: upright, narrow, a tall hood bent back at the tip. The long gun is a separate pose laid over this (RZA.gun)
 RZA.acolyte=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-Math.abs(s)*1.4:p.b*.6,air=p.a==='air',fl=p.a==='flinch',ln=fl?-3:w?1.5:0;
@@ -8901,7 +8997,7 @@ function rzFrame(kind,p){const k=kind+JSON.stringify(p);let f=RZF.get(k);if(!f)R
 /* ==== 5. drawing ==== */
 const RZV=new WeakMap(),RZT=new Map();let RZG=[],RZGLOW=null;
 function risenOn(t){return !S.train&&!!t.risen&&!t.warden&&!!RZA[t.gk]}
-const RZTOP={peon:23,acolyte:31,pavise:36,thurifer:33,prior:46};// how tall each one looks, in world px, for the tags
+const RZTOP={pontifex:29,peon:23,acolyte:31,pavise:36,thurifer:33,prior:46};// how tall each one looks, in world px, for the tags
 function rzGlow(){if(RZGLOW)return RZGLOW;const c=RZGLOW=mk(33,33),g=c.getContext('2d'),q=g.createRadialGradient(16.5,16.5,0,16.5,16.5,16);q.addColorStop(0,'rgba(255,120,50,.42)');q.addColorStop(.3,'rgba(255,92,30,.15)');q.addColorStop(1,'rgba(255,70,20,0)');g.fillStyle=q;g.fillRect(0,0,33,33);return c}
 // a rim mask in the colour of the light that catches it (colours are rounded so few are ever needed)
 function rzTint(m,c){const q=c.map(v=>Math.min(255,(v>>5<<5)+24)),k=q.join();let M=RZT.get(m);if(!M){if(RZT.size>700)RZT.clear();RZT.set(m,M=new Map())}let o=M.get(k);if(!o){o=mk(m.width,m.height);const g=o.getContext('2d');g.drawImage(m,0,0);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${k})`;g.fillRect(0,0,o.width,o.height);M.set(k,o)}return o}
@@ -8911,9 +9007,10 @@ function rzPose(t,v){const K=t.gk,b=Math.round(Math.sin(time*1.7+v.ph)*2)/2,gun=
   const hit=HITFX.get(t),since=t.gtClaw!==undefined?time-t.gtClaw:9,flung=(t.air||t.skid)&&t.knocked||t.down>0;
   if(K==='pavise'){P.d=t.sh||0;P.up=risenDoor(t)?1:0}
   if(flung||t.air||t.wet){P.b=0;P.a='air';P.i=t.down>0?0:Math.floor(time*(flung?9:4)+v.ph)%4}
+  else if(t.gtLeap){P.b=0;P.a='air';P.i=Math.floor(time*8)%4}
   else if(t.gtClimb){P.b=0;P.a='haul';if(Math.floor(time*7)%2)P.b=1}
   else if(t.gtWind){P.b=0;P.a=K==='thurifer'?'run':'wind';if(K==='thurifer')P.f=0}
-  else if(since>=0&&since<.33&&K!=='thurifer'){P.b=0;P.a=K==='pavise'?'bash':'claw';if(K==='peon')P.i=Math.min(2,Math.floor(since/.11))}
+  else if(since>=0&&since<.33&&K!=='thurifer'){P.b=0;P.a=K==='pavise'?'bash':'claw';if(K==='peon'||K==='pontifex')P.i=Math.min(2,Math.floor(since/.11))}
   else if(hit!==undefined&&time-hit>=0&&time-hit<.2){P.b=0;P.a='flinch'}
   else if(t.moving){P.b=0;P.f=Math.round((((t.anim||0)%6.2832)+6.2832)%6.2832/.7854)%8*.7854;if(rush&&K!=='pavise')P.a='run'}
   let over=null;if(gun&&!(P.a==='air')){const act=t===S.active,to=act?clamp(t.aim??0,-1.5,1.45):.12,k=1-Math.exp(-(FRAME_DT||.016)*(act?30:5));v.aim+=(to-v.aim)*k;over=[gun,{a:Math.round(v.aim*10)/10}]}
@@ -8936,7 +9033,7 @@ const RZRISE=.95;// seconds the hauling-up takes to look finished (they're solid
 function risenDraw(t){const v=rzState(t),k=scale*DPR*PX;let rise=1;
   if(t.gin<1&&v.r0===null)v.r0=time;if(v.r0!==null){rise=(time-v.r0)/RZRISE;if(rise>=1||rise<0){v.r0=null;rise=1}}
   const[K,P,over]=rzPose(t,v),A=animPose(t),LT=lightOn(t),hit=HITFX.get(t),fl=hit!==undefined&&time-hit>=0&&time-hit<.08?.55:0;
-  if(rise<1&&K==='peon'){P.b=0;P.a='haul';delete P.f}
+  if(rise<1&&(K==='peon'||K==='pontifex')){P.b=0;P.a='haul';delete P.f}
   const f=rzFrame(K,P),bob=t.wet?Math.sin(time*2.4+t.x)*1.2:0,sq=Math.max(t.sq||0,A.sq*.6);
   ctx.save();ctx.translate(t.x,t.y+1+bob);if(A.tilt){ctx.translate(0,-10*Math.min(1,Math.abs(A.tilt)));ctx.rotate(A.tilt);ctx.translate(0,10*Math.min(1,Math.abs(A.tilt)))}ctx.scale(t.face*PX*A.sx*(1+sq*.16),PX*(1-sq*.22));
   const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=k<.95;if(k<.95)ctx.imageSmoothingQuality='high';
@@ -8981,6 +9078,7 @@ function risenOmen(o,k){if(!risenOn(o))return false;const z=PX*k,wet=risenWetAt(
 const RZSIGN={peon:['x..x..x..','xx.xx.xx.','.x..x..x.','.xx.xx.xx','..x..x..x','..x..x..x','.xxxxxxx.','.xxxxxx..','..xxxx...'],
   acolyte:['.........','.........','xx......x','xxxxxxxxx','xxxxxxxxx','.xx.x....','.xx......','xx.......','.........'],
   pavise:['...xxx...','..xxxxx..','.xxxxxxx.','.xx.x.xx.','.xx.x.xx.','.xxxxxxx.','.xxxxxxx.','.xxxxxxx.','.xxxxxxx.'],
+  pontifex:['.........','x.......x','xx.....xx','xxxxxxxxx','.xxxxxxx.','.x.x.x.x.','.x.x.x.x.','xx.x.x.xx','.........'],
   thurifer:['...x.....','....x....','...x.....','....x....','..xxxxx..','.xx.x.xx.','.x.x.x.x.','.xxxxxxx.','..xxxxx..'],
   prior:['..xxx.x..','.x.....x.','x......xx','x.......x','x.......x','x.......x','x.......x','.x.....x.','..xxxxx..']};
 const RZGL={};function rzGlyph(k){if(RZGL[k])return RZGL[k];const R=RZSIGN[k],c=mk(11,11),g=c.getContext('2d'),a=v2px(R,{x:'#07090f'}),b=v2px(R,{x:RISEN.col});for(const[x,y]of[[0,1],[2,1],[1,0],[1,2]])g.drawImage(a,x,y);g.drawImage(b,1,1);return RZGL[k]=c}
@@ -9439,7 +9537,7 @@ function naveUpdate(dt){if(!naveOn()||!S.nave)return;naveSync();const D=NVC.drop
       for(const p of projs)if(p._px!==undefined&&p.x>c.x-70&&p.x<c.x+70&&nvSegNear(p._px,p._py,p.x,p.y,c)){naveCut(c);sparks(p.x,p.y,8);break}
       if(!c.st)for(const q of[tracers,beams]){for(const b of q)if(nvSegNear(b.x0,b.y0,b.x1,b.y1,c)){naveCut(c);sparks(c.x,c.y,8);break}if(c.st)break}
     }else if(c.st===1){c.vy=Math.min(c.vy+D.g*dt,900);const n=Math.max(1,Math.ceil(c.vy*dt));let land=false;for(let k=0;k<n&&!land;k++){if(isSolid(c.x,c.y+8)||isSolid(c.x-15,c.y+8)||isSolid(c.x+15,c.y+8)){land=true;break}c.y+=c.vy*dt/n}
-      const hitAt=(t,i,reach)=>{if(!t.alive||t.podded||c.hit.includes(i)||(t.gin!==undefined&&t.gin<1))return;if(Math.abs(t.x-c.x)>reach+(t.bw||0)||t.y<c.y-6||t.y-(t.bh||BH)>c.y+12)return;c.hit.push(i);hurt(t,D.dmg);const s=Math.sign(t.x-c.x)||(i%2?1:-1);shove(t,s*D.shove,-90);if(!c.told){c.told=1;if(typeof roseEvent==='function')roseEvent('chandelier',{x:c.x,y:c.y})}};
+      const hitAt=(t,i,reach)=>{if(!t.alive||t.podded||c.hit.includes(i)||(t.gin!==undefined&&t.gin<1))return;if(Math.abs(t.x-c.x)>reach+(t.bw||0)||t.y<c.y-6||t.y-(t.bh||BH)>c.y+12)return;c.hit.push(i);hurt(t,D.dmg);const s=Math.sign(t.x-c.x)||(i%2?1:-1);shove(t,s*D.shove,-90);if(!c.told&&S.active&&foe(S.active.team,t.team)){c.told=1;if(typeof roseEvent==='function')roseEvent('chandelier',{x:c.x,y:c.y})}};
       if(c.vy>90)troopers.forEach((t,i)=>hitAt(t,i,20));
       if(land){const hard=c.vy>150;c.st=2;c.vy=0;if(hard){troopers.forEach((t,i)=>hitAt(t,i,D.reach));for(let k=0;k<D.fires;k++)addFire(c.x+(k-(D.fires-1)/2)*15,c.y+5);shake=Math.min(18,shake+9);sfx('corona');puff(c.x-12,c.y+7);puff(c.x+12,c.y+7);sparks(c.x,c.y+4,18);boom={x:c.x,y:c.y,t:.7};flashes.push({x:c.x,y:c.y,r:120,c:FIRE,life:.35,max:.35,i:.9})}}
       else if(c.y>sump){c.st=3;splash(c.x,sump);steam(c.x,sump,14);sfx('gloomp')}
@@ -9956,16 +10054,16 @@ function v2WinW(){const w=innerWidth>=760?Math.min(440,(innerHeight-(innerHeight
    A Relic bends a rule for the rest of the run (three at most). Three are known from the start; a Deed puts each of the
    others in the pool for good. EVERY NUMBER IS IN RELW. State: GT.relics (ids, carried and restored with the run), GT.tally
    (this run's counts, for Deeds), GT.fl (this floor). What's unlocked lives in the browser with the run record. */
-const RELW={max:3,tollR:300,firstK:2,lantern:60,psalter:1.75,halo:4,tithePanes:2,titheHeal:15,charterHp:15,nail:.25,censer:3,forge:5};
+const RELW={max:3,tollR:300,firstK:2,firstMax:50,lantern:60,psalter:1.75,halo:4,tithePanes:1,titheHeal:15,charterHp:15,nail:.25,censer:3,forge:5};
 const RELICS={
-  first:{n:'First Blood',s:'Your first hit on each floor does double.',open:1},
-  tithe:{n:'Tithe Box',s:'Every crate lights two panes and heals whoever opens it for 15.',open:1},
+  first:{n:'First Blood',s:'Your first hit on each floor does double, up to 50 more.',open:1},
+  tithe:{n:'Tithe Box',s:'Every crate lights a pane and heals whoever opens it for 15.',open:1},
   lantern:{n:'Grave Lantern',s:'Anyone you kneel for comes back on 60 health.',open:1},
-  bell:{n:'Drowned Bell',s:'Drown one and it tolls: every Risen near by is staggered.',deed:'Drown five in one run',k:'drown',at:5},
-  psalter:{n:'Iron Psalter',s:'Amen is far easier to catch, and lights one more pane.',deed:'Say Amen four times in one run',k:'amen',at:4},
+  bell:{n:'Drowned Bell',s:'Drown one and it tolls: every Risen nearby is staggered.',deed:'Drown five in one run',k:'drown',at:5},
+  psalter:{n:'Iron Psalter',s:'Amen is far easier to catch.',deed:'Say Amen four times in one run',k:'amen',at:4},
   halo:{n:'Broken Halo',s:'Every floor starts with four panes lit.',deed:'Break the window twice in one run',k:'smash',at:2},
   charter:{n:'Sump Charter',s:'The first of yours to drown on each floor crawls out on 15 health.',deed:'Lose a trooper to the water',k:'lost',at:1},
-  nail:{n:'Martyr\u2019s Nail',s:'For each of yours who has fallen, the rest do 25% more.',deed:'Clear a floor with one trooper standing',k:'lone',at:1},
+  nail:{n:'Martyr\u2019s Nail',s:'For each of yours who has fallen on this floor, the rest do 25% more. Not if you did it.',deed:'Clear a floor with one trooper standing',k:'lone',at:1},
   censer:{n:'Censer Chain',s:'Your blasts leave the ground burning.',deed:'Kill three in one turn',k:'three',at:1},
   shard:{n:'Shard of the Rose',s:'Breaking the window no longer ends your turn.',deed:'Bring down the Bellwarden',k:'boss',at:1}};
 const relOn=()=>!!(S.cfg&&S.cfg.gaunt&&GT);
@@ -9976,7 +10074,7 @@ const relOpen=id=>!!RELICS[id].open||(relRec().relics||[]).includes(id)||(GT&&GT
 function relOffer(skip){const ids=Object.keys(RELICS).filter(r=>relOpen(r)&&!(GT.relics||[]).includes(r)&&!skip.includes('rel'+r));if(!ids.length||(GT.relics||[]).length>=RELW.max)return null;const r=ids[Math.floor(Math.random()*ids.length)],R=RELICS[r];
   return{id:'rel'+r,kind:'relic',relic:r,tag:'Relic',col:'#e6d3a0',name:R.n,sub:R.s,go:()=>{(GT.relics||(GT.relics=[])).push(r)}}}
 const relAny=()=>!!relOffer([]);
-function runEntry(){Object.assign(GT.entry,structuredClone({relics:GT.relics||[],rose:GT.rose||[],tally:GT.tally||{}}))}
+function runEntry(){Object.assign(GT.entry,structuredClone({relics:GT.relics||[],forged:GT.forged||0,tally:GT.tally||{}}))}
 /* Deeds: counts for this run; the first time one is met its Relic joins the pool, this run included */
 function deed(k,n=1){if(!relOn()||GT.test)return;const T=GT.tally||(GT.tally={});T[k]=(T[k]||0)+n;for(const id in RELICS){const R=RELICS[id];if(R.k!==k||T[k]<R.at||relOpen(id))continue;
     const o=relRec();o.relics=(o.relics||[]).concat(id);relSave(o);(GT.newRel||(GT.newRel=[])).push(id);RUNX.found.push(id)}}
@@ -9985,17 +10083,17 @@ const RUNX={found:[],t:0,el:null};
 function runFrame(dt){if(RUNX.el){RUNX.t-=dt;if(RUNX.t<=0){RUNX.el.remove();RUNX.el=null}return}if(!RUNX.found.length||S.phase==='title')return;const id=RUNX.found.shift(),R=RELICS[id],e=document.createElement('div');e.id='relFound';e.append(relIcon(id,3));const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.textContent=R.n;p.textContent=R.deed+'. It can turn up on the climb from now on.';d.append(b,p);e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;sfx('assemble')}
 /* hooks */
 function runFloor(){GT.fl={forge:0,first:0,saved:0};if(relHas('halo')){const R=S.rose[GT.me];while(R.length<RELW.halo)R.push(8)}}
-function runDmg(t,d){const a=S.active;if(!relOn()||!a||a.team!==GT.me||t.team!==GT.foe||!GT.fl)return d;if(relHas('first')&&!GT.fl.first&&d>=4){GT.fl.first=1;d=Math.round(d*RELW.firstK);texts.push({x:t.x,y:t.y-62,txt:'First Blood',life:1.6,col:'#e6d3a0',small:true})}
-  if(relHas('nail')){const n=(GT.fallen||[]).length+troopers.filter(o=>o.team===GT.me&&!o.alive).length;if(n)d=Math.round(d*(1+RELW.nail*Math.min(3,n)))}return d}
+function runDmg(t,d){const a=S.active;if(!relOn()||!a||a.team!==GT.me||t.team!==GT.foe||!GT.fl)return d;if(relHas('first')&&!GT.fl.first&&d>=4){GT.fl.first=1;d=Math.min(d+RELW.firstMax,Math.round(d*RELW.firstK));texts.push({x:t.x,y:t.y-62,txt:'First Blood',life:1.6,col:'#e6d3a0',small:true})}
+  if(relHas('nail')){const n=troopers.filter(o=>o.team===GT.me&&!o.alive&&!o.bySin).length;if(n)d=Math.round(d*(1+RELW.nail*Math.min(3,n)))}return d}
 function runDrown(t){if(!relOn())return;if(t.team===GT.me){deed('lost');return}if(S.active&&S.active.team===GT.me)deed('drown');if(!relHas('bell')||!S.active||S.active.team!==GT.me)return;let n=0;
   for(const o of troopers)if(o.alive&&o!==t&&o.team===GT.foe&&!o.warden&&!(o.gin<1)&&Math.hypot(o.x-t.x,o.y-t.y)<RELW.tollR){o.stag=true;n++}parts.push({k:'ring',x:t.x,y:Math.min(t.y,sump-6),vx:0,vy:0,life:.8,max:.8,r:RELW.tollR,col:[226,190,120]});if(n)texts.push({x:clamp(t.x,40,W-40),y:sump-62,txt:'The bell tolls',life:1.8,col:'#e6d3a0',small:true});sfx('relbell')}
 /* true if the Charter pulls them out: called before a drowning or a fall out of the world is final */
 function runSave(t){if(!relHas('charter')||!GT.fl||GT.fl.saved||t.team!==GT.me||t.hp<=0||S.esc)return false;let best=null,bd=1e9;for(let q=0;q<W;q+=12){for(const s of[-1,1]){const x=clamp(t.x+s*q,14,W-14),y=stands(x,60,sump-12|0).pop();if(y===undefined)continue;const d=Math.abs(x-t.x)+Math.abs(y-sump)*.4;if(d<bd){bd=d;best=[x,y]}}if(best&&q>bd)break}
   if(!best)return false;GT.fl.saved=1;t.hp=Math.min(t.hp,RELW.charterHp);[t.x,t.y]=best;t.vx=t.vy=0;t.air=t.wet=t.skid=t.knocked=false;t.rope=t.haul=null;t.breath=0;bubbles(t.x,t.y,10);texts.push({x:t.x,y:t.y-44,txt:t.name+' crawls out',life:2.4,col:'#e6d3a0',small:true});sfx('splash');if(t===S.active&&S.phase==='aim')S.phase='end';return true}
 function runBlast(x,y){if(!relHas('censer')||!S.active||S.active.team!==GT.me)return;for(let i=0;i<RELW.censer;i++)fires.push({x:x+rnd(-26,26),y:y-rnd(4,18),vy:-rnd(20,90),air:true,life:rnd(6,9),tick:rnd(0,.5)})}
-function runCrate(t){if(!relHas('tithe')||!t||t.team!==GT.me)return;roseLight(GT.me,RELW.tithePanes,8,t.x,t.y-14);t.hp=Math.max(t.hp,Math.min(Math.max(100,t.gtMax||0),t.hp+RELW.titheHeal));texts.push({x:t.x,y:t.y-38,txt:'+'+RELW.titheHeal,life:1.5,col:'#a0ff46'})}
-/* a brilliant turn pays: the first turn on each floor that lights five panes drops a Forge crate where it happened */
-function runPanes(team,n,x,y){if(!relOn()||team!==GT.me||S.esc||n<=0||!GT.fl)return;const F=roseTally();F.p=(F.p||0)+n;if(F.mir||F.p<RELW.forge||GT.fl.forge)return;GT.fl.forge=1;const cx=clamp(S.active?S.active.x+S.active.face*24:x,20,W-20);crates.push({x:cx,y:(S.active?S.active.y:y)-90,vy:0,type:'forge',landed:false,para:true});texts.push({x:cx,y:(S.active?S.active.y:y)-104,txt:'A Forge crate for that',life:2.4,col:'#ff9a62',small:true})}
+function runCrate(t){if(!relHas('tithe')||!t||t.team!==GT.me)return;RUNX.tithe=1;try{roseLight(GT.me,RELW.tithePanes,8,t.x,t.y-14)}finally{RUNX.tithe=0}t.hp=Math.max(t.hp,Math.min(Math.max(100,t.gtMax||0),t.hp+RELW.titheHeal));texts.push({x:t.x,y:t.y-38,txt:'+'+RELW.titheHeal,life:1.5,col:'#a0ff46'})}
+/* a brilliant turn pays: the first turn in a run that lights five panes drops a Forge crate where it happened */
+function runPanes(team,n,x,y){if(!relOn()||team!==GT.me||S.esc||n<=0||!GT.fl||RUNX.tithe)return;const F=roseTally();F.p=(F.p||0)+n;if(F.mir||F.p<RELW.forge||GT.forged)return;GT.forged=1;const cx=clamp(S.active?S.active.x+S.active.face*24:x,20,W-20);crates.push({x:cx,y:(S.active?S.active.y:y)-90,vy:0,type:'forge',landed:false,para:true});texts.push({x:cx,y:(S.active?S.active.y:y)-104,txt:'A Forge crate for that',life:2.4,col:'#ff9a62',small:true})}
 /* Shard of the Rose: the turn carries on after a Miracle */
 function runAgain(t){const F=S.feat;if(!relHas('shard')||!F||!F.mir||F.again||!t||!t.alive||t.wet||t.team!==GT.me||!troopers.some(o=>o.alive&&o.team===GT.foe))return false;F.again=1;S.phase='aim';S.fired=false;S.locked=false;S.second=false;S.mobile=false;S.shots=gtShots(curW());S.timer=Math.max(S.timer,15);S.armed=true;S.camSnap=true;S.camFree=false;updWeapUI();return true}
 function runOver(won){if(!relOn())return;if(troopers.filter(t=>t.team===GT.me&&t.alive).length===1&&won)deed('lone')}
@@ -10083,10 +10181,10 @@ const VOICE={gap:9,odds:{miss:.4,kill:.3,drown:.45,fell:.75,ff:.8,hurt:.45,last:
 const LINES={
   miss:['Wind.','Ranging shot.','Nobody saw that.','That was a warning.','It pulls left.','I meant that.'],
   kill:['Next.','Sit down.','One less.','Stay down this time.','Sleep.'],
-  drown:['Can\u2019t swim in plate.','Back where you came from.','Mind the step.','Watch your footing.'],
-  multi:['Did you all see that?','Two for the bell.','Stand closer together next time.'],
+  drown:['Can\u2019t swim in plate.','Mind the step.','Watch your footing.'],
+  multi:['Did you all see that?','Ring the bell.','Stand closer together next time.'],
   fell:['{n}. No.','{n} owed me money.','Leave the helmet. {n} would want the helmet.','I\u2019ll tell them about {n}.','Keep moving. {n} would.','That should\u2019ve been me.'],
-  ff:['That was me.','Sorry, {n}.','{n} was in the way.','We don\u2019t talk about that one.'],
+  ff:['That was me.','Sorry, {n}.','{n} was in the way.'],
   hurt:['I\u2019m fine.','Is that all mine?','Still got one good arm.','It only hurts when I stand.'],
   last:['Just me, then.','Somebody remember this.','Four of us came up here.'],
   floor:['How many stairs is it?','Water\u2019s higher than yesterday.','Smells like a church.','Who\u2019s counting floors?','Listen. No birds.','I don\u2019t like the quiet.'],
@@ -10097,7 +10195,7 @@ const VOX={now:[],last:-99,used:{},turn:-1,shot:0,idle:0};
 function voice(k,t,name){if(!t||!t.alive||t.risen||t.gk||S.train||S.phase==='title'||VOX.now.length)return;if(time-VOX.last<VOICE.gap&&time>=VOX.last&&k!=='fell'&&k!=='last')return;if(RR()>(VOICE.odds[k]||.4))return;
   let L=LINES[k].filter(l=>!VOX.used[l]);if(!L.length){for(const l of LINES[k])VOX.used[l]=0;L=LINES[k]}const l=L[RR()*L.length|0];VOX.used[l]=1;VOX.last=time;VOX.now=[{t,s:l.replace('{n}',name||''),at:time+(k==='fell'?1.5:.5),k}]}
 const voicePal=(t,not)=>{const L=troopers.filter(o=>o.alive&&o.team===t.team&&o!==t&&o!==not&&!o.risen);return L.length?L[RR()*L.length|0]:null};
-function voiceKill(t,aby){const a=S.active;if(!t.risen){const p=voicePal(t);if(p){const left=troopers.filter(o=>o.alive&&o.team===t.team).length;if(a&&a.team===t.team&&a!==t&&a.alive)voice('ff',a,t.name);else if(left===1)voice('last',p,t.name);else voice('fell',p,t.name)}}
+function voiceKill(t,aby){const a=S.active,multi=a&&a.alive&&!a.risen&&foe(a.team,t.team)&&S.feat&&S.feat.n===S.turnN&&S.feat.k>=2;if(multi&&VOX.now.length&&VOX.now[0].k==='fell')VOX.now=[];/* on a multi-kill the shooter gets the line */if(!t.risen&&!multi){const p=voicePal(t);if(p){const left=troopers.filter(o=>o.alive&&o.team===t.team).length;if(a&&a.team===t.team&&a!==t&&a.alive)voice('ff',a,t.name);else if(left===1)voice('last',p,t.name);else voice('fell',p,t.name)}}
   if(a&&a.alive&&foe(a.team,t.team)&&!a.risen){const n=S.feat&&S.feat.n===S.turnN?S.feat.k:1;voice(n>=2?'multi':aby?'drown':'kill',a)}}
 function voiceHurt(t,d){if(!t.risen&&t.hp>0&&t.hp<=35&&d>=15)voice('hurt',t)}
 function voiceTurn(){VOX.shot=0;VOX.idle=0;const a=S.active;if(a&&!a.risen&&S.cfg&&S.cfg.gaunt&&GT&&GT.vf!==GT.floor){GT.vf=GT.floor;voice('floor',voicePal(a)||a)}}
@@ -10494,7 +10592,7 @@ function v2Fore(shx,shy){if(!LIT.v2)return false;for(const f of nsForeground())i
 /* ================= save / load a whole match ================= */
 function rleEnc(a){const out=[];let cur=0,run=0;for(let i=0;i<a.length;i++){if(a[i]===cur)run++;else{out.push(run.toString(36));cur=a[i];run=1}}out.push(run.toString(36));return out.join('.')}
 function rleDec(str,a){let i=0,cur=0;for(const t of str.split('.')){const n=parseInt(t,36);a.fill(cur,i,i+n);i+=n;cur^=1}}
-const SKEYS=['stats','ars','rnd','swapped','swapsLeft','swapFrom','fuseT','order','ally','ctl','squad','gone','stag','armed','team','ptr','timer','phase','turnN','events','wind','ammo','weapon','lastAtk','shots','fuse','span','usedJet','rb','mobile','second','moved','fired','locked','deathCd','wait','ticked','lastBarrel','slow','deathCam','layout','retreat','target','rot','hitstop','punch','rose','feat','mir','dead','nave'];
+const SKEYS=['stats','ars','rnd','swapped','swapsLeft','swapFrom','fuseT','order','ally','ctl','squad','gone','stag','armed','team','ptr','timer','phase','turnN','events','wind','ammo','weapon','lastAtk','shots','fuse','span','usedJet','rb','mobile','second','moved','fired','locked','deathCd','wait','ticked','lastBarrel','slow','deathCam','layout','retreat','target','rot','hitstop','punch','rose','feat','mir','cons','hold','dead','nave'];
 function snapState(){const o={v:1,seed:S.seed,w:W,terr:rleEnc(solid),sump,time,rng:SR.s,act:troopers.indexOf(S.active),S:{}};
   for(const k of SKEYS)o.S[k]=S[k];
   Object.assign(o,{votives,sentries,zones,troopers,mines,barrels,crates,fires,puddles,graves,corpses,girders,fx:fixtures.map(f=>f.alive?1:0).join('')});
@@ -10617,7 +10715,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=200;// bump on every release that changes the sim
+const GV=201;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -10716,7 +10814,7 @@ const STEP=1/60;let acc=0;
 const localTurn=()=>S.mode!=='online'||NET.role==='act';
 const LERP=()=>[troopers,projs,crates,ships,mines,barrels,corpses,parts,flames,S.nave?S.nave.ch:[]];
 function markPrev(){for(const L of LERP())for(const o of L){o._px=o.x;o._py=o.y}}
-function simStep(f){markPrev();inSim(()=>{feed(f);if(S.punch){S.punch.t+=STEP;if(S.punch.t>1.4)S.punch=null}if(S.hitstop>0){S.hitstop-=STEP;return}let sc=1;if(S.slow&&!(S.paused&&S.mode!=='online')){S.slow.t-=STEP;sc=.3;if(S.slow.t<=0)S.slow=null}time+=STEP*sc;update(STEP*sc)})}
+function simStep(f){markPrev();inSim(()=>{feed(f);if(S.punch){S.punch.t+=STEP;if(S.punch.t>1.4)S.punch=null}if(S.hitstop>0){S.hitstop-=STEP;if(press.size)S.hold=[...new Set((S.hold||[]).concat([...press]))];return}if(S.hold){for(const k of S.hold)press.add(k);S.hold=null}/* a press made while the world holds its breath still counts */let sc=1;if(S.slow&&!(S.paused&&S.mode!=='online')){S.slow.t-=STEP;sc=.3;if(S.slow.t<=0)S.slow=null}time+=STEP*sc;update(STEP*sc)})}
 function tick(){if(S.mode==='online'&&S.phase!=='title'&&S.phase!=='over')return netTick();simStep(localFrame())}
 // #fps in the address: a small frame counter under the left health bar (frame rate, worst frame, renderer, pixels)
 const FPS=/(^#|&)fps\b/i.test(location.hash)?{el:null,n:0,t:0,worst:0}:null;

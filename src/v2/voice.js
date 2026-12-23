@@ -5,10 +5,10 @@ const VOICE={gap:9,odds:{miss:.4,kill:.3,drown:.45,fell:.75,ff:.8,hurt:.45,last:
 const LINES={
   miss:['Wind.','Ranging shot.','Nobody saw that.','That was a warning.','It pulls left.','I meant that.'],
   kill:['Next.','Sit down.','One less.','Stay down this time.','Sleep.'],
-  drown:['Can\u2019t swim in plate.','Back where you came from.','Mind the step.','Watch your footing.'],
-  multi:['Did you all see that?','Two for the bell.','Stand closer together next time.'],
+  drown:['Can\u2019t swim in plate.','Mind the step.','Watch your footing.'],
+  multi:['Did you all see that?','Ring the bell.','Stand closer together next time.'],
   fell:['{n}. No.','{n} owed me money.','Leave the helmet. {n} would want the helmet.','I\u2019ll tell them about {n}.','Keep moving. {n} would.','That should\u2019ve been me.'],
-  ff:['That was me.','Sorry, {n}.','{n} was in the way.','We don\u2019t talk about that one.'],
+  ff:['That was me.','Sorry, {n}.','{n} was in the way.'],
   hurt:['I\u2019m fine.','Is that all mine?','Still got one good arm.','It only hurts when I stand.'],
   last:['Just me, then.','Somebody remember this.','Four of us came up here.'],
   floor:['How many stairs is it?','Water\u2019s higher than yesterday.','Smells like a church.','Who\u2019s counting floors?','Listen. No birds.','I don\u2019t like the quiet.'],
@@ -19,7 +19,7 @@ const VOX={now:[],last:-99,used:{},turn:-1,shot:0,idle:0};
 function voice(k,t,name){if(!t||!t.alive||t.risen||t.gk||S.train||S.phase==='title'||VOX.now.length)return;if(time-VOX.last<VOICE.gap&&time>=VOX.last&&k!=='fell'&&k!=='last')return;if(RR()>(VOICE.odds[k]||.4))return;
   let L=LINES[k].filter(l=>!VOX.used[l]);if(!L.length){for(const l of LINES[k])VOX.used[l]=0;L=LINES[k]}const l=L[RR()*L.length|0];VOX.used[l]=1;VOX.last=time;VOX.now=[{t,s:l.replace('{n}',name||''),at:time+(k==='fell'?1.5:.5),k}]}
 const voicePal=(t,not)=>{const L=troopers.filter(o=>o.alive&&o.team===t.team&&o!==t&&o!==not&&!o.risen);return L.length?L[RR()*L.length|0]:null};
-function voiceKill(t,aby){const a=S.active;if(!t.risen){const p=voicePal(t);if(p){const left=troopers.filter(o=>o.alive&&o.team===t.team).length;if(a&&a.team===t.team&&a!==t&&a.alive)voice('ff',a,t.name);else if(left===1)voice('last',p,t.name);else voice('fell',p,t.name)}}
+function voiceKill(t,aby){const a=S.active,multi=a&&a.alive&&!a.risen&&foe(a.team,t.team)&&S.feat&&S.feat.n===S.turnN&&S.feat.k>=2;if(multi&&VOX.now.length&&VOX.now[0].k==='fell')VOX.now=[];/* on a multi-kill the shooter gets the line */if(!t.risen&&!multi){const p=voicePal(t);if(p){const left=troopers.filter(o=>o.alive&&o.team===t.team).length;if(a&&a.team===t.team&&a!==t&&a.alive)voice('ff',a,t.name);else if(left===1)voice('last',p,t.name);else voice('fell',p,t.name)}}
   if(a&&a.alive&&foe(a.team,t.team)&&!a.risen){const n=S.feat&&S.feat.n===S.turnN?S.feat.k:1;voice(n>=2?'multi':aby?'drown':'kill',a)}}
 function voiceHurt(t,d){if(!t.risen&&t.hp>0&&t.hp<=35&&d>=15)voice('hurt',t)}
 function voiceTurn(){VOX.shot=0;VOX.idle=0;const a=S.active;if(a&&!a.risen&&S.cfg&&S.cfg.gaunt&&GT&&GT.vf!==GT.floor){GT.vf=GT.floor;voice('floor',voicePal(a)||a)}}

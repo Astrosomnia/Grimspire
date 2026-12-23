@@ -6,6 +6,9 @@ from playwright.sync_api import sync_playwright
 ROOT=str(Path(__file__).resolve().parents[2])
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
+    def handle(self):
+        try:super().handle()
+        except (BrokenPipeError,ConnectionResetError):pass
     def do_GET(self):
         if self.path.split('?')[0].split('#')[0]=='/__game':
             s=Path(self.server.game).read_text()

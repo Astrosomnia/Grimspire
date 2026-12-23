@@ -4,98 +4,117 @@
    else here (shards, notes, the window itself) is drawing and sound, and never feeds back into the sim.
    TUNING: RW and FEATS hold every number. */
 const RW={n:12,solid:30,// damage in one turn that lights a plain pane
-  amen:{win:.09,rise:60,dmg:1.15,r:1.12},// Amen: seconds either side of the top of the arc; least upward speed; what it adds
+  cap:16,// panes past the twelfth wait behind the window (up to four) and light the next one
+  amen:{early:.06,late:.12,rise:240},// Amen: seconds before and after the top of the arc (thumbs and screens run late); least upward speed. It lights a pane, nothing else
+  cons:{cost:4,dmg:1.25},// Consecrate: break this many panes before you fire and the turn hits this much harder
+  named:{prior:75,boss:90},// the most one Miracle can take off somebody with a name
+  sin:3,// Fratricide: two panes each, for at most this many a turn
   long:620,fling:300,slam:360,over:35};
 ICONS.miracle='<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 9V2.5M12 15v6.5M9 12H2.5M15 12h6.5M9.9 9.9 5.3 5.3M14.1 9.9l4.6-4.6M9.9 14.1l-4.6 4.6M14.1 14.1l4.6 4.6"/></g>';
 const RC=['cyan','amber','cobalt','viridian','violet','magenta','ruby','opal','gold'];
-const FEATS={drown:{n:'Baptised',p:1,c:0,max:3},two:{n:'Two at once',p:2,c:1},three:{n:'Three at once',p:2,c:1},many:{n:'Clear the pews',p:3,c:1},
-  long:{n:'Long shot',p:1,c:2},bank:{n:'Off the wall',p:2,c:3},slam:{n:'Slammed',p:1,c:4,max:2},fling:{n:'Sent flying',p:1,c:4},
+const FEATS={drown:{n:'Baptised',p:1,c:0,max:3},two:{n:'Two at once',p:3,c:1},three:{n:'Three at once',p:2,c:1},many:{n:'Clear the pews',p:3,c:1},
+  long:{n:'Long shot',p:1,c:2},bank:{n:'Off the wall',p:1,c:3},slam:{n:'Slammed',p:1,c:4,max:2},fling:{n:'Sent flying',p:1,c:4},
   close:{n:'Up close',p:1,c:6,max:2},over:{n:'Overkill',p:1,c:5},paid:{n:'Paid back',p:2,c:6,max:2},last:{n:'Last one standing',p:1,c:7,max:3},
   amen:{n:'Amen',p:1,c:8},chandelier:{n:'Bring it down',p:2,c:1},shieldbreak:{n:'Shieldbreaker',p:1,c:2,max:2},censer:{n:'Chain reaction',p:1,c:1,max:3},
-  sin:{n:'Fratricide',p:-2,c:5}};
+  sin:{n:'Fratricide',p:-2,c:5,max:RW.sin}};
 const MIR=[
   {name:'Pillar of Fire',kind:'target',c:[255,176,70],desc:'Fire from heaven. Walk it left and right while it burns.'},
   {name:'Chorus',kind:'target',c:[63,243,255],desc:'Every trooper you have left fires on one spot, through anything.'},
   {name:'The Maw',kind:'target',c:[151,235,106],desc:'The ground opens and drags in everyone near it. Yours too.'},
   {name:'Resurrection',kind:'miracle',c:[255,216,74],desc:'Your last fallen rises. The squad heals, and anyone close is thrown back.'}];
-const PILLAR={build:.8,burn:3.4,speed:150,drift:34,half:17,dmg:8,tick:.11,r:15,end:[44,30]};
+const PILLAR={build:.8,burn:3.4,speed:150,drift:34,half:17,dmg:8,tick:.11,r:15,dry:40,end:[44,30]};
 const CHORUS={gather:.6,gap:.17,hold:.4,line:15,r:34,rEach:6,dmg:24,dmgEach:9};
-const MAW={crack:.5,pull:1.6,R:240,v:135,w:30,end:3.1};
-const RISE={hp:60,heal:30,R:120,end:1.5};
+const MAW={crack:.5,pull:1.6,R:170,v:135,w:30,end:3.1};
+const RISE={hp:80,heal:40,R:120,end:1.5};
 /* the weapon the full window becomes. Name, targeting and words follow whoever's turn it is */
 {const w={id:'miracle',cat:'Wrath',ammo:0,get name(){return MIR[S.team||0].name},get short(){return MIR[S.team||0].name},get kind(){return MIR[S.team||0].kind},get desc(){return MIR[S.team||0].desc}};
   ARS.push(w);WP.miracle=w}
 function roseFull(team){const R=S.rose&&S.rose[team];return!!R&&R.length>=12}
 const roseOn=team=>!!(S.rose&&S.rose[team]&&!S.train&&!S.esc&&!(S.cfg&&S.cfg.gaunt&&GT&&team!==GT.me));
-function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.dead=[];AMK=0;BNK=0;V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.shown=null;FXL.length=0;FXM.length=0}
-function roseCarry(){if(S.cfg&&S.cfg.gaunt&&GT&&GT.rose)S.rose[GT.me]=GT.rose.slice()}
+function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;HBY='';BNK=0;V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.shown=null;FXL.length=0;FXM.length=0}
+function roseCarry(){}// (24 Dec, Jarred) no glass goes forward between floors: worth spending, not hoarding
+let HBY='';// what is doing the hurting when it isn't somebody's shot: 'fire', 'mine'
 let AMK=0,BNK=0;// set while a consecrated or banked shell is going off, so the damage it does knows where it came from
 const V2R={shards:[],feats:[],brk:[],shown:null,flash:0,cv:null,ov:null,pulse:0};
 function roseTally(){if(!S.feat||S.feat.n!==S.turnN)S.feat={n:S.turnN,k:0,d:0,sol:0,g:{}};return S.feat}
 function roseLight(team,n,c,x,y){const R=S.rose[team],was=R.length;
   if(n<0){for(let i=0;i<-n&&R.length;i++)R.pop();if(R.length<was)V2R.brk.push({n:was-R.length,team});return}
-  for(let i=0;i<n&&R.length<RW.n;i++){V2R.shards.push({x,y,c,i:R.length,team,t:-i*.09-RR()*.05,a:RR()*6.28,s:RR()<.5?-1:1});R.push(c)}
+  for(let i=0;i<n&&R.length<RW.cap;i++){if(R.length>=RW.n){R.push(c);continue}V2R.shards.push({x,y,c,i:R.length,team,t:-i*.09-RR()*.05,a:RR()*6.28,s:RR()<.5?-1:1});R.push(c)}
   if(R.length>was)runPanes(team,R.length-was,x,y);
   if(was<RW.n&&R.length>=RW.n){V2R.pulse=1;if(!isCPU()){updWeapUI();voice('full',S.active)}}}
 function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id],F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;if(S.cfg&&S.cfg.gaunt&&GT){const T=GT.feats||(GT.feats={});T[id]=(T[id]||0)+1}
   V2R.feats.push({id,n:f.n,p:f.p,c:f.c,team,t:0,x,y});if(V2R.feats.length>6)V2R.feats.shift();roseLight(team,f.p,f.c,x,y)}
 /* other modules report what happened through here */
-function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event')return;const t=o.t;
+function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(S.feat&&S.feat.n===S.turnN&&S.feat.mir))return;const t=o.t;
   if(k==='slam'){if(t&&foe(a.team,t.team)&&o.v>=RW.slam)roseFeat('slam',t.x,t.y-12)}
   else if(k==='fling'){if(t&&foe(a.team,t.team)&&o.d>=RW.fling)roseFeat('fling',t.x,t.y-12)}
   else if(FEATS[k])roseFeat(k,o.x,o.y)}
 function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;const F=roseTally();F.d+=d;
   if(d>=10&&Math.hypot(t.x-a.x,t.y-a.y)>=RW.long&&!F.mir)roseFeat('long',t.x,t.y-14);
-  if(AMK&&d>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14);if(!n&&relHas('psalter'))roseLight(a.team,1,8,t.x,t.y-14)}if(BNK&&d>=12)roseFeat('bank',t.x,t.y-14);
+  if(AMK&&d>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}if(BNK&&d>=12)roseFeat('bank',t.x,t.y-14);
   if(!F.sol&&!F.mir&&F.d>=RW.solid){F.sol=1;roseLight(a.team,1,7,t.x,t.y-14)}
   if(t.hp===0&&raw-d>=RW.over&&!F.mir)roseFeat('over',t.x,t.y-14)}
 function roseKill(t,aby){try{roseKill2(t,aby)}finally{voiceKill(t,aby)}}
-function roseKill2(t,aby){S.dead&&S.dead.push(troopers.indexOf(t));const a=S.active;if(!a||!S.rose||a===t||S.phase==='event')return;
-  if(!foe(a.team,t.team)){if(a.team===t.team)roseFeat('sin',t.x,t.y-14);return}
-  a.blood=1;if(!roseOn(a.team))return;const F=roseTally(),x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12);F.k++;
+function roseKill2(t,aby){if(S.dead&&!aby)S.dead.push(troopers.indexOf(t));/* the sump keeps its own: no Miracle brings back the drowned */const a=S.active;if(!a||!S.rose||a===t||S.phase==='event')return;
+  if(!foe(a.team,t.team)){if(a.team===t.team&&!HBY&&!(S.feat&&S.feat.n===S.turnN&&S.feat.mir)){t.bySin=1;if(roseOn(a.team)&&S.rose[a.team].length)roseFeat('sin',t.x,t.y-14)}return}
+  a.blood=(a.blood||0)|1<<t.team;if(!roseOn(a.team))return;const F=roseTally(),x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12);F.k++;
   if(F.mir)return;// a Miracle doesn't pay for the next one
   roseLight(a.team,1,7,x,y);
   if(aby)roseFeat('drown',x,y);if(F.k===2)roseFeat('two',x,y);else if(F.k===3){roseFeat('three',x,y);deed('three')}else if(F.k>=4)roseFeat('many',x,y);
   if(F.k>=3)V2R.impact=.085;
-  if(t.blood)roseFeat('paid',x,y);
+  if(t.blood&&troopers.some(o=>o.team!==t.team&&!foe(o.team,a.team)&&t.blood>>o.team&1))roseFeat('paid',x,y);
   if(['melee','saw'].includes(curW().kind)&&S.team===a.team&&!aby){roseFeat('close',x,y);if(curW().kind==='saw'&&!t.warden){clawMoment((a.x+t.x)/2,t.y-14,TEAM[a.team].rgb);for(let i=0;i<14;i++)debris(t.x,t.y-14)}}
   const mine=troopers.filter(o=>o.team===a.team);if(mine.length>=3&&mine.filter(o=>o.alive).length===1&&a.alive)roseFeat('last',x,y)}
 
 /* ---- Amen: press fire at the very top of the arc ---- */
-function amenArm(p){if(p&&!isCPU()&&p.owner===S.active&&!S.train&&(p.w.kind==='shell'||p.w.kind==='grenade')&&p.vy<-RW.amen.rise)p.am=0}
-function amenStep(p){if(p.am!==0)return;const u=Math.abs(p.vy)/G;
-  if(press.has('fire')&&S.phase!=='aim'){if(u<=RW.amen.win*(relHas('psalter')?RELW.psalter:1)){deed('amen');for(const q of projs)if(q.owner===p.owner){q.am=1;q.bl=1}p.amT=time;V2R.amen={x:p.x,y:p.y,t:0,ok:1}}
-    else{p.am=-1;V2R.amen={x:p.x,y:p.y,t:0,ok:0}}}
-  else if(p.vy>G*RW.amen.win*(relHas('psalter')?RELW.psalter:1))p.am=-1}
+const amenEase=()=>relHas('psalter')?RELW.psalter:1;
+// how far past the top of its arc a shell is, in seconds: negative while it still climbs
+const amenIn=p=>{const u=p.vy/G,k=amenEase();return u<-RW.amen.early*k?-1:u>RW.amen.late*k?1:0};
+function amenArm(p){if(p&&!isCPU()&&roseOn(S.active.team)&&p.owner===S.active&&(p.w.kind==='shell'||p.w.kind==='grenade')&&p.vy<-RW.amen.rise)p.am=0}
+const amenLive=()=>projs.some(p=>p.am===0);// while a shell is asking for its Amen, fire does only that
+function amenStep(p){if(p.am!==0)return;const q=amenIn(p);
+  if(press.has('fire')&&S.phase!=='aim'&&p.age>.08){press.delete('fire');if(q===0){deed('amen');for(const o of projs)if(o.owner===p.owner){o.am=1;o.bl=1}V2R.amen={x:p.x,y:p.y,t:0,ok:1}}
+    else{p.am=-1;V2R.amen={x:p.x,y:p.y,t:0,ok:0,late:0}}}
+  else if(q>0){p.am=-2;p.amL=.35}}
+// a press just after the window: say so, instead of nothing at all
+function amenLate(p,dt){if(p.am!==-2)return;p.amL-=dt;if(press.has('fire')){p.am=-1;V2R.amen={x:p.x,y:p.y,t:0,ok:0,late:1}}else if(p.amL<=0)p.am=-1}
+
+/* ---- Consecrate: spend four panes on this turn's shot ---- */
+const consCan=()=>{const t=S.active;return!!(t&&t.alive&&S.phase==='aim'&&!S.fired&&!S.charging&&!S.cons&&roseOn(S.team)&&S.rose[S.team].length>=RW.cons.cost&&curW().id!=='miracle')};
+function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;R.splice(Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),RW.cons.cost);S.cons=S.turnN||1;V2R.brk.push({n:RW.cons.cost,team:S.team});V2R.key=null;
+  flashes.push({x:t.x,y:t.y-14,r:60,c:[255,216,120],life:.45,max:.45,i:.8});for(let i=0;i<14;i++)parts.push({k:'mote',x:t.x+rnd(-9,9),y:t.y-rnd(2,30),vx:rnd(-14,14),vy:rnd(-60,-14),life:rnd(.5,1.1),max:1.1,col:i%2?'#ffd84a':'#fff6dc'});sfx('relbell');return true}
+const consOn=()=>!!S.cons&&S.cons===(S.turnN||1);
+function consDmg(t,d){const a=S.active;return consOn()&&a&&a!==t&&!HBY&&S.phase!=='event'&&!S.mir?Math.max(1,Math.round(d*RW.cons.dmg)):d}
 
 /* ---- Miracles ---- */
+// somebody with a name survives any one Miracle: the glass can turn the Hunt or the boss, never end it on its own
+function mirCap(t,d){const M=S.mir;if(!M||!(t.prior||t.warden))return d;const i='c'+troopers.indexOf(t),u=M[i]||0,n=Math.max(0,Math.min(d,(t.warden?RW.named.boss:RW.named.prior)-u));M[i]=u+n;return n}
 function roseCast(){const t=S.active,k=S.team;if(!t||t.air||!roseFull(k))return;const T=S.target;let x=T?clamp(T.x,8,W-8):t.x,y=t.y;
   if(k!==3){const near=troopers.filter(o=>o.alive&&foe(o.team,k)&&Math.abs(o.x-x)<30&&(!T||!T.y||T.y<30||Math.abs(o.y-T.y)<90)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
     y=k===1&&near?near.y-11:k===1&&T&&T.y>30?Math.min(T.y,sump-8):surf(x);if(k===2&&near)y=near.y;y=Math.min(y,sump-4)}
-  roseTally().mir=1;deed('smash');S.rose[k]=[];S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
+  roseTally().mir=1;deed('smash');S.rose[k]=S.rose[k].slice(RW.n);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
   if(k===3){for(let i=(S.dead||[]).length-1;i>=0;i--){const o=troopers[S.dead[i]];if(o&&!o.alive&&o.team===k){S.mir.who=S.dead[i];break}}}
   S.lastAtk[k]=S.lastAtk[k]||'mortar';S.moved=true;S.weapon[k]=S.lastAtk[k];S.active.wpn=S.weapon[k];finish();V2R.smash={team:k,t:0};S.hitstop=.12;shake=Math.min(30,shake+12)}
 function mirImpact(x){for(let y=0;y<sump;y+=3)if(isSolid(x,y))return y;return sump}
 function updMiracle(dt){const M=S.mir;if(!M)return;const t=troopers[M.i];M.t+=dt;
   if(M.k===0){const P=PILLAR;if(M.t<P.build)return;const u=M.t-P.build;
-    if(u<P.burn){let want=0;if(isCPU()){const f=troopers.filter(o=>o.alive&&foe(o.team,S.team)&&!o.wet).sort((a,b)=>Math.abs(a.x-M.x)-Math.abs(b.x-M.x))[0];want=f?clamp((f.x-M.x)/26,-1,1)*.75:0}
+    if(u<P.burn){let want=0;if(isCPU()){const f=troopers.filter(o=>o.alive&&o.hp>0&&foe(o.team,S.team)&&!o.wet).sort((a,b)=>Math.abs(a.x-M.x)-Math.abs(b.x-M.x))[0];want=f?clamp((f.x-M.x)/26,-1,1)*.75:0}
         else want=axX();if(want)M.d=want<0?-1:1;const v=want?want*P.speed:M.d*P.drift;M.vx+=(v-M.vx)*Math.min(1,dt*6);M.x=clamp(M.x+M.vx*dt,6,W-6);M.by=mirImpact(M.x);
-      M.tk-=dt;while(M.tk<=0){M.tk+=P.tick;const y=M.by;if(y<sump-2){carve(M.x,y+5,P.r,true,true);for(let i=0;i<3;i++)debris(M.x+rnd(-8,8),y);sparks(M.x,y,3)}else steam(M.x,sump,3);
+      M.tk-=dt;while(M.tk<=0){M.tk+=P.tick;const y=M.by;if(y<sump-2){if(y<sump-P.dry)carve(M.x,y+5,P.r,true,true);for(let i=0;i<3;i++)debris(M.x+rnd(-8,8),y);sparks(M.x,y,3)}else steam(M.x,sump,3);
         for(const o of troopers)if(o.alive&&Math.abs(o.x-M.x)<P.half+(o.bw||0)&&o.y<y+30){hurt(o,P.dmg,true);if(!o.warden){o.vy=Math.min(o.vy,-24);if(!o.air){o.air=true;o.y-=1}o.knocked=true}}
         for(const b of barrels)if(b.alive&&b.fuse<0&&Math.abs(b.x-M.x)<20&&b.y<y+30)ignite(b);if(Math.random()<.4)addFire(M.x+rnd(-14,14),y);shake=Math.min(12,shake+2.2)}}
     else if(!M.done){M.done=true;explode(M.x,Math.min(M.by,sump-6),P.end[0],P.end[1],{col:MIR[0].c,ring:[255,230,180]})}
     if(u>P.burn+.5)S.mir=null;return}
   if(M.k===1){const C=CHORUS,sing=troopers.filter(o=>o.alive&&o.team===1);
     while(M.n<sing.length&&M.t>=C.gather+M.n*C.gap){const o=sing[M.n++],ox=o.x,oy=o.y-14,L=Math.hypot(M.x-ox,M.y-oy)||1,dx=(M.x-ox)/L,dy=(M.y-oy)/L;
-      for(const v of troopers){if(!v.alive||!foe(v.team,1))continue;const px=v.x-ox,py=v.y-11-oy,s=px*dx+py*dy;if(s<0||s>L+6)continue;if(Math.abs(px*dy-py*dx)<8+(v.bw||0)){hurt(v,C.line,true);if(!v.warden)shove(v,dx*70,-60)}}
+      for(const v of troopers){if(!v.alive||!foe(v.team,1))continue;const px=v.x-ox,py=v.y-11-oy,s=px*dx+py*dy;if(s<0||s>L+6)continue;if(Math.abs(px*dy-py*dx)<8+(v.bw||0))hurt(v,C.line,true)}
       V2R.beams=(V2R.beams||[]).concat({x0:ox,y0:oy,x1:M.x,y1:M.y,t:0,n:M.n});o.face=Math.sign(M.x-ox)||o.face;flashes.push({x:ox,y:oy,r:90,c:MIR[1].c,life:.25,max:.25,i:1});sfx('las');shake=Math.min(16,shake+4)}
     if(!M.done&&M.t>=C.gather+sing.length*C.gap+C.hold){M.done=true;M.t2=M.t;explode(M.x,M.y,C.r+C.rEach*sing.length,C.dmg+C.dmgEach*sing.length,{col:MIR[1].c,ring:[210,255,255],hot:true})}
     if(M.done&&M.t>M.t2+.6)S.mir=null;return}
   if(M.k===2){const Q=MAW;if(M.t<Q.crack){if(Math.random()<.5)debris(M.x+rnd(-20,20),M.y);shake=Math.min(8,shake+1);return}
     if(M.t<Q.crack+Q.pull){for(const o of troopers){if(!o.alive||o.warden||o.gin<1)continue;const dx=M.x-o.x,dy=M.y-(o.y-6),d=Math.hypot(dx,dy);if(d>Q.R||d<6)continue;
           const sp=Q.v*(1-.45*d/Q.R);o.rope=null;o.haul=null;if(!o.air){o.air=true;o.skid=false;o.y-=1}o.vx=dx/d*sp;o.vy=Math.min(o.vy,dy/d*sp*.6-10);o.knocked=false}shake=Math.min(10,shake+.8);return}
-    if(!M.done){M.done=true;for(let y=M.y;y<sump+30;y+=16)carve(M.x+((y/16|0)%2?5:-5),y,Q.w,true,true);for(let i=0;i<30;i++)debris(M.x+rnd(-26,26),M.y+rnd(0,20));shake=Math.min(30,shake+22);sfx('gloomp');sfx('nuke');
-      for(const o of troopers)if(o.alive&&!o.warden&&Math.abs(o.x-M.x)<Q.w+8&&Math.abs(o.y-M.y)<70){o.air=true;o.vx=(M.x-o.x)*2.2;o.vy=60;o.knocked=false}}
+    if(!M.done){M.done=true;const named=troopers.some(o=>o.alive&&(o.warden||o.prior)&&Math.abs(o.x-M.x)<Q.w+(o.bw||0)+26);/* the ground won't open under somebody with a name: they take the bite instead */if(named)explode(M.x,M.y-4,46,60,{col:MIR[2].c,ring:[190,255,150]});else for(let y=M.y;y<sump+30;y+=16)carve(M.x+((y/16|0)%2?5:-5),y,Q.w,true,true);for(let i=0;i<30;i++)debris(M.x+rnd(-26,26),M.y+rnd(0,20));shake=Math.min(30,shake+22);sfx('gloomp');sfx('nuke');}
     if(M.t>Q.end)S.mir=null;return}
   if(M.k===3){if(!M.done&&M.t>.7){M.done=true;const o=troopers[M.who];
       if(o&&!o.alive){let bx=null,by=0;for(const q of[14,-14,24,-24,36,-36,50,-50]){const x=clamp(t.x+q,8,W-8),s=stands(x,Math.max(1,t.y-60),t.y+60|0).filter(v=>v<sump-6&&!wAt(x,v-13)).sort((a,b)=>Math.abs(a-t.y)-Math.abs(b-t.y))[0];if(s!==undefined&&!troopers.some(z=>z.alive&&z!==t&&Math.abs(z.x-x)<9&&Math.abs(z.y-s)<20)){bx=x;by=s;break}}
@@ -111,7 +130,7 @@ function mirFocus(){const M=S.mir;return M.k===0?[M.x,(M.t<PILLAR.build?mirImpac
 /* the machine breaks its window as soon as there's somebody worth it */
 function roseAI(){const t=S.active;if(!t||t.air||t.wet||S.fired||!roseFull(S.team)||S.timer>TURN_SECS-1.6)return false;const k=S.team,fs=troopers.filter(o=>o.alive&&foe(o.team,k)&&!o.wet);if(!fs.length)return false;
   if(k===3){const down=troopers.some(o=>o.team===3&&!o.alive),hurtN=troopers.filter(o=>o.team===3&&o.alive&&o.hp<75).length;if(!down&&hurtN<2)return false;S.weapon[k]='miracle';S.target=null;roseCast();return true}
-  const R=k===0?110:k===1?64:110;let best=null,bs=.5;for(const f of fs){let s=0;for(const o of troopers)if(o.alive&&Math.hypot(o.x-f.x,(o.y-f.y)*(k===0?.3:1))<R)s+=foe(o.team,k)?1:-1.6;if(k===2&&f.warden)s-=2;if(s>bs){bs=s;best=f}}
+  const R=k===0?110:k===1?64:110;let best=null,bs=.5;for(const f of fs){let s=0;for(const o of troopers)if(o.alive&&Math.hypot(o.x-f.x,(o.y-f.y)*(k===0?.3:1))<R)s+=foe(o.team,k)?1:-1.6;if(k===2&&(f.warden||f.prior))s-=1;if(s>bs){bs=s;best=f}}
   if(!best)return false;S.weapon[k]='miracle';S.target={x:best.x,y:best.y};roseCast();return true}
 function mirLights(L){const M=S.mir;if(!M)return;const c=MIR[M.k].c;
   if(M.k===0){const u=M.t-PILLAR.build,on=u>0&&u<PILLAR.burn;if(!on){L.push({x:M.x,y:mirImpact(M.x)-10,r:80,c,i:.35+.3*Math.min(1,M.t/PILLAR.build),h:.05});return}for(let y=Math.max(cam.y,0);y<M.by;y+=110)L.push({x:M.x,y,r:150,c,i:.75,h:.1});L.push({x:M.x,y:M.by-6,r:230,c,i:1.25,h:.16})}
@@ -144,10 +163,12 @@ function rosePaint(cv,lit,wave,dead){const N=cv.width,M=roseMap(N),g=cv.getConte
 {const row=document.querySelector('#hud .trow'),cv=document.createElement('canvas');cv.id='glass';cv.width=cv.height=64;cv.setAttribute('aria-hidden','true');
   const gl=document.createElement('i');gl.id='glassGlow';row.prepend(gl,cv);
   const cue=document.createElement('button');cue.type='button';cue.id='mirCue';cue.hidden=true;document.body.append(cue);
+  const cb=document.createElement('button');cb.type='button';cb.id='consCue';cb.hidden=true;document.body.append(cb);V2R.cb=cb;cb.addEventListener('click',e=>{e.stopPropagation();if(consCan()&&!isCPU()&&localTurn()){initAudio();act('cons',1)}});
   const fe=document.createElement('div');fe.id='feats';fe.setAttribute('aria-live','polite');document.body.append(fe);
   const ov=document.createElement('canvas');ov.id='glassFx';ov.hidden=true;document.body.append(ov);V2R.cv=cv;V2R.ov=ov;V2R.glow=gl;V2R.cue=cue;V2R.fe=fe;
   const go=e=>{e.stopPropagation();if(roseFull(S.team)&&canPick()&&localTurn()){initAudio();act('w','miracle')}};cv.addEventListener('click',go);cue.addEventListener('click',go);
-  addEventListener('keydown',e=>{if(e.code==='KeyR'&&S.phase==='aim'&&!S.paused&&$('#arsenal').hidden&&$('#gtPick').hidden&&!(typeof gtKneelGrave==='function'&&gtKneelGrave())&&roseFull(S.team)&&canPick()&&localTurn()){e.preventDefault();act('w','miracle')}})}
+  addEventListener('keydown',e=>{if(e.code==='KeyG'&&!S.paused&&$('#arsenal').hidden&&$('#gtPick').hidden&&consCan()&&!isCPU()&&localTurn()){e.preventDefault();act('cons',1);return}
+    if(e.code==='KeyR'&&S.phase==='aim'&&!S.paused&&$('#arsenal').hidden&&$('#gtPick').hidden&&!(typeof gtKneelGrave==='function'&&gtKneelGrave())&&roseFull(S.team)&&canPick()&&localTurn()){e.preventDefault();act('w','miracle')}})}
 const roseView=()=>S.cfg&&S.cfg.gaunt&&GT?GT.me:S.team;
 function roseHudAt(){const r=V2R.cv.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width]}
 /* called once a frame from frame(): the window, the shards in flight, the feat names */
@@ -156,7 +177,8 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V
   const shown=R.filter((c,i)=>!fly.some(s=>s.i===i)),full=on&&R.length>=RW.n&&!fly.length,mine=full&&S.team===tm&&S.phase==='aim'&&!isCPU()&&localTurn();
   const wave=full&&!reduce?Math.floor(time*10)*.6%12:null,key=tm+':'+shown.join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on)}
   const g=full?1:0;if(V.gl!==g){V.gl=g;V.glow.classList.toggle('on',!!g);V.glow.style.setProperty('--mc',`rgb(${MIR[tm].c})`)}
-  const cue=mine&&curW().id!=='miracle'&&!S.fired?MIR[tm].name+(coarse?'':'  [R]'):'';if(V.ct!==cue){V.ct=cue;V.cue.hidden=!cue;V.cue.textContent=cue;V.cue.style.color=`rgb(${MIR[tm].c})`}
+  const cue=mine&&curW().id!=='miracle'&&!S.fired?MIR[tm].name+(coarse||gtKneelGrave()?'':'  [R]'):'';if(V.ct!==cue){V.ct=cue;V.cue.hidden=!cue;V.cue.textContent=cue;V.cue.style.color=`rgb(${MIR[tm].c})`}
+  {const on=consOn()&&S.phase==='aim'&&!isCPU(),tx=on?'Consecrated':consCan()&&!isCPU()&&localTurn()&&!S.ars?'Consecrate'+(coarse?'':'  [G]'):'';if(V.cbt!==tx+!!V.ct){V.cbt=tx+!!V.ct;V.cb.hidden=!tx;V.cb.textContent=tx;V.cb.classList.toggle('on',on);V.cb.classList.toggle('low',!!V.ct);V.cb.setAttribute('aria-label',on?'This shot is consecrated':'Break four panes. This turn hits a quarter harder')}}
   for(const f of V.feats){if(!f.el){const e=f.el=document.createElement('div');e.className='feat'+(f.p<0?' bad':'');e.style.setProperty('--fc',V2.C[RC[f.c]]);const b=document.createElement('b');b.textContent=f.n;e.append(b);for(let i=0;i<Math.abs(f.p);i++)e.append(document.createElement('i'));V.fe.append(e);while(V.fe.children.length>4)V.fe.firstChild.remove();roseNote(Math.min(11,(S.rose[f.team]||[]).length),f.p<0)}
     f.t+=dt;if(f.t>2.3&&f.el.parentNode&&!f.gone){f.gone=1;f.el.classList.add('fout')}}
   V.feats=V.feats.filter(f=>{if(f.t>2.8){f.el.remove();return false}return true});
@@ -165,7 +187,7 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V
   mirSound();
   for(const b of V.brk)for(let i=0;i<b.n;i++)roseFall(roseHudAt(),[7,5],6);V.brk=[];
   roseChoir(on?R.length:0,!!S.mir);
-  {const am=!isCPU()&&localTurn()&&projs.some(p=>p.am===0&&p.vy<0);if(V.amb!==am){V.amb=am;const b=$('#bFire');b.textContent=am?'Amen':'Fire';b.classList.toggle('amen',am)}}
+  {const am=!isCPU()&&localTurn()&&amenLive();if(V.amb!==am){V.amb=am;const b=$('#bFire');b.textContent=am?'Amen':'Fire';b.classList.toggle('amen',am)}}
   // shards: from the body to the window
   const P=V.fall||(V.fall=[]);if(!V.shards.length&&!P.length){if(!V.ov.hidden)V.ov.hidden=true;return}
   const o=V.ov,k=2,w=Math.ceil(cw/k),h=Math.ceil(ch/k);if(o.width!==w||o.height!==h){o.width=w;o.height=h}o.hidden=false;const c2=o.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,w,h);
@@ -225,10 +247,11 @@ function mirAim(col){const T=S.target,k=S.team,c=MIR[k].c,x=T.x,s=1/scale;let y=
   if(k===2){ctx.globalAlpha=.35;ctx.setLineDash([4,7]);ctx.beginPath();ctx.arc(x,y,MAW.R*.7,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
   ctx.beginPath();ctx.arc(x,y,12,0,6.283);ctx.moveTo(x-18,y);ctx.lineTo(x-8,y);ctx.moveTo(x+8,y);ctx.lineTo(x+18,y);ctx.moveTo(x,y-18);ctx.lineTo(x,y-8);ctx.stroke();ctx.restore()}
 /* the ring that closes on the shell as it reaches the top of its arc */
-function amenDraw(){for(const p of projs){if(p.am===0&&p.vy<20&&!isCPU()){const u=Math.abs(p.vy)/G,inW=u<=RW.amen.win*(relHas('psalter')?RELW.psalter:1),r=5.5+Math.min(46,u*62),a=u>.75?0:Math.min(.95,(1-u/.75)*1.1);if(a<=0)continue;
+function amenDraw(){for(const p of projs){if(p.am===0&&!isCPU()){const u=Math.abs(p.vy)/G,inW=amenIn(p)===0&&p.age>.08,r=5.5+Math.min(46,u*62),a=u>.75?0:Math.min(.95,(1-u/.75)*1.1);if(a<=0)continue;
       ctx.strokeStyle=inW?'#fff3cf':'#e2b04a';ctx.globalAlpha=inW?1:a*.8;ctx.lineWidth=(inW?2.4:1.3)/Math.max(.7,Math.min(1.4,scale));ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.283);ctx.stroke();ctx.globalAlpha=1;
       if(!coarse&&amenLearnt()<3){const k=keyName(KEYS.fire&&KEYS.fire[0]||'Space'),s=1/scale;ctx.font=`600 ${12*s}px "Chakra Petch",monospace`;const w=ctx.measureText(k).width+12*s,y=p.y+(r+18*s);ctx.fillStyle='#07090f';ctx.fillRect(p.x-w/2-1.5*s,y-13*s,w+3*s,20*s);ctx.fillStyle=inW?'#ffe9a8':'#c9cedb';ctx.fillRect(p.x-w/2,y-11.5*s,w,17*s);ctx.fillStyle='#10131b';ctx.textAlign='center';ctx.fillText(k,p.x,y+1.5*s)}}
     if(p.bl){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.85;ctx.drawImage(roseGlowSprite('255,205,110'),p.x-17,p.y-17,34,34);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.strokeStyle='#ffe9a8';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(p.x,p.y-9,6.5,2.1,0,0,6.283);ctx.stroke()}}
+  if(consOn()&&S.active&&S.active.alive&&S.phase==='aim'){const t=S.active;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5+.14*Math.sin(time*5);ctx.drawImage(roseGlowSprite('255,205,110'),t.x-26,t.y-40,52,52);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   const A=V2R.amen;if(A){if(!A.s){A.s=1;if(A.ok){buzz(14);amenLearnt(1);roseNote(8);if(AC&&soundOn())bellSmall()}else sfx('clink')}A.t+=FRAME_DT||.016;const u=A.t/.5;if(u>=1)V2R.amen=null;else if(A.ok){ctx.strokeStyle=`rgba(255,233,168,${1-u})`;ctx.lineWidth=2.5*(1-u)+.5;ctx.beginPath();ctx.arc(A.x,A.y,8+58*u,0,6.283);ctx.stroke();for(let i=0;i<8;i++){const q=i*.785,r0=12+40*u,r1=r0+13*(1-u);ctx.beginPath();ctx.moveTo(A.x+Math.cos(q)*r0,A.y+Math.sin(q)*r0);ctx.lineTo(A.x+Math.cos(q)*r1,A.y+Math.sin(q)*r1);ctx.stroke()}}
       else{ctx.strokeStyle=`rgba(154,160,171,${.8*(1-u)})`;ctx.lineWidth=1.2;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(A.x,A.y+u*14,16,i*1.57+u,i*1.57+.9+u);ctx.stroke()}}}}
 let amenN=null;function amenLearnt(add){if(amenN===null){try{amenN=+localStorage.getItem('gs2-amen')||0}catch(e){amenN=0}}if(add&&amenN<3){amenN++;try{localStorage.setItem('gs2-amen',amenN)}catch(e){}}return amenN}
