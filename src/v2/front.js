@@ -173,14 +173,14 @@ function ftGrave(g,x,y,z,kind){const P=FT_GR[z],[w,h]=FT_GS[z],L=Math.round(x-w/
 
 /* the whole scene for one size of canvas. o: {best, graves, art(code) -> image or null, port} */
 function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz):Math.round(H*.765),scx=port?W/2|0:Math.round(W*(o.sx||.735)),EX=o.ex||0,rnd=ftRnd(9);
-  const mr=port?Math.round(W*.27):Math.round(Math.min(74,H*.19)),mx=port?scx-W*.17|0:scx-Math.round(mr*1.42),my=port?Math.round(hz*.44):Math.round(hz*.365);
+  const mr=port?Math.round(W*.27):Math.round(Math.min(74,H*.19)),mx=port?scx-W*.17|0:scx-236,my=port?Math.round(hz*.44):Math.round(hz*.47);
   const S={W,H,hz,scx,t0:null,L:{}},L=S.L;
   [L.sky,L.hot]=ftSkyBake(WW,H+Math.ceil(EX*.3),mx+M,my+Math.ceil(EX*.3),mr,hz,Math.ceil(EX*.3));S.skyUp=Math.ceil(EX*.3);
   L.moon=ftMoonBake(mr);L.cA=ftCloudBake(WW,Math.round(mr*.95),41,['#6a4a72','#2c2450','#1a1a38'],.46);S.cAy=my+mr*.02|0;
   L.cB=ftCloudBake(WW,Math.round((o.ceil||78)*1.5),57,['#2b3658','#141b32','#090d1b'],.3,58,15,1);
   L.far=ftCity(WW,120,port?21:35,'#4a2a58','#6d3e68',{s:.5});
   L.near=ftCity(WW,150,port?14:52,'#1c1936','#4a3563',{s:.86,lit:['#ffb21e','#3ff3ff','#ffb21e','#ff2e88'],nl:3});
-  const sp=ftSpire({best:o.best||1});L.sp=sp.c;L.gl=sp.gl;S.spx=scx-sp.cx;S.spy=hz-sp.B;
+  const sp=ftCitadel({best:o.best||1});L.sp=sp.c;L.gl=sp.gl;S.spx=scx-sp.cx;S.spy=hz-sp.B;S.spTop=sp.B-sp.top;S.doorY=hz-84;
   // glow: the lit glass shrunk and blown back up, blocky on purpose
   {const k=6,a=mk(Math.ceil(sp.gl.width/k),Math.ceil(sp.gl.height/k)),q=a.getContext('2d');q.imageSmoothingEnabled=true;q.drawImage(sp.gl,0,0,a.width,a.height);const b=mk(sp.gl.width,sp.gl.height),r=b.getContext('2d');r.imageSmoothingEnabled=true;r.drawImage(a,0,0,b.width,b.height);L.bloom=b}
   // a still of everything above the water, to mirror
@@ -218,12 +218,20 @@ function ftDraw(g,S,t,cam=0,px=0){const{W,H,hz,M,L}=S,wrap=(im,x,y)=>{const w=im
   const dx=k=>Math.round((Math.sin(t*.11)*2.2+px*4)*k),dy=k=>Math.round(cam*k);
   g.drawImage(L.sky,dx(.15)-M,dy(.3)-S.skyUp);
   if(!S.rm){if(!S.nf)S.nf=t+7;if(t>S.nf){S.fl=t;S.nf=t+11+v2h(t|0,3)*16}const u=t-S.fl;if(S.fl&&u<1.5){g.globalAlpha=u<.12?u/.12*.8:.8*Math.pow(1-(u-.12)/1.38,2);g.drawImage(L.hot,dx(.15)-M,dy(.3)-S.skyUp);g.globalAlpha=1}}
-  g.drawImage(L.moon,S.mx+dx(.2),S.my+dy(.32));wrap(L.cA,t*1.1+dx(.3)+W*.62,S.cAy+dy(.36));
+  g.drawImage(L.moon,S.mx+dx(.2),S.my+dy(.1));wrap(L.cA,t*1.1+dx(.3)+W*.62,S.cAy+dy(.12));
   g.drawImage(L.far,dx(.4)-M,hz-120+dy(.7));
   if(!S.ns)S.ns=t+10;if(S.sh<0&&t>S.ns)S.sh=t;if(S.sh>=0){const u=(t-S.sh)/34,x=W+30-u*(W+70)|0,y=hz-(S.port?150:118)+Math.sin(t*.6)*2+dy(.8)|0;if(u>=1){S.sh=-1;S.ns=t+22}else{g.globalCompositeOperation='lighter';g.drawImage(L.beam,x-18,y+6);g.globalCompositeOperation='source-over';g.drawImage(L.ship,x,y);if((t*1.2|0)%2)ftR(g,'#ff2e88',x+2,y+6,1,1)}}
   g.drawImage(L.near,dx(.65)-M,hz-150+dy(.85));
-  const sx=S.spx+dx(1),sy=S.spy+dy(1);g.drawImage(L.sp,sx,sy);
-  g.globalCompositeOperation='lighter';g.globalAlpha=.42+.08*Math.sin(t*.7);g.drawImage(L.bloom,sx,sy);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  // only the slice of the Citadel that's on screen is drawn
+  const sx=S.spx+dx(1),sy=S.spy+dy(1),y0=Math.max(0,-sy),yh=Math.min(L.sp.height,H-sy)-y0,cut=im=>{if(yh>0)g.drawImage(im,0,y0,im.width,yh,sx,sy+y0,im.width,yh)};
+  // a thread of light going up out of the crown, and cloud between the storeys as the view comes down
+  if(cam>60){const bx=S.scx+dx(1)-1,by=hz-S.spTop+dy(1);if(by>0){g.globalCompositeOperation='lighter';ftR(g,'rgba(255,46,136,.10)',bx-5,0,12,by);ftR(g,'rgba(255,90,160,.26)',bx-1,0,4,by);ftR(g,'rgba(255,214,232,.8)',bx,0,2,by);g.globalCompositeOperation='source-over'}
+    for(const[y,k,sp]of S.port?[[-330,.9,1.3],[-760,.92,-1.1]]:[[-300,.9,1.3],[-640,.93,-1.2],[-980,.9,1.6]])wrap(L.cA,t*sp+W*.3-y,y+dy(k))}
+  cut(L.sp);
+  g.globalCompositeOperation='lighter';g.globalAlpha=.42+.05*Math.sin(t*.7);cut(L.bloom);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  // traffic: ships working the upper storeys, one lamp each
+  for(let i=0;i<(S.port?4:7);i++){const h=150+i*132,dir=i%2?-1:1,sp=(5+i%3*2.4)*dir,span=W+120,x=((t*sp+i*173)%span+span)%span-60|0,y=hz-h+dy(i%3===1?1.06:.94)+Math.sin(t*.5+i)*2|0;if(y<-20||y>hz-60)continue;if(i%3!==1&&Math.abs(x+12-S.scx)<70)continue;/* the far ones pass behind the tower */
+    if(i%3===1){g.globalCompositeOperation='lighter';g.globalAlpha=.6;g.drawImage(L.beam,x-18,y+6);g.globalAlpha=1;g.globalCompositeOperation='source-over'}g.save();if(dir>0){g.translate(x+24,y);g.scale(-1,1);g.drawImage(L.ship,0,0)}else g.drawImage(L.ship,x,y);g.restore();if((t*1.1+i*.4|0)%2)ftR(g,i%2?'#3ff3ff':'#ff2e88',x+(dir>0?20:2),y+6,1,1);ftR(g,'#ffb21e',x+(dir>0?-1:24),y+3,2,1)}
   // birds round the second tier, for scale
   for(let i=0;i<6;i++){const a=t*(.22+i*.013)+i*1.05,r=62+i*9,x=S.scx+Math.cos(a)*r+dx(1)|0,y=hz-(S.port?176:168)+Math.sin(a)*(7+i*2)+i*5+Math.sin(t*.7+i)*3+dy(1)|0,f=(t*5+i*1.7|0)%3;g.fillStyle=Math.sin(a)>0?(x>S.scx-60&&x<S.scx+60?'#8290b5':'#04050a'):'#4a5678';if(Math.sin(a)<-.15&&Math.abs(Math.cos(a))*r<60)continue;g.fillRect(x-2,y-(f===0),2,1);g.fillRect(x+1,y-(f===0),2,1);g.fillRect(x,y+(f===2?-1:0),1,1)}
   wrap(L.cB,t*1.8+dx(1.1)+W*.4,-14-L.cB.height/3+dy(1.05));
@@ -261,7 +269,7 @@ function v2Skin(){const C=V2.C;
     pane=(rim,a,b)=>{const c=glass(rim),g=c.getContext('2d');g.clearRect(3,3,18,18);const R=(k,x,y,w=1,h=1)=>ftR(g,k,x,y,w,h);R(a,3,3,18,2);R(a,3,5,2,14);R(b,3,18,18,3);R(b,19,5,2,13);R('rgba(4,5,10,.55)',5,5);R('rgba(4,5,10,.55)',4,4);R('rgba(4,5,10,.55)',3,3);R('rgba(4,5,10,.55)',18,18);R('rgba(4,5,10,.55)',19,19);R('rgba(4,5,10,.55)',20,20);R('rgba(4,5,10,.55)',20,3);R('rgba(4,5,10,.55)',19,4);R('rgba(4,5,10,.55)',18,5);R('rgba(4,5,10,.55)',3,20);R('rgba(4,5,10,.55)',4,19);R('rgba(4,5,10,.55)',5,18);return c};
   v2Var('glass',pane(FI.e,'rgba(255,255,255,.42)','rgba(20,4,10,.34)'));v2Var('glassHi',pane(FI.R,'rgba(255,255,255,.62)','rgba(20,4,10,.18)'));
   // quarries: the diamond leading that lies over any big pane
-  v2Var('lead',v2Cv(16,24,R=>{for(let y=0;y<24;y++){const a=Math.round(y*8/12);for(const x of[a,16-a,a-16,32-a])if(x>=0&&x<16)R('rgba(4,5,10,.20)',x,y)}}));
+  v2Var('lead',v2Cv(16,24,R=>{for(let y=0;y<24;y++){const a=Math.round(y*8/12);for(const x of[a,16-a,a-16,32-a])if(x>=0&&x<16)R('rgba(4,5,10,.045)',x,y)}}));
   // an iron rule with rivets, tiles across
   v2Var('rule',v2Cv(24,4,R=>{R(FI.o,0,0,24,4);R(FI.e,0,1,24,1);R(FI.b,0,2,24,1);R(FI.R,11,1);R(FI.o,10,1);R(FI.o,12,1)}));
   // squad lancets: a dark empty one, and the frame that goes over the light. 9 x 16
@@ -362,7 +370,7 @@ function ftQuarry(iw,ih,cx,cy,R,col,o,qs){const c=mk(iw,ih),q=c.getContext('2d')
     const i=Math.floor(a/qs),j=Math.floor(b/qs),X=(i+j-120+1)*qs/2,Y=(i-j)*qs/2,d=Math.hypot(X,Y)/R,r=v2h(i,j,3);ftR(q,r>.94?hot:d<1.7?(r>.4?hi:mid):r>.6?mid:dim,x,y)}
   if(o.rays)for(let k=0;k<12;k++){const a=k*Math.PI/6+Math.PI/12;for(let r=R;r<R*2.6;r++)ftR(q,r%5<1?'#04050a':hot,Math.round(cx+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r),o.rays,o.rays)}
   return c}
-function v2Win(o,w,h){const col=o.rar?FT_RC[o.rar]||FT_KC.mod:(o.kind==='oath'||o.kind==='doc')&&FT_IDC[o.id]||FT_KC[o.kind]||FT_KC.mod,big=w>70,fr=big?5:3,bw=big?6:0,c=mk(w,h),g=c.getContext('2d');
+function v2Win(o,w,h){const col=o.col||(o.rar?FT_RC[o.rar]||FT_KC.mod:(o.kind==='oath'||o.kind==='doc')&&FT_IDC[o.id]||FT_KC[o.kind]||FT_KC.mod),big=w>70,fr=big?5:3,bw=big?6:0,c=mk(w,h),g=c.getContext('2d');
   // iron surround
   ftLan(g,FI.o,0,0,w,h);ftLan(g,FI.r,1,1,w-2,h-2);ftLan(g,FI.d,2,2,w-3,h-3);ftLan(g,FI.c,2,3,w-4,h-5);if(big)ftLan(g,FI.a,3,4,w-6,h-7);ftLan(g,FI.o,fr-1,fr-1,w-fr*2+2,h-fr*2+2);
   let iw=w-fr*2,ih=h-fr*2,x0=fr,y0=fr;
@@ -376,7 +384,7 @@ function v2Win(o,w,h){const col=o.rar?FT_RC[o.rar]||FT_KC.mod:(o.kind==='oath'||
   // the mark (or the weapon itself), leaded round the edge
   const put=(m,cx,cy,colr,hi)=>{const s=m.width,x=Math.round(cx-s/2+.5),y=Math.round(cy-s/2+.5),k=ftTint(m,'#04050a');for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[1,-1],[-1,1]])g.drawImage(k,x+a,y+b);g.drawImage(ftTint(m,colr),x,y);const t=ftTint(m,hi),q=t.getContext('2d');q.globalCompositeOperation='destination-out';q.drawImage(m,1,1);g.drawImage(t,x,y)};
   const mark=ftG(o.id)||(!o.weapon||big?null:null)||null,ic=o.weapon&&ftIcon(o.weapon,o.again),isW=!mark&&ic;
-  if(o.relic){const rc=relIcon(o.relic,1),s=big?40:20;g.imageSmoothingEnabled=false;g.drawImage(rc,Math.round(X-s/2),Math.round(Y-s/2),s,s)}else if(isW)put(ftMask(ic,Math.round((R-rg)*(big?1.5:1.6))),X,Y,ftMix(pale,'#c9a868',.3),'#ffffff');
+  if(o.blank);else if(o.relic){const rc=relIcon(o.relic,1),s=big?40:20;g.imageSmoothingEnabled=false;g.drawImage(rc,Math.round(X-s/2),Math.round(Y-s/2),s,s)}else if(isW)put(ftMask(ic,Math.round((R-rg)*(big?1.5:1.6))),X,Y,ftMix(pale,'#c9a868',.3),'#ffffff');
   else{const m=mark||ftG(o.kind)||ftG('mod');put(big?ftMask(m,50):m,X,Y,ftMix(pale,'#e2b04a',.18),'#ffffff')}
   if(two){const sy=y0+ih-Math.round(iw*.48);ftR(g,'#04050a',x0,sy,iw,2);ftR(g,ftMix('#05070d',col,.12),x0,sy+2,iw,y0+ih-sy-2);ftR(g,ftMix('#05070d',col,.34),x0,sy+2,iw,1);if(ic)put(ftMask(ic,Math.round(iw*.42)),x0+cx,sy+Math.round(iw*.24),'#d9a53a','#ffe2a0')}
   if(big){ftR(g,'#04050a',x0-1,y0+ih,iw+2,1);for(let x=x0-bw+1;x<x0+iw+bw-1;x++){const k=(x-x0+80)/8|0;ftR(g,(x-x0+80)%8===7?'#04050a':k%2?'#c9922a':'#a31b36',x,y0+ih+1,1,bw-2);ftR(g,(x-x0+80)%8===7?'#04050a':k%2?'#f0c766':'#e0274f',x,y0+ih+1)}}
@@ -399,8 +407,9 @@ function v2Card(b,kind,rar,p){p=p||{};const FN={Mend:'med',Rally:'conscript',Cer
   const st=p.mod&&p.id?['mortar','frag','rail'].find(s=>String(p.id).startsWith(s)):null,raw=String(p.id||''),id=st?raw.slice(st.length):raw.replace(/^(oath|doc)/,'');
   const wid=st||(/^a/.test(raw)&&WP[raw.slice(1)]?raw.slice(1):WP[raw]?raw:p.weapon||null),o={kind,id:FT_GLYPH[id]?id:p.glyph||'',rar:rar&&rar.n,weapon:wid,relic:p.relic};
   b.classList.add('v2card');if(rar)b.classList.add('r-'+rar.n.toLowerCase());b.style.setProperty('--gc',rar?FT_RC[rar.n]||'#8f9a94':FT_KC[kind]||'#7d8aa6');
-  const pic=document.createElement('span');pic.className='v2pic';pic.setAttribute('aria-hidden','true');const draw=()=>{const big=v2Tall(),c=big?v2Win(o,104,innerHeight<800?132:146):v2Win(o,44,60);c.style.width=c.width*2+'px';c.style.height=c.height*2+'px';pic.replaceChildren(c)};o.again=draw;draw();b.prepend(pic);
-  const k=b.querySelector('.gtk');if(k)k.textContent=(GT_KINDS[kind]||{}).n||'';if(kind==='oath'||kind==='doc')b.classList.add('same')}
+  const pic=document.createElement('span');pic.className='v2pic';pic.setAttribute('aria-hidden','true');const draw=()=>{const big=v2Tall(),c=big?flowPic(o,104,innerHeight<800?132:146):flowPic(o,44,60);c.style.width=c.width*2+'px';c.style.height=c.height*2+'px';pic.replaceChildren(c)};o.again=draw;draw();b.prepend(pic);
+  const k=b.querySelector('.gtk');if(k)k.textContent=(GT_KINDS[kind]||{}).n||'';b.dataset.kind=kind;b.dataset.kn=(GT_KINDS[kind]||{}).n||'';b.style.setProperty('--kc2',{oath:'#e2b04a',relic:'#b58cff',doc:'#dfcea4',mod:'#ff9a5a',arms:'#8fb3dc',wrath:'#ff6a74',rites:'#7fd6a0',med:'#7fd6a0'}[kind]||'#9aa6bd');
+  if(kind==='oath'){const n=b.querySelector('.gtn'),m=/^Oath of (.*)$/.exec(n.textContent);n.classList.add('two');if(m)n.replaceChildren('Oath of',document.createElement('br'),m[1])}if(kind==='oath'||kind==='doc')b.classList.add('same')}
 /* ---- the run record: best floor, wins, runs, and everyone who fell. Other modules extend the same object ---- */
 function v2Run(){let o=null;try{o=JSON.parse(localStorage.getItem('gs2-run')||'null')}catch(e){}if(!o||typeof o!=='object')o={};return Object.assign({best:0,wins:0,runs:0},o,{graves:Array.isArray(o.graves)?o.graves:[]})}
 function v2RunSave(o){try{if(o.graves&&o.graves.length>60)o.graves=o.graves.slice(-60);localStorage.setItem('gs2-run',JSON.stringify(o))}catch(e){}}
@@ -416,7 +425,7 @@ function ftSize(){const cw=innerWidth,ch=innerHeight,dpr=window.devicePixelRatio
 function ftBuild(){const z=ftSize(),r=v2Run(),key=[z.W,z.H,z.k].join();if(FT.S&&key===FT.key&&!FT.stale)return;
   const same=FT.S&&key===FT.key;FT.key=key;FT.stale=false;const cv=FT.cv||(FT.cv=$('#ftCv'));cv.width=z.W;cv.height=z.H;cv.style.width=z.W*z.k+'px';cv.style.height=z.H*z.k+'px';FT.g=cv.getContext('2d',{alpha:false});FT.k=z.k;
   const art=c=>{try{return typeof labArt!=='undefined'&&labArt.has(c)?labArt.get(c).frames[0].body:null}catch(e){return null}};
-  FT.S=ftScene(z.W,z.H,z.port?{port:true,hz:.5,shore:Math.round(z.H*.11),ceil:Math.round(z.H*.15),hy:30,best:r.best,graves:r.graves,art,ex:200,still:false}:{best:r.best,graves:r.graves,art,ex:240,still:false});
+  FT.S=ftScene(z.W,z.H,z.port?{port:true,hz:.5,shore:Math.round(z.H*.11),ceil:Math.round(z.H*.15),hy:30,best:r.best,graves:r.graves,art,ex:1240,still:false}:{best:r.best,graves:r.graves,art,ex:1240,still:false});
   if(!same)FT.S.sh=-1;
   const G=FT.S.graves.filter(e=>e.n);cv.setAttribute('aria-label','The Spire at night, over black water.'+(G.length?' Graves on the shore: '+G.map(e=>e.n).join(', ')+'.':''));
   const b=$('#ftBest');b.hidden=!r.runs;b.textContent=r.wins?`Reached the top ${r.wins===1?'once':r.wins+' times'}`:`Best climb: floor ${Math.max(1,r.best)} of ${typeof GT_STAGES==='number'?GT_STAGES:4}`}
@@ -425,8 +434,8 @@ function v2Title(now){const ov=$('#ov');if(ov.hidden)return false;if(FT.n++<3)re
   if(now-FT.last<29)return true;const dt=Math.min(.1,(now-FT.last)/1000);FT.last=now;
   if(!FT.S||FT.stale){ftBuild();if(!FT.t0){FT.t0=now;FT.cam=ftCalm()||FT.skip?0:1}FT.cv.classList.add('on')}
   const t=(now-FT.t0)/1000;FT.px+=(FT.tx-FT.px)*Math.min(1,dt*2);
-  if(FT.cam>0){const D=4.6,u=FT.skip?Math.min(1,(FT.u||0)+dt*1.4):Math.min(1,t/D);FT.u=u;FT.cam=u>=1?0:1-(u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2)}
-  const top=FT.S.port?190:235;ftDraw(FT.g,FT.S,t+40,FT.cam*top+(FT.cam?0:0),FT.px);return true}
+  if(FT.cam>0){const D=CIT.pan,u=FT.skip?Math.min(1,(FT.u||0)+dt*1.4):Math.min(1,t/D);FT.u=u;FT.cam=u>=1?0:1-(u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2)}
+  const top=Math.max(0,FT.S.spTop-FT.S.hz+(FT.S.port?70:46));ftDraw(FT.g,FT.S,t+40,FT.cam*top+(FT.cam?0:0),FT.px);return true}
 addEventListener('resize',()=>{clearTimeout(FT.rz);FT.rz=setTimeout(()=>{if(!$('#ov').hidden)ftBuild();else FT.stale=true},160)});
 // the graves: point or tap to read a name
 function ftGraveAt(x,y){const S=FT.S;if(!S||FT.cam>.02)return null;x/=FT.k;y/=FT.k;let b=null,bd=1e9;for(const e of S.graves){if(!e.n)continue;const dx=Math.abs(x-e.x),dy=y-e.y;if(dx<e.w/2+3&&dy<4&&dy>-e.h-3){const d=dx-e.z*3;if(d<bd){bd=d;b=e}}}return b}

@@ -1,0 +1,140 @@
+/* ==== THE WAY IN: the walk from the title into a run, and the screens between floors ====
+   1. factions, traits, unlocks  2. the screens (their own rooms, not boxes over the battle)  3. the dive into the Spire
+   4. card pictures: glass is kept for Oaths, Relics and factions; Doctrines are pages, Mods come off the anvil, Arms out of a crate
+   5. keyboard: arrows or WASD, Enter, Escape, everywhere. Traits are sim code (seeded, saved with the run); the rest is looks. */
+
+/* ---- 1. factions ---- one trait each for now. Weapons are the same for everyone */
+const TRAITW={sub:30,deep:5,deepMax:30,bless:50};
+const TRAITS=[
+  {n:'Last Stand',s:'Once a floor, a killing blow leaves a trooper on 1 health instead.'},
+  {n:'Subvert',s:'Hit an Acolyte or the Prior with the Lancet and its next shot goes at its own side. Works once on each.'},
+  {n:'The Deep Gives',s:'Each of the Risen you drown heals the whole squad by 5, up to 30 a floor.'},
+  {n:'Benediction',s:'Kneeling at a grave doesn\u2019t end your turn, and they come back on 50 health.'}];
+const FACLOCK=[null,{s:'Bring down the Bellwarden.'},{s:'Drown 100 of the Risen.',k:'drowned',at:100},{s:'Reach the top without losing a trooper.'}];
+const facOpen=i=>i===0||FLOW.all||(relRec().fac||[]).includes(i);
+const facIs=i=>relOn()&&GT.me===i;
+function facEarn(i){if(GT&&GT.test||(relRec().fac||[]).includes(i))return;const o=relRec();o.fac=(o.fac||[]).concat(i);relSave(o);(GT.newFac||(GT.newFac=[])).push(i)}
+function facDrown(t){if(!relOn()||t.team!==GT.foe||!S.active||S.active.team!==GT.me)return;
+  if(!GT.test){const o=relRec();o.drowned=(o.drowned||0)+1;relSave(o);if(o.drowned>=FACLOCK[2].at)facEarn(2)}
+  if(facIs(2)&&GT.fl&&(GT.fl.deep||0)<TRAITW.deepMax){const n=Math.min(TRAITW.deep,TRAITW.deepMax-(GT.fl.deep||0));GT.fl.deep=(GT.fl.deep||0)+n;for(const o of troopers)if(o.alive&&o.hp>0&&o.team===GT.me){const h=Math.max(o.hp,Math.min(Math.max(100,o.gtMax||0),o.hp+n))-o.hp;if(h>0){o.hp+=h;texts.push({x:o.x,y:o.y-38,txt:'+'+h,life:1.4,col:'#a0ff46'})}}}}
+// Last Stand: called with somebody's health at nothing
+function facStand(t){if(!facIs(0)||t.team!==GT.me||!GT.fl||GT.fl.stand||S.esc)return false;GT.fl.stand=1;t.hp=1;texts.push({x:t.x,y:t.y-62,txt:'Last Stand',life:2,col:'#e6d3a0',small:true});flashes.push({x:t.x,y:t.y-14,r:70,c:TEAM[t.team].rgb,life:.4,max:.4,i:.9});sfx('relbell');return true}
+// Subvert: the Lancet marks the mind, the gunner's next turn does the rest
+function facRail(t){if(!facIs(1)||t.team!==GT.foe||t.warden||!t.kit||!t.kit.includes('rail')||t.subbed||t.hp<=0)return;t.subbed=1;t.gtSub=1;texts.push({x:t.x,y:t.y-56,txt:'Subverted',life:2,col:'#3ff3ff',small:true});for(let i=0;i<12;i++)parts.push({k:'mote',x:t.x+rnd(-8,8),y:t.y-rnd(8,34),vx:rnd(-14,14),vy:rnd(-40,-8),life:rnd(.5,1.1),max:1.1,col:'#3ff3ff'})}
+function facTurn(a){if(!a||!a.gtSub||!a.alive)return false;a.gtSub=0;const L=troopers.filter(o=>o!==a&&o.alive&&o.hp>0&&o.team===a.team&&!(o.gin<1)).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y)),q=L.find(o=>los(a.x,a.y-14,o.x,o.y-12))||L[0];
+  if(q){a.face=Math.sign(q.x-a.x)||a.face;a.aim=clamp(Math.atan2(q.y-12-(a.y-14),Math.abs(q.x-a.x)),-1.4,1.4);tracers.push({x0:a.x+a.face*10,y0:a.y-14,x1:q.x,y1:q.y-12,life:.6,max:.6,col:[63,243,255],w:2.4});sfx('rail');hurt(q,TRAITW.sub);shove(q,a.face*160,-70);sparks(q.x,q.y-12,14);S.deathCam={x:(a.x+q.x)/2,y:(a.y+q.y)/2-10,t:1.1}}
+  banner(a.name,q?'Subverted. It turns on its own':'Subverted. It has nobody to shoot','#3ff3ff');S.phase='end';S.wait=1.1;S.charging=false;return true}
+
+/* ---- 2. the screens ---- */
+const FLOW={back:null,all:/(^#|&)unlock\b/.test(location.hash),last:0,cv:null,bk:''};
+function flowScreen(on,back){const P=$('#gtPick');P.classList.toggle('scr',!!on);FLOW.back=back||null;const b=$('#gtBackB');b.hidden=!back;if(on)flowBack();P.scrollTop=0}
+$('#gtBackB').addEventListener('click',()=>{const f=FLOW.back;if(f)f()});
+function flowStart(){const t=S.phase==='title'&&!$('#ov').hidden&&!ftCalm();flowDive(1);clearTimeout(FLOW.to);FLOW.to=setTimeout(flowFactions,t?1050:0)}
+function flowOut(){$('#gtPick').hidden=true;flowDive(0);const b=$('#goAscent');if(b)b.focus({preventScroll:true})}
+function flowFactions(){if(!GT)return;const o=relRec(),L=$('#gtPickL');$('#gtPickH').textContent='Choose your squad';$('#gtPickTxt').hidden=true;
+  L.replaceChildren(...TEAM.map((T,i)=>{const open=facOpen(i),b=document.createElement('button');b.type='button';b.className='go alt gtopt v2card faccard'+(open?'':' shut');b.style.setProperty('--gc',T.col);b.setAttribute('aria-disabled',String(!open));
+    const pic=document.createElement('span');pic.className='v2pic';pic.setAttribute('aria-hidden','true');const big=v2Tall(),c=flowFacWin(i,open,big?104:44,big?(innerHeight<800?112:140):60);c.style.width=c.width*2+'px';c.style.height=c.height*2+'px';pic.append(c);
+    const n=document.createElement('b');n.className='gtn';n.textContent=T.name;const d=document.createElement('span');d.className='fdesc';
+    const row=(k,v,x)=>{const p=document.createElement('span'),a=document.createElement('b'),e=document.createElement('small');e.textContent=k;a.textContent=v;p.append(e,a,document.createTextNode(x));return p};
+    if(open)d.append(row('Trait',TRAITS[i].n,TRAITS[i].s),row('Miracle',MIR[i].name,MIR[i].desc));else{const K=FACLOCK[i],p=row('Locked','',K.s+(K.k?` ${Math.min(K.at,o[K.k]||0)} so far.`:''));d.append(p,row('Miracle',MIR[i].name,MIR[i].desc))}
+    b.append(pic,n,d);b.addEventListener('click',()=>{if(!facOpen(i)){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('clink');return}FLOW.last=i;GT.me=i;GT.foe=(i+2)%4;flowOath()});return b}));
+  $('#gtPick').classList.remove('crate');$('#gtPick').hidden=false;flowScreen(1,flowOut);const f=L.children[facOpen(FLOW.last)?FLOW.last:0];if(f)f.focus({preventScroll:true})}
+function flowOath(){GT.oath=null;const offer=GT.offer||(GT.offer=gtOathOffer());gtChoose('Take an Oath','',offer,gtFloor);flowScreen(1,flowFactions)}
+/* a run ends: back through the front door, so nothing of the last battle is left running underneath */
+function flowAgain(){quitToTitle();gtStart()}
+
+/* the room behind the cards: a chapel at the foot of the Spire, painted once per size. Glass takes your squad's colour */
+function flowBack(){const w=innerWidth,h=innerHeight,k=Math.max(2,Math.round(h/300)),W=Math.ceil(w/k),H=Math.ceil(h/k),fac=GT?GT.me:0,fl=GT?GT.floor:1,key=[W,H,fac,fl].join();const cv=$('#gtBackCv');cv.style.width=W*k+'px';cv.style.height=H*k+'px';if(FLOW.bk===key)return;FLOW.bk=key;
+  cv.width=W;cv.height=H;const g=cv.getContext('2d'),e=mk(W,H),q=e.getContext('2d'),rnd=ftRnd(41+fl),fy=Math.round(H*.84),cx=W>>1;const P={o:'#04050a',a:'#070a12',b:'#0b101b',c:'#111827',d:'#192236',e:'#26324b',r:'#3d4c6d'};
+  ftR(g,P.a,0,0,W,H);ftBlocks(g,0,0,W,fy,rnd,P.o,P);
+  const bay=Math.max(74,Math.round(H*.36)),n=Math.ceil(W/bay/2)+1,cols=[TEAM[fac].col,V2.C.cobalt,TEAM[fac].col,V2.C.amber];
+  for(let i=-n;i<=n;i++){const x=cx+i*bay,far=Math.abs(i),lit=far===0?.5:Math.max(.12,.42-.09*far),aw=Math.round(bay*.52),ay=Math.round(H*.12);
+    ftLan(g,P.o,x-aw/2-5,ay-7,aw+10,fy-ay-H*.16);ftLan(g,P.c,x-aw/2-4,ay-6,aw+8,fy-ay-H*.16);ftLan(g,P.e,x-aw/2-4,ay-6,aw+8,2);
+    const gw=Math.round(aw*.4),gh=Math.round((fy-ay)*.55);for(const s of[-1,1])ftGlass(g,[g,q],Math.round(x+s*(gw/2+2)-gw/2),ay+Math.round(aw*.52),gw,gh,cols[(i+8)%4],lit,{fr:P.d});
+    ftRose(g,[g,q],x,ay+Math.round(aw*.38),Math.round(aw*.15),[cols[(i+8)%4],V2.C.amber,V2.C.opal],lit,6)}
+  for(let i=-n;i<=n+1;i++){const x=Math.round(cx+(i-.5)*bay);ftPier(g,x,0,fy,11,[Math.round(H*.08),Math.round(fy-H*.1)],P);
+    for(let r=0;r<bay*.5;r++){const y=Math.round(H*.02+Math.pow(r/(bay*.5),2)*H*.09);ftR(g,P.o,x+r,y-2,1,6);ftR(g,P.d,x+r,y-1,1,3);ftR(g,P.o,x-r,y-2,1,6);ftR(g,P.c,x-r,y-1,1,3)}}
+  // floor: flags, then the windows lying in the wet
+  ftR(g,P.o,0,fy-1,W,H);for(let y=fy,r=0;y<H;r++){const t=3+r*3;ftR(g,r%2?P.b:P.a,0,y,W,t);ftR(g,P.d,0,y,W,1);const s=26+r*13;for(let x=(cx%s)-s+(r%2?s/2:0);x<W;x+=s)ftR(g,P.o,x|0,y,1,t);y+=t}
+  g.save();g.globalAlpha=.34;g.globalCompositeOperation='lighter';for(let y=0;y<H-fy;y++){const o=Math.round(Math.sin(y*1.7)*(1+y*.05));g.drawImage(e,0,Math.max(0,fy-6-y*4),W,1,o,fy+y,W,1)}g.restore();
+  // the glow off the glass, blocky, and candles along the step
+  {const a=mk(Math.ceil(W/10),Math.ceil(H/10)),z=a.getContext('2d');z.drawImage(e,0,0,a.width,a.height);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.5;g.imageSmoothingEnabled=true;g.drawImage(a,0,0,W,H);g.restore()}
+  for(let i=0;i<Math.round(W/13);i++){const x=rnd()*W|0;if(Math.abs(x-cx)<W*.1)continue;const t=2+rnd()*7|0;ftR(g,'#b8ae98',x,fy-t,2,t);ftR(g,'#6f6654',x+1,fy-t,1,t);ftR(g,'#ffb21e',x,fy-t-3,2,2);ftR(g,'#fff0c0',x,fy-t-2,1,1);ftR(g,'rgba(255,150,40,.10)',x-4,fy-t-7,10,9)}
+  // dark toward the edges and behind the cards, in four flat steps
+  for(let i=0;i<4;i++){g.fillStyle='rgba(4,5,10,.13)';g.fillRect(0,0,W*(.05+i*.05)|0,H);g.fillRect(W-(W*(.05+i*.05)|0),0,W,H);g.fillRect(0,0,W,H*(.03+i*.03)|0)}
+  g.fillStyle='rgba(4,5,10,.38)';g.fillRect(0,0,W,H)}
+addEventListener('resize',()=>{if(!$('#gtPick').hidden&&$('#gtPick').classList.contains('scr'))flowBack()});
+
+/* ---- 3. the dive: the menu drops away and the view runs in through the rose window, pixels and all ---- */
+function flowDive(on){const ov=$('#ov'),cv=$('#ftCv');if(!cv)return;ov.classList.toggle('dive',!!on);if(on&&FT.S){cv.style.transformOrigin=`${FT.S.scx*FT.k}px ${(FT.S.doorY||FT.S.hz-80)*FT.k}px`;if(S.phase==='title'&&!ov.hidden){initAudio();sfx('assemble')}}}
+
+/* ---- 4. card pictures ---- */
+const flowInk=(m,c)=>ftTint(m,c);
+// put a one-colour mark down with a hard edge round it
+function flowMark(g,m,x,y,col,edge){if(edge){const k=ftTint(m,edge);for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])g.drawImage(k,x+a,y+b)}g.drawImage(ftTint(m,col),x,y)}
+const flowGlyph=(o,s)=>ftMask(ftG(o.id)||ftG(o.kind)||ftG('mod'),s);
+function flowPic(o,w,h){return({doc:flowPage,mod:flowAnvil,arms:flowCrate,wrath:flowCrate,rites:flowCloth,med:flowCloth}[o.kind]||v2Win)(o,w,h)}
+// a Doctrine: a leaf out of a book, one painted square and a few lines of hand
+function flowPage(o,w,h){const c=mk(w,h),g=c.getContext('2d'),big=w>70,col=FT_IDC[o.id]||FT_KC.doc,R=(k,x,y,W=1,H=1)=>ftR(g,k,x,y,W,H),rnd=ftRnd(7+(o.id||'x').length*31+(o.id||'x').charCodeAt(0));const x0=big?6:2,x1=w-(big?6:2),y0=big?4:1,y1=h-(big?4:1);
+  for(let y=y0;y<y1;y++){const a=v2h(y>>1,3)*2|0,b=v2h(y>>1,9)*2|0;R('#04050a',x0-1+a,y,x1-x0+2-a-b);R('#c3ad80',x0+a,y,x1-x0-a-b);R('#dfcea4',x0+a,y,2);R('#8f7a52',x1-b-2,y,2)}
+  R('#ecdfba',x0+2,y0+1,x1-x0-5);R('#8f7a52',x0+2,y1-2,x1-x0-5);for(let i=0;i<(big?26:9);i++)R(i%3?'#b59e70':'#a68f62',x0+4+rnd()*(x1-x0-9)|0,y0+4+rnd()*(y1-y0-9)|0,1+rnd()*4|0,1);
+  const s=big?64:30,X=(w-s)>>1,Y=y0+(big?9:5);R('#3a1a1c',X-2,Y-2,s+4,s+4);R('#d9a53a',X-1,Y-1,s+2,s+2);R('#f4d98a',X-1,Y-1,s+2,1);const T=t=>ftMix('#0a0c14',col,t);R(T(.75),X+1,Y+1,s-2,s-2);
+  for(let y=1;y<s-1;y++)for(let x=1;x<s-1;x++){const q=big?8:6;if((x+y)%q===0||(x-y+99*q)%q===0)R(T(.52),X+x,Y+y)}if(big)for(const[a,b]of[[2,2],[s-6,2],[2,s-6],[s-6,s-6]]){R('#d9a53a',X+a,Y+b,4,4);R('#f7e6a8',X+a,Y+b,2,2)}
+  const m=flowGlyph(o,big?50:25);flowMark(g,m,X+(s-m.width>>1),Y+(s-m.height>>1),'#f7eccb','#1a1016');
+  let y=Y+s+(big?10:5);R('#a31b36',X,y-1,big?9:5,big?11:6);R('#c3ad80',X+(big?3:2),y+1,big?3:1,big?3:2);for(let r=0;y<y1-(big?7:3);r++,y+=big?6:4){let x=X+(r<2?(big?13:7):0);while(x<X+s-3){const n=2+rnd()*(big?9:5)|0;R(r===3?'#8e2436':'#4a3626',x,y,Math.min(n,X+s-x),big?2:1);x+=n+2}}
+  return c}
+// a Mod: a plate hung over the anvil, the mark still hot in it, the weapon it goes on stamped below
+function flowAnvil(o,w,h){const c=mk(w,h),g=c.getContext('2d'),big=w>70,col=FT_RC[o.rar]||'#8f9a94',hot=o.rar==='Common'?'#ffb46a':ftMix(col,'#ffffff',.35),R=(k,x,y,W=1,H=1)=>ftR(g,k,x,y,W,H),y0=big?14:5;
+  for(const x of[Math.round(w*.24),Math.round(w*.76)])for(let y=0;y<y0+2;y+=4){R(FI.o,x-2,y,5,4);R(FI.e,x-1,y,1,3);R(FI.d,x+1,y,1,3);R(FI.r,x,y+3,1,2)}
+  const cut=big?7:4,px=(k,i)=>{for(let y=y0+i;y<h-i;y++){const e=Math.max(0,cut-Math.min(y-y0-i,h-i-1-y));R(k,i+e,y,w-(i+e)*2)}};px(FI.o,0);px(FI.r,1);px(FI.d,2);px(FI.c,big?4:3);
+  R(FI.R,cut+2,y0+1,w-cut*2-4);R(FI.a,cut+2,h-2,w-cut*2-4);for(const[x,y]of[[5,y0+7],[w-8,y0+7],[5,h-11],[w-8,h-11]])if(big)fiRivet((k,a,b,W,H)=>R(k,a,b,W,H),x,y);
+  const m=flowGlyph(o,big?50:25),hy=o.weapon?Math.round((h-y0)*.36):Math.round((h-y0)*.5),x=(w-m.width)>>1,y=y0+hy-(m.height>>1);
+  // the heat round the mark, in three steps, then the mark itself: dark lip, colour, white core
+  for(const[r,k]of[[big?7:4,.16],[big?4:2,.3],[2,.55]]){const t=ftTint(m,ftMix(FI.c,col,k));for(let a=-r;a<=r;a+=Math.max(1,r>>1))for(let b=-r;b<=r;b+=Math.max(1,r>>1))if(a*a+b*b<=r*r+1)g.drawImage(t,x+a,y+b)}
+  flowMark(g,m,x,y,hot,'#170b08');{const t=ftTint(m,'#fffbe8'),q=t.getContext('2d');q.globalCompositeOperation='destination-in';for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])q.drawImage(m,a,b);if(big)for(const[a,b]of[[2,0],[-2,0],[0,2],[0,-2]])q.drawImage(m,a,b);g.drawImage(t,x,y)}
+  if(o.weapon){const ic=ftIcon(o.weapon,o.again),s=big?36:16,sy=y0+Math.round((h-y0)*.69);R(FI.o,cut+3,sy-2,w-cut*2-6);R(FI.e,cut+3,sy-1,w-cut*2-6);if(ic){const k=ftMask(ic,s),X=(w-s)>>1,Y=sy+Math.round((h-sy-s)/2)-1;g.drawImage(ftTint(k,FI.e),X,Y+1);g.drawImage(ftTint(k,FI.o),X,Y)}}
+  if(big)for(let i=0;i<14;i++){const a=v2h(i,5),b=v2h(i,8);R(i%3?hot:'#fff0c0',8+a*(w-16)|0,y0+10+b*(h-y0-24)|0,1+(i%4===0),1)}
+  return c}
+// Arms and Wrath: the crate itself with its lid up
+function flowCrate(o,w,h){const c=mk(w,h),g=c.getContext('2d'),big=w>70,wr=o.kind==='wrath',lit=wr?'#ff4a5a':'#ffc46a',R=(k,x,y,W=1,H=1)=>ftR(g,k,x,y,W,H),W3=['#241a14','#3d2c20','#55402d','#73583c','#94754f'],top=Math.round(h*(big?.34:.36)),b=big?5:3;
+  // light coming up out of it
+  for(let i=0;i<4;i++){const y=top-i*(big?9:4)-1,k=[.7,.42,.24,.12][i];g.globalAlpha=k;for(let r=0;r<(big?10:5);r++){const q=(i*(big?10:5)+r)*.55;R(lit,b+4+q,y-r,w-b*2-8-q*2)}}g.globalAlpha=1;
+  // the lid, thrown back
+  const ly=big?6:2;for(let r=0;r<(big?20:10);r++){const q=Math.round((big?20:10)-r)*.3;R(FI.o,b-2+q,ly+r,w-(b-2+q)*2);R(r%(big?7:4)===0?W3[0]:W3[1],b-1+q,ly+r,w-(b-1+q)*2)}R(FI.e,b+3,ly,w-b*2-6,big?3:1);R(FI.r,b+3,ly,w-b*2-6);
+  // the box
+  R(FI.o,b-2,top-1,w-b*2+4,h-top+1);const bh=h-top-2,pl=big?14:7;for(let y=0;y<bh;y++){const j=y%pl,k=j===0?W3[0]:j===1?W3[4]:v2h(y/pl|0,4)<.5?W3[2]:W3[3];R(k,b-1,top+y,w-b*2+2)}
+  for(let i=0;i<(big?22:6);i++){const y=top+3+v2h(i,1)*(bh-6)|0;R(W3[1],b+3+v2h(i,2)*(w-b*2-18)|0,y,3+v2h(i,6)*9|0,1)}
+  const sw=big?9:4;for(const x of[b-1,w-b+1-sw]){R(FI.o,x-1,top,sw+2,bh);R(FI.d,x,top,sw,bh);R(FI.e,x,top,1,bh);R(FI.a,x+sw-1,top,1,bh);if(big)for(let y=top+5;y<h-6;y+=18)fiRivet((k,a,q,W,H)=>R(k,a,q,W,H),x+3,y)}
+  R(FI.o,b-2,top-1,w-b*2+4,big?6:3);R(FI.e,b-1,top,w-b*2+2,big?4:2);R(FI.R,b-1,top,w-b*2+2);
+  // stencilled on the front
+  const ic=o.weapon&&ftIcon(o.weapon,o.again),s=Math.round(w*(big?.56:.6)),m=ic?ftMask(ic,s):flowGlyph(o,big?50:25),X=(w-m.width)>>1,Y=top+Math.round((bh-m.height)/2)+(big?2:1);g.drawImage(ftTint(m,W3[0]),X,Y+1);const st=ftTint(m,wr?'#ff8a86':'#f1e2bd'),q=st.getContext('2d');q.globalCompositeOperation='destination-out';q.fillStyle='#000';for(let y=(top-Y)%pl+pl*3;y>-pl;y-=pl)q.fillRect(0,y,m.width,2);g.drawImage(st,X,Y);
+  if(wr){R('#5d0f1c',(w>>1)-(big?9:4),top-(big?3:2),big?18:8,big?11:6);R('#c4203f',(w>>1)-(big?8:3),top-(big?2:1),big?16:6,big?9:4);R('#ff8a94',(w>>1)-(big?8:3),top-(big?2:1),big?16:6)}
+  return c}
+// Rites: an altar cloth on its rail, the mark sewn into it, a candle either side
+function flowCloth(o,w,h){const c=mk(w,h),g=c.getContext('2d'),big=w>70,R=(k,x,y,W=1,H=1)=>ftR(g,k,x,y,W,H),x0=big?15:7,x1=w-x0,y0=big?12:5,y1=h-(big?12:5);R(FI.o,3,y0-4,w-6,big?6:4);R(FI.e,4,y0-3,w-8,big?4:2);R(FI.R,4,y0-3,w-8);
+  for(let x=x0;x<x1;x++){const f=Math.sin((x-x0)*.42)*.5+.5,L=y1-Math.round(Math.abs(Math.sin((x-x0)*.21))*(big?5:2)),k=f>.72?'#e9e3d0':f>.35?'#cfc8b2':f>.12?'#aaa28b':'#7f7863';R(k,x,y0,1,L-y0);R('#0c1512',x,L,1,1);if((x-x0)%3!==2)R(f>.4?'#d9a53a':'#9a6f22',x,L+1,1,big?5:2)}
+  R('#04050a',x0-1,y0,1,y1-y0-2);R('#04050a',x1,y0,1,y1-y0-2);for(const y of[y0+(big?8:4),y1-(big?16:8)]){R('#1f5b3c',x0,y,x1-x0,big?5:2);R('#2f9a5e',x0,y,x1-x0,big?2:1);R('#d9a53a',x0,y-1,x1-x0)}
+  const m=flowGlyph(o,big?50:25),X=(w-m.width)>>1,Y=Math.round((y0+y1-m.height)/2)-(big?2:1);g.drawImage(ftTint(m,'#8a5f1e'),X+1,Y+1);flowMark(g,m,X,Y,'#1f6b46','#d9a53a');
+  for(const x of[big?6:2,w-(big?9:4)]){const t=big?38:18,y=y1-t+(big?6:3);R('#04050a',x-1,y-1,big?5:3,t+2);R('#d8cfb8',x,y,big?3:1,t);if(big)R('#8f866f',x+2,y,1,t);R('#ffb21e',x,y-(big?7:4),big?3:1,big?6:3);R('#fff3cf',x+(big?1:0),y-(big?4:2),1,big?3:1);g.globalAlpha=.16;R('#ff9a30',x-(big?6:3),y-(big?13:7),big?15:8,big?17:9);g.globalAlpha=1}
+  return c}
+// a squad's window: their colour, and one of them standing in it
+function flowFig(i){const k='fig'+i;if(V2.img[k])return V2.img[k];const w=96,h=104,c=mk(w,h);const keep=ctx,sc=scale;try{ctx=c.getContext('2d',{willReadFrequently:true});ctx.translate(w/2-5,h-3);ctx.scale(1.95/PX,1.95/PX);const t={team:i,name:'',x:0,y:0,vx:0,vy:0,hp:100,alive:true,face:1,aim:-.18,air:false,anim:0,moving:false,lastPow:{},wpn:'mortar',kc:0};drawTrooper(t)}catch(e){console.warn(e)}finally{ctx=keep}
+  // back onto the grid: hard edges, and enough light to see them by
+  const g=c.getContext('2d'),d=g.getImageData(0,0,w,h),p=d.data;for(let j=0;j<p.length;j+=4){const on=p[j+3]>96;p[j+3]=on?255:0;if(on)for(let q=0;q<3;q++)p[j+q]=Math.min(255,p[j+q]*1.5+16)}g.putImageData(d,0,0);return typeof SPR!=='undefined'&&SPR.ready?V2.img[k]=c:c}
+function flowFacWin(i,open,w,h){const col=TEAM[i].col,c=v2Win({kind:'faction',id:'',col:open?col:'#59647a',blank:1},w,h),g=c.getContext('2d'),big=w>70,m=flowFig(i),s=big?1:.44,W=Math.round(m.width*s),H=Math.round(m.height*s),X=(w-W)>>1,Y=h-(big?14:4)-H,q=open?m:ftTint(m,'#0a0e18');g.imageSmoothingEnabled=false;const k=ftTint(m,'#04050a');for(const[a,b]of[[-1,0],[1,0],[0,-1]])g.drawImage(k,X+a,Y+b,W,H);g.drawImage(q,X,Y,W,H);
+  if(!open){const x=(w>>1)-(big?7:4),y=Y+Math.round(H*.4),z=big?14:8;ftR(g,FI.o,x-1,y-1,z+2,z-1);ftR(g,'#c9922a',x,y,z,z-3);ftR(g,'#f0c766',x,y,z,1);ftR(g,FI.o,x+z/2-1,y+3,2,big?5:2);for(const a of[x+2,x+z-4])ftR(g,FI.r,a,y-(big?6:3),2,big?6:3);ftR(g,FI.r,x+2,y-(big?7:4),z-4,2)}
+  return c}
+
+/* ---- 5. keyboard ---- arrows or WASD move between buttons by where they are on screen; the pointer and the keys share one highlight */
+function flowTop(){const L=[...document.querySelectorAll('.modal')].filter(m=>m.id!=='ov'&&!m.hidden&&m.getClientRects().length);return L.pop()||(!$('#end').hidden?$('#end'):null)}
+const flowBtns=m=>[...m.querySelectorAll('button,a[href],select,input[type=range],summary')].filter(b=>!b.disabled&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
+addEventListener('keydown',e=>{const m=flowTop();if(!m||m.id==='arsenal'||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement,typing=a&&(/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='range'||a.isContentEditable);if(typing&&e.code!=='Escape')return;
+  if(m.querySelector('.kslot.on'))return;// waiting for a key to bind
+  const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]}[e.code];
+  if(e.code==='Escape'){const b=m.id==='gtPick'&&FLOW.back?$('#gtBackB'):null;if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}return}
+  if(!D)return;if(a&&a.type==='range'&&D[0])return;const L=flowBtns(m);if(!L.length)return;e.preventDefault();e.stopImmediatePropagation();document.body.classList.add('kb');
+  if(!L.includes(a)){L[0].focus();return}const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
+  for(const b of L){if(b===a)continue;const q=b.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,f=D[0]?(D[0]>0?q.left-r.right+8:r.left-q.right+8):(D[1]>0?q.top-r.bottom+8:r.top-q.bottom+8);if(f<0)continue;
+    const side=D[0]?Math.max(0,Math.max(q.top-r.bottom,r.top-q.bottom)):Math.max(0,Math.max(q.left-r.right,r.left-q.right)),s=f+side*3+Math.abs(D[0]?y-cy:x-cx)*.35;if(s<bs){bs=s;best=b}}
+  if(best){best.focus();best.scrollIntoView({block:'nearest'})}},true);
+addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;document.body.classList.remove('kb');const b=e.target.closest&&e.target.closest('#gtPick button,#end .btns button,#pause button,#trainM button');if(b&&!b.disabled&&document.activeElement!==b)b.focus({preventScroll:true})});
