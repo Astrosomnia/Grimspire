@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-23 · Claude · 2.0 test build was missing its outside art (packing only)
+
+- **Jarred, first look at 2.0:** loves the vibe and how consistent it is. Wants more set pieces and stronger trooper designs; a lot more feedback to come. Weapon icons weren't showing.
+- **Cause:** the test artifact went up as `index.html` alone. The game loads 30 weapon icons, the painted sky, the end pictures and the logo from `assets/`. The harness serves the whole repo, so tests never saw it.
+- **Fix:** `tools/pack.py <folder> [title]` packs `index.html` with every file it needs and stops if one is missing. Loaded from the package alone: 29 of 29 arsenal icons, no failed requests. No game change, no GV bump.
+
+---
+
 ## 2026-12-23 · Claude · Grimspire 2.0: the Glass (branch `claude/grimspire-2`, GV 200)
 
 - **Jarred:** the Visionary. Tear it down and build it back better, overnight; nothing off the table. Everything is on a branch; `main` is untouched until he says "push".
