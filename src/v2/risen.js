@@ -231,15 +231,16 @@ RZA.acolyte=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-
   // a breathing hose from under it to the pack
   rzPart(()=>{for(let i=0;i<7;i++){const u=i/6;rzr(X+4-u*11,Y+8+Math.sin(u*3.14)*5,2,2,i%2?24:23)}},0)};
 // a long gun held in both hands, swung in steps: aim a in radians, down is +
-RZA.gun=p=>{const C=Math.cos(p.a),Z=Math.sin(p.a),at=(u,v)=>[1+C*u-Z*v,-31+Z*u+C*v];
+const RZGUNY=-33;// the height it's held at; shots leave the end of it (grip.js)
+RZA.gun=p=>{const C=Math.cos(p.a),Z=Math.sin(p.a),at=(u,v)=>[1+C*u-Z*v,RZGUNY+Z*u+C*v];
   const bar=(u0,v0,u1,v1,r0,r1,M)=>{const a=at(u0,v0),b=at(u1,v1);rzLimb(a[0],a[1],r0,b[0],b[1],r1,M,1)};
   const hf=at(20,2),hn=at(8,3.5),sh=[1,-38];
-  {const k=rzIK(sh[0]+3,sh[1],hf[0],hf[1],12,13,-1);rzPart(()=>rzLimb(sh[0]+3,sh[1],3,k[0],k[1],2.6,[2,2,3,3]));rzPart(()=>rzLimb(k[0],k[1],2.6,hf[0],hf[1],2.2,[2,2,3,3]))}
+  {const k=rzIK(sh[0]+3,sh[1],hf[0],hf[1],12,13,1);rzPart(()=>rzLimb(sh[0]+3,sh[1],3,k[0],k[1],2.6,[2,2,3,3]));rzPart(()=>rzLimb(k[0],k[1],2.6,hf[0],hf[1],2.2,[2,2,3,3]))}
   rzPart(()=>{bar(-8,2.4,3,.6,3,2,RZM.wood);bar(3,0,15,0,2.6,2.4,RZM.iron)});
   rzPart(()=>{bar(14,-.4,40,-.4,1.7,1.7,RZM.iron);bar(39,-.4,43,-.4,2.4,3,RZM.rust)});
   rzPart(()=>{const a=at(44,-.4),b=at(46,-.4);rzLimb(a[0],a[1],1.5,b[0],b[1],1,[35,35,36,37],1);const m=at(26,2),n=at(27,2);rzLine(m[0],m[1],m[0]-1,m[1]+7,26,2);rzLine(n[0]+1,n[1],n[0]+1,n[1]+4,27);const g=at(12,-3);rzr(g[0]-1,g[1],3,2,35)},0);
   rzPart(()=>{rzBlob(hf[0],hf[1],2.6,2.6,0,RZM.flesh)});
-  {const k=rzIK(sh[0]-2,sh[1]+1,hn[0],hn[1],10,10,-1);rzPart(()=>rzLimb(sh[0]-2,sh[1]+1,3.6,k[0],k[1],3,RZM.steel));rzPart(()=>rzLimb(k[0],k[1],3,hn[0],hn[1],2.6,RZM.steel));rzPart(()=>rzBlob(hn[0],hn[1],2.8,2.8,0,RZM.flesh))}
+  {const k=rzIK(sh[0]-2,sh[1]+1,hn[0],hn[1],10,10,1);rzPart(()=>rzLimb(sh[0]-2,sh[1]+1,3.6,k[0],k[1],3,RZM.steel));rzPart(()=>rzLimb(k[0],k[1],3,hn[0],hn[1],2.6,RZM.steel));rzPart(()=>rzBlob(hn[0],hn[1],2.8,2.8,0,RZM.flesh))}
   // pauldron, with the lamp
   rzPart(()=>{rzBlob(-3,-40,6,5,.2,RZM.steel);rzLine(-8,-38,2,-37,2)});rzPart(()=>{rzr(-5,-44,4,4,22);rzr(-4,-43,3,2,35);rzp(-3,-43,37)})};
 

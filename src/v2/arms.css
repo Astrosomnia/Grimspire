@@ -1,0 +1,56 @@
+/* ---------- the arsenal, the weapon tile and the wheel: pictures of the weapons ---------- */
+.ico.v2i{display:block}.ico.v2i img{display:block;width:100%;height:100%;image-rendering:pixelated;object-fit:contain;filter:none!important}
+#dArs .ui-weapon-tile .ico.v2i{width:72px!important;height:48px!important}
+#bArs .ui-weapon-tile .ico.v2i{width:60px!important;height:40px!important}
+#arsenal .apanel.ars2{max-width:1080px;max-height:calc(100dvh - 44px);grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);box-sizing:border-box}
+#agrid.ag2{overflow-y:auto;overflow-x:hidden;padding:4px 6px 4px 4px;overscroll-behavior:contain;scrollbar-width:auto;gap:6px}
+#agrid.ag2::-webkit-scrollbar{width:12px}
+#agrid.ag2::-webkit-scrollbar-track{background:#070a11;border:2px solid #1b2334}
+#agrid.ag2::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#ffd98a 2px,#b67c33 2px,#b67c33 6px,#6b431f 6px);border:2px solid #070a11}
+@supports not selector(::-webkit-scrollbar){#agrid.ag2{scrollbar-width:thin;scrollbar-color:#b67c33 #070a11}}
+.ag2 .tile,.ag2 .tile:hover:not([aria-disabled="true"]),.ag2 .tile.peek{width:99px;height:69px;border:2px solid #2a3448;border-top-color:#46536d;border-radius:0;background:linear-gradient(color-mix(in srgb,var(--c) 9%,#0a0f19),color-mix(in srgb,var(--c) 17%,#0a0f19));box-shadow:0 0 0 2px #05070c;clip-path:none}
+.ag2 .tile .ico.v2i{width:96px!important;height:64px!important}
+.ag2 .tile:hover:not([aria-disabled="true"]),.ag2 .tile.peek{border-color:var(--c);background:linear-gradient(color-mix(in srgb,var(--c) 22%,#0b1019),color-mix(in srgb,var(--c) 38%,#0b1019))}
+.ag2 .tile[aria-pressed="true"],.ag2 .tile[aria-pressed="true"].peek{border:2px solid #ffd98a;border-image:none;background:linear-gradient(color-mix(in srgb,var(--c) 34%,#0b1019),color-mix(in srgb,var(--c) 62%,#0b1019));box-shadow:0 0 0 2px #05070c,0 0 0 4px var(--c)}
+.ag2 .tile i,.ag2 .tile[aria-pressed="true"] i{right:4px;bottom:3px;font:700 14px/1 var(--rd)}
+.ag2 .tile[aria-disabled="true"]{opacity:1}.ag2 .tile[aria-disabled="true"] .ico{opacity:.28}.ag2 .tile[aria-disabled="true"]{background:#080b12;border-color:#171e2c}
+.ag2 .tile:focus-visible{outline:2px solid #ffd98a;outline-offset:2px}
+#adet,body:not(.coarse) #adet{height:auto;align-self:start}
+#adet .dico{width:116px;height:80px}#adet .dico .ico.v2i{width:96px!important;height:64px!important}
+#adet .dhead{align-items:center}#adet h3{white-space:normal;overflow:visible}
+#adet p{height:auto;min-height:calc(1.45em * 4);-webkit-line-clamp:7;font-size:14px}
+#adet dl{height:auto;overflow:visible}#adet dd{white-space:normal;overflow:visible}
+@media (max-height:760px){.ag2 .tile,.ag2 .tile:hover:not([aria-disabled="true"]),.ag2 .tile.peek{width:80px;height:54px}.ag2 .tile .ico.v2i{width:72px!important;height:48px!important}}
+@media (max-width:640px){
+ #arsenal .apanel.ars2{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:min(720px,calc(100dvh - 70px));max-height:none;row-gap:8px;padding-bottom:10px}
+ #agrid.ag2{gap:8px;padding-right:4px}
+ .ag2 .acat{grid-template-columns:minmax(0,1fr);row-gap:5px}
+ .ag2 .agrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 6px}
+ .ag2 .tile,.ag2 .tile:hover:not([aria-disabled="true"]),.ag2 .tile.peek{width:auto;height:52px;min-width:0}.ag2 .tile .ico.v2i{width:min(66px,100%)!important;height:44px!important}
+ #adet,body:not(.coarse) #adet{height:212px;padding-top:8px;gap:6px;align-self:end}
+ #adet .dico{width:72px;height:50px}#adet .dico .ico.v2i{width:66px!important;height:44px!important}
+ #adet h3{font-size:24px}#adet .dhead{gap:10px}
+ #adet p{min-height:0;height:calc(1.35em * 3);line-height:1.35;-webkit-line-clamp:3;font-size:13px}
+ #adet dl{height:26px;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}#adet dt,#adet dd{font-size:13px;white-space:nowrap}
+ #aArm{margin-top:auto}}
+/* phones on their side */
+@media (max-height:480px){#arsenal .apanel.ars2{grid-template-columns:minmax(0,1fr) 250px;height:calc(100dvh - 16px);max-height:none}
+ .ag2 .tile,.ag2 .tile:hover:not([aria-disabled="true"]),.ag2 .tile.peek{width:60px;height:41px}.ag2 .agrid{gap:5px}.ag2 .tile .ico.v2i{width:54px!important;height:36px!important}#adet .dico{width:66px;height:46px}#adet .dico .ico.v2i{width:60px!important;height:40px!important}#adet,body:not(.coarse) #adet{height:auto;align-self:stretch}#adet p{min-height:0;font-size:13px;-webkit-line-clamp:5}}
+/* the wheel */
+#rose .rwin{position:absolute;image-rendering:pixelated}
+#rose .rlabs span{position:absolute;transform:translate(-50%,-50%);font:700 13px/1 var(--rd);color:#e6e4de;text-shadow:1px 0 #04050a,-1px 0 #04050a,0 1px #04050a,0 -1px #04050a}
+#rose .rlabs .on{color:#fff;font-size:14px}#rose .rlabs .no{opacity:.35}
+#rose .rnode,#rose .rnode.on{width:52px;height:40px;margin:-20px 0 0 -26px;border:2px solid #2a3448;border-top-color:#46536d;border-radius:0;background:linear-gradient(color-mix(in srgb,var(--c) 12%,#0a0f19),color-mix(in srgb,var(--c) 26%,#0a0f19));box-shadow:0 0 0 2px #05070c;transform:none;transition:transform .07s steps(2)}
+#rose .rnode .ico.v2i{width:48px!important;height:32px!important}
+#rose .rnode.on{border-color:#ffd98a;background:linear-gradient(color-mix(in srgb,var(--c) 34%,#0b1019),color-mix(in srgb,var(--c) 66%,#0b1019));box-shadow:0 0 0 2px #05070c,0 0 0 4px var(--c);transform:scale(1.25);z-index:2}
+#rose .rnode.dis{opacity:.5}#rose .rnode.dis .ico{opacity:.4}
+#rose .rnode i{right:1px;bottom:0}
+#rose .rhub{width:84px;height:84px;margin:-42px 0 0 -42px}#rose .rhub b{font:600 13px/1.05 var(--rd);max-width:70px}#rose .rhub small{color:#ffd98a}
+#rose .rcard{height:auto;padding:10px 12px;border:2px solid #46536d;background:#0a0f19;box-shadow:0 0 0 2px #05070c,0 0 0 4px color-mix(in srgb,var(--c) 70%,#05070c);grid-template-rows:auto minmax(0,1fr) auto;gap:7px;animation:none;overflow:hidden}
+#rose .rcard[hidden]{display:none}
+#rose .rcard .rh{justify-content:flex-start;align-items:center;gap:10px}#rose .rcard .rh>div{min-width:0;display:grid;gap:3px}
+#rose .rcard .ri .ico.v2i{width:60px!important;height:40px!important}
+#rose .rcard .rh b{font:400 24px/1 var(--gs);color:#f4efe2;white-space:nowrap}#rose .rcard .rh em{font:600 13px/1 var(--rd);color:var(--c)}
+#rose .rcard p{font:400 13px/1.35 var(--rd);-webkit-line-clamp:4;color:#c3cad6}
+#rose .rcard dl{display:flex;gap:16px}#rose .rcard dl div{font:600 13px/1.1 var(--rd)}#rose .rcard dt{font:400 13px/1.1 var(--rd);letter-spacing:0;text-transform:none}
+#rose .rptr{left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:0;border:2px solid #ffd98a;background:#07090f;z-index:3}
