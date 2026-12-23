@@ -34,7 +34,10 @@ def bake(name):
     room=(room>0)&on
     for i,r in enumerate(S.get('gone',[])):# bites clean through: sky
         t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[P(jag(r['p'],300+i,r.get('amp',5),r.get('step',11)))],1);on&=t==0;room&=t==0
-    sol=on&~room
+    # parts that pass behind, so you can walk in front of them
+    beh=np.zeros((H,W),np.uint8)
+    for r in S.get('behind',[]):cv2.fillPoly(beh,[P(r['p'])],1)
+    beh=(beh>0)&(m==4)&on;sol=on&~room&~beh
     # drop crumbs
     n,lab,st,_=cv2.connectedComponentsWithStats(sol.astype(np.uint8),connectivity=4)
     for i in range(1,n):
@@ -78,7 +81,7 @@ def bake(name):
     # stole: a woven band of crosses between two borders
     if S.get('stole'):
         bd=m==16;u=np.abs(np.abs(wx)-np.where(wy>260,25+(wy-260)/180*11,25));t=np.where(bd&(u>10.5)&(u<12.5),np.digitize(l,[.30,.5,.7])+10,t);v=(wy%26)-13;cr=bd&(((np.abs(v)<7)&(u<1.6))|((np.abs(v-2)<1.6)&(u<5)));t=np.where(cr,np.digitize(l,[.30,.5,.7])+10,t)
-    t=np.where(sol,t,0)
+    tb=t.copy();t=np.where(sol,t,0)
     # edges. where one thing passes in front of another: ink behind, a paler lip in front
     Z=np.where(sol,z,-300);
     def sh(A,dy,dx,f=0):
@@ -106,7 +109,7 @@ def bake(name):
     for s in S.get('iron',[]):bar(s[0],s[1],s[2],5)
     B=np.where(bi>0,bi,B)
     for f in S.get('back',[]):f(B,P,cv2,K)
-    B=np.where(hol,B,0)
+    B=np.where(hol&(on&~beh|~on),B,0);B=np.where(beh,np.where(tb>=10,np.clip(tb-2,8,10),np.clip(tb-1,2,7)),B)
     OUT.mkdir(exist_ok=True)
     def save(A,pal,fn):
         im=Image.fromarray(A.astype(np.uint8),'P');im.putpalette(sum((list(c) for c in pal),[])+[0]*(768-3*len(pal)));im.save(OUT/fn,transparency=0,optimize=True)
