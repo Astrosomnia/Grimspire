@@ -367,7 +367,7 @@ function naveStamp(g,o){g.drawImage(o.c,o.x*2,(o.y-NVY)*2)}
 function naveFresh(o){const q=o.q,w=q.w,h=q.h;if(!o.c)o.c=mk(w,h);const g=o.c.getContext('2d',{willReadFrequently:true});g.globalCompositeOperation='copy';g.drawImage(q.c,0,0);g.globalCompositeOperation='source-over';o.id=q.id.slice();o.lost=0;
   if(o.miss.length){const im=g.getImageData(0,0,w,h),u=new Uint32Array(im.data.buffer);for(let i=0;i<u.length;i++)if(o.id[i]>0&&o.miss.includes(o.id[i])){u[i]=0;o.id[i]=-1}g.putImageData(im,0,0)}}
 /* ---- breaking it. S.nave.br lists every blast that reached the glass, so a loaded match (or a watcher's) rebuilds the same holes ---- */
-function naveSync(){if(!S.nave||NAVE.src===S.nave)return;NAVE.src=S.nave;for(const o of NAVE.win){naveFresh(o);naveRestamp(o)}for(const[x,y,r]of S.nave.br)naveBreak(x,y,r,true);NAVE.lmDirty=true;NAVE.ls=null;LIT.key=null}
+function naveSync(){if(!S.nave||NAVE.src===S.nave)return;NAVE.src=S.nave;if(!naveOn())return;for(const o of NAVE.win){naveFresh(o);naveRestamp(o)}for(const[x,y,r]of S.nave.br)naveBreak(x,y,r,true);NAVE.lmDirty=true;NAVE.ls=null;LIT.key=null}
 function naveGlassAt(x,y){if(!naveOn())return false;for(const o of NAVE.win){const i=Math.floor((x-o.x)*2),j=Math.floor((y-o.y)*2);if(i>=0&&j>=0&&i<o.c.width&&j<o.c.height&&o.id[j*o.c.width+i]>=0)return true}return false}
 function naveRestamp(o){const g=NAVE.wall.getContext('2d'),w=o.c.width,h=o.c.height,x=o.x*2,y=(o.y-NVY)*2;// wipe the old glass (full alpha only; the stone round it stays), then lay down what's left
   const im=g.getImageData(x,y,w,h),d=im.data,s=o.c.getContext('2d').getImageData(0,0,w,h).data;for(let i=0;i<w*h;i++){if(o.q.id[i]<0&&!s[i*4+3])continue;const k=i*4;d[k]=s[k];d[k+1]=s[k+1];d[k+2]=s[k+2];d[k+3]=s[k+3]}g.putImageData(im,x,y);litDirty(o.x-2,o.y-2,o.x+o.w+2,o.y+o.h+2)}
@@ -385,12 +385,13 @@ function naveBreak(cx,cy,r,quiet){let all=0;const sd=Math.round(cx)*31+Math.roun
   return all}
 function naveShard(x,y,c,cx,cy){const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,s=40+RR()*150;NAVE.shards.push({x,y,vx:dx/d*s+(RR()-.5)*60,vy:dy/d*s*.7-50-RR()*70,s:1.2+RR()*2.6,c:`rgb(${c&255},${c>>8&255},${c>>16&255})`,l:2.6+RR()*2.4,b:0,p:RR()*6})}
 // carve() calls this for every blast, carveLine() for every cut. Chains and coronas are sim; the glass is only what you see
-function naveCarve(cx,cy,r){if(!naveOn()||!S.nave)return;naveSync();naveRelight(cx-r*1.6,cy-r*1.6,cx+r*1.6,cy+r*1.6);
+function naveCarve(cx,cy,r){if(!S.nave)return;naveSync();if(naveOn())naveRelight(cx-r*1.6,cy-r*1.6,cx+r*1.6,cy+r*1.6);
   for(const c of S.nave.ch)if(c.st===0&&((Math.abs(c.x-cx)<r+2&&cy+r>c.ay&&cy-r<c.y)||(Math.abs(c.x-cx)<r*.8+22&&Math.abs(c.y-cy)<r*.8+9)))naveCut(c);
+  if(!naveOn())return;
   if(r<9)return;if(NAVE.win.some(o=>cx+r>o.x&&cx-r<o.x+o.w&&cy+r>o.y&&cy-r<o.y+o.h)){const b=[Math.round(cx),Math.round(cy),Math.round(r)],n=naveBreak(b[0],b[1],b[2]);
     if(n>60){S.nave.br.push(b);if(S.nave.br.length>120)S.nave.br.shift();sfx('glass',n);if(n>1400&&typeof roseEvent==='function')roseEvent('glass',{x:cx,y:cy})}}
   naveChar(cx,cy,r)}
-function naveCarveLine(x0,y0,x1,y1,r){if(!naveOn()||!S.nave)return;const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/Math.max(14,r*1.3)));for(let i=0;i<=n;i++)naveCarve(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,r)}
+function naveCarveLine(x0,y0,x1,y1,r){if(!S.nave)return;const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/Math.max(14,r*1.3)));for(let i=0;i<=n;i++)naveCarve(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,r)}
 // a blast chews the far wall without opening it: a scorched crater of broken courses. Only the biggest go through to the sky
 function naveChar(cx,cy,r){const g=NAVE.wall.getContext('2d'),x=cx*2,y=(cy-NVY)*2,k=r*1.35;if(y+k<0)return;const pts=m=>{const q=[];for(let i=0;i<18;i++){const a=i/18*6.2832,u=k*m*(.72+.36*v2h(i,cx|0,cy|0));q.push([Math.round((x+Math.cos(a)*u)/6)*6,Math.round((y+Math.sin(a)*u)/6)*6])}return q};
   g.save();g.globalCompositeOperation='source-atop';g.fillStyle='rgba(8,11,19,.6)';poly(g,pts(1.25));g.fillStyle='#1a2336';poly(g,pts(1));g.fillStyle='#05070c';poly(g,pts(1).map(([a,b])=>[a+3,b+4]));g.fillStyle='#131a29';for(let i=0;i<7;i++){const a=v2h(i,cx|0,3)*6.28,u=k*.7*v2h(i,cy|0,5);g.fillRect(Math.round((x+Math.cos(a)*u)/4)*4,Math.round((y+Math.sin(a)*u)/4)*4,9,6)}
@@ -442,8 +443,8 @@ function naveLights(L){if(!naveOn())return;for(const o of NAVE.win){if(o.frame==
 function naveCut(c){if(c.st)return;c.st=1;c.vy=0;sfx('clank')}
 function naveBusy(){return!!(S.nave&&S.nave.ch.some(c=>c.st===1))}
 function nvSegNear(x0,y0,x1,y1,c){// does a straight shot cross the corona or its chain?
-  const dx=x1-x0,dy=y1-y0;for(const[bx0,by0,bx1,by1]of[[c.x-23,c.y-9,c.x+23,c.y+7],[c.x-2.5,c.ay,c.x+2.5,c.y]]){let a=0,b=1,ok=true;for(const[p,d,lo,hi]of[[x0,dx,bx0,bx1],[y0,dy,by0,by1]]){if(d===0){if(p<lo||p>hi)ok=false}else{let t0=(lo-p)/d,t1=(hi-p)/d;if(t0>t1){const q=t0;t0=t1;t1=q}a=Math.max(a,t0);b=Math.min(b,t1)}}if(ok&&a<=b)return true}return false}
-function naveUpdate(dt){if(!naveOn()||!S.nave)return;naveSync();const D=NVC.drop;
+  const dx=x1-x0,dy=y1-y0;for(const[bx0,by0,bx1,by1]of[c.lamp?[c.x-24,c.y-72,c.x+24,c.y+6]:[c.x-23,c.y-9,c.x+23,c.y+7],[c.x-2.5,c.ay,c.x+2.5,c.y]]){let a=0,b=1,ok=true;for(const[p,d,lo,hi]of[[x0,dx,bx0,bx1],[y0,dy,by0,by1]]){if(d===0){if(p<lo||p>hi)ok=false}else{let t0=(lo-p)/d,t1=(hi-p)/d;if(t0>t1){const q=t0;t0=t1;t1=q}a=Math.max(a,t0);b=Math.min(b,t1)}}if(ok&&a<=b)return true}return false}
+function naveUpdate(dt){if(!S.nave)return;naveSync();const D=NVC.drop;
   for(const c of S.nave.ch){
     if(c.st===0){if(!isSolid(c.x,c.ay-3)&&!isSolid(c.x-3,c.ay-3)&&!isSolid(c.x+3,c.ay-3)){naveCut(c);continue}
       for(const p of projs)if(p._px!==undefined&&p.x>c.x-70&&p.x<c.x+70&&nvSegNear(p._px,p._py,p.x,p.y,c)){naveCut(c);sparks(p.x,p.y,8);break}
