@@ -108,3 +108,5 @@ function v2IconC(id){const k=id==='miracle'?'mir'+(S.team||0):id;if(V2IC[k])retu
   const A=(x,y)=>x>=0&&y>=0&&x<48&&y<32&&q[(y*48+x)*4+3]>30,ed=[];for(let y=0;y<32;y++)for(let x=0;x<48;x++)if(!A(x,y)&&(A(x,y+1)||A(x+1,y)||A(x-1,y)||A(x,y-1)))ed.push([x,y,A(x,y+1)&&!A(x,y-1)]);g.putImageData(im,0,0);for(const[x,y,up]of ed){g.fillStyle=up?'rgba(214,224,240,.62)':'rgba(4,5,10,.85)';g.fillRect(x,y,1,1)}
   return V2IC[k]={u:c.toDataURL(),c}}
 function v2Icon(id){let i=null;try{i=v2IconC(id)}catch(e){}return i?`<span class="ico v2i" aria-hidden="true"><img src="${i.u}" alt="" draggable="false"></span>`:null}
+// the Moth's lantern: eight short rays that turn very slowly, in steps
+function lanternRays(x,y){ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';const r=Math.floor(time*3)*.05;for(let i=0;i<8;i++){const a=r+i*Math.PI/4,L=i%2?15:22;for(let d=7;d<L;d+=2.5){ctx.fillStyle=`rgba(203,188,255,${(.34*(1-(d-6)/(L-5))*(.8+.2*Math.sin(time*5+i))).toFixed(3)})`;const z=1.6-(d/L)*.7;ctx.fillRect(Math.round((Math.cos(a)*d-z/2)*2)/2,Math.round((Math.sin(a)*d-z/2)*2)/2,z,z)}}ctx.restore()}

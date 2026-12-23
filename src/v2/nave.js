@@ -4,7 +4,7 @@
    nave roles. Everything else here is drawing: it keeps its own state in NAVE, its own random numbers, and never touches the sim.
    Bones are laid out with the altar on the right and mirrored at the end. Units are world px; art is two texels to the px, like the kit. */
 const NVC={chance:.15,bay:164,floor:740,gal:597,ledge:441,sill:548,spring:300,rise:122,roof:128,shell:46,
-  drop:{dmg:30,reach:30,shove:170,g:620,fires:3},      // a chandelier landing on someone
+  drop:{dmg:42,reach:32,shove:170,g:620,fires:3},      // a chandelier landing on someone
   light:{glass:.03,moon:.5,pool:2.1,wash:.8,sat:1.5,glow:.36,slope:.448,fade:.9945}};// the baked shafts
 const NAVE={wall:null,win:[],shards:[],lm:null,lmVer:0,lmDirty:true,lmBand:null,prog:null,tex:null};
 const NVY=112;// the back wall's canvas starts here
@@ -90,14 +90,18 @@ function nvSign(q,s,cx,cy){const P=(p,k,l)=>nvPoly(q,p.map(([x,y])=>[cx+x,cy+y])
   else{// the spire
     P([[0,-44],[9,-6],[9,4],[24,4],[24,34],[-24,34],[-24,4],[-9,4],[-9,-6]],'opal',3);P([[-5,34],[5,34],[5,18],[0,10],[-5,18]],'cobalt',2);L(-16,12,-16,24,3);L(16,12,16,24,3);L(0,-28,0,-2,2)}}
 // find the panes the lead makes, give each one flat tone, and paint it: { c: canvas, id: which pane each texel is in, n: panes }
-function nvLeadUp(q,inside,R,dim=0){const{w,h,r,l}=q,id=new Int16Array(w*h),st=[];
+function nvLeadUp(q,inside,R,dim=0){const{w,h,r,l}=q,id=new Int16Array(w*h),st=[],big=w>=150;
+  // the big windows sit on a grid of two texels, so their curves step the way everything else here does
+  if(big)for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const I=[y*w+x,x+1<w?y*w+x+1:y*w+x,y+1<h?(y+1)*w+x:y*w+x];I.push(I[2]+(I[1]-I[0]));const k=r[I[3]],m=(l[I[0]]+l[I[1]]+l[I[2]]+l[I[3]])>=2?1:0;for(const j of I){r[j]=k;l[j]=m}}
+  if(big)for(let y=0;y<h-2;y+=2)for(let x=0;x<w-2;x+=2){const i=y*w+x;if(l[i]||!inside(x,y))continue;if((r[i+2]!==r[i]&&!l[i+2])||(r[i+2*w]!==r[i]&&!l[i+2*w]))for(const j of[i,i+1,i+w,i+w+1])l[j]=1}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!inside(x,y)){id[i]=-1;continue}if(!l[i]&&x+1<w&&y+1<h){if((r[i+1]!==r[i]&&!l[i+1])||(r[i+w]!==r[i]&&!l[i+w]))l[i]=1}}
   const c=mk(w,h),g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data,rgb=NVGK.map(k=>NVG[k].map(v2rgb));let n=0;const pane=[];
   for(let i0=0;i0<w*h;i0++){if(id[i0]||l[i0])continue;n++;const k=r[i0]-1;st.length=0;st.push(i0);id[i0]=n;let m=0,sy=0,sx=0;const mem=[];
     while(st.length){const i=st.pop(),x=i%w,y=(i-x)/w;mem.push(i);m++;sx+=x;sy+=y;for(const j of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<w*h&&!id[j]&&!l[j]&&r[j]===r[i0]){id[j]=n;st.push(j)}}
     // one tone a pane: mostly the middle two, the brightest up high where the moon is, the odd dark one
     const u=R(),hi=1-sy/m/h,t=k<0?0:dim?(u<.45?0:u<.93?1:2):u<.12?0:u<.5-hi*.2?1:u<.92-hi*.2?2:3,v=rgb[k<0?0:k][t],v0=rgb[k<0?0:k][Math.max(0,t-1)];pane.push([sx/m,sy/m,m,k,t]);
-    for(const i of mem){const e=m>40&&(l[i+w]||l[i+1])?v0:v;d[i*4]=e[0];d[i*4+1]=e[1];d[i*4+2]=e[2];d[i*4+3]=255}}
+    const v2=rgb[k<0?0:k][Math.min(3,t+1)],gx=n*37%11,gr=big&&m>60;
+    for(const i of mem){let e=m>40&&(l[i+w]||l[i+1])?v0:v;if(gr){const X=(i%w)>>1,Y=((i/w)|0)>>1,I=(Y*2)*w+X*2;/* a pale bevel on the lit side, a dark one opposite, streaks and seeds in the glass */if(l[I-1]||l[I-w])e=v2;else if(l[I+2]||l[I+2*w])e=v0;else{const z=v2h((X+Y*(n%3-1)*.5|0)>>1,n,gx),s=v2h(X,Y,n);if(z<.2&&(X+Y)%2===0)e=v2;else if(z>.84&&(X+Y)%2)e=v0;if(s<.012)e=v2}}d[i*4]=e[0];d[i*4+1]=e[1];d[i*4+2]=e[2];d[i*4+3]=255}}
   for(let i=0;i<w*h;i++)if(id[i]===0){const S_=r[i]===0,e=S_&&(i>=w&&r[i-w]!==0||r[i-1]!==0);d[i*4]=S_?e?65:37:4;d[i*4+1]=S_?e?81:48:5;d[i*4+2]=S_?e?111:70:9;d[i*4+3]=S_?250:255}// lead, or stone tracery where no glass was drawn
   g.putImageData(im,0,0);return{w,h,c,id,pane,n}}
 /* the rose: r texels in radius. Twelve petals, twelve roundels, one eye */
@@ -196,13 +200,13 @@ function naveBones(R){const B=NVC.bay,F=NVC.floor,G=NVC.gal,C=NVC.ledge,n=Math.f
     T.beam=[x-64,x+64,by];
     mas(px-39,F-14,px+39,F,{ch:14,bw:40,lo:5,seed:91});mas(px-31,F-27,px+31,F-14,{ch:13,bw:34,lo:5,seed:92});mas(px-20,F-46,px+20,F-27,{ch:19,bw:80,lo:5,seed:93});for(let k=-1;k<=1;k++){rc(px+k*12-4,F-42,px+k*12+4,F-30,2,80);nvDisc(r,X(px+k*12),Y(F-36),6,6,170)}nvLadder(px-17,by,F-46);occ.push([px-44,px+44]);T.pulpit=px}else T.mid=(L+ax)/2;
   // ---- holes in the floor, down to the water
-  {const want=(n<6?2:n<9?2:3)+(n>6&&R()<.5?1:0),cand=[];for(let x=L+B*.8;x<ax-40;x+=6)cand.push(x);let k=0;while(T.holes.length<want&&k++<400){const x=cand[R()*cand.length|0],wide=R()<.55&&k<200,hw=wide?rr(50,64):rr(28,33),side=T.holes.length===0?x<T.mid:T.holes.length===1?x>T.mid:true;if(k<250&&!side)continue;if(T.holes.some(q=>Math.abs(q[2]-x)<(k<300?150:98)))continue;
+  {const want=(n<6?2:n<9?2:3)+(n>6&&R()<.5?1:0),cand=[];for(let x=L+B*2.05;x<ax-40;x+=6)cand.push(x);/* never under the squad's own feet */let k=0;while(T.holes.length<want&&k++<400){const x=cand[R()*cand.length|0],wide=R()<.55&&k<200,hw=wide?rr(50,64):rr(28,33),side=T.holes.length===0?x<T.mid:T.holes.length===1?x>T.mid:true;if(k<250&&!side)continue;if(T.holes.some(q=>Math.abs(q[2]-x)<(k<300?150:98)))continue;
       if(!free(x-hw,x+hw,k<300?14:k<360?4:0)||x+hw>ax-14)continue;bite(x-hw,F-1,x+hw,H,10,9);
       if(wide){const sx=x+rr(-10,10),y0=F+ri(4,16);mas(sx-14,y0,sx+14,H,{ch:18,bw:60,seed:95});rc(sx-17,y0+8,sx+17,y0+12,7,196);for(let q=0;q<3;q++)cut(sx-14+q*10,y0-1,sx-8+q*10,y0+ri(0,3))}
       T.holes.push([Math.round(x-hw),Math.round(x+hw),x,wide]);occ.push([x-hw,x+hw])}}
   // ---- breaches: whole bays of the vault down, and the rubble they left
-  {const c=[];for(let i=0;i<n-2;i++)c.push(i);const nb=n<6?1:n<10?2:3,wt=i=>Math.abs(i-(n-2)*.42);let first=true;for(let q=0;q<nb&&c.length;q++){const i=first?c.slice().sort((a,b)=>wt(a)-wt(b))[ri(0,1)%c.length]:c[R()*c.length|0];first=false;for(const k of[i-1,i,i+1]){const j=c.indexOf(k);if(j>=0)c.splice(j,1)}
-      const x=line(i)+B/2+rr(-12,12),bw=rr(98,132);let l=x-bw/2-rr(8,18),e=x+bw/2+rr(8,18);for(let y=NVC.roof-34;y<NVC.spring-30;y+=7){cut(l+rr(-5,5),y,e+rr(-5,5),y+7);l+=rr(-2,4.5);e-=rr(-2,4.5)}
+  {const c=[];for(let i=0;i<n-2;i++)c.push(i);const nb=n<6?2:n<9?3:4,wt=i=>Math.abs(i-(n-2)*.42);let first=true;for(let q=0;q<nb&&c.length;q++){const i=first?c.slice().sort((a,b)=>wt(a)-wt(b))[ri(0,1)%c.length]:c[R()*c.length|0];first=false;const thin=q>1;/* the first two are whole bays down; the rest are holes a crate fits through */for(const k of thin?[i]:[i-1,i,i+1]){const j=c.indexOf(k);if(j>=0)c.splice(j,1)}
+      const x=line(i)+B/2+rr(-12,12),bw=thin?rr(44,66):rr(98,132);let l=x-bw/2-rr(8,18),e=x+bw/2+rr(8,18);for(let y=NVC.roof-34;y<NVC.spring-30;y+=7){cut(l+rr(-5,5),y,e+rr(-5,5),y+7);l+=rr(-2,4.5);e-=rr(-2,4.5)}
       T.breach.push([Math.round(x-bw/2),Math.round(x+bw/2),i]);
       // where it came down, a little along the slant of the light
       const m=x+rr(-30,40),hw=rr(34,50),hgt=rr(16,30);if(free(m-hw,m+hw,2)){for(let k=-hw;k<hw;k+=rr(8,13)){const u=1-Math.abs(k)/hw,y=Math.round(hgt*Math.sqrt(u)/6)*6;if(y>0)mas(m+k,F-y,m+k+13,F+1,{ch:12+ri(0,6),bw:20,lo:4+ri(0,1),seed:ri(100,900)})}occ.push([m-hw,m+hw])}}}
@@ -216,7 +220,7 @@ function naveBones(R){const B=NVC.bay,F=NVC.floor,G=NVC.gal,C=NVC.ledge,n=Math.f
 function nvDisc(r,cx,cy,rad,t,z){for(let y=Math.floor(cy-rad);y<=cy+rad;y++)for(let x=Math.floor(cx-rad);x<=cx+rad;x++)if((x+.5-cx)**2+(y+.5-cy)**2<=rad*rad&&x>=0&&y>=0&&x<r.w&&y<r.h){r.t[y*r.w+x]=t;if(r.z)r.z[y*r.w+x]=z}}
 function nvMirror(r){for(const a of[r.t,r.z])for(let y=0;y<r.h;y++)a.subarray(y*r.w,(y+1)*r.w).reverse()}
 /* ---- the far wall. Everything here is behind you: cooler and much darker than anything you can stand on ---- */
-const NVB=['#000','#04060a','#080b13','#0d121d','#131a29','#1a2336','#232e45','#2f3c57','#41516f','#3c2f16','#6b5428','#a98a48','#2a0f1a','#10263a','#1a4a5c'].map(v2rgb);// 9-11 dull gold, 12 dark cloth, 13-14 far glass
+const NVB=['#000','#04060a','#080b13','#0d121d','#131a29','#1a2336','#232e45','#2f3c57','#41516f','#3c2f16','#6b5428','#a98a48','#2a0f1a','#10263a','#1a4a5c'].map((h,i)=>v2rgb(h).map(v=>i>2&&i<9?Math.round(v*(i>5?.74:.84)):v));// 9-11 dull gold, 12 dark cloth, 13-14 far glass
 const nvW=y=>(y-NVY)*2;// world y to a wall texel row
 function nvShaft(r,x,y0,y1,ws){// a cluster of rolls: ws = [half width, tone] from the outside in
   for(const[hw,t]of ws){nvRect(r,x-hw,y0,x+hw,y1,Math.max(1,t-2));nvRect(r,x-hw+1.5,y0,x+hw-1.5,y1,t);nvRect(r,x-hw+2,y0,x-hw+4,y1,t+1);nvRect(r,x+hw-5,y0,x+hw-1,y1,Math.max(1,t-1))}}
@@ -370,14 +374,14 @@ function naveRestamp(o){const g=NAVE.wall.getContext('2d'),w=o.c.width,h=o.c.hei
 // how much glass a blast takes (texels). Whole panes go with it: the hole follows the lead
 function naveBreak(cx,cy,r,quiet){let all=0;const sd=Math.round(cx)*31+Math.round(cy)*17+Math.round(r);
   for(const o of NAVE.win){if(cx+r<o.x||cx-r>o.x+o.w||cy+r<o.y||cy-r>o.y+o.h)continue;const w=o.c.width,h=o.c.height,ox=(cx-o.x)*2,oy=(cy-o.y)*2,R2=r*2,cnt=new Uint16Array(o.n+1),g=o.c.getContext('2d'),im=g.getImageData(0,0,w,h),u=new Uint32Array(im.data.buffer),
-      rad=(dx,dy)=>{const k=Math.floor((Math.atan2(dy,dx)+3.2)*3.2);return R2*(.72+.34*v2h(k,sd,2))},x0=Math.max(0,ox-R2*1.1|0),x1=Math.min(w,ox+R2*1.1),y0=Math.max(0,oy-R2*1.1|0),y1=Math.min(h,oy+R2*1.1);
-    const hit=(x,y)=>{const dx=x+.5-ox,dy=y+.5-oy;return dx*dx+dy*dy<rad(dx,dy)**2};for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const p=o.id[y*w+x];if(p>0&&hit(x,y))cnt[p]++}
-    const gone=new Uint8Array(o.n+1);for(let p=1;p<=o.n;p++)if(cnt[p]&&cnt[p]>o.pane[p-1][2]*(.3+.3*v2h(p,sd,4)))gone[p]=1;let n=0;
+      rad=(dx,dy)=>{const k=Math.floor((Math.atan2(dy,dx)+3.2)*3.2);return R2*(.80+.26*v2h(k,sd,2))},x0=Math.max(0,ox-R2*1.1|0),x1=Math.min(w,ox+R2*1.1),y0=Math.max(0,oy-R2*1.1|0),y1=Math.min(h,oy+R2*1.1);
+    const hit=(x,y)=>{const dx=(x&~3)+2-ox,dy=(y&~3)+2-oy;return dx*dx+dy*dy<rad(dx,dy)**2};for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const p=o.id[y*w+x];if(p>0&&hit(x,y))cnt[p]++}
+    const gone=new Uint8Array(o.n+1);for(let p=1;p<=o.n;p++)if(cnt[p]&&cnt[p]>o.pane[p-1][2]*(.66+.3*v2h(p,sd,4)))gone[p]=1;let n=0;
     for(let i=0;i<w*h;i++){const p=o.id[i];if(p<0)continue;const x=i%w,y=(i-x)/w;
       if(p===0){// lead holds on where a pane still does; bare ends are snapped short
         const dx=x+.5-ox,dy=y+.5-oy,q=dx*dx+dy*dy;if(q>R2*R2*1.6)continue;let keep=false;for(const j of[i-1,i+1,i-w,i+w,i-2,i+2,i-2*w,i+2*w])if(o.id[j]>0&&!gone[o.id[j]]&&!hit(j%w,(j/w)|0)){keep=true;break}if(keep||(q>R2*R2*.55&&v2h(x>>3,y>>3,sd)<.3))continue;u[i]=0;o.id[i]=-1;continue}
       if(gone[p]||(x>=x0&&x<x1&&y>=y0&&y<y1&&hit(x,y))){if(!quiet&&n%46===0&&NAVE.shards.length<260)naveShard(o.x+x/2,o.y+y/2,u[i],cx,cy);u[i]=0;o.id[i]=-1;o.lost++;n++}}
-    if(!n)continue;all+=n;g.putImageData(im,0,0);naveRestamp(o);naveLo(o);naveRelight(o.x-24,o.y-24,o.x+o.w+24,o.y+o.h+24)}
+    if(!n)continue;all+=n;{const e=6,X0=Math.max(e,x0-8),X1=Math.min(w-e,x1+8),Y0=Math.max(e,y0-8),Y1=Math.min(h-e,y1+8);for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++){const i=y*w+x;if(o.id[i]<=0)continue;const nr=!(u[i-2]>>>24)||!(u[i+2]>>>24)||!(u[i-2*w]>>>24)||!(u[i+2*w]>>>24),fr=!nr&&(!(u[i-e]>>>24)||!(u[i+e]>>>24)||!(u[i-e*w]>>>24)||!(u[i+e*w]>>>24));if(!nr&&!fr)continue;const c=u[i],k=nr?.18:.58;u[i]=(255<<24|((c>>16&255)*k)<<16|((c>>8&255)*k)<<8|(c&255)*k)>>>0}}g.putImageData(im,0,0);naveRestamp(o);naveLo(o);naveRelight(o.x-24,o.y-24,o.x+o.w+24,o.y+o.h+24)}
   return all}
 function naveShard(x,y,c,cx,cy){const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,s=40+RR()*150;NAVE.shards.push({x,y,vx:dx/d*s+(RR()-.5)*60,vy:dy/d*s*.7-50-RR()*70,s:1.2+RR()*2.6,c:`rgb(${c&255},${c>>8&255},${c>>16&255})`,l:2.6+RR()*2.4,b:0,p:RR()*6})}
 // carve() calls this for every blast, carveLine() for every cut. Chains and coronas are sim; the glass is only what you see
@@ -413,7 +417,7 @@ function naveBake(){const T=NS.tpl,gw=Math.ceil(W/NVQ),gh=Math.ceil(H/NVQ),K=NVC
       if(!full&&(kk<=k0||kk>=k1))continue;// the band's own edges are missing a neighbour
       if(!in_||wx<xi||wx>xo){out[i]=out[i+1]=out[i+2]=out[i+3]=0;continue}
       const gx=Math.max(0,Math.min(sw-1.001,(x+.5)/12-.5)),gx0=gx|0,gfx=gx-gx0,m=(gy0*sw+gx0)*3,e=K.glow/255,mx=Math.max(r,gg,bb),q=c=>((sm[m+c]*(1-gfx)+sm[m+3+c]*gfx)*(1-gfy)+(sm[m+sw*3+c]*(1-gfx)+sm[m+sw*3+3+c]*gfx)*gfy)*e;
-      r=(r+q(0))*127;gg=(gg+q(1))*127;bb=(bb+q(2))*127;out[i]=r>255?255:r;out[i+1]=gg>255?255:gg;out[i+2]=bb>255?255:bb;out[i+3]=so?0:mx>.49?255:mx*520}
+      const vf=so?1:Math.min(1,Math.max(0,(wy-NVC.roof-6)/120));/* out in the open sky a shaft has nothing to show up on: it gathers as it comes in */r=(r+q(0))*127*vf;gg=(gg+q(1))*127*vf;bb=(bb+q(2))*127*vf;out[i]=r>255?255:r;out[i+1]=gg>255?255:gg;out[i+2]=bb>255?255:bb;out[i+3]=so?0:mx>.49?255*vf:mx*520*vf}
     for(let k=Math.max(0,k0-1)*4;k<(k1+1)*4;k++)A[k]*=K.fade}
   NAVE.lm=out;NAVE.gw=gw;NAVE.gh=gh;NAVE.lmVer=(NAVE.lmVer||0)+1;NAVE.lmC=null}
 // called by the lit renderer while it adds up the frame's lights: one more light, the shape of the whole church
@@ -456,7 +460,7 @@ function naveTop(y){return naveOn()?Math.max(y,NVC.spring+20):y}// nobody and no
 function naveStands(x0,x1,y0,y1){return tplStands(Math.max(NS.tpl.L+8,x0),Math.min(NS.tpl.R-8,x1),Math.max(NVC.spring+20,y0),y1,false)}
 function naveZones(){const T=NS.tpl,all=naveStands(T.L,T.R,0,sump-60),hole=x=>T.holes.some(h=>x>h[0]-10&&x<h[1]+10),z={floor:[],gal:[],altar:[],high:[]};for(const p of all){const[x,y]=p;if(isRung(x,y+1))continue;if(y<T.G-40)z.high.push(p);else if(y<T.G+12)z.gal.push(p);else if(x>T.alt[0]-8&&x<T.alt[1]+80&&y<T.F-40&&x>=T.alt[0]-60)z.altar.push(p);else if(!hole(x)||y>T.F-4)z.floor.push(p)}return z}
 function naveSpawn(){const z=naveZones(),used=[],gap0=Math.min(120,(W-200)/troopers.length*1.5);
-  troopers.forEach((t,i)=>{const u=Math.random(),k=u<.5?'floor':u<.8?'gal':u<.92?'altar':'high';let p=null;for(const g of[gap0,gap0*.7,gap0*.45,24]){for(const q of[k,'floor','gal','altar']){p=z[q].length?tplPick(z[q].filter(s=>!NS.tpl.holes.some(h=>s[0]>h[0]-16&&s[0]<h[1]+16)),used,g):null;if(p)break}if(p)break}
+  troopers.forEach((t,i)=>{const u=Math.random(),k=u<.5?'floor':u<.8?'gal':u<.92?'altar':'high';let p=null;for(const g of[gap0,gap0*.7,gap0*.45,24]){for(const q of[k,'floor','gal','altar']){p=z[q].length?tplPick(z[q].filter(s=>!NS.tpl.holes.some(h=>s[0]>h[0]-34&&s[0]<h[1]+34)),used,g):null;if(p)break}if(p)break}
     if(!p)return;t.x=p[0];t.y=p[1];t.face=t.x<W/2?1:-1;used.push(t)})}
 function naveSpot(role,taken){const T=NS.tpl,z=naveZones(),W1=T.start,off=p=>!(p[0]>W1[0]&&p[0]<W1[1]+(T.mir?0:30)),far=p=>Math.abs(p[0]-(W1[0]+W1[1])/2)>T.bay*1.7,pick=(l,g=20)=>tplPick(l,taken,g);
   if(role==='start')return tplStart(z.floor.filter(p=>p[0]>W1[0]&&p[0]<W1[1]&&!T.holes.some(h=>p[0]>h[0]-14&&p[0]<h[1]+14)),taken)||tplStart(z.floor.filter(p=>!far(p)),taken);

@@ -898,6 +898,9 @@ body #bFire.amen{background:var(--v2-fireOn) 0 0/100% 100% no-repeat!important;c
 #rose .rcard p{font:400 13px/1.35 var(--rd);-webkit-line-clamp:4;color:#c3cad6}
 #rose .rcard dl{display:flex;gap:16px}#rose .rcard dl div{font:600 13px/1.1 var(--rd)}#rose .rcard dt{font:400 13px/1.1 var(--rd);letter-spacing:0;text-transform:none}
 #rose .rptr{left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:0;border:2px solid #ffd98a;background:#07090f;z-index:3}
+/* wind */
+.ui-wind-slot{width:160px!important;height:30px!important;margin-inline:-30px!important}.wind{gap:2px!important}.wind span,#wlab{font:600 13px/1 var(--rd)!important;letter-spacing:0!important;color:#c3cad6!important;text-shadow:0 0 5px #04050a,1px 1px 0 #04050a}
+.wbar,.coarse .wbar{width:138px!important;height:18px!important;background:none!important}.wbar::after{display:none!important}#windCv{display:block;width:138px;height:18px;image-rendering:pixelated}
 /* END V2CSS:arms */
 /* BEGIN V2CSS:flow */
 /* the way in, and the screens between floors: rooms of their own, not boxes over the battle */
@@ -963,7 +966,7 @@ body #gtPickL .gtopt.v2card[data-kind]:not([data-kind=mod]) .gttop{display:none}
   <div class="tside" id="tl"></div>
   <div class="mid">
     <div class="trow"><svg class="ui-clock-frame" viewBox="0 0 216 64" aria-hidden="true"><path d="M85 3H131L137 11L147 17V47L137 53L131 61H85L79 53L69 47V17L79 11Z"/><path class="soft" d="M88 7H128M88 57H128M66 21V43M150 21V43M4 32H60M156 32H212"/><path d="M12 29V35M25 27V37M191 27V37M204 29V35M52 32L56 29L60 32L56 35Z M156 32L160 29L164 32L160 35Z"/></svg><div id="timer" role="timer" aria-label="Time remaining">—</div><div class="tbtns"><button id="pauseBtn" type="button" aria-label="Pause">II</button><button id="chatBtn" type="button" aria-label="Chat" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div></div>
-    <div class="ui-wind-slot"><div class="wind" role="img" aria-label="Wind" id="uiWind"><span id="wlab">WIND</span><div class="wbar"><i id="wfill"></i></div></div><div id="uiRetreat">RETREAT</div></div>
+    <div class="ui-wind-slot"><div class="wind" role="img" aria-label="Wind" id="uiWind"><span id="wlab">Wind</span><div class="wbar"><i id="wfill"></i></div></div><div id="uiRetreat">RETREAT</div></div>
   </div>
   <div class="tside r" id="tr"></div>
 </div>
@@ -2351,7 +2354,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
   if(L==='drowned')sump=Math.round(H*.6);// the drowned district starts with the water high
   // set pieces (heads, saint, gargoyle) are real stone: placed with the map and stamped into the terrain like the kit
   if(window.GRIMSPIRE_SET_PIECES){window.GRIMSPIRE_SET_PIECES.seed=null;if(kitReady&&spStamp(g,hg)){const d3=g.getImageData(0,0,W,H).data;for(let i=0;i<W*H;i++)solid[i]=d3[i*4+3]>127?1:0}}
-  paintTerrain();carvRelief();struct.width=1;struct.height=1;carv.width=1;carv.height=1;rimDirty=true;
+  groundEdge();paintTerrain();carvRelief();groundRock();struct.width=1;struct.height=1;carv.width=1;carv.height=1;rimDirty=true;
   barrels=[];puddles=[];
   for(let i=0,k=0;i<60&&barrels.length<Math.max(3,Math.round(7*W/W0));i++){const x=rnd(100,W-100),y=surf(x);
     if(y<60||y>sump-60||Math.abs(surf(x-5)-surf(x+5))>4||barrels.some(b=>Math.abs(b.x-x)<60)||isSolid(x,y-16))continue;
@@ -3591,17 +3594,12 @@ function farWar(dt){
 // distant traffic: cosmetic only, never touches the battle
 const sky={ships:[],t:0};
 function skyShips(dt,depth){
-  if(depth===0){sky.t-=dt;if(sky.t<=0){sky.t=3+RR()*6;const d=RR()<.6?0:1,dir=RR()<.5?1:-1;
-    sky.ships.push({d,dir,age:0,life:18+RR()*14,x:RR()*W,y:H*(d?.12+RR()*.22:.06+RR()*.2),v:(d?55+RR()*55:18+RR()*22)*dir,col:[TEAM[0].col,TEAM[1].col,'#ffb21e','#ff3b3b'][RR()*4|0],ph:RR()*9})}
+  dressPlan();if(depth===0){sky.t-=dt;if(sky.t<=0){sky.t=(DR.sky&2?5:26)+RR()*9;const d=RR()<.6?0:1,dir=RR()<.5?1:-1;
+    sky.ships.push({d,dir,age:0,life:46+RR()*30,x:RR()*W,y:H*(d?.12+RR()*.22:.06+RR()*.2),v:(d?20+RR()*16:9+RR()*9)*dir,col:[TEAM[0].col,TEAM[1].col,'#ffb21e','#ff3b3b'][RR()*4|0],ph:RR()*9})}
     for(const s of sky.ships){s.x+=s.v*dt;s.age+=dt}sky.ships=sky.ships.filter(s=>s.age<s.life)}
   for(const s of sky.ships){if(s.d!==depth)continue;const f=Math.sign(s.v),blink=Math.sin(time*6+s.ph)>.6,fade=Math.min(1,s.age/2.5,(s.life-s.age)/2.5);ctx.save();ctx.globalAlpha=fade;
-    if(s.d===0){ctx.fillStyle='#0a0b10';ctx.fillRect(s.x-4,s.y-1,8,2.2);ctx.fillStyle=s.col;ctx.globalAlpha=.7;ctx.fillRect(s.x-f*4-1,s.y-.4,1.4,1);
-      if(blink){ctx.shadowColor=s.col;ctx.shadowBlur=6;ctx.fillRect(s.x+f*3,s.y-1.5,1.2,1.2);ctx.shadowBlur=0}ctx.restore()}
-    else{ctx.save();ctx.translate(s.x,s.y);ctx.scale(f*1.4,1.4);ctx.fillStyle="#07080c";ctx.strokeStyle='#22252f';ctx.lineWidth=.8;
-      ctx.beginPath();ctx.moveTo(-14,-2);ctx.lineTo(8,-3);ctx.lineTo(14,0);ctx.lineTo(8,3);ctx.lineTo(-14,2.5);ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.fillRect(-10,-6,7,3);ctx.shadowColor=s.col;ctx.shadowBlur=8;ctx.fillStyle=s.col;ctx.globalAlpha=.85*fade;ctx.fillRect(-9,-.4,15,.9);
-      ctx.fillStyle='rgba(255,170,90,.8)';ctx.fillRect(-16,-1,2.2,2);if(blink){ctx.fillStyle='#ff3b3b';ctx.fillRect(12,-1.6,1.4,1.4)}
-      ctx.shadowBlur=0;ctx.restore();ctx.restore()}}}
+    dressBarge(s,fade);ctx.restore()}
+  dressSky(dt,depth)}
 // colossal statues in the drowned distance: praying saints and a winged angel, silhouettes in the layer colour with a cold rim
 function colossus(g,kind,x,base,h,col){g.save();g.translate(x,base);g.fillStyle=col;g.strokeStyle=col;const u=h/100;g.scale(u,u);
   if(kind<2){g.fillRect(-26,-12,52,12);g.fillRect(-20,-18,40,6);                                            // plinth
@@ -4912,7 +4910,7 @@ function muzzle(x,y,col){fxMuzzle(x,y,col);{const a=S.active;if(a&&Math.abs(a.x-
   flashes.push({x,y,r:80,c:FIRE,life:.12,max:.12,i:.9})}
 function sparks(x,y,n){for(let i=0;i<n;i++){const a=rnd(0,6.283),s=rnd(60,220);parts.push({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:rnd(.15,.4),max:.4,col:'#ffd27a'})}}
 function debris(x,y,k=1){const a=rnd(3.4,6.0),s=rnd(120,380)*k;parts.push({k:'debris',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(1,2),max:2,s:rnd(1.5,3.6),col:Math.random()<.5?'#3a3d45':'#6d717b'})}
-function splash(x,y){for(let i=0;i<16;i++)parts.push({k:'splash',x:x+rnd(-6,6),y,vx:rnd(-80,80),vy:rnd(-260,-90),life:rnd(.5,1),max:1});sfx('splash')}
+function splash(x,y){dressRipple(x,y);for(let i=0;i<16;i++)parts.push({k:'splash',x:x+rnd(-6,6),y,vx:rnd(-80,80),vy:rnd(-260,-90),life:rnd(.5,1),max:1});sfx('splash')}
 function puff(x,y){for(let i=0;i<5;i++)parts.push({k:'smoke',x:x+rnd(-4,4),y:y-2,vx:rnd(-30,30),vy:rnd(-20,-5),life:rnd(.4,.8),max:.8,s:rnd(2,4),c:70})}
 
 /* ================= physics ================= */
@@ -6376,11 +6374,12 @@ function gtTide(squad,rounds){
 }
 // (21 Dec, Jarred: only if it looks diegetic) no line, no label. A cold mist hangs at the height the water reaches next,
 // with spray glinting along its edge, and the air below it shimmers faintly down to the surface. Draw-only: no sim randomness.
+let TIDE_IN=0;
 function gtTideGuide(k){
   if(!GT.tide||S.phase!=='aim'||S.team!==GT.me||GT.myTurns>=gtL().rounds)return;
   const next=nextFlood();if(next===null||next>=sump-2)return;
   const y=(next-cam.y)*k,ys=(sump-cam.y)*k;if(ys<0||y>ch)return;
-  const br=.75+.25*Math.sin(time*1.6);ctx.save();
+  if(GT.mistT!==S.turnN){GT.mistT=S.turnN;TIDE_IN=0}TIDE_IN=Math.min(1,TIDE_IN+(FRAME_DT||.016)/1.4);const br=(.75+.25*Math.sin(time*1.6))*TIDE_IN*TIDE_IN*(3-2*TIDE_IN);ctx.save();
   const g=ctx.createLinearGradient(0,y-16*k,0,ys);
   g.addColorStop(0,'rgba(140,225,255,0)');g.addColorStop(Math.min(.5,16*k/Math.max(1,ys-y+16*k)),`rgba(140,225,255,${(.16*br).toFixed(3)})`);g.addColorStop(1,'rgba(60,140,180,.04)');
   ctx.fillStyle=g;ctx.fillRect(0,y-16*k,cw,ys-y+16*k);
@@ -6811,7 +6810,7 @@ function gtRail(t,ox,oy,dx,dy){const h=gtGet('rail','hot'),pm=gtGet('rail','pier
   for(let seg=0;seg<8&&len>20;seg++){const r=ray(t,x,y,dx,dy,len,hit);
     // Trace the original line through wide or overlapping bodies. Sample stone before the blast carves it.
     const sx=r.solid&&rl&&isSolid(r.x-dx*4,r.y),sy=r.solid&&rl&&isSolid(r.x,r.y-dy*4);
-    tracers.push({x0:x,y0:y,x1:r.x,y1:r.y,life:.35,max:.35,col:TEAM[t.team].rgb,w:1.8});if(seg===0)muzzle(ox,oy,TEAM[t.team].col);
+    tracers.push({x0:x,y0:y,x1:r.x,y1:r.y,life:.35+seg*.17+(rm?.4:0),max:.35+(rm?.4:0),col:TEAM[t.team].rgb,w:1.8,sg:seg});if(seg===0)muzzle(ox,oy,TEAM[t.team].col);
     if(r.shield){if(pl<=0){risenClang(r,dx,dy,Math.round(GT_LANCET.direct*d));break}r.victim=r.shield;risenClang(r,dx,dy,RISEN.pavise.hard)}/* Piercing goes through the door */
     if(r.barrel)ignite(r.barrel);if(r.sentry)hurtSentry(r.sentry,8);if(r.victim){hit.add(r.victim);{const v=r.victim;directHit(t,r,Math.round(GT_LANCET.direct*d));facRail(v);markHit(t,v)}}
     if(r.solid||r.victim){explode(r.x,r.y,15,Math.round(GT_LANCET.blast*d));if(!r.victim)for(const[st,m]of effs)gtEffectAt(st,m,r.x,r.y,15,r.victim)}
@@ -7828,7 +7827,7 @@ function gatherLights(){
     L.push({x:f.x,y:f.y,r:(f.k==='eye'?42:f.k==='strip'?92:f.k==='post'||f.k==='lamp'?150:175)*(NS.on&&f.k!=='eye'?(f.sw?.85:.55):1)*cb,c:NEON[f.c],i:(f.k==='eye'?i*.8:i)*nk*cb,h:(f.k==='eye'?.05:.09)*(NS.on?.8:1)})}
   for(const l of NS.roomLights||[])L.push({x:l.x,y:l.y,r:l.r,c:l.c,i:l.i*(.9+.1*Math.sin(time*2.3+l.ph*1.7)),h:l.h});
   for(const t of troopers)if(t.alive&&!risenLight(L,t))L.push({x:t.x+t.face*3,y:t.y-21,r:46,c:TEAM[t.team].rgb,i:.45,h:0});
-  wardLights(L);tagLights(L);naveLights(L);
+  wardLights(L);tagLights(L);naveLights(L);dressLights(L);
   for(const m of mines){const hot=m.trig>=0;L.push({x:m.x,y:m.y-8,r:hot?90:40,c:hot||m.armed?[255,60,60]:[255,178,30],i:hot?.9:.5,h:hot?.08:0})}
   for(const p of projs){if(p.w.kind==='shell')L.push({x:p.x,y:p.y,r:p.w.nuke?190:120,c:p.w.nuke?[255,90,60]:FIRE,i:.95,h:.14});
     else if(p.w.id==='sun')L.push({x:p.x,y:p.y,r:p.imp!==undefined?40+110*p.imp/AM_COLLAPSE:150+Math.sin(time*12)*20,c:[180,170,255],i:.9,h:.12});
@@ -7869,7 +7868,9 @@ function wBuild(b){if(!b.px.length||b.dry){b.img=null;b.surf=[];return}let x0=W,
 function drawFalls(){if(!(NS.falls&&NS.falls.length)&&!(NS.water&&NS.water.length)&&!(NS.gas&&NS.gas.length))return;ctx.save();
   // sewer gas: a low sickly haze pooled on the floor, a few slow wisps
   for(const z of NS.gas||[]){if(z.lit)continue;const w=z.x1-z.x0,h=z.y1-z.y0,gl=ctx.createLinearGradient(0,z.y1-h*.7,0,z.y1);gl.addColorStop(0,'rgba(110,170,60,0)');gl.addColorStop(1,'rgba(110,170,60,.13)');
-    ctx.fillStyle=gl;for(let x=z.x0;x<z.x1;x+=4){ctx.globalAlpha=Math.max(0,Math.min(1,(x-z.x0)/30,(z.x1-x)/30));ctx.fillRect(x,z.y1-h*.7,4,h*.7)}ctx.globalAlpha=1;/* fades out at both ends */
+    ctx.fillStyle=gl;for(let x=z.x0;x<z.x1;x+=4){ctx.globalAlpha=Math.max(0,Math.min(1,(x-z.x0)/30,(z.x1-x)/30));ctx.fillRect(x,z.y1-h*.7,4,h*.7)}
+    // over a shaft there's no floor to lie on: it thins out as it falls in
+    {const gd=ctx.createLinearGradient(0,z.y1,0,z.y1+46);gd.addColorStop(0,'rgba(110,170,60,.13)');gd.addColorStop(.4,'rgba(110,170,60,.05)');gd.addColorStop(1,'rgba(110,170,60,0)');ctx.fillStyle=gd;for(let x=z.x0;x<z.x1;x+=4)if(!isSolid(x+2,z.y1+3)&&!isSolid(x+2,z.y1+8)){let d=0;while(d<46&&!isSolid(x+2,z.y1+d+3))d+=3;ctx.globalAlpha=Math.max(0,Math.min(1,(x-z.x0)/30,(z.x1-x)/30));ctx.fillRect(x,z.y1,4,d)}}ctx.globalAlpha=1;/* fades out at both ends */
     for(let k=0,n=Math.max(4,w/24|0);k<n;k++){const u=(k+.5)/n,px=z.x0+w*u+Math.sin(time*.23+k*1.7)*Math.min(30,w/n*.9),py=z.y1-10-h*.22*(1+Math.sin(time*.31+k*2.3)),a=.06+.05*(.5+.5*Math.sin(time*.4+k*1.3)),rr=16+5*Math.sin(time*.2+k);
       const rg=ctx.createRadialGradient(px,py,0,px,py,rr);rg.addColorStop(0,`rgba(140,200,80,${a})`);rg.addColorStop(1,'rgba(140,200,80,0)');ctx.fillStyle=rg;ctx.fillRect(px-rr,py-rr,rr*2,rr*2)}}/* wisps drift on slow sines and breathe in and out: nothing wraps or pops */
   // (13 Nov) water bodies, drawn as pixel water from their real shape: a bright broken surface, depth bands darkening
@@ -8049,7 +8050,7 @@ function drawTrooper1(t,P){const LT=lightOn(t),off=Math.max(1,.75*scale*DPR),rb=
       ctx.shadowBlur=0;ctx.fillStyle='#8c7a58';ctx.fillRect(.3,-11,.6,15);ctx.fillRect(-4,-5.9,8,.4)};
     if(relicHold)relicHold(armA,cross);else{ctx.translate(9,0);cross()}ctx.restore();return}
   // the Moth's lantern (placeholder until the W25 art): hangs from the hand, upright whatever the aim
-  if(k&&k.id==='moth'){{const la=relicArt('w_lantern');if(la&&relicHold){const g=la.doc.markers.grip||[5,1];relicHold(armA,()=>{ctx.rotate(-armA);relicDraw(la,g,1,true,S.moth?1:0)});ctx.restore();return}}ctx.translate(9,0);ctx.rotate(-armA);ctx.strokeStyle='#3a3530';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(0,1.5);ctx.stroke();
+  if(k&&k.id==='moth'){{const la=relicArt('w_lantern');if(la&&relicHold){const g=la.doc.markers.grip||[5,1];relicHold(armA,()=>{ctx.rotate(-armA);if(!S.moth)lanternRays(0,5);relicDraw(la,g,1.32,true,S.moth?1:0)});ctx.restore();return}}ctx.translate(9,0);ctx.rotate(-armA);ctx.strokeStyle='#3a3530';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(0,1.5);ctx.stroke();
     const on=!S.moth;ctx.fillStyle='#1c1a1f';ctx.fillRect(-2.6,1.5,5.2,1.2);ctx.fillRect(-2.2,7.3,4.4,1.2);ctx.shadowColor='#cbbcff';ctx.shadowBlur=on?9:0;ctx.fillStyle=on?'#efe6ff':'#5a5266';ctx.fillRect(-1.8,2.7,3.6,4.6);
     ctx.shadowBlur=0;ctx.fillStyle='#2a2630';ctx.fillRect(-2.4,2.7,.8,4.6);ctx.fillRect(1.6,2.7,.8,4.6);ctx.restore();return}
   if(id&&SPR.P[id]){for(const i of[0,1])if(rimSet(i,.5))drawWeapSpr(id,true);ctx.shadowColor='transparent';ctx.shadowOffsetX=ctx.shadowOffsetY=0}
@@ -8205,7 +8206,7 @@ function render(dt){if(S.phase==='title'&&typeof v2Title==='function'&&v2Title(l
   ctx.setTransform(...WT);
   if(!LITF){if(NS.on){const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(topl,0,0);ctx.imageSmoothingEnabled=sm}else{ctx.globalAlpha=.8;ctx.drawImage(rim,0,0)}ctx.globalAlpha=.55;ctx.drawImage(graf,0,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.22;ctx.drawImage(graf,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
   drawFalls();for(const f of fixtures)if(f.alive)drawFixture(f);
-  naveDraw(dt);// V2 nave: chandeliers, candles, falling glass
+  dressDraw(dt);naveDraw(dt);// V2 nave: chandeliers, candles, falling glass
   for(const z of zones){const R=zoneR(z),g=ctx.createRadialGradient(z.x,z.y,0,z.x,z.y,R);const zk=zoneK(z);g.addColorStop(0,`rgba(150,255,60,${.16*zk})`);g.addColorStop(.7,`rgba(150,255,60,${.07*zk})`);g.addColorStop(1,'rgba(150,255,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(z.x,z.y,R,0,Math.PI*2);ctx.fill()}
   if(window.GRIMSPIRE_SET_PIECES)setPiecesDraw(lights);
   for(const g of graves)drawGrave(g);
@@ -8253,7 +8254,7 @@ function render(dt){if(S.phase==='title'&&typeof v2Title==='function'&&v2Title(l
       const c=TEAM[p.owner.team].col;if(!sun&&Math.sin(time*(14+(3-p.fuse)*10))>0){ctx.shadowColor=c;ctx.shadowBlur=10;ctx.fillStyle=c;ctx.fillRect(p.x-1,p.y-2,2,2);ctx.shadowBlur=0}
       ctx.font=`700 ${13*s}px "Chakra Petch",monospace`;ctx.textAlign='center';ctx.fillStyle=BONE;ctx.fillText(Math.max(1,Math.ceil(p.fuse)),p.x,p.y-12)}}
   ctx.lineCap='round';
-  for(const tr of tracers){ctx.globalAlpha=tr.life/tr.max;ctx.strokeStyle=rgba(tr.col,1);ctx.shadowColor=rgba(tr.col,1);ctx.shadowBlur=10;ctx.lineWidth=tr.w;
+  for(const tr of tracers){if(tr.life>tr.max)continue;/* a later leg of a Ricochet waits its turn */ctx.globalAlpha=tr.life/tr.max;if(tr.sg){ctx.fillStyle=rgba(tr.col,1);const z=2+4*tr.life/tr.max;ctx.fillRect(tr.x0-z/2,tr.y0-z/2,z,z)}ctx.strokeStyle=rgba(tr.col,1);ctx.shadowColor=rgba(tr.col,1);ctx.shadowBlur=10;ctx.lineWidth=tr.w;
     ctx.beginPath();ctx.moveTo(tr.x0,tr.y0);ctx.lineTo(tr.x1,tr.y1);ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1}
   for(const b of beams){const a=b.life/b.max,fl=.7+Math.random()*.3;ctx.shadowColor='#ff2020';ctx.shadowBlur=20;
     ctx.strokeStyle=`rgba(255,40,40,${a*fl})`;ctx.lineWidth=6*a+1;ctx.beginPath();ctx.moveTo(b.x0,b.y0);ctx.lineTo(b.x1,b.y1);ctx.stroke();
@@ -8385,7 +8386,7 @@ function updHud(){netHud();{const tc=S.phase==='aim'||S.phase==='retreat'?TEAM[S
   if(S.phase==='aim'){setT('timer',String(Math.max(0,Math.ceil(S.timer))));
     const rl=SD_ROUND-(S.rnd||0),sd=S.cfg?.gaunt&&GT?.tide?'':rl<=0?' · sudden death':rl<=2?` · sump rises in ${rl} round${rl>1?'s':''}`:'';
     // no trooper or weapon name (Jarred: too much on screen); only cues the player needs
-    const cue=t&&t.haul?['Grapnel','hauling up','jump or fire to let go']:S.cherub?['Cherub',coarse?'hold where you want it to fly':'←→↑↓ fly, or hold the mouse where you want it','touch a trooper to blow','fire to detonate']:S.moth?['Grave Moth','it hunts the nearest enemy']:(w.kind==='votive'&&votiveOf(S.team))?['Votive primed',S.fired?'set it off before you act':'fire to set it off']:t&&t.rope?['Rappel wire','↑↓ reel (keeps speed)','←→ pump the swing','fire to let go, fire again to re-grab','jump to leap']:t&&t.wet?['In the sump','swim to shore']:S.second?['Second shot']:S.jet?[]:[S.shots>1&&S.fired?'1 shot left':'',w.kind==='target'||w.kind==='build'?(coarse?'Tap to place':'Click to place'):w.kind==='rope'?'Aim up to grapple · level at a ledge to rappel':''];
+    const cue=t&&t.haul?['Grapnel','hauling up','jump or fire to let go']:S.cherub?['Cherub',coarse?'hold where you want it to fly':'←→↑↓ fly, or hold the mouse where you want it','touch a trooper to blow','fire to detonate']:S.moth?['Grave Moth','it hunts the nearest enemy']:(w.kind==='votive'&&votiveOf(S.team))?['Votive primed',S.fired?'set it off before you act':'fire to set it off']:t&&t.rope?['Rappel wire','↑↓ reel (keeps speed)','←→ pump the swing','fire to let go, fire again to re-grab','jump to leap']:t&&t.wet?['In the sump','swim to shore']:S.second?[['Second','Third','Fourth','Fifth'][clamp(gtShots(w)-S.shots-1,0,3)]+' shot']:S.jet?[]:[S.shots>1&&S.fired?'1 shot left':'',w.kind==='target'||w.kind==='build'?(coarse?'Tap to place':'Click to place'):w.kind==='rope'?'Aim up to grapple · level at a ledge to rappel':''];
     if(gtFreeSwitch()&&canSwitch()&&!S.armed)cue.push('Choose a trooper');
     if(sd)cue.push(sd.slice(3));const ct=cue.filter(Boolean).join(' · ');setT('turn',ct&&ct[0].toUpperCase()+ct.slice(1))}
   else if(S.phase==='retreat'){setT('timer',String(Math.ceil(S.retreat)));const vv=votiveOf(S.team);setT('turn',vv&&vv.turn===S.turnN?'Get to cover · fire to set off the Votive':'Get to cover')}
@@ -8397,7 +8398,7 @@ function updHud(){netHud();{const tc=S.phase==='aim'||S.phase==='retreat'?TEAM[S
   const idle=S.phase==='aim'&&!S.armed;if(hc.idle!==idle){hc.idle=idle;hudEls.timer.classList.toggle('idle',idle)}
   const warn=(S.phase==='aim'&&S.timer<6&&!S.second)||S.phase==='retreat';if(hc.warn!==warn){hc.warn=warn;hudEls.timer.classList.toggle('warn',warn)}
   const wd=windAcc()/300;setS('wfill','left',(wd>=0?50:50+wd*50)+'%');setS('wfill','width',Math.abs(wd*50)+'%');
-  setT('wlab','WIND');
+  windDial();
   const mid=$('#hud .mid'),retreat=S.phase==='retreat';mid.classList.toggle('ui-retreat',retreat);mid.style.setProperty('--ui-faction',S.phase==='aim'||retreat?TEAM[S.team].col:'var(--ash)');$('#uiWind').setAttribute('aria-hidden',String(retreat));$('#uiRetreat').setAttribute('aria-hidden',String(!retreat));
   if(hc.windVisual!==wd){hc.windVisual=wd;hudEls.wfill.style.setProperty('--ui-wind-speed',(1.9-Math.min(1,Math.abs(wd))*1.55).toFixed(2)+'s');hudEls.wfill.style.setProperty('--ui-wind-direction',wd<0?'reverse':'normal');hudEls.wfill.classList.toggle('ui-left',wd<0);$('#uiWind').setAttribute('aria-label',wd===0?'Wind calm':`Wind ${wd<0?'left':'right'}, ${Math.abs(wd)<.35?'light':Math.abs(wd)<.7?'moderate':'strong'}`)}
   if(retreat||(S.phase==='aim'&&!(t&&t.rope)&&!(t&&t.wet)&&!S.second&&!S.jet&&!['target','build','rope'].includes(w.kind)&&SD_ROUND-(S.rnd||0)>2))setT('turn','');
@@ -8597,10 +8598,10 @@ function roseMap(N){if(roseMap[N])return roseMap[N];const cls=new Uint8Array(N*N
     const rx=ed*rd,ry=r-rd;if(rx*rx+ry*ry<(N>50?3.2:1.7)){cls[i]=rx*rx+ry*ry<(N>50?1.1:.4)?3:1;continue}
     cls[i]=u>1&&q>1.2?2:1}
   return roseMap[N]={cls,sh,N}}
-function rosePaint(cv,lit,wave,dead){const N=cv.width,M=roseMap(N),g=cv.getContext('2d'),im=g.createImageData(N,N),d=im.data;
+function rosePaint(cv,lit,wave,dead,own){const N=cv.width,M=roseMap(N),g=cv.getContext('2d'),im=g.createImageData(N,N),d=im.data;
   const IR=[[0,0,0],[13,16,24],[42,48,62],[92,102,124]];
   for(let i=0;i<N*N;i++){const k=M.cls[i];if(!k)continue;const o=i*4;let c;
-    if(k===4)c=[7,9,15];else if(k<4)c=IR[k];
+    if(k===4)c=[7,9,15];else if(k<4){c=IR[k];/* whose window it is: the outer iron takes their colour */if(own&&k>1&&Math.hypot(i%N+.5-N/2,(i/N|0)+.5-N/2)>N*.43)c=own.map(v=>v*(k===3?.95:.6))}
     else{const p=k-10,l=lit[p],s=M.sh[i];if(l===undefined)c=s===0?[30,37,54]:s===1?[21,26,40]:[15,18,29];
       else{const q=ROSEC[l],w=wave===null?0:Math.max(0,1-Math.abs(((p-wave+18)%12)-6)/2.2)*.75;const m=s===0?1.18:s===1?.86:.56,ad=(s===0?38:0)+w*120;c=[q[0]*m+ad,q[1]*m+ad,q[2]*m+ad]}
       if(dead)c=c.map(v=>v*.45)}
@@ -8621,7 +8622,7 @@ function roseHudAt(){const r=V2R.cv.getBoundingClientRect();return[r.left+r.widt
 function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V=V2R,NW=cw<=640||ch<=480?44:64;if(V.cv.width!==NW){V.cv.width=V.cv.height=NW;V.key=null}const tm=roseView(),on=roseOn(tm),R=on?S.rose[tm]:[],fly=V.shards.filter(s=>s.team===tm);
   V.cv.classList.toggle('off',!on);
   const shown=R.filter((c,i)=>!fly.some(s=>s.i===i)),full=on&&R.length>=RW.n&&!fly.length,mine=full&&S.team===tm&&S.phase==='aim'&&!isCPU()&&localTurn();
-  const wave=full&&!reduce?Math.floor(time*10)*.6%12:null,key=tm+':'+shown.join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on)}
+  const wave=full&&!reduce?Math.floor(time*10)*.6%12:null,key=tm+':'+shown.join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on,TEAM[tm].rgb)}
   const g=full?1:0;if(V.gl!==g){V.gl=g;V.glow.classList.toggle('on',!!g);V.glow.style.setProperty('--mc',`rgb(${MIR[tm].c})`)}
   const cue=mine&&curW().id!=='miracle'&&!S.fired?MIR[tm].name+(coarse||gtKneelGrave()?'':'  [R]'):'';if(V.ct!==cue){V.ct=cue;V.cue.hidden=!cue;V.cue.textContent=cue;V.cue.style.color=`rgb(${MIR[tm].c})`}
   {const on=consOn()&&S.phase==='aim'&&!isCPU(),tx=on?'Consecrated':consCan()&&!isCPU()&&localTurn()&&!S.ars?'Consecrate'+(coarse?'':'  [G]'):'';if(V.cbt!==tx+!!V.ct){V.cbt=tx+!!V.ct;V.cb.hidden=!tx;V.cb.textContent=tx;V.cb.classList.toggle('on',on);V.cb.classList.toggle('low',!!V.ct);V.cb.setAttribute('aria-label',on?'This shot is consecrated':'Break four panes. This turn hits a quarter harder')}}
@@ -9170,7 +9171,7 @@ function risenTag(t,s){if(!risenOn(t)||t.prior)return false;const n=Math.max(1,M
    nave roles. Everything else here is drawing: it keeps its own state in NAVE, its own random numbers, and never touches the sim.
    Bones are laid out with the altar on the right and mirrored at the end. Units are world px; art is two texels to the px, like the kit. */
 const NVC={chance:.15,bay:164,floor:740,gal:597,ledge:441,sill:548,spring:300,rise:122,roof:128,shell:46,
-  drop:{dmg:30,reach:30,shove:170,g:620,fires:3},      // a chandelier landing on someone
+  drop:{dmg:42,reach:32,shove:170,g:620,fires:3},      // a chandelier landing on someone
   light:{glass:.03,moon:.5,pool:2.1,wash:.8,sat:1.5,glow:.36,slope:.448,fade:.9945}};// the baked shafts
 const NAVE={wall:null,win:[],shards:[],lm:null,lmVer:0,lmDirty:true,lmBand:null,prog:null,tex:null};
 const NVY=112;// the back wall's canvas starts here
@@ -9256,14 +9257,18 @@ function nvSign(q,s,cx,cy){const P=(p,k,l)=>nvPoly(q,p.map(([x,y])=>[cx+x,cy+y])
   else{// the spire
     P([[0,-44],[9,-6],[9,4],[24,4],[24,34],[-24,34],[-24,4],[-9,4],[-9,-6]],'opal',3);P([[-5,34],[5,34],[5,18],[0,10],[-5,18]],'cobalt',2);L(-16,12,-16,24,3);L(16,12,16,24,3);L(0,-28,0,-2,2)}}
 // find the panes the lead makes, give each one flat tone, and paint it: { c: canvas, id: which pane each texel is in, n: panes }
-function nvLeadUp(q,inside,R,dim=0){const{w,h,r,l}=q,id=new Int16Array(w*h),st=[];
+function nvLeadUp(q,inside,R,dim=0){const{w,h,r,l}=q,id=new Int16Array(w*h),st=[],big=w>=150;
+  // the big windows sit on a grid of two texels, so their curves step the way everything else here does
+  if(big)for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const I=[y*w+x,x+1<w?y*w+x+1:y*w+x,y+1<h?(y+1)*w+x:y*w+x];I.push(I[2]+(I[1]-I[0]));const k=r[I[3]],m=(l[I[0]]+l[I[1]]+l[I[2]]+l[I[3]])>=2?1:0;for(const j of I){r[j]=k;l[j]=m}}
+  if(big)for(let y=0;y<h-2;y+=2)for(let x=0;x<w-2;x+=2){const i=y*w+x;if(l[i]||!inside(x,y))continue;if((r[i+2]!==r[i]&&!l[i+2])||(r[i+2*w]!==r[i]&&!l[i+2*w]))for(const j of[i,i+1,i+w,i+w+1])l[j]=1}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!inside(x,y)){id[i]=-1;continue}if(!l[i]&&x+1<w&&y+1<h){if((r[i+1]!==r[i]&&!l[i+1])||(r[i+w]!==r[i]&&!l[i+w]))l[i]=1}}
   const c=mk(w,h),g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data,rgb=NVGK.map(k=>NVG[k].map(v2rgb));let n=0;const pane=[];
   for(let i0=0;i0<w*h;i0++){if(id[i0]||l[i0])continue;n++;const k=r[i0]-1;st.length=0;st.push(i0);id[i0]=n;let m=0,sy=0,sx=0;const mem=[];
     while(st.length){const i=st.pop(),x=i%w,y=(i-x)/w;mem.push(i);m++;sx+=x;sy+=y;for(const j of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<w*h&&!id[j]&&!l[j]&&r[j]===r[i0]){id[j]=n;st.push(j)}}
     // one tone a pane: mostly the middle two, the brightest up high where the moon is, the odd dark one
     const u=R(),hi=1-sy/m/h,t=k<0?0:dim?(u<.45?0:u<.93?1:2):u<.12?0:u<.5-hi*.2?1:u<.92-hi*.2?2:3,v=rgb[k<0?0:k][t],v0=rgb[k<0?0:k][Math.max(0,t-1)];pane.push([sx/m,sy/m,m,k,t]);
-    for(const i of mem){const e=m>40&&(l[i+w]||l[i+1])?v0:v;d[i*4]=e[0];d[i*4+1]=e[1];d[i*4+2]=e[2];d[i*4+3]=255}}
+    const v2=rgb[k<0?0:k][Math.min(3,t+1)],gx=n*37%11,gr=big&&m>60;
+    for(const i of mem){let e=m>40&&(l[i+w]||l[i+1])?v0:v;if(gr){const X=(i%w)>>1,Y=((i/w)|0)>>1,I=(Y*2)*w+X*2;/* a pale bevel on the lit side, a dark one opposite, streaks and seeds in the glass */if(l[I-1]||l[I-w])e=v2;else if(l[I+2]||l[I+2*w])e=v0;else{const z=v2h((X+Y*(n%3-1)*.5|0)>>1,n,gx),s=v2h(X,Y,n);if(z<.2&&(X+Y)%2===0)e=v2;else if(z>.84&&(X+Y)%2)e=v0;if(s<.012)e=v2}}d[i*4]=e[0];d[i*4+1]=e[1];d[i*4+2]=e[2];d[i*4+3]=255}}
   for(let i=0;i<w*h;i++)if(id[i]===0){const S_=r[i]===0,e=S_&&(i>=w&&r[i-w]!==0||r[i-1]!==0);d[i*4]=S_?e?65:37:4;d[i*4+1]=S_?e?81:48:5;d[i*4+2]=S_?e?111:70:9;d[i*4+3]=S_?250:255}// lead, or stone tracery where no glass was drawn
   g.putImageData(im,0,0);return{w,h,c,id,pane,n}}
 /* the rose: r texels in radius. Twelve petals, twelve roundels, one eye */
@@ -9362,13 +9367,13 @@ function naveBones(R){const B=NVC.bay,F=NVC.floor,G=NVC.gal,C=NVC.ledge,n=Math.f
     T.beam=[x-64,x+64,by];
     mas(px-39,F-14,px+39,F,{ch:14,bw:40,lo:5,seed:91});mas(px-31,F-27,px+31,F-14,{ch:13,bw:34,lo:5,seed:92});mas(px-20,F-46,px+20,F-27,{ch:19,bw:80,lo:5,seed:93});for(let k=-1;k<=1;k++){rc(px+k*12-4,F-42,px+k*12+4,F-30,2,80);nvDisc(r,X(px+k*12),Y(F-36),6,6,170)}nvLadder(px-17,by,F-46);occ.push([px-44,px+44]);T.pulpit=px}else T.mid=(L+ax)/2;
   // ---- holes in the floor, down to the water
-  {const want=(n<6?2:n<9?2:3)+(n>6&&R()<.5?1:0),cand=[];for(let x=L+B*.8;x<ax-40;x+=6)cand.push(x);let k=0;while(T.holes.length<want&&k++<400){const x=cand[R()*cand.length|0],wide=R()<.55&&k<200,hw=wide?rr(50,64):rr(28,33),side=T.holes.length===0?x<T.mid:T.holes.length===1?x>T.mid:true;if(k<250&&!side)continue;if(T.holes.some(q=>Math.abs(q[2]-x)<(k<300?150:98)))continue;
+  {const want=(n<6?2:n<9?2:3)+(n>6&&R()<.5?1:0),cand=[];for(let x=L+B*2.05;x<ax-40;x+=6)cand.push(x);/* never under the squad's own feet */let k=0;while(T.holes.length<want&&k++<400){const x=cand[R()*cand.length|0],wide=R()<.55&&k<200,hw=wide?rr(50,64):rr(28,33),side=T.holes.length===0?x<T.mid:T.holes.length===1?x>T.mid:true;if(k<250&&!side)continue;if(T.holes.some(q=>Math.abs(q[2]-x)<(k<300?150:98)))continue;
       if(!free(x-hw,x+hw,k<300?14:k<360?4:0)||x+hw>ax-14)continue;bite(x-hw,F-1,x+hw,H,10,9);
       if(wide){const sx=x+rr(-10,10),y0=F+ri(4,16);mas(sx-14,y0,sx+14,H,{ch:18,bw:60,seed:95});rc(sx-17,y0+8,sx+17,y0+12,7,196);for(let q=0;q<3;q++)cut(sx-14+q*10,y0-1,sx-8+q*10,y0+ri(0,3))}
       T.holes.push([Math.round(x-hw),Math.round(x+hw),x,wide]);occ.push([x-hw,x+hw])}}
   // ---- breaches: whole bays of the vault down, and the rubble they left
-  {const c=[];for(let i=0;i<n-2;i++)c.push(i);const nb=n<6?1:n<10?2:3,wt=i=>Math.abs(i-(n-2)*.42);let first=true;for(let q=0;q<nb&&c.length;q++){const i=first?c.slice().sort((a,b)=>wt(a)-wt(b))[ri(0,1)%c.length]:c[R()*c.length|0];first=false;for(const k of[i-1,i,i+1]){const j=c.indexOf(k);if(j>=0)c.splice(j,1)}
-      const x=line(i)+B/2+rr(-12,12),bw=rr(98,132);let l=x-bw/2-rr(8,18),e=x+bw/2+rr(8,18);for(let y=NVC.roof-34;y<NVC.spring-30;y+=7){cut(l+rr(-5,5),y,e+rr(-5,5),y+7);l+=rr(-2,4.5);e-=rr(-2,4.5)}
+  {const c=[];for(let i=0;i<n-2;i++)c.push(i);const nb=n<6?2:n<9?3:4,wt=i=>Math.abs(i-(n-2)*.42);let first=true;for(let q=0;q<nb&&c.length;q++){const i=first?c.slice().sort((a,b)=>wt(a)-wt(b))[ri(0,1)%c.length]:c[R()*c.length|0];first=false;const thin=q>1;/* the first two are whole bays down; the rest are holes a crate fits through */for(const k of thin?[i]:[i-1,i,i+1]){const j=c.indexOf(k);if(j>=0)c.splice(j,1)}
+      const x=line(i)+B/2+rr(-12,12),bw=thin?rr(44,66):rr(98,132);let l=x-bw/2-rr(8,18),e=x+bw/2+rr(8,18);for(let y=NVC.roof-34;y<NVC.spring-30;y+=7){cut(l+rr(-5,5),y,e+rr(-5,5),y+7);l+=rr(-2,4.5);e-=rr(-2,4.5)}
       T.breach.push([Math.round(x-bw/2),Math.round(x+bw/2),i]);
       // where it came down, a little along the slant of the light
       const m=x+rr(-30,40),hw=rr(34,50),hgt=rr(16,30);if(free(m-hw,m+hw,2)){for(let k=-hw;k<hw;k+=rr(8,13)){const u=1-Math.abs(k)/hw,y=Math.round(hgt*Math.sqrt(u)/6)*6;if(y>0)mas(m+k,F-y,m+k+13,F+1,{ch:12+ri(0,6),bw:20,lo:4+ri(0,1),seed:ri(100,900)})}occ.push([m-hw,m+hw])}}}
@@ -9382,7 +9387,7 @@ function naveBones(R){const B=NVC.bay,F=NVC.floor,G=NVC.gal,C=NVC.ledge,n=Math.f
 function nvDisc(r,cx,cy,rad,t,z){for(let y=Math.floor(cy-rad);y<=cy+rad;y++)for(let x=Math.floor(cx-rad);x<=cx+rad;x++)if((x+.5-cx)**2+(y+.5-cy)**2<=rad*rad&&x>=0&&y>=0&&x<r.w&&y<r.h){r.t[y*r.w+x]=t;if(r.z)r.z[y*r.w+x]=z}}
 function nvMirror(r){for(const a of[r.t,r.z])for(let y=0;y<r.h;y++)a.subarray(y*r.w,(y+1)*r.w).reverse()}
 /* ---- the far wall. Everything here is behind you: cooler and much darker than anything you can stand on ---- */
-const NVB=['#000','#04060a','#080b13','#0d121d','#131a29','#1a2336','#232e45','#2f3c57','#41516f','#3c2f16','#6b5428','#a98a48','#2a0f1a','#10263a','#1a4a5c'].map(v2rgb);// 9-11 dull gold, 12 dark cloth, 13-14 far glass
+const NVB=['#000','#04060a','#080b13','#0d121d','#131a29','#1a2336','#232e45','#2f3c57','#41516f','#3c2f16','#6b5428','#a98a48','#2a0f1a','#10263a','#1a4a5c'].map((h,i)=>v2rgb(h).map(v=>i>2&&i<9?Math.round(v*(i>5?.74:.84)):v));// 9-11 dull gold, 12 dark cloth, 13-14 far glass
 const nvW=y=>(y-NVY)*2;// world y to a wall texel row
 function nvShaft(r,x,y0,y1,ws){// a cluster of rolls: ws = [half width, tone] from the outside in
   for(const[hw,t]of ws){nvRect(r,x-hw,y0,x+hw,y1,Math.max(1,t-2));nvRect(r,x-hw+1.5,y0,x+hw-1.5,y1,t);nvRect(r,x-hw+2,y0,x-hw+4,y1,t+1);nvRect(r,x+hw-5,y0,x+hw-1,y1,Math.max(1,t-1))}}
@@ -9536,14 +9541,14 @@ function naveRestamp(o){const g=NAVE.wall.getContext('2d'),w=o.c.width,h=o.c.hei
 // how much glass a blast takes (texels). Whole panes go with it: the hole follows the lead
 function naveBreak(cx,cy,r,quiet){let all=0;const sd=Math.round(cx)*31+Math.round(cy)*17+Math.round(r);
   for(const o of NAVE.win){if(cx+r<o.x||cx-r>o.x+o.w||cy+r<o.y||cy-r>o.y+o.h)continue;const w=o.c.width,h=o.c.height,ox=(cx-o.x)*2,oy=(cy-o.y)*2,R2=r*2,cnt=new Uint16Array(o.n+1),g=o.c.getContext('2d'),im=g.getImageData(0,0,w,h),u=new Uint32Array(im.data.buffer),
-      rad=(dx,dy)=>{const k=Math.floor((Math.atan2(dy,dx)+3.2)*3.2);return R2*(.72+.34*v2h(k,sd,2))},x0=Math.max(0,ox-R2*1.1|0),x1=Math.min(w,ox+R2*1.1),y0=Math.max(0,oy-R2*1.1|0),y1=Math.min(h,oy+R2*1.1);
-    const hit=(x,y)=>{const dx=x+.5-ox,dy=y+.5-oy;return dx*dx+dy*dy<rad(dx,dy)**2};for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const p=o.id[y*w+x];if(p>0&&hit(x,y))cnt[p]++}
-    const gone=new Uint8Array(o.n+1);for(let p=1;p<=o.n;p++)if(cnt[p]&&cnt[p]>o.pane[p-1][2]*(.3+.3*v2h(p,sd,4)))gone[p]=1;let n=0;
+      rad=(dx,dy)=>{const k=Math.floor((Math.atan2(dy,dx)+3.2)*3.2);return R2*(.80+.26*v2h(k,sd,2))},x0=Math.max(0,ox-R2*1.1|0),x1=Math.min(w,ox+R2*1.1),y0=Math.max(0,oy-R2*1.1|0),y1=Math.min(h,oy+R2*1.1);
+    const hit=(x,y)=>{const dx=(x&~3)+2-ox,dy=(y&~3)+2-oy;return dx*dx+dy*dy<rad(dx,dy)**2};for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const p=o.id[y*w+x];if(p>0&&hit(x,y))cnt[p]++}
+    const gone=new Uint8Array(o.n+1);for(let p=1;p<=o.n;p++)if(cnt[p]&&cnt[p]>o.pane[p-1][2]*(.66+.3*v2h(p,sd,4)))gone[p]=1;let n=0;
     for(let i=0;i<w*h;i++){const p=o.id[i];if(p<0)continue;const x=i%w,y=(i-x)/w;
       if(p===0){// lead holds on where a pane still does; bare ends are snapped short
         const dx=x+.5-ox,dy=y+.5-oy,q=dx*dx+dy*dy;if(q>R2*R2*1.6)continue;let keep=false;for(const j of[i-1,i+1,i-w,i+w,i-2,i+2,i-2*w,i+2*w])if(o.id[j]>0&&!gone[o.id[j]]&&!hit(j%w,(j/w)|0)){keep=true;break}if(keep||(q>R2*R2*.55&&v2h(x>>3,y>>3,sd)<.3))continue;u[i]=0;o.id[i]=-1;continue}
       if(gone[p]||(x>=x0&&x<x1&&y>=y0&&y<y1&&hit(x,y))){if(!quiet&&n%46===0&&NAVE.shards.length<260)naveShard(o.x+x/2,o.y+y/2,u[i],cx,cy);u[i]=0;o.id[i]=-1;o.lost++;n++}}
-    if(!n)continue;all+=n;g.putImageData(im,0,0);naveRestamp(o);naveLo(o);naveRelight(o.x-24,o.y-24,o.x+o.w+24,o.y+o.h+24)}
+    if(!n)continue;all+=n;{const e=6,X0=Math.max(e,x0-8),X1=Math.min(w-e,x1+8),Y0=Math.max(e,y0-8),Y1=Math.min(h-e,y1+8);for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++){const i=y*w+x;if(o.id[i]<=0)continue;const nr=!(u[i-2]>>>24)||!(u[i+2]>>>24)||!(u[i-2*w]>>>24)||!(u[i+2*w]>>>24),fr=!nr&&(!(u[i-e]>>>24)||!(u[i+e]>>>24)||!(u[i-e*w]>>>24)||!(u[i+e*w]>>>24));if(!nr&&!fr)continue;const c=u[i],k=nr?.18:.58;u[i]=(255<<24|((c>>16&255)*k)<<16|((c>>8&255)*k)<<8|(c&255)*k)>>>0}}g.putImageData(im,0,0);naveRestamp(o);naveLo(o);naveRelight(o.x-24,o.y-24,o.x+o.w+24,o.y+o.h+24)}
   return all}
 function naveShard(x,y,c,cx,cy){const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,s=40+RR()*150;NAVE.shards.push({x,y,vx:dx/d*s+(RR()-.5)*60,vy:dy/d*s*.7-50-RR()*70,s:1.2+RR()*2.6,c:`rgb(${c&255},${c>>8&255},${c>>16&255})`,l:2.6+RR()*2.4,b:0,p:RR()*6})}
 // carve() calls this for every blast, carveLine() for every cut. Chains and coronas are sim; the glass is only what you see
@@ -9579,7 +9584,7 @@ function naveBake(){const T=NS.tpl,gw=Math.ceil(W/NVQ),gh=Math.ceil(H/NVQ),K=NVC
       if(!full&&(kk<=k0||kk>=k1))continue;// the band's own edges are missing a neighbour
       if(!in_||wx<xi||wx>xo){out[i]=out[i+1]=out[i+2]=out[i+3]=0;continue}
       const gx=Math.max(0,Math.min(sw-1.001,(x+.5)/12-.5)),gx0=gx|0,gfx=gx-gx0,m=(gy0*sw+gx0)*3,e=K.glow/255,mx=Math.max(r,gg,bb),q=c=>((sm[m+c]*(1-gfx)+sm[m+3+c]*gfx)*(1-gfy)+(sm[m+sw*3+c]*(1-gfx)+sm[m+sw*3+3+c]*gfx)*gfy)*e;
-      r=(r+q(0))*127;gg=(gg+q(1))*127;bb=(bb+q(2))*127;out[i]=r>255?255:r;out[i+1]=gg>255?255:gg;out[i+2]=bb>255?255:bb;out[i+3]=so?0:mx>.49?255:mx*520}
+      const vf=so?1:Math.min(1,Math.max(0,(wy-NVC.roof-6)/120));/* out in the open sky a shaft has nothing to show up on: it gathers as it comes in */r=(r+q(0))*127*vf;gg=(gg+q(1))*127*vf;bb=(bb+q(2))*127*vf;out[i]=r>255?255:r;out[i+1]=gg>255?255:gg;out[i+2]=bb>255?255:bb;out[i+3]=so?0:mx>.49?255*vf:mx*520*vf}
     for(let k=Math.max(0,k0-1)*4;k<(k1+1)*4;k++)A[k]*=K.fade}
   NAVE.lm=out;NAVE.gw=gw;NAVE.gh=gh;NAVE.lmVer=(NAVE.lmVer||0)+1;NAVE.lmC=null}
 // called by the lit renderer while it adds up the frame's lights: one more light, the shape of the whole church
@@ -9622,7 +9627,7 @@ function naveTop(y){return naveOn()?Math.max(y,NVC.spring+20):y}// nobody and no
 function naveStands(x0,x1,y0,y1){return tplStands(Math.max(NS.tpl.L+8,x0),Math.min(NS.tpl.R-8,x1),Math.max(NVC.spring+20,y0),y1,false)}
 function naveZones(){const T=NS.tpl,all=naveStands(T.L,T.R,0,sump-60),hole=x=>T.holes.some(h=>x>h[0]-10&&x<h[1]+10),z={floor:[],gal:[],altar:[],high:[]};for(const p of all){const[x,y]=p;if(isRung(x,y+1))continue;if(y<T.G-40)z.high.push(p);else if(y<T.G+12)z.gal.push(p);else if(x>T.alt[0]-8&&x<T.alt[1]+80&&y<T.F-40&&x>=T.alt[0]-60)z.altar.push(p);else if(!hole(x)||y>T.F-4)z.floor.push(p)}return z}
 function naveSpawn(){const z=naveZones(),used=[],gap0=Math.min(120,(W-200)/troopers.length*1.5);
-  troopers.forEach((t,i)=>{const u=Math.random(),k=u<.5?'floor':u<.8?'gal':u<.92?'altar':'high';let p=null;for(const g of[gap0,gap0*.7,gap0*.45,24]){for(const q of[k,'floor','gal','altar']){p=z[q].length?tplPick(z[q].filter(s=>!NS.tpl.holes.some(h=>s[0]>h[0]-16&&s[0]<h[1]+16)),used,g):null;if(p)break}if(p)break}
+  troopers.forEach((t,i)=>{const u=Math.random(),k=u<.5?'floor':u<.8?'gal':u<.92?'altar':'high';let p=null;for(const g of[gap0,gap0*.7,gap0*.45,24]){for(const q of[k,'floor','gal','altar']){p=z[q].length?tplPick(z[q].filter(s=>!NS.tpl.holes.some(h=>s[0]>h[0]-34&&s[0]<h[1]+34)),used,g):null;if(p)break}if(p)break}
     if(!p)return;t.x=p[0];t.y=p[1];t.face=t.x<W/2?1:-1;used.push(t)})}
 function naveSpot(role,taken){const T=NS.tpl,z=naveZones(),W1=T.start,off=p=>!(p[0]>W1[0]&&p[0]<W1[1]+(T.mir?0:30)),far=p=>Math.abs(p[0]-(W1[0]+W1[1])/2)>T.bay*1.7,pick=(l,g=20)=>tplPick(l,taken,g);
   if(role==='start')return tplStart(z.floor.filter(p=>p[0]>W1[0]&&p[0]<W1[1]&&!T.holes.some(h=>p[0]>h[0]-14&&p[0]<h[1]+14)),taken)||tplStart(z.floor.filter(p=>!far(p)),taken);
@@ -10344,6 +10349,77 @@ function wheelTick(){const r=rose;if(!r)return;r.raf=requestAnimationFrame(wheel
 function roseClose(arm){const r=rose;if(!r)return;clearTimeout(r.t);cancelAnimationFrame(r.raf);rose=null;r.el.classList.remove('on');document.body.classList.remove('rosing');setTimeout(()=>{if(!rose){r.el.hidden=true;r.el.innerHTML=''}},ROSE.fade);
   if(arm&&r.w){const n=r.nodes.find(q=>q.w===r.w);if(n&&!n.dis&&canPick()&&localTurn())act('w',r.w.id)}}
 // END V2:wheel
+// BEGIN V2:ground
+/* ==== THE GROUND ====
+   Hills, banks and floating islands used to be the same small brick everywhere, so a hill read as a wall cut to a hill's outline. Now they're
+   heaps of the same crags the kit is built on. And the ends of the land step in and out instead of dropping straight down.
+   To go back: ROCKS=false, or #brick in the address to look at the old way. groundEdge changes the shape of the map (sim), the rest is paint. */
+var ROCKS=!/(^#|&)brick\b/.test(location.hash);
+var GRK={art:['R05','R08','R09','R10','R05','R08'],row:88,step:180,edge:34};// which crags, how far apart the rows are, how far the ends of the land step in
+/* sim: the first and last stretch of land. Rows whose edge is dead straight get bitten back a slab at a time */
+function groundEdge(){if(!GRK||NS.drowned||GEN_TPL==='shaft'||GEN_TPL==='room')return;const R=hrand((Math.random()*2147483647)|0),g=mctx,kit=(x,y)=>(NS.kit||[]).some(p=>x>p.x-2&&x<p.x+p.w+2&&y>p.y-2&&y<p.y+p.h+2);
+  for(const s of[1,-1]){const at=y=>{for(let k=0;k<W*.3;k++){const x=s>0?k:W-1-k;if(solid[y*W+x])return k}return-1},E=new Int16Array(H);for(let y=0;y<H;y++)E[y]=at(y);
+    let d=6,y=0;while(y<H){const st=9+(R()*13|0),e=E[Math.min(H-1,y+(st>>1))];d=clamp(d+(R()-.46)*24,0,GRK.edge);if(e>=0&&y>40){const a=E[Math.max(0,y-18)],b=E[Math.min(H-1,y+st+18)],x=s>0?e:W-1-e;
+        if(a>=0&&b>=0&&(Math.abs(a-e)<4||Math.abs(b-e)<4)&&!kit(x+s*6,y+(st>>1))){const n=Math.round(d);if(n>1){const x0=s>0?e-3:W-e-n,x1=s>0?e+n:W-e+3;for(let yy=y;yy<Math.min(H,y+st);yy++){const lean=((yy-y)*.35)|0;for(let x=Math.max(0,x0);x<Math.min(W,x1);x++){if(s>0?x>=x1-lean:x<x0+lean)continue;solid[yy*W+x]=0}}
+            g.save();g.globalCompositeOperation='destination-out';g.fillStyle='#000';for(let yy=y;yy<Math.min(H,y+st);yy++){const lean=((yy-y)*.35)|0;g.fillRect(s>0?x0:x0+lean,yy,s>0?n+3-lean:n+3-lean,1)}g.restore()}}}y+=st}}}
+/* paint: the ground is a heap of the kit's own crags, each row standing in front of the one above, seen only where the ground is. Their tone
+   goes into the terrain's canvas and their relief into a height map the lit renderer reads the same way it reads the kit's */
+function groundRock(){if(!GRK||!ROCKS||GEN_TPL==='shaft'||typeof labArt==='undefined')return;const A=GRK.art.filter(k=>labArt.has(k)&&labArt.get(k).frames[0]&&labArt.get(k).frames[0].height).map(k=>{const a=labArt.get(k),f=a.frames[0];return{b:nsKitBright(f.body),h:litMaskedHeight(f.body,f.height),w:f.body.width/2,t:f.body.height/2}});if(!A.length)return;
+  const sd=(S.seed|0)%9973,c=mk(W,H),h=mk(W,H),m=mk(W,H),g=c.getContext('2d'),q=h.getContext('2d'),n=m.getContext('2d'),im=n.createImageData(W,H),M=new Uint32Array(im.data.buffer),st=struct.width>1?sctx.getImageData(0,0,W,H).data:null,ca=carv.width>1?cctx.getImageData(0,0,W,H).data:null;let y0=H;
+  // the brick footings under a crag or a building are ground too, as long as they stand on it and they're wide: posts and piers stay as they are
+  if(st){const up=new Int16Array(W);for(let x=0;x<W;x++){let y=H-1;while(y>0&&!solid[y*W+x])y--;while(y>0&&solid[y*W+x])y--;up[x]=y}
+    for(let y=0;y<H;y++)for(let x=0;x<W;){if(st[(y*W+x)*4+3]<=60||!solid[y*W+x]){x++;continue}let e=x;while(e<W&&st[(y*W+e)*4+3]>60&&solid[y*W+e])e++;if(e-x>=44)for(let k=x;k<e;k++)if(y>up[k])st[(y*W+k)*4+3]=0;x=e}}
+  for(let y=0,p=0;y<H;y++)for(let x=0;x<W;x++,p++)if(solid[p]&&!(st&&st[p*4+3]>60)&&!(ca&&ca[p*4+3]>60)){M[p]=0xffffffff;if(y<y0)y0=y}if(y0>=H)return;n.putImageData(im,0,0);
+  let r=0;for(let y=y0-150;y<H+40;y+=GRK.row,r++){const o=v2h(r,sd)*GRK.step;for(let x=-160-o,i=0;x<W+40;i++){const a=A[Math.min(A.length-1,v2h(r,i,sd)*A.length|0)],yy=Math.round(y+(v2h(i,r,sd+5)-.5)*44),fl=v2h(i,r,sd+9)<.5,X=Math.round(x);
+      for(const[G,s]of[[g,a.b],[q,a.h]]){G.save();if(fl){G.translate(X+a.w,yy);G.scale(-1,1)}else G.translate(X,yy);if(G===q){G.globalCompositeOperation='destination-out';G.drawImage(a.b,0,0,a.w,a.t);G.globalCompositeOperation='source-over'}G.drawImage(s,0,0,a.w,a.t);G.restore()}
+      x+=a.w*(.46+.2*v2h(i,r,sd+3))}}
+  // it darkens with depth the way the brick did
+  g.globalCompositeOperation='source-atop';const gr=g.createLinearGradient(0,H*.45,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  for(const G of[g,q]){G.globalCompositeOperation='destination-in';G.drawImage(m,0,0);G.globalCompositeOperation='destination-out';
+    for(const k of NS.kit||[]){if(!k.body)continue;G.save();if(k.clip){G.beginPath();G.rect(...k.clip);G.clip()}if(k.flip){G.translate(k.x+k.w,k.y);G.scale(-1,1)}else G.translate(k.x,k.y);G.drawImage(k.body,0,0,k.w,k.h);G.restore()}}
+  tctx.save();tctx.globalCompositeOperation='source-atop';tctx.drawImage(c,0,0);tctx.restore();(NS.carvH||(NS.carvH=[])).unshift({x:0,y:0,c:h})}
+// END V2:ground
+// BEGIN V2:dress
+/* ==== DRESSING ==== drawing only: birds and barges in the far sky, rings on the water, candle stands, the wind dial, the pointer */
+var DR={key:'',birds:[],traffic:0,stands:[],rip:[],seaT:0};
+function dressPlan(){const k=[S.seed,W,H,GEN_TPL||'',S.phase==='title'].join();if(DR.key===k)return;DR.key=k;const h=(a,b=0)=>v2h(S.seed|0,a,b);DR.birds=[];DR.stands=[];DR.rip=[];const r=h(1);DR.sky=r<.38?1:r<.7?2:r<.82?3:0;// 1 birds, 2 barges, 3 both, 0 a quiet sky
+  if(DR.sky&1)for(let f=0,n=1+(h(2)*2|0);f<n;f++){const c=6+(h(3,f)*9|0),dir=h(4,f)<.5?1:-1;DR.birds.push({d:h(5,f)<.6?0:1,dir,v:(11+h(6,f)*9)*dir,x:h(7,f)*W,y:H*(.10+h(8,f)*.26),n:Array.from({length:c},(_,i)=>[-(i>>1)*(7+h(9,i)*5)-(i&1)*3,(i&1?1:-1)*(i>>1)*(2.4+h(10,i)*2)+h(11,i)*4,h(12,i)*6])})}
+  if(naveOn()||S.esc||S.phase==='title')return;
+  // a stand of candles, one to three a map, on level stone away from the edges
+  for(let i=0,k=0;i<26&&k<1+(h(20)*3|0);i++){const x=Math.round(90+h(21,i)*(W-180)),y=surf(x);if(y<90||y>sump-60||[-9,-5,5,9].some(d=>Math.abs(surf(x+d)-y)>1)||isRung&&isRung(x,y+1)||DR.stands.some(s=>Math.abs(s.x-x)<220)||fixtures.some(f=>Math.abs(f.x-x)<34&&Math.abs(f.y-y)<40)||barrels.some(b=>Math.abs(b.x-x)<30)||troopers.some(t=>Math.abs(t.x-x)<22&&Math.abs(t.y-y)<20))continue;DR.stands.push({x,y,on:1,s:i});k++}}
+let DRS=null;function dressArt(){if(DRS)return DRS;const o={};o.barge=v2px(['........aaaaaaa.........','.....aaabbbbbbbaaa......','..aaabbbbbbbbbbbbbaaaa..','aabbbccbbccbbccbbbbbbbaa','.aaabbbbbbbbbbbbbbbbaaa.','...aa.aaaaaaaaaaaa.aa...','..r....aaa....aaa....r..'],{a:'#05070d',b:'#1a2236',c:'#ffb21e',r:'#ff2e88'});
+  {const c=o.beam=mk(60,110),q=c.getContext('2d');for(let y=0;y<110;y++){const w=3+y*.28;q.fillStyle=`rgba(150,220,235,${(.09*(1-y/110)).toFixed(3)})`;q.fillRect(30-w,y,w*2,1);q.fillRect(30-w*.5,y,w,1)}}
+  // the plinth: two steps, a block with a cross cut in it, a run of wax over the edge, seven candles
+  o.stand=v2art(34,34,R=>{const P=['#1b2130','#2c3547','#465470','#6a7b9a','#93a4c2'];R(3,30,28,4,P[2]);R(3,30,28,1,P[4]);R(6,26,22,4,P[2]);R(6,26,22,1,P[3]);R(9,14,16,12,P[1]);R(9,14,3,12,P[2]);R(23,14,2,12,P[0]);R(16,16,2,8,P[0]);R(14,18,6,2,P[0]);R(6,11,22,3,P[3]);R(6,11,22,1,P[4]);R(6,13,22,1,P[1]);
+    for(const[x,h]of[[7,4],[10,7],[13,5],[16,9],[19,6],[22,8],[25,3]]){R(x,11-h,2,h,'#d9c69a');R(x,11-h,1,h,'#f3e8c8');if((x*7+h)%3===0)R(x,12,1,3+(h>>1),'#d9c69a')}});o.wicks=[[7,4],[10,7],[13,5],[16,9],[19,6],[22,8],[25,3]];
+  return DRS=o}
+/* the far sky. depth 0 is the further band. Called where the old ships were */
+function dressSky(dt,depth){dressPlan();const A=dressArt();for(const f of DR.birds){if(f.d!==depth)continue;f.x+=f.v*dt*(depth?1:.7);if(f.x<-240)f.x=W+240;if(f.x>W+240)f.x=-240;ctx.fillStyle=depth?'#080b12':'#141a28';for(const[a,b,p]of f.n){const q=(time*6+p*2)%4|0,x=Math.round(f.x+a*f.dir+Math.sin(time*.8+p)*2),y=Math.round(f.y+b+Math.sin(time*.5+p)*2),w=depth?2:1.4,u=q===0?-1:q===2?1:0;ctx.fillRect(x-w*1.5,y+u,w,1);ctx.fillRect(x+w*.5,y+u,w,1);ctx.fillRect(x-w*.5,y,w,1.2)}}}
+function dressBarge(s,fade){const A=dressArt(),f=Math.sign(s.v),z=s.d?1.5:.85;ctx.save();ctx.translate(Math.round(s.x),Math.round(s.y+Math.sin(time*.6+s.ph)*2));ctx.scale(-f*z,z);ctx.imageSmoothingEnabled=false;if(s.d){ctx.globalAlpha=fade*.8;ctx.drawImage(A.beam,-34,5)}ctx.globalAlpha=fade;ctx.drawImage(A.barge,-12,-4);if((time*1.2+s.ph|0)%2){ctx.fillStyle=s.col;ctx.fillRect(-10,2,1,1);ctx.fillRect(9,2,1,1)}ctx.restore()}
+/* rings where something went in, and a short stepped plume */
+function dressRipple(x,y,k=1){if(DR.rip.length>24)DR.rip.shift();DR.rip.push({x,y,t:0,k})}
+function dressDraw(dt){dressPlan();const A=dressArt();
+  for(const s of DR.stands){if(!s.on)continue;if(!isSolid(s.x,s.y+1)||isSolid(s.x,s.y-3)){s.on=0;sparks(s.x,s.y-10,5);for(let i=0;i<6;i++)parts.push({k:'ember',x:s.x+(RR()-.5)*12,y:s.y-12,vx:(RR()-.5)*70,vy:-30-RR()*60,life:.4+RR()*.5,max:.9});continue}
+    if(s.y>sump-1){if(s.wet!==1){s.wet=1}}ctx.save();ctx.translate(s.x-8.5,s.y-17);ctx.scale(.5,.5);ctx.imageSmoothingEnabled=false;ctx.drawImage(A.stand,0,0);if(!s.wet){const F=(NAVE.spr||naveSprites()).fl;A.wicks.forEach(([x,h],i)=>{const n=v2h(i,s.s,3)<.15;if(!n)ctx.drawImage(F[(Math.floor(time*7+i*1.7)+i)%3],x-3,11-h-13)})}ctx.restore()}
+  for(const r of DR.rip)r.t+=dt;DR.rip=DR.rip.filter(r=>r.t<1.5);for(const r of DR.rip){const y=Math.round(Math.max(r.y,sump));
+    for(let i=0;i<3;i++){const u=(r.t-i*.17)/1.1;if(u<=0||u>=1)continue;const w=(6+u*46)*r.k,a=(1-u)*(.85-i*.18),yy=y+1+i*2+Math.round(u*3);ctx.fillStyle=`rgba(190,232,245,${a.toFixed(2)})`;for(const s of[-1,1]){ctx.fillRect(Math.round(r.x+s*w-(s>0?7*r.k:0)),yy,7*r.k,1);ctx.fillRect(Math.round(r.x+s*w*.72-(s>0?5*r.k:0)),yy+1,5*r.k,1)}if(u<.35)ctx.fillRect(Math.round(r.x-w*.45),yy+2,w*.9,1)}
+    if(r.t<.5){const u=r.t/.5,h=Math.round(Math.sin(u*Math.PI)*22*r.k);ctx.fillStyle='rgba(205,238,248,.8)';for(let j=0;j<h;j+=2){const w=Math.max(1,Math.round((1-j/h)*5*r.k));ctx.fillRect(Math.round(r.x-w/2),y-j-2,w,2)}ctx.fillStyle='rgba(120,180,205,.7)';ctx.fillRect(Math.round(r.x-7*r.k),y-1,14*r.k,2)}}}
+function dressLights(L){for(const s of DR.stands)if(s.on&&!s.wet)L.push({x:s.x,y:s.y-15,r:74,c:[255,178,92],i:.42+.05*Math.sin(time*7+s.x)+.03*Math.sin(time*13.7+s.x),h:.05})}
+
+/* ---- the wind ---- arrows that fill from the middle: one for a breath, five for a gale, and the number */
+const WIN_={cv:null,key:null};
+function windDial(){if(!WIN_.cv){const b=document.querySelector('.wbar');if(!b)return;const c=WIN_.cv=document.createElement('canvas');c.width=69;c.height=9;c.id='windCv';b.replaceChildren(c);const i=document.createElement('i');i.id='wfillx';i.hidden=true;b.append(i)}
+  const w=Math.round(S.wind*10)||0,n=Math.ceil(Math.abs(w)/2),f=reduce?-1:Math.floor(time*(2+Math.abs(w)*.9))%7,k=w+'|'+f+'|'+naveOn();if(WIN_.key===k)return;WIN_.key=k;const g=WIN_.cv.getContext('2d');g.clearRect(0,0,69,9);const C=n<=2?['#1d6f8c','#3ff3ff']:n<=4?['#8a5a14','#ffb21e']:['#8a2414','#ff5d3a'];
+  g.fillStyle='#07090f';g.fillRect(32,0,5,9);g.fillStyle='#93a4c2';g.fillRect(33,1,3,7);g.fillStyle='#46536d';g.fillRect(35,1,1,7);
+  for(const s of[-1,1])for(let i=0;i<5;i++){const x=34+s*(5+i*6),on=Math.sign(w)===s&&i<n,c=on?(i===f?'#ffffff':C[1]):'#2a3448';for(let j=0;j<7;j++){const d=3-Math.abs(j-3);g.fillStyle='#07090f';g.fillRect(x+s*(d-1)-1,1+j,4,1)}for(let j=0;j<7;j++){const d=3-Math.abs(j-3);g.fillStyle=c;g.fillRect(x+s*(d-1),1+j,2,1)}}
+  const l=$('#wlab');if(l)l.textContent=w===0?'No wind':(w<0?'‹ ':'')+'Wind '+Math.abs(w)+(w>0?' ›':'')}
+
+/* ---- the pointer ---- a dagger on the menus, a four-corner sight on the field */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){const url=(rows,p)=>{const c=v2px(rows,p),b=mk(c.width*2,c.height*2),g=b.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,b.width,b.height);return b.toDataURL()},P={k:'#07090f',w:'#f4efe2',s:'#a9b4bd',d:'#5a6673',g:'#e8b659',b:'#7d5024',r:'#ff2e88',m:'#ffd98a'};
+  const D=['kkk.............','kwwkk...........','kwswwkk.........','.kwsswwkk.......','.kwsssswwkk.....','..kwsssddsk.....','..kwssddskk.....','...kwsdskgk.....','...kwdskggbk....','....kskggbkk....','....kkkgbkbbk...','......kbkkkbbk..','.......kk..kbrk.','............krrk','.............kk.'],H=D.map(r=>r.replace(/s/g,'m').replace(/d/g,'g'));
+  const X=['kkkk.......kkkk','kwwk.......kwwk','kwkk.......kkwk','kkk.........kkk','...............','...............','......kkk......','......krk......','......kkk......','...............','...............','kkk.........kkk','kwkk.......kkwk','kwwk.......kwwk','kkkk.......kkkk'];
+  const s=document.createElement('style');s.textContent=`html,body{cursor:url(${url(D,P)}) 2 2,auto}button,a,summary,label,select,[role=button],.fac,.road,#glass,.lnk{cursor:url(${url(H,P)}) 2 2,pointer!important}button:disabled,[aria-disabled=true]{cursor:url(${url(D,P)}) 2 2,default!important}#cv{cursor:url(${url(X,P)}) 15 15,crosshair}#cv.dragging{cursor:grabbing}`;document.head.append(s)}
+// END V2:dress
 // BEGIN V2:arms
 /* ==== WHAT THEY HOLD, AND HOW THEY MOVE ====
    Held weapons the Forge hasn't drawn yet (Breacher, Guillotine), a hand under every one that used to float at the belt, the pixel
@@ -10455,6 +10531,8 @@ function v2IconC(id){const k=id==='miracle'?'mir'+(S.team||0):id;if(V2IC[k])retu
   const A=(x,y)=>x>=0&&y>=0&&x<48&&y<32&&q[(y*48+x)*4+3]>30,ed=[];for(let y=0;y<32;y++)for(let x=0;x<48;x++)if(!A(x,y)&&(A(x,y+1)||A(x+1,y)||A(x-1,y)||A(x,y-1)))ed.push([x,y,A(x,y+1)&&!A(x,y-1)]);g.putImageData(im,0,0);for(const[x,y,up]of ed){g.fillStyle=up?'rgba(214,224,240,.62)':'rgba(4,5,10,.85)';g.fillRect(x,y,1,1)}
   return V2IC[k]={u:c.toDataURL(),c}}
 function v2Icon(id){let i=null;try{i=v2IconC(id)}catch(e){}return i?`<span class="ico v2i" aria-hidden="true"><img src="${i.u}" alt="" draggable="false"></span>`:null}
+// the Moth's lantern: eight short rays that turn very slowly, in steps
+function lanternRays(x,y){ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';const r=Math.floor(time*3)*.05;for(let i=0;i<8;i++){const a=r+i*Math.PI/4,L=i%2?15:22;for(let d=7;d<L;d+=2.5){ctx.fillStyle=`rgba(203,188,255,${(.34*(1-(d-6)/(L-5))*(.8+.2*Math.sin(time*5+i))).toFixed(3)})`;const z=1.6-(d/L)*.7;ctx.fillRect(Math.round((Math.cos(a)*d-z/2)*2)/2,Math.round((Math.sin(a)*d-z/2)*2)/2,z,z)}}ctx.restore()}
 // END V2:arms
 // BEGIN V2:lite
 /* ==== THE SAME NIGHT ON EVERY MACHINE ====

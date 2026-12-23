@@ -151,10 +151,10 @@ function roseMap(N){if(roseMap[N])return roseMap[N];const cls=new Uint8Array(N*N
     const rx=ed*rd,ry=r-rd;if(rx*rx+ry*ry<(N>50?3.2:1.7)){cls[i]=rx*rx+ry*ry<(N>50?1.1:.4)?3:1;continue}
     cls[i]=u>1&&q>1.2?2:1}
   return roseMap[N]={cls,sh,N}}
-function rosePaint(cv,lit,wave,dead){const N=cv.width,M=roseMap(N),g=cv.getContext('2d'),im=g.createImageData(N,N),d=im.data;
+function rosePaint(cv,lit,wave,dead,own){const N=cv.width,M=roseMap(N),g=cv.getContext('2d'),im=g.createImageData(N,N),d=im.data;
   const IR=[[0,0,0],[13,16,24],[42,48,62],[92,102,124]];
   for(let i=0;i<N*N;i++){const k=M.cls[i];if(!k)continue;const o=i*4;let c;
-    if(k===4)c=[7,9,15];else if(k<4)c=IR[k];
+    if(k===4)c=[7,9,15];else if(k<4){c=IR[k];/* whose window it is: the outer iron takes their colour */if(own&&k>1&&Math.hypot(i%N+.5-N/2,(i/N|0)+.5-N/2)>N*.43)c=own.map(v=>v*(k===3?.95:.6))}
     else{const p=k-10,l=lit[p],s=M.sh[i];if(l===undefined)c=s===0?[30,37,54]:s===1?[21,26,40]:[15,18,29];
       else{const q=ROSEC[l],w=wave===null?0:Math.max(0,1-Math.abs(((p-wave+18)%12)-6)/2.2)*.75;const m=s===0?1.18:s===1?.86:.56,ad=(s===0?38:0)+w*120;c=[q[0]*m+ad,q[1]*m+ad,q[2]*m+ad]}
       if(dead)c=c.map(v=>v*.45)}
@@ -175,7 +175,7 @@ function roseHudAt(){const r=V2R.cv.getBoundingClientRect();return[r.left+r.widt
 function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V=V2R,NW=cw<=640||ch<=480?44:64;if(V.cv.width!==NW){V.cv.width=V.cv.height=NW;V.key=null}const tm=roseView(),on=roseOn(tm),R=on?S.rose[tm]:[],fly=V.shards.filter(s=>s.team===tm);
   V.cv.classList.toggle('off',!on);
   const shown=R.filter((c,i)=>!fly.some(s=>s.i===i)),full=on&&R.length>=RW.n&&!fly.length,mine=full&&S.team===tm&&S.phase==='aim'&&!isCPU()&&localTurn();
-  const wave=full&&!reduce?Math.floor(time*10)*.6%12:null,key=tm+':'+shown.join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on)}
+  const wave=full&&!reduce?Math.floor(time*10)*.6%12:null,key=tm+':'+shown.join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on,TEAM[tm].rgb)}
   const g=full?1:0;if(V.gl!==g){V.gl=g;V.glow.classList.toggle('on',!!g);V.glow.style.setProperty('--mc',`rgb(${MIR[tm].c})`)}
   const cue=mine&&curW().id!=='miracle'&&!S.fired?MIR[tm].name+(coarse||gtKneelGrave()?'':'  [R]'):'';if(V.ct!==cue){V.ct=cue;V.cue.hidden=!cue;V.cue.textContent=cue;V.cue.style.color=`rgb(${MIR[tm].c})`}
   {const on=consOn()&&S.phase==='aim'&&!isCPU(),tx=on?'Consecrated':consCan()&&!isCPU()&&localTurn()&&!S.ars?'Consecrate'+(coarse?'':'  [G]'):'';if(V.cbt!==tx+!!V.ct){V.cbt=tx+!!V.ct;V.cb.hidden=!tx;V.cb.textContent=tx;V.cb.classList.toggle('on',on);V.cb.classList.toggle('low',!!V.ct);V.cb.setAttribute('aria-label',on?'This shot is consecrated':'Break four panes. This turn hits a quarter harder')}}
