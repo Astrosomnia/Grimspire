@@ -27,7 +27,7 @@ function fxPuff(r,k,st,fire){const key='p'+r+'_'+k+'_'+st+(fire||'');let c=FXB[k
     if(fire){const T=m*.9+(n-.5)*.5+.75-st*.3;g.fillStyle=C[T>1.02?0:T>.8?1:T>.56?2:T>.34?3:4]}else g.fillStyle=C[ly>.38?0:ly>-.02?1:ly>-.42?2:3];g.fillRect(x,y,1,1)}
   return FXB[key]=c}
 const FXL=[];
-function fxBoom(x,y,r,o){if(r<10)return;const ramp=o.am?'arc':o.fx||(o.hot?'cyan':o.big?'acid':'fire');const N=r<20?48:r<32?72:r<58?112:r<95?168:128;FXL.push({x,y,t:0,d:o.big?1.05:r<20?.42:r<58?.62:.8,B:fxBoomBake(N,ramp,ramp==='fire'?FXK.n++%2+1:1),r,ramp});if(FXL.length>24)FXL.shift();
+function fxBoom(x,y,r,o){if(r<10)return;const ramp=o.am?'arc':o.fx||(o.hot?'cyan':o.big?'acid':'fire');const N=r<20?48:r<32?72:r<58?112:r<95?168:128;FXL.push({x,y,t:0,fl:RR()<.5?-1:1,z:.9+RR()*.24,d:(o.big?1.05:r<20?.42:r<58?.62:.8)*(.88+RR()*.26),B:fxBoomBake(N,ramp,ramp==='fire'?FXK.n++%(N<150?3:2)+1:1),r,ramp});if(FXL.length>24)FXL.shift();
   {const dx=cw/2-(x-cam.x)*scale,dy=ch/2-(y-cam.y)*scale,d=Math.hypot(dx,dy)||1,v=Math.min(13,r*.16);FXK.dx+=dx/d*v;FXK.dy+=dy/d*v}}
 const FXK={dx:0,dy:0,n:0};
 /* the view is knocked away from a blast and swings back: a shove, on top of the shake */
@@ -36,13 +36,15 @@ function fxKick(dt){const k=Math.exp(-dt*11);FXK.dx*=k;FXK.dy*=k;return reduce?[
 function fxSmoke(p,a){const r=Math.max(2,Math.min(26,Math.round(p.s))),k=p.c<60?0:p.c<88?1:2,st=a>.62?0:a>.42?1:a>.22?2:3;const c=fxPuff(r>12?r-r%2:r,k,st);ctx.drawImage(c,Math.round(p.x-c.width/2),Math.round(p.y-c.height/2))}
 function fxFire(p,a){const r=Math.max(2,Math.min(20,Math.round(p.s*.92))),st=a>.7?0:a>.45?1:a>.22?2:3;const c=fxPuff(r>10?r-r%2:r,0,st,p.hot?'cyan':'fire');ctx.drawImage(c,Math.round(p.x-c.width/2),Math.round(p.y-c.height/2))}
 function fxBooms(){const dt=FRAME_DT||.016;for(let i=FXL.length-1;i>=0;i--){const e=FXL[i];e.t+=S.hitstop>0?dt*.15:S.slow?dt*.45:dt;const u=e.t/e.d;if(u>=1){FXL.splice(i,1);continue}const f=Math.min(e.B.F-1,u*e.B.F|0),N=e.B.N,s=e.r>=95?2:1;
-      if(f<11)ctx.drawImage(e.B.c,f*N,0,N,N,Math.round(e.x-N*s/2),Math.round(e.y-N*s/2),N*s,N*s)}}
-function fxBoomSmoke(){for(const e of FXL){const u=e.t/e.d,f=Math.min(e.B.F-1,u*e.B.F|0),N=e.B.N,s=e.r>=95?2:1;if(f>=11)ctx.drawImage(e.B.c,f*N,0,N,N,Math.round(e.x-N*s/2),Math.round(e.y-N*s/2),N*s,N*s)}}
+      if(f<11)fxPutBoom(e,f,N,s)}}
+// no two alike: mirrored or not, a little bigger or smaller, quicker or slower
+function fxPutBoom(e,f,N,s){const w=Math.round(N*s*(e.z||1));if(e.fl<0){ctx.save();ctx.translate(Math.round(e.x),0);ctx.scale(-1,1);ctx.drawImage(e.B.c,f*N,0,N,N,-(w>>1),Math.round(e.y-w/2),w,w);ctx.restore()}else ctx.drawImage(e.B.c,f*N,0,N,N,Math.round(e.x)-(w>>1),Math.round(e.y-w/2),w,w)}
+function fxBoomSmoke(){for(const e of FXL){const u=e.t/e.d,f=Math.min(e.B.F-1,u*e.B.F|0),N=e.B.N,s=e.r>=95?2:1;if(f>=11){ctx.globalAlpha=.7;fxPutBoom(e,f,N,s);ctx.globalAlpha=1}}}
 /* the shock: a stepped ring of short dashes rather than a thin perfect circle */
 function fxRing(p,a){const r=p.r*(1-a*.7),n=Math.max(12,Math.min(220,r*(a>.5?2.6:1.5)|0)),w=a>.66?3:a>.33?2:1,c=p.col||[255,240,210];ctx.fillStyle=rgba(c,Math.min(1,a*1.25));for(let i=0;i<n;i++){if(a<.6&&v2h(i/3|0,p.r|0,3)>a*1.6)continue;const q=i/n*6.283,x=Math.round(p.x+Math.cos(q)*r),y=Math.round(p.y+Math.sin(q)*r);ctx.fillRect(x-w/2,y-w/2,w,w)}}
 /* muzzle: a four-point star for two frames */
 const FXM=[];function fxMuzzle(x,y,col){FXM.push({x,y,t:0,a:S.active?Math.atan2(...aimVec(S.active).slice(0,2).reverse()):0,c:col})}
 function fxMuzzles(){for(let i=FXM.length-1;i>=0;i--){const m=FXM[i];m.t+=FRAME_DT||.016;if(m.t>.09){FXM.splice(i,1);continue}const L=m.t<.045?17:10;ctx.save();ctx.translate(Math.round(m.x),Math.round(m.y));for(const[l,w,k]of[[L,3,'#ffae2e'],[L*.7,2,'#fff3cf']]){ctx.fillStyle=k;for(let d=0;d<l;d++){const h=Math.max(1,w*(1-d/l)*2|0);ctx.fillRect(Math.round(Math.cos(m.a)*d)-h/2,Math.round(Math.sin(m.a)*d)-h/2,h,h)}for(const s of[-1,1])for(let d=0;d<l*.45;d++)ctx.fillRect(Math.round(-Math.sin(m.a)*d*s),Math.round(Math.cos(m.a)*d*s),w>2?2:1,w>2?2:1)}ctx.fillRect(-2,-2,4,4);ctx.restore()}}
 /* baked a size at a time while the title is up, so the first shot of a battle never hitches */
-{const J=[];for(const N of[48,72,112,168])for(const v of[1,2])J.push([N,'fire',v]);for(const[N,r]of[[72,'arc'],[168,'arc'],[72,'cyan'],[112,'cyan'],[128,'acid']])J.push([N,r,1]);
+{const J=[];for(const N of[48,72,112,168])for(const v of N<150?[1,2,3]:[1,2])J.push([N,'fire',v]);for(const[N,r]of[[72,'arc'],[168,'arc'],[72,'cyan'],[112,'cyan'],[128,'acid']])J.push([N,r,1]);
   const go=()=>{const j=J.shift();if(!j)return;fxBoomBake(...j);setTimeout(go,90)};setTimeout(go,900)}

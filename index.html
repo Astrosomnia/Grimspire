@@ -4438,7 +4438,8 @@ function explode(x,y,r,dmg,o={}){
   const k=Math.min(r/40,2.2),col=o.col||FIRE;fxBoom(x,y,r,o);
   parts.push({k:'ring',x,y,vx:0,vy:0,life:.32,max:.32,r:r*1.7,col:o.ring||[255,240,210]});
   for(let i=0;i<Math.round(26*k+6);i++){const a=rnd(0,6.283),s=rnd(30,220)*k;parts.push({k:'fire',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.25,.7),max:.7,s:rnd(4,11)*k,hot:o.hot})}
-  for(let i=0;i<Math.round(16*k+3);i++){const a=rnd(0,6.283),s=rnd(10,70);parts.push({k:'smoke',x:x+rnd(-r,r)*.4,y:y+rnd(-r,r)*.4,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,life:rnd(1.1,2.6),max:2.6,s:rnd(6,14)*k,c:rnd(22,55)|0})}
+  // less of it, gone sooner, and never the same twice: it rolls off to one side, stands up in a column, or hugs the ground
+  {const way=rnd(0,3)|0,ba=rnd(-1,1);for(let i=0;i<Math.round(7*k+2);i++){const a=rnd(0,6.283),s=rnd(10,60);parts.push({k:'smoke',x:x+rnd(-r,r)*.35,y:y+rnd(-r,r)*.3,vx:Math.cos(a)*s+ba*(way===0?70:18),vy:way===1?-rnd(40,120):way===2?rnd(-22,2):Math.sin(a)*s-26,life:rnd(.6,1.7),max:2,s:rnd(3,9.5)*k,c:rnd(26,72)|0})}}
   for(let i=0;i<Math.round(16*k);i++)debris(x,y,Math.sqrt(k));
   for(let i=0;i<Math.round(14*k);i++){const a=rnd(0,6.283),s=rnd(80,300);parts.push({k:'ember',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:rnd(.5,1.4),max:1.4})}
   if(parts.length>1300)parts.splice(0,parts.length-1300);
@@ -4784,7 +4785,7 @@ function hookFly(h,dt,ox,oy){h.vy=Math.min(h.vy+G*dt,900);const n=Math.max(1,Mat
     if(D>R){const ux=dx/D,uy=dy/D,px=A.x+ux*R,py=A.y+uy*R;if(!isSolid(px,py)){h.x=px;h.y=py}const vr=h.vx*ux+h.vy*uy;if(vr>0){h.vx-=vr*ux;h.vy-=vr*uy}h.taut=true}else h.taut=false}
   return null}
 function hookMiss(t,txt){S.hook=null;texts.push({x:t.x,y:t.y-50,txt:txt||'Nothing to bite',life:1.3,col:BONE,small:true});sfx('clink')}
-function updHook(dt){const h=S.hook;if(!h)return;const t=h.owner;if(!t.alive||t.knocked||t.wet||t.rope){S.hook=null;return}
+function updHook(dt){const h=S.hook;if(!h)return;const t=h.owner;if(!t.alive||t.knocked||t.rope){S.hook=null;return}/* (24 Dec, Jarred) it works from the water too: a hook over a ledge is the way out */
   const[ox,oy]=hand(t);h.age+=dt;if(h.age>5){hookMiss(t);return}
   if(h.st==='fly'){const x0=h.x,y0=h.y,r=hookFly(h,dt,ox,oy);
     if(r==='out'){hookMiss(t);return}
@@ -4857,7 +4858,7 @@ function hookCatch(t,h){S.hook=null;const hx=Math.round(h.x),hy=Math.round(h.y),
   const s={x:t.x,y:t.y,pv,v:0,t:0,stuck:0,face:t.face};haulAim(s);
   // already moving through the air: that carries into the swing
   if(t.air)s.v=clamp((t.vx*Math.cos(s.a)-t.vy*Math.sin(s.a))/Math.max(s.L,14),-3,3);
-  t.haul=s;t.air=false;t.vx=t.vy=0;t.skid=false;t.crouch=0;S.moved=true}
+  if(t.wet){t.wet=false;splash(t.x,sump)}t.haul=s;t.air=false;t.vx=t.vy=0;t.skid=false;t.crouch=0;S.moved=true}
 function haulDrop(t){const s=t.haul;t.haul=null;t.air=true;t.vy=0;t.vx=s?clamp(s.L*Math.cos(s.a)*s.v,-200,200):0;t.y-=1}
 function updHaul(t,dt){const s=t.haul,ctrl=t===S.active&&!isCPU()&&localTurn();s.face=t.face;
   const r=haulStep(s,dt,ctrl?axX():0);t.x=s.x;t.y=s.y;t.moving=true;t.anim+=dt*8;
@@ -5079,7 +5080,7 @@ function updProjs(dt){
       p.x=nx;p.y=ny}
     if(dead){projs.splice(i,1);continue}
     if(p.x<-300||p.x>W+300||p.y>sump+300){projs.splice(i,1);continue}
-    if(p.w.kind==='shell'){parts.push({k:'smoke',x:p.x,y:p.y,vx:rnd(-10,10),vy:rnd(-10,10),life:.9,max:.9,s:2.5,c:60});
+    if(p.w.kind==='shell'){parts.push({k:'smoke',x:p.x,y:p.y,vx:rnd(-10,10),vy:rnd(-10,10),life:.55,max:.7,s:1.8,c:60});
       parts.push({k:'fire',x:p.x,y:p.y,vx:-p.vx*.05,vy:-p.vy*.05,life:.18,max:.7,s:p.w.nuke?5:3})}
   }
 }
@@ -5122,7 +5123,7 @@ function updParts(dt){
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue}
     p.x+=p.vx*dt;p.y+=p.vy*dt;
     if(p.k==='debris'||p.k==='ember'||p.k==='splash'){p.vy+=G*.8*dt;if(p.k==='debris'&&isSolid(p.x,p.y)){p.vy*=-.3;p.vx*=.5;p.y-=1}}
-    else if(p.k==='smoke'){p.vx+=windAcc()/5*dt;p.vx*=.98;p.vy=p.vy*.98-8*dt;p.s+=dt*12}
+    else if(p.k==='smoke'){p.vx+=windAcc()/5*dt;p.vx*=.98;p.vy=p.vy*.98-8*dt;p.s+=dt*7}
     else if(p.k==='fire'){p.vx*=.92;p.vy=p.vy*.92-30*dt;p.s+=dt*9}
     else if(p.k==='spark'){p.vy+=G*.5*dt}
     else if(p.k==='mote'){p.vy-=14*dt;p.vx=p.vx*.97+windAcc()/30*dt}}
@@ -5798,11 +5799,11 @@ const DELUGE={w:560,h:3840,back:15,
   water:11,waterEnd:15,start:3,far:330,catch:2,                 // px/s at the bottom and the top; delay; beyond `far` px it hurries
   surgeAt:[.3,.66],surge:26,surgeT:3,surgeWarn:1.3,               // two surges, by share of the height climbed
   dip:24,clear:24,head:3.5,          // after a drowning: the water dips this much (more only if it must, to clear your feet), waits for you to move, then this many seconds
-  mine:{r:44,dmg:20,near:24,fuse:.55},crumble:.5};
+  mine:{r:44,dmg:20,near:24,fuse:.55},crumble:.9};// crumble: how long a cracked slab holds once you're on it
 // (22 Dec, Jarred) one game, one set of controls: the climb uses the same buttons, aim and arsenal as every other level, in real time with
 // the Tactical Sim's cooldowns (TRAIN.cool). Only things that need a target, a clock or open sky are left out
 const ESC_KIT=new Set(['mortar','frag','bell','guillo','rail','scatter','bolter','las','flamer','chain','fist','sun','mine','buster','votive','grapnel','jet','cutter']);
-const SHAFT={wall:36,ch:448,kinds:['stair','beams','flue','scaffold','crumble','cloister','pillars','bell','vault']};
+const SHAFT={wall:36,ch:448,kinds:['stair','ladders','gallery','scaffold','crumble','cloister','pillars','bell','vault'],hops:['crumble','pillars','bell','vault','scaffold']};
 function setMapSize(w,h){if(w===W&&h===H)return;W=w;H=h;
   for(const c of[mask,terr,back,rim,graf,scorchC,topl,hollow,gutsC,gutsBand,decoC,unionC,backArt,brokenC,brokenH]){c.width=W;c.height=H}
   NS.layers=null;NS.backN=null;NS.backGen=-1;NS.bp=undefined;NS.fg=null;toplImg=null;toplAll=true;rimDirty=true}
@@ -5810,7 +5811,7 @@ function setMapSize(w,h){if(w===W&&h===H)return;W=w;H=h;
    you leave by, and may only use hops a trooper can make: up 50 or less, across 55 or less. */
 function shaftGen(D){const{g,both,backWall,glowWin}=D,I0=SHAFT.wall,I1=W-SHAFT.wall,CH=SHAFT.ch,n=Math.floor((H-300)/CH);
   g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);sctx.clearRect(0,0,W,H);hollow.getContext('2d').clearRect(0,0,W,H);
-  const T={kind:'shaft',x0:I0,x1:I1,crumb:[],cracks:[],mines:[],rooms:[],top:0,start:null};
+  const T={kind:'shaft',x0:I0,x1:I1,deco:[],crumb:[],cracks:[],mines:[],rooms:[],top:0,start:null};
   const fill=(x0,x1,y,h)=>both(c=>c.fillRect(Math.round(x0),Math.round(y),Math.round(x1-x0),Math.round(h)));
   const cut=(x0,x1,y,h)=>both(c=>{c.globalCompositeOperation='destination-out';c.fillRect(Math.round(x0),Math.round(y),Math.round(x1-x0),Math.round(h));c.globalCompositeOperation='source-over'});
   const feet=[];/* every foothold so far, so loose rafters keep out of the way */
@@ -5821,6 +5822,11 @@ function shaftGen(D){const{g,both,backWall,glowWin}=D,I0=SHAFT.wall,I1=W-SHAFT.w
   const rung=(x0,x1,y)=>{fill(x0,x1,y,3);NS.labRungs.push([Math.round(x0),Math.round(y),Math.round(x1-x0)])};
   const crumb=(x0,x1,y)=>{fill(x0,x1,y,9);T.crumb.push({x0:Math.round(x0),x1:Math.round(x1),y:Math.round(y),h:9,t:-1})};
   const crack=(x0,x1,y0,y1)=>{fill(x0,x1,y0,y1-y0);T.cracks.push({x0:Math.round(x0),x1:Math.round(x1),y0:Math.round(y0),y1:Math.round(y1),open:false})};
+  const dec=(k,x,y,q)=>T.deco.push([k,Math.round(x),Math.round(y),q||0]);
+  // iron rungs up through a hole in the floor above, a standing jump apart
+  const ladder=(x,y0,y1)=>{const k=Math.ceil((y0-y1)/39),d=(y0-y1)/k;cut(x-18,x+18,y1-1,15);for(let q=1;q<=k;q++)rung(x-19,x+19,y0-q*d);bctx.fillStyle='#0b0d12';for(const o of[-17,14])bctx.fillRect(x+o,y1,3,y0-y1)};
+  // one unbroken flight between two points, with its rail
+  const flight=(xa,ya,xb,yB,gap)=>{const D=Math.sign(xb-xa),R=Math.abs(xb-xa),n=Math.max(1,Math.round((ya-yB)/7)),st=R/n;for(let q=0;q<n;q++){const o=q*st;if(gap&&o>R*.45&&o<R*.45+34)continue;const a=xa+D*o,b=a+D*(st+1);fill(Math.min(a,b),Math.max(a,b),ya-(q+1)*(ya-yB)/n,12)}dec('rail',xa,ya,[Math.round(xb),Math.round(yB),gap?1:0])};
   const mine=(x,y)=>T.mines.push([Math.round(x),Math.round(y-1)]);
   const lamp=(x,y,c)=>NS.roomLights.push({x,y,r:rnd(120,165),c:c||(Math.random()<.7?[255,178,100]:[255,60,120]),i:rnd(.55,.8),h:.05,ph:NS.roomLights.length});
   const shaftBack=typeof labArt==='undefined'||!window.GRIMSPIRE_ART_READY?[]:['K07','K08','K10','K12','K14','K15','K20'].filter(k=>labArt.has(k)&&labArt.get(k).frames[0]?.body);
@@ -5845,7 +5851,7 @@ function shaftGen(D){const{g,both,backWall,glowWin}=D,I0=SHAFT.wall,I1=W-SHAFT.w
     path.push([tx,96]);const dy=(y-y1)/rows;path.forEach(([c,w],k)=>each(k+1,c,y-dy*(k+1),w,1,rows));return tx};
   const base=H-90;fill(0,W,base,H-base);let yb=base,inS=Math.random()<.5?-1:1;T.start=[inS<0?I0+90:I1-90,base-1];
   // order: no chamber twice running, the stair first so you learn to move before it gets clever
-  const seq=['stair'];while(seq.length<n){const pool=SHAFT.kinds.filter(k=>k!==seq[seq.length-1]&&seq.filter(q=>q===k).length<1+(n>SHAFT.kinds.length?1:0));seq.push(pool[Math.floor(Math.random()*pool.length)])}
+  const seq=['stair'];while(seq.length<n){const pool=SHAFT.kinds.filter(k=>k!==seq[seq.length-1]&&!(SHAFT.hops.includes(k)&&SHAFT.hops.includes(seq[seq.length-1]))&&/* never two jumping rooms in a row */seq.filter(q=>q===k).length<1+(n>SHAFT.kinds.length?1:0));seq.push(pool[Math.floor(Math.random()*pool.length)])}
   if(DELUGE.only)for(let i=0;i<n;i++)seq[i]=DELUGE.only;
   for(let i=0;i<n;i++){const kind=seq[i],yt=yb-CH,out=Math.random()<.75?-inS:inS,hx=sideX(out),hc=hx+hatchW/2,ec=sideX(inS)+hatchW/2,land=yt+44;// land: the last foothold, under the hatch
     T.rooms.push({kind,y0:yt,y1:yb,in:inS,out});
@@ -5853,22 +5859,24 @@ function shaftGen(D){const{g,both,backWall,glowWin}=D,I0=SHAFT.wall,I1=W-SHAFT.w
     slab(I0-2,hx,yt,13);slab(hx+hatchW,I1+2,yt,13);rung(hx-1,hx+hatchW+1,yt);
     const wideTop=()=>slab(hc-48,hc+48,land),v=Math.random();
     if(kind==='stair'){// broken flights back and forth, a landing at each turn, a bite out of the middle of each
-      const fl=out===inS?4:3,rise=(yb-land)/fl;/* so the last flight arrives under the hatch */let px=ec,y=yb;
-      for(let f=0;f<fl;f++){const last=f===fl-1,yT=y-rise,dir=px<mid?1:-1,ex=last?hc:dir>0?rnd(I1-100,I1-56):rnd(I0+56,I0+100),R=Math.abs(ex-px),a=f?66:18,gap=rnd(a+56,R-140),sl=rise/R,st=17;
-        for(let o=a;o<R-34;o+=st){if(o>gap&&o<gap+34)continue;const sx=px+dir*o,x0=dir>0?sx:sx-st-1;fill(x0,x0+st+1,y-(o+st)*sl,12)}
-        slab(ex-44,ex+44,yT,11);px=ex;y=yT}
+      // each flight ends on a landing at the wall. Two rungs lift you to where the next one starts, so there's headroom under it
+      const fl=out===inS?2:3,up=58,rise=(yb-land-up*(fl-1))/fl;let px=ec,y=yb;
+      for(let f=0;f<fl;f++){const last=f===fl-1,yT=y-rise,dir=px<mid?1:-1,ex=last?hc:dir>0?I1-62:I0+62,a=f?-6:20;flight(px+dir*a,y,ex-dir*46,yT,f===1&&Math.random()<.6);
+        if(last){slab(ex-48,ex+48,yT,11);break}const w=dir>0?I1-23:I0+23;dir>0?slab(ex-48,I1+2,yT,11):slab(I0-2,ex+48,yT,11);dir>0?slab(ex-14,I1+2,yT-up,10):slab(I0-2,ex+14,yT-up,10);ladder(w,yT,yT-up);dec('stand',ex-dir*8,yT);px=ex;y=yT-up}
+      dec('saint',mid+(ec<mid?70:-70),yb)
       if(v<.6&&Math.abs(px-mid)>80)crack(mid-26,mid+26,yt-1,yt+14)}
-    else if(kind==='beams'){// loose rafters all over the void
-      hops(ec,yb,land,hc,i=>rnd(62,92),(q,x,y,w,d,rows)=>q===rows?wideTop():slab(x-w/2,x+w/2,y,9));
-      for(let k=0;k<3;k++){const x=rnd(I0+20,I1-80),y=rnd(yt+110,yb-90),w=rnd(30,54);if(!feet.some(f=>f[0]<x+w+34&&f[1]>x-34&&Math.abs(f[2]-y)<62))slab(x,x+w,y,8)}}
-    else if(kind==='flue'){// a chimney up the middle: kick from wall to wall, or use the bitten ledges
-      const w=66,cx=clamp(mid+rnd(-70,70),I0+110,I1-110),x0=cx-w/2,x1=cx+w/2,top=yt+112,bot=yb-46;
-      fill(x0-26,x0,top,bot-top);fill(x1,x1+26,top,bot-top);
-      let s=v<.5?-1:1;for(let y=bot-4;y>top+20;y-=42){if(s<0)slab(x0-1,x0+17,y,8);else slab(x1-17,x1+1,y,8);s=-s}
-      hops(cx,top-0,land,hc,()=>84,(q,x,y,ww,d,rows)=>q===rows?wideTop():slab(x-ww/2,x+ww/2,y,9),43);
-      slab(x0-60,x0-20,top,11);slab(x1+20,x1+60,top,11);
-      // the outside of the chimney: a slower, safer way on one side
-      const sd=ec<cx?-1:1;let yy=yb;for(let k=0;yy>top+30;k++){yy-=43;const a=sd<0?I0:x1+26,b=sd<0?x0-26:I1,wd=(b-a)*.52;if(yy<top+8)break;(k%2)?slab(a-(sd<0?2:-1),a+wd,yy,9):slab(b-wd,b+(sd<0?1:2),yy,9)}}
+    else if(kind==='ladders'){// three long floors, a ladder up through each
+      const fh=(yb-land)/3,X=[ec];for(let f=1;f<=3;f++){let x=0,k=0;do{x=rnd(I0+44,I1-44);k++}while(k<200&&(Math.abs(x-X[f-1])<130||f===1&&Math.abs(x-ec)<150||f===3&&Math.abs(x-hc)<70));X[f]=Math.round(x)}
+      for(let f=1;f<=3;f++){const y=yb-f*fh,nx=f===3?hc:X[f+1],a=Math.min(X[f],nx)-64,b=Math.max(X[f],nx)+64;slab(a<I0+44?I0-2:a,b>I1-44?I1+2:b,y,12);ladder(X[f],y+fh,y);
+        if(f<3){dec('stand',(X[f]+nx)/2,y);if(Math.random()<.6)dec('banner',(X[f]+nx)/2+rnd(-50,50),y+12)}}
+      dec('saint',X[1]<mid?I1-60:I0+60,yb)}
+    else if(kind==='gallery'){// a flight across the hall, a ladder at the far wall, the gallery, and a flight up to the way out
+      const s=ec<mid?1:-1,fx=s>0?I1-58:I0+58,y1=yb-134,y2=y1-Math.round((y1-land)*.48),over=(hc<mid)===(fx<mid);
+      flight(ec+s*24,yb,fx-s*62,y1,false);s>0?slab(fx-66,I1+2,y1,12):slab(I0-2,fx+66,y1,12);
+      // the gallery runs most of the way back; the way out is over there, or a second ladder along if it's on this side
+      s>0?slab(I0+90,I1+2,y2,12):slab(I0-2,I1-90,y2,12);ladder(fx+s*20,y1,y2);
+      if(over){const lx=fx-s*96;slab(Math.min(lx,hc)-48,Math.max(lx,hc)+48,land,12);ladder(lx,y2,land)}else{flight(fx-s*14,y2,hc+s*46,land,false);wideTop()}
+      dec('stand',fx-s*46,y1);dec('banner',mid-s*20,y2+12);dec('banner',mid-s*84,y2+12);dec('saint',mid-s*20,yb);dec('stand',over?mid-s*70:fx-s*0+s*44,y2)}
     else if(kind==='scaffold'){// iron rungs: jump up through them, some are gone
       const cols=[I0+70,mid,I1-70];let c=cols.reduce((b,q,i)=>Math.abs(q-ec)<Math.abs(cols[b]-ec)?i:b,0);const tc=cols.reduce((b,q,i)=>Math.abs(q-hc)<Math.abs(cols[b]-hc)?i:b,0),rows=Math.ceil((yb-land)/41),dy=(yb-land)/rows;
       for(const q of cols)both(cc=>{for(const o of[-34,31]){/* uprights are drawn on the back wall only */bctx.fillStyle='#0b0d12';bctx.fillRect(q+o,yt+13,3,CH-13)}});
@@ -5877,7 +5885,7 @@ function shaftGen(D){const{g,both,backWall,glowWin}=D,I0=SHAFT.wall,I1=W-SHAFT.w
           if(nc!==c){slab(Math.min(cols[c],cols[nc])+30,Math.max(cols[c],cols[nc])-30,y,7);rung(cols[nc]-34,cols[nc]+34,y);c=nc}}}
       slab(Math.min(cols[c],hc)-30,Math.max(cols[c],hc)+30,land,9)}
     else if(kind==='crumble'){// slabs that hold for half a second, solid rests between
-      hops(ec,yb,land,hc,i=>i%3===0?rnd(66,84):rnd(70,96),(q,x,y,w,d,rows)=>q===rows?wideTop():q%3===0?slab(x-w/2,x+w/2,y,11):crumb(x-w/2,x+w/2,y),43)}
+      hops(ec,yb,land,hc,i=>i%3===0?rnd(84,104):rnd(92,122),(q,x,y,w,d,rows)=>q===rows?wideTop():q%3===0?slab(x-w/2,x+w/2,y,11):crumb(x-w/2,x+w/2,y),43)}
     else if(kind==='cloister'){// full floors with the way up at alternate ends; a charge through a cracked ceiling skips a run
       const fl=3,fh=(yb-land)/fl;let s=inS;for(let f=1;f<=fl;f++){const y=yb-f*fh,ns=f===fl?out:-s,gx0=ns<0?I0:I1-96,gx1=gx0+96,last=f===fl;
           // steps up into the gap
@@ -5889,7 +5897,7 @@ function shaftGen(D){const{g,both,backWall,glowWin}=D,I0=SHAFT.wall,I1=W-SHAFT.w
           else wideTop();s=ns}}
     else if(kind==='pillars'){// a row of broken columns, each taller than the last, then the rafters
       const d=ec<mid?1:-1,np=5;let last=null;for(let k=0;k<np;k++){const x=ec+d*(62+k*74),h=42*(k+1)+rnd(-2,2);if(x<I0+20||x>I1-20)break;fill(x-14,x+14,yb-h,h);fill(x-19,x+19,yb-h,8);last=[x,yb-h];if(k===2&&v<.6)mine(x+37,yb)}
-      hops(last[0],last[1],land,hc,()=>rnd(64,88),(q,x,y,w,dd,rows)=>q===rows?wideTop():slab(x-w/2,x+w/2,y,9),43,38)}
+      hops(last[0],last[1],land,hc,()=>rnd(84,112),(q,x,y,w,dd,rows)=>q===rows?wideTop():slab(x-w/2,x+w/2,y,9),43,38)}
     else if(kind==='bell'){// a great bell hangs in the middle; go round it
       const bx=mid,by=yt+150,bw=78,bh=120;bctx.fillStyle='#07090d';for(let q=yt+12;q<by-6;q+=9)bctx.fillRect(bx-(q%2?3:2),q,q%2?6:4,7);both(c=>{c.beginPath();c.moveTo(bx-bw,by+bh);c.quadraticCurveTo(bx-bw*.62,by+bh*.7,bx-bw*.55,by+bh*.3);c.quadraticCurveTo(bx-bw*.45,by,bx,by-8);c.quadraticCurveTo(bx+bw*.45,by,bx+bw*.55,by+bh*.3);c.quadraticCurveTo(bx+bw*.62,by+bh*.7,bx+bw,by+bh);c.closePath();c.fill();c.fillRect(bx-9,by+bh,18,16)});
       const sd=hc<mid?-1:1;let k=0;const side=sg=>sg<0?[I0,bx-bw-18]:[bx+bw+18,I1];const[a,b]=side(sd);
@@ -5903,6 +5911,7 @@ function shaftGen(D){const{g,both,backWall,glowWin}=D,I0=SHAFT.wall,I1=W-SHAFT.w
       slab(sx-54,sx-10,yb-42,9);
       const a=sd<0?I0:mx1,b=sd<0?mx0:I1;let k=0,y=yb-43;for(;y>top+4;y-=43,k++)(k%2)?slab(a-2,a+(b-a)*.52,y,9):slab(b-(b-a)*.52,b+2,y,9);
       if(sd<0)slab(b-(b-a)*.4,b+6,top,10);else slab(a-6,a+(b-a)*.4,top,10);hops(sx,top,land,hc,()=>82,(q,x,yy,w,d,rows)=>q===rows?wideTop():slab(x-w/2,x+w/2,yy,9),43)}
+    if(SHAFT.hops.includes(kind)){dec('banner',I0+rnd(50,110),yt+13);dec('banner',I1-rnd(50,110),yt+13);if(kind!=='vault')dec('saint',ec<mid?I1-46:I0+46,yb)}dec('chain',rnd(I0+60,I1-60),yt+13,rnd(50,150)|0);
     // light: one lamp low, one by the way out, windows behind
     lamp(mid+rnd(-120,120),yb-rnd(70,130));lamp(hc,land-26,[255,196,120]);
     // behind it all: a drowned nave or cloister from the kit, set into the wall, or tall windows where the art isn't loaded
@@ -5983,10 +5992,8 @@ const escObj=()=>{const E=S.esc,m=Math.max(0,Math.round((escY()-NS.tpl.top)/13))
 function escDraw(k){const E=S.esc,T=NS.tpl;if(!E||!T||T.kind!=='shaft')return;ctx.save();
   // the tower's own mass either side, so a wide screen doesn't show the outside
   ctx.fillStyle='#07080c';const xl=-cam.x*k,xr=(W-cam.x)*k,yT=(T.top-30-cam.y)*k;if(xl>0)ctx.fillRect(0,Math.max(0,yT),xl+1,ch);if(xr<cw)ctx.fillRect(xr-1,Math.max(0,yT),cw-xr+1,ch);
-  // cracked stone glows along its seams: a blast opens it
-  for(const c of T.cracks){if(c.open)continue;const x=(c.x0-cam.x)*k,y=(c.y0-cam.y)*k,w=(c.x1-c.x0)*k,h=(c.y1-c.y0)*k;if(y>ch||y+h<0)continue;const R=hrand(c.x0*31+c.y0);
-    ctx.strokeStyle='#120a06';ctx.lineWidth=2.6*k;const path=new Path2D();for(let i=0;i<3;i++){let px=x+w*(.15+i*.33),py=y;path.moveTo(px,py);for(let q=1;q<=4;q++){px+=(R()-.5)*w*.24;py=y+h*q/4;path.lineTo(px,py)}}
-    ctx.stroke(path);ctx.strokeStyle=`rgba(255,168,70,${.55+.3*Math.sin(time*3+c.x0)})`;ctx.lineWidth=1*k;ctx.shadowColor='#ff9a3c';ctx.shadowBlur=8;ctx.stroke(path);ctx.shadowBlur=0}
+  // cracked stone: a blast opens it
+  for(const c of T.cracks)if(!c.open)crackDraw(c,k);
   // iron you can climb through catches the light
   ctx.fillStyle='rgba(150,190,215,.5)';for(const[x,y,w]of NS.labRungs){const yy=(y-cam.y)*k;if(yy<-9||yy>ch)continue;for(let q=x;q<x+w-2;q+=6)ctx.fillRect((q-cam.x)*k,yy,4*k,1.1*k);ctx.fillStyle='rgba(20,24,32,.9)';ctx.fillRect((x-cam.x)*k,yy+1.6*k,w*k,1.6*k);ctx.fillStyle='rgba(150,190,215,.5)'}
   // slabs about to go
@@ -8528,7 +8535,7 @@ function amenLate(p,dt){if(p.am!==-2)return;p.amL-=dt;if(press.has('fire')){p.am
 
 /* ---- Consecrate: spend four panes on this turn's shot ---- */
 const consCan=()=>{const t=S.active;return!!(t&&t.alive&&S.phase==='aim'&&!S.fired&&!S.charging&&!S.cons&&roseOn(S.team)&&S.rose[S.team].length>=RW.cons.cost&&curW().id!=='miracle')};
-function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;R.splice(Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),RW.cons.cost);S.cons=S.turnN||1;V2R.brk.push({n:RW.cons.cost,team:S.team});V2R.key=null;
+function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;R.splice(Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),RW.cons.cost);S.cons=S.turnN||1;voice('cons',t);V2R.brk.push({n:RW.cons.cost,team:S.team});V2R.key=null;
   flashes.push({x:t.x,y:t.y-14,r:60,c:[255,216,120],life:.45,max:.45,i:.8});for(let i=0;i<14;i++)parts.push({k:'mote',x:t.x+rnd(-9,9),y:t.y-rnd(2,30),vx:rnd(-14,14),vy:rnd(-60,-14),life:rnd(.5,1.1),max:1.1,col:i%2?'#ffd84a':'#fff6dc'});sfx('relbell');return true}
 const consOn=()=>!!S.cons&&S.cons===(S.turnN||1);
 function consDmg(t,d){const a=S.active;return consOn()&&a&&a!==t&&!HBY&&S.phase!=='event'&&!S.mir?Math.max(1,Math.round(d*RW.cons.dmg)):d}
@@ -8672,7 +8679,13 @@ function roseChoir(n,all){if(!AC||!MUS.started||!MUS.bat||!MUS.comp)return;const
 function roseGlowSprite(col){const k='gl'+col;if(V2.img[k])return V2.img[k];const c=mk(64,64),g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,`rgba(${col},.95)`);r.addColorStop(.3,`rgba(${col},.42)`);r.addColorStop(1,`rgba(${col},0)`);g.fillStyle=r;g.fillRect(0,0,64,64);return V2.img[k]=c}
 function mirStrip(){if(V2.img.strip)return V2.img.strip;const c=mk(64,1),g=c.getContext('2d'),r=g.createLinearGradient(0,0,64,0);for(const[p,q]of[[0,'255,90,20,0'],[.22,'255,110,30,.28'],[.36,'255,170,60,.75'],[.44,'255,240,200,1'],[.56,'255,240,200,1'],[.64,'255,170,60,.75'],[.78,'255,110,30,.28'],[1,'255,90,20,0']])r.addColorStop(p,`rgba(${q})`);g.fillStyle=r;g.fillRect(0,0,64,1);
   const s=mk(16,96),h=s.getContext('2d');for(let i=0;i<26;i++){h.fillStyle=i%3?'rgba(255,214,130,.5)':'rgba(255,255,240,.85)';h.fillRect(v2h(i,1)*16|0,v2h(i,2)*96|0,1,6+v2h(i,3)*20|0)}V2.img.streak=s;return V2.img.strip=c}
-function mirDraw(){const M=S.mir;for(const b of V2R.beams||[]){b.t+=FRAME_DT||.016;const a=1-b.t/.75;if(a<=0)continue;ctx.globalCompositeOperation='lighter';ctx.lineCap='round';for(const[w,c]of[[9*a+1,`rgba(30,190,220,${.35*a})`],[4*a+.8,`rgba(110,245,255,${.7*a})`],[1.4,`rgba(240,255,255,${a})`]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(b.x0,b.y0);ctx.lineTo(b.x1,b.y1);ctx.stroke()}ctx.lineCap='butt';ctx.globalCompositeOperation='source-over'}
+/* the big ones are drawn small, one pixel to a world px, and laid over the field on its own grid: same grain as everything they fall on */
+let MIRL=null;function mirDraw(){const M=S.mir,B=V2R.beams&&V2R.beams.length;if(!M&&!B)return;const c=MIRL||(MIRL=mk(1,1)),w=Math.ceil(cw/scale)+18,h=Math.ceil(ch/scale)+18,ox=Math.floor(cam.x)-8,oy=Math.floor(cam.y)-8,old=ctx;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.setTransform(1,0,0,1,-ox,-oy);
+  ctx=g;try{mirDraw0()}finally{ctx=old}ctx.save();const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;if(!M||M.k!==2)ctx.globalCompositeOperation='lighter';ctx.drawImage(c,ox,oy);ctx.imageSmoothingEnabled=sm;ctx.restore()}
+// a ring or a line in blocks
+function pxArc(x,y,rx,ry,a0,a1,z,c){const n=Math.max(4,Math.round(Math.abs(a1-a0)*Math.max(rx,ry)/z*.95));ctx.fillStyle=c;for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;ctx.fillRect(Math.round(x+Math.cos(a)*rx-z/2),Math.round(y+Math.sin(a)*ry-z/2),z,z)}}
+function pxLine(x0,y0,x1,y1,z,c,on=1,off=0){const L=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.round(L/z)),k=on+off;ctx.fillStyle=c;for(let i=0;i<=n;i++)if(!off||i%k<on)ctx.fillRect(Math.round(x0+(x1-x0)*i/n-z/2),Math.round(y0+(y1-y0)*i/n-z/2),z,z)}
+function mirDraw0(){const M=S.mir;for(const b of V2R.beams||[]){b.t+=FRAME_DT||.016;const a=1-b.t/.75;if(a<=0)continue;ctx.globalCompositeOperation='lighter';ctx.lineCap='round';for(const[w,c]of[[9*a+1,`rgba(30,190,220,${.35*a})`],[4*a+.8,`rgba(110,245,255,${.7*a})`],[1.4,`rgba(240,255,255,${a})`]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(b.x0,b.y0);ctx.lineTo(b.x1,b.y1);ctx.stroke()}ctx.lineCap='butt';ctx.globalCompositeOperation='source-over'}
   if(V2R.beams)V2R.beams=V2R.beams.filter(b=>b.t<.75);
   if(!M)return;const top=Math.min(cam.y-40,-40),sm=ctx.imageSmoothingEnabled;
   if(M.k===0){const u=M.t-PILLAR.build,st=mirStrip();ctx.globalCompositeOperation='lighter';
@@ -8682,31 +8695,39 @@ function mirDraw(){const M=S.mir;for(const b of V2R.beams||[]){b.t+=FRAME_DT||.0
       ctx.globalAlpha=out;const f=95+8*Math.sin(time*23);ctx.drawImage(roseGlowSprite('255,190,90'),M.x-f/2,y-f*.62,f,f)}
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   else if(M.k===1){ctx.globalCompositeOperation='lighter';const a=Math.min(1,M.t/CHORUS.gather);for(const o of troopers)if(o.alive&&o.team===1){ctx.globalAlpha=.7*a;ctx.drawImage(roseGlowSprite('63,243,255'),o.x-26*a,o.y-14-26*a,52*a,52*a)}ctx.globalAlpha=.9;const r=(M.done?0:26)*(1.15-.3*Math.sin(time*9)*.5)*a;ctx.drawImage(roseGlowSprite('120,250,255'),M.x-r,M.y-r,r*2,r*2);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
-  else if(M.k===2){const a=Math.min(1,M.t/.6)*(M.done?Math.max(0,1-(M.t-MAW.crack-MAW.pull)/.8):1);if(a>0){const R=Math.max(.5,38*a+3*Math.sin(time*11)*a);ctx.save();ctx.translate(M.x,M.y-4);
-      ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.75*a;ctx.drawImage(roseGlowSprite('110,220,70'),-R*2.3,-R*2.3,R*4.6,R*4.6);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='#030604';ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fill();
-      ctx.fillStyle='#b9c08c';for(let i=0;i<14;i++){const q=i*.4488+time*.9,l=R*(.52+.16*Math.sin(time*7+i*2));ctx.beginPath();ctx.moveTo(Math.cos(q-.17)*R*1.05,Math.sin(q-.17)*R*1.05);ctx.lineTo(Math.cos(q+.17)*R*1.05,Math.sin(q+.17)*R*1.05);ctx.lineTo(Math.cos(q)*l,Math.sin(q)*l);ctx.fill()}
-      ctx.strokeStyle='#97eb6a';ctx.lineWidth=1.6;for(let i=0;i<3;i++){const rr=R*(2.9-((time*1.6+i*.8)%2.4)*.8);if(rr<R)continue;ctx.globalAlpha=.55*a*(1-(rr/R-1)/2);ctx.beginPath();ctx.arc(0,0,rr,time*3+i*2,time*3+i*2+4.2);ctx.stroke()}ctx.restore()}}
+  else if(M.k===2){const a=Math.min(1,M.t/.6)*(M.done?Math.max(0,1-(M.t-MAW.crack-MAW.pull)/.8):1);if(a>0)mawDraw(M.x,M.y-4,a)}
   else{const a=Math.min(1,M.t*2)*Math.max(0,1-Math.max(0,M.t-1)/.5),o=troopers[M.who]&&troopers[M.who].alive?troopers[M.who]:troopers[M.i];ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.8*a;ctx.drawImage(mirStrip(),o.x-16,top,32,o.y-top+4);ctx.drawImage(roseGlowSprite('255,216,110'),o.x-60,o.y-74,120,120);ctx.globalAlpha=a;ctx.strokeStyle='#ffe9a8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(o.x,o.y-36,13,4,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
 function mirAim(col){const T=S.target,k=S.team,c=MIR[k].c,x=T.x,s=1/scale;let y=surf(x);if(k){const near=troopers.filter(o=>o.alive&&foe(o.team,k)&&Math.abs(o.x-x)<30&&(!T.y||T.y<30||Math.abs(o.y-T.y)<90)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(near)y=near.y-(k===1?11:0);else if(k===1&&T.y>30)y=Math.min(T.y,sump-8)}
-  ctx.save();ctx.strokeStyle=`rgba(${c},.9)`;ctx.lineWidth=1.4;
-  if(k===0){ctx.globalAlpha=.55;ctx.drawImage(mirStrip(),x-5,cam.y-20,10,y-cam.y+20);ctx.globalAlpha=1;for(const d of[-1,1]){ctx.beginPath();ctx.moveTo(x+d*24,y-16);ctx.lineTo(x+d*31,y-11);ctx.lineTo(x+d*24,y-6);ctx.stroke()}}
-  if(k===1)for(const o of troopers)if(o.alive&&o.team===1){ctx.globalAlpha=.4;ctx.setLineDash([3,6]);ctx.beginPath();ctx.moveTo(o.x,o.y-14);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
-  if(k===2){ctx.globalAlpha=.35;ctx.setLineDash([4,7]);ctx.beginPath();ctx.arc(x,y,MAW.R*.7,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
-  ctx.beginPath();ctx.arc(x,y,12,0,6.283);ctx.moveTo(x-18,y);ctx.lineTo(x-8,y);ctx.moveTo(x+8,y);ctx.lineTo(x+18,y);ctx.moveTo(x,y-18);ctx.lineTo(x,y-8);ctx.stroke();ctx.restore()}
+  const C=`rgba(${c},.9)`,z=Math.max(1,Math.round(1.6/scale));ctx.save();
+  if(k===0){ctx.globalAlpha=.5;ctx.drawImage(mirStrip(),x-5,cam.y-20,10,y-cam.y+20);ctx.globalAlpha=1;for(const d of[-1,1])for(let i=-3;i<=3;i++){ctx.fillStyle=C;ctx.fillRect(Math.round(x+d*(29-Math.abs(i))),Math.round(y-11+i),2,1)}}
+  if(k===1)for(const o of troopers)if(o.alive&&o.team===1){ctx.globalAlpha=.45;pxLine(o.x,o.y-14,x,y,z,C,2,3);ctx.globalAlpha=1}
+  if(k===2){ctx.globalAlpha=.45;const R=MAW.R*.7,n=44;for(let i=0;i<n;i++)if(i%2)pxArc(x,y,R,R,i/n*6.283+time*.2,(i+.8)/n*6.283+time*.2,z,C);ctx.globalAlpha=1}
+  pxArc(x,y,12,12,0,6.283,z,C);for(const[u,v]of[[-1,0],[1,0],[0,-1],[0,1]])pxLine(x+u*8,y+v*8,x+u*17,y+v*17,z,C);ctx.restore()}
 /* the ring that closes on the shell as it reaches the top of its arc */
 function amenDraw(){for(const p of projs){if(p.am===0&&!isCPU()){const u=Math.abs(p.vy)/G,inW=amenIn(p)===0&&p.age>.08,r=5.5+Math.min(46,u*62),a=u>.75?0:Math.min(.95,(1-u/.75)*1.1);if(a<=0)continue;
-      ctx.strokeStyle=inW?'#fff3cf':'#e2b04a';ctx.globalAlpha=inW?1:a*.8;ctx.lineWidth=(inW?2.4:1.3)/Math.max(.7,Math.min(1.4,scale));ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+      ctx.globalAlpha=inW?1:a*.85;pxArc(p.x,p.y,r,r,0,6.283,inW?2:1,inW?'#fff3cf':'#e2b04a');ctx.globalAlpha=1;
       if(!coarse&&amenLearnt()<3){const k=keyName(KEYS.fire&&KEYS.fire[0]||'Space'),s=1/scale;ctx.font=`600 ${12*s}px "Chakra Petch",monospace`;const w=ctx.measureText(k).width+12*s,y=p.y+(r+18*s);ctx.fillStyle='#07090f';ctx.fillRect(p.x-w/2-1.5*s,y-13*s,w+3*s,20*s);ctx.fillStyle=inW?'#ffe9a8':'#c9cedb';ctx.fillRect(p.x-w/2,y-11.5*s,w,17*s);ctx.fillStyle='#10131b';ctx.textAlign='center';ctx.fillText(k,p.x,y+1.5*s)}}
-    if(p.bl){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.85;ctx.drawImage(roseGlowSprite('255,205,110'),p.x-17,p.y-17,34,34);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.strokeStyle='#ffe9a8';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(p.x,p.y-9,6.5,2.1,0,0,6.283);ctx.stroke()}}
+    if(p.bl){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.85;ctx.drawImage(roseGlowSprite('255,205,110'),p.x-17,p.y-17,34,34);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';pxArc(p.x,p.y-9,6.5,2.1,0,6.283,1,'#ffe9a8')}}
   if(consOn()&&S.active&&S.active.alive&&S.phase==='aim'){const t=S.active;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5+.14*Math.sin(time*5);ctx.drawImage(roseGlowSprite('255,205,110'),t.x-26,t.y-40,52,52);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
-  const A=V2R.amen;if(A){if(!A.s){A.s=1;if(A.ok){buzz(14);amenLearnt(1);roseNote(8);if(AC&&soundOn())bellSmall()}else sfx('clink')}A.t+=FRAME_DT||.016;const u=A.t/.5;if(u>=1)V2R.amen=null;else if(A.ok){ctx.strokeStyle=`rgba(255,233,168,${1-u})`;ctx.lineWidth=2.5*(1-u)+.5;ctx.beginPath();ctx.arc(A.x,A.y,8+58*u,0,6.283);ctx.stroke();for(let i=0;i<8;i++){const q=i*.785,r0=12+40*u,r1=r0+13*(1-u);ctx.beginPath();ctx.moveTo(A.x+Math.cos(q)*r0,A.y+Math.sin(q)*r0);ctx.lineTo(A.x+Math.cos(q)*r1,A.y+Math.sin(q)*r1);ctx.stroke()}}
-      else{ctx.strokeStyle=`rgba(154,160,171,${.8*(1-u)})`;ctx.lineWidth=1.2;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(A.x,A.y+u*14,16,i*1.57+u,i*1.57+.9+u);ctx.stroke()}}}}
+  const A=V2R.amen;if(A){if(!A.s){A.s=1;if(A.ok){buzz(14);amenLearnt(1);roseNote(8);if(AC&&soundOn())bellSmall()}else sfx('clink')}A.t+=FRAME_DT||.016;const u=A.t/.5;if(u>=1)V2R.amen=null;else if(A.ok){const C=`rgba(255,233,168,${(1-u).toFixed(2)})`,z=u<.4?2:1;pxArc(A.x,A.y,8+58*u,8+58*u,0,6.283,z,C);for(let i=0;i<8;i++){const q=i*.785,r0=12+40*u,r1=r0+13*(1-u);pxLine(A.x+Math.cos(q)*r0,A.y+Math.sin(q)*r0,A.x+Math.cos(q)*r1,A.y+Math.sin(q)*r1,z,C)}}
+      else for(let i=0;i<4;i++)pxArc(A.x,A.y+u*14,16,16,i*1.57+u,i*1.57+.9+u,1,`rgba(154,160,171,${(.8*(1-u)).toFixed(2)})`)}}
 let amenN=null;function amenLearnt(add){if(amenN===null){try{amenN=+localStorage.getItem('gs2-amen')||0}catch(e){amenN=0}}if(add&&amenN<3){amenN++;try{localStorage.setItem('gs2-amen',amenN)}catch(e){}}return amenN}
 function bellSmall(){const t=AC.currentTime;for(const[k,a,d]of[[1,.16,2.2],[2.01,.08,1.6],[2.42,.06,1.2],[3.01,.05,1],[4.2,.03,.7]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=311*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.005);g.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(g).connect(bus());o.start(t);o.stop(t+d+.05)}}
 function roseGlassSfx(){if(!AC||!soundOn())return;noise(.5,5200,.45,'highpass');noise(.12,2400,.5,'bandpass');const t=AC.currentTime;for(let i=0;i<16;i++){const o=AC.createOscillator(),g=AC.createGain(),s=t+.02+RR()*.7,f=1800+RR()*5200;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.035,s+.003);g.gain.exponentialRampToValueAtTime(.0004,s+.12+RR()*.3);o.connect(g).connect(bus());o.start(s);o.stop(s+.5)}}
 /* (2.0) how far to pull the camera back so a shell and where it will land are both on screen: 1 = not at all */
 function shotFit(){if(!projs.length||S.train||S.phase==='title'||S.phase==='over')return 1;const p=projs[projs.length-1];if(p.rest||p.imp!==undefined)return 1;const L=shotLand(p),b=baseScale*S.zoom;
   const x1=L?L[0]:p.x,y1=L?L[1]:p.y,w=Math.abs(x1-p.x)+190,h=Math.abs(y1-p.y)+210;return clamp(Math.min(cw/(w*b),(ch-150)/(h*b)),.5,1)}
+
+/* the Maw, a cell at a time: a throat, two rows of teeth grinding opposite ways, a wet lip, and what it's dragging in, turning */
+let MAWC=null;function mawDraw(x,y,a){const Z=1.5,N=150,c=MAWC||(MAWC=mk(N,N)),g=c.getContext('2d'),im=g.createImageData(N,N),D=new Uint32Array(im.data.buffer),R=(40*a+2*Math.sin(time*9)*a)/Z,h=N/2,t=Math.floor(time*14)/14,C=(r,q,b,A=255)=>(A<<24|b<<16|q<<8|r)>>>0;
+  const B=[C(240,232,206),C(196,186,148),C(134,124,92),C(70,62,48)],lip=[C(54,20,26),C(96,32,38),C(150,52,54)],swirl=[C(18,40,22,200),C(44,96,40,190),C(110,190,84,180),C(200,255,150,170)];
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const dx=i+.5-h,dy=(j+.5-h)*1.06,r=Math.hypot(dx,dy);if(r>h-1)continue;const q=Math.atan2(dy,dx),e=R*(1+.05*Math.sin(q*5+t*2)+.04*Math.sin(q*9-t*3)),u=r/e;let k=0;
+    if(u<1){k=C(4,5,6);const tooth=(n,sp,o0,len,w)=>{const s=((q+t*sp)/6.2832*n%1+1)%1,d=Math.abs(s-.5)*2,L=len*(.78+.22*Math.sin(Math.floor((q+t*sp)/6.2832*n)*2.4)),v=(o0-u)/L;if(v<0||v>1||d>w*(1-v))return 0;const m=d/(w*(1-v)+.001);return m>.86?B[3]:s<.5?(v<.25?B[1]:B[0]):(v>.7?B[1]:B[2])};
+      const T=tooth(13,.7,.98,.46,.9);if(T)k=T;else{const T2=tooth(9,-1.1,.62,.34,.85);if(T2)k=T2;else if(u<.3+.05*Math.sin(t*8))k=((i+j)&1)&&u>.18?C(30,70,28):C(60,130,44)}if(u<.12)k=C(190,255,130)}
+    else if(u<1.13)k=lip[u<1.04?2:u<1.09?1:0];
+    else{const s=(((q+Math.log(r)*2.3-t*3.2)/2.0944)%1+1)%1,f=(1-(r-e*1.13)/(h-1-e*1.13))*a,z=s<.34?1-s/.34:0,b=((i&3)*4+(j&3)*7+(i>>1&1)*3)%16/16;if(z*f>b*.9)k=swirl[Math.min(3,(z*f*3.6)|0)]}
+    D[j*N+i]=k}
+  g.putImageData(im,0,0);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x-h*Z),Math.round(y-h*Z),N*Z,N*Z);ctx.imageSmoothingEnabled=sm}
 // END V2:rose
 
 
@@ -10239,7 +10260,7 @@ function fxPuff(r,k,st,fire){const key='p'+r+'_'+k+'_'+st+(fire||'');let c=FXB[k
     if(fire){const T=m*.9+(n-.5)*.5+.75-st*.3;g.fillStyle=C[T>1.02?0:T>.8?1:T>.56?2:T>.34?3:4]}else g.fillStyle=C[ly>.38?0:ly>-.02?1:ly>-.42?2:3];g.fillRect(x,y,1,1)}
   return FXB[key]=c}
 const FXL=[];
-function fxBoom(x,y,r,o){if(r<10)return;const ramp=o.am?'arc':o.fx||(o.hot?'cyan':o.big?'acid':'fire');const N=r<20?48:r<32?72:r<58?112:r<95?168:128;FXL.push({x,y,t:0,d:o.big?1.05:r<20?.42:r<58?.62:.8,B:fxBoomBake(N,ramp,ramp==='fire'?FXK.n++%2+1:1),r,ramp});if(FXL.length>24)FXL.shift();
+function fxBoom(x,y,r,o){if(r<10)return;const ramp=o.am?'arc':o.fx||(o.hot?'cyan':o.big?'acid':'fire');const N=r<20?48:r<32?72:r<58?112:r<95?168:128;FXL.push({x,y,t:0,fl:RR()<.5?-1:1,z:.9+RR()*.24,d:(o.big?1.05:r<20?.42:r<58?.62:.8)*(.88+RR()*.26),B:fxBoomBake(N,ramp,ramp==='fire'?FXK.n++%(N<150?3:2)+1:1),r,ramp});if(FXL.length>24)FXL.shift();
   {const dx=cw/2-(x-cam.x)*scale,dy=ch/2-(y-cam.y)*scale,d=Math.hypot(dx,dy)||1,v=Math.min(13,r*.16);FXK.dx+=dx/d*v;FXK.dy+=dy/d*v}}
 const FXK={dx:0,dy:0,n:0};
 /* the view is knocked away from a blast and swings back: a shove, on top of the shake */
@@ -10248,15 +10269,17 @@ function fxKick(dt){const k=Math.exp(-dt*11);FXK.dx*=k;FXK.dy*=k;return reduce?[
 function fxSmoke(p,a){const r=Math.max(2,Math.min(26,Math.round(p.s))),k=p.c<60?0:p.c<88?1:2,st=a>.62?0:a>.42?1:a>.22?2:3;const c=fxPuff(r>12?r-r%2:r,k,st);ctx.drawImage(c,Math.round(p.x-c.width/2),Math.round(p.y-c.height/2))}
 function fxFire(p,a){const r=Math.max(2,Math.min(20,Math.round(p.s*.92))),st=a>.7?0:a>.45?1:a>.22?2:3;const c=fxPuff(r>10?r-r%2:r,0,st,p.hot?'cyan':'fire');ctx.drawImage(c,Math.round(p.x-c.width/2),Math.round(p.y-c.height/2))}
 function fxBooms(){const dt=FRAME_DT||.016;for(let i=FXL.length-1;i>=0;i--){const e=FXL[i];e.t+=S.hitstop>0?dt*.15:S.slow?dt*.45:dt;const u=e.t/e.d;if(u>=1){FXL.splice(i,1);continue}const f=Math.min(e.B.F-1,u*e.B.F|0),N=e.B.N,s=e.r>=95?2:1;
-      if(f<11)ctx.drawImage(e.B.c,f*N,0,N,N,Math.round(e.x-N*s/2),Math.round(e.y-N*s/2),N*s,N*s)}}
-function fxBoomSmoke(){for(const e of FXL){const u=e.t/e.d,f=Math.min(e.B.F-1,u*e.B.F|0),N=e.B.N,s=e.r>=95?2:1;if(f>=11)ctx.drawImage(e.B.c,f*N,0,N,N,Math.round(e.x-N*s/2),Math.round(e.y-N*s/2),N*s,N*s)}}
+      if(f<11)fxPutBoom(e,f,N,s)}}
+// no two alike: mirrored or not, a little bigger or smaller, quicker or slower
+function fxPutBoom(e,f,N,s){const w=Math.round(N*s*(e.z||1));if(e.fl<0){ctx.save();ctx.translate(Math.round(e.x),0);ctx.scale(-1,1);ctx.drawImage(e.B.c,f*N,0,N,N,-(w>>1),Math.round(e.y-w/2),w,w);ctx.restore()}else ctx.drawImage(e.B.c,f*N,0,N,N,Math.round(e.x)-(w>>1),Math.round(e.y-w/2),w,w)}
+function fxBoomSmoke(){for(const e of FXL){const u=e.t/e.d,f=Math.min(e.B.F-1,u*e.B.F|0),N=e.B.N,s=e.r>=95?2:1;if(f>=11){ctx.globalAlpha=.7;fxPutBoom(e,f,N,s);ctx.globalAlpha=1}}}
 /* the shock: a stepped ring of short dashes rather than a thin perfect circle */
 function fxRing(p,a){const r=p.r*(1-a*.7),n=Math.max(12,Math.min(220,r*(a>.5?2.6:1.5)|0)),w=a>.66?3:a>.33?2:1,c=p.col||[255,240,210];ctx.fillStyle=rgba(c,Math.min(1,a*1.25));for(let i=0;i<n;i++){if(a<.6&&v2h(i/3|0,p.r|0,3)>a*1.6)continue;const q=i/n*6.283,x=Math.round(p.x+Math.cos(q)*r),y=Math.round(p.y+Math.sin(q)*r);ctx.fillRect(x-w/2,y-w/2,w,w)}}
 /* muzzle: a four-point star for two frames */
 const FXM=[];function fxMuzzle(x,y,col){FXM.push({x,y,t:0,a:S.active?Math.atan2(...aimVec(S.active).slice(0,2).reverse()):0,c:col})}
 function fxMuzzles(){for(let i=FXM.length-1;i>=0;i--){const m=FXM[i];m.t+=FRAME_DT||.016;if(m.t>.09){FXM.splice(i,1);continue}const L=m.t<.045?17:10;ctx.save();ctx.translate(Math.round(m.x),Math.round(m.y));for(const[l,w,k]of[[L,3,'#ffae2e'],[L*.7,2,'#fff3cf']]){ctx.fillStyle=k;for(let d=0;d<l;d++){const h=Math.max(1,w*(1-d/l)*2|0);ctx.fillRect(Math.round(Math.cos(m.a)*d)-h/2,Math.round(Math.sin(m.a)*d)-h/2,h,h)}for(const s of[-1,1])for(let d=0;d<l*.45;d++)ctx.fillRect(Math.round(-Math.sin(m.a)*d*s),Math.round(Math.cos(m.a)*d*s),w>2?2:1,w>2?2:1)}ctx.fillRect(-2,-2,4,4);ctx.restore()}}
 /* baked a size at a time while the title is up, so the first shot of a battle never hitches */
-{const J=[];for(const N of[48,72,112,168])for(const v of[1,2])J.push([N,'fire',v]);for(const[N,r]of[[72,'arc'],[168,'arc'],[72,'cyan'],[112,'cyan'],[128,'acid']])J.push([N,r,1]);
+{const J=[];for(const N of[48,72,112,168])for(const v of N<150?[1,2,3]:[1,2])J.push([N,'fire',v]);for(const[N,r]of[[72,'arc'],[168,'arc'],[72,'cyan'],[112,'cyan'],[128,'acid']])J.push([N,r,1]);
   const go=()=>{const j=J.shift();if(!j)return;fxBoomBake(...j);setTimeout(go,90)};setTimeout(go,900)}
 // END V2:fx
 
@@ -10265,7 +10288,7 @@ function fxMuzzles(){for(let i=FXM.length-1;i>=0;i--){const m=FXM[i];m.t+=FRAME_
 /* ==== VOICES: the squad talks, a little ====
    Draw-only. The sim calls voice(); nothing here is state, and lines are picked with RR so no two devices need agree.
    Rare on purpose: VOICE.gap seconds apart at least, and most chances are passed up (VOICE.odds). */
-const VOICE={gap:9,odds:{miss:.4,kill:.3,drown:.45,fell:.75,ff:.8,hurt:.45,last:1,floor:.8,idle:1,back:1,full:.7,multi:.8},hold:2.6,cps:34};
+const VOICE={gap:9,odds:{miss:.4,kill:.3,drown:.45,fell:.75,ff:.8,hurt:.45,last:1,floor:.8,idle:1,back:1,full:.7,multi:.8,cons:.6},hold:2.6,cps:34};
 const LINES={
   miss:['Wind.','Ranging shot.','Nobody saw that.','That was a warning.','It pulls left.','I meant that.'],
   kill:['Next.','Sit down.','One less.','Stay down this time.','Sleep.'],
@@ -10278,10 +10301,54 @@ const LINES={
   floor:['How many stairs is it?','Water\u2019s higher than yesterday.','Smells like a church.','Who\u2019s counting floors?','Listen. No birds.','I don\u2019t like the quiet.'],
   idle:['Any time.','We\u2019re all waiting.','Take the shot.'],
   back:['How long was I out?','I saw the bottom.','You came back for me.'],
-  full:['Look up.','It\u2019s whole again.']};
+  full:['Look up.','It\u2019s whole again.'],
+  cons:['Make it count.','Worth the glass.']};
+/* and what only they would say. Three times in four a trooper reaches for one of their own.
+   Ash Legion: old soldiers, tired, dry. Neon Choir: everything is music. The Hollow: already dead, unbothered. Halo Guard: proud, sorry, both at once */
+const FLINES=[
+ {miss:['Drop two. Again.','Barrel\u2019s cold.','In my day that hit.','Check the sights. Check them again.'],
+  kill:['Carry on.','That\u2019s how it\u2019s done.','Wipe that down after.','Forty years of practice.'],
+  drown:['Boots and all.','Should\u2019ve stayed on the wall.','The ward keeps its own.'],
+  multi:['One shell. Count them.','Write that in the book.','Saves ammunition.'],
+  fell:['{n} had the next watch. I\u2019ll take it.','Good trooper, {n}. Terrible cook.','Close the line. {n} is down.'],
+  ff:['That goes on my record.','{n} will hear about this from me.'],
+  hurt:['Had worse at breakfast.','Strap it. Move.','That\u2019s my good coat.'],
+  last:['The Legion is still here.','One\u2019s enough to hold a door.'],
+  floor:['My father fought on this stair.','Same mud. Higher up.','Boots dry? Good. Won\u2019t last.','They used to ring this bell for us.'],
+  idle:['Orders?','Knees are going, sir.'],back:['Did I miss roll call?','Put me back on the wall.'],full:['Now they\u2019ll hear it in the ward.','Steady. Then all of it.'],cons:['Bless it and load it.']},
+ {miss:['Flat.','Half a tone wide.','From the top.','Rest. Two. Three.'],
+  kill:['And hold.','That was the low note.','Encore.','Resolved.'],
+  drown:['They went under on the beat.','Listen to the bubbles. In key.','Fade out.'],
+  multi:['Harmony.','That\u2019s a chord.','Everyone came in together.'],
+  fell:['We\u2019re missing a tenor.','Leave a rest where {n} was.','{n} never could hold a note. I\u2019ll hold this one.'],
+  ff:['Wrong page. Sorry, {n}.','{n} was standing on my cue.'],
+  hurt:['I can still sing.','Something\u2019s out of tune in here.','Ringing. Lovely ringing.'],
+  last:['Solo, then.','I know everyone\u2019s parts.'],
+  floor:['Hear that? Three seconds of echo.','The whole stair is humming.','Who\u2019s singing upstairs?','Good room. Wasted on them.'],
+  idle:['On your breath.','I\u2019m holding this note for you.'],back:['It\u2019s very quiet down there.','I kept the tune.'],full:['Every pane is singing.','Full voice.'],cons:['Bring it up a fifth.']},
+ {miss:['It will get there.','I saw it land. Yesterday.','Close enough to be cold.','They have so little time to dodge.'],
+  kill:['Welcome.','See? It\u2019s nothing.','You\u2019ll like it here.','That one was already gone.'],
+  drown:['I left something down there. Say hello.','Breathe in. It\u2019s easier.','Home, for some.'],
+  multi:['Bring your friends.','A full pew.','They\u2019ll have company.'],
+  fell:['{n} again.','{n} will be back. Or won\u2019t notice.','Save {n} a place. Any place.'],
+  ff:['{n} didn\u2019t mind.','We were going to lose {n} anyway.'],
+  hurt:['Is that mine? Keep it.','Nothing important was in there.','I don\u2019t bleed. I leak.'],
+  last:['It was always going to be me.','Finally. Quiet.'],
+  floor:['I died on this floor.','The stairs remember me.','Somebody is counting us. Backwards.','They\u2019re not upstairs. They\u2019re under the stairs.'],
+  idle:['We have forever. They don\u2019t.','Is it still today?'],back:['Oh. This again.','It was just getting comfortable.'],full:['It\u2019s looking at us.','Everything goes back in.'],cons:['Give it a little of us.']},
+ {miss:['I am ashamed of that.','The light was in my eyes.','Forgive the wall.','Pride. That was pride.'],
+  kill:['Go clean.','I\u2019ll light one for them.','Kneel next time.','Beautifully done, if I say so.'],
+  drown:['Baptism. Late, but valid.','The water takes all kinds.','May they float better than they fought.'],
+  multi:['A congregation.','Mass, by the look of it.','I shall try to be humble about that.'],
+  fell:['{n} goes up ahead of us.','Polish {n}\u2019s halo. Properly.','I should have been faster, {n}.'],
+  ff:['I\u2019ll take the lash for that. Sorry, {n}.','{n}, forgive me. Loudly, please.'],
+  hurt:['It\u2019s only gilding.','Good. I\u2019d earned one.','Mind the finish.'],
+  last:['Then I\u2019ll shine for four.','Gabriel, one more. Send me one more.'],
+  floor:['They\u2019ve let the brass go.','Holy ground. Mostly.','Heads up. Backs straight. It\u2019s a church.','We used to keep this place lit.'],
+  idle:['Patience is on the list.','I am posing. Hurry.'],back:['They sent me back. Too vain.','There was a queue.'],full:['Now they\u2019ll see it from the harbour.','Let it all in.'],cons:['Bow your heads. Then duck.']}];
 const VOX={now:[],last:-99,used:{},turn:-1,shot:0,idle:0};
 function voice(k,t,name){if(!t||!t.alive||t.risen||t.gk||S.train||S.phase==='title'||VOX.now.length)return;if(time-VOX.last<VOICE.gap&&time>=VOX.last&&k!=='fell'&&k!=='last')return;if(RR()>(VOICE.odds[k]||.4))return;
-  let L=LINES[k].filter(l=>!VOX.used[l]);if(!L.length){for(const l of LINES[k])VOX.used[l]=0;L=LINES[k]}const l=L[RR()*L.length|0];VOX.used[l]=1;VOX.last=time;VOX.now=[{t,s:l.replace('{n}',name||''),at:time+(k==='fell'?1.5:.5),k}]}
+  const own=FLINES[t.team]&&FLINES[t.team][k],P=own&&RR()<.75?own:LINES[k];let L=P.filter(l=>!VOX.used[l]);if(!L.length){for(const l of P)VOX.used[l]=0;L=P}const l=L[RR()*L.length|0];VOX.used[l]=1;VOX.last=time;VOX.now=[{t,s:l.replace('{n}',name||''),at:time+(k==='fell'?1.5:.5),k}]}
 const voicePal=(t,not)=>{const L=troopers.filter(o=>o.alive&&o.team===t.team&&o!==t&&o!==not&&!o.risen);return L.length?L[RR()*L.length|0]:null};
 function voiceKill(t,aby){const a=S.active,multi=a&&a.alive&&!a.risen&&foe(a.team,t.team)&&S.feat&&S.feat.n===S.turnN&&S.feat.k>=2;if(multi&&VOX.now.length&&VOX.now[0].k==='fell')VOX.now=[];/* on a multi-kill the shooter gets the line */if(!t.risen&&!multi){const p=voicePal(t);if(p){const left=troopers.filter(o=>o.alive&&o.team===t.team).length;if(a&&a.team===t.team&&a!==t&&a.alive)voice('ff',a,t.name);else if(left===1)voice('last',p,t.name);else voice('fell',p,t.name)}}
   if(a&&a.alive&&foe(a.team,t.team)&&!a.risen){const n=S.feat&&S.feat.n===S.turnN?S.feat.k:1;voice(n>=2?'multi':aby?'drown':'kill',a)}}
@@ -10290,9 +10357,14 @@ function voiceTurn(){VOX.shot=0;VOX.idle=0;const a=S.active;if(a&&!a.risen&&S.cf
 function voiceTurnEnd(){const a=S.active,st=S.stats;if(a&&a.alive&&!a.risen&&S.fired&&st&&st.turn===0&&!isCPU()&&['shell','grenade'].includes((WP[a.atk]||{}).kind))voice('miss',a)}
 function voiceDraw(s){if(S.phase==='aim'&&!S.armed&&!isCPU()&&S.active){VOX.idle+=FRAME_DT||0;if(VOX.idle>24){VOX.idle=-60;voice('idle',voicePal(S.active)||S.active)}}
   for(const v of VOX.now){const u=time-v.at;if(u<0)continue;if(!v.t.alive||u>VOICE.hold+v.s.length/VOICE.cps){VOX.now=[];return}
-    const n=Math.min(v.s.length,Math.ceil(u*VOICE.cps)),f=Math.min(1,(VOICE.hold+v.s.length/VOICE.cps-u)*3);ctx.font=`600 ${13*s}px "Chakra Petch",monospace`;const w=ctx.measureText(v.s).width+16*s,h=22*s,tx=v.t.x,x=clamp(tx,cam.x+w/2+8*s,Math.max(cam.x+w/2+8*s,cam.x+cw*s-w/2-8*s)),y=clamp(v.t.y-(v.t.bh?v.t.bh+12:30)-32*s,cam.y+(coarse?190:210)*s,cam.y+ch*s-150*s);if(tx<cam.x-40||tx>cam.x+cw*s+40)continue;
-    ctx.globalAlpha=f;ctx.fillStyle='#07090f';ctx.fillRect(x-w/2-1.5*s,y-h-1.5*s,w+3*s,h+3*s);ctx.fillStyle='#e6e4de';ctx.fillRect(x-w/2,y-h,w,h);ctx.beginPath();{const q=clamp(tx,x-w/2+8*s,x+w/2-8*s);ctx.moveTo(q-5*s,y-.5*s);ctx.lineTo(q+5*s,y-.5*s);ctx.lineTo(q,y+6*s)}ctx.fill();
-    ctx.fillStyle='#10131b';ctx.textAlign='left';ctx.fillText(v.s.slice(0,n),x-w/2+8*s,y-h/2+4.6*s);ctx.textAlign='center';ctx.globalAlpha=1}}
+    const n=Math.min(v.s.length,Math.ceil(u*VOICE.cps)),f=Math.min(1,(VOICE.hold+v.s.length/VOICE.cps-u)*3);ctx.font=`600 ${14*s}px "Chakra Petch",monospace`;const w=ctx.measureText(v.s).width+18*s,h=24*s,q=2*s,tx=v.t.x+(v.t.face||1)*1.5,head=v.t.y-(v.t.bh?v.t.bh+4:27);if(tx<cam.x-20||tx>cam.x+cw*s+20||head<cam.y||head>cam.y+ch*s)continue;
+    // straight over their head, above the name. It goes with them. Only at the edge of the screen does the box lean in, and the tail still finds them;
+    // too close to the top, it sits beside the head instead
+    let x=clamp(tx,cam.x+w/2+8*s,Math.max(cam.x+w/2+8*s,cam.x+cw*s-w/2-8*s)),y=head-27*s,side=0;if(y-h<cam.y+(coarse?150:128)*s){side=tx+w+26*s<cam.x+cw*s?1:-1;x=tx+side*(w/2+16*s);y=head+h*.7}
+    ctx.globalAlpha=f;const bx=x-w/2,by=y-h,B=(c,o)=>{ctx.fillStyle=c;ctx.fillRect(bx-o+q,by-o,w+o*2-q*2,h+o*2);ctx.fillRect(bx-o,by-o+q,w+o*2,h+o*2-q*2)};B('#07090f',q);
+    const tq=clamp(tx,bx+10*s,bx+w-10*s),tail=(c,o)=>{ctx.fillStyle=c;if(side)for(let i=0;i<4;i++)ctx.fillRect((side>0?bx-(i+1)*q:bx+w+i*q),y-h/2-(4-i)*q/2-o,q,(4-i)*q+o*2);else for(let i=0;i<4;i++)ctx.fillRect(tq-(4-i)*q-o,y+i*q,(4-i)*2*q+o*2,q+o)};tail('#07090f',q);B('#e9e5da',0);tail('#e9e5da',0);
+    ctx.fillStyle=TEAM[v.t.team].col;ctx.fillRect(bx+q,by+h-q*1.5,w-q*2,q*.75);
+    ctx.fillStyle='#10131b';ctx.textAlign='left';ctx.fillText(v.s.slice(0,n),bx+9*s,y-h/2+4.4*s);ctx.textAlign='center';ctx.globalAlpha=1}}
 // END V2:voice
 
 
@@ -10366,9 +10438,9 @@ function groundEdge(){if(!GRK||NS.drowned||GEN_TPL==='shaft'||GEN_TPL==='room')r
    goes into the terrain's canvas and their relief into a height map the lit renderer reads the same way it reads the kit's */
 function groundRock(){if(!GRK||!ROCKS||GEN_TPL==='shaft'||typeof labArt==='undefined')return;const A=GRK.art.filter(k=>labArt.has(k)&&labArt.get(k).frames[0]&&labArt.get(k).frames[0].height).map(k=>{const a=labArt.get(k),f=a.frames[0];return{b:nsKitBright(f.body),h:litMaskedHeight(f.body,f.height),w:f.body.width/2,t:f.body.height/2}});if(!A.length)return;
   const sd=(S.seed|0)%9973,c=mk(W,H),h=mk(W,H),m=mk(W,H),g=c.getContext('2d'),q=h.getContext('2d'),n=m.getContext('2d'),im=n.createImageData(W,H),M=new Uint32Array(im.data.buffer),st=struct.width>1?sctx.getImageData(0,0,W,H).data:null,ca=carv.width>1?cctx.getImageData(0,0,W,H).data:null;let y0=H;
-  // the brick footings under a crag or a building are ground too, as long as they stand on it and they're wide: posts and piers stay as they are
-  if(st){const up=new Int16Array(W);for(let x=0;x<W;x++){let y=H-1;while(y>0&&!solid[y*W+x])y--;while(y>0&&solid[y*W+x])y--;up[x]=y}
-    for(let y=0;y<H;y++)for(let x=0;x<W;){if(st[(y*W+x)*4+3]<=60||!solid[y*W+x]){x++;continue}let e=x;while(e<W&&st[(y*W+e)*4+3]>60&&solid[y*W+e])e++;if(e-x>=44)for(let k=x;k<e;k++)if(y>up[k])st[(y*W+k)*4+3]=0;x=e}}
+  // the brick footings under a crag are ground too: masonry with bare rock right under it, as long as it's wide. Posts and piers stay as they are
+  if(st){const S2=i=>st[i*4+3]>60&&solid[i],foot=new Uint8Array(W*H);for(let x=0;x<W;x++)for(let y=H-1;y>0;y--){const p=y*W+x;if(S2(p)&&(y===H-1||foot[p+W]||(solid[p+W]&&!S2(p+W))))foot[p]=1}
+    for(let y=0;y<H;y++)for(let x=0;x<W;){if(!foot[y*W+x]){x++;continue}let e=x;while(e<W&&foot[y*W+e])e++;if(e-x>=44)for(let k=x;k<e;k++)st[(y*W+k)*4+3]=0;x=e}}
   for(let y=0,p=0;y<H;y++)for(let x=0;x<W;x++,p++)if(solid[p]&&!(st&&st[p*4+3]>60)&&!(ca&&ca[p*4+3]>60)){M[p]=0xffffffff;if(y<y0)y0=y}if(y0>=H)return;n.putImageData(im,0,0);
   let r=0;for(let y=y0-150;y<H+40;y+=GRK.row,r++){const o=v2h(r,sd)*GRK.step;for(let x=-160-o,i=0;x<W+40;i++){const a=A[Math.min(A.length-1,v2h(r,i,sd)*A.length|0)],yy=Math.round(y+(v2h(i,r,sd+5)-.5)*44),fl=v2h(i,r,sd+9)<.5,X=Math.round(x);
       for(const[G,s]of[[g,a.b],[q,a.h]]){G.save();if(fl){G.translate(X+a.w,yy);G.scale(-1,1)}else G.translate(X,yy);if(G===q){G.globalCompositeOperation='destination-out';G.drawImage(a.b,0,0,a.w,a.t);G.globalCompositeOperation='source-over'}G.drawImage(s,0,0,a.w,a.t);G.restore()}
@@ -10398,13 +10470,13 @@ function dressSky(dt,depth){dressPlan();const A=dressArt();for(const f of DR.bir
 function dressBarge(s,fade){const A=dressArt(),f=Math.sign(s.v),z=s.d?1.5:.85;ctx.save();ctx.translate(Math.round(s.x),Math.round(s.y+Math.sin(time*.6+s.ph)*2));ctx.scale(-f*z,z);ctx.imageSmoothingEnabled=false;if(s.d){ctx.globalAlpha=fade*.8;ctx.drawImage(A.beam,-34,5)}ctx.globalAlpha=fade;ctx.drawImage(A.barge,-12,-4);if((time*1.2+s.ph|0)%2){ctx.fillStyle=s.col;ctx.fillRect(-10,2,1,1);ctx.fillRect(9,2,1,1)}ctx.restore()}
 /* rings where something went in, and a short stepped plume */
 function dressRipple(x,y,k=1){if(DR.rip.length>24)DR.rip.shift();DR.rip.push({x,y,t:0,k})}
-function dressDraw(dt){dressPlan();const A=dressArt();
+function dressDraw(dt){dressPlan();const A=dressArt();dressTower();
   for(const s of DR.stands){if(!s.on)continue;if(!isSolid(s.x,s.y+1)||isSolid(s.x,s.y-3)){s.on=0;sparks(s.x,s.y-10,5);for(let i=0;i<6;i++)parts.push({k:'ember',x:s.x+(RR()-.5)*12,y:s.y-12,vx:(RR()-.5)*70,vy:-30-RR()*60,life:.4+RR()*.5,max:.9});continue}
     if(s.y>sump-1){if(s.wet!==1){s.wet=1}}ctx.save();ctx.translate(s.x-8.5,s.y-17);ctx.scale(.5,.5);ctx.imageSmoothingEnabled=false;ctx.drawImage(A.stand,0,0);if(!s.wet){const F=(NAVE.spr||naveSprites()).fl;A.wicks.forEach(([x,h],i)=>{const n=v2h(i,s.s,3)<.15;if(!n)ctx.drawImage(F[(Math.floor(time*7+i*1.7)+i)%3],x-3,11-h-13)})}ctx.restore()}
   for(const r of DR.rip)r.t+=dt;DR.rip=DR.rip.filter(r=>r.t<1.5);for(const r of DR.rip){const y=Math.round(Math.max(r.y,sump));
     for(let i=0;i<3;i++){const u=(r.t-i*.17)/1.1;if(u<=0||u>=1)continue;const w=(6+u*46)*r.k,a=(1-u)*(.85-i*.18),yy=y+1+i*2+Math.round(u*3);ctx.fillStyle=`rgba(190,232,245,${a.toFixed(2)})`;for(const s of[-1,1]){ctx.fillRect(Math.round(r.x+s*w-(s>0?7*r.k:0)),yy,7*r.k,1);ctx.fillRect(Math.round(r.x+s*w*.72-(s>0?5*r.k:0)),yy+1,5*r.k,1)}if(u<.35)ctx.fillRect(Math.round(r.x-w*.45),yy+2,w*.9,1)}
     if(r.t<.5){const u=r.t/.5,h=Math.round(Math.sin(u*Math.PI)*22*r.k);ctx.fillStyle='rgba(205,238,248,.8)';for(let j=0;j<h;j+=2){const w=Math.max(1,Math.round((1-j/h)*5*r.k));ctx.fillRect(Math.round(r.x-w/2),y-j-2,w,2)}ctx.fillStyle='rgba(120,180,205,.7)';ctx.fillRect(Math.round(r.x-7*r.k),y-1,14*r.k,2)}}}
-function dressLights(L){for(const s of DR.stands)if(s.on&&!s.wet)L.push({x:s.x,y:s.y-15,r:74,c:[255,178,92],i:.42+.05*Math.sin(time*7+s.x)+.03*Math.sin(time*13.7+s.x),h:.05})}
+function dressLights(L){towerLights(L);for(const s of DR.stands)if(s.on&&!s.wet)L.push({x:s.x,y:s.y-15,r:74,c:[255,178,92],i:.42+.05*Math.sin(time*7+s.x)+.03*Math.sin(time*13.7+s.x),h:.05})}
 
 /* ---- the wind ---- arrows that fill from the middle: one for a breath, five for a gale, and the number */
 const WIN_={cv:null,key:null};
@@ -10419,6 +10491,24 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){const url=(rows,p)=>{
   const D=['kkk.............','kwwkk...........','kwswwkk.........','.kwsswwkk.......','.kwsssswwkk.....','..kwsssddsk.....','..kwssddskk.....','...kwsdskgk.....','...kwdskggbk....','....kskggbkk....','....kkkgbkbbk...','......kbkkkbbk..','.......kk..kbrk.','............krrk','.............kk.'],H=D.map(r=>r.replace(/s/g,'m').replace(/d/g,'g'));
   const X=['kkkk.......kkkk','kwwk.......kwwk','kwkk.......kkwk','kkk.........kkk','...............','...............','......kkk......','......krk......','......kkk......','...............','...............','kkk.........kkk','kwkk.......kkwk','kwwk.......kwwk','kkkk.......kkkk'];
   const s=document.createElement('style');s.textContent=`html,body{cursor:url(${url(D,P)}) 2 2,auto}button,a,summary,label,select,[role=button],.fac,.road,#glass,.lnk{cursor:url(${url(H,P)}) 2 2,pointer!important}button:disabled,[aria-disabled=true]{cursor:url(${url(D,P)}) 2 2,default!important}#cv{cursor:url(${url(X,P)}) 15 15,crosshair}#cv.dragging{cursor:grabbing}`;document.head.append(s)}
+
+/* ---- the Deluge's furniture ---- none of it can be stood on, so it's all drawn a shade back from the stone that can */
+function dressTower(){const T=NS.tpl;if(!S.esc||!T||!T.deco)return;const A=dressArt(),y0=cam.y-120,y1=cam.y+ch/scale+120,sr=typeof labArt!=='undefined'&&labArt.get('S07');ctx.save();ctx.imageSmoothingEnabled=false;
+  for(const[k,x,y,q]of T.deco){if(k==='rail'){const[xb,yb,gap]=q,D=Math.sign(xb-x),R=Math.abs(xb-x);if(Math.min(y,yb)>y1||Math.max(y,yb)<y0)continue;let px=null,py;for(let o=10;o<R;o+=18){if(gap&&o>R*.42&&o<R*.45+42){px=null;continue}const X=Math.round(x+D*o),Y=Math.round(y+(yb-y)*o/R);if(!isSolid(X,Y+2)&&!isSolid(X,Y-3)&&!isSolid(X,Y+7)){px=null;continue}ctx.fillStyle='#171c28';ctx.fillRect(X-1,Y-15,3,16);ctx.fillStyle='#3a465c';ctx.fillRect(X-1,Y-15,1,16);ctx.fillRect(X-2,Y-17,5,2);if(px!==null)for(let s=0;s<=18;s+=2){const u=s/18;ctx.fillStyle=s%4?'#3a465c':'#55647f';ctx.fillRect(Math.round(px+(X-px)*u),Math.round(py+(Y-py)*u)-18,2,2)}px=X;py=Y}continue}
+    if(y<y0||y>y1+80)continue;
+    if(k==='stand'){if(!isSolid(x,y+2))continue;const wet=y>sump-1;ctx.save();ctx.translate(x-8.5,y-17);ctx.scale(.5,.5);ctx.drawImage(A.stand,0,0);if(!wet){const F=(NAVE.spr||naveSprites()).fl;A.wicks.forEach(([a,h],i)=>ctx.drawImage(F[(Math.floor(time*7+i*1.7)+i)%3],a-3,11-h-13))}ctx.restore()}
+    else if(k==='saint'){if(!sr||!isSolid(x,y+2))continue;ctx.save();ctx.translate(x,y+1);if(x>W/2)ctx.scale(-1,1);ctx.filter='none';ctx.globalAlpha=.82;labDraw(sr,[sr.doc.w/2,sr.doc.h],1.15,false);ctx.restore()}
+    else if(k==='chain'){const s=(NAVE.spr||naveSprites()).chain,a=Math.sin(time*.8+x)*.03;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.85;ctx.drawImage(s,0,0,6,q*2,-1.5,0,3,q);ctx.fillStyle='#0b0e15';ctx.fillRect(-4,q,8,3);ctx.fillRect(-3,q+3,2,4);ctx.fillRect(2,q+3,2,4);ctx.restore()}
+    else if(k==='banner'){const w=22,h=66,ph=time*1.4+x;ctx.fillStyle='#2c3547';ctx.fillRect(x-14,y+2,28,2);for(let r=0;r<h;r+=2){const o=Math.round(Math.sin(ph-r*.09)*r*.03),t=r>h-14?Math.abs(((r-(h-14))/14)):0;for(let c=0;c<w;c+=2){if(t&&Math.abs(c-w/2)<t*w*.42)continue;const e=c<2||c>=w-2,s=Math.sin(ph-r*.09-c*.12)>.35;let col=e?'#5a3a1c':s?'#2c0d16':'#1f0a11';const u=c-w/2+1,v=r-26;if((Math.abs(u)<2&&v>-10&&v<18)||(Math.abs(u)<7&&v>-4&&v<0))col='#7d5024';ctx.fillStyle=col;ctx.fillRect(x-w/2+c+o,y+4+r,2,2)}}}}
+  ctx.restore()}
+function towerLights(L){const T=NS.tpl;if(S.esc&&T&&T.deco)for(const[k,x,y]of T.deco)if(k==='stand'&&y<sump-1&&y>cam.y-140&&y<cam.y+ch/scale+140)L.push({x,y:y-15,r:88,c:[255,178,92],i:.5+.06*Math.sin(time*7+x),h:.05})}
+/* a weak wall: the blocks have come apart and something is burning behind them. Worked out once per wall, on the art grid */
+const CRKS=new Map();function crackDraw(c,k){const w=c.x1-c.x0,h=c.y1-c.y0,y=(c.y0-cam.y)*k;if(y>ch||y+h*k<0)return;const key=c.x0+','+c.y0;let o=CRKS.get(key);if(!o){if(CRKS.size>60)CRKS.clear();const W2=w*2,H2=h*2,R=(a,b)=>v2h(a,b,c.x0*7+c.y0),a=mk(W2,H2),g=a.getContext('2d'),e=mk(W2,H2),q=e.getContext('2d'),P=(X,Y,s)=>{X|=0;Y|=0;g.fillStyle='#07060a';g.fillRect(X-1,Y-1,s+2,s+2);q.fillStyle='#ff6420';q.fillRect(X,Y,s,s);if(s>1){q.fillStyle='#ffce7a';q.fillRect(X,Y,1,s)}};
+      // one main split from end to end, forks off it, and loose joints round the blocks between
+      const long=W2>=H2,L=long?W2:H2,M=long?H2:W2;let m=M*(.35+R(1,1)*.3);const at=(u,v,s)=>long?P(u,v,s):P(v,u,s);for(let u=1;u<L-2;u++){if(R(u>>2,2)<.5&&u%4===0)m=Math.max(2,Math.min(M-4,m+(R(u,3)<.5?-1:1)*(1+R(u,4)*3)));at(u,m,R(u>>3,5)<.45?3:2);if(u%9===4){let f=m,d=R(u,6)<.5?-1:1,n=4+R(u,7)*M*.6|0;for(let s=0;s<n;s++){f+=d;if(f<0||f>=M)break;at(u+Math.round(s*.6*(R(u,8)-.3)),f,s<n*.4?2:1)}}}
+      g.fillStyle='rgba(4,5,9,.55)';for(let i=0;i<w*h/26;i++)g.fillRect(R(i,20)*W2|0,R(i,21)*H2|0,2+R(i,22)*3|0,1);CRKS.set(key,o={a,e})}
+  const p=.62+.24*Math.sin(time*2.4+c.x0)+.1*Math.sin(time*7.3+c.y0),x=(c.x0-cam.x)*k;ctx.imageSmoothingEnabled=false;ctx.drawImage(o.a,x,y,w*k,h*k);ctx.globalAlpha=Math.max(.3,Math.round(p*6)/6);ctx.drawImage(o.e,x,y,w*k,h*k);ctx.globalAlpha=1;
+  if(!S.paused&&RR()<(FRAME_DT||.016)*2.5)parts.push({k:'ember',x:c.x0+RR()*w,y:c.y0+RR()*h,vx:(RR()-.5)*16,vy:-8-RR()*24,life:.4+RR()*.6,max:1})}
 // END V2:dress
 // BEGIN V2:arms
 /* ==== WHAT THEY HOLD, AND HOW THEY MOVE ====

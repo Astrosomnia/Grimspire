@@ -14,9 +14,9 @@ function groundEdge(){if(!GRK||NS.drowned||GEN_TPL==='shaft'||GEN_TPL==='room')r
    goes into the terrain's canvas and their relief into a height map the lit renderer reads the same way it reads the kit's */
 function groundRock(){if(!GRK||!ROCKS||GEN_TPL==='shaft'||typeof labArt==='undefined')return;const A=GRK.art.filter(k=>labArt.has(k)&&labArt.get(k).frames[0]&&labArt.get(k).frames[0].height).map(k=>{const a=labArt.get(k),f=a.frames[0];return{b:nsKitBright(f.body),h:litMaskedHeight(f.body,f.height),w:f.body.width/2,t:f.body.height/2}});if(!A.length)return;
   const sd=(S.seed|0)%9973,c=mk(W,H),h=mk(W,H),m=mk(W,H),g=c.getContext('2d'),q=h.getContext('2d'),n=m.getContext('2d'),im=n.createImageData(W,H),M=new Uint32Array(im.data.buffer),st=struct.width>1?sctx.getImageData(0,0,W,H).data:null,ca=carv.width>1?cctx.getImageData(0,0,W,H).data:null;let y0=H;
-  // the brick footings under a crag or a building are ground too, as long as they stand on it and they're wide: posts and piers stay as they are
-  if(st){const up=new Int16Array(W);for(let x=0;x<W;x++){let y=H-1;while(y>0&&!solid[y*W+x])y--;while(y>0&&solid[y*W+x])y--;up[x]=y}
-    for(let y=0;y<H;y++)for(let x=0;x<W;){if(st[(y*W+x)*4+3]<=60||!solid[y*W+x]){x++;continue}let e=x;while(e<W&&st[(y*W+e)*4+3]>60&&solid[y*W+e])e++;if(e-x>=44)for(let k=x;k<e;k++)if(y>up[k])st[(y*W+k)*4+3]=0;x=e}}
+  // the brick footings under a crag are ground too: masonry with bare rock right under it, as long as it's wide. Posts and piers stay as they are
+  if(st){const S2=i=>st[i*4+3]>60&&solid[i],foot=new Uint8Array(W*H);for(let x=0;x<W;x++)for(let y=H-1;y>0;y--){const p=y*W+x;if(S2(p)&&(y===H-1||foot[p+W]||(solid[p+W]&&!S2(p+W))))foot[p]=1}
+    for(let y=0;y<H;y++)for(let x=0;x<W;){if(!foot[y*W+x]){x++;continue}let e=x;while(e<W&&foot[y*W+e])e++;if(e-x>=44)for(let k=x;k<e;k++)st[(y*W+k)*4+3]=0;x=e}}
   for(let y=0,p=0;y<H;y++)for(let x=0;x<W;x++,p++)if(solid[p]&&!(st&&st[p*4+3]>60)&&!(ca&&ca[p*4+3]>60)){M[p]=0xffffffff;if(y<y0)y0=y}if(y0>=H)return;n.putImageData(im,0,0);
   let r=0;for(let y=y0-150;y<H+40;y+=GRK.row,r++){const o=v2h(r,sd)*GRK.step;for(let x=-160-o,i=0;x<W+40;i++){const a=A[Math.min(A.length-1,v2h(r,i,sd)*A.length|0)],yy=Math.round(y+(v2h(i,r,sd+5)-.5)*44),fl=v2h(i,r,sd+9)<.5,X=Math.round(x);
       for(const[G,s]of[[g,a.b],[q,a.h]]){G.save();if(fl){G.translate(X+a.w,yy);G.scale(-1,1)}else G.translate(X,yy);if(G===q){G.globalCompositeOperation='destination-out';G.drawImage(a.b,0,0,a.w,a.t);G.globalCompositeOperation='source-over'}G.drawImage(s,0,0,a.w,a.t);G.restore()}
