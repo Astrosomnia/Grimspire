@@ -1,0 +1,26 @@
+/* the arsenal, the weapon tile and the wheel as punched iron plates (punch.js). --pua, b, c: one art pixel at the three sizes it's shown */
+.pico{--pu:var(--pua);display:block;position:relative}
+.pico img{display:block;width:100%;height:100%;image-rendering:pixelated;filter:none!important}
+.pico .unlit{display:none}
+:is([aria-disabled="true"],.dis)>.pico .lit{display:none}:is([aria-disabled="true"],.dis)>.pico .unlit{display:block}
+.punched :is(.ag2 .tile,#adet .dico,#dArs .ui-weapon-tile,#bArs .ui-weapon-tile,#rose .rnode,#rose .rcard .ri) .ico.pico{width:calc(34*var(--pu))!important;height:calc(24*var(--pu))!important;opacity:1!important}
+/* the plate: brushed iron, a bright top edge, a rivet in three corners (the fourth is for the count) */
+.punched .ag2 .tile,.punched .ag2 .tile:hover:not([aria-disabled="true"]),.punched .ag2 .tile.peek{width:88px;height:62px;border-color:#5a6780 #262e3e #1a2130 #4a556c;
+  background:var(--v2-rivet) 3px 3px/6px 6px no-repeat,var(--v2-rivet) calc(100% - 3px) 3px/6px 6px no-repeat,var(--v2-rivet) 3px calc(100% - 3px)/6px 6px no-repeat,var(--v2-grain) 0 0/48px 48px,linear-gradient(#2b3241,#1b202c);image-rendering:pixelated}
+.punched .ag2 .tile:hover:not([aria-disabled="true"]),.punched .ag2 .tile.peek{border-color:var(--c);background-color:transparent;filter:brightness(1.2)}
+.punched .ag2 .tile[aria-pressed="true"],.punched .ag2 .tile[aria-pressed="true"].peek{border-color:#ffd98a;filter:brightness(1.3);box-shadow:0 0 0 2px #05070c,0 0 0 4px var(--c)}
+.punched .ag2 .tile[aria-disabled="true"],.punched .ag2 .tile[aria-disabled="true"].peek{border-color:#2a3240 #171c26 #10141c #232a37;filter:brightness(.66)}
+.punched .ag2 .tile i,.punched .ag2 .tile[aria-pressed="true"] i{right:4px;bottom:2px;color:#f4efe2;text-shadow:1px 0 #04050a,-1px 0 #04050a,0 1px #04050a,0 -1px #04050a}
+/* the picked weapon's tile and the arsenal's detail plate keep their cut corners */
+.punched :is(.ui-weapon-tile,#bArs .ui-weapon-tile){background:var(--v2-tile) 0 0/100% 100% no-repeat,var(--v2-grain) 0 0/48px 48px,linear-gradient(#2b3241,#1b202c) 50% 50%/78% 74% no-repeat;background-size:100% 100%,0 0,78% 74%}
+.punched #adet .dico{width:88px;height:76px;background:var(--v2-tile) 0 0/88px 76px no-repeat,linear-gradient(#2b3241,#1b202c) 10px 10px/68px 56px no-repeat}
+.punched #bArs .pico{--pu:var(--puc)}
+/* the wheel */
+.punched #rose .rnode,.punched #rose .rnode.on{border-color:#5a6780 #262e3e #1a2130 #4a556c;background:var(--v2-grain) 0 0/48px 48px,linear-gradient(#2b3241,#1b202c);image-rendering:pixelated}
+.punched #rose .rnode .pico{--pu:var(--puc)}
+.punched #rose .rnode.on{border-color:#ffd98a;filter:brightness(1.25)}
+.punched #rose .rnode.dis{opacity:1;filter:brightness(.66)}
+.punched #rose .rcard .ri .pico{--pu:var(--pub)}
+@media (max-height:760px){.punched .ag2 .tile,.punched .ag2 .tile:hover:not([aria-disabled="true"]),.punched .ag2 .tile.peek{width:80px;height:54px}}
+@media (max-width:640px){.punched .ag2 .tile,.punched .ag2 .tile:hover:not([aria-disabled="true"]),.punched .ag2 .tile.peek{width:auto;height:52px}.punched .ag2 .pico,.punched #adet .pico{--pu:var(--pub)}.punched #adet .dico{width:72px;height:62px;background-size:72px 62px,56px 46px;background-position:0 0,8px 8px}}
+@media (max-height:480px){.punched .ag2 .tile,.punched .ag2 .tile:hover:not([aria-disabled="true"]),.punched .ag2 .tile.peek{width:60px;height:41px}.punched .ag2 .pico,.punched #adet .pico{--pu:var(--puc)}.punched #adet .dico{width:66px;height:57px;background-size:66px 57px,51px 42px;background-position:0 0,8px 8px}}

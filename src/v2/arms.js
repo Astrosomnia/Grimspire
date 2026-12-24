@@ -27,12 +27,16 @@ const V2HANDS={frag:.66,sun:.56,mine:.8,cutter:.78,fab:.78,lance:.9,minigun:.82,
 function v2HeldDraw(t,w,a){if(!relicHold)return false;const c=v2gun(w.id);if(c){relicHold(a,()=>v2gunPut(V2GUN[w.id],c));return true}
   const k=V2HANDS[w.id],art=k&&relicArt(HELD[w.id]||w.id);if(!art)return false;const m=art.doc.markers||{},g=m.grip||m.pivot||[art.doc.w*.3,art.doc.h*.6];relicHold(a,()=>relicDraw(art,g,k,true));return true}
 
-/* ---- the Guillotine: fire again while it flies ---- */
-const GUIL={hang:.13,fall:2.4,side:26,base:30,per:.14,max:40,r:32,miss:.6};// seconds it hangs, how much faster than gravity it falls, damage it lands with and gains per px fallen
-const guilLive=()=>projs.some(p=>p.w.drop&&!p.gl&&p.age>.1);
+/* ---- the Guillotine: fire again while a Mortar shell flies and it stops, turns to a blade and drops ----
+   (24 Dec, Jarred) it was a weapon of its own for a day; it's so close to the Mortar that it's one of its Ascent mods now. p.gd: this shell can
+   drop, and the most a long fall adds to its damage. The Headsman's Hood gives it without taking a socket, and doubles what the fall adds */
+const GUIL={hang:.13,fall:2.4,side:26,full:280};// seconds it hangs, how much faster than gravity it falls, sideways drift, and the fall in px that earns the whole bonus
+function guilArm(p){if(p.w.id!=='mortar'||!gtMine(p.owner))return;const m=gtGet('mortar','guillo'),h=relHas('hood');if(m||h)p.gd=(m?gtVal('mortar',m):GT_MODS.mortar.guillo.v[0])*(h?2:1)}
+const guilBonus=p=>p.gl&&p.gd?p.gd*Math.min(1,Math.max(0,p.y-p.gy)/GUIL.full):0;
+const guilLive=()=>projs.some(p=>p.gd&&!p.gl&&p.age>.1);
 function guilStep(p,dt){if(p.gl){if(p.gh>0){p.gh-=dt;p.vx=0;p.vy=-G*dt;if(p.gh<=0){p.vx=GUIL.side*p.gs;p.vy=60}}else p.vy+=G*GUIL.fall*dt;return}
-  if(p.age<=.1||S.phase==='aim'||isCPU()||!press.has('fire'))return;press.delete('fire');p.gl=1;p.gh=GUIL.hang;p.gs=Math.sign(p.vx)||1;p.gy=p.y;p.vx=p.vy=0;sfx('clank')}
-function guilHit(p){const f=p.gl?Math.max(0,p.y-p.gy):0,d=p.gl?(GUIL.base+Math.min(GUIL.max,f*GUIL.per))*(relHas('hood')&&p.owner&&p.owner.team===GT.me?2:1):p.w.dmg*GUIL.miss,n0=p.gl&&relOn()?troopers.filter(o=>o.alive&&o.team===GT.foe).length:0;explode(p.x,p.y,p.gl?GUIL.r:26,Math.round(d),{v:[p.vx,p.vy]});if(p.gl){shake=Math.min(16,shake+3+f*.02);sfx('clank');if(n0>0&&troopers.filter(o=>o.team===GT.foe&&(o.alive&&o.hp>0)).length<n0)deed('blade')}}
+  if(p.age<=.1||S.phase==='aim'||isCPU()||!press.has('fire'))return;press.delete('fire');if(p.am===0){if(amenIn(p)===0)amenSay(p);else p.am=-1}/* dropped at the very top, it's an Amen as well */p.gl=1;p.gh=GUIL.hang;p.gs=Math.sign(p.vx)||1;p.gy=p.y;p.vx=p.vy=0;sfx('clank')}
+function guilHit(p){const f=Math.max(0,p.y-p.gy),n0=relOn()?troopers.filter(o=>o.alive&&o.team===GT.foe).length:0;explode(p.x,p.y,p.w.r,p.w.dmg,{v:[p.vx,p.vy]});shake=Math.min(16,shake+3+f*.02);sfx('clank');if(n0>0&&troopers.filter(o=>o.team===GT.foe&&(o.alive&&o.hp>0)).length<n0)deed('blade')}
 function guilDraw(p){const c=v2blade(),z=PX;ctx.save();ctx.translate(p.x,p.y);if(!p.gl)ctx.rotate(Math.atan2(p.vy,p.vx)-Math.PI/2);ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
   if(p.gl&&!(p.gh>0)){const n=Math.min(34,(p.y-p.gy)/z*.5|0);ctx.fillStyle='rgba(169,180,189,.35)';for(const x of[-6,-1,4])ctx.fillRect(x,-11-n*(x===-1?1:.7),1,n*(x===-1?1:.7))}ctx.drawImage(c,-9,-20);ctx.restore()}
 
@@ -107,6 +111,6 @@ function v2IconC(id){const k=id==='miracle'?'mir'+(S.team||0):id;if(V2IC[k])retu
   const im=g.getImageData(0,0,48,32),q=im.data;for(let i=0;i<q.length;i+=4)if(q[i+3]>30){const m=Math.max(q[i],q[i+1],q[i+2]);if(m<150){const f=m<14?1:1.45,a=m<14?0:13;q[i]=Math.min(255,q[i]*f+a);q[i+1]=Math.min(255,q[i+1]*f+a);q[i+2]=Math.min(255,q[i+2]*f+a+3)}}
   const A=(x,y)=>x>=0&&y>=0&&x<48&&y<32&&q[(y*48+x)*4+3]>30,ed=[];for(let y=0;y<32;y++)for(let x=0;x<48;x++)if(!A(x,y)&&(A(x,y+1)||A(x+1,y)||A(x-1,y)||A(x,y-1)))ed.push([x,y,A(x,y+1)&&!A(x,y-1)]);g.putImageData(im,0,0);for(const[x,y,up]of ed){g.fillStyle=up?'rgba(214,224,240,.62)':'rgba(4,5,10,.85)';g.fillRect(x,y,1,1)}
   return V2IC[k]={u:c.toDataURL(),c}}
-function v2Icon(id){let i=null;try{i=v2IconC(id)}catch(e){}return i?`<span class="ico v2i" aria-hidden="true"><img src="${i.u}" alt="" draggable="false"></span>`:null}
+function v2Icon(id){if(typeof PUNCH!=='undefined'&&PUNCH&&PUNCH.on){const p=punchIcon(id);if(p)return p}let i=null;try{i=v2IconC(id)}catch(e){}return i?`<span class="ico v2i" aria-hidden="true"><img src="${i.u}" alt="" draggable="false"></span>`:null}
 // the Moth's lantern: eight short rays that turn very slowly, in steps
 function lanternRays(x,y){ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';const r=Math.floor(time*3)*.05;for(let i=0;i<8;i++){const a=r+i*Math.PI/4,L=i%2?15:22;for(let d=7;d<L;d+=2.5){ctx.fillStyle=`rgba(203,188,255,${(.34*(1-(d-6)/(L-5))*(.8+.2*Math.sin(time*5+i))).toFixed(3)})`;const z=1.6-(d/L)*.7;ctx.fillRect(Math.round((Math.cos(a)*d-z/2)*2)/2,Math.round((Math.sin(a)*d-z/2)*2)/2,z,z)}}ctx.restore()}

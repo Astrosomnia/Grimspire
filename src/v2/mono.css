@@ -17,18 +17,20 @@ html.mono .slider.lift{box-shadow:0 0 0 3px #c4c8d0}
 html.mono .vol input::-webkit-slider-thumb{background:#c4c8d0}
 html.mono .vol input::-moz-range-thumb{background:#c4c8d0}
 /* weapon tiles: grey wells, the weapon's colour as a pip in the corner */
-html.mono .ui-weapon-tile,html.mono #bArs .ui-weapon-tile{background:var(--v2-tile) 0 0/100% 100% no-repeat,linear-gradient(#1b1f28 58%,#12151c 0) 11%/78% 74% no-repeat;background-position:0 0,50% 50%;filter:none}
-html.mono .ui-weapon-tile::after{content:'';position:absolute;left:14%;top:14%;width:4px;height:4px;background:var(--wc,#e0274f);box-shadow:0 0 0 1px #04050a;pointer-events:none}
+html.mono:not(.punched) .ui-weapon-tile,html.mono:not(.punched) #bArs .ui-weapon-tile{background:var(--v2-tile) 0 0/100% 100% no-repeat,linear-gradient(#1b1f28 58%,#12151c 0) 11%/78% 74% no-repeat;background-position:0 0,50% 50%;filter:none}
+html.mono:not(.punched) .ui-weapon-tile::after{content:'';position:absolute;left:14%;top:14%;width:4px;height:4px;background:var(--wc,#e0274f);box-shadow:0 0 0 1px #04050a;pointer-events:none}
 /* the arsenal grid and the rose wheel */
-html.mono .ag2 .tile,html.mono .ag2 .tile.peek{background:linear-gradient(#0d1119,#151a24)!important;border-color:#2a3040}
-html.mono .ag2 .tile:hover:not([aria-disabled="true"]),html.mono .ag2 .tile.peek{border-color:#8a93a6;background:linear-gradient(#161b26,#222936)!important}
-html.mono .ag2 .tile[aria-pressed="true"],html.mono .ag2 .tile[aria-pressed="true"].peek{border-color:#e6e4de;background:linear-gradient(#b3b9c5,#848c9c)!important;box-shadow:0 0 0 2px #05070c,0 0 0 4px #4b5363}
-html.mono .ag2 .tile[aria-disabled="true"]{background:#080b12!important}
-html.mono .ag2 .tile::before{content:'';position:absolute;left:4px;top:4px;width:4px;height:4px;background:var(--c,#e0274f);box-shadow:0 0 0 1px #04050a;pointer-events:none;z-index:1}
-html.mono .ag2 .tile[aria-pressed="true"]::before{width:6px;height:6px}
-html.mono .ag2 .tile[aria-disabled="true"]::before{opacity:.3}
+html.mono:not(.punched) .ag2 .tile,html.mono:not(.punched) .ag2 .tile.peek{background:linear-gradient(#0d1119,#151a24)!important;border-color:#2a3040}
+html.mono:not(.punched) .ag2 .tile:hover:not([aria-disabled="true"]),html.mono:not(.punched) .ag2 .tile.peek{border-color:#8a93a6;background:linear-gradient(#161b26,#222936)!important}
+html.mono:not(.punched) .ag2 .tile[aria-pressed="true"],html.mono:not(.punched) .ag2 .tile[aria-pressed="true"].peek{border-color:#e6e4de;background:linear-gradient(#b3b9c5,#848c9c)!important;box-shadow:0 0 0 2px #05070c,0 0 0 4px #4b5363}
+html.mono:not(.punched) .ag2 .tile[aria-disabled="true"]{background:#080b12!important}
+html.mono:not(.punched) .ag2 .tile::before{content:'';position:absolute;left:4px;top:4px;width:4px;height:4px;background:var(--c,#e0274f);box-shadow:0 0 0 1px #04050a;pointer-events:none;z-index:1}
+html.mono:not(.punched) .ag2 .tile[aria-pressed="true"]::before{width:6px;height:6px}
+html.mono:not(.punched) .ag2 .tile[aria-disabled="true"]::before{opacity:.3}
 html.mono #agrid.ag2::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#e6e4de 2px,#6b7282 2px,#6b7282 6px,#3a404c 6px)}
-html.mono #rose .rnode,html.mono #rose .rnode.on{background:linear-gradient(#0d1119,#151a24)}
-html.mono #rose .rnode.on{border-color:#e6e4de;background:linear-gradient(#b3b9c5,#848c9c);box-shadow:0 0 0 2px #05070c,0 0 0 4px #4b5363}
-html.mono #rose .rnode::before{content:'';position:absolute;left:3px;top:3px;width:4px;height:4px;background:var(--c,#e0274f);box-shadow:0 0 0 1px #04050a;pointer-events:none;z-index:1}
+html.mono:not(.punched) #rose .rnode,html.mono:not(.punched) #rose .rnode.on{background:linear-gradient(#0d1119,#151a24)}
+html.mono:not(.punched) #rose .rnode.on{border-color:#e6e4de;background:linear-gradient(#b3b9c5,#848c9c);box-shadow:0 0 0 2px #05070c,0 0 0 4px #4b5363}
+html.mono:not(.punched) #rose .rnode::before{content:'';position:absolute;left:3px;top:3px;width:4px;height:4px;background:var(--c,#e0274f);box-shadow:0 0 0 1px #04050a;pointer-events:none;z-index:1}
 html.mono #rose .rptr{border-color:#e6e4de}
+/* the punched plates (punch.js) are iron already, and what's punched through them is the weapon's own colour: they only lose the blue */
+html.mono.punched .ag2 .tile[aria-pressed="true"]{border-color:#e6e4de}
