@@ -35,3 +35,7 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `readability.py [out.png] [mono|colour] [index.html]`: six skies on five maps. How much of the battlefield's outline melts into the backdrop, the step in brightness across it, and a contact sheet to look at.
 - `reported.py [index.html]`: bugs that were reported and fixed, each played out the way it was reported. Add to it when you fix one.
 - `netplay.py [turns] [seed or 0] [late | lost]`: `late` and `lost` hold back or drop the last message of every turn.
+
+- `wheel.py`: the touch weapon wheel with a simulated thumb: one steady rate, nothing pulls, every weapon lasts about as long.
+- `review.py`: what was left of GPT's stage 2 review, and both ways out of a climb landing on a title you can use.
+- `store.py`: save data that's blocked, full or rubbish.

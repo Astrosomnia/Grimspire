@@ -6,6 +6,30 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-25 · Claude · The wheel lets go, the statues are cut from the same stone, and a black title screen (GV 207)
+
+**Jarred asked**
+- **Weapon wheel (touch):** the magnetism is gone. Four things were tugging: a pull onto the nearest weapon, 6° of stickiness, a long hold past the end of a group, and a pointer that sped up with your thumb. Now the pointer moves 2.4 px for every px of thumb and nothing pulls it (`WHEEL` in `wheel.js`). `tools/test/wheel.py`.
+- **Statues, hand, Queen, bell, organ:** the soft shading is out. They were a smooth sculpt squeezed into eight tones, then rounded off again by a smooth depth map. `tools/colossus/cut.py` cuts each one into flat planes, one tone each, with ink in the folds and tool marks instead of blends. Metal gets straight bands and corrosion. The light now reads the drawing itself, as it does on every other piece. Exactly the same stone underfoot (`statuedata.js` is unchanged).
+
+**Found by playing it by machine**
+- **Leaving a climb landed on a black screen.** Back to title, or the end of a run: the title's dive into the spire was never undone, so you had to reload. Live since 2.0. `quitToTitle` brings it back up.
+- **CPU squads stood still for up to 45 seconds.** Since 21 Dec the Plasma Cutter doesn't end a turn, but nobody told the CPU: it bored its tunnel, then waited for the clock. In more than half of 36 test battles. It plans its next move now, and any CPU turn with nothing left to do ends itself. Longest turn in the same battles: 18 s. (Changes the sim, so GV 207.)
+
+**From GPT's stage 2 review** (sections 1 and 2 were mostly GV 206). Checked, then fixed:
+- The Bellwarden stays in view while his card is up, and on a wide screen he and your trooper share the frame until you act.
+- The tap that sends a floor card away doesn't press the button under it.
+- The aiming dots stop at stone, with a mark where the shell would hit. They used to run on through a low roof.
+- Last-one-standing lines get said. The victim was being counted as alive.
+- G, R, P and the digits can't be bound to something else.
+- Run time and Battle time stop while paused. The Blade's bigger pack starts at a full bar, not one and a half.
+- Field reports say where they were: floor, fight, template, Oath, seed, turn, weapon.
+- **Left alone:** all the copy, first-squad and Oath offers, starting positions, HUD rose. Jarred's call.
+
+**Checked:** v2det, ascent, reported, risen, guillotine, netplay (normal, late, lost), dsim, dsim2, dsimart twice, readability 17%, plus new `wheel.py`, `review.py` and `store.py` (blocked, full and rubbish save data). About 2,000 random presses with no errors; no memory growth over 30 battles. **Not played by hand, and the wheel hasn't been felt by a real thumb.**
+
+---
+
 ## 2026-12-25 · Jarred · The neon level is settled
 
 - Level 3 stays as it is, spread of the light included: "Stark, clearly black and white, but with a wash of digital colour. It has a Gotham quality." It's the target in `docs/GRAYSCALE.md` for anything new.

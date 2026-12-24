@@ -1,9 +1,10 @@
 /* ==== THE WEAPON WHEEL (touch) ====
    Hold the weapon tile, or start sliding from it, and half a window opens above your thumb. Direction picks the group, further out picks
    the weapon. Built once when it opens; after that only what changed is touched, so it keeps up with a thumb.
-   Feel: the pointer moves further the faster you slide (gain), can't leave the window (so there's never slack to take up on the way
-   back), and when your thumb slows it settles onto the nearest weapon (pull). Picking still goes through act('w',id). */
-const WHEEL={gain:[1.7,3.9],fast:1.1,pull:.2,stick:6,card:180};// gain slow and fast, px/ms that counts as fast, how hard it settles, degrees of stickiness, ms before the card
+   Feel (25 Dec, Jarred: the magnetism was horrible, you got caught on weapons): the pointer goes where your thumb goes, at one steady
+   rate, and nothing pulls it. Whatever it's nearest is picked. It can't leave the window, so there's never slack to take up on the way
+   back. Picking still goes through act('w',id). */
+const WHEEL={gain:2.4,still:1,past:26,card:180};// screen px per thumb px; degrees a shaky thumb can sit on a line without flickering; degrees past a group's last weapon before the next group; ms before the card
 const roseNorm=a=>((a%360)+540)%360-180;
 const wheelCarry=()=>!!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me);
 function roseList(cat){return ARS.filter(x=>x.cat===cat&&!x.off&&(!x.train||S.train)&&!(wheelCarry()&&ammoOf(S.team,x)<=0&&!(x.kind==='votive'&&votiveOf(S.team))))}
@@ -21,7 +22,7 @@ const WHC=new Map();function wheelArt(R,k,have){const key=R+'_'+k+have.join('');
         const v=(d-r0)/(r1-r0),t=v2h(x>>2,y>>2,i),b=e<2.2||d>r1-1.5||d<r0+1.5;let m=(on?.86:have[i]?.34:.12)+(1-Math.abs(v-.45)*1.4)*(on?.2:.08)+(t-.5)*.07;if(b)m*=dy<0&&d>r1-1.5?1.45:.72;q=hx(cols[i],Math.max(.05,Math.floor(m*14)/14))}}
     D[y*N+x]=q}
   g.putImageData(im,0,0);WHC.set(key,c);return c}
-function roseOpen(x0,y0){const g=roseGeom(),el=$('#rose'),R=g.R=Math.round(g.R/2)*2,r=rose={px:x0,py:y0,pt:performance.now(),sp:0,...g,vx:g.cx,vy:g.cy,cat:null,w:null,el,nodes:[],raf:0};
+function roseOpen(x0,y0){const g=roseGeom(),el=$('#rose'),R=g.R=Math.round(g.R/2)*2,r=rose={px:x0,py:y0,...g,vx:g.cx,vy:g.cy,cat:null,w:null,el,nodes:[],raf:0};
   const have=ROSE.cats.map(c=>roseList(c).length?1:0);r.have=have;const N=Math.ceil(R+8),W=N*2,Hh=Math.ceil(N*.8)*2;
   el.innerHTML=`<div class="rveil"></div><canvas class="rwin" width="${N}" height="${Hh/2}" style="left:${g.cx-W/2}px;top:${g.cy-R-8}px;width:${W}px;height:${Hh}px"></canvas><div class="rlabs"></div><div class="rnodes"></div><div class="rhub" style="left:${g.cx}px;top:${g.cy}px"><b></b><small></small></div><div class="rcard" hidden><div class="rh"><span class="ri"></span><div><b></b><em></em></div></div><p></p><dl></dl></div><i class="rptr"></i>`;
   const ri=(R*.27+R*.62)/2;el.querySelector('.rlabs').innerHTML=ROSE.cats.map((c,k)=>{const a=roseCatAngle(k)*Math.PI/180;return`<span style="left:${Math.round(g.cx+Math.cos(a)*ri)}px;top:${Math.round(g.cy+Math.sin(a)*ri)}px;--c:${CATCOL[c]}"${have[k]?'':' class="no"'}>${c==='Artillery'?'Arty':c}</span>`}).join('');
@@ -38,14 +39,13 @@ function wheelHub(){const r=rose,w=r.w,b=r.hub.firstChild,s=r.hub.lastChild;r.hu
   if(!r.card.hidden)fill();else r.t=setTimeout(fill,WHEEL.card)}
 function wheelPick(){const r=rose,dx=r.vx-r.cx,dy=r.vy-r.cy,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI;let cat=r.cat,w=r.w;
   if(d<r.R*.22){cat=null;w=null}
-  else if(d<r.R*.62){const c=roseCatAt(ang);if(c!==r.cat&&r.cat&&c){const k=ROSE.cats.indexOf(r.cat),step=(ROSE.to-ROSE.from)/ROSE.cats.length;if(Math.abs(roseNorm(ang-roseCatAngle(k)))>=step/2+4)cat=c}else cat=c;w=null}
+  else if(d<r.R*.62){const c=roseCatAt(ang);if(c!==r.cat&&r.cat&&c){const k=ROSE.cats.indexOf(r.cat),step=(ROSE.to-ROSE.from)/ROSE.cats.length;if(Math.abs(roseNorm(ang-roseCatAngle(k)))>=step/2+WHEEL.still)cat=c}else cat=c;w=null}
   else{if(!cat){cat=roseCatAt(ang);w=null}else if(r.nodes.length){let best=null,bd=1e9,cur=null;for(const n of r.nodes){const e=Math.abs(roseNorm(ang-n.a));if(e<bd){bd=e;best=n}if(n.w===r.w)cur=n}
       // well past the end of this group's weapons: you mean the next group along
-      if(bd>34){const c=roseCatAt(ang);if(c&&c!==cat){cat=c;w=null}else w=best.w}else w=cur&&best!==cur&&Math.abs(roseNorm(ang-cur.a))<bd+WHEEL.stick?cur.w:best.w}}
+      if(bd>WHEEL.past){const c=roseCatAt(ang);if(c&&c!==cat){cat=c;w=null}else w=best.w}else w=cur&&best!==cur&&Math.abs(roseNorm(ang-cur.a))<bd+WHEEL.still?cur.w:best.w}}
   const nc=cat!==r.cat,nw=w!==r.w;if(!nc&&!nw)return;r.cat=cat;r.w=w;if(nc){wheelPane();if(!w&&d>=r.R*.62&&cat){r.w=undefined;wheelPick();return}}wheelHub();if(nw&&w&&navigator.vibrate&&!reduce)try{navigator.vibrate(4)}catch(_){}}
-function roseMove(x,y){const r=rose;if(!r)return;const n=performance.now(),dt=Math.max(1,n-r.pt),dx=x-r.px,dy=y-r.py,v=Math.hypot(dx,dy)/dt;r.sp+=(v-r.sp)*.5;const g=WHEEL.gain[0]+(WHEEL.gain[1]-WHEEL.gain[0])*Math.min(1,r.sp/WHEEL.fast);r.px=x;r.py=y;r.pt=n;
-  r.vx+=dx*g;r.vy+=dy*g;const X=r.vx-r.cx,Y=r.vy-r.cy,d=Math.hypot(X,Y),M=r.R*.93;if(d>M){r.vx=r.cx+X/d*M;r.vy=r.cy+Y/d*M}if(r.vy>r.cy+r.R*.3)r.vy=r.cy+r.R*.3;wheelPick()}
-function wheelTick(){const r=rose;if(!r)return;r.raf=requestAnimationFrame(wheelTick);if(performance.now()-r.pt>40)r.sp*=.7;
-  const n=r.w&&r.nodes.find(q=>q.w===r.w);if(n&&r.sp<.28){r.vx+=(n.x-r.vx)*WHEEL.pull;r.vy+=(n.y-r.vy)*WHEEL.pull}r.ptr.style.transform=`translate(${Math.round(r.vx)}px,${Math.round(r.vy)}px)`}
+function roseMove(x,y){const r=rose;if(!r)return;r.vx+=(x-r.px)*WHEEL.gain;r.vy+=(y-r.py)*WHEEL.gain;r.px=x;r.py=y;
+  const X=r.vx-r.cx,Y=r.vy-r.cy,d=Math.hypot(X,Y),M=r.R*.93;if(d>M){r.vx=r.cx+X/d*M;r.vy=r.cy+Y/d*M}if(r.vy>r.cy+r.R*.3)r.vy=r.cy+r.R*.3;wheelPick()}
+function wheelTick(){const r=rose;if(!r)return;r.raf=requestAnimationFrame(wheelTick);r.ptr.style.transform=`translate(${Math.round(r.vx)}px,${Math.round(r.vy)}px)`}
 function roseClose(arm){const r=rose;if(!r)return;clearTimeout(r.t);cancelAnimationFrame(r.raf);rose=null;r.el.classList.remove('on');document.body.classList.remove('rosing');setTimeout(()=>{if(!rose){r.el.hidden=true;r.el.innerHTML=''}},ROSE.fade);
   if(arm&&r.w){const n=r.nodes.find(q=>q.w===r.w);if(n&&!n.dis&&canPick()&&localTurn())act('w',r.w.id)}}

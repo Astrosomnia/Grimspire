@@ -44,7 +44,10 @@ function guilDraw(p){const c=v2blade(),z=PX;ctx.save();ctx.translate(p.x,p.y);if
 const V2CH=['#fff0c0','#ffd27a','#ffae2e','#ff8a24','#ff6420','#e8391a'];
 function aimBar(t,w,ox,oy,dx,dy,col,a0){const n=12,s=1,at=q=>[ox+dx*(a0+(RET-a0-7)*q),oy+dy*(a0+(RET-a0-7)*q)],sq=(q,z,c)=>{const[x,y]=at(q);ctx.fillStyle=c;ctx.fillRect(Math.round((x-z/2)*2)/2,Math.round((y-z/2)*2)/2,z,z)};
   const f=S.charging?S.charge*n:0,lp=t.lastPow[w.id];
-  for(let i=0;i<n;i++){const q=(i+.5)/n,z=2+(i/n)*2.5;if(i<f){const k=Math.min(1,f-i);sq(q,z+1.5,'#07090f');sq(q,z*(.5+.5*k),V2CH[Math.min(5,i>>1)])}else sq(q,1.5,'rgba(230,228,222,.22)')}
+  // (25 Dec) the dots stop at stone. They used to run on through a roof you were about to hit
+  let wall=RET;for(let d=0;d<RET-7;d+=1)if(isSolid(ox+dx*d,oy+dy*d)){wall=d;break}
+  if(wall<RET-7){const x=ox+dx*wall,y=oy+dy*wall;for(const[c,o]of[['#07090f',.5],['#e6e4de',0]]){ctx.fillStyle=c;for(const k of[-3,-1.5,0,1.5,3])ctx.fillRect(Math.round((x-dy*k)*2)/2-.75-o,Math.round((y+dx*k)*2)/2-.75-o,1.5+o*2,1.5+o*2)}}
+  for(let i=0;i<n;i++){const q=(i+.5)/n,z=2+(i/n)*2.5;if(i>=f&&a0+(RET-a0-7)*q>wall-3)continue;if(i<f){const k=Math.min(1,f-i);sq(q,z+1.5,'#07090f');sq(q,z*(.5+.5*k),V2CH[Math.min(5,i>>1)])}else sq(q,1.5,'rgba(230,228,222,.22)')}
   // where you let go last time
   if(lp!==undefined){const[x,y]=at(lp);ctx.fillStyle=col;ctx.globalAlpha=S.charging?.9:.5;for(const o of[-6,-4.5,4.5,6])ctx.fillRect(Math.round((x-dy*o)*2)/2-.75,Math.round((y+dx*o)*2)/2-.75,1.5,1.5);ctx.globalAlpha=1}}
 // the sight at the end of it: four corners and a dot

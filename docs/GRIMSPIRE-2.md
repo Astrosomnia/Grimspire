@@ -198,7 +198,7 @@ A drowned statue as the whole battlefield. Two so far: the Lantern Saint (1500 Ã
 - **The lantern** is a Nave chandelier with `lamp:1`, so its fall, damage and snapshot are the same code.
 - **Set pieces (`COLP`):** hand, queen, bell and organ on ordinary maps. `#noset` hides them on this device.
 - **Look at one:** `#colossus` forces it on this device, so never use it online.
-- **To change a statue:** edit the shape in `tools/colossus/sculpt.c` or the rooms and cracks in `statues.py`, then `python3 tools/colossus/bake.py saint` and `python3 tools/v2.py`. With no names it bakes all six; do that first on a new machine.
+- **To change a statue:** edit the shape in `tools/colossus/sculpt.c` or the rooms and cracks in `statues.py`, then `python3 tools/colossus/bake.py saint` and `python3 tools/v2.py`. How it's drawn is `cut.py`: flat planes, one tone each, never a blend (needs `numba`). Per statue in `statues.py`: `face`, `cell`, `block` set how big the planes are, `turn` and `drape` how closely they follow the form, `metal` the bands on iron. With no names it bakes all six; do that first on a new machine.
 
 ## The arsenal's pictures (`src/v2/punch.js`)
 Every weapon is a 32 Ã— 22 picture in rows of text: `#` stamped metal, `o` punched and lit, `-` a groove, `.` plate. The rule: the weapon is stamped, what it does is punched. Edit the rows to change one; add a key with the weapon's id for a new one. `--pua`, `--pub` and `--puc` are the size of one art pixel in the three places it's shown, always a whole number of screen pixels. `PUNCH.on=false` or `#guns` goes back.

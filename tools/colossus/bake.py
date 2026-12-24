@@ -11,6 +11,7 @@ hx=lambda s:tuple(int(s[i:i+2],16) for i in(1,3,5))
 PAL=[(0,0,0)]+[hx(c) for c in['#141a26','#222b3c','#334057','#475874','#5e7293','#788db0','#94aacb','#b3c7e1','#d6e5f4','#2c2517','#5f4f2e','#9c834b','#d8c083','#171c26','#353d4c','#606c82','#98a6bd','#d3deec']]
 BPAL=[(0,0,0)]+[hx(c) for c in['#05070b','#0d121d','#1a2437','#2c3a55','#4a5d80','#7389b0','#a3b8da','#3b321d','#77643a','#c9ae6c','#ffcf7a','#fff1c9']]
 from statues import STATUES
+from cut import cut,mean
 def h2(a,b,s=0):
     a=np.asarray(a).astype(np.int64);b=np.asarray(b).astype(np.int64);n=(a*374761393+b*668265263+s*1274126177)&0xffffffff;n=((n^(n>>13))*1274126177)&0xffffffff;return ((n^(n>>16))&0xffffff)/16777215.
 def noise(sh,cell,seed):
@@ -85,16 +86,32 @@ def bake(name):
     for i in range(1,n):
         if st[i,4]<900:sol[lab==i]=False
     # light: high and to the left, soft from the sky, dark in every fold
-    L=np.array(S.get('light',[-.5,.7,.51]));L=L/np.linalg.norm(L);lam=np.clip(nx*L[0]+ny*L[1]+nz*L[2],0,1);sky=.5+.5*ny;aoc=np.clip((ao-.12)/.75,0,1)
-    l=(.60*lam+.26*sky+.10)*(.22+.78*aoc**1.15);fz=cv2.GaussianBlur(np.where(on,z,-60).astype('f4'),(0,0),22);l+=np.clip((z-fz)/60,-.10,.10)
-    blk=h2(col,row,7);l=l+np.where(mason,np.where(blk<.14,-.055,np.where(blk<.6,0,np.where(blk<.88,.03,.06))),0)
-    l+=((noise((H,W),46,8)-.5)*.07+(noise((H,W),14,9)-.5)*.035)*(m!=5)
-    # rain: long dark streaks below every ledge
-    cs=h2(xx//3,xx*0,21);st_=noise((H,W),60,12);l-=np.where((cs<.17)&(st_>.52)&(nz>.35),np.where(m==5,.045,.07),0)
-    tide=np.clip((S.get('tide',30)+(noise((H,W),26,31)-.5)*14-wy)/10,0,1);l-=tide*.13
-    th=[.12,.20,.285,.375,.47,.575,.69,.82];t=np.digitize(l,th)+1
-    # nothing smaller than two texels
-    t=cv2.medianBlur(t.astype(np.uint8),5).astype(int)
+    # cut into planes first: every plane is one tone (cut.py). The smooth sculpt only decides which way each one faces
+    L=np.array(S.get('light',[-.5,.7,.51]));L=L/np.linalg.norm(L);pl=cut(on0,m,mason,bid,nx,ny,nz,z,K,S);pn=np.stack([mean(pl,a_,on0) for a_ in(nx,ny,nz)]);pn/=np.maximum(np.linalg.norm(pn,axis=0),1e-6);pid=np.arange(pn.shape[1])
+    aoc=np.clip((ao-.12)/.75,0,1);lam=np.clip(pn[0]*L[0]+pn[1]*L[1]+pn[2]*L[2],0,1);pa=mean(pl,aoc,on0)
+    lp=(.66*lam+.22*(.5+.5*pn[1])+.10)*(.30+.70*pa**1.1)+(h2(pid,pid*0,7)-.5)*.075;l=np.where(on0,lp[pl],0.)
+    tide=np.clip((S.get('tide',30)+(noise((H,W),26,31)-.5)*14-wy)/10,0,1)
+    th=[.17,.27,.38,.50,.64];TN=np.array(S.get('tones',[2,3,4,5,6,7]));q0=np.digitize(l,th);t=TN[q0]
+    blk=h2(col,row,7)
+    # tool marks: short strokes that run one way across each plane, thicker where its light is close to the next tone down. No blends and no dots
+    edl=np.concatenate([[-.05],th,[1.]]);fr_=(l-edl[q0])/(edl[q0+1]-edl[q0]);pan=(h2(pid,pid*0,31)*1.1+.35)[pl];us=xx*np.cos(pan)+yy*np.sin(pan);vs=-xx*np.sin(pan)+yy*np.cos(pan);kv=np.floor(vs/2.).astype(int);ls=7+9*h2(kv,pl,32);ku=np.floor(us/ls+h2(kv,pl,33)).astype(int)
+    hs=h2(ku,kv,34+S['id']);patch=noise((H,W),30,35);t=np.where(on0&(hs<(.02+.20*np.clip(.55-fr_,0,1))*(patch>.42))&(q0>0),TN[np.maximum(q0-1,0)],t);t=np.where(on0&(hs>1-(.10*np.clip(fr_-.55,0,1))*(patch>.42))&(q0<5),TN[np.minimum(q0+1,5)],t)
+    # where two planes meet: a fold is ink, a ridge that faces the light has a worn bright edge
+    def meet(dy,dx):
+        A=pl[:H-dy,:W-dx];B_=pl[dy:,dx:];ok=on0[:H-dy,:W-dx]&on0[dy:,dx:]&(A!=B_);turn=np.zeros((H,W));dn_=pn[:,B_]-pn[:,A];turn[:H-dy,:W-dx]=np.where(ok,dn_[0]*dx-dn_[1]*dy,0);return turn,np.where(ok,np.sqrt((dn_**2).sum(0)),0)
+    fold=np.zeros((H,W),bool);ridge=np.zeros((H,W),bool);seam=np.zeros((H,W),bool)
+    for dy,dx in((0,1),(1,0)):
+        tr,an_=meet(dy,dx);big=np.zeros((H,W));big[:H-dy,:W-dx]=an_;fold|=(tr<-.34)&(m!=5);ridge|=(tr>.30)&(l>.34)&(m!=5);seam|=(big>.16)&(m!=5)
+    t=np.where(seam&on0&~mason&(t>2),t-1,t);t=np.where(ridge&on0&(t<8),np.minimum(8,TN[np.minimum(q0+1,5)]+0),t);t=np.where(fold&on0,np.where(t>4,3,1),t)
+    # folds the planes are too big to show: an eyelid, a lip, the turns of a braid. The bottom of each valley gets a line, not a shadow
+    av=np.where(on0,aoc,1.).astype('f4');w0=cv2.GaussianBlur(on0.astype('f4'),(0,0),7)+1e-3;val=cv2.GaussianBlur(np.where(on0,aoc,0).astype('f4'),(0,0),7)/w0-cv2.GaussianBlur(av,(0,0),1.1);val=np.where(on0,val,0)
+    crest=np.zeros((H,W),bool)
+    for dy,dx in((0,3),(3,0),(2,2),(2,-2)):a_=np.roll(np.roll(val,dy,0),dx,1);b_=np.roll(np.roll(val,-dy,0),-dx,1);crest|=(val>=a_)&(val>=b_)&(val*2-a_-b_>.018)
+    line=crest&(val>S.get('valley',.085));line=tidy(cv2.morphologyEx(line.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3),np.uint8)),14)>0
+    under=np.roll(line,2,0)&~line;t=np.where(under&on0&(t<8),TN[np.minimum(q0+1,5)],t);t=np.where(line&on0,1,t);side_=cv2.dilate(line.astype(np.uint8),np.ones((5,5),np.uint8))>0;t=np.where(side_&~line&~under&(t>2)&on0,t-1,t)
+    t=np.where(on0&(aoc<.20),1,np.where(on0&(aoc<.36),np.minimum(t,2),t));t=np.where((tide>.5)&(t>2),t-1,t)
+    # rain: a few hard streaks below the ledges
+    cs=h2(xx//4,xx*0,21);st_=noise((H,W),60,12);t=np.where((cs<.10)&(st_>.56)&(nz>.35)&(t>3)&(m!=5),t-1,t)
     # joints
     jy=mason&(fy*ch<.62)&(row%1==0);jx=mason&(fx*bw<.55);skip=h2(col,row,11)<.10
     lit=t>=4;t=np.where((jy|jx)&lit&~skip,np.maximum(2,t-2),t);below=mason&(fy*ch>=ch-1.0)&lit;t=np.where(below&(blk>.35),np.minimum(9,t+1),t)
@@ -130,7 +147,9 @@ def bake(name):
     hr=np.hypot(wx-S.get('halo',(0,520))[0],wy-S.get('halo',(0,520))[1]);ha=np.arctan2(wy-S.get('halo',(0,520))[1],wx);eng=(m==4)&(wy>400)&((np.abs(hr-122)<.8)|(np.abs(hr-141)<.8)|((hr>123)&(hr<141)&(((ha*28)%1)<.09)));l=np.where(eng,l-.22,l);l=np.where((m==4)&(wy>400)&(hr>141.8)&(hr<143),l+.14,l)
     g=np.digitize(l,[.36,.55,.76])+10;leaf=noise((H,W),34,41)*.40+noise((H,W),5,42)*.34+noise((H,W),11,43)*.26-.10*(l>.62)+.06*(l<.34);# worn off where hands and weather reach, still there in the corners
     leaf=cv2.medianBlur((np.clip(leaf,0,1)*255).astype(np.uint8),5)/255.;gs=np.where(leaf>S.get('gilt',.47),g,np.clip(np.digitize(l,th)+0,1,7));t=np.where(m==4,gs,t)
-    t=np.where(m==5,np.clip(np.digitize(l+np.where(nx<-.12,.10,np.where(nx>.12,-.10,0)),[.22,.38,.56,.80])+14,14,18),t)
+    t=np.where(m==5,np.digitize(l,S.get('metal',[.27,.44,.60,.76]))+14,t)
+    # corrosion: hard-edged patches eaten a tone down, a paler ring of scale on some, and runs of rust under the bands
+    ir=m==5;co=cv2.medianBlur(((noise((H,W),22,61)*.6+noise((H,W),8,62)*.4)*255).astype(np.uint8),5)/255.;eat=ir&(co>S.get('rust',.62));t=np.where(eat&(t>15),t-1,t);er=eat&~(np.roll(eat,-2,0)&np.roll(eat,-2,1));t=np.where(er&(t>14)&(t<17),t+1,t)
     # stole: a woven band of crosses between two borders
     if S.get('stole'):
         bd=m==16;u=np.abs(np.abs(wx)-np.where(wy>260,25+(wy-260)/180*11,25));t=np.where(bd&(u>10.5)&(u<12.5),np.digitize(l,[.30,.5,.7])+10,t);v=(wy%26)-13;cr=bd&(((np.abs(v)<7)&(u<1.6))|((np.abs(v-2)<1.6)&(u<5)));t=np.where(cr,np.digitize(l,[.30,.5,.7])+10,t)
@@ -158,10 +177,10 @@ def bake(name):
     front=sol&sh(sol,-1,0,False)&False
     up1=sh(sol,1,0,False);up2=sh(sol,2,0,False);up3=sh(sol,3,0,False);up4=sh(sol,4,0,False);up5=sh(sol,5,0,False)
     lf=sh(sol,0,1,False);rt=sh(sol,0,-1,False);dn=sh(sol,-1,0,False);dn2=sh(sol,-2,0,False);lf2=sh(sol,0,2,False)
-    top=np.where(t<10,9,np.where(t<14,13,18));t2=t.copy()
+    top=np.where(t<10,9,np.where(t<14,13,18));t2=t.copy();flat=cv2.morphologyEx((sol&~up1).astype(np.uint8),cv2.MORPH_OPEN,np.ones((1,3),np.uint8))>0;flat|=sh(flat,1,0,False)&sol&~up2# a pale lip needs a run to sit on: a steep edge used to come out dotted
     t2=np.where(sol&up1&up2&(~up3|~up4)&(t<10),np.maximum(t,7),t2);t2=np.where(sol&up5&False,t,t2)
     t2=np.where(sol&lf&~lf2&(t<10),np.minimum(9,t+1),t2)
-    t2=np.where(sol&(~lf|~rt|~dn),dark,t2);t2=np.where(sol&(~up1|~up2),top,t2)
+    t2=np.where(sol&(~lf|~rt|~dn),dark,t2);t2=np.where(sol&flat,top,t2)
     # a floor broken out of stone is worn and uneven to look at, though it's level to stand on
     fw=sol&(fu_>0)&(fu_<=2)&(top==9);qk=np.floor((wx+h2(np.floor(wy),0*row,71)*9)/9.5).astype(int);t2=np.where(fw&(h2(qk,qk*0,72)<.42),7,t2);t2=np.where(fw&(((wx+h2(np.floor(wy),0*row,71)*9)%9.5)<.6)&(h2(qk,qk*0,73)<.6),4,t2)
     t=np.where(sol,t2,0)
@@ -255,7 +274,8 @@ def bake(name):
         im=Image.fromarray(A.astype(np.uint8),'P');im.putpalette(sum((list(c) for c in pal),[])+[0]*(768-3*len(pal)));im.save(OUT/fn,transparency=0,optimize=True)
     see=(B>0)|sol;ed_=(B>0)&~sol&~(sh(see,0,1,False)&sh(see,0,-1,False)&sh(see,1,0,False)&sh(see,-1,0,False));B=np.where(ed_,1,B)# where the back wall itself is torn off against the sky
     save(t,PAL,name+'-art.png');save(B,BPAL,name+'-back.png')
-    zz=np.where(sol,z,0);zl=cv2.resize(zz.astype('f4'),(W//K,H//K),interpolation=cv2.INTER_AREA);lo,hi=S.get('zr',(-110,140));hg=np.clip((zl-lo)/(hi-lo),0,1)*200+30;jl=cv2.resize(((jy|jx)&sol).astype('f4'),(W//K,H//K),interpolation=cv2.INTER_AREA);hg-=jl*16
+    # what the light reads as depth: the drawing's own light and dark, as on every other piece. The sculpt's real depth is what rounded them off
+    lu=np.array([.299*c[0]+.587*c[1]+.114*c[2] for c in PAL]);hg=cv2.resize((np.where(sol,lu[t],0)).astype('f4'),(W//K,H//K),interpolation=cv2.INTER_AREA)*.65+30
     ms=sol[1::2,1::2]&sol[0::2,0::2]|(sol[1::2,0::2]&sol[0::2,1::2]) # a px is stone if a diagonal of its texels is
     Image.fromarray(np.where(ms,hg,0).astype(np.uint8)).save(OUT/(name+'-height.webp'),quality=82,method=6)
     # collision: run lengths, row by row, as base-90 text
