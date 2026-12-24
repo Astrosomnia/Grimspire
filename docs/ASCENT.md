@@ -77,7 +77,7 @@ The progression layer is ahead of the game under it. Three things the Ascent inh
 
 **The fantasy is "I can see a shot nobody else would have thought of."** Progression should make one shot do more (kill three, grab a crate, open a route, drop a bridge), not just do more damage. Insta-kills and drowning stay.
 
-**Experiments in the build now:** choose your trooper (ChatGPT's patch, PR 15); grouped placement (toggle); test builds (start any floor with the Kineticist, Drowned, Executioner, Meteor or Demolitionist, same map per floor). **Next:** the enemy phase.
+**Experiments in the build now:** choose your trooper (ChatGPT's patch, PR 15); grouped placement (toggle); test builds (Training Grounds with `#test` in the address; start any floor with the Kineticist, Drowned, Executioner, Meteor or Demolitionist, same map per floor). **Next:** the enemy phase.
 
 **Honest build check:** Drowned and Kineticist look strong; Demolitionist, Executioner and Vulture need denser fights; Martyr is weak (a quarter of the squad for a small bang); Meteor fights the action economy (the blast that launches you uses your shot).
 

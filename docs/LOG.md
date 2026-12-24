@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-24 · Claude · Sewer splashes stay in the sewer, and Training Grounds is back to two buttons (no GV change)
+
+- **Jarred:** take the Deluge and the test builds out of Training Grounds. Jumping into sewer water splashes in the sump.
+- **Splash:** the droplets were in the right place, but the ring and plume that go with them were always drawn on the sump. They land on whichever water was hit now, stay between that pool's edges, and are smaller in ankle-deep water (`dressRipple` in `dress.js`). Drawing only.
+- **Training Grounds:** Free Fire and Tactical Sim. "Try the Deluge" is gone. The Ascent test builds are hidden unless the address ends in `#test` (or it's the debug build). "Unlock every squad", which lives in there, stays however each device had it.
+- **Checked:** the same jump filmed before and after; the sump still splashes; `ascent.py`, `reported.py`, `v2det.py`.
+
+---
+
 ## 2026-12-24 · Claude · Some neon back in the grey, and a sky that moves on phones (no GV change)
 
 - **Jarred:** maybe 1% too black and white. Some neon would still be good: the beams in the background, maybe the neon lights. And do the clouds and aurora move?
