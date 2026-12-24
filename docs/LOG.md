@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-24 · Claude · Grimspire 2.0 is on `main` (GV 205)
+
+- **Jarred:** "can we just push this to a main branch", so there's one GitHub link that's always up to date.
+- **Now live** at https://astrosomnia.github.io/Grimspire/, which GitHub Pages builds from `main`. It includes the Ascent, 2.0 and the black-and-white look. The live game was GV 98 before this.
+- **From here:** work on `main`. `claude/grimspire-2` and `claude/grayscale` are finished with.
+- **To go back:** the last 1.0 commit on `main` is `7e5a06d`. Revert to it with new commits, never a force-push.
+- **Online:** matches that were in progress may not carry over, and both players need to refresh. The game tells them.
+- **Balance Sheet:** nothing was pending. Kneel health (35) added.
+- **Still not done:** nobody has played 2.0 by hand from start to finish, and it hasn't been timed on a real phone.
+
+---
+
 ## 2026-12-24 · Claude · One branch, a black-and-white look with its own levels, and broken stone that looks broken (branch `claude/grimspire-2`, GV 205)
 
 - **Jarred:** merge mono and 2.0 so there's one branch. The rose's thick coloured outline constrains the shards: revert it. Trim the arch and cross on top of windows. Wind is too OTT and "Wind 7" isn't needed. The holes in the bell and statues feel "more coded than pixel-art-drawn". And the big one: he's leaning towards mono, so give it real levels, keep the battlefield clear of the nearest backdrop, give every faction a glowing colour, let the aurora keep its colour, "nothing is sacred".

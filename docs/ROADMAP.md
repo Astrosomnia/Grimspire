@@ -3,17 +3,16 @@
 What's done, what's next. How we work and where things live are in [`HANDOVER.md`](HANDOVER.md); the long-term game in [`VISION.md`](VISION.md); the look in [`ART-DIRECTION.md`](ART-DIRECTION.md).
 
 ## Grimspire 2.0: waiting on Jarred (24 Dec 2026)
-On branch `claude/grimspire-2` (design in [`GRIMSPIRE-2.md`](GRIMSPIRE-2.md)). Not on `main` until Jarred says "push". It already covers items 4 (feats pay Forge) and the kneel half of 7 below.
+On `main` and live since 24 Dec, GV 205 (design in [`GRIMSPIRE-2.md`](GRIMSPIRE-2.md)). It already covers items 4 (feats pay Forge) and the kneel half of 7 below.
 1. **Look at it on his Pixel:** does the sky show, and is it quick enough?
 2. **Playtest:** the Colossus and the new rock maps, the longer rush, the Guillotine mod, squads and traits, the punched icons, the wheel, the Deluge's rooms.
 3. **Pick:** rock ground or brick, which blackletter, which Relics to build next.
 4. **Boss:** a bot rarely beats it, in any build. Tune once a person has tried. Kept off the Colossus until then.
-5. **Before it ships:** Kneel into the Balance Sheet, and the online notice that both players need to refresh (GV 205).
-6. **Later:** second and third traits and weapon swaps per squad, the sound mix heard as a whole turn.
-7. **Harder the more you climb (Jarred, 24 Dec):** lots of enemy types, with new ones joining as someone plays more. The Enemies tab is ready for them. Suggested next step: each win unlocks one new enemy into the floor lists, so the first climb stays gentle. Needs Jarred's call before any numbers change.
+5. **Later:** second and third traits and weapon swaps per squad, the sound mix heard as a whole turn.
+6. **Harder the more you climb (Jarred, 24 Dec):** lots of enemy types, with new ones joining as someone plays more. The Enemies tab is ready for them. Suggested next step: each win unlocks one new enemy into the floor lists, so the first climb stays gentle. Needs Jarred's call before any numbers change.
 
 ## The Ascent: current focus (21 Dec 2026)
-The 4-floor roguelike slice on branch `ascent` (design in [`ASCENT.md`](ASCENT.md), factions in [`ASCENT-FACTIONS.md`](ASCENT-FACTIONS.md)). Not on `main` until Jarred calls it published; from then on, work on `main` with Ascent code gated to its mode.
+The 4-floor roguelike slice (design in [`ASCENT.md`](ASCENT.md), factions in [`ASCENT-FACTIONS.md`](ASCENT-FACTIONS.md)). On `main` since 24 Dec with 2.0; keep Ascent code gated to its mode.
 
 **Before it's published**
 1. **Playtest (Jarred):** two sockets, Prior 150, escort rule, Frost chill, Seeker, reliquary cards. All checked by tests and screenshots only.

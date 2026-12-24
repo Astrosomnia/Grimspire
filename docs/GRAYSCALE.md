@@ -1,6 +1,6 @@
 # Grey Grimspire
 
-*24 Dec 2026. Part of `claude/grimspire-2` since GV 205, and on by default. `claude/grayscale` is merged and no longer worked on.*
+*24 Dec 2026. On `main` since GV 205, and on by default.*
 
 ## The principle (Jarred)
 

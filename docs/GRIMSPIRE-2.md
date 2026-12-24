@@ -1,6 +1,6 @@
 # Grimspire 2.0: the Glass
 
-*22 Dec 2026. Jarred's brief to Claude ("The Visionary"): tear it down and build it back better; nothing is off the table; it should look and feel different, for all the best reasons. Branch `claude/grimspire-2`. `main` is untouched.*
+*22 Dec 2026. Jarred's brief to Claude ("The Visionary"): tear it down and build it back better; nothing is off the table; it should look and feel different, for all the best reasons. On `main` since 24 Dec (GV 205).*
 
 ## The read
 

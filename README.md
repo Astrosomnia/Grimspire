@@ -5,6 +5,7 @@
 **Play:** https://astrosomnia.github.io/Grimspire/ (test build with the TEST panel: `/debug/`)
 
 ## Modes
+- **The Ascent:** one squad, four floors, gear and relics on the way up
 - **Fight the machine:** your squad against 1–3 CPU squads
 - **Commanders:** 2–4 squads, pass and play
 - **Online:** 2–4 players with a share code, asynchronous turns that replay live
