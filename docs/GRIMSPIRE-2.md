@@ -198,7 +198,7 @@ A drowned statue as the whole battlefield. Two so far: the Lantern Saint (1500 Ã
 - **The lantern** is a Nave chandelier with `lamp:1`, so its fall, damage and snapshot are the same code.
 - **Set pieces (`COLP`):** hand, queen, bell and organ on ordinary maps. `#noset` hides them on this device.
 - **Look at one:** `#colossus` forces it on this device, so never use it online.
-- **To change a statue:** edit the shape in `tools/colossus/sculpt.c` or the rooms and cracks in `statues.py`, then `python3 tools/colossus/bake.py saint` and `python3 tools/v2.py`. How it's drawn is `cut.py`: flat planes, one tone each, never a blend (needs `numba`). Per statue in `statues.py`: `face`, `cell`, `block` set how big the planes are, `turn` and `drape` how closely they follow the form, `metal` the bands on iron. With no names it bakes all six; do that first on a new machine.
+- **To change a statue:** edit the shape in `tools/colossus/sculpt.c` or the rooms and cracks in `statues.py`, then `python3 tools/colossus/bake.py saint` and `python3 tools/v2.py`. How it's drawn is `cut.py`: form first (one strong light, on the key art's ramp), then stone (ragged tone edges, folds, cracked plates, pits); never a smooth blend (needs `numba`). In the game a statue's lit side also takes a share of the moonlight (`COLHERO`). Per statue in `statues.py`: `face`, `cell`, `block` set how big the planes are, `turn` and `drape` how closely they follow the form, `metal` the bands on iron. With no names it bakes all six; do that first on a new machine.
 
 ## The arsenal's pictures (`src/v2/punch.js`)
 Every weapon is a 32 Ã— 22 picture in rows of text: `#` stamped metal, `o` punched and lit, `-` a groove, `.` plate. The rule: the weapon is stamped, what it does is punched. Edit the rows to change one; add a key with the weapon's id for a new one. `--pua`, `--pub` and `--puc` are the size of one art pixel in the three places it's shown, always a whole number of screen pixels. `PUNCH.on=false` or `#guns` goes back.
@@ -222,7 +222,7 @@ A phone gets a painted sky, water and mist drawn on the 2D canvas instead of the
 The sky itself is live: the same sky shader as desktop at a third of the size, redrawn about eight times a second and laid under the painted city (`litePassLive`). `liteCheck` compares it with the painted sky once a session, and the phone keeps the still picture if they don't match, the shader won't build or quality has dropped to 4. `LIT.skyWhy` says `live` or why not; `#still` forces the picture.
 
 ## Weapons in hand (`src/v2/arms.js`, `grip.js`, `wheel.js`)
-Everything held has a hand on it, and shots leave the barrel you can see. `arms.js` also holds the Guillotine (a Mortar mod: `GUIL`, and `guillo` in `GT_MODS`), the aiming line, the turning frame and the deaths. `WHEEL` tunes the weapon wheel.
+Everything held has a hand on it, and shots leave the barrel you can see. `arms.js` also holds the Guillotine (a Mortar mod: `GUIL`, and `guillo` in `GT_MODS`), the aiming line, the turning frame and the deaths. `WHEEL` tunes the weapon wheel; the clock and your feet stop while it's open. Every squad's turn starts with at least one Plasma Cutter (`CUTMIN`), so a start in a hole is never a trap.
 
 ## Ground, set dressing and the pointer (`ground.js`, `dress.js`)
 - **Ground is brick for now** (Jarred, 24 Dec), with uneven map ends. The kit's own rock is there but still rough: `#rock` in the address shows it, `ROCKS=true` in `ground.js` brings it back. It's only paint. The uneven ends (`groundEdge`) do change collision.

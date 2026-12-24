@@ -22,7 +22,7 @@ Four floors, turn-based, your squad of four. HP and inventory carry over; the de
 | **Purge** | Clearing the floor (a late wave of two) |
 | **Hunt** | Killing the Prior; two more phase in every second turn while he lives |
 | **Tide** | Surviving six of your turns; the sump rises every round and waves keep coming |
-| **Deluge** | Getting one trooper out of the top of a flooding tower, in real time. The rest are lives; the drowned return on 15 HP |
+| **Deluge** | Getting one trooper out of the top of a flooding tower, in real time. The rest are lives; the drowned return on 15 HP. Crates on the way up (grapnels, girders, jump packs), fallen slabs grow back, and nobody goes in without a grapnel and a cutter, so there's always a way on |
 | **Vigil** (on ice, 22 Dec) | Digging in (place the squad, spend 7 points on works), then holding six turns against five waves |
 | **The Bellwarden** | Bringing it down (stomps, rotary gun or rocket volley; its toll falls where it marked; shoot off its pods and gun and it leaps and slams); escorts don't need clearing |
 

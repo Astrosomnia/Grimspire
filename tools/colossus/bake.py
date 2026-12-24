@@ -7,11 +7,11 @@ import cv2
 from PIL import Image
 HERE=pathlib.Path(__file__).resolve().parent;ROOT=HERE.parent.parent;OUT=ROOT/'src/v2/colossus';TMP=pathlib.Path('/tmp/col');TMP.mkdir(exist_ok=True)
 hx=lambda s:tuple(int(s[i:i+2],16) for i in(1,3,5))
-# 1-9 stone, 10-13 old gold, 14-18 iron
-PAL=[(0,0,0)]+[hx(c) for c in['#141a26','#222b3c','#334057','#475874','#5e7293','#788db0','#94aacb','#b3c7e1','#d6e5f4','#2c2517','#5f4f2e','#9c834b','#d8c083','#171c26','#353d4c','#606c82','#98a6bd','#d3deec']]
+# 1-9 stone, measured off the key art head (S01 in art/reference/phase3-interim-north-star): cool in the dark, warm in the light. 10-13 old gold, 14-18 iron
+PAL=[(0,0,0)]+[hx(c) for c in['#0c1015','#1e242e','#2f3846','#4c515e','#696b74','#878484','#a49c94','#beb4a6','#dcd3c2','#2c2517','#5f4f2e','#9c834b','#d8c083','#171c26','#353d4c','#606c82','#98a6bd','#d3deec']]
 BPAL=[(0,0,0)]+[hx(c) for c in['#05070b','#0d121d','#1a2437','#2c3a55','#4a5d80','#7389b0','#a3b8da','#3b321d','#77643a','#c9ae6c','#ffcf7a','#fff1c9']]
 from statues import STATUES
-from cut import cut,mean
+from cut import cut,mean,plates
 def h2(a,b,s=0):
     a=np.asarray(a).astype(np.int64);b=np.asarray(b).astype(np.int64);n=(a*374761393+b*668265263+s*1274126177)&0xffffffff;n=((n^(n>>13))*1274126177)&0xffffffff;return ((n^(n>>16))&0xffffff)/16777215.
 def noise(sh,cell,seed):
@@ -86,32 +86,34 @@ def bake(name):
     for i in range(1,n):
         if st[i,4]<900:sol[lab==i]=False
     # light: high and to the left, soft from the sky, dark in every fold
-    # cut into planes first: every plane is one tone (cut.py). The smooth sculpt only decides which way each one faces
-    L=np.array(S.get('light',[-.5,.7,.51]));L=L/np.linalg.norm(L);pl=cut(on0,m,mason,bid,nx,ny,nz,z,K,S);pn=np.stack([mean(pl,a_,on0) for a_ in(nx,ny,nz)]);pn/=np.maximum(np.linalg.norm(pn,axis=0),1e-6);pid=np.arange(pn.shape[1])
-    aoc=np.clip((ao-.12)/.75,0,1);lam=np.clip(pn[0]*L[0]+pn[1]*L[1]+pn[2]*L[2],0,1);pa=mean(pl,aoc,on0)
-    lp=(.66*lam+.22*(.5+.5*pn[1])+.10)*(.30+.70*pa**1.1)+(h2(pid,pid*0,7)-.5)*.075;l=np.where(on0,lp[pl],0.)
-    tide=np.clip((S.get('tide',30)+(noise((H,W),26,31)-.5)*14-wy)/10,0,1)
-    th=[.17,.27,.38,.50,.64];TN=np.array(S.get('tones',[2,3,4,5,6,7]));q0=np.digitize(l,th);t=TN[q0]
-    blk=h2(col,row,7)
-    # tool marks: short strokes that run one way across each plane, thicker where its light is close to the next tone down. No blends and no dots
-    edl=np.concatenate([[-.05],th,[1.]]);fr_=(l-edl[q0])/(edl[q0+1]-edl[q0]);pan=(h2(pid,pid*0,31)*1.1+.35)[pl];us=xx*np.cos(pan)+yy*np.sin(pan);vs=-xx*np.sin(pan)+yy*np.cos(pan);kv=np.floor(vs/2.).astype(int);ls=7+9*h2(kv,pl,32);ku=np.floor(us/ls+h2(kv,pl,33)).astype(int)
-    hs=h2(ku,kv,34+S['id']);patch=noise((H,W),30,35);t=np.where(on0&(hs<(.02+.20*np.clip(.55-fr_,0,1))*(patch>.42))&(q0>0),TN[np.maximum(q0-1,0)],t);t=np.where(on0&(hs>1-(.10*np.clip(fr_-.55,0,1))*(patch>.42))&(q0<5),TN[np.minimum(q0+1,5)],t)
-    # where two planes meet: a fold is ink, a ridge that faces the light has a worn bright edge
-    def meet(dy,dx):
-        A=pl[:H-dy,:W-dx];B_=pl[dy:,dx:];ok=on0[:H-dy,:W-dx]&on0[dy:,dx:]&(A!=B_);turn=np.zeros((H,W));dn_=pn[:,B_]-pn[:,A];turn[:H-dy,:W-dx]=np.where(ok,dn_[0]*dx-dn_[1]*dy,0);return turn,np.where(ok,np.sqrt((dn_**2).sum(0)),0)
-    fold=np.zeros((H,W),bool);ridge=np.zeros((H,W),bool);seam=np.zeros((H,W),bool)
-    for dy,dx in((0,1),(1,0)):
-        tr,an_=meet(dy,dx);big=np.zeros((H,W));big[:H-dy,:W-dx]=an_;fold|=(tr<-.34)&(m!=5);ridge|=(tr>.30)&(l>.34)&(m!=5);seam|=(big>.16)&(m!=5)
-    t=np.where(seam&on0&~mason&(t>2),t-1,t);t=np.where(ridge&on0&(t<8),np.minimum(8,TN[np.minimum(q0+1,5)]+0),t);t=np.where(fold&on0,np.where(t>4,3,1),t)
-    # folds the planes are too big to show: an eyelid, a lip, the turns of a braid. The bottom of each valley gets a line, not a shadow
-    av=np.where(on0,aoc,1.).astype('f4');w0=cv2.GaussianBlur(on0.astype('f4'),(0,0),7)+1e-3;val=cv2.GaussianBlur(np.where(on0,aoc,0).astype('f4'),(0,0),7)/w0-cv2.GaussianBlur(av,(0,0),1.1);val=np.where(on0,val,0)
-    crest=np.zeros((H,W),bool)
+    # Form first, then stone (25 Dec, after the key art head). One strong light over the whole mass and real dark under it; the planes from cut.py
+    # only rough it up. Then what makes it stone: ragged edges to every tone, big plates cracked apart, pits. Never a smooth ring, never a flat map of facets
+    L=np.array(S.get('light',[-.42,.66,.62]));L=L/np.linalg.norm(L);pl=cut(on0,m,mason,bid,nx,ny,nz,z,K,S);pn=np.stack([mean(pl,a_,on0) for a_ in(nx,ny,nz)]);pn/=np.maximum(np.linalg.norm(pn,axis=0),1e-6);pid=np.arange(pn.shape[1])
+    aoc=np.clip((ao-.12)/.75,0,1);pa=mean(pl,aoc,on0);wm=on0.astype('f4');soft=lambda A,s:cv2.GaussianBlur(np.where(on0,A,0).astype('f4'),(0,0),s)/(cv2.GaussianBlur(wm,(0,0),s)+1e-3)
+    n3=np.stack([soft(a_,2.2) for a_ in(nx,ny,nz)]);n3/=np.maximum(np.linalg.norm(n3,axis=0),1e-6)
+    shade=lambda N,A:np.clip(np.clip(N[0]*L[0]+N[1]*L[1]+N[2]*L[2],0,1)*1.04-.10+.10*N[1],0,1)*(.16+.84*np.clip(A,0,1)**1.25)
+    big=soft(np.where(on0,aoc,0),16);form=shade(n3,soft(aoc,1.6)*.72+big*.28);fac=shade(pn,pa)[pl];zf=soft(z,26);mw=S.get('plane',.38)
+    l=form*(1-mw)+fac*mw+np.clip((z-zf)/70,-.10,.09)+(h2(pid,pid*0,7)-.5)[pl]*.05*(m!=5);l=np.where(mason,l+(h2(bcl,row,7)-.5)*.10,l)
+    # ragged: every tone's edge breaks up in clumps two to five texels across
+    rag=(cv2.resize(h2(*np.mgrid[0:H//2+1,0:W//2+1],81).astype('f4'),(W//2*2+2,H//2*2+2),interpolation=cv2.INTER_NEAREST)[:H,:W]-.5)*.050+(noise((H,W),5,82)-.5)*.075+(noise((H,W),17,83)-.5)*.07
+    l=np.where(on0,l+rag*np.where(m==5,.35,1.),0.);tide=np.clip((S.get('tide',30)+(noise((H,W),26,31)-.5)*14-wy)/10,0,1);l=l*(1-.45*tide)
+    th=S.get('steps',[.075,.17,.275,.385,.50,.62,.75]);TN=np.array([1,2,3,4,5,6,7,8]);q0=np.digitize(l,th);t=cv2.medianBlur(TN[q0].astype(np.uint8),3).astype(int);blk=h2(col,row,7);edl=np.concatenate([[-.05],th,[1.]])
+    # the folds the light doesn't reach
+    av=np.where(on0,aoc,1.).astype('f4');val=np.where(on0,soft(aoc,7)-cv2.GaussianBlur(av,(0,0),1.1),0);crest=np.zeros((H,W),bool)
     for dy,dx in((0,3),(3,0),(2,2),(2,-2)):a_=np.roll(np.roll(val,dy,0),dx,1);b_=np.roll(np.roll(val,-dy,0),-dx,1);crest|=(val>=a_)&(val>=b_)&(val*2-a_-b_>.018)
-    line=crest&(val>S.get('valley',.085));line=tidy(cv2.morphologyEx(line.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3),np.uint8)),14)>0
-    under=np.roll(line,2,0)&~line;t=np.where(under&on0&(t<8),TN[np.minimum(q0+1,5)],t);t=np.where(line&on0,1,t);side_=cv2.dilate(line.astype(np.uint8),np.ones((5,5),np.uint8))>0;t=np.where(side_&~line&~under&(t>2)&on0,t-1,t)
-    t=np.where(on0&(aoc<.20),1,np.where(on0&(aoc<.36),np.minimum(t,2),t));t=np.where((tide>.5)&(t>2),t-1,t)
+    line=crest&(val>S.get('valley',.085));line=tidy(cv2.morphologyEx(line.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3),np.uint8)),14)>0;t=np.where(line&on0,1,t)
+    under=np.roll(line,3,0)&~line&~np.roll(line,1,0);t=np.where(under&on0&(t>3)&(t<8),t+1,t)
+    # plates: carved stone cracks into big pieces. A thin broken line, a worn pale edge on the side that catches the light, and now and then a piece that sits a shade darker
+    carved=on0&~mason&~np.isin(m,[4,5]);pc=S.get('plate',74)
+    if carved.any():
+        wx_=(noise((H,W),21,84)-.5)*9+(noise((H,W),6,84)-.5)*3;wy_=(noise((H,W),21,85)-.5)*9+(noise((H,W),6,85)-.5)*3;pt=plates(carved,z,float(pc),wx_,wy_,60+S['id']);e=np.zeros((H,W),bool);e[:,1:]|=(pt[:,1:]!=pt[:,:-1])&carved[:,1:]&carved[:,:-1];e[1:]|=(pt[1:]!=pt[:-1])&carved[1:]&carved[:-1]
+        gapn=noise((H,W),29,86);near_=cv2.dilate((line|(aoc<.42)).astype(np.uint8),np.ones((9,9),np.uint8))>0;keep=e&(gapn>np.where(near_,.62,.34));keep=tidy(keep,9)>0;fat=cv2.dilate((keep&(gapn>.60)).astype(np.uint8),np.ones((2,2),np.uint8))>0;ck=(keep|fat)&carved;t=np.where(carved&(h2(pt,pt*0,87)<.20)&(t>2),t-1,t)
+        lip=(np.roll(ck,1,0)|np.roll(ck,1,1))&~ck&carved;t=np.where(lip&(t>=4)&(t<9),t+1,t);t=np.where(ck,np.where(t>=5,2,1),t)
+    # pits: knocked out of the surface, a dark notch with a lit lower edge. In drifts, not all over
+    py_,px_=yy//5,xx//5;pr=h2(px_,py_,88);jx_=(h2(px_,py_,89)*3).astype(int);jy_=(h2(px_,py_,90)*3).astype(int);u_,v_=xx%5-jx_,yy%5-jy_;wd=1+(h2(px_,py_,91)<.35);dr=noise((H,W),42,92);pit=on0&(m!=4)&(m!=5)&(pr<.17*np.clip((dr-.38)*3,0,1))&(u_>=0)&(u_<=wd)&(v_>=0)&(v_<=(pr<.03));t=np.where(pit&(t>2),np.maximum(1,t-3),t);t=np.where(np.roll(pit,1,0)&~pit&on0&(t>3)&(t<8)&~mason,t+1,t)
+    t=np.where(on0&(aoc<.13),1,np.where(on0&(aoc<.24),np.minimum(t,2),t))
     # rain: a few hard streaks below the ledges
-    cs=h2(xx//4,xx*0,21);st_=noise((H,W),60,12);t=np.where((cs<.10)&(st_>.56)&(nz>.35)&(t>3)&(m!=5),t-1,t)
+    cs=h2(xx//4,xx*0,21);st_=noise((H,W),60,12);t=np.where((cs<.07)&(st_>.60)&(nz>.35)&(t>3)&(m!=5),t-1,t)
     # joints
     jy=mason&(fy*ch<.62)&(row%1==0);jx=mason&(fx*bw<.55);skip=h2(col,row,11)<.10
     lit=t>=4;t=np.where((jy|jx)&lit&~skip,np.maximum(2,t-2),t);below=mason&(fy*ch>=ch-1.0)&lit;t=np.where(below&(blk>.35),np.minimum(9,t+1),t)
@@ -147,7 +149,7 @@ def bake(name):
     hr=np.hypot(wx-S.get('halo',(0,520))[0],wy-S.get('halo',(0,520))[1]);ha=np.arctan2(wy-S.get('halo',(0,520))[1],wx);eng=(m==4)&(wy>400)&((np.abs(hr-122)<.8)|(np.abs(hr-141)<.8)|((hr>123)&(hr<141)&(((ha*28)%1)<.09)));l=np.where(eng,l-.22,l);l=np.where((m==4)&(wy>400)&(hr>141.8)&(hr<143),l+.14,l)
     g=np.digitize(l,[.36,.55,.76])+10;leaf=noise((H,W),34,41)*.40+noise((H,W),5,42)*.34+noise((H,W),11,43)*.26-.10*(l>.62)+.06*(l<.34);# worn off where hands and weather reach, still there in the corners
     leaf=cv2.medianBlur((np.clip(leaf,0,1)*255).astype(np.uint8),5)/255.;gs=np.where(leaf>S.get('gilt',.47),g,np.clip(np.digitize(l,th)+0,1,7));t=np.where(m==4,gs,t)
-    t=np.where(m==5,np.digitize(l,S.get('metal',[.27,.44,.60,.76]))+14,t)
+    t=np.where(m==5,np.digitize(l,S.get('metal',[.12,.27,.44,.62]))+14,t)
     # corrosion: hard-edged patches eaten a tone down, a paler ring of scale on some, and runs of rust under the bands
     ir=m==5;co=cv2.medianBlur(((noise((H,W),22,61)*.6+noise((H,W),8,62)*.4)*255).astype(np.uint8),5)/255.;eat=ir&(co>S.get('rust',.62));t=np.where(eat&(t>15),t-1,t);er=eat&~(np.roll(eat,-2,0)&np.roll(eat,-2,1));t=np.where(er&(t>14)&(t<17),t+1,t)
     # stole: a woven band of crosses between two borders

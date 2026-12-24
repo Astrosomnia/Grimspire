@@ -4,6 +4,7 @@
    Setup: Battlefield > Colossus, one ordinary battle in eight on Any (COLK.chance), the Ascent, or #colossus on this device only.
    Sim: colLay, colBuild, the lantern (S.nave.ch, the Nave's falling chandelier with a bigger light in it). The rest is drawing. */
 var V2SP=!/(^#|&)noset\b/.test(location.hash);// the smaller pieces on ordinary maps. To go back: V2SP=false, or #noset in the address to look
+var COLHERO=.42;// how much moonlight reaches a statue's lit side, however deep in it
 const COLK={chance:.12,deep:360,lamp:{hw:26,hh:40,r:300}};// how often Any rolls one; how much of the map is under water; the lantern
 var COLI={img:{},mask:{},wait:0};
 /* where things are on each statue: world px, x from its middle, y up from the water. rungs: iron staples and timber decks you jump up through */
@@ -19,7 +20,7 @@ const COLS={
     candles:[[-300,122],[-290,122],[-281,122],[-150,122],[-140,122],[-280,24],[-270,24],[-60,24],[150,14],[160,14]],lights:[[-220,150,150],[-170,52,150],[110,40,100]],
     towers:[270,400,270,400]}};
 /* smaller pieces the ordinary maps can use, too: width, how far to lift it out of the water, whether it needs rock under it */
-const COLP={hand:{w:236,x:-134,k:1.2},queen:{w:352,x:-180,k:1.1},bell:{w:232,x:-118,up:16,rock:1,k:.8},organ:{w:318,x:-159,k:1}};
+const COLP={hand:{w:236,x:-134,k:1.2},queen:{w:350,x:-192,k:1.3},bell:{w:232,x:-118,up:16,rock:1,k:.8},organ:{w:318,x:-159,k:1}};
 const COLN={saint:'The Lantern Saint',sleeper:'The Sleeper'};
 function colKind(seed=S.seed){const k=Object.keys(COLS);return k[hrand((seed^0x434f4c)|0)()*k.length|0]}
 function colPre(){if(typeof COLD==='undefined')return;for(const k in COLD)if(!COLI.img[k]){const o=COLI.img[k]={};for(const p of['art','back','height']){const i=new Image();i.decoding='sync';i.onload=()=>{i.ok=1;const q=i.todo;if(q){i.todo=null;for(const f of q)f();/* only what was waiting for this one picture: the three load in any order */toplAll=true;rimDirty=true;NS.backGen=-1;NS.layers=null;if(typeof LIT!=='undefined')LIT.key=null}};o[p]=i;i.src=COLD[k][p]}}}
@@ -34,7 +35,7 @@ function colStamp(g,k,cx,wl,flip){colPre();const D=COLD[k],M=colMask(k),I=COLI.i
       const body=mk(q*2,s*2),sol=mk(q,s);body._nsB=body;at(sol,M.c,1,-tx,-ty);when('art',()=>{const b=body.getContext('2d');b.save();b.imageSmoothingEnabled=false;b.translate(-tx*2,-ty*2);if(flip){b.translate(w*2,0);b.scale(-1,1)}b.drawImage(I.art,0,0);b.restore()});
       NS.kit.push({id:'COL',x:x+tx,y:y+ty,w:q,h:s,flip:false,body,solid:sol,emis:null,light:null})}
   NS.backArt=true;when('back',()=>{if(genTerrain.n!==gen)return;at(baCtx.canvas,I.back,.5,x,y)});
-  const hc=mk(w,h);when('height',()=>{at(hc,I.height,1);const q=hc.getContext('2d');q.globalCompositeOperation='destination-in';at(hc,M.c,1)});
+  const hc=mk(w,h);when('height',()=>{at(hc,I.height,1);const q=hc.getContext('2d');q.globalCompositeOperation='multiply';q.fillStyle='#ffff00';q.fillRect(0,0,w,h);/* no blue: how the light knows it's a statue */q.globalCompositeOperation='destination-in';at(hc,M.c,1)});
   (NS.colH||(NS.colH=[])).push({x,y,c:hc,gen});return{x,y,w,h}}
 function colHeights(){if(!NS.colH)return;NS.colH=NS.colH.filter(o=>o.gen===genTerrain.n);for(const o of NS.colH)(NS.carvH||(NS.carvH=[])).push({x:o.x,y:o.y,c:o.c})}
 /* iron staples and timber decks: three px of solid each, on the art grid */

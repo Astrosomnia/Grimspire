@@ -18,7 +18,7 @@ That's the target for anything new: the picture reads as black and white first, 
 |---|---|
 | Stone, ground, the back walls, guts of broken stone | Bright saturated pixels on anything that moves: eyes, reactor cores, the Risen's lamps, shots, tracers, flames |
 | Sky, moon, cloud (one thing in each sky may keep colour, below), the city bands, haze, mist, the sump's glow, water | The light those throw: squad lights, shells, blasts, beams, fire, mines, Miracles, ropes |
-| The world's own lamps and lit windows (all but the neon, rule 6: fixtures, sewer falls and pools, room lights, graffiti, Nave glass, the Colossus lantern, candle stands, set pieces, kit window glow): white-hot or grey | A blast's light falls on the grey stone, water and glass in its colour, then drains away with the light |
+| The world's own lamps and lit windows (all but the neon, rule 6: fixtures, sewer falls and pools, room lights, graffiti, Nave glass, the Colossus lantern, set pieces, kit window glow): white-hot or grey | A blast's light falls on the grey stone, water and glass in its colour, then drains away with the light |
 | The interface: iron and bone | A big blast tints the whole frame for a moment |
 | The title scene | A trooper who dies leaves a pool of their squad's colour that fades over about 3 s |
 | | Lightning shows the city's true colours for an instant (Storm) |
@@ -43,8 +43,10 @@ Taking the hue out of a colour picture leaves everything the same grey. So the g
 | Sudden death | Whatever the sky was | The moon turns red |
 
 4. **Squads own the colour.** A trooper's eyes, pack and gun lights all burn in the squad's own hue, taken to full strength (`monoGlow`), and the light they throw is a tight pool, not a wash (`squad`). Fires keep their flames but only half their warmth on the stone (`fire`).
-5. **The world's lamps and candles burn white**, so none of them can be taken for a squad.
+5. **The world's lamps burn white**, so none of them can be taken for a squad. Candles are amber, deeper than the Halo Guard's gold (rule 7).
 6. **Neon is one hue per sky, never a squad's.** Crosses, tubes and strips on the battlefield, the searchlights and a few far windows share it (`MONO_NEON`): violet in Vesper, Ashfall and Choirlight, blue in Storm and Above cloud, red under the Blood moon. `#neon=0` to `#neon=3` in the address steps from none to all of it: 1 is the far-off volleys, 2 adds the signs, 3 adds searchlights and windows. **3 is the line** (Jarred, 25 Dec, on the violet washing the stone round a sewer's neon).
+7. **Warm things keep a trace of themselves** (25 Dec). Jarred liked the Deluge better in colour: "The subtle browns and reds help." It was the oxblood cloth and the candles. So reds to golds (cloth, flame, timber, gilt) keep about 70% of their colour if they're strong enough to have any, and blues, greens and violets still go fully grey, so nothing competes with squads or neon. `MONO_WARM`; `#warm=0` to `#warm=2`.
+8. **A few windows in the far city are lit** (25 Dec), in the sky's neon or in candlelight. A select few: one or two to a building, never a lit skyline. `CITY_GLASS` in `light.js`; `#glass=0` to `#glass=2`.
 
 Check it with `python3 tools/test/readability.py out.png mono`: how much of the battlefield's outline melts into what's behind, over six skies and five maps. First pass 29%, now about 16%.
 

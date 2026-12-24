@@ -37,6 +37,19 @@ def join(lab,M):
                         if 0<=a<H and 0<=b<W and lab[a,b]>=0:lab[y,x]=lab[a,b];n+=1;break
         if n==0:break
     return lab
+@njit(parallel=True,cache=True)
+def plates(M,z,s,wx,wy,seed):
+    """The big pieces a cracked face falls into: a few large cells with crooked edges."""
+    H,W=M.shape;out=np.zeros((H,W),np.int64)
+    for y in prange(H):
+        for x in range(W):
+            if not M[y,x]:continue
+            u=(x+wx[y,x])/s;v=(y+wy[y,x]+z[y,x]*.5)/s;iu=math.floor(u);iv=math.floor(v);best=1e18
+            for b in range(iv-1,iv+2):
+                for a in range(iu-1,iu+2):
+                    d=(u-a-hsh(a,b,seed))**2+(v-b-hsh(a,b,seed+1))**2
+                    if d<best:best=d;out[y,x]=(a+500)*1000+b+500
+    return out
 def cut(on,m,mason,bid,nx,ny,nz,z,K,S):
     H,W=on.shape;lab=np.full((H,W),-1,np.int64);n32=[a.astype(np.float32) for a in(nx,ny,nz,z)];zero=np.zeros((H,W),np.int64);base=0
     # material: size of a plane along and across (texels), the angle it runs at, how much a turn in the surface counts

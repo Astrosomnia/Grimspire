@@ -65,5 +65,14 @@ with G(w=1100,h=640,game=GAME) as g:
         f=g.ev("GT.floorT0");t0=g.ev("$('#%s').textContent"%q);g.ev("$('#%s').click()"%q);a=js(g,"return JSON.stringify([S.phase,$('#%s').textContent,!$('#pause').hidden])"%q)
         say(a[0]!='title' and a[2] and a[1]!=t0,n+' asks once more first',a);g.ev("setPause(false);setPause(true)");say(g.ev("$('#%s').textContent"%q)==t0,'  and forgets you asked once the menu closes',g.ev("$('#%s').textContent"%q))
     g.ev("$('#pQuit').click();$('#pQuit').click()");say(g.ev("S.phase")=='title','  the second press goes')
+    # ---- turns lost to standing still (25 Dec, found by playing CPU battles)
+    BT="newGame('hot',35,Object.assign(mkCfg('hot',[0,1]),{mode:'hot',map:'open'}));{let n=0;while(S.phase!=='aim'&&n++<4000)simStep([0,0,0,0,[]])}const t=S.active;"
+    r=js(g,BT+"""const X=Math.round(t.x),Y=Math.round(t.y)-120,M=isSolid;isSolid=(x,y)=>Math.abs(x-X)<40&&y>Y-60&&y<Y+40?(x|0)===X+3&&(y|0)===Y:M(x,y);
+      Object.assign(t,{x:X+.2,y:Y+.65,vx:0,vy:0,air:false,skid:false,knocked:false,down:.8,recover:0});for(let i=0;i<120;i++)simStep([0,0,0,0,[]]);const o=[t.down<=0,!t.air,Math.abs(t.y-Y)<2];isSolid=M;return JSON.stringify(o)""")
+    say(r==[True,True,True],'Knocked down on a one-pixel lip: gets up again',r)
+    # a shaft with sheer walls and water in it
+    r=js(g,BT+"""S.ctl=S.ctl||{};S.ctl[S.team]='c';const X=Math.round(t.x),T=S.turnN;let i=0;for(let y=sump-90;y<H;y++)for(let x=X-60;x<=X+60;x++)solid[y*W+x]=Math.abs(x-X)<22&&y<sump+WADE-2?0:1;
+      Object.assign(t,{x:X,y:sump+6,vx:0,vy:0});enterWater(t);const w=!!t.wet;while(S.phase==='aim'&&S.turnN===T&&i++<60*44)simStep([0,0,0,0,[]]);return JSON.stringify([w,i/60|0,t.hp>0])""")
+    say(r[0] and r[1]<32,'A CPU swimmer with no way out still takes its turn',r)
     print(g.err[:3]);bad+=bool(g.err)
 sys.exit(1 if bad else 0)

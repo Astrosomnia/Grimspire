@@ -29,6 +29,11 @@ button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 #ftFoot{display:flex;align-items:center;gap:22px;margin-top:26px;font:600 14px/1.2 var(--rd);color:#d9dbe2;text-shadow:0 0 6px #04050a,0 0 3px #04050a,1px 1px 0 #04050a}
 #ftFoot .lnk{font:inherit;color:inherit;opacity:1;letter-spacing:0;margin:0;padding:12px 0;text-shadow:inherit;text-decoration:underline;text-decoration-color:#74839f;text-decoration-thickness:2px;text-underline-offset:5px}
 #ftFoot .lnk:hover{color:#ffc23f;text-decoration-color:currentColor}
+/* the Reliquary: not a main item, but its own small plate, not small print (25 Dec, Jarred) */
+#goRelics{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 10px 1px 7px;border:7px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;color:#f4efe2;cursor:pointer;text-shadow:1px 1px 0 #04050a}
+#goRelics[hidden]{display:none}#goRelics i{width:22px;height:26px;background:var(--v2-relq) 0 0/100% 100% no-repeat;image-rendering:pixelated;flex:none}
+#goRelics b{font:400 24px/1 var(--gs);padding-bottom:3px}#goRelics small{font:600 13px/1 var(--rd);color:#ffd98a}#goRelics small:empty{display:none}
+#goRelics:hover,#goRelics:focus-visible{border-image-source:var(--v2-chipHi);color:#ffc23f;outline:none}
 #ftBest{color:#ffd98a}
 #ftTip{position:absolute;z-index:2;pointer-events:none;text-align:center;padding:4px 8px 6px;text-shadow:var(--out);white-space:nowrap}
 #ftTip b{display:block;font:400 28px/1 var(--gs);color:#f4efe2}
@@ -36,7 +41,7 @@ button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 #copy{z-index:1;font:600 12px/1 var(--rd);letter-spacing:0;color:#a3abba;opacity:1;right:max(14px,env(safe-area-inset-right,0px));text-shadow:0 0 4px #04050a,1px 1px 0 #04050a}
 @media (min-height:980px) and (min-width:1400px){#ov .card{width:min(760px,42vw)}#ftMenu button{font-size:64.5px;min-height:80px}#ftMenu button#goAscent{font-size:129px;min-height:140px}#ftMenu button span{font-size:17px;line-height:20px}#ftMenu button#goAscent span{font-size:20px;line-height:24px}#ftMenu button::before{width:33px;height:60px;margin-top:-32px}#ftMenu button#goAscent::before{width:44px;height:80px;margin-top:-40px}#ftFoot{font-size:16px}}
 @media (min-width:761px) and (max-height:620px){#ftMenu button{font-size:32.25px;min-height:42px}#ftMenu button#goAscent{font-size:64.5px;min-height:74px;margin-bottom:6px}#ftMenu button.sel:not(#goAscent){transform:translateY(-4px)}#ov .logo{width:78%;margin-bottom:2vh}#ftFoot{margin-top:12px}}
-@media (max-height:430px){#ftFoot .lnk{padding:11px 0;margin:-6px 0}}
+@media (max-height:430px){#ftFoot .lnk{padding:11px 0!important;margin:-6px 0!important}#goRelics{min-height:36px;margin:-5px 0}#goRelics b{font-size:21.5px}}
 @media (max-height:430px){#ov .card{padding-bottom:26px;width:min(440px,50vw)}#ov .logo{width:66%;margin:0 0 2px -1.2%}#ftMenu button{font-size:32.25px;min-height:36px;padding:0 14px 2px 0}#ftMenu button#goAscent{font-size:53.75px;min-height:56px;margin-bottom:8px}#ftMenu button span{font-size:12px;line-height:13px;left:100%;top:50%;margin:-6px 0 0 4px}#ftMenu button#goAscent span{font-size:13px;left:3px;top:100%;margin-top:-7px}#ftMenu button.sel:not(#goAscent){transform:none}#ftMenu button::before{width:16px;height:29px;margin:-15px 6px 0 0}#ftMenu button#goAscent::before{width:22px;height:40px;margin-top:-20px}#ftFoot{margin-top:4px;font-size:12px}#ftFoot .lnk{padding:6px 0}}
 @media (orientation:portrait){#ov .card{left:0;right:0;width:auto;justify-content:flex-start;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 2.2vh) 0 0}#ov .logo{width:min(94vw,680px);margin:0}
   #ftMenu{position:absolute;top:52.6%;left:0;right:0;align-items:center}#ftMenu button{text-align:center;font-size:43px;min-height:48px;padding:1px 10px 3px}#ftMenu button#goAscent{font-size:64.5px;min-height:70px;margin-bottom:14px;padding-inline:0}
@@ -312,7 +317,7 @@ body #bFire.amen{background:var(--v2-fireOn) 0 0/100% 100% no-repeat!important;c
 @media (max-width:640px){
   #hud{--lp:1.5px;padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
   .tname,.team.sm .tname{font-size:21.5px}#hud.many #tr .team+.team{margin-top:36px}.team{gap:3px}.tside{gap:6px}
-  #uiContext{bottom:calc(env(safe-area-inset-bottom,0px) + 226px)}#turn{font-size:13px}#netBar{top:max(calc(var(--hudh,82px) + 14px),134px)}#v2obj{font-size:12px}
+  #uiContext{bottom:calc(env(safe-area-inset-bottom,0px) + 256px)}#turn{font-size:13px}#netBar{top:max(calc(var(--hudh,82px) + 14px),134px)}#v2obj{font-size:12px}
   body #gtSquad{top:max(calc(var(--tlh,110px) + 6px),calc(env(safe-area-inset-top,0px) + 164px));left:12px;width:calc(100vw - 24px);max-width:none;gap:4px}body #gtSquad button{flex:1;min-width:0;padding:1px 3px}
   .apanel{padding:4px 6px 14px}.ahead h2{font-size:32.25px}.ars2 .ahead h2{font-size:32.25px}.go{font-size:32.25px;line-height:1}.go.alt{font-size:28px}#adet h3{font-size:28px;line-height:1}.ehi b{font-size:26px}.ncode{font-size:48px}
   body #gtIntro{top:max(26%,226px);padding:22px 16px 20px;font-size:14px}body #gtIntro h2{font-size:64.5px}body #gtIntroT,body #gtIntroR{font-size:14px}

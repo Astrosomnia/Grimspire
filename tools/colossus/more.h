@@ -55,12 +55,42 @@ static float hand(V p,int*mo){float d=1e9;int m=SKIN;V q=ry(sub(p,VV(0,0,0)),.35
   MAT(w*.85f,SKIN);
   {float k=sqrtf(q.x*q.x*.62f+q.z*q.z)-44;float c=k+3*fold(atan2f(q.x,q.z)*8+q.y*.03f,.6f);c=smax(c,q.y-(44+6*sinf(atan2f(q.x,q.z)*4)),7);MAT(c*.6f,CLOTH);}// the cuff
   *mo=m;return d;}
-/* ==== 4. a head off some other saint, on its side in the shallows ==== */
-static float head(V p,int*mo){float d=1e9;int m=FACE;V q=mul(sub(p,VV(0,58,0)),1/2.05f);q=rz(q,-1.12f);q=ry(q,.30f);q=rx(q,-.12f);
-  MAT(calm(q)*1.3f,FACE);float n=cap(q,VV(0,-30,-4),VV(2,-88,-14),30,33);n=smax(n,-(q.y+70+7*vn(mul(q,.06f))),1);MAT(n*1.2f,SKIN);
-  float w=ell(q,VV(0,8,-18),VV(52,62,46));w+=2.2f*fold(atan2f(q.x,q.y)*9+len(VV(q.x,q.y,0))*.06f,.65f);w=smax(w,-ell(q,VV(0,-10,48),VV(43,64,60)),4);for(int s=-1;s<=1;s+=2)w=smin(w,cap(q,VV(s*44,-6,-4),VV(s*50,-64,4),15,9)+1.6f*sinf(q.y*.35f+q.x*.2f),7);MAT(w*1.1f,CLOTH);
-  {float R=sqrtf(q.x*q.x+(q.z+12)*(q.z+12)*1.2f);float b=fmaxf(fabsf(R-53)-4,fabsf(q.y-40)-8);float a=atan2f(q.x,q.z+12)/6.28318f*11;float ia=floorf(a),fa=(a-ia-.5f)*6.28318f/11*53;float br=h3((int)ia+40,7,1);float hgt=br<.35f?.35f:1;float h=(q.y-48)/(30*hgt);float pt=fmaxf(fmaxf((fabsf(fa)-mix(12.5f,0,(q.y-48)/32))*.9f,fabsf(R-53-3*h)-3.2f),fmaxf(38-q.y,br<.35f?q.y-59-3*vn(mul(q,.3f)):-9));MAT(b*1.4f,GOLD);MAT(pt*1.4f,GOLD);MAT((len(VV(fa,q.y-40,R-57))-4)*1.5f,GOLD);}
+/* ==== 4. the fallen head ==== tipped back out of the water with its eyes shut, after the key art (S01). Head space: x across, y to the crown, z out of the face */
+static float visage(V q){V p=q;p.x=fabsf(q.x);
+  float d=ell(p,VV(0,21,-9),VV(42,43,55));                                    // skull
+  d=smin(d,ell(p,VV(0,-10,9),VV(34,45,35)),12);                               // front of the face
+  d=smin(d,ell(p,VV(18,-14,27),VV(14,13,13)),9);                              // cheekbone
+  d=smin(d,cap(p,VV(31,-22,-6),VV(8,-49,28),11,8),11);                        // jaw
+  d=smin(d,ell(p,VV(0,-50,36),VV(11,9,10)),7);                                // chin
+  d=smin(d,cap(p,VV(27,10,29),VV(5,15,43),4.5f,5.5f),6);                      // brow
+  d=smax(d,-ell(p,VV(17,1.5f,48),VV(13.5f,8.5f,14)),4.5f);                    // the socket under it
+  d=smin(d,ell(p,VV(16.5f,-.2f,33.6f),VV(11.6f,8,8.7f)),1.2f);                   // the lid
+  d=smax(d,-cap(p,VV(6,-4.2f,42),VV(17,-6.6f,41),1.7f,2.1f),.5f);d=smax(d,-cap(p,VV(17,-6.6f,41),VV(29,-2.2f,32),2.1f,1.5f),.5f);
+  d=smin(d,cap(p,VV(0,14,42),VV(0,-10,57.5f),3.6f,4.4f),5);d=smin(d,ell(p,VV(0,-13,58),VV(5.2f,4.8f,6.6f)),3);d=smin(d,ell(p,VV(6.2f,-14.6f,50),VV(4.2f,4.5f,6.2f)),2.2f);
+  d=smax(d,-cap(p,VV(3.6f,-20.4f,53),VV(5.6f,-19,48),1.9f,2.1f),.8f);         // nostril
+  d=smin(d,ell(p,VV(0,-31,38),VV(15,12,10.5f)),7);                            // the mouth's mound
+  d=smin(d,ell(p,VV(0,-26.8f,47.4f),VV(11.5f,4.1f,6.4f)),1.6f);d=smin(d,ell(p,VV(0,-35.6f,46.2f),VV(10,4.7f,6.6f)),1.6f);
+  d=smax(d,-cap(p,VV(0,-31.2f,53.5f),VV(12.5f,-32,41),1.5f,1.1f),.5f);d=smax(d,-ell(p,VV(0,-41.5f,49),VV(9,3.2f,5)),2);
+  {V e=rx(sub(p,VV(38.5f,-3,-12)),.25f);float r=sqrtf(e.y*e.y*.36f+e.z*e.z*1.25f);d=smin(d,fmaxf(fabsf(r-5.6f)-1.9f,fabsf(e.x-1)-3.6f),2);d=smin(d,ell(e,VV(0,-9,1.5f),VV(3.4f,4,3.4f)),2);}
+  return d;}
+static float head(V p,int*mo){float d=1e9;int m=FACE;const float S=1.62f,T=.86f,Y=1.13f;V C=VV(18,84,0);V r=mul(rz(sub(p,C),-T),1/S);V q=ry(r,-Y);
+  MAT(visage(q)*S*.72f,FACE);
+  // the neck, snapped off under the water
+  {float n=cap(q,VV(0,-34,-16),VV(0,-104,-34),27,33);n+=1.2f*sinf(atan2f(q.x,q.z)*7);MAT(n*S*.8f,FACE);}
+  // hair: courses of cut stone fanned round the skull, some fallen away. Laid out flat on to the viewer, from the brow over the crown to the nape
+  {float a=atan2f(r.y-10,r.x+9),R=sqrtf((r.x+9)*(r.x+9)+(r.y-10)*(r.y-10));if(a<-1.9f)a+=6.28318f;
+    for(int k=0;k<3;k++){float w=k==0?.30f:k==1?.27f:.25f,a0=k==0?1.02f:k==1?1.16f:1.42f,a1=k==0?4.35f:k==1?4.05f:3.55f,c=floorf((a-a0)/w);for(int o=-1;o<=1;o++){float i=c+o,mid=a0+(i+.5f)*w;if(mid<a0||mid>a1)continue;float h=h3((int)i+7,k*13+5,3),g=h3((int)i+31,k*7+2,9);if(k==2&&g<.34f)continue;
+        float r0=k==0?40:k==1?57:72,r1=(k==0?58:k==1?73:84)+h*(k==2?17:5),u=(a-mid),x=sinf(u)*R,y=cosf(u)*R,hw=(r0+r1)*.5f*w*.5f-.75f;V b=VV(x,y-(r0+r1)*.5f,r.z-(k==0?-3+g*5:k==1?-10+g*6:-18+g*6));
+        b=rx(b,k==0?-.42f:k==1?-.3f:-.16f);b=rz(b,(h-.5f)*.10f);MAT(box(b,VV(0,0,0),VV(hw*(.985f+.03f*y/60),(r1-r0)*.5f,k==0?33:k==1?30:24),2.1f)*S*.86f,SKIN);}}}
+  // the halo: a stone wheel behind, a third of it gone
+  {V h=sub(p,VV(-22,92,-54));h=ry(h,.16f);float R=sqrtf(h.x*h.x+h.y*h.y),a=atan2f(h.y,h.x);if(a<-1.2f)a+=6.28318f;float gap=fmaxf(.98f-a,a-4.35f);
+    float w=.262f,c=floorf(a/w),u=(a-(c+.5f)*w)*R,j=h3((int)c,21,5);float seg=fmaxf(fabsf(u)-R*w*.5f+.7f,0);float rim=fmaxf(fmaxf(fabsf(R-134-(j-.5f)*2.5f)-9.5f,fabsf(h.z-(j-.5f)*4)-9),gap*120);rim=fmaxf(rim,fabsf(u)-R*w*.5f+.7f);MAT(rim*.8f,SKIN);
+    for(int k=0;k<7;k++){float t=1.18f+k*.5236f;V s=rz(h,-t);if(t>4.3f)continue;float sp=fmaxf(fmaxf(fabsf(s.y)-4.6f,fabsf(s.z)-5),fmaxf(60-s.x,s.x-(k%2?150:128)));MAT(sp*.9f,SKIN);
+      if(k%2){float len_=k==3?46:28,v=(s.x-143)/len_;float tip=fmaxf(fmaxf(fabsf(s.y)-mix(9,.4f,cl(v,0,1)),fabsf(s.z)-mix(7,.6f,cl(v,0,1))),fmaxf(143-s.x,s.x-143-len_));MAT(tip*.8f,SKIN);}}}
+  // broken blocks heaped against it
+  for(int i=0;i<9;i++){float hx=h3(i,3,8),hy=h3(i,5,2),hz=h3(i,9,4);float bx=-150+i*23+hx*10;V b=sub(p,VV(bx,2+hy*20*(i<6?1.5f:.7f),46+hz*22));b=rz(b,(hx-.5f)*1.5f);b=ry(b,(hy-.5f)*1.2f);MAT(box(b,VV(0,0,0),VV(12+hz*9,9+hx*13,14),2.4f)*.9f,SKIN);}
   *mo=m;return d;}
+
 /* ==== 5. a great bell, cracked, where it fell ==== */
 static float bell(V p,int*mo){float d=1e9;int m=IRON;V q=rz(sub(p,VV(6,70,0)),.98f);float y=q.y,r=sqrtf(q.x*q.x+q.z*q.z);float u=cl((y+72)/150,0,1);float R=mix(98,54,ss(0,.42f,u));R=mix(R,46,ss(.42f,.86f,u));R*=sqrtf(fmaxf(0,1-powf(cl((u-.86f)/.16f,0,1),2)));float o=(r-R)*.8f;o=smax(o,y-82,2);o=smax(o,-y-72,2);
   float in=(r-R+13)*.8f;in=smax(in,y-62,2);o=smax(o,-in,3);for(int k=0;k<5;k++){float yy=k==0?-62:k==1?-50:k==2?-8:k==3?42:52;o=smin(o,sqrtf((r-R)*(r-R)+(y-yy)*(y-yy))-(k==0?5.5f:2.8f),2);}

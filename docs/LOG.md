@@ -6,6 +6,45 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-25 · Claude · The Christmas batch: statues get their depth back, the Deluge can't trap you, a little warmth in the grey (GV 208)
+
+**The set pieces**
+- **Jarred:** the flatter look lost depth and is "less... perceptible"; the head never looked like the key art's. Agreed on both. Flat planes matched the stone but threw away the form.
+- **Now it's form first, then stone.** One strong light gives each piece a lit side and a dark side on the key art's own ramp (S01's, sampled); then ragged edges, fold lines, cracked plates and pits go over it. `tools/colossus/bake.py`, `cut.py`.
+- **They catch the moon.** A statue's lit side takes a share of the moonlight and holds less of the shadow, so it stands off the sky (`COLHERO` in `colossus.js`; 0 turns it off).
+- **A new head,** sculpted after S01: tipped back in profile, eyes closed, hair in stone blocks, a broken stone halo you can stand on. It takes the Veiled Queen's place (still `queen` in the code). The other five have exactly the same stone underfoot.
+
+**The Deluge**
+- **Jarred:** you could run out of grapnels and jump packs and be stuck for good.
+- **Crates on the way up,** three to six a tower: grapnels with girders, then grapnels with a jump pack. Run through one to take it. Girders work in there now.
+- **Slabs grow back** 4 s after they fall (the outline fills in first). They wait if someone's in the way, and come back at once for a new trooper.
+- **Nobody goes in with nothing:** at least one grapnel and one cutter each. All in `DELUGE`: `back2`, `crate`, `least`.
+
+**Every mode**
+- **You always have a Plasma Cutter.** Every squad's turn starts with at least one (`CUTMIN`, and on the Balance Sheet). It doesn't add up.
+- **The clock stops while the weapon wheel is open,** and so do your feet.
+
+**Black and white**
+- **Warm things keep a trace of themselves.** What helped the Deluge in colour was the oxblood cloth and the amber candles. So cloth, candle flames and the light they throw, timber and gilt keep some colour now; blues, greens and violets still go grey. `#warm=0` off, `#warm=1` flames and cloth, `#warm=2` a breath of brown in the timber as well (the default). `MONO_WARM` in `mono.js`.
+- **A few lit windows in the far city:** real openings in the skyline plates (roses, triple lancets, drums) get leaded glass, in the sky's own neon or candlelight. One or two to a building. `#glass=0` none, `#glass=1` the default, `#glass=2` all of them. `CITY_GLASS` in `light.js`.
+
+**Menus**
+- Enemies is out of the pause menu; it lives in the Reliquary.
+- The Reliquary is a small plate with an icon and its count on the title, under the main menu, not a line of small print.
+- Consecrate is a button beside the weapon tile (above it on phones).
+- The way up: the panel and buttons keep one width whatever the text, and the window painted behind the glass no longer runs under the words.
+- The clock was 6 to 20 px off centre on phones. It's in the middle now.
+
+**Found by playing it by machine**
+- **Knocked down on a rough edge, you could lose the whole turn.** On a lip of stone one pixel thick the game landed you and dropped you on alternate frames, so you never got up. People and CPUs both; since about 21 Nov. Whatever you can land on, you can stand on now (`updTrooper`).
+- **CPU swimmers** kept trying the same bank until the clock ran out, or picked the jump pack, which can't lift anyone out of water. They try one way, then the other, then act from where they are. Any CPU stuck on one thought for 14 s gives up its turn. In 72 CPU battles, turns that ran the full 45 s went from six to none; the longest is now 19 s.
+- **The way up** was 12 px too wide on phones after the change above, caught by `ascent.py`.
+- **Ask (Jarred):** jumping out of the water barely lifts you: 6 to 8 px, though the code plainly means a proper hop. Fixing it is one line, but hopping would also cross water faster and take less damage than swimming. Left as it is until you say.
+
+**Checked:** ascent, v2det, reported (22, with the two stalls added), risen, guillotine, netplay (normal, late, lost), dsim, dsim2, dsimart twice, readability 16%, wheel, review, store, new `deluge.py`, 72 CPU battles, several minutes of random presses. Six skies and every set piece looked at in grey, on desktop and as a phone draws them. **Not played by hand, and not seen on a real phone.**
+
+---
+
 ## 2026-12-25 · Claude · The wheel lets go, the statues are cut from the same stone, and a black title screen (GV 207)
 
 **Jarred asked**

@@ -162,6 +162,9 @@ function rosePaint(cv,lit,wave,dead){const N=cv.width,M=roseMap(N),g=cv.getConte
       if(dead)c=c.map(v=>v*.45)}
     d[o]=Math.min(255,c[0]);d[o+1]=Math.min(255,c[1]);d[o+2]=Math.min(255,c[2]);d[o+3]=255}
   g.putImageData(im,0,0)}
+v2Var('pane4',v2px(['....kk....','...kyyk...','..kyYyyk..','.kkyyyykk.','kookkkkook','koOokkoOok','.kookkook.','..kkyykk..','..kyYyyk..','...kyyk...'].map(r=>r),{k:'#14100a',y:'#ffd98a',Y:'#fff6d8',o:'#e2963a',O:'#ffc873'}));
+/* beside the weapon tile: above it on a phone, to its left on a desktop */
+function consPlace(){const b=V2R.cb,t=$(coarse?'#bArs':'#dArs').getBoundingClientRect();if(b.hidden||!t.width)return;const w=b.offsetWidth,h=b.offsetHeight,x=coarse?Math.min(innerWidth-w-10,t.right-w):t.left-w-16,y=coarse?t.top-h-8:t.top+(t.height-h)/2-8;b.style.transform=`translate(${Math.round(Math.max(6,x))}px,${Math.round(y)}px)`}
 {const row=document.querySelector('#hud .trow'),cv=document.createElement('canvas');cv.id='glass';cv.width=cv.height=64;cv.setAttribute('aria-hidden','true');
   const gl=document.createElement('i');gl.id='glassGlow';row.prepend(gl,cv);
   const cue=document.createElement('button');cue.type='button';cue.id='mirCue';cue.hidden=true;document.body.append(cue);
@@ -180,7 +183,7 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V
   const wave=full&&!reduce?Math.floor(time*10)*.6%12:null,key=tm+':'+shown.join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on)}
   const g=full?1:0;if(V.gl!==g){V.gl=g;V.glow.classList.toggle('on',!!g);V.glow.style.setProperty('--mc',`rgb(${MIR[tm].c})`)}
   const cue=mine&&curW().id!=='miracle'&&!S.fired?MIR[tm].name+(coarse||gtKneelGrave()?'':'  [R]'):'';if(V.ct!==cue){V.ct=cue;V.cue.hidden=!cue;V.cue.textContent=cue;V.cue.style.color=`rgb(${MIR[tm].c})`}
-  {const on=consOn()&&S.phase==='aim'&&!isCPU(),tx=on?'Consecrated':consCan()&&!isCPU()&&localTurn()&&!S.ars?'Consecrate'+(coarse?'':'  [G]'):'';if(V.cbt!==tx+!!V.ct){V.cbt=tx+!!V.ct;V.cb.hidden=!tx;V.cb.textContent=tx;V.cb.classList.toggle('on',on);V.cb.classList.toggle('low',!!V.ct);V.cb.setAttribute('aria-label',on?'This shot is consecrated':'Break four panes. This turn hits a quarter harder')}}
+  {const on=consOn()&&S.phase==='aim'&&!isCPU(),tx=S.paused||rose||!$('#pause').hidden?'':on?'Consecrated':consCan()&&!isCPU()&&localTurn()&&!S.ars?'Consecrate'+(coarse?'':'  G'):'',pk=tx+'|'+innerWidth+'|'+innerHeight+'|'+(time*2|0);if(tx&&V.cbp!==pk){V.cbp=pk;requestAnimationFrame(consPlace)}if(V.cbt!==tx){V.cbt=tx;V.cb.hidden=!tx;V.cb.textContent=tx;V.cb.classList.toggle('on',on);if(tx)consPlace();V.cb.setAttribute('aria-label',on?'This shot is consecrated':'Break four panes. This turn hits a quarter harder')}}
   for(const f of V.feats){if(!f.el){const e=f.el=document.createElement('div');e.className='feat'+(f.p<0?' bad':'');e.style.setProperty('--fc',V2.C[RC[f.c]]);const b=document.createElement('b');b.textContent=f.n;e.append(b);for(let i=0;i<Math.abs(f.p);i++)e.append(document.createElement('i'));V.fe.append(e);while(V.fe.children.length>4)V.fe.firstChild.remove();roseNote(Math.min(11,(S.rose[f.team]||[]).length),f.p<0)}
     f.t+=dt;if(f.t>2.3&&f.el.parentNode&&!f.gone){f.gone=1;f.el.classList.add('fout')}}
   V.feats=V.feats.filter(f=>{if(f.t>2.8){f.el.remove();return false}return true});

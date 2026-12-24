@@ -26,11 +26,12 @@ body.esc #glass,body.esc #glassGlow,body.labgod #glass,body.labgod #glassGlow,bo
 #timer .ui-digit-slot{height:1em;width:.62em}#timer .ui-digit{line-height:1}
 #bFire.amen{color:#10131b!important;background:#e2b04a!important;border-color:#ffe9a8!important}
 
-/* Consecrate: under the window, beside the Miracle's name. Four panes for this turn's shot */
-#consCue{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 172px);z-index:6;border:0;background:none;color:#ffd98a;font:600 14px/1.2 var(--rd,'Chakra Petch',monospace);padding:9px 14px;min-height:40px;text-shadow:0 0 5px #04050a,0 0 3px #04050a,1px 1px 0 #04050a;cursor:pointer;white-space:pre}
-#consCue[hidden]{display:none}#consCue.low{margin-top:42px}
-#consCue.on{color:#fff3cf;pointer-events:none}
-@media (max-width:640px){#consCue{top:calc(env(safe-area-inset-top,0px) + 118px)}}@media (max-height:480px){#consCue{top:calc(env(safe-area-inset-top,0px) + 92px)}}
+/* Consecrate: a plate beside the weapon it's for (25 Dec, Jarred: as loose text under the clock it didn't look like a button). Placed by consPlace() */
+#consCue{position:fixed;left:0;top:0;z-index:5;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 9px 0 6px;border:6px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;color:#ffd98a;font:600 14px/1 var(--rd,'Chakra Petch',monospace);text-shadow:1px 1px 0 #04050a;cursor:pointer;white-space:pre}
+#consCue::before{content:'';width:18px;height:18px;background:var(--v2-pane4) 0 0/100% 100% no-repeat;image-rendering:pixelated;flex:none}
+#consCue:hover{border-image-source:var(--v2-chipHi);color:#fff3cf}
+#consCue[hidden]{display:none}
+#consCue.on{color:#14100a;text-shadow:none;border-image:none;border-color:#7a5a1e;background:#e2b04a;box-shadow:0 0 0 2px #04050a,0 0 18px #ffd98a88;pointer-events:none}
 #gmList{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 #gmList li{display:grid;grid-template-columns:18px 1fr auto;gap:12px;align-items:center;padding:7px 4px;border-bottom:2px solid #1b2436}
 #gmList li:last-child{border-bottom:0}
@@ -39,3 +40,5 @@ body.esc #glass,body.esc #glassGlow,body.labgod #glass,body.labgod #glassGlow,bo
 #gmList small{display:block;font:400 13px/1.35 var(--rd);color:#aab3c4;margin-top:2px}
 #gmList em{font:600 18px/1 var(--rd);font-style:normal;color:#ece8de;min-width:26px;text-align:right}
 #gmList .bad em{color:#ff7f88}
+/* the clock sits in the true middle of a phone: its column was narrower than the clock, so it hung out to the right */
+@media (max-width:640px){#hud{grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr)!important}#hud .mid{padding:0!important;width:88px;min-width:0;justify-self:center;display:grid;grid-template-columns:88px;justify-items:center}#hud .mid .ui-wind-slot{width:102px;margin:0 -7px}}

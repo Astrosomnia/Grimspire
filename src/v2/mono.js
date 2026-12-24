@@ -48,6 +48,11 @@ const MONO_K={
      3  and the searchlights, and a window here and there in the far city
    #neon=0 to 3 in the address looks at any of them. */
 const MONO_NEON={level:3,hue:{vesper:'#704dff',storm:'#3f6dff',ashfall:'#7a4dff',choirlight:'#7a5cff',bloodmoon:'#ff2a1c',abovecloud:'#5a6bff'},kinds:['cross','bar','strip'],wash:.68,beam:1.5,beams:{abovecloud:.5,bloodmoon:.45},win:.55};
+/* ---- what's warm ---- (25 Dec, Jarred: the Deluge looks better in colour, "the subtle browns and reds help. Wonder what we could bring across?")
+   It was the cloth and the candles. So warm things keep a trace of themselves: 1 flames, the light they throw and strong red cloth; 2 a breath of brown in
+   timber, gilt and stone as well. Only reds to golds: blues, greens and violets still go grey, so squads and neon keep their owners. #warm=0 to 2 */
+const MONO_WARM={level:2,k:[0,.72,.72],lo:[.5,.34,.07],hi:[.9,.62,.52],light:.55};
+const warmLevel=()=>{const h=/(?:^#|&)warm=(\d)/.exec(location.hash);return Math.min(2,h?+h[1]:MONO_WARM.level)};
 const neonLevel=()=>{const h=/(?:^#|&)neon=(\d)/.exec(location.hash);return h?+h[1]:MONO_NEON.level};
 function neonRgb(){const n=LIT.v2&&LIT.v2.name,h=MONO_NEON.hue[n]||MONO_NEON.hue.vesper,v=parseInt(h.slice(1),16);return[v>>16,v>>8&255,v&255]}
 /* ---- six skies, printed ---- (24 Dec, Jarred: "nothing is sacred")
@@ -133,10 +138,12 @@ function monoHead(){let n=0;try{for(const f of NS.falls||[])if(!f.drip)n++;for(c
 function monoWashNow(){const a=time-MONO.wt;return a<0?0:MONO.wash[3]*Math.exp(-a/MONO_K.wash.fade)}
 function monoLights(L){if(!Array.isArray(L))return L;
   const k=MONO.k*(1-MONO_K.reveal*MONO.reveal),n0=Math.min(monoHead(),L.length),e=L._e,B=MONO_K.blast;
-  const NF=k>0&&neonLevel()>=2?new Set(fixtures.filter(neonSign).map(f=>f.x+','+f.y)):null,NC=NF&&neonRgb();
+  const WL=warmLevel()>0,nr=(NS.roomLights||[]).length,NF=k>0&&neonLevel()>=2?new Set(fixtures.filter(neonSign).map(f=>f.x+','+f.y)):null,NC=NF&&neonRgb();
   if(k>0)for(let i=0;i<L.length;i++){const l=L[i];if(!l)continue;
     if(NF&&i<n0&&NF.has(l.x+','+l.y)&&Object.values(NEON).includes(l.c)){const g=monoGreyC(l.c,1),w=MONO_NEON.wash*k;L[i]=Object.assign({},l,{c:g.map((v,j)=>v+(NC[j]-v)*w)});continue}
     // copies, so a light object some module keeps and pushes again is never changed twice
+    // candles and lit rooms keep some of their warmth
+    if(WL&&(l._w||i>=n0-nr&&i<n0)&&l.c[0]>l.c[2]*1.6&&l.c[1]>l.c[2]){L[i]=Object.assign({},l,{c:monoGreyC(l.c,k*(1-MONO_WARM.light)),i:l.i*(1-(1-MONO_K.lamp)*k)});continue}
     if(i<n0||l._w||e!==undefined&&i>=e)L[i]=Object.assign({},l,{c:monoGreyC(l.c,k),i:l.i*(1-(1-MONO_K.lamp)*k)});
     else if(l.r===46&&l.h===0&&TEAM.some(t=>t.rgb===l.c))L[i]=Object.assign({},l,{c:monoGlow(TEAM.findIndex(t=>t.rgb===l.c)).rgb,r:l.r*(1+(MONO_K.squad[0]-1)*k),i:l.i*(1+(MONO_K.squad[1]-1)*k)});
     else if(l.h>=.1)L[i]=Object.assign({},l,{r:l.r*(1+(B[0]-1)*k),i:l.i*(1+(B[1]-1)*k)});
@@ -154,7 +161,11 @@ function monoLights(L){if(!Array.isArray(L))return L;
 function monoPatches(kind){
   if(kind==='scene')return[
     ['uniform vec3 CYA;','uniform vec3 CYA;uniform float uMono;uniform vec3 uMonoT,uMH,uRoad;uniform vec4 uMC;uniform vec4 uMG;\n'+
-      'vec3 MG(vec3 c){return mix(c,vec3(dot(c,vec3(.3,.59,.11)))*uMonoT,uMono);}\n'+
+      'uniform vec3 uWk;\n'+
+      // how warm: red to gold and saturated. Anything with more blue than green in it is on its way to pink, and that's a squad's
+      'float WK(vec3 c){float m=max(c.r,.004);return smoothstep(uWk.y,uWk.z,(c.r-c.b)/m)*step(c.g*.98,c.r)*(1.-smoothstep(.20,.34,(c.b-c.g)/m));}\n'+
+      'vec3 MN(vec3 c){return mix(c,vec3(dot(c,vec3(.3,.59,.11)))*uMonoT,uMono);}\n'+
+      'vec3 MG(vec3 c){return mix(c,vec3(dot(c,vec3(.3,.59,.11)))*uMonoT,uMono*(1.-uWk.x*WK(c)));}\n'+
       'float MEm(vec3 c){float a=max(c.r,max(c.g,c.b)),b=min(c.r,min(c.g,c.b));return smoothstep(.5,.8,a)*smoothstep(.18,.42,a-b);}\n'+
       'vec3 MK(vec3 c){return mix(MG(c),c,MEm(c));}\n',1],
     // the sky and the city behind are already grey from the mood; the one thing in each that keeps its colour comes straight through.
@@ -164,15 +175,15 @@ function monoPatches(kind){
     ['c+=MOONC*uWat.y*2.6','c+=mix(MOONC,uRoad,uMono)*uWat.y*2.6'],
     // stone: grey albedo, so only light colours it. Graffiti and lit windows are the world's: grey, a little dimmer
     ['float up=clamp(-N.y,0.,1.),dn=clamp(N.y,0.,1.);','stone=MG(stone);float up=clamp(-N.y,0.,1.),dn=clamp(N.y,0.,1.);'],
-    ['add+=g.rgb*g.a*','add+=MG(g.rgb)*mix(1.,.55,uMono)*g.a*'],
-    ['add+=ec*em.a*1.7*(1.-uNave)','add+=MG(ec)*mix(1.,.8,uMono)*em.a*1.7*(1.-uNave)'],
+    ['add+=g.rgb*g.a*','add+=MN(g.rgb)*mix(1.,.55,uMono)*g.a*'],
+    ['add+=ec*em.a*1.7*(1.-uNave)','add+=MN(ec)*mix(1.,.8,uMono)*em.a*1.7*(1.-uNave)'],
     ['stone=mix(vec3(.11,.1,.13),g.rgb,.5)*(.5+.6*tn);','stone=MG(mix(vec3(.11,.1,.13),g.rgb,.5)*(.5+.6*tn));'],
     ['base=vec3(.06,.085,.13)+MOONC*','base=MG(vec3(.06,.085,.13))+MOONC*'],
     // the back wall, and the Nave's far wall and glass. The glass goes to grey leading and pale panes, and takes the colour of whatever light falls near it
     ['vec3 bc=mix(bw.rgb*','vec3 bc=mix(MG(bw.rgb)*'],
     ['vec3 nl=vec3(.26,.35,.53)','vec3 nl=MG(vec3(.26,.35,.53))'],
     ['vec3 gl=v.rgb*v.rgb*(1.7+.12*sin(uTime*.5+w.x*.013+w.y*.007));na+=v.a>.993?gl:v.a>.5?v.rgb*nl:c;',
-     'vec3 gl=MG(v.rgb*v.rgb)*(1.7+.12*sin(uTime*.5+w.x*.013+w.y*.007));gl+=flt*uMono*(.3+1.8*dot(gl,vec3(.333)));na+=v.a>.993?gl:v.a>.5?MG(v.rgb)*nl:c;'],
+     'vec3 gl=MN(v.rgb*v.rgb)*(1.7+.12*sin(uTime*.5+w.x*.013+w.y*.007));gl+=flt*uMono*(.3+1.8*dot(gl,vec3(.333)));na+=v.a>.993?gl:v.a>.5?MG(v.rgb)*nl:c;'],
     // troopers, shots and props: grey bodies, but their bright saturated pixels (eyes, cores, tracers, flames) keep colour and burn a little hotter
     ['vec3 dc=mix(d.rgb*min(dl,vec3(1.5))*1.25,d.rgb*1.75,emi);','vec3 dc=mix(MG(d.rgb)*min(dl,vec3(1.5))*1.25,mix(d.rgb*1.75,max(mix(vec3(dot(d.rgb,vec3(.3,.59,.11))),d.rgb,uMG.x),0.)*uMG.y,uMono),emi);'],
     // their reflection in the black water keeps only the glowing parts' colour
@@ -200,7 +211,7 @@ function monoShader(kind,src){const P=monoPatches(kind);if(!P.length)return src;
 function monoOops(e){if(!MONO.oops){MONO.oops=1;console.warn('mono:',e)}}
 if(typeof v2Shader==='function'){const f=v2Shader;v2Shader=function(kind,src){return monoShader(kind,f(kind,src))}}
 for(const[n,k]of[['v2FsSky','sky'],['v2FsBack','back']])try{if(n==='v2FsSky'&&typeof v2FsSky==='function'){const f=v2FsSky;v2FsSky=()=>monoShader('sky',f())}if(n==='v2FsBack'&&typeof v2FsBack==='function'){const f=v2FsBack;v2FsBack=()=>monoShader('back',f())}}catch(e){monoOops(e)}
-if(typeof v2SceneU==='function'){const f=v2SceneU;v2SceneU=function(S){f(S);try{const L=LIT.v2;MONO.reveal=Math.min(1,Math.max(0,(L&&L.fl0)||0));v2U(S,'uMono',MONO.k*(1-MONO_K.reveal*MONO.reveal));const m=L&&L.m,g=MONO_K;v2U(S,'uMonoT',m&&m.tint||g.tint);v2U(S,'uMH',m&&m.halo||[.4,.42,.45]);v2U(S,'uRoad',m&&m.road||v2Mul(m.light,m.lightK));v2U(S,'uMC',g.stone);v2U(S,'uMG',[g.glow[0],g.glow[1],g.halo,g.deep[typeof ROCKS!=='undefined'&&ROCKS?1:0]])}catch(e){}}}
+if(typeof v2SceneU==='function'){const f=v2SceneU;v2SceneU=function(S){f(S);try{const L=LIT.v2;MONO.reveal=Math.min(1,Math.max(0,(L&&L.fl0)||0));v2U(S,'uMono',MONO.k*(1-MONO_K.reveal*MONO.reveal));const m=L&&L.m,g=MONO_K;v2U(S,'uMonoT',m&&m.tint||g.tint);v2U(S,'uMH',m&&m.halo||[.4,.42,.45]);v2U(S,'uRoad',m&&m.road||v2Mul(m.light,m.lightK));v2U(S,'uMC',g.stone);{const w=warmLevel(),q=MONO_WARM;v2U(S,'uWk',[q.k[w],q.lo[w],q.hi[w]])}v2U(S,'uMG',[g.glow[0],g.glow[1],g.halo,g.deep[typeof ROCKS!=='undefined'&&ROCKS?1:0]])}catch(e){}}}
 if(typeof v2FinalU==='function'){const f=v2FinalU;v2FinalU=function(F){f(F);try{const w=MONO.wash;v2U(F,'uMW',[w[0],w[1],w[2],monoWashNow()*MONO.k])}catch(e){}}}
 if(typeof v2MoodTick==='function'){const f=v2MoodTick;v2MoodTick=function(L){const m=f(L);try{return monoMoodTick(L)}catch(e){monoOops(e);return m}}}
 if(typeof gatherLights==='function'){const f=gatherLights;gatherLights=function(){const L=f();try{return monoLights(L)}catch(e){monoOops(e);return L}}}
@@ -223,7 +234,9 @@ const MONO_LAMP=[250,252,255];
 const neonSign=f=>!!f&&f.c!=='ice'&&MONO_NEON.kinds.includes(f.k);
 if(typeof drawFixture==='function'){const f=drawFixture;drawFixture=function(x){if(MONO.k<.5||!x)return f(x);const k=x.c,o=NEON[k];NEON[k]=neonLevel()>=2&&neonSign(x)?neonRgb():MONO_LAMP;try{return f(x)}finally{NEON[k]=o}}}
 function monoHot(c){const o=monoCopy(c),g=o.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,o.width,o.height),d=im.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const m=Math.max(d[i],d[i+1],d[i+2]),v=m>190?238+(m-190)*.26:m*.92;d[i]=d[i+1]=Math.min(255,v);d[i+2]=Math.min(255,v*1.02)}g.putImageData(im,0,0);return o}
-function monoFlames(){const P=NAVE.spr;if(!P||!P.fl)return;if(!P._fl){P._fl=P.fl;P._flG=P.fl.map(monoHot)}P.fl=MONO.k>.5?P._flG:P._fl}
+/* a candle's flame: white at the heart, amber round it. Deeper than the Halo Guard's gold */
+function monoAmber(c){const o=monoCopy(c),g=o.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,o.width,o.height),d=im.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const m=Math.max(d[i],d[i+1],d[i+2]),w=Math.max(0,(Math.min(d[i],d[i+1],d[i+2])-120)/135);d[i]=Math.min(255,m*1.05);d[i+1]=m*(.6+.34*w);d[i+2]=m*(.2+.62*w)}g.putImageData(im,0,0);return o}
+function monoFlames(){const P=NAVE.spr;if(!P||!P.fl)return;if(!P._fl){P._fl=P.fl;P._flG=P.fl.map(warmLevel()>0?monoAmber:monoHot)}P.fl=MONO.k>.5?P._flG:P._fl}
 if(typeof naveSprites==='function'){const f=naveSprites;naveSprites=function(){const r=f.apply(this,arguments);try{monoFlames()}catch(e){monoOops(e)}return r}}
 /* a trooper's eyes, lamps and pack burn in the squad's glow, and so do the lights on whatever they're holding */
 if(typeof labBake==='function'){const f=labBake;labBake=function(slot,fi,team){const b=f(slot,fi,team);if(!b||!b.emis||MONO.k<.5)return b;try{return b._mono||(b._mono=Object.assign({},b,{emis:monoLit(b.emis,team,true)}))}catch(e){monoOops(e);return b}}}
