@@ -201,7 +201,9 @@ if(typeof v2Var==='function'){const f=v2Var;v2Var=function(name,c,k){const st=do
   try{f(name,monoPix(monoCopy(c),MONO_K.allGrey.includes(name)),k);m=st.getPropertyValue('--v2-'+name)}catch(e){}
   const r=f(name,c,k);if(m){MONO.vars[name]=[st.getPropertyValue('--v2-'+name),m];if(MONO.on)st.setProperty('--v2-'+name,m)}return r}}
 if(typeof ftBuild==='function'){const f=ftBuild;ftBuild=function(){const r=f.apply(this,arguments);try{const S=FT.S;if(MONO.on&&S&&S.L&&!S._mono){S._mono=true;
-  for(const k in S.L){const v=S.L[k];if(Array.isArray(v))v.forEach(x=>monoPix(x));else monoPix(v)}}}catch(e){}return r}}
+  // the sky and the far city go all the way grey; the Citadel keeps its glass, and the black water keeps what the glass throws on it
+  for(const k in S.L){const v=S.L[k],all=/^(sky|moon|far|cA|cB|mist)$/.test(k);if(Array.isArray(v))v.forEach(x=>monoPix(x,all));else monoPix(v,all)}
+  if(Array.isArray(S.water))S.water.forEach(x=>monoPix(x))}}catch(e){monoOops(e)}return r}}
 /* the world's lamps, signs, crosses and candles are drawn white-hot, so a gold cross on a wall can't be taken for a Halo Guard */
 const MONO_LAMP=[250,252,255];
 if(typeof drawFixture==='function'){const f=drawFixture;drawFixture=function(x){if(MONO.k<.5||!x)return f(x);const k=x.c,o=NEON[k];NEON[k]=MONO_LAMP;try{return f(x)}finally{NEON[k]=o}}}

@@ -3509,7 +3509,9 @@ if(typeof v2Var==='function'){const f=v2Var;v2Var=function(name,c,k){const st=do
   try{f(name,monoPix(monoCopy(c),MONO_K.allGrey.includes(name)),k);m=st.getPropertyValue('--v2-'+name)}catch(e){}
   const r=f(name,c,k);if(m){MONO.vars[name]=[st.getPropertyValue('--v2-'+name),m];if(MONO.on)st.setProperty('--v2-'+name,m)}return r}}
 if(typeof ftBuild==='function'){const f=ftBuild;ftBuild=function(){const r=f.apply(this,arguments);try{const S=FT.S;if(MONO.on&&S&&S.L&&!S._mono){S._mono=true;
-  for(const k in S.L){const v=S.L[k];if(Array.isArray(v))v.forEach(x=>monoPix(x));else monoPix(v)}}}catch(e){}return r}}
+  // the sky and the far city go all the way grey; the Citadel keeps its glass, and the black water keeps what the glass throws on it
+  for(const k in S.L){const v=S.L[k],all=/^(sky|moon|far|cA|cB|mist)$/.test(k);if(Array.isArray(v))v.forEach(x=>monoPix(x,all));else monoPix(v,all)}
+  if(Array.isArray(S.water))S.water.forEach(x=>monoPix(x))}}catch(e){monoOops(e)}return r}}
 /* the world's lamps, signs, crosses and candles are drawn white-hot, so a gold cross on a wall can't be taken for a Halo Guard */
 const MONO_LAMP=[250,252,255];
 if(typeof drawFixture==='function'){const f=drawFixture;drawFixture=function(x){if(MONO.k<.5||!x)return f(x);const k=x.c,o=NEON[k];NEON[k]=MONO_LAMP;try{return f(x)}finally{NEON[k]=o}}}
@@ -11120,8 +11122,8 @@ const WIN_={cv:null,key:null};
 function windDial(){if(!WIN_.cv){const b=document.querySelector('.wbar');if(!b)return;const c=WIN_.cv=document.createElement('canvas');c.width=51;c.height=5;c.id='windCv';b.replaceChildren(c);const i=document.createElement('i');i.id='wfillx';i.hidden=true;b.append(i);const l=$('#wlab');if(l)l.hidden=true}
   const w=Math.round(S.wind*10)||0,n=Math.ceil(Math.abs(w)/2),f=reduce?-1:Math.floor(time*(1.2+Math.abs(w)*.35))%9,k=w+'|'+f;if(WIN_.key===k)return;WIN_.key=k;const g=WIN_.cv.getContext('2d');g.clearRect(0,0,51,5);
   const put=(c,x,y,a=1,b=1)=>{g.fillStyle=c;g.fillRect(x,y,a,b)},C=n>4?['#c98a3a','#ffd08a']:['#8d9db8','#dfe8f5'];put('#04050a',24,0,3,5);put('#6b7a94',25,1,1,3);
-  const each=q=>{for(const s of[-1,1])for(let i=0;i<5;i++)q(25+s*(4+i*5),s,i,Math.sign(w)===s&&i<n)},arrow=(x,s,q)=>{for(let j=0;j<5;j++)q(x+s*(1-Math.abs(j-2)),j)};
-  each((x,s,i,on)=>on?arrow(x,s,(X,j)=>put('#04050a',X-1,j,3,1)):put('#04050a',x-1,1,2,3));each((x,s,i,on)=>on?arrow(x,s,(X,j)=>put(C[i===f?1:0],X,j)):put('#4a5870',x,2));
+  const each=q=>{for(const s of[-1,1])for(let i=0;i<5;i++)q(25+s*(4+i*5),s,i,Math.sign(w)===s&&i<n)},head=(x,s,c)=>{for(let k=0;k<3;k++)put(c,x+s*(k-1),k,1,5-2*k)};// a small solid arrowhead
+  each((x,s,i,on)=>on?head(x+s,s,'#04050a'):put('#04050a',x-1,1,2,3));each((x,s,i,on)=>on?head(x,s,C[i===f?1:0]):put('#4a5870',x,2));
   const u=$('#uiWind');if(u)u.setAttribute('aria-label',w===0?'No wind':'Wind '+Math.abs(w)+' of 10, blowing '+(w<0?'left':'right'))}
 
 /* ---- the pointer ---- a dagger on the menus, a four-corner sight on the field */
