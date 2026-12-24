@@ -556,9 +556,9 @@ button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 @media (orientation:portrait) and (min-width:700px){#ftMenu button{font-size:43px;min-height:64px}#ftMenu button#goAscent{font-size:86px;min-height:104px}#ftFoot{top:calc(52.6% + 396px)}}
 
 /* ---------- panels ---------- */
-.modal{background:rgba(4,5,10,.66);backdrop-filter:none;-webkit-backdrop-filter:none;padding-top:calc(env(safe-area-inset-top,0px) + 44px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);align-items:safe center}
+.modal{background:rgba(4,5,10,.66);backdrop-filter:none;-webkit-backdrop-filter:none;padding-top:calc(env(safe-area-inset-top,0px) + 32px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px);align-items:safe center}
 .apanel{position:relative;background:none;border:12px solid transparent;border-image:var(--v2-panel) 96 64 64 64 fill/48px 32px 32px 32px/16px 0 0 0 stretch;image-rendering:pixelated;box-shadow:none;padding:12px 16px 16px;gap:14px;box-sizing:border-box}
-.apanel::before{content:'';position:absolute;left:50%;top:-60px;width:92px;height:52px;margin-left:-46px;background:var(--v2-crest) 0 0/100% 100%;pointer-events:none}
+.apanel::before{content:'';position:absolute;left:50%;top:-40px;width:68px;height:36px;margin-left:-34px;background:var(--v2-crest) 0 0/100% 100%;pointer-events:none}
 .ahead{align-items:center;padding-bottom:12px;background:var(--v2-rule) left bottom/48px 8px repeat-x;min-height:40px}
 .ahead h2{font:400 43px/1 var(--gs);font-variant:normal;letter-spacing:0;color:#f4efe2}
 .ahead button,#recenter,#netBar button,#chatSend,#bFuse,#dFuse.wchip,#gtKneel{font:600 13px/1 var(--rd)!important;letter-spacing:0!important;text-transform:none!important;color:#e6e4de!important;border:6px solid transparent!important;border-image:var(--v2-chip) 28 fill/14px stretch!important;image-rendering:pixelated;background:none!important;box-shadow:none!important;padding:5px 9px!important;min-height:36px}
@@ -937,8 +937,8 @@ body #bFire.amen{background:var(--v2-fireOn) 0 0/100% 100% no-repeat!important;c
 #rose .rcard dl{display:flex;gap:16px}#rose .rcard dl div{font:600 13px/1.1 var(--rd)}#rose .rcard dt{font:400 13px/1.1 var(--rd);letter-spacing:0;text-transform:none}
 #rose .rptr{left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:0;border:2px solid #ffd98a;background:#07090f;z-index:3}
 /* wind */
-.ui-wind-slot{width:160px!important;height:30px!important;margin-inline:-30px!important}.wind{gap:2px!important}.wind span,#wlab{font:600 13px/1 var(--rd)!important;letter-spacing:0!important;color:#c3cad6!important;text-shadow:0 0 5px #04050a,1px 1px 0 #04050a}
-.wbar,.coarse .wbar{width:138px!important;height:18px!important;background:none!important}.wbar::after{display:none!important}#windCv{display:block;width:138px;height:18px;image-rendering:pixelated}
+.ui-wind-slot{width:120px!important;height:14px!important;margin-inline:-10px!important}#wlab{display:none!important}.wind{gap:2px!important}.wind span,#wlab{font:600 13px/1 var(--rd)!important;letter-spacing:0!important;color:#c3cad6!important;text-shadow:0 0 5px #04050a,1px 1px 0 #04050a}
+.wbar,.coarse .wbar{width:102px!important;height:10px!important;background:none!important}.wbar::after{display:none!important}#windCv{display:block;width:102px;height:10px;image-rendering:pixelated}
 /* END V2CSS:arms */
 /* BEGIN V2CSS:punch */
 /* the arsenal, the weapon tile and the wheel as punched iron plates (punch.js). --pua, b, c: one art pixel at the three sizes it's shown */
@@ -3339,9 +3339,38 @@ const MONO_K={
   reveal:.8,                 // how much of the true colour lightning gives back
   edge:1.4,dynRim:1.6,rim:1.25,                  // lifted in grey: stone edges, the rim on troopers, the city's rim, so value does what hue did
   pip:[170,.5],              // a skin or title pixel keeps its colour if its brightest channel is at least this and its saturation at least this
-  allGrey:['fire']           // skin pieces that go fully grey (the Fire button only lights up when it's used)
+  allGrey:['fire'],          // skin pieces that go fully grey (the Fire button only lights up when it's used)
+  // levels, layer by layer (24 Dec, second pass: the stone and what stood behind it were the same grey)
+  stone:[.62,1.5,.05,.40],   // the battlefield's own curve: its darks times this, its lights times this, and the brightnesses it turns between
+  deep:.075,                 // a trace of light on stone nothing reaches, so a big mass of rock keeps its strata instead of going to a black hole
+  fire:.5,                   // how much of its own warmth a fire's light keeps on the stone (the flames themselves keep all of it)
+  halo:.42,                  // how strongly haze gathers behind the battlefield's edges, so a dark wall never meets a dark sky
+  glow:[1.05,1.62],          // a squad's lit parts: saturation and brightness, so the colour doesn't burn out to white
+  squad:[.74,1.15]           // a trooper's own light on the world: tighter and a little stronger, a pool at their feet, not a wash
 };
-const MONO={on:true,k:1,reveal:0,wash:[1,1,1,0],wt:-1e9,bleeds:[],alive:new WeakMap(),seen:new WeakSet(),cache:new WeakMap(),vars:{},flat:null};
+/* ---- six skies, printed ---- (24 Dec, Jarred: "nothing is sacred")
+   In colour a sky is told by its hue. In grey it has to be told by its key, so each has its own set of tones, and at most ONE thing in it keeps
+   colour: the aurora, the blood moon, the ashfall's fires. The rule they all follow: only the battlefield has true black and true white.
+   What's behind it sits in a narrow run of greys, paler the further off it is, so the nearest plate can't be taken for stone you can stand on.
+     lists run far, middle, near   fog: how flat the plates are   mistA: how much haze lies on each   tint: the paper, cold to warm
+     halo: the haze behind the battlefield's edges   road: the moon's light on the water, if it isn't grey */
+const MONO_SKIES={
+  vesper:{tint:[.965,1,1.06],sky:['#0c0f13','#2b3138','#848c96'],glow:'#8f97a1',glowK:.42,cloudD:'#14181e',cloudL:'#aab2bd',moonHi:'#ffffff',moonLo:'#a4acb8',
+    stone:['#717983','#59616b','#434a54'],mist:['#8d959f','#747c86','#5d656f'],fog:[.9,.88,.86],mistA:[.66,.6,.52],mistH:150,sea:'#30363d',halo:'#7d858f'},
+  storm:{tint:[.95,1,1.08],sky:['#08090b','#1b1e23','#5a616a'],glow:'#626a74',glowK:.4,cloudD:'#0b0d10',cloudL:'#8b939d',moonHi:'#dfe4ea',moonLo:'#7c848e',
+    stone:['#545b64','#414850','#30363e'],mist:['#6b737d','#565e67','#444b54'],fog:[.9,.88,.86],mistA:[.72,.66,.56],mistH:185,sea:'#22272d',halo:'#626a74'},
+  ashfall:{tint:[1.03,1,.93],sky:['#35332f','#6d6a63','#b7b2a8'],glow:'#c2bcb0',glowK:.35,cloudD:'#4a4742',cloudL:'#a8a398',moonHi:'#f4efe4',moonLo:'#cfc8ba',
+    stone:['#9a958b','#7f7a71','#646058'],mist:['#b4aea3','#9c968b','#827d73'],fog:[.92,.9,.88],mistA:[.72,.66,.58],mistH:175,sea:'#5c5850',halo:'#a39d92',vig:1.3},
+  choirlight:{tint:[.94,1,1.07],sky:['#010203','#06090d','#1d242b'],glow:'#1b2a30',glowK:.3,cloudD:'#05070a',cloudL:'#6c7680',moonHi:'#ffffff',moonLo:'#b0b8c2',
+    stone:['#39424b','#303840','#272e35'],mist:['#4f5a64','#444e57','#38414a'],fog:[.88,.86,.84],mistA:[.56,.52,.46],mistH:120,sea:'#1a2026',halo:'#4c5761',aurora:1.5},
+  bloodmoon:{tint:[1,1,1.01],sky:['#040404','#101011','#48484a'],glow:'#5a5a5c',glowK:.4,cloudD:'#060606',cloudL:'#5e5e60',moonHi:'#f0281c',moonLo:'#8e0e0e',corona:[.5,.2,.02],
+    stone:['#4c4c4e','#3c3c3e','#2d2d2f'],mist:['#626264','#4e4e50','#3d3d3f'],fog:[.92,.9,.88],mistA:[.66,.6,.5],mistH:150,sea:'#1c1c1d',halo:'#5a5a5c',road:'#ff2a1c'},
+  abovecloud:{tint:[.985,1,1.03],sky:['#0b0e13','#363d47','#99a0a9'],glow:'#9aa1aa',glowK:.35,cloudD:'#3c434c',cloudL:'#e9ebee',moonHi:'#ffffff',moonLo:'#c6cad0',
+    stone:['#7f868f','#6a717a','#535a63'],mist:['#959ca5','#808790','#6a717a'],fog:[.88,.86,.84],mistA:[.5,.48,.44],mistH:80,sea:'#565d66',halo:'#8b929b'}
+};
+// sudden death, over any of them: the moon and the foot of the sky go red, and nothing else does
+const MONO_DEATH={moonHi:'#f0281c',moonLo:'#8e0e0e',glow:'#7a1410',glowK:.8,road:'#ff2a1c'};
+const MONO={bleed:0,on:true,k:1,reveal:0,wash:[1,1,1,0],wt:-1e9,bleeds:[],alive:new WeakMap(),seen:new WeakSet(),cache:new WeakMap(),vars:{}};
 {let on=true;try{const v=localStorage.getItem('gs-mono');if(v==='0'||v==='1')on=v==='1'}catch(e){}
   if(/(^#|&)colou?r\b/.test(location.hash))on=false;if(/(^#|&)mono\b/.test(location.hash))on=true;MONO.on=on;MONO.k=on?1:0;
   document.documentElement.classList.toggle('mono',on)}
@@ -3360,7 +3389,7 @@ function monoCopy(c){const m=document.createElement('canvas');m.width=c.width;m.
 function monoSet(on){MONO.on=!!on;MONO.k=on?1:0;try{localStorage.setItem('gs-mono',on?'1':'0')}catch(e){}
   document.documentElement.classList.toggle('mono',!!on);
   const st=document.documentElement.style;for(const n in MONO.vars)st.setProperty('--v2-'+n,MONO.vars[n][on?1:0]);
-  try{FT.stale=true}catch(e){}try{NAVE.lmDirty=true}catch(e){}try{LITE.key=''}catch(e){}
+  try{FT.stale=true}catch(e){}try{NAVE.lmDirty=true;monoFlames()}catch(e){}try{LITE.key=''}catch(e){}
   for(const L of[LIT.v2,(()=>{try{return LITE.L}catch(e){return null}})()])if(L){L.fresh=true;L.bandKey='';L.gw=0}
   monoLabel()}
 function monoLabel(){const b=document.getElementById('pMono');if(b)b.textContent='Monochrome: '+(MONO.on?'on':'off')}
@@ -3372,12 +3401,26 @@ function monoHexKeys(name){const keys=new Set(),scan=o=>{if(!o)return;for(const 
   try{scan(V2_MOODS[name])}catch(e){}try{for(const b in V2_BLEEDS)scan(V2_BLEEDS[b])}catch(e){}return keys}
 function monoMood(m,name){const o=JSON.parse(JSON.stringify(m)),g=v=>Array.isArray(v)&&v.length===3&&typeof v[0]==='number'?monoGrey(v,1):v;
   for(const k of monoHexKeys(name)){if(!(k in o))continue;const v=o[k];o[k]=Array.isArray(v)&&Array.isArray(v[0])?v.map(g):g(v)}
-  o.stoneT=[1,1,1];const up=(k,f)=>{if(Array.isArray(o[k]))o[k]=o[k].map(x=>x*f);else if(typeof o[k]==='number')o[k]*=f};up('edge',MONO_K.edge);up('dynRim',MONO_K.dynRim);up('rim',MONO_K.rim);return o}
+  o.stoneT=[1,1,1];const up=(k,f)=>{if(Array.isArray(o[k]))o[k]=o[k].map(x=>x*f);else if(typeof o[k]==='number')o[k]*=f};up('edge',MONO_K.edge);up('dynRim',MONO_K.dynRim);up('rim',MONO_K.rim);
+  const S=MONO_SKIES[name];if(S){const n=v2Num(S);for(const k in n)if(k!=='tint'&&k!=='aurora')o[k]=n[k];if(S.aurora)o.aurora=(m.aurora||0)*S.aurora;o.tint=S.tint}
+  o.road=o.road||null;const d=MONO.bleed;if(d>0){const q=v2Num(MONO_DEATH),L=(a,b)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*d):a+(b-a)*d;for(const k of['moonHi','moonLo','glow','glowK'])o[k]=L(o[k],q[k]);o.road=L(o.road||o.light,q.road)}
+  return o}
 function monoFresh(L){L.fresh=true;L.bandKey='';L.gw=0;try{if(LITE.L===L)LITE.key=''}catch(e){}}
-function monoMoodTick(L){if(!L||!L.m)return L&&L.m;const base=L.m===L._mGrey?L._mSrc:L.m;if(base!==L._mSrc){L._mSrc=base;L._mGrey=null}
-  if(MONO.k>.5){if(!L._mGrey)L._mGrey=monoMood(base,L.name);if(L.m!==L._mGrey){L.m=L._mGrey;monoFresh(L)}}
+function monoMoodTick(L){if(!L||!L.m)return L&&L.m;{const d=Math.round((typeof BLEED==='number'?BLEED:0)*24)/24;if(d!==MONO.bleed){MONO.bleed=d;L._mGrey=null}}const base=L.m===L._mGrey?L._mSrc:L.m;if(base!==L._mSrc){L._mSrc=base;L._mGrey=null}
+  if(L.P&&LIT.gl){const g=MONO.k>.5&&L._mGrey,k=(g?1:0)+'|'+(g&&g.road?g.road.join():'');if(L._mk!==k){L._mk=k;monoFresh(L);for(const p of[L.P.sky,L.P.back]){LIT.gl.useProgram(p.p);v2U(p,'uMK',g?1:0);v2U(p,'uGl',g?(g.road||v2Mul(g.light,g.lightK)):[0,0,0])}}}
+  if(MONO.k>.5){if(!L._mGrey){L._mGrey=monoMood(base,L.name);L._mk=''}if(L.m!==L._mGrey){L.m=L._mGrey;monoFresh(L)}}
   else if(L.m!==base){L.m=base;monoFresh(L)}
   return L.m}
+
+/* ---- a squad's glow: the same hue, all the way up, so against grey even the Hollow's pale green reads as green ---- */
+const MONO_GLOW=[];
+function monoGlow(tm){const T=TEAM[tm]||TEAM[0],c=T.rgb,key=c.join(),o=MONO_GLOW[tm];if(o&&o.key===key)return o;
+  const a=Math.max(...c),b=Math.min(...c),d=(a-b)||1,lo=26,rgb=c.map(v=>a-b<20?v:Math.round(lo+Math.pow((v-b)/d,1.5)*(255-lo)));return MONO_GLOW[tm]={key,rgb,col:'rgb('+rgb.join()+')'}}
+// a drawing's lit pixels in the squad's glow, keeping how bright each one was
+function monoLit(img,tm,flat){let m=MONO.cache.get(img);if(!m||!m.glow){m=Object.assign(m||{},{glow:{}});MONO.cache.set(img,m)}const G=monoGlow(tm),k=tm+G.key+(flat?'f':'');if(m.glow[k])return m.glow[k];
+  const o=monoCopy(img),g=o.getContext('2d',{willReadFrequently:true});if(flat){g.globalCompositeOperation='source-in';g.fillStyle=G.col;g.fillRect(0,0,o.width,o.height)}
+  else{const im=g.getImageData(0,0,o.width,o.height),d=im.data;for(let i=0;i<d.length;i+=4)if(d[i+3]){const l=Math.min(1,Math.max(d[i],d[i+1],d[i+2])/235);d[i]=G.rgb[0]*l;d[i+1]=G.rgb[1]*l;d[i+2]=G.rgb[2]*l}g.putImageData(im,0,0)}
+  return m.glow[k]=o}
 
 /* ---- the lights: the world's go grey, the living keep theirs; a death leaves its colour; a big blast floods the frame ---- */
 function monoTag(L,a){if(L&&L.length)for(let i=a;i<L.length;i++)if(L[i])L[i]._w=1}
@@ -3385,12 +3428,13 @@ function monoTag(L,a){if(L&&L.length)for(let i=a;i<L.length;i++)if(L[i])L[i]._w=
 function monoHead(){let n=0;try{for(const f of NS.falls||[])if(!f.drip)n++;for(const b of NS.water||[]){if(b.dead||b.dry)continue;n++;if(b.roof>b.level-118)n++}for(const f of fixtures)if(f.alive)n++;n+=(NS.roomLights||[]).length}catch(e){n=0}return n}
 function monoWashNow(){const a=time-MONO.wt;return a<0?0:MONO.wash[3]*Math.exp(-a/MONO_K.wash.fade)}
 function monoLights(L){if(!Array.isArray(L))return L;
-  try{if(LIT.on===false&&MONO.flat!==MONO.on){MONO.flat=MONO.on;cv.style.filter=MONO.on?'saturate(.12)':''}}catch(e){}// no lit renderer: the plain canvas, nearly grey
   const k=MONO.k*(1-MONO_K.reveal*MONO.reveal),n0=Math.min(monoHead(),L.length),e=L._e,B=MONO_K.blast;
   if(k>0)for(let i=0;i<L.length;i++){const l=L[i];if(!l)continue;
     // copies, so a light object some module keeps and pushes again is never changed twice
     if(i<n0||l._w||e!==undefined&&i>=e)L[i]=Object.assign({},l,{c:monoGreyC(l.c,k),i:l.i*(1-(1-MONO_K.lamp)*k)});
-    else if(l.h>=.1)L[i]=Object.assign({},l,{r:l.r*(1+(B[0]-1)*k),i:l.i*(1+(B[1]-1)*k)})}
+    else if(l.r===46&&l.h===0&&TEAM.some(t=>t.rgb===l.c))L[i]=Object.assign({},l,{c:monoGlow(TEAM.findIndex(t=>t.rgb===l.c)).rgb,r:l.r*(1+(MONO_K.squad[0]-1)*k),i:l.i*(1+(MONO_K.squad[1]-1)*k)});
+    else if(l.h>=.1)L[i]=Object.assign({},l,{r:l.r*(1+(B[0]-1)*k),i:l.i*(1+(B[1]-1)*k)});
+    else if(l.c&&l.c[0]>l.c[2]*1.6&&!TEAM.some(t=>t.rgb===l.c))L[i]=Object.assign({},l,{c:monoGreyC(l.c,k*(1-MONO_K.fire))})}
   // deaths: watched from the troopers' alive flags, never written
   try{for(const t of troopers){const was=MONO.alive.get(t);if(was===true&&!t.alive)MONO.bleeds.push({x:t.x,y:t.y-12,c:(TEAM[t.team]&&TEAM[t.team].rgb)||[230,230,240],t0:time});MONO.alive.set(t,!!t.alive)}}catch(e){}
   const D=MONO_K.bleed;for(let j=MONO.bleeds.length-1;j>=0;j--){const b=MONO.bleeds[j],a=time-b.t0;if(a<0||a>D.dur){MONO.bleeds.splice(j,1);continue}
@@ -3403,12 +3447,15 @@ function monoLights(L){if(!Array.isArray(L))return L;
 /* ---- the shaders ---- */
 function monoPatches(kind){
   if(kind==='scene')return[
-    ['uniform vec3 CYA;','uniform vec3 CYA;uniform float uMono;uniform vec3 uMonoT;\n'+
+    ['uniform vec3 CYA;','uniform vec3 CYA;uniform float uMono;uniform vec3 uMonoT,uMH,uRoad;uniform vec4 uMC;uniform vec4 uMG;\n'+
       'vec3 MG(vec3 c){return mix(c,vec3(dot(c,vec3(.3,.59,.11)))*uMonoT,uMono);}\n'+
       'float MEm(vec3 c){float a=max(c.r,max(c.g,c.b)),b=min(c.r,min(c.g,c.b));return smoothstep(.5,.8,a)*smoothstep(.18,.42,a-b);}\n'+
       'vec3 MK(vec3 c){return mix(MG(c),c,MEm(c));}\n',1],
-    // the sky, the city behind and the far water (already grey from the mood; this catches the game's own skyline canvas)
-    ['return b.rgb*b.rgb*1.6+CYA','return MG(b.rgb*b.rgb*1.6)+CYA'],
+    // the sky and the city behind are already grey from the mood; the one thing in each that keeps its colour comes straight through.
+    // haze gathers just behind the battlefield's edges, so its dark walls always have something paler to stand against
+    ['float e=blr(q),hw=uSump-q.y;','float e=blr(q),hw=uSump-q.y;if(uMono>0.&&A.a<.5){float hz=smoothstep(.0,.46,e);c=mix(c,max(c,uMH*uMH*1.6*.62+c*.55),hz*uMG.z*uMono);}'],
+    ['if(P>.5)c=stone*uStT*(base+lit)+add+air*.3;','if(P>.5)c=stone*uStT*(base+lit)+add+air*.3;if(P>.5&&uMono>0.){float ml=dot(c,vec3(.3,.59,.11));c+=stone*uMG.w*uMono*(1.-smoothstep(0.,.12,ml));ml=dot(c,vec3(.3,.59,.11));c*=mix(1.,mix(uMC.x,uMC.y,smoothstep(uMC.z,uMC.w,ml)),uMono);}'],
+    ['c+=MOONC*uWat.y*2.6','c+=mix(MOONC,uRoad,uMono)*uWat.y*2.6'],
     // stone: grey albedo, so only light colours it. Graffiti and lit windows are the world's: grey, a little dimmer
     ['float up=clamp(-N.y,0.,1.),dn=clamp(N.y,0.,1.);','stone=MG(stone);float up=clamp(-N.y,0.,1.),dn=clamp(N.y,0.,1.);'],
     ['add+=g.rgb*g.a*','add+=MG(g.rgb)*mix(1.,.55,uMono)*g.a*'],
@@ -3421,9 +3468,16 @@ function monoPatches(kind){
     ['vec3 gl=v.rgb*v.rgb*(1.7+.12*sin(uTime*.5+w.x*.013+w.y*.007));na+=v.a>.993?gl:v.a>.5?v.rgb*nl:c;',
      'vec3 gl=MG(v.rgb*v.rgb)*(1.7+.12*sin(uTime*.5+w.x*.013+w.y*.007));gl+=flt*uMono*(.3+1.8*dot(gl,vec3(.333)));na+=v.a>.993?gl:v.a>.5?MG(v.rgb)*nl:c;'],
     // troopers, shots and props: grey bodies, but their bright saturated pixels (eyes, cores, tracers, flames) keep colour and burn a little hotter
-    ['vec3 dc=mix(d.rgb*min(dl,vec3(1.5))*1.25,d.rgb*1.75,emi);','vec3 dc=mix(MG(d.rgb)*min(dl,vec3(1.5))*1.25,d.rgb*1.75*(1.+.2*uMono),emi);'],
+    ['vec3 dc=mix(d.rgb*min(dl,vec3(1.5))*1.25,d.rgb*1.75,emi);','vec3 dc=mix(MG(d.rgb)*min(dl,vec3(1.5))*1.25,mix(d.rgb*1.75,max(mix(vec3(dot(d.rgb,vec3(.3,.59,.11))),d.rgb,uMG.x),0.)*uMG.y,uMono),emi);'],
     // their reflection in the black water keeps only the glowing parts' colour
     ['c=mix(c,dd.rgb*vec3(.25,.42,.6)','c=mix(c,MK(dd.rgb)*mix(vec3(.25,.42,.6),vec3(.42),uMono)']];
+  if(kind==='sky')return[
+    ['uniform vec4 uCl;','uniform float uMK;uniform vec3 uGl;uniform vec4 uCl;',1],
+    ['c+=uLt*(glow*(1.-.45*dq)','c+=mix(uLt,uGl,uMK)*(glow*(1.-.45*dq)']];// the moon's own colour lies round it
+  if(kind==='back')return[
+    ['uniform vec4 uEx;','uniform vec4 uEx;uniform float uMK;uniform vec3 uGl;',1],
+    ['c=mix(c,f.rgb,f.a);','c=mix(c,mix(f.rgb,vec3(dot(f.rgb,vec3(.3,.59,.11))),uMK),f.a);'],// the game's own old skyline canvas
+    ['c+=uLt*uEx.y*step(.70','c+=mix(uLt,uGl,uMK)*uEx.y*step(.70']];
   if(kind==='final')return[
     ['uniform vec4 uGrd;','uniform vec4 uGrd;uniform vec4 uMW;',1],
     // a big blast: for a moment the grey takes its colour, the darks less than the lights
@@ -3439,7 +3493,8 @@ function monoShader(kind,src){const P=monoPatches(kind);if(!P.length)return src;
 /* ---- the wraps (see the top). Only function declarations are touched here. A wrap that throws reports once and lets the game go on ---- */
 function monoOops(e){if(!MONO.oops){MONO.oops=1;console.warn('mono:',e)}}
 if(typeof v2Shader==='function'){const f=v2Shader;v2Shader=function(kind,src){return monoShader(kind,f(kind,src))}}
-if(typeof v2SceneU==='function'){const f=v2SceneU;v2SceneU=function(S){f(S);try{const L=LIT.v2;MONO.reveal=Math.min(1,Math.max(0,(L&&L.fl0)||0));v2U(S,'uMono',MONO.k*(1-MONO_K.reveal*MONO.reveal));v2U(S,'uMonoT',MONO_K.tint)}catch(e){}}}
+for(const[n,k]of[['v2FsSky','sky'],['v2FsBack','back']])try{if(n==='v2FsSky'&&typeof v2FsSky==='function'){const f=v2FsSky;v2FsSky=()=>monoShader('sky',f())}if(n==='v2FsBack'&&typeof v2FsBack==='function'){const f=v2FsBack;v2FsBack=()=>monoShader('back',f())}}catch(e){monoOops(e)}
+if(typeof v2SceneU==='function'){const f=v2SceneU;v2SceneU=function(S){f(S);try{const L=LIT.v2;MONO.reveal=Math.min(1,Math.max(0,(L&&L.fl0)||0));v2U(S,'uMono',MONO.k*(1-MONO_K.reveal*MONO.reveal));const m=L&&L.m,g=MONO_K;v2U(S,'uMonoT',m&&m.tint||g.tint);v2U(S,'uMH',m&&m.halo||[.4,.42,.45]);v2U(S,'uRoad',m&&m.road||v2Mul(m.light,m.lightK));v2U(S,'uMC',g.stone);v2U(S,'uMG',[g.glow[0],g.glow[1],g.halo,g.deep])}catch(e){}}}
 if(typeof v2FinalU==='function'){const f=v2FinalU;v2FinalU=function(F){f(F);try{const w=MONO.wash;v2U(F,'uMW',[w[0],w[1],w[2],monoWashNow()*MONO.k])}catch(e){}}}
 if(typeof v2MoodTick==='function'){const f=v2MoodTick;v2MoodTick=function(L){const m=f(L);try{return monoMoodTick(L)}catch(e){monoOops(e);return m}}}
 if(typeof gatherLights==='function'){const f=gatherLights;gatherLights=function(){const L=f();try{return monoLights(L)}catch(e){monoOops(e);return L}}}
@@ -3455,6 +3510,18 @@ if(typeof v2Var==='function'){const f=v2Var;v2Var=function(name,c,k){const st=do
   const r=f(name,c,k);if(m){MONO.vars[name]=[st.getPropertyValue('--v2-'+name),m];if(MONO.on)st.setProperty('--v2-'+name,m)}return r}}
 if(typeof ftBuild==='function'){const f=ftBuild;ftBuild=function(){const r=f.apply(this,arguments);try{const S=FT.S;if(MONO.on&&S&&S.L&&!S._mono){S._mono=true;
   for(const k in S.L){const v=S.L[k];if(Array.isArray(v))v.forEach(x=>monoPix(x));else monoPix(v)}}}catch(e){}return r}}
+/* the world's lamps, signs, crosses and candles are drawn white-hot, so a gold cross on a wall can't be taken for a Halo Guard */
+const MONO_LAMP=[250,252,255];
+if(typeof drawFixture==='function'){const f=drawFixture;drawFixture=function(x){if(MONO.k<.5||!x)return f(x);const k=x.c,o=NEON[k];NEON[k]=MONO_LAMP;try{return f(x)}finally{NEON[k]=o}}}
+function monoHot(c){const o=monoCopy(c),g=o.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,o.width,o.height),d=im.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const m=Math.max(d[i],d[i+1],d[i+2]),v=m>190?238+(m-190)*.26:m*.92;d[i]=d[i+1]=Math.min(255,v);d[i+2]=Math.min(255,v*1.02)}g.putImageData(im,0,0);return o}
+function monoFlames(){const P=NAVE.spr;if(!P||!P.fl)return;if(!P._fl){P._fl=P.fl;P._flG=P.fl.map(monoHot)}P.fl=MONO.k>.5?P._flG:P._fl}
+if(typeof naveSprites==='function'){const f=naveSprites;naveSprites=function(){const r=f.apply(this,arguments);try{monoFlames()}catch(e){monoOops(e)}return r}}
+/* a trooper's eyes, lamps and pack burn in the squad's glow, and so do the lights on whatever they're holding */
+if(typeof labBake==='function'){const f=labBake;labBake=function(slot,fi,team){const b=f(slot,fi,team);if(!b||!b.emis||MONO.k<.5)return b;try{return b._mono||(b._mono=Object.assign({},b,{emis:monoLit(b.emis,team,true)}))}catch(e){monoOops(e);return b}}}
+if(typeof labDraw==='function'){const f=labDraw;labDraw=function(a,...r){try{if(MONO.k>.5&&labInHand&&labDrawingTrooper&&a.frames){const tm=labDrawingTrooper.team;const k=tm+monoGlow(tm).key,M=a._mono||(a._mono={});// kept, because labDraw hangs its own darkened copies on each frame
+  a=M[k]||(M[k]={doc:a.doc,frames:a.frames.map(x=>x&&x.emis?Object.assign({},x,{emis:monoLit(x.emis,tm)}):x)})}}catch(e){monoOops(e)}return f(a,...r)}}
+/* no lit renderer (an old phone): everything the world has drawn so far goes grey in one pass, just before the troopers go on in their own colours */
+if(typeof drawFalls==='function'){const f=drawFalls;drawFalls=function(){f.apply(this,arguments);if(LIT.on!==false&&LIT.ok||!MONO.on)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='saturation';ctx.globalAlpha=.92;ctx.fillStyle='#808080';ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}}
 // END V2:mono
 if(LIT.on)litInit();
 // Everything behind the play layer (sky, skyline, facades) is redrawn on a coarse pixel grid, so the city reads as
@@ -8911,10 +8978,10 @@ function roseMap(N){if(roseMap[N])return roseMap[N];const cls=new Uint8Array(N*N
     const rx=ed*rd,ry=r-rd;if(rx*rx+ry*ry<(N>50?3.2:1.7)){cls[i]=rx*rx+ry*ry<(N>50?1.1:.4)?3:1;continue}
     cls[i]=u>1&&q>1.2?2:1}
   return roseMap[N]={cls,sh,N}}
-function rosePaint(cv,lit,wave,dead,own){const N=cv.width,M=roseMap(N),g=cv.getContext('2d'),im=g.createImageData(N,N),d=im.data;
+function rosePaint(cv,lit,wave,dead){const N=cv.width,M=roseMap(N),g=cv.getContext('2d'),im=g.createImageData(N,N),d=im.data;
   const IR=[[0,0,0],[13,16,24],[42,48,62],[92,102,124]];
   for(let i=0;i<N*N;i++){const k=M.cls[i];if(!k)continue;const o=i*4;let c;
-    if(k===4)c=[7,9,15];else if(k<4){c=IR[k];/* whose window it is: the outer iron takes their colour */if(own&&k>1&&Math.hypot(i%N+.5-N/2,(i/N|0)+.5-N/2)>N*.43)c=own.map(v=>v*(k===3?.95:.6))}
+    if(k===4)c=[7,9,15];else if(k<4){c=IR[k]}// plain iron all round (24 Dec, Jarred: a coloured rim penned the glass in)
     else{const p=k-10,l=lit[p],s=M.sh[i];if(l===undefined)c=s===0?[30,37,54]:s===1?[21,26,40]:[15,18,29];
       else{const q=ROSEC[l],w=wave===null?0:Math.max(0,1-Math.abs(((p-wave+18)%12)-6)/2.2)*.75;const m=s===0?1.18:s===1?.86:.56,ad=(s===0?38:0)+w*120;c=[q[0]*m+ad,q[1]*m+ad,q[2]*m+ad]}
       if(dead)c=c.map(v=>v*.45)}
@@ -8935,7 +9002,7 @@ function roseHudAt(){const r=V2R.cv.getBoundingClientRect();return[r.left+r.widt
 function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V=V2R,NW=cw<=640||ch<=480?44:64;if(V.cv.width!==NW){V.cv.width=V.cv.height=NW;V.key=null}const tm=roseView(),on=roseOn(tm),R=on?S.rose[tm]:[],fly=V.shards.filter(s=>s.team===tm);
   V.cv.classList.toggle('off',!on);
   const shown=R.filter((c,i)=>!fly.some(s=>s.i===i)),full=on&&R.length>=RW.n&&!fly.length,mine=full&&S.team===tm&&S.phase==='aim'&&!isCPU()&&localTurn();
-  const wave=full&&!reduce?Math.floor(time*10)*.6%12:null,key=tm+':'+shown.join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on,TEAM[tm].rgb)}
+  const wave=full&&!reduce?Math.floor(time*10)*.6%12:null,key=tm+':'+shown.join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on)}
   const g=full?1:0;if(V.gl!==g){V.gl=g;V.glow.classList.toggle('on',!!g);V.glow.style.setProperty('--mc',`rgb(${MIR[tm].c})`)}
   const cue=mine&&curW().id!=='miracle'&&!S.fired?MIR[tm].name+(coarse||gtKneelGrave()?'':'  [R]'):'';if(V.ct!==cue){V.ct=cue;V.cue.hidden=!cue;V.cue.textContent=cue;V.cue.style.color=`rgb(${MIR[tm].c})`}
   {const on=consOn()&&S.phase==='aim'&&!isCPU(),tx=on?'Consecrated':consCan()&&!isCPU()&&localTurn()&&!S.ars?'Consecrate'+(coarse?'':'  [G]'):'';if(V.cbt!==tx+!!V.ct){V.cbt=tx+!!V.ct;V.cb.hidden=!tx;V.cb.textContent=tx;V.cb.classList.toggle('on',on);V.cb.classList.toggle('low',!!V.ct);V.cb.setAttribute('aria-label',on?'This shot is consecrated':'Break four panes. This turn hits a quarter harder')}}
@@ -10444,8 +10511,9 @@ function v2Skin(){const C=V2.C;
     for(const[x,y]of[[0,Y],[34,Y],[0,Y+34],[34,Y+34]]){R(FI.o,x,y,14,14);R(FI.c,x+1,y+1,12,12);R(FI.r,x+1,y+1,12,1);R(FI.e,x+1,y+1,1,12);R(FI.a,x+1,y+12,12,1);R(FI.a,x+12,y+1,1,12);
       for(let r=-4;r<=4;r++){const w=4-Math.abs(r);R(FI.o,x+7-w-1,y+7+r,w*2+2);if(w>0){R(r<0?'#3b1322':'#6d1c38',x+7-w,y+7+r,w*2)}}R('#e0274f',x+6,y+6,2,2);R('#ff9db1',x+6,y+6)}
     for(const x of[7,41]){const w=[7,7,5,5,5,3,3,1];for(let i=0;i<8;i++){const W=w[i];R(FI.o,x-(W>>1)-1,Y-1-i,W+2);R(FI.c,x-(W>>1),Y-1-i,W);R(i>4?FI.R:FI.e,x-(W>>1),Y-1-i)}}}));
-  // crest: a gable with a little lit rose, over the middle of a panel's top bar
-  v2Var('crest',v2Cv(46,26,(R,g)=>{ftGable(g,23,9,40,17,FI.b,{o:FI.o,e:FI.r,c:FI.d,r:FI.R});const m=['..ooooo..','.oaacaao.','oaccoccao','oacoooaco','occoooacc'.slice(0,9),'oacoooaco','oaccoccao','.oaacaao.','..ooooo..'],K={o:FI.o,a:C.cobalt,c:C.cyan};m.forEach((r,y)=>[...r].forEach((q,x)=>{if(K[q])R(K[q],18+x,13+y)}));R(C.amber,21,16,3,3);R('#ffe9b0',22,17);R(FI.o,0,25,46,1)}));
+  // crest: a low gable and its cross, over the middle of a panel's top bar. (24 Dec, Jarred: it was twice this tall and pushed every window down)
+  v2Var('crest',v2Cv(34,18,(R,g)=>{ftGable(g,17,6,26,11,FI.b,{o:FI.o,e:FI.r,c:FI.d,r:FI.R});R(FI.o,0,17,34,1);R(FI.o,15,0,5,7);R(FI.o,13,1,9,4);R(FI.R,16,1,2,6);R(FI.r,17,1,1,6);R(FI.R,14,2,6,2);R(FI.r,14,3,6,1);
+    const m=['.ooooo.','oaacaao','oacccao','occycco','oacccao','oaacaao','.ooooo.'],K={o:FI.o,a:C.cobalt,c:C.cyan,y:'#ffe9b0'};m.forEach((r,y)=>[...r].forEach((q,x)=>{if(K[q])R(K[q],13+x+1,10+y)}))}));
   // plates: dark iron, iron lit, sunk well. Slice 7
   const plate=(face,hi,lo,rim,riv=1)=>v2Cv(24,24,R=>{R(FI.o,0,0,24,24);R(FI.o,1,0,22,24);R(rim,1,1,22,22);R(FI.a,2,22,21,1);R(FI.a,22,2,1,21);R(FI.o,2,2,20,20);R(face,3,3,18,18);R(hi,3,3,18,1);R(hi,3,4,1,16);R(lo,3,20,18,1);R(lo,20,4,1,17);if(riv)for(const[x,y]of[[4,4],[18,4],[4,18],[18,18]]){R(FI.o,x,y,2,2);R(rim,x,y)}});
   v2Var('plate',plate('#131a28','#2a3650','#0a0e17',FI.e));v2Var('chip',plate('#131a28','#2a3650','#0a0e17',FI.e,0));v2Var('chipHi',plate('#1d2740','#4b6190','#0f1524',FI.R,0));v2Var('plateHi',plate('#1d2740','#4b6190','#0f1524',FI.R));
@@ -11046,13 +11114,15 @@ function dressDraw(dt){dressPlan();const A=dressArt();dressTower();
     if(r.t<.5){const u=r.t/.5,h=Math.round(Math.sin(u*Math.PI)*22*r.k);ctx.fillStyle='rgba(205,238,248,.8)';for(let j=0;j<h;j+=2){const w=Math.max(1,Math.round((1-j/h)*5*r.k));ctx.fillRect(Math.round(r.x-w/2),y-j-2,w,2)}ctx.fillStyle='rgba(120,180,205,.7)';ctx.fillRect(Math.round(r.x-7*r.k),y-1,14*r.k,2)}}}
 function dressLights(L){towerLights(L);for(const s of DR.stands)if(s.on&&!s.wet)L.push({x:s.x,y:s.y-15,r:74,c:[255,178,92],i:.42+.05*Math.sin(time*7+s.x)+.03*Math.sin(time*13.7+s.x),h:.05})}
 
-/* ---- the wind ---- arrows that fill from the middle: one for a breath, five for a gale, and the number */
+/* ---- the wind ---- chevrons that fill from the middle: one for a breath, five for a gale. No number and no words (24 Dec, Jarred: the
+   first one was over the top, and the picture says it) */
 const WIN_={cv:null,key:null};
-function windDial(){if(!WIN_.cv){const b=document.querySelector('.wbar');if(!b)return;const c=WIN_.cv=document.createElement('canvas');c.width=69;c.height=9;c.id='windCv';b.replaceChildren(c);const i=document.createElement('i');i.id='wfillx';i.hidden=true;b.append(i)}
-  const w=Math.round(S.wind*10)||0,n=Math.ceil(Math.abs(w)/2),f=reduce?-1:Math.floor(time*(2+Math.abs(w)*.9))%7,k=w+'|'+f+'|'+naveOn();if(WIN_.key===k)return;WIN_.key=k;const g=WIN_.cv.getContext('2d');g.clearRect(0,0,69,9);const C=n<=2?['#1d6f8c','#3ff3ff']:n<=4?['#8a5a14','#ffb21e']:['#8a2414','#ff5d3a'];
-  g.fillStyle='#07090f';g.fillRect(32,0,5,9);g.fillStyle='#93a4c2';g.fillRect(33,1,3,7);g.fillStyle='#46536d';g.fillRect(35,1,1,7);
-  for(const s of[-1,1])for(let i=0;i<5;i++){const x=34+s*(5+i*6),on=Math.sign(w)===s&&i<n,c=on?(i===f?'#ffffff':C[1]):'#2a3448';for(let j=0;j<7;j++){const d=3-Math.abs(j-3);g.fillStyle='#07090f';g.fillRect(x+s*(d-1)-1,1+j,4,1)}for(let j=0;j<7;j++){const d=3-Math.abs(j-3);g.fillStyle=c;g.fillRect(x+s*(d-1),1+j,2,1)}}
-  const l=$('#wlab');if(l)l.textContent=w===0?'No wind':(w<0?'‹ ':'')+'Wind '+Math.abs(w)+(w>0?' ›':'')}
+function windDial(){if(!WIN_.cv){const b=document.querySelector('.wbar');if(!b)return;const c=WIN_.cv=document.createElement('canvas');c.width=51;c.height=5;c.id='windCv';b.replaceChildren(c);const i=document.createElement('i');i.id='wfillx';i.hidden=true;b.append(i);const l=$('#wlab');if(l)l.hidden=true}
+  const w=Math.round(S.wind*10)||0,n=Math.ceil(Math.abs(w)/2),f=reduce?-1:Math.floor(time*(1.2+Math.abs(w)*.35))%9,k=w+'|'+f;if(WIN_.key===k)return;WIN_.key=k;const g=WIN_.cv.getContext('2d');g.clearRect(0,0,51,5);
+  const put=(c,x,y,a=1,b=1)=>{g.fillStyle=c;g.fillRect(x,y,a,b)},C=n>4?['#c98a3a','#ffd08a']:['#8d9db8','#dfe8f5'];put('#04050a',24,0,3,5);put('#6b7a94',25,1,1,3);
+  const each=q=>{for(const s of[-1,1])for(let i=0;i<5;i++)q(25+s*(4+i*5),s,i,Math.sign(w)===s&&i<n)},arrow=(x,s,q)=>{for(let j=0;j<5;j++)q(x+s*(1-Math.abs(j-2)),j)};
+  each((x,s,i,on)=>on?arrow(x,s,(X,j)=>put('#04050a',X-1,j,3,1)):put('#04050a',x-1,1,2,3));each((x,s,i,on)=>on?arrow(x,s,(X,j)=>put(C[i===f?1:0],X,j)):put('#4a5870',x,2));
+  const u=$('#uiWind');if(u)u.setAttribute('aria-label',w===0?'No wind':'Wind '+Math.abs(w)+' of 10, blowing '+(w<0?'left':'right'))}
 
 /* ---- the pointer ---- a dagger on the menus, a four-corner sight on the field */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){const url=(rows,p)=>{const c=v2px(rows,p),b=mk(c.width*2,c.height*2),g=b.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,b.width,b.height);return b.toDataURL()},P={k:'#07090f',w:'#f4efe2',s:'#a9b4bd',d:'#5a6673',g:'#e8b659',b:'#7d5024',r:'#ff2e88',m:'#ffd98a'};
@@ -12097,7 +12167,7 @@ const liteMix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t
 const liteSm=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
 function liteN(){const d=LITE.nd||(LITE.nd=v2Noise());return(x,y,ch)=>{x=(x-Math.floor(x))*256-.5;y=(y-Math.floor(y))*256-.5;const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,i0=i&255,i1=(i+1)&255,j0=(j&255)<<8,j1=((j+1)&255)<<8;return((d[(j0+i0)*4+ch]*(1-f)+d[(j0+i1)*4+ch]*f)*(1-g)+(d[(j1+i0)*4+ch]*(1-f)+d[(j1+i1)*4+ch]*f)*g)/255}}
 const LITE_SEAS=[[-.28,.50,.35,.31],[.26,.46,.21,.20],[.47,.13,.27,.20],[.80,.29,.10,.14],[.74,-.10,.15,.23],[.52,-.27,.12,.11],[-.70,.20,.25,.46],[-.30,-.10,.30,.17],[-.24,-.36,.25,.17],[-.57,-.42,.14,.14]];
-function liteSky(L,W,V,enc){const m=L.m,Hh=Math.ceil(V*1.4),top=V*.2,c=mk(W,Hh),g=c.getContext('2d'),im=g.createImageData(W,Hh),d=im.data,sd=L.sd,N=liteN(),port=V>W,hy=V*(port?.46:.62),mr=m.moon.r*Math.min(W,V)*(port?1.12:1),mx=Math.round(L.mx*W)+.5,my=Math.round((m.moon.y+(port?.03:0))*V)+.5,pr=.55*m.moon.r/.098,cs=Math.cos(L.tilt||0),sn=Math.sin(L.tilt||0),cw_=m.cloud.scale,ox=sd%7*.13,div=Math.min(V,400);
+function liteSky(L,W,V,enc){const m=L.m,lt=m.road||m.light,Hh=Math.ceil(V*1.4),top=V*.2,c=mk(W,Hh),g=c.getContext('2d'),im=g.createImageData(W,Hh),d=im.data,sd=L.sd,N=liteN(),port=V>W,hy=V*(port?.46:.62),mr=m.moon.r*Math.min(W,V)*(port?1.12:1),mx=Math.round(L.mx*W)+.5,my=Math.round((m.moon.y+(port?.03:0))*V)+.5,pr=.55*m.moon.r/.098,cs=Math.cos(L.tilt||0),sn=Math.sin(L.tilt||0),cw_=m.cloud.scale,ox=sd%7*.13,div=Math.min(V,400);
   const cl=(ax,ay)=>{const q=N(ax*.24*cw_+ox,ay*.8*cw_+.13,0),b=N(ax*.55*cw_+ox,ay*1.75*cw_+.4,2),b2=N(ax*1.5*cw_+ox,ay*4.2*cw_+.7,2);return[q*.62+b*.26+b2*.10+.02,q*.7+b*.3]};
   const gi=(m.corona[0]+m.corona[1])*(m.moonHi[0]+m.moonHi[1]+m.moonHi[2])/3;
   for(let y=0;y<Hh;y++){const py=y-top,h=(hy-py)/V,k1=liteSm(0,1,h/m.skyK[0]),k2=liteSm(0,1,(h-m.skyK[0]*.45)/m.skyK[1]),b0=liteMix(liteMix(m.sky[2],m.sky[1],k1),m.sky[0],k2),low=m.cloud.low*liteSm(.55,0,h);
@@ -12109,7 +12179,7 @@ function liteSky(L,W,V,enc){const m=L.m,Hh=Math.ceil(V*1.4),top=V*.2,c=mk(W,Hh),
       const ga=(r-1.75)*6,gb=(r-2.6)*4.5,glow=(inn?0:m.corona[0]*Math.exp(-(r-1)*7)+m.corona[1]*Math.exp(-(r-1)*2.3*pr))+m.corona[2]*(Math.exp(-ga*ga)+.55*Math.exp(-gb*gb));
       const ax=x/div,ay=py/div,cn=cl(ax,ay),br=N(ax*.8+.3,ay*9+.3,1)-.5+(N(ax*2.6+.1,ay*17+.1,0)-.5)*.6,n=cn[0]+br*.024,cov=1-m.cloud.cover-low,e=n-cov*.62-.14;let dq=0,ca=0;
       if(e>0){dq=Math.min(1,e/.055);const deep=Math.min(1,e/.26),tx=(mx-x)/V,ty=(my-py)/V,td=Math.max(.001,Math.hypot(tx,ty)),n2=cl(ax+tx/td*.05,ay+ty/td*.05)[1],prox=Math.exp(-Math.max(r-.6,0)*pr),ed=Math.max(0,Math.min(1,(cn[1]-n2)*4.5+.08)),th=(1-deep)*(1-deep);let li=(ed*.6+th*.8)*prox+ed*.16+(1-deep)*.07;li=Math.max(0,Math.min(1,Math.floor(li*6+.5+br*.8)/6));ca=dq*m.cloud.dens*(inn?.84:1);r0+=(m.cloudD[0]+(m.cloudL[0]-m.cloudD[0])*li-r0)*ca;g0+=(m.cloudD[1]+(m.cloudL[1]-m.cloudD[1])*li-g0)*ca;B0+=(m.cloudD[2]+(m.cloudL[2]-m.cloudD[2])*li-B0)*ca}
-      const G=glow*(1-.45*dq)+(inn?gi*ca*.75:0);r0+=m.light[0]*G;g0+=m.light[1]*G;B0+=m.light[2]*G;
+      const G=glow*(1-.45*dq)+(inn?gi*ca*.75:0);r0+=lt[0]*G;g0+=lt[1]*G;B0+=lt[2]*G;
       // a fine ordered dither, so the long fades don't band
       const X=x&3,Y=y&3,Q=X^Y,dz=(((Q&1)*8+(Y&1)*4+(Q>>1)*2+(Y>>1))/16-.47)*2.4;const E=v=>enc?Math.sqrt(Math.max(0,Math.min(1,v/1.6)))*255+dz:Math.min(1,v)*255+dz;d[i]=E(r0);d[i+1]=E(g0);d[i+2]=E(B0);d[i+3]=255}}
   g.putImageData(im,0,0);return c}

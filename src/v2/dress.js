@@ -24,13 +24,15 @@ function dressDraw(dt){dressPlan();const A=dressArt();dressTower();
     if(r.t<.5){const u=r.t/.5,h=Math.round(Math.sin(u*Math.PI)*22*r.k);ctx.fillStyle='rgba(205,238,248,.8)';for(let j=0;j<h;j+=2){const w=Math.max(1,Math.round((1-j/h)*5*r.k));ctx.fillRect(Math.round(r.x-w/2),y-j-2,w,2)}ctx.fillStyle='rgba(120,180,205,.7)';ctx.fillRect(Math.round(r.x-7*r.k),y-1,14*r.k,2)}}}
 function dressLights(L){towerLights(L);for(const s of DR.stands)if(s.on&&!s.wet)L.push({x:s.x,y:s.y-15,r:74,c:[255,178,92],i:.42+.05*Math.sin(time*7+s.x)+.03*Math.sin(time*13.7+s.x),h:.05})}
 
-/* ---- the wind ---- arrows that fill from the middle: one for a breath, five for a gale, and the number */
+/* ---- the wind ---- chevrons that fill from the middle: one for a breath, five for a gale. No number and no words (24 Dec, Jarred: the
+   first one was over the top, and the picture says it) */
 const WIN_={cv:null,key:null};
-function windDial(){if(!WIN_.cv){const b=document.querySelector('.wbar');if(!b)return;const c=WIN_.cv=document.createElement('canvas');c.width=69;c.height=9;c.id='windCv';b.replaceChildren(c);const i=document.createElement('i');i.id='wfillx';i.hidden=true;b.append(i)}
-  const w=Math.round(S.wind*10)||0,n=Math.ceil(Math.abs(w)/2),f=reduce?-1:Math.floor(time*(2+Math.abs(w)*.9))%7,k=w+'|'+f+'|'+naveOn();if(WIN_.key===k)return;WIN_.key=k;const g=WIN_.cv.getContext('2d');g.clearRect(0,0,69,9);const C=n<=2?['#1d6f8c','#3ff3ff']:n<=4?['#8a5a14','#ffb21e']:['#8a2414','#ff5d3a'];
-  g.fillStyle='#07090f';g.fillRect(32,0,5,9);g.fillStyle='#93a4c2';g.fillRect(33,1,3,7);g.fillStyle='#46536d';g.fillRect(35,1,1,7);
-  for(const s of[-1,1])for(let i=0;i<5;i++){const x=34+s*(5+i*6),on=Math.sign(w)===s&&i<n,c=on?(i===f?'#ffffff':C[1]):'#2a3448';for(let j=0;j<7;j++){const d=3-Math.abs(j-3);g.fillStyle='#07090f';g.fillRect(x+s*(d-1)-1,1+j,4,1)}for(let j=0;j<7;j++){const d=3-Math.abs(j-3);g.fillStyle=c;g.fillRect(x+s*(d-1),1+j,2,1)}}
-  const l=$('#wlab');if(l)l.textContent=w===0?'No wind':(w<0?'‹ ':'')+'Wind '+Math.abs(w)+(w>0?' ›':'')}
+function windDial(){if(!WIN_.cv){const b=document.querySelector('.wbar');if(!b)return;const c=WIN_.cv=document.createElement('canvas');c.width=51;c.height=5;c.id='windCv';b.replaceChildren(c);const i=document.createElement('i');i.id='wfillx';i.hidden=true;b.append(i);const l=$('#wlab');if(l)l.hidden=true}
+  const w=Math.round(S.wind*10)||0,n=Math.ceil(Math.abs(w)/2),f=reduce?-1:Math.floor(time*(1.2+Math.abs(w)*.35))%9,k=w+'|'+f;if(WIN_.key===k)return;WIN_.key=k;const g=WIN_.cv.getContext('2d');g.clearRect(0,0,51,5);
+  const put=(c,x,y,a=1,b=1)=>{g.fillStyle=c;g.fillRect(x,y,a,b)},C=n>4?['#c98a3a','#ffd08a']:['#8d9db8','#dfe8f5'];put('#04050a',24,0,3,5);put('#6b7a94',25,1,1,3);
+  const each=q=>{for(const s of[-1,1])for(let i=0;i<5;i++)q(25+s*(4+i*5),s,i,Math.sign(w)===s&&i<n)},arrow=(x,s,q)=>{for(let j=0;j<5;j++)q(x+s*(1-Math.abs(j-2)),j)};
+  each((x,s,i,on)=>on?arrow(x,s,(X,j)=>put('#04050a',X-1,j,3,1)):put('#04050a',x-1,1,2,3));each((x,s,i,on)=>on?arrow(x,s,(X,j)=>put(C[i===f?1:0],X,j)):put('#4a5870',x,2));
+  const u=$('#uiWind');if(u)u.setAttribute('aria-label',w===0?'No wind':'Wind '+Math.abs(w)+' of 10, blowing '+(w<0?'left':'right'))}
 
 /* ---- the pointer ---- a dagger on the menus, a four-corner sight on the field */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){const url=(rows,p)=>{const c=v2px(rows,p),b=mk(c.width*2,c.height*2),g=b.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,b.width,b.height);return b.toDataURL()},P={k:'#07090f',w:'#f4efe2',s:'#a9b4bd',d:'#5a6673',g:'#e8b659',b:'#7d5024',r:'#ff2e88',m:'#ffd98a'};

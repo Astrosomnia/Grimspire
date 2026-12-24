@@ -258,8 +258,9 @@ function v2Skin(){const C=V2.C;
     for(const[x,y]of[[0,Y],[34,Y],[0,Y+34],[34,Y+34]]){R(FI.o,x,y,14,14);R(FI.c,x+1,y+1,12,12);R(FI.r,x+1,y+1,12,1);R(FI.e,x+1,y+1,1,12);R(FI.a,x+1,y+12,12,1);R(FI.a,x+12,y+1,1,12);
       for(let r=-4;r<=4;r++){const w=4-Math.abs(r);R(FI.o,x+7-w-1,y+7+r,w*2+2);if(w>0){R(r<0?'#3b1322':'#6d1c38',x+7-w,y+7+r,w*2)}}R('#e0274f',x+6,y+6,2,2);R('#ff9db1',x+6,y+6)}
     for(const x of[7,41]){const w=[7,7,5,5,5,3,3,1];for(let i=0;i<8;i++){const W=w[i];R(FI.o,x-(W>>1)-1,Y-1-i,W+2);R(FI.c,x-(W>>1),Y-1-i,W);R(i>4?FI.R:FI.e,x-(W>>1),Y-1-i)}}}));
-  // crest: a gable with a little lit rose, over the middle of a panel's top bar
-  v2Var('crest',v2Cv(46,26,(R,g)=>{ftGable(g,23,9,40,17,FI.b,{o:FI.o,e:FI.r,c:FI.d,r:FI.R});const m=['..ooooo..','.oaacaao.','oaccoccao','oacoooaco','occoooacc'.slice(0,9),'oacoooaco','oaccoccao','.oaacaao.','..ooooo..'],K={o:FI.o,a:C.cobalt,c:C.cyan};m.forEach((r,y)=>[...r].forEach((q,x)=>{if(K[q])R(K[q],18+x,13+y)}));R(C.amber,21,16,3,3);R('#ffe9b0',22,17);R(FI.o,0,25,46,1)}));
+  // crest: a low gable and its cross, over the middle of a panel's top bar. (24 Dec, Jarred: it was twice this tall and pushed every window down)
+  v2Var('crest',v2Cv(34,18,(R,g)=>{ftGable(g,17,6,26,11,FI.b,{o:FI.o,e:FI.r,c:FI.d,r:FI.R});R(FI.o,0,17,34,1);R(FI.o,15,0,5,7);R(FI.o,13,1,9,4);R(FI.R,16,1,2,6);R(FI.r,17,1,1,6);R(FI.R,14,2,6,2);R(FI.r,14,3,6,1);
+    const m=['.ooooo.','oaacaao','oacccao','occycco','oacccao','oaacaao','.ooooo.'],K={o:FI.o,a:C.cobalt,c:C.cyan,y:'#ffe9b0'};m.forEach((r,y)=>[...r].forEach((q,x)=>{if(K[q])R(K[q],13+x+1,10+y)}))}));
   // plates: dark iron, iron lit, sunk well. Slice 7
   const plate=(face,hi,lo,rim,riv=1)=>v2Cv(24,24,R=>{R(FI.o,0,0,24,24);R(FI.o,1,0,22,24);R(rim,1,1,22,22);R(FI.a,2,22,21,1);R(FI.a,22,2,1,21);R(FI.o,2,2,20,20);R(face,3,3,18,18);R(hi,3,3,18,1);R(hi,3,4,1,16);R(lo,3,20,18,1);R(lo,20,4,1,17);if(riv)for(const[x,y]of[[4,4],[18,4],[4,18],[18,18]]){R(FI.o,x,y,2,2);R(rim,x,y)}});
   v2Var('plate',plate('#131a28','#2a3650','#0a0e17',FI.e));v2Var('chip',plate('#131a28','#2a3650','#0a0e17',FI.e,0));v2Var('chipHi',plate('#1d2740','#4b6190','#0f1524',FI.R,0));v2Var('plateHi',plate('#1d2740','#4b6190','#0f1524',FI.R));

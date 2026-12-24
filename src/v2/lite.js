@@ -13,7 +13,7 @@ const liteMix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t
 const liteSm=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
 function liteN(){const d=LITE.nd||(LITE.nd=v2Noise());return(x,y,ch)=>{x=(x-Math.floor(x))*256-.5;y=(y-Math.floor(y))*256-.5;const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,i0=i&255,i1=(i+1)&255,j0=(j&255)<<8,j1=((j+1)&255)<<8;return((d[(j0+i0)*4+ch]*(1-f)+d[(j0+i1)*4+ch]*f)*(1-g)+(d[(j1+i0)*4+ch]*(1-f)+d[(j1+i1)*4+ch]*f)*g)/255}}
 const LITE_SEAS=[[-.28,.50,.35,.31],[.26,.46,.21,.20],[.47,.13,.27,.20],[.80,.29,.10,.14],[.74,-.10,.15,.23],[.52,-.27,.12,.11],[-.70,.20,.25,.46],[-.30,-.10,.30,.17],[-.24,-.36,.25,.17],[-.57,-.42,.14,.14]];
-function liteSky(L,W,V,enc){const m=L.m,Hh=Math.ceil(V*1.4),top=V*.2,c=mk(W,Hh),g=c.getContext('2d'),im=g.createImageData(W,Hh),d=im.data,sd=L.sd,N=liteN(),port=V>W,hy=V*(port?.46:.62),mr=m.moon.r*Math.min(W,V)*(port?1.12:1),mx=Math.round(L.mx*W)+.5,my=Math.round((m.moon.y+(port?.03:0))*V)+.5,pr=.55*m.moon.r/.098,cs=Math.cos(L.tilt||0),sn=Math.sin(L.tilt||0),cw_=m.cloud.scale,ox=sd%7*.13,div=Math.min(V,400);
+function liteSky(L,W,V,enc){const m=L.m,lt=m.road||m.light,Hh=Math.ceil(V*1.4),top=V*.2,c=mk(W,Hh),g=c.getContext('2d'),im=g.createImageData(W,Hh),d=im.data,sd=L.sd,N=liteN(),port=V>W,hy=V*(port?.46:.62),mr=m.moon.r*Math.min(W,V)*(port?1.12:1),mx=Math.round(L.mx*W)+.5,my=Math.round((m.moon.y+(port?.03:0))*V)+.5,pr=.55*m.moon.r/.098,cs=Math.cos(L.tilt||0),sn=Math.sin(L.tilt||0),cw_=m.cloud.scale,ox=sd%7*.13,div=Math.min(V,400);
   const cl=(ax,ay)=>{const q=N(ax*.24*cw_+ox,ay*.8*cw_+.13,0),b=N(ax*.55*cw_+ox,ay*1.75*cw_+.4,2),b2=N(ax*1.5*cw_+ox,ay*4.2*cw_+.7,2);return[q*.62+b*.26+b2*.10+.02,q*.7+b*.3]};
   const gi=(m.corona[0]+m.corona[1])*(m.moonHi[0]+m.moonHi[1]+m.moonHi[2])/3;
   for(let y=0;y<Hh;y++){const py=y-top,h=(hy-py)/V,k1=liteSm(0,1,h/m.skyK[0]),k2=liteSm(0,1,(h-m.skyK[0]*.45)/m.skyK[1]),b0=liteMix(liteMix(m.sky[2],m.sky[1],k1),m.sky[0],k2),low=m.cloud.low*liteSm(.55,0,h);
@@ -25,7 +25,7 @@ function liteSky(L,W,V,enc){const m=L.m,Hh=Math.ceil(V*1.4),top=V*.2,c=mk(W,Hh),
       const ga=(r-1.75)*6,gb=(r-2.6)*4.5,glow=(inn?0:m.corona[0]*Math.exp(-(r-1)*7)+m.corona[1]*Math.exp(-(r-1)*2.3*pr))+m.corona[2]*(Math.exp(-ga*ga)+.55*Math.exp(-gb*gb));
       const ax=x/div,ay=py/div,cn=cl(ax,ay),br=N(ax*.8+.3,ay*9+.3,1)-.5+(N(ax*2.6+.1,ay*17+.1,0)-.5)*.6,n=cn[0]+br*.024,cov=1-m.cloud.cover-low,e=n-cov*.62-.14;let dq=0,ca=0;
       if(e>0){dq=Math.min(1,e/.055);const deep=Math.min(1,e/.26),tx=(mx-x)/V,ty=(my-py)/V,td=Math.max(.001,Math.hypot(tx,ty)),n2=cl(ax+tx/td*.05,ay+ty/td*.05)[1],prox=Math.exp(-Math.max(r-.6,0)*pr),ed=Math.max(0,Math.min(1,(cn[1]-n2)*4.5+.08)),th=(1-deep)*(1-deep);let li=(ed*.6+th*.8)*prox+ed*.16+(1-deep)*.07;li=Math.max(0,Math.min(1,Math.floor(li*6+.5+br*.8)/6));ca=dq*m.cloud.dens*(inn?.84:1);r0+=(m.cloudD[0]+(m.cloudL[0]-m.cloudD[0])*li-r0)*ca;g0+=(m.cloudD[1]+(m.cloudL[1]-m.cloudD[1])*li-g0)*ca;B0+=(m.cloudD[2]+(m.cloudL[2]-m.cloudD[2])*li-B0)*ca}
-      const G=glow*(1-.45*dq)+(inn?gi*ca*.75:0);r0+=m.light[0]*G;g0+=m.light[1]*G;B0+=m.light[2]*G;
+      const G=glow*(1-.45*dq)+(inn?gi*ca*.75:0);r0+=lt[0]*G;g0+=lt[1]*G;B0+=lt[2]*G;
       // a fine ordered dither, so the long fades don't band
       const X=x&3,Y=y&3,Q=X^Y,dz=(((Q&1)*8+(Y&1)*4+(Q>>1)*2+(Y>>1))/16-.47)*2.4;const E=v=>enc?Math.sqrt(Math.max(0,Math.min(1,v/1.6)))*255+dz:Math.min(1,v)*255+dz;d[i]=E(r0);d[i+1]=E(g0);d[i+2]=E(B0);d[i+3]=255}}
   g.putImageData(im,0,0);return c}
