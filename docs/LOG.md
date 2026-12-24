@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-24 · Claude · Punched-metal icons, one-line floor cards, Enemies tab, Guillotine as a mod (branch `claude/grimspire-2`, GV 204)
+
+- **Jarred, playing 2.0:** the arsenal icons "just being the guns" lose what they do and are "all at different pixel scales"; split the difference with the old ones, "more pictographic", "like punched metal", not glass. Floor cards have way too much text: just the job. Enemy notes to an Enemies tab in the Reliquary, so there can be lots of types and it can get harder the more people play. The Guillotine should be a Mortar mod, it's so close.
+- **Icons** (`src/v2/punch.js`): 37 pictures on one 32 × 22 grid. The weapon is stamped into an iron plate, what it does is punched through and lit in the group's colour, and the light goes off when you're out. An art pixel is always a whole number of screen pixels, on any phone or zoom. Used in the arsenal, the weapon tile and the wheel. `PUNCH.on=false` or `#guns` goes back to the weapon art.
+- **Floor cards:** one line each, on the briefing and on the roads. The map's notes and the enemy notes are gone from both.
+- **Enemies tab** (`src/v2/foes.js`): seven so far. A row opens to a figure, what it does, how to beat it, health, damage, where it's found and how many you've downed. Unmet ones are silhouettes. Also on the pause menu during an Ascent. A new enemy is one line in `FOES`; health, damage and floors come from the game.
+- **Guillotine:** out of the arsenal and the crates, in the Forge as a Mortar mod. Fire again while the shell flies and it drops as a blade, worth up to +25 / 40 / 60 / 90% for a long fall. Dropped at the very top of the arc, it's an Amen too. The Headsman's Hood gives it without a socket and doubles the bonus.
+- **Checked by machine:** `guillotine.py` (new), `ascent.py`, `risen.py`, `v2det.py`, an online match, art tests; screenshots at phone densities 1, 2.6 and 3. **Not played by hand.**
+- **Not built:** the climb getting harder with more runs. Idea in the roadmap.
+
+---
+
 ## 2026-12-24 · Claude · The Colossus, rebuilt rock maps, four new stone pieces (branch `claude/grimspire-2`, GV 203)
 
 - **Jarred:** asked what still needs work, and suggested the level generator, new set pieces or "a big statue level". All three are on the branch; `main` is untouched.

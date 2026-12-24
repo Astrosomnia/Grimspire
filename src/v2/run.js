@@ -2,7 +2,7 @@
    A Relic bends a rule for the rest of the run (three at most). Three are known from the start; a Deed puts each of the
    others in the pool for good. EVERY NUMBER IS IN RELW. State: GT.relics (ids, carried and restored with the run), GT.tally
    (this run's counts, for Deeds), GT.fl (this floor). What's unlocked lives in the browser with the run record. */
-const RELW={max:3,tollR:300,firstK:2,firstMax:50,lantern:60,psalter:1.75,halo:4,tithePanes:1,titheHeal:15,charterHp:15,nail:.25,censer:3,forge:5,coin:5,clear:5,tooth:30,ropes:2,hoods:1};
+const RELW={max:3,tollR:300,firstK:2,firstMax:50,lantern:60,psalter:1.75,halo:4,tithePanes:1,titheHeal:15,charterHp:15,nail:.25,censer:3,forge:5,coin:5,clear:5,tooth:30,ropes:2};
 const RELICS={
   first:{n:'First Blood',s:'Your first hit on each floor does double, up to 50 more.',open:1},
   tithe:{n:'Tithe Box',s:'Every crate lights a pane and heals whoever opens it for 15.',open:1},
@@ -19,7 +19,7 @@ const RELICS={
   vane:{n:'Weathercock',s:'On your turns the wind always blows at the Risen.',deed:'Land three long shots in one run',k:'long',at:3},
   hourglass:{n:'Cracked Hourglass',s:'Kill on your turn and you get five more seconds to get clear.',deed:'Clear a floor inside four turns',k:'quick',at:1},
   rope:{n:'Bellringer\u2019s Rope',s:'Two Tolling Bells at the start of every floor.',deed:'Drop a chandelier on somebody',k:'chand',at:1},
-  hood:{n:'Headsman\u2019s Hood',s:'A Guillotine at the start of every floor, and the blade falls twice as hard.',deed:'Kill with a falling Guillotine',k:'blade',at:1}};
+  hood:{n:'Headsman\u2019s Hood',s:'Every Mortar shell can drop like a Guillotine. A long drop adds twice as much.',deed:'Kill with a falling Guillotine',k:'blade',at:1}};
 const relOn=()=>!!(S.cfg&&S.cfg.gaunt&&GT);
 const relHas=id=>relOn()&&!!GT.relics&&GT.relics.includes(id);
 function relRec(){try{return typeof v2Run==='function'?v2Run():JSON.parse(localStorage.getItem('gs2-run')||'{}')||{}}catch(e){return{}}}
@@ -36,7 +36,7 @@ const RUNX={found:[],t:0,el:null};
 /* one call a frame, from roseFrame: shows a Relic you've just earned */
 function runFrame(dt){if(RUNX.el){RUNX.t-=dt;if(RUNX.t<=0){RUNX.el.remove();RUNX.el=null}return}if(!RUNX.found.length||S.phase==='title')return;const id=RUNX.found.shift(),R=RELICS[id],e=document.createElement('div');e.id='relFound';e.append(relIcon(id,3));const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.textContent=R.n;p.textContent=R.deed+'. It can turn up on the climb from now on.';d.append(b,p);e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;sfx('assemble')}
 /* hooks */
-function runFloor(){GT.fl={forge:0,first:0,saved:0};if(relHas('halo')){const R=S.rose[GT.me];while(R.length<RELW.halo)R.push(8)}if(relHas('rope'))gtAdd('bell',RELW.ropes);if(relHas('hood'))gtAdd('guillo',RELW.hoods)}
+function runFloor(){GT.fl={forge:0,first:0,saved:0};if(relHas('halo')){const R=S.rose[GT.me];while(R.length<RELW.halo)R.push(8)}if(relHas('rope'))gtAdd('bell',RELW.ropes);}
 function runWind(){if(!relHas('vane')||S.team!==GT.me||!S.active)return;const f=troopers.filter(o=>o.alive&&o.team===GT.foe&&!(o.gin<1)).sort((a,b)=>Math.abs(a.x-S.active.x)-Math.abs(b.x-S.active.x))[0];if(f)S.wind=Math.abs(S.wind)*(Math.sign(f.x-S.active.x)||1)}
 function runClear(){return relHas('hourglass')&&S.team===GT.me&&S.feat&&S.feat.n===S.turnN&&S.feat.k>0?RELW.clear:0}
 function runAshore(t){if(relOn()&&t.team===GT.me&&!S.esc)deed('ashore')}
@@ -81,7 +81,11 @@ hood:R=>{for(let i=0;i<16;i++){const h=i<4?1+i:i<11?5+(i>>3):7+((i-11)>>1);R(10-
 function relIcon(id,k=2,dark){const key='rel'+id+(dark?'d':'');let c=V2.img[key];if(!c){c=V2.img[key]=RELFN[id]?v2art(20,20,RELFN[id]):v2px(RELPX[id],RELPAL);if(dark){const g=c.getContext('2d');g.globalCompositeOperation='source-in';g.fillStyle='#2f3a50';g.fillRect(0,0,c.width,c.height)}}
   const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);o.className='relico';o.style.width=c.width*k+'px';o.style.height=c.height*k+'px';return o}
 /* the Reliquary: every relic, and the deed that earns the ones you don't have */
-function relShow(){const L=$('#relL');L.replaceChildren(...Object.keys(RELICS).map(id=>{const R=RELICS[id],open=relOpen(id),d=document.createElement('div');d.className='niche'+(open?'':' shut');d.append(relIcon(id,3,!open));const t=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');b.textContent=R.n;p.textContent=open?R.s:R.deed;t.append(b,p);d.append(t);return d}));
-  const n=Object.keys(RELICS).filter(relOpen).length;$('#relN').textContent=`${n} of ${Object.keys(RELICS).length}`;$('#relM').hidden=false;$('#relClose').focus()}
-$('#relClose').addEventListener('click',()=>{$('#relM').hidden=true});$('#relM').addEventListener('click',e=>{if(e.target===$('#relM'))$('#relM').hidden=true});
-{const b=document.getElementById('goRelics');if(b){b.hidden=false;b.addEventListener('click',relShow)}}
+function relShow(tab){const foes=tab==='foes';$('#relM').hidden=false;$('#relT0').setAttribute('aria-selected',String(!foes));$('#relT1').setAttribute('aria-selected',String(foes));$('#relL').hidden=foes;$('#foeL').hidden=!foes;
+  {const o=foeRec(),b=$('#relT1');b.textContent='Enemies';if(!foes&&FOES.some(F=>o.foes[F.id]&&!o.foes[F.id].seen))b.append(document.createElement('i'))}$('#relM .apanel').scrollTop=0;if(foes)foeShow();else relList();if(!coarse)$(foes?'#relT1':'#relT0').focus({preventScroll:true})}
+function relList(){const L=$('#relL');L.replaceChildren(...Object.keys(RELICS).map(id=>{const R=RELICS[id],open=relOpen(id),d=document.createElement('div');d.className='niche'+(open?'':' shut');d.append(relIcon(id,3,!open));const t=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');b.textContent=R.n;p.textContent=open?R.s:R.deed;t.append(b,p);d.append(t);return d}));
+  const n=Object.keys(RELICS).filter(relOpen).length;$('#relN').textContent=`${n} of ${Object.keys(RELICS).length}`}
+const relOut=()=>{$('#relM').hidden=true;$('#pause').hidden=!S.paused;if(S.paused)$('#pFoes').focus()};
+$('#relClose').addEventListener('click',relOut);$('#relM').addEventListener('click',e=>{if(e.target===$('#relM'))relOut()});
+$('#relT0').addEventListener('click',()=>relShow());$('#relT1').addEventListener('click',()=>relShow('foes'));$('#pFoes').addEventListener('click',()=>{$('#pause').hidden=true;relShow('foes')});
+{const b=document.getElementById('goRelics');if(b){b.hidden=false;b.addEventListener('click',()=>relShow())}}

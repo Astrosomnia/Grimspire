@@ -118,6 +118,7 @@ Ruin and Sanctity measure solid pixels against the count when the floor starts (
 | Mod | Tiers (Common → Legendary) | Status |
 |---|---|---|
 | Heavy Shells, Wide Shells, Concussion, Cluster | unchanged (Jarred: the Mortar keeps its handling) | Built |
+| **Guillotine** (24 Dec) | Fire again while the shell flies and it drops as a blade: up to +25 / 40 / 60 / 90% damage for a long fall | Built |
 | Plumb Shells | wind ×0.5 / 0.3 / 0.12 / 0 | Built |
 | Galvanic Shells | no crater; +20 / 35 / 50 / 70% damage; Shocks what it catches and arcs to one more | Built |
 

@@ -71,10 +71,11 @@ function roseKill2(t,aby){if(S.dead&&!aby)S.dead.push(troopers.indexOf(t));/* th
 const amenEase=()=>relHas('psalter')?RELW.psalter:1;
 // how far past the top of its arc a shell is, in seconds: negative while it still climbs
 const amenIn=p=>{const u=p.vy/G,k=amenEase();return u<-RW.amen.early*k?-1:u>RW.amen.late*k?1:0};
-function amenArm(p){if(p&&!isCPU()&&roseOn(S.active.team)&&p.owner===S.active&&!p.w.drop&&(p.w.kind==='shell'||p.w.kind==='grenade')&&p.vy<-RW.amen.rise)p.am=0}
+function amenArm(p){if(p&&!isCPU()&&roseOn(S.active.team)&&p.owner===S.active&&(p.w.kind==='shell'||p.w.kind==='grenade')&&p.vy<-RW.amen.rise)p.am=0}
 const amenLive=()=>projs.some(p=>p.am===0);// while a shell is asking for its Amen, fire does only that
+function amenSay(p){deed('amen');for(const o of projs)if(o.owner===p.owner){o.am=1;o.bl=1}V2R.amen={x:p.x,y:p.y,t:0,ok:1}}
 function amenStep(p){if(p.am!==0)return;const q=amenIn(p);
-  if(press.has('fire')&&S.phase!=='aim'&&p.age>.08){press.delete('fire');if(q===0){deed('amen');for(const o of projs)if(o.owner===p.owner){o.am=1;o.bl=1}V2R.amen={x:p.x,y:p.y,t:0,ok:1}}
+  if(press.has('fire')&&S.phase!=='aim'&&p.age>.08){press.delete('fire');if(q===0)amenSay(p)
     else{p.am=-1;V2R.amen={x:p.x,y:p.y,t:0,ok:0,late:0}}}
   else if(q>0){p.am=-2;p.amL=.35}}
 // a press just after the window: say so, instead of nothing at all
@@ -188,7 +189,7 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title')return;const V
   mirSound();
   for(const b of V.brk)for(let i=0;i<b.n;i++)roseFall(roseHudAt(),[7,5],6);V.brk=[];
   roseChoir(on?R.length:0,!!S.mir);
-  {const am=isCPU()||!localTurn()?0:amenLive()?1:guilLive()?2:0;if(V.amb!==am){V.amb=am;const b=$('#bFire');b.textContent=['Fire','Amen','Drop'][am];b.classList.toggle('amen',am>0)}}
+  {const am=isCPU()||!localTurn()?0:guilLive()?2:amenLive()?1:0;if(V.amb!==am){V.amb=am;const b=$('#bFire');b.textContent=['Fire','Amen','Drop'][am];b.classList.toggle('amen',am>0)}}
   // shards: from the body to the window
   const P=V.fall||(V.fall=[]);if(!V.shards.length&&!P.length){if(!V.ov.hidden)V.ov.hidden=true;return}
   const o=V.ov,k=2,w=Math.ceil(cw/k),h=Math.ceil(ch/k);if(o.width!==w||o.height!==h){o.width=w;o.height=h}o.hidden=false;const c2=o.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,w,h);

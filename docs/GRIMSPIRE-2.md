@@ -77,6 +77,8 @@ A rendered frame costs about a second here (software GL), and several people sha
 | `risen` | Full-colour enemies, the Pavise and the Thurifer, arrivals |
 | `front` | Title scene, interface skin, HUD frames, cards, arsenal, end screens |
 | `run` | Relics, Deeds, the Reliquary, run flow and summary |
+| `foes` | The Reliquary's Enemies tab |
+| `punch` | The arsenal's punched-metal pictures |
 | `light` | Sky moods, moon, shafts, weather, the grade |
 | `colossus` | The statue battlefields and the big stone pieces |
 | `land` | The plans for the three rock maps |
@@ -163,7 +165,13 @@ Test: `python3 tools/test/risen.py`.
 - **A brilliant turn pays:** the first turn on each floor that lights five panes drops a Forge crate beside you (this is Feats paying Forge).
 - **Kneeling** brings a trooper back on 35, not 20 (roadmap item 7).
 
-The words and numbers are in `RELICS` and `RELW`; the Reliquary shows them all. Options for more are in the Reliquary sheet linked from `LOG.md`.
+The words and numbers are in `RELICS` and `RELW`; the Reliquary shows them all.
+
+**Enemies tab.** To add an enemy, add a line to `FOES` in `foes.js` once it exists in `GT_FOES`: half a sentence on what it is, what it does, how to beat it. Health, damage and floors are read from the game. What's been met and how many have been downed live in the browser with the run record.
+
+**Floor cards** say what to do on the floor and nothing else (Jarred, 24 Dec). One line, in `how` on each fight in `GT_FIGHTS`.
+
+Options for more are in the Reliquary sheet linked from `LOG.md`.
 
 ## Voices (`src/v2/voice.js`)
 
@@ -191,6 +199,9 @@ A drowned statue as the whole battlefield. Two so far: the Lantern Saint (1500 Ã
 - **Look at one:** `#colossus` forces it on this device, so never use it online.
 - **To change a statue:** edit the shape in `tools/colossus/sculpt.c` or the rooms and cracks in `statues.py`, then `python3 tools/colossus/bake.py saint` and `python3 tools/v2.py`. With no names it bakes all six; do that first on a new machine.
 
+## The arsenal's pictures (`src/v2/punch.js`)
+Every weapon is a 32 Ã— 22 picture in rows of text: `#` stamped metal, `o` punched and lit, `-` a groove, `.` plate. The rule: the weapon is stamped, what it does is punched. Edit the rows to change one; add a key with the weapon's id for a new one. `--pua`, `--pub` and `--puc` are the size of one art pixel in the three places it's shown, always a whole number of screen pixels. `PUNCH.on=false` or `#guns` goes back.
+
 ## Rock maps (`src/v2/land.js`)
 Three plans replace the old spires, islands and canyon: the Crag, the Stacks and the Gorge. `landPlan` places the landmark first, then ground, towers, spans and water round it; spans always get piers. `LAND.on=false` goes back, `#oldland` does it on this device.
 
@@ -208,7 +219,7 @@ Every battle rolls one of six moods from its seed: Vesper, Storm, Ashfall, Choir
 A phone gets a painted sky, water and mist drawn on the 2D canvas instead of the lit renderer's layers. If WebGL2 or the shader fails, the whole game drops to it and the pause menu says why. `#lite` and `#full` force one or the other on this device.
 
 ## Weapons in hand (`src/v2/arms.js`, `grip.js`, `wheel.js`)
-Everything held has a hand on it, and shots leave the barrel you can see. The arsenal shows the real weapon art. `arms.js` also holds the Guillotine, the aiming line, the turning frame and the deaths. `WHEEL` tunes the weapon wheel.
+Everything held has a hand on it, and shots leave the barrel you can see. `arms.js` also holds the Guillotine (a Mortar mod: `GUIL`, and `guillo` in `GT_MODS`), the aiming line, the turning frame and the deaths. `WHEEL` tunes the weapon wheel.
 
 ## Ground, set dressing and the pointer (`ground.js`, `dress.js`)
 - Ground is the kit's own rock, with uneven map ends. **To go back to brick:** `ROCKS=false` in `ground.js`, or `#brick` in the address to compare. The rough ends change collision, so both online players need the same setting.
@@ -220,4 +231,3 @@ Everything held has a hand on it, and shots leave the barrel you can see. The ar
 ## What has and hasn't been checked (24 Dec)
 - Machine-played only: `ascent.py`, `risen.py`, `v2det.py`, `netplay.py` and the art tests pass; `autorun.py` compares bot win rates. **Nobody has played this round by hand**, and frame rate hasn't been measured on a real phone.
 - `lit-height.cjs` fails, and did before 2.0.
-- The machine never uses the Guillotine.

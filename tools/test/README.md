@@ -12,6 +12,7 @@ Playwright (Python) scripts used to check builds. Most expect the game at `/home
 
 The game exposes `window.__G` for tests: `newGame`, `mkCfg`, `simStep`, `stateHash`, `camSet`, `base`, `explode`, `selectWeapon`, `tryFire`, `troopers`, `dress`.
 
+- `guillotine.py`: the Mortar's Guillotine mod: its bonus by fall, Amen and the Hood
 - `v2det.py`: the same battle drawn, undrawn and reloaded, on five kinds of map
 - `netplay.py [turns] [seed]`: two pages play an online match; seed 40 is the Saint
 - `risen.py`: the Pavise's door, the Thurifer's censer, the rush, and the same battle twice

@@ -51,10 +51,6 @@ function risenCrack(t){t.sh++;const x=t.x+t.face*10,y=t.y-16,gone=t.sh>=RISEN.pa
   risenSfx(gone?'splinter':'crack');if(!gone)return;shake=Math.min(16,shake+7);texts.push({x:t.x,y:t.y-52,txt:'Door broken',life:1.6,col:BONE,small:true});
   if(typeof roseEvent==='function')roseEvent('shieldbreak',{x,y})}
 
-// one line in the floor's brief the first time you meet each of them
-function risenHow(L){const M=GT.met||(GT.met={}),T={thurifer:'A Thurifer\u2019s censer bursts when it dies, or when it reaches you. Let it die among friends.',pavise:'A Pavise hides behind a church door. Go over it, get behind it, or throw it off its feet.',pontifex:'The Pontifex builds bridges. If there\u2019s no way to you, it makes one.'};
-  return Object.keys(T).filter(k=>L.foes.includes(k)&&!M[k]&&(M[k]=1)).map(k=>T[k])}
-
 /* (24 Dec) they stand in formation: a Pavise with its Peons already behind the door, so the floor shows you its puzzle on turn one */
 function risenForm(){for(const v of troopers.filter(t=>t.gk==='pavise')){let k=0;for(const p of troopers)if(p.gk==='peon'&&k<RISEN.pavise.tuck&&!p.formed){
     for(let q=16+k*13;q<70;q+=4){const x=v.x-v.face*q,y=stands(x,v.y-24,v.y+24).find(y=>y<sump-14&&bodyClear(Math.round(x),y)&&!troopers.some(o=>o!==p&&o.alive&&Math.abs(o.x-x)<9&&Math.abs(o.y-y)<20));if(y===undefined)continue;p.x=x;p.y=y;p.face=v.face;p.formed=1;k++;break}}}}
@@ -116,7 +112,7 @@ function risenRise(o){const wet=risenWetAt(o),u=o.gin;
   for(let i=0;i<2;i++)if(wet)parts.push({k:'splash',x:o.x+(RR()-.5)*26,y:o.y-RR()*16*u,vx:(RR()-.5)*120,vy:-60-RR()*150,life:.3+RR()*.4,max:.7});
     else parts.push({k:'debris',x:o.x+(RR()-.5)*20,y:o.y-1,vx:(RR()-.5)*130,vy:-50-RR()*150,life:.4+RR()*.6,max:1,s:1.2+RR()*2.2,col:RR()<.5?'#3a3d45':'#6d717b'});
   if(RR()<.5)parts.push({k:'smoke',x:o.x+(RR()-.5)*18,y:o.y-3,vx:(RR()-.5)*50,vy:-10-RR()*25,life:.5+RR()*.5,max:1,s:3+RR()*4,c:wet?46:88})}
-function risenUp(o){flashes.push({x:o.x,y:o.y-14,r:46,c:RISEN.rgb,life:.4,max:.4,i:.55});if(risenWetAt(o))splash(o.x,Math.min(o.y,sump));else puff(o.x,o.y);risenSfx('rise');shake=Math.min(8,shake+2.5);
+function risenUp(o){foeMeet([o.gk]);flashes.push({x:o.x,y:o.y-14,r:46,c:RISEN.rgb,life:.4,max:.4,i:.55});if(risenWetAt(o))splash(o.x,Math.min(o.y,sump));else puff(o.x,o.y);risenSfx('rise');shake=Math.min(8,shake+2.5);
   if(o.gk==='pavise'){const t=gtPrey(o);if(t)o.face=Math.sign(t.x-o.x)||o.face}}
 
 /* ---- sound ---- */
