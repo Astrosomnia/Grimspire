@@ -219,6 +219,8 @@ Every battle rolls one of six moods from its seed: Vesper, Storm, Ashfall, Choir
 ## Phones and weak machines (`src/v2/lite.js`)
 A phone gets a painted sky, water and mist drawn on the 2D canvas instead of the lit renderer's layers. If WebGL2 or the shader fails, the whole game drops to it and the pause menu says why. `#lite` and `#full` force one or the other on this device.
 
+The sky itself is live: the same sky shader as desktop at a third of the size, redrawn about eight times a second and laid under the painted city (`litePassLive`). `liteCheck` compares it with the painted sky once a session, and the phone keeps the still picture if they don't match, the shader won't build or quality has dropped to 4. `LIT.skyWhy` says `live` or why not; `#still` forces the picture.
+
 ## Weapons in hand (`src/v2/arms.js`, `grip.js`, `wheel.js`)
 Everything held has a hand on it, and shots leave the barrel you can see. `arms.js` also holds the Guillotine (a Mortar mod: `GUIL`, and `guillo` in `GT_MODS`), the aiming line, the turning frame and the deaths. `WHEEL` tunes the weapon wheel.
 

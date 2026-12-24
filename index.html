@@ -3350,6 +3350,16 @@ const MONO_K={
   glow:[1.05,1.62],          // a squad's lit parts: saturation and brightness, so the colour doesn't burn out to white
   squad:[.74,1.15]           // a trooper's own light on the world: tighter and a little stronger, a pool at their feet, not a wash
 };
+/* ---- the neon ---- (24 Dec, Jarred: "1% too B+W. Some neon would still be good. We just need to find the right line")
+   Colour still has owners. Squads own theirs; the world's neon gets one of its own per sky, from the stretch of the wheel no squad uses
+   (blue to violet), so a sign can never be taken for a trooper. Lamps, candles and lit rooms stay white.
+     1  the war on the horizon: its bolts keep their colour
+     2  and the crosses, tubes and strips on the battlefield, with the light they throw
+     3  and the searchlights, and a window here and there in the far city
+   #neon=0 to 3 in the address looks at any of them. */
+const MONO_NEON={level:3,hue:{vesper:'#704dff',storm:'#3f6dff',ashfall:'#7a4dff',choirlight:'#7a5cff',bloodmoon:'#ff2a1c',abovecloud:'#5a6bff'},kinds:['cross','bar','strip'],wash:.68,beam:1.5,beams:{abovecloud:.5,bloodmoon:.45},win:.55};
+const neonLevel=()=>{const h=/(?:^#|&)neon=(\d)/.exec(location.hash);return h?+h[1]:MONO_NEON.level};
+function neonRgb(){const n=LIT.v2&&LIT.v2.name,h=MONO_NEON.hue[n]||MONO_NEON.hue.vesper,v=parseInt(h.slice(1),16);return[v>>16,v>>8&255,v&255]}
 /* ---- six skies, printed ---- (24 Dec, Jarred: "nothing is sacred")
    In colour a sky is told by its hue. In grey it has to be told by its key, so each has its own set of tones, and at most ONE thing in it keeps
    colour: the aurora, the blood moon, the ashfall's fires. The rule they all follow: only the battlefield has true black and true white.
@@ -3405,11 +3415,13 @@ function monoMood(m,name){const o=JSON.parse(JSON.stringify(m)),g=v=>Array.isArr
   for(const k of monoHexKeys(name)){if(!(k in o))continue;const v=o[k];o[k]=Array.isArray(v)&&Array.isArray(v[0])?v.map(g):g(v)}
   o.stoneT=[1,1,1];const up=(k,f)=>{if(Array.isArray(o[k]))o[k]=o[k].map(x=>x*f);else if(typeof o[k]==='number')o[k]*=f};up('edge',MONO_K.edge);up('dynRim',MONO_K.dynRim);up('rim',MONO_K.rim);
   const S=MONO_SKIES[name];if(S){const n=v2Num(S);for(const k in n)if(k!=='tint'&&k!=='aurora')o[k]=n[k];if(S.aurora)o.aurora=(m.aurora||0)*S.aurora;o.tint=S.tint}
+  // the searchlights, and the far city's coloured windows
+  if(neonLevel()>=3){const c=v2Num({c:MONO_NEON.hue[name]||MONO_NEON.hue.vesper}).c;o.beams=Math.max(m.beams||0,MONO_NEON.beams[name]||0);o.beamC=c.map((v,i)=>v*MONO_NEON.beam*.8+o.light[i]*o.lightK*.12);if(o.cool)o.cool=o.cool.map((v,i)=>v*(1-MONO_NEON.win)+c[i]*1.6*MONO_NEON.win)}
   o.road=o.road||null;const d=MONO.bleed;if(d>0){const q=v2Num(MONO_DEATH),L=(a,b)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*d):a+(b-a)*d;for(const k of['moonHi','moonLo','glow','glowK'])o[k]=L(o[k],q[k]);o.road=L(o.road||o.light,q.road)}
   return o}
 function monoFresh(L){L.fresh=true;L.bandKey='';L.gw=0;try{if(LITE.L===L)LITE.key=''}catch(e){}}
 function monoMoodTick(L){if(!L||!L.m)return L&&L.m;{const d=Math.round((typeof BLEED==='number'?BLEED:0)*24)/24;if(d!==MONO.bleed){MONO.bleed=d;L._mGrey=null}}const base=L.m===L._mGrey?L._mSrc:L.m;if(base!==L._mSrc){L._mSrc=base;L._mGrey=null}
-  if(L.P&&LIT.gl){const g=MONO.k>.5&&L._mGrey,k=(g?1:0)+'|'+(g&&g.road?g.road.join():'');if(L._mk!==k){L._mk=k;monoFresh(L);for(const p of[L.P.sky,L.P.back]){LIT.gl.useProgram(p.p);v2U(p,'uMK',g?1:0);v2U(p,'uGl',g?(g.road||v2Mul(g.light,g.lightK)):[0,0,0])}}}
+  if((L.P||L.PL)&&LIT.gl){const g=MONO.k>.5&&L._mGrey,k=(g?1:0)+'|'+(g&&g.road?g.road.join():'');if(L._mk!==k){L._mk=k;monoFresh(L);for(const p of[L.P&&L.P.sky,L.P&&L.P.back,L.PL&&L.PL.sky])if(p){LIT.gl.useProgram(p.p);v2U(p,'uMK',g?1:0);v2U(p,'uNk',neonLevel()>0?1:0);v2U(p,'uGl',g?(g.road||v2Mul(g.light,g.lightK)):[0,0,0])}}}
   if(MONO.k>.5){if(!L._mGrey){L._mGrey=monoMood(base,L.name);L._mk=''}if(L.m!==L._mGrey){L.m=L._mGrey;monoFresh(L)}}
   else if(L.m!==base){L.m=base;monoFresh(L)}
   return L.m}
@@ -3431,7 +3443,9 @@ function monoHead(){let n=0;try{for(const f of NS.falls||[])if(!f.drip)n++;for(c
 function monoWashNow(){const a=time-MONO.wt;return a<0?0:MONO.wash[3]*Math.exp(-a/MONO_K.wash.fade)}
 function monoLights(L){if(!Array.isArray(L))return L;
   const k=MONO.k*(1-MONO_K.reveal*MONO.reveal),n0=Math.min(monoHead(),L.length),e=L._e,B=MONO_K.blast;
+  const NF=k>0&&neonLevel()>=2?new Set(fixtures.filter(neonSign).map(f=>f.x+','+f.y)):null,NC=NF&&neonRgb();
   if(k>0)for(let i=0;i<L.length;i++){const l=L[i];if(!l)continue;
+    if(NF&&i<n0&&NF.has(l.x+','+l.y)&&Object.values(NEON).includes(l.c)){const g=monoGreyC(l.c,1),w=MONO_NEON.wash*k;L[i]=Object.assign({},l,{c:g.map((v,j)=>v+(NC[j]-v)*w)});continue}
     // copies, so a light object some module keeps and pushes again is never changed twice
     if(i<n0||l._w||e!==undefined&&i>=e)L[i]=Object.assign({},l,{c:monoGreyC(l.c,k),i:l.i*(1-(1-MONO_K.lamp)*k)});
     else if(l.r===46&&l.h===0&&TEAM.some(t=>t.rgb===l.c))L[i]=Object.assign({},l,{c:monoGlow(TEAM.findIndex(t=>t.rgb===l.c)).rgb,r:l.r*(1+(MONO_K.squad[0]-1)*k),i:l.i*(1+(MONO_K.squad[1]-1)*k)});
@@ -3477,8 +3491,8 @@ function monoPatches(kind){
     ['uniform vec4 uCl;','uniform float uMK;uniform vec3 uGl;uniform vec4 uCl;',1],
     ['c+=uLt*(glow*(1.-.45*dq)','c+=mix(uLt,uGl,uMK)*(glow*(1.-.45*dq)']];// the moon's own colour lies round it
   if(kind==='back')return[
-    ['uniform vec4 uEx;','uniform vec4 uEx;uniform float uMK;uniform vec3 uGl;',1],
-    ['c=mix(c,f.rgb,f.a);','c=mix(c,mix(f.rgb,vec3(dot(f.rgb,vec3(.3,.59,.11))),uMK),f.a);'],// the game's own old skyline canvas
+    ['uniform vec4 uEx;','uniform vec4 uEx;uniform float uMK,uNk;uniform vec3 uGl;',1],
+    ['c=mix(c,f.rgb,f.a);','{float fs=max(f.r,max(f.g,f.b))-min(f.r,min(f.g,f.b));c=mix(c,mix(f.rgb,vec3(dot(f.rgb,vec3(.3,.59,.11))),uMK*(1.-uNk*smoothstep(.2,.5,fs))),f.a);}'],// what flies in the far sky: grey, but the bolts of the war on the horizon keep their colour
     ['c+=uLt*uEx.y*step(.70','c+=mix(uLt,uGl,uMK)*uEx.y*step(.70']];
   if(kind==='final')return[
     ['uniform vec4 uGrd;','uniform vec4 uGrd;uniform vec4 uMW;',1],
@@ -3516,7 +3530,8 @@ if(typeof ftBuild==='function'){const f=ftBuild;ftBuild=function(){const r=f.app
   if(Array.isArray(S.water))S.water.forEach(x=>monoPix(x))}}catch(e){monoOops(e)}return r}}
 /* the world's lamps, signs, crosses and candles are drawn white-hot, so a gold cross on a wall can't be taken for a Halo Guard */
 const MONO_LAMP=[250,252,255];
-if(typeof drawFixture==='function'){const f=drawFixture;drawFixture=function(x){if(MONO.k<.5||!x)return f(x);const k=x.c,o=NEON[k];NEON[k]=MONO_LAMP;try{return f(x)}finally{NEON[k]=o}}}
+const neonSign=f=>!!f&&f.c!=='ice'&&MONO_NEON.kinds.includes(f.k);
+if(typeof drawFixture==='function'){const f=drawFixture;drawFixture=function(x){if(MONO.k<.5||!x)return f(x);const k=x.c,o=NEON[k];NEON[k]=neonLevel()>=2&&neonSign(x)?neonRgb():MONO_LAMP;try{return f(x)}finally{NEON[k]=o}}}
 function monoHot(c){const o=monoCopy(c),g=o.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,o.width,o.height),d=im.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const m=Math.max(d[i],d[i+1],d[i+2]),v=m>190?238+(m-190)*.26:m*.92;d[i]=d[i+1]=Math.min(255,v);d[i+2]=Math.min(255,v*1.02)}g.putImageData(im,0,0);return o}
 function monoFlames(){const P=NAVE.spr;if(!P||!P.fl)return;if(!P._fl){P._fl=P.fl;P._flG=P.fl.map(monoHot)}P.fl=MONO.k>.5?P._flG:P._fl}
 if(typeof naveSprites==='function'){const f=naveSprites;naveSprites=function(){const r=f.apply(this,arguments);try{monoFlames()}catch(e){monoOops(e)}return r}}
@@ -12167,7 +12182,10 @@ if(PUNCH.on){document.documentElement.classList.add('punched');punchFit();addEve
    The full sky is worked out per pixel on the graphics chip. Phones get this instead: the same mood, moon, cloud and city, painted
    into a few canvases when the battle starts and then only slid about. It looks like the full one held still, costs almost nothing,
    and it can't fail: if a phone's graphics driver won't build the lit renderer at all, the plain 2D game wears this sky too.
-   #full in the address turns it off, #lite forces it. LIT.liteWhy says why it's in use. */
+   #full in the address turns it off, #lite forces it. LIT.liteWhy says why it's in use.
+   (24 Dec, Jarred: "my mobile background clouds don't move") The sky itself is live again on phones: the full sky's own shader, at one texel per
+   three px and eight times a second, laid under the painted city by one cheap pass. Before it's trusted, what the phone drew is compared with the
+   painted one (liteCheck); if they don't match, or the phone is struggling, the painted sky stays. #still forces that. LIT.skyWhy says why. */
 const LITE={sky:null,bands:[],key:'',cv:null,tex:null,n:0};
 function liteForce(){return /(^#|&)lite\b/.test(location.hash)?1:/(^#|&)full\b/.test(location.hash)?-1:0}
 function liteSmall(){return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<760}
@@ -12212,10 +12230,10 @@ function liteMist(L,i,enc){const m=L.m,w=385,h=170,c=mk(w,h),g=c.getContext('2d'
   g.putImageData(im,0,0);return c}
 // the city upside down in the water: rows drop out and it fades
 function liteRefl(im,z,i){const n=Math.round(150/z),c=mk(im.width,n),g=c.getContext('2d');for(let y=0;y<n;y++){if(v2h(y,i,5)<.2)continue;g.globalAlpha=.62*Math.exp(-y*z/60);g.drawImage(im,0,im.height-17-Math.round(y/1.15),im.width,1,Math.round((v2h(y,i,6)-.5)*(1+y*.06)),y,im.width,1)}return c}
-function liteBuild(L,enc){const ready=!!window.GRIMSPIRE_ART_READY,w=Math.ceil(cw/3),h=Math.ceil(ch/3),key=[L.name,L.sd,L.side,ready,enc,w,h,BLEED.toFixed(1)].join();if(LITE.key===key)return;LITE.key=key;LITE.sky=liteSky(L,w,h,enc);LITE.bands=ready?[0,1,2].map(i=>liteBand(L,i,enc)):[];LITE.refl=LITE.bands.map((b,i)=>b&&liteRefl(b,V2_BANDS[i].z*PX,i));LITE.mist=[0,1,2].map(i=>liteMist(L,i,enc));LITE.water=[0,1,2].map(i=>liteWater(L,i,enc));LITE.sea=`rgb(${liteC(L.m.sea,enc)})`;LITE.road=`rgba(${liteC(v2Mul(L.m.light,L.m.lightK*.75),enc)},`;LITE.L_=L;LITE.n++}
+function liteBuild(L,enc){const ready=!!window.GRIMSPIRE_ART_READY,w=Math.ceil(cw/3),h=Math.ceil(ch/3),key=[L.name,L.sd,L.side,ready,enc,w,h,BLEED.toFixed(1),L.m.tint?1:0].join();if(LITE.key===key)return;LITE.key=key;LITE.sky=liteSky(L,w,h,enc);LITE.bands=ready?[0,1,2].map(i=>liteBand(L,i,enc)):[];LITE.refl=LITE.bands.map((b,i)=>b&&liteRefl(b,V2_BANDS[i].z*PX,i));LITE.mist=[0,1,2].map(i=>liteMist(L,i,enc));LITE.water=[0,1,2].map(i=>liteWater(L,i,enc));LITE.sea=`rgb(${liteC(L.m.sea,enc)})`;LITE.road=`rgba(${liteC(v2Mul(L.m.light,L.m.lightK*.75),enc)},`;LITE.L_=L;LITE.n++}
 /* put it together for this camera, in css pixels times q */
-function liteDraw(g,q,camx,camy){const L=LITE.L_,hz=bandHz(),k=scale*q,w=cw*q,h=ch*q,port=ch>cw;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;
-  const hy=(hz-V2_BANDS[0].hor-camy)*k,off=clamp(Math.round((hy-h*(port?.46:.62))*.4),-h*.2,h*.2);g.drawImage(LITE.sky,0,off-h*.2,w,h*1.4);
+function liteDraw(g,q,camx,camy,live){const L=LITE.L_,hz=bandHz(),k=scale*q,w=cw*q,h=ch*q,port=ch>cw;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;
+  const hy=(hz-V2_BANDS[0].hor-camy)*k,off=clamp(Math.round((hy-h*(port?.46:.62))*.4),-h*.2,h*.2);if(live)g.clearRect(0,0,w,h);else g.drawImage(LITE.sky,0,off-h*.2,w,h*1.4);
   const tile=(im,x,y,iw,ih)=>{x=Math.round(-((x%iw)+iw)%iw);for(;x<w;x+=Math.round(iw))g.drawImage(im,x,Math.round(y),Math.round(iw),Math.ceil(ih))};
   V2_BANDS.forEach((B,i)=>{const im=LITE.bands[i],z=PX*B.z*k,y=(hz-B.hor-camy)*k,px=(camx+w/k/2)*B.par*k-w/2;/* from the middle of the view, like the full renderer */if(y>h+260*k)return;
       if(im&&y>-10)tile(im,px,y-(B.rows-16)*z,im.width*z,im.height*z);
@@ -12223,12 +12241,37 @@ function liteDraw(g,q,camx,camy){const L=LITE.L_,hz=bandHz(),k=scale*q,w=cw*q,h=
         const rf=LITE.refl[i];if(rf)tile(rf,px,y,rf.width*z,rf.height*z);
         const mx=L.mx*w,ln=L.m.lane*(1-L.m.billow);if(ln>.02)for(let r=0;r<16;r++){const v=2+r*4,a=ln*Math.exp(-v/60);for(let j=0;j<4;j++){const e=v2h(r,j,i+50);if(e<.35)continue;const X=(v2h(r,j,i+60)-.5)*(.10+.012*r)*h;g.fillStyle=LITE.road+(a*e).toFixed(2)+')';g.fillRect(Math.round(mx+X),Math.round(y+v*k),Math.ceil((5+14*v2h(r,j,i+70))*k),Math.max(1,Math.round(1.6*k)))}}}
       tile(LITE.mist[i],px+i*200*k,y-250*k,770*k,340*k)});}
+/* the live sky. The searchlights and whatever's flying go between it and the city */
+function liteFsComp(){const s=v2FsBack(),a=s.indexOf('void beams('),b=s.indexOf('void main()',a);return v2Glsl()+`
+uniform sampler2D uSky,uPic,uFx;uniform vec2 uRes,uCam;uniform float uScale,uFxOn;uniform vec4 uBeam[2];uniform vec3 uBmC;out vec4 o;
+`+s.slice(a,b)+`void main(){vec2 u=gl_FragCoord.xy/uRes,w=uCam+vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uScale;vec4 s=textureLod(uSky,u,0.);vec3 c=dec(s.rgb);beams(c,w,1.-s.a);
+  if(uFxOn>.5){vec4 f=textureLod(uFx,vec2(u.x,1.-u.y),0.);c=mix(c,f.rgb,f.a);}
+  vec4 p=textureLod(uPic,u,0.);o=vec4(p.rgb+enc(c)*(1.-p.a),1.);}`}
+// is what this phone's chip drew the sky we meant? Both are averaged into a few big squares and compared by brightness. Once a session
+function liteCheck(L,sr){const gl=LIT.gl,w=sr.w,h=sr.h,d=new Uint8Array(w*h*4),X=8,Y=5;gl.bindFramebuffer(gl.FRAMEBUFFER,sr.f);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,d);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  const c=mk(w,h),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(LITE.sky,0,-h*.2,w,h*1.4);const e=g.getImageData(0,0,w,h).data;
+  const box=(D,flip)=>{const S=new Float64Array(X*Y),n=new Float64Array(X*Y);for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const i=((flip?h-1-y:y)*w+x)*4,q=(y*Y/h|0)*X+(x*X/w|0);S[q]+=D[i]*.3+D[i+1]*.59+D[i+2]*.11;n[q]++}return S.map((v,i)=>v/n[i])};
+  const A=box(d,true),B=box(e,false);let off=0,a=0,b=0;for(let i=0;i<A.length;i++){off+=Math.abs(A[i]-B[i]);a+=A[i];b+=B[i]}off/=A.length;a/=A.length;b/=A.length;L.chk=[+off.toFixed(1),+a.toFixed(1),+b.toFixed(1)];
+  return off<34&&a>b*.55&&a<b*1.8}
+function liteLive(L){return!!(L.PL&&!L.skyBad&&L.q<4&&!/(^#|&)still\b/.test(location.hash))}
+function litePassLive(L,k,cx,cy){const gl=LIT.gl,q=Math.min(1,k/scale),w=Math.max(2,Math.round(cw*q)),h=Math.max(2,Math.round(ch*q)),m=L.m,hz=bandHz(),sw=Math.ceil(cw/3),sh=Math.ceil(ch/3),st=w/sw,port=ch>cw?1:0,kk=scale*q;liteBuild(L,true);
+  const zx=cx+w/kk/2,zy=cy+h/kk/2,kb=baseScale*q,hyR=((hz-V2_BANDS[0].hor)-cy)*kk,mr=m.moon.r*Math.min(w,h)*(port?1.12:1),mxp=L.mx*w-(zx-W/2)*.012*kb,myp=(m.moon.y+port*.03)*h-(zy-hz+230)*.012*kb;L.mp=[mxp/w,1-myp/h];L.sh=false;
+  gl.disable(gl.BLEND);const sr=v2NeedRT(L,'srt',sw,sh,true),rt=v2NeedRT(L,'lrt',w,h,false);L.lf=(L.lf||0)+1;
+  const pan=Math.abs(cx-(L.lx??1e9))*k>.4||Math.abs(cy-(L.ly??1e9))*k>.4||L.lk!==k||L.ln!==LITE.n,slid=Math.abs(hyR-(L.shy??1e9))>st*1.5||Math.abs(zx-(L.scx??1e9))*kb*.05>st;let go=pan;
+  if(L.fresh||slid||Math.abs(time-L.t)>.12||L.lchk===undefined){L.t=time;L.shy=hyR;L.scx=zx;L.fresh=false;v2SkyDraw(L,L.PL.sky,sr,{sw,sh,st,gh:h,zx,zy,kb,hyR,mxp,myp,mr});go=true;
+    if(L.lchk===undefined&&window.GRIMSPIRE_ART_READY){L.lchk=liteCheck(L,sr);if(!L.lchk){L.skyBad=true;L.ln=-9;LIT.skyWhy='still: this device drew the sky wrong '+L.chk.join('/');return false}LIT.skyWhy='live'}}
+  const c=LITE.cvA||(LITE.cvA=mk(2,2));if(c.width!==w||c.height!==h){c.width=w;c.height=h;L.ln=-9}
+  if(!LITE.tex||LITE.gl!==gl){LITE.gl=gl;LITE.tex=v2Tex(1,1,new Uint8Array(4),0)}
+  if(pan||L.ln!==LITE.n){L.lx=cx;L.ly=cy;L.lk=k;L.ln=LITE.n;liteDraw(c.getContext('2d'),q,cx,cy,true);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,LITE.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)}
+  if(L.fxNew&&(L.lf%2===0||!L.fxOn)){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,LIT.bg.fx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,L.fxc);go=true}
+  if(go){const p=L.PL.comp;gl.useProgram(p.p);litBind(p,'uSky',0,sr.t);litBind(p,'uPic',1,LITE.tex);litBind(p,'uFx',2,LIT.bg.fx);v2U(p,'uFxOn',L.fxOn?1:0);v2U(p,'uRes',[w,h]);v2U(p,'uCam',[cx,cy]);v2U(p,'uScale',kk);v2Beams(L,p,zx,hz);litQuad(rt)}
+  L.rt=rt;L.liteRT=true;return true}
 // lit renderer: the painted sky goes up as a picture, every second or third frame, or when the view moves
-function litePass(L,k,cx,cy){const gl=LIT.gl,q=Math.min(1,k/scale),w=Math.max(2,Math.round(cw*q)),h=Math.max(2,Math.round(ch*q)),c=LITE.cv||(LITE.cv=mk(2,2));if(c.width!==w||c.height!==h){c.width=w;c.height=h;L.ln=-9}
+function litePass(L,k,cx,cy){if(liteLive(L)&&litePassLive(L,k,cx,cy))return;const gl=LIT.gl,q=Math.min(1,k/scale),w=Math.max(2,Math.round(cw*q)),h=Math.max(2,Math.round(ch*q)),c=LITE.cv||(LITE.cv=mk(2,2));if(c.width!==w||c.height!==h){c.width=w;c.height=h;L.ln=-9}
   L.mp=[L.mx,1-L.m.moon.y];L.sh=false;liteBuild(L,true);const moved=Math.abs(cx-(L.lx??1e9))*k>.4||Math.abs(cy-(L.ly??1e9))*k>.4||L.lk!==k||L.ln!==LITE.n;L.lf=(L.lf||0)+1;if(!moved&&!(L.fxNew&&L.lf%3===0))return;if(L.q>3&&L.ln===LITE.n&&L.lf%2)return;
   L.lx=cx;L.ly=cy;L.lk=k;L.ln=LITE.n;const g=c.getContext('2d',{alpha:false});liteDraw(g,q,cx,cy);if(L.fxOn){g.imageSmoothingEnabled=true;g.drawImage(L.fxc,0,0,w,h)}
   if(!LITE.tex||LITE.gl!==gl){LITE.gl=gl;LITE.tex=v2Tex(1,1,new Uint8Array(4),0)}gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,LITE.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-  if(!L.liteRT){litFree(L.rt);L.rt=null}L.liteRT=true;L.rt={t:LITE.tex}}
+  if(!L.liteRT){litFree(L.rt);L.rt=null}else if(L.lrt){litFree(L.lrt);L.lrt=null}L.liteRT=true;L.rt={t:LITE.tex}}
 // no lit renderer at all: the same picture straight onto the 2D canvas
 function liteFlat(dt,shx,shy){const L=LITE.L||(LITE.L={q:3});v2MoodTick(L);liteBuild(L,false);const s=ctx;s.save();try{const c=LITE.cv||(LITE.cv=mk(2,2)),w=Math.round(cw),h=Math.round(ch),cx=cam.x-shx/scale,cy=cam.y-shy/scale;const g=c.getContext('2d',{alpha:false});if(c.width!==w||c.height!==h||Math.abs(cx-(L.lx??1e9))*scale>.4||Math.abs(cy-(L.ly??1e9))*scale>.4||L.lk!==scale||L.ln!==LITE.n){c.width=w;c.height=h;L.lx=cx;L.ly=cy;L.lk=scale;L.ln=LITE.n;liteDraw(g,1,cx,cy)}
     s.setTransform(DPR,0,0,DPR,0,0);s.globalAlpha=1;s.globalCompositeOperation='source-over';s.imageSmoothingEnabled=false;s.drawImage(c,0,0,cw,ch);farWar(dt);
@@ -12607,7 +12650,7 @@ void main(){
 function v2FsBack(){return v2Glsl()+`
 uniform sampler2D uSky,uN,uB0,uB1,uB2,uFx;uniform vec2 uRes,uCam,uMx;uniform float uScale,uT,uSt,uFxOn,uCx;
 uniform vec4 uBd[3];uniform vec4 uBk[3];uniform vec3 uStone[3],uMist[3];uniform vec4 uBeam[2];
-uniform sampler2D uSolid;uniform vec2 WH;uniform vec3 uSea,uLt,uWarm,uCool,uCS,uCLt,uFlC,uHz;uniform vec4 uMi;uniform vec4 uFl;uniform vec4 uEx;
+uniform sampler2D uSolid;uniform vec2 WH;uniform vec3 uSea,uLt,uWarm,uCool,uCS,uCLt,uFlC,uHz;uniform vec4 uMi;uniform vec4 uFl;uniform vec4 uEx;uniform vec3 uBmC;
 out vec4 o;
 vec4 N(vec2 p){return textureLod(uN,p,0.);}
 vec4 plate(sampler2D t,vec2 px,float H,float ppt){vec2 ip=floor(px),f=px-ip;f=clamp((f-.5)*max(ppt,1.)+.5,0.,1.);vec2 ts=vec2(textureSize(t,0));
@@ -12641,7 +12684,7 @@ void band(inout vec3 c,inout float open,sampler2D t,int i,vec2 w,vec2 sp){
 }
 void beams(inout vec3 c,vec2 w,float cl){for(int i=0;i<2;i++){vec4 b=uBeam[i];if(b.w<=0.)continue;vec2 d=w-b.xy,dir=vec2(sin(b.z),-cos(b.z));float al=dot(d,dir);if(al<=0.)continue;float pr=abs(d.x*dir.y-d.y*dir.x);
     float wd=3.+al*.034;float I=exp(-pr*pr/(wd*wd))*exp(-al/300.)*smoothstep(0.,40.,al);
-    float s=al-430.;float hit=exp(-s*s/2600.)*exp(-pr*pr/(wd*wd*3.4))*(.25+.9*cl);c+=uLt*(I*.17+hit*.12)*b.w;}}
+    float s=al-430.;float hit=exp(-s*s/2600.)*exp(-pr*pr/(wd*wd*3.4))*(.25+.9*cl);c+=uBmC*(I*.17+hit*.12)*b.w;}}
 void main(){
   vec2 fc=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y),sp=fc/uRes,w=uCam+fc/uScale;
   {vec2 q=w/WH;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.&&textureLod(uSolid,q,0.).r>.97){o=vec4(0.);return;}}// deep in the stone: nothing to see
@@ -12704,7 +12747,7 @@ function v2Shader(kind,src){
   for(const[a,b]of P[kind]){if(!src.includes(a))console.warn('v2 light: patch missed',kind,a.slice(0,60));src=src.replace(a,()=>b)}
   return src}
 // called from litInit, inside its try: if any of these won't compile the game falls back to the classic look, as it does for its own
-function v2LitProg(prog){const L=LIT.v2={q:0,t:-9,sky:0,fr:0,cx:1e9,cy:1e9,m:null};const f=liteForce();if(f>0||!f&&liteSmall()){L.lite=true;L.q=3;LIT.liteWhy='phone';return}
+function v2LitProg(prog){const L=LIT.v2={q:0,t:-9,sky:0,fr:0,cx:1e9,cy:1e9,m:null};const f=liteForce();if(f>0||!f&&liteSmall()){L.lite=true;L.q=3;LIT.liteWhy='phone';try{L.PL={sky:prog(v2FsSky()),comp:prog(liteFsComp())}}catch(e){L.PL=null;LIT.skyWhy='still: '+String(e&&e.message||e).slice(0,200)}return}
   // some drivers won't build the full sky. That's no reason to lose the rest of the lit look: paint it instead
   try{L.P={sky:prog(v2FsSky()),back:prog(v2FsBack()),shaft:prog(v2FsShaft())}}catch(e){L.P=null;L.lite=true;L.q=3;LIT.liteWhy='sky shader failed: '+String(e&&e.message||e).slice(0,300);console.warn(LIT.liteWhy)}}
 
@@ -12781,6 +12824,12 @@ function v2Backdrop(dt,shx,shy){const L=LIT.v2;if(!L||!L.P&&!L.lite)return false
 function v2U(p,n,v){const u=p.u[n];if(u===undefined)return;const gl=LIT.gl;if(typeof v==='number')gl.uniform1f(u,v);else if(v.length===2)gl.uniform2fv(u,v);else if(v.length===3&&typeof v[0]==='number')gl.uniform3fv(u,v);else gl.uniform4fv(u,v)}
 const v2Mul=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
 function v2NeedRT(L,n,w,h,near){let r=L[n];if(!r||r.w!==w||r.h!==h){litFree(r);r=L[n]=litTarget(w,h,false,near)}return r}
+// the sky on its coarse grid. Phones draw it with this too (lite.js)
+function v2SkyDraw(L,p,sr,{sw,sh,st,gh,zx,zy,kb,hyR,mxp,myp,mr}){const gl=LIT.gl,m=L.m;
+  gl.useProgram(p.p);litBind(p,'uN',0,L.noise);v2U(p,'uR',[sw,sh]);v2U(p,'uT',time);v2U(p,'uP',[zx*kb*.045/gh,zy*kb*.03/gh]);v2U(p,'uHy',clamp(hyR/st,sh*.3,sh*1.5));v2U(p,'uTilt',L.tilt);
+    v2U(p,'uS0',m.sky[0]);v2U(p,'uS1',m.sky[1]);v2U(p,'uS2',m.sky[2]);v2U(p,'uGlow',m.glow);v2U(p,'uSk',[m.skyK[0],m.skyK[1],m.glowK,0]);
+    v2U(p,'uMoon',[Math.round(mxp/st)+.5,Math.round(myp/st)+.5,mr/st,m.moon.k]);v2U(p,'uHi',m.moonHi);v2U(p,'uLo',m.moonLo);v2U(p,'uCor',m.corona);v2U(p,'uLt',m.light);
+    v2U(p,'uCl',[m.cloud.cover,m.cloud.dens,m.cloud.speed,m.cloud.scale]);v2U(p,'uCx',[m.stars,m.aurora,m.cloud.low,.55*m.moon.r/.098]);v2U(p,'uCD',m.cloudD);v2U(p,'uCL',m.cloudL);litQuad(sr)}
 // sky and backdrop, drawn before the scene. gw,gh: the lit canvas; k: its pixels per world px; cx,cy: the camera with shake
 function v2Passes(gw,gh,k,cx,cy){const L=LIT.v2;if(!L||!L.m)return;const gl=LIT.gl,m=L.m,P=L.P;gl.disable(gl.BLEND);
   if(L.lite){if(!L.noise)L.noise=v2Tex(256,256,v2Noise(),2);if(!L.blank)L.blank=v2Tex(1,1,new Uint8Array(4),0);if(L.mlNew){L.mlNew=false;litDerive(null)}L.fl0=0;litePass(L,k,cx,cy);return}
@@ -12793,10 +12842,7 @@ function v2Passes(gw,gh,k,cx,cy){const L=LIT.v2;if(!L||!L.m)return;const gl=LIT.
   L.fr++;const old=L.fr-(L.bfr||-99),need=moved||L.fresh||fl[0]>0||L.fl0>0||old>=(L.q>1?6:3)||(L.fxNew&&old>=2)||L.gw!==gw;
   const skyMove=Math.abs(zx-(L.scx??1e9))*kb*.05>st*.5||Math.abs(zy-(L.scy??1e9))*kb*.05>st*.5||Math.abs(hyR-(L.shy??1e9))>st*1.5;
   if(need&&(L.fresh||skyMove||L.gw!==gw||Math.abs(time-L.t)>(L.q>1?.16:.08)||L.fr<3)){L.t=time;L.scx=zx;L.scy=zy;L.shy=hyR;
-    const p=P.sky;gl.useProgram(p.p);litBind(p,'uN',0,L.noise);v2U(p,'uR',[sw,sh]);v2U(p,'uT',time);v2U(p,'uP',[zx*kb*.045/gh,zy*kb*.03/gh]);v2U(p,'uHy',clamp(hyR/st,sh*.3,sh*1.5));v2U(p,'uTilt',L.tilt);
-    v2U(p,'uS0',m.sky[0]);v2U(p,'uS1',m.sky[1]);v2U(p,'uS2',m.sky[2]);v2U(p,'uGlow',m.glow);v2U(p,'uSk',[m.skyK[0],m.skyK[1],m.glowK,0]);
-    v2U(p,'uMoon',[Math.round(mxp/st)+.5,Math.round(myp/st)+.5,mr/st,m.moon.k]);v2U(p,'uHi',m.moonHi);v2U(p,'uLo',m.moonLo);v2U(p,'uCor',m.corona);v2U(p,'uLt',m.light);
-    v2U(p,'uCl',[m.cloud.cover,m.cloud.dens,m.cloud.speed,m.cloud.scale]);v2U(p,'uCx',[m.stars,m.aurora,m.cloud.low,.55*m.moon.r/.098]);v2U(p,'uCD',m.cloudD);v2U(p,'uCL',m.cloudL);litQuad(sr)}
+    v2SkyDraw(L,P.sky,sr,{sw,sh,st,gh,zx,zy,kb,hyR,mxp,myp,mr})}
   if(need){L.bfr=L.fr;L.cx=cx;L.cy=cy;L.k0=k;L.gw=gw;L.fresh=false;L.fl0=fl[0];const p=P.back;gl.useProgram(p.p);litBind(p,'uSky',0,sr.t);litBind(p,'uN',1,L.noise);for(let i=0;i<3;i++)litBind(p,'uB'+i,2+i,L.bt[i]);
     if(L.fxNew&&!L.hook){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,LIT.bg.fx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,L.fxc)}litBind(p,'uFx',5,LIT.bg.fx);v2U(p,'uFxOn',L.fxOn||L.hook?1:0);
     v2U(p,'uRes',[gw,gh]);v2U(p,'uCam',[cx,cy]);v2U(p,'uCx',zx);v2U(p,'uScale',k);v2U(p,'uT',time);v2U(p,'uSt',st);v2U(p,'uMx',[mxp/gw,0]);
@@ -12804,7 +12850,7 @@ function v2Passes(gw,gh,k,cx,cy){const L=LIT.v2;if(!L||!L.m)return;const gl=LIT.
     gl.uniform3fv(p.u.uStone,m.stone.flat());gl.uniform3fv(p.u.uMist,m.mist.flat());
     v2U(p,'uSea',m.sea);v2U(p,'uLt',v2Mul(m.light,m.lightK));v2U(p,'uWarm',m.warm);v2U(p,'uCool',m.cool);v2U(p,'uCS',m.cloudD);v2U(p,'uCLt',m.cloudL);v2U(p,'uFlC',[.5,.62,.72]);v2U(p,'uHz',v2Mul(m.glow,.25));
     v2U(p,'uMi',[m.mistH,m.billow,44,0]);v2U(p,'uFl',[fl[0],fl[1],hyR,fl[2]]);v2U(p,'uEx',[m.rim,m.lane*2.2,m.fires,(L.sd%97)]);
-    const bm=[];for(let i=0;i<2;i++){const x=(i?.24:-.28)*cw/baseScale+zx*(1-V2_BANDS[0].par)+(v2h(L.sd,i,30)-.5)*120;bm.push(x,hz-V2_BANDS[0].hor+6,(i?-.22:.26)+Math.sin(time*.07+i*2.4+L.sd%7)*.34,m.beams*(i?.8:1))}v2U(p,'uBeam',bm);
+    v2Beams(L,p,zx,hz);
     litBind(p,'uSolid',6,LIT.blB.t);v2U(p,'WH',[W,H]);
     // below the play waterline the scene draws its own water, so the backdrop stops there
     const sy=clamp(Math.floor(gh-(sump+4-cy)*k),0,gh-1);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,sy,gw,gh-sy);litQuad(rt);gl.disable(gl.SCISSOR_TEST)}
@@ -12813,6 +12859,8 @@ function v2Passes(gw,gh,k,cx,cy){const L=LIT.v2;if(!L||!L.m)return;const gl=LIT.
     v2U(p,'uRes',[sW,sH]);v2U(p,'uM',L.mp);v2U(p,'uCam',[cx,cy]);v2U(p,'WH',[W,H]);v2U(p,'uVw',[gw/k,gh/k]);
     litBind(p,'uA',0,rt.t);litBind(p,'uS',1,LIT.blB.t);v2U(p,'uStage',0);litQuad(a);
     litBind(p,'uA',0,a.t);v2U(p,'uStage',1);litQuad(b);litBind(p,'uA',0,b.t);litBind(p,'uS',1,L.noise);v2U(p,'uRay',time*.0035+(L.sd%31)*.13);v2U(p,'uStage',2);litQuad(a);L.shT=a.t}}
+// the two searchlights: where they stand, which way they lean just now, how bright, what colour
+function v2Beams(L,p,zx,hz){const m=L.m,bm=[];for(let i=0;i<2;i++){const x=(i?.24:-.28)*cw/baseScale+zx*(1-V2_BANDS[0].par)+(v2h(L.sd,i,30)-.5)*120;bm.push(x,hz-V2_BANDS[0].hor+6,(i?-.22:.26)+Math.sin(time*.07+i*2.4+L.sd%7)*.34,m.beams*(i?.8:1))}v2U(p,'uBeam',bm);v2U(p,'uBmC',m.beamC||v2Mul(m.light,m.lightK))}
 // the mood's numbers for the patched scene shader (texture units 11 and 14 were the painted sky and the 2D skyline)
 function v2SceneU(S){const L=LIT.v2;if(!L||!L.m)return;const m=L.m,fl=L.fl0||0;litBind(S,'uAtlas',11,L.noise);litBind(S,'uFx',14,L.rt.t);
   v2U(S,'ML',L.ml);v2U(S,'MOOND',[L.ml[0]*.954,L.ml[1]*.954,.3]);v2U(S,'CYA',v2Mul(m.sump,m.sumpK));v2U(S,'uMoonC',v2Mul(m.light,m.lightK*(1+.5*fl)));v2U(S,'uHorC',m.sky[2]);v2U(S,'uAmb',v2Mul(m.amb,1+.6*fl));v2U(S,'uAmb2',m.amb2);v2U(S,'uEdge',m.edge);

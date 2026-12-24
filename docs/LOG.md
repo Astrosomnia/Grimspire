@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-24 · Claude · Some neon back in the grey, and a sky that moves on phones (no GV change)
+
+- **Jarred:** maybe 1% too black and white. Some neon would still be good: the beams in the background, maybe the neon lights. And do the clouds and aurora move?
+- **Neon, one hue per sky** (`MONO_NEON` in `mono.js`): violet for Vesper, Ashfall and Choirlight, blue for Storm and Above cloud, red under the Blood moon. Squad pink and cyan stay the squads' own. Lamps, candles and windows on the battlefield stay white.
+- **Three levels, to find the line.** `#neon=1` the far-off volleys; `#neon=2` adds the neon crosses, tubes and strips on the battlefield and the light they throw; `#neon=3` (the default) adds the searchlights and a few city windows. `#neon=0` is how it was.
+- **Volleys** had been greyed on desktop but not on phones. Both are in colour now.
+- **Phones had a still sky.** Clouds drift and the aurora ripples on desktop, but a phone drew one painted picture. Phones now draw the same moving sky at a third of the size, about eight times a second, under the painted city, searchlights included (`lite.js`, `v2SkyDraw`).
+- **If a phone can't:** once a session it compares what it drew with the painted sky and goes back to the still one if they don't match, if the shader won't build, or if the phone is struggling. `#still` forces it. `LIT.skyWhy` says which and why.
+- **Checked:** six skies, both ways up, grey and colour, all draw the live sky with no errors; broken on purpose both ways, it falls back. `readability.py` 16%, `v2det.py`, `ascent.py`, `reported.py`. **Not timed or seen on a real phone.**
+
+---
+
 ## 2026-12-24 · Claude · Zooming no longer slides the background about (no GV change)
 
 - **Jarred:** zooming in makes the birds and ships move around weirdly, like they're on a different plane.

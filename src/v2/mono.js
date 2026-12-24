@@ -40,6 +40,16 @@ const MONO_K={
   glow:[1.05,1.62],          // a squad's lit parts: saturation and brightness, so the colour doesn't burn out to white
   squad:[.74,1.15]           // a trooper's own light on the world: tighter and a little stronger, a pool at their feet, not a wash
 };
+/* ---- the neon ---- (24 Dec, Jarred: "1% too B+W. Some neon would still be good. We just need to find the right line")
+   Colour still has owners. Squads own theirs; the world's neon gets one of its own per sky, from the stretch of the wheel no squad uses
+   (blue to violet), so a sign can never be taken for a trooper. Lamps, candles and lit rooms stay white.
+     1  the war on the horizon: its bolts keep their colour
+     2  and the crosses, tubes and strips on the battlefield, with the light they throw
+     3  and the searchlights, and a window here and there in the far city
+   #neon=0 to 3 in the address looks at any of them. */
+const MONO_NEON={level:3,hue:{vesper:'#704dff',storm:'#3f6dff',ashfall:'#7a4dff',choirlight:'#7a5cff',bloodmoon:'#ff2a1c',abovecloud:'#5a6bff'},kinds:['cross','bar','strip'],wash:.68,beam:1.5,beams:{abovecloud:.5,bloodmoon:.45},win:.55};
+const neonLevel=()=>{const h=/(?:^#|&)neon=(\d)/.exec(location.hash);return h?+h[1]:MONO_NEON.level};
+function neonRgb(){const n=LIT.v2&&LIT.v2.name,h=MONO_NEON.hue[n]||MONO_NEON.hue.vesper,v=parseInt(h.slice(1),16);return[v>>16,v>>8&255,v&255]}
 /* ---- six skies, printed ---- (24 Dec, Jarred: "nothing is sacred")
    In colour a sky is told by its hue. In grey it has to be told by its key, so each has its own set of tones, and at most ONE thing in it keeps
    colour: the aurora, the blood moon, the ashfall's fires. The rule they all follow: only the battlefield has true black and true white.
@@ -95,11 +105,13 @@ function monoMood(m,name){const o=JSON.parse(JSON.stringify(m)),g=v=>Array.isArr
   for(const k of monoHexKeys(name)){if(!(k in o))continue;const v=o[k];o[k]=Array.isArray(v)&&Array.isArray(v[0])?v.map(g):g(v)}
   o.stoneT=[1,1,1];const up=(k,f)=>{if(Array.isArray(o[k]))o[k]=o[k].map(x=>x*f);else if(typeof o[k]==='number')o[k]*=f};up('edge',MONO_K.edge);up('dynRim',MONO_K.dynRim);up('rim',MONO_K.rim);
   const S=MONO_SKIES[name];if(S){const n=v2Num(S);for(const k in n)if(k!=='tint'&&k!=='aurora')o[k]=n[k];if(S.aurora)o.aurora=(m.aurora||0)*S.aurora;o.tint=S.tint}
+  // the searchlights, and the far city's coloured windows
+  if(neonLevel()>=3){const c=v2Num({c:MONO_NEON.hue[name]||MONO_NEON.hue.vesper}).c;o.beams=Math.max(m.beams||0,MONO_NEON.beams[name]||0);o.beamC=c.map((v,i)=>v*MONO_NEON.beam*.8+o.light[i]*o.lightK*.12);if(o.cool)o.cool=o.cool.map((v,i)=>v*(1-MONO_NEON.win)+c[i]*1.6*MONO_NEON.win)}
   o.road=o.road||null;const d=MONO.bleed;if(d>0){const q=v2Num(MONO_DEATH),L=(a,b)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*d):a+(b-a)*d;for(const k of['moonHi','moonLo','glow','glowK'])o[k]=L(o[k],q[k]);o.road=L(o.road||o.light,q.road)}
   return o}
 function monoFresh(L){L.fresh=true;L.bandKey='';L.gw=0;try{if(LITE.L===L)LITE.key=''}catch(e){}}
 function monoMoodTick(L){if(!L||!L.m)return L&&L.m;{const d=Math.round((typeof BLEED==='number'?BLEED:0)*24)/24;if(d!==MONO.bleed){MONO.bleed=d;L._mGrey=null}}const base=L.m===L._mGrey?L._mSrc:L.m;if(base!==L._mSrc){L._mSrc=base;L._mGrey=null}
-  if(L.P&&LIT.gl){const g=MONO.k>.5&&L._mGrey,k=(g?1:0)+'|'+(g&&g.road?g.road.join():'');if(L._mk!==k){L._mk=k;monoFresh(L);for(const p of[L.P.sky,L.P.back]){LIT.gl.useProgram(p.p);v2U(p,'uMK',g?1:0);v2U(p,'uGl',g?(g.road||v2Mul(g.light,g.lightK)):[0,0,0])}}}
+  if((L.P||L.PL)&&LIT.gl){const g=MONO.k>.5&&L._mGrey,k=(g?1:0)+'|'+(g&&g.road?g.road.join():'');if(L._mk!==k){L._mk=k;monoFresh(L);for(const p of[L.P&&L.P.sky,L.P&&L.P.back,L.PL&&L.PL.sky])if(p){LIT.gl.useProgram(p.p);v2U(p,'uMK',g?1:0);v2U(p,'uNk',neonLevel()>0?1:0);v2U(p,'uGl',g?(g.road||v2Mul(g.light,g.lightK)):[0,0,0])}}}
   if(MONO.k>.5){if(!L._mGrey){L._mGrey=monoMood(base,L.name);L._mk=''}if(L.m!==L._mGrey){L.m=L._mGrey;monoFresh(L)}}
   else if(L.m!==base){L.m=base;monoFresh(L)}
   return L.m}
@@ -121,7 +133,9 @@ function monoHead(){let n=0;try{for(const f of NS.falls||[])if(!f.drip)n++;for(c
 function monoWashNow(){const a=time-MONO.wt;return a<0?0:MONO.wash[3]*Math.exp(-a/MONO_K.wash.fade)}
 function monoLights(L){if(!Array.isArray(L))return L;
   const k=MONO.k*(1-MONO_K.reveal*MONO.reveal),n0=Math.min(monoHead(),L.length),e=L._e,B=MONO_K.blast;
+  const NF=k>0&&neonLevel()>=2?new Set(fixtures.filter(neonSign).map(f=>f.x+','+f.y)):null,NC=NF&&neonRgb();
   if(k>0)for(let i=0;i<L.length;i++){const l=L[i];if(!l)continue;
+    if(NF&&i<n0&&NF.has(l.x+','+l.y)&&Object.values(NEON).includes(l.c)){const g=monoGreyC(l.c,1),w=MONO_NEON.wash*k;L[i]=Object.assign({},l,{c:g.map((v,j)=>v+(NC[j]-v)*w)});continue}
     // copies, so a light object some module keeps and pushes again is never changed twice
     if(i<n0||l._w||e!==undefined&&i>=e)L[i]=Object.assign({},l,{c:monoGreyC(l.c,k),i:l.i*(1-(1-MONO_K.lamp)*k)});
     else if(l.r===46&&l.h===0&&TEAM.some(t=>t.rgb===l.c))L[i]=Object.assign({},l,{c:monoGlow(TEAM.findIndex(t=>t.rgb===l.c)).rgb,r:l.r*(1+(MONO_K.squad[0]-1)*k),i:l.i*(1+(MONO_K.squad[1]-1)*k)});
@@ -167,8 +181,8 @@ function monoPatches(kind){
     ['uniform vec4 uCl;','uniform float uMK;uniform vec3 uGl;uniform vec4 uCl;',1],
     ['c+=uLt*(glow*(1.-.45*dq)','c+=mix(uLt,uGl,uMK)*(glow*(1.-.45*dq)']];// the moon's own colour lies round it
   if(kind==='back')return[
-    ['uniform vec4 uEx;','uniform vec4 uEx;uniform float uMK;uniform vec3 uGl;',1],
-    ['c=mix(c,f.rgb,f.a);','c=mix(c,mix(f.rgb,vec3(dot(f.rgb,vec3(.3,.59,.11))),uMK),f.a);'],// the game's own old skyline canvas
+    ['uniform vec4 uEx;','uniform vec4 uEx;uniform float uMK,uNk;uniform vec3 uGl;',1],
+    ['c=mix(c,f.rgb,f.a);','{float fs=max(f.r,max(f.g,f.b))-min(f.r,min(f.g,f.b));c=mix(c,mix(f.rgb,vec3(dot(f.rgb,vec3(.3,.59,.11))),uMK*(1.-uNk*smoothstep(.2,.5,fs))),f.a);}'],// what flies in the far sky: grey, but the bolts of the war on the horizon keep their colour
     ['c+=uLt*uEx.y*step(.70','c+=mix(uLt,uGl,uMK)*uEx.y*step(.70']];
   if(kind==='final')return[
     ['uniform vec4 uGrd;','uniform vec4 uGrd;uniform vec4 uMW;',1],
@@ -206,7 +220,8 @@ if(typeof ftBuild==='function'){const f=ftBuild;ftBuild=function(){const r=f.app
   if(Array.isArray(S.water))S.water.forEach(x=>monoPix(x))}}catch(e){monoOops(e)}return r}}
 /* the world's lamps, signs, crosses and candles are drawn white-hot, so a gold cross on a wall can't be taken for a Halo Guard */
 const MONO_LAMP=[250,252,255];
-if(typeof drawFixture==='function'){const f=drawFixture;drawFixture=function(x){if(MONO.k<.5||!x)return f(x);const k=x.c,o=NEON[k];NEON[k]=MONO_LAMP;try{return f(x)}finally{NEON[k]=o}}}
+const neonSign=f=>!!f&&f.c!=='ice'&&MONO_NEON.kinds.includes(f.k);
+if(typeof drawFixture==='function'){const f=drawFixture;drawFixture=function(x){if(MONO.k<.5||!x)return f(x);const k=x.c,o=NEON[k];NEON[k]=neonLevel()>=2&&neonSign(x)?neonRgb():MONO_LAMP;try{return f(x)}finally{NEON[k]=o}}}
 function monoHot(c){const o=monoCopy(c),g=o.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,o.width,o.height),d=im.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const m=Math.max(d[i],d[i+1],d[i+2]),v=m>190?238+(m-190)*.26:m*.92;d[i]=d[i+1]=Math.min(255,v);d[i+2]=Math.min(255,v*1.02)}g.putImageData(im,0,0);return o}
 function monoFlames(){const P=NAVE.spr;if(!P||!P.fl)return;if(!P._fl){P._fl=P.fl;P._flG=P.fl.map(monoHot)}P.fl=MONO.k>.5?P._flG:P._fl}
 if(typeof naveSprites==='function'){const f=naveSprites;naveSprites=function(){const r=f.apply(this,arguments);try{monoFlames()}catch(e){monoOops(e)}return r}}
