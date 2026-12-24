@@ -8,6 +8,10 @@
 
 Two aesthetics have been applied to everything: the ancient, oppressive, ecclesiastical world, and the violent, electric technology in it. Separate them. The world is dead, so it's grey. The only colour comes from what is still alive in it, and from things happening: tiny cyan eyes, magenta reactor cores, weapon discharges reflected in black water, a tracer through the rain. Colour becomes an event. About 98% monochrome. Every creative call can be tested against it.
 
+> Stark, clearly black and white, but with a wash of digital colour. It has a Gotham quality. *(25 Dec, on the neon at level 3)*
+
+That's the target for anything new: the picture reads as black and white first, and one neon hue washes over the stone near its source. Don't cut the spread of that light to make it greyer.
+
 ## What's grey and what isn't
 
 | Grey (the world) | Colour (alive, or happening) |
@@ -40,7 +44,7 @@ Taking the hue out of a colour picture leaves everything the same grey. So the g
 
 4. **Squads own the colour.** A trooper's eyes, pack and gun lights all burn in the squad's own hue, taken to full strength (`monoGlow`), and the light they throw is a tight pool, not a wash (`squad`). Fires keep their flames but only half their warmth on the stone (`fire`).
 5. **The world's lamps and candles burn white**, so none of them can be taken for a squad.
-6. **Neon is one hue per sky, never a squad's.** Crosses, tubes and strips on the battlefield, the searchlights and a few far windows share it (`MONO_NEON`): violet in Vesper, Ashfall and Choirlight, blue in Storm and Above cloud, red under the Blood moon. `#neon=0` to `#neon=3` in the address steps from none to all of it: 1 is the far-off volleys, 2 adds the signs, 3 adds searchlights and windows. 3 is the default while Jarred finds the line.
+6. **Neon is one hue per sky, never a squad's.** Crosses, tubes and strips on the battlefield, the searchlights and a few far windows share it (`MONO_NEON`): violet in Vesper, Ashfall and Choirlight, blue in Storm and Above cloud, red under the Blood moon. `#neon=0` to `#neon=3` in the address steps from none to all of it: 1 is the far-off volleys, 2 adds the signs, 3 adds searchlights and windows. **3 is the line** (Jarred, 25 Dec, on the violet washing the stone round a sewer's neon).
 
 Check it with `python3 tools/test/readability.py out.png mono`: how much of the battlefield's outline melts into what's behind, over six skies and five maps. First pass 29%, now about 16%.
 

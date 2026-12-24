@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-25 · Jarred · The neon level is settled
+
+- Level 3 stays as it is, spread of the light included: "Stark, clearly black and white, but with a wash of digital colour. It has a Gotham quality." It's the target in `docs/GRAYSCALE.md` for anything new.
+
+---
+
 ## 2026-12-24 · Claude · Sewer splashes stay in the sewer, and Training Grounds is back to two buttons (no GV change)
 
 - **Jarred:** take the Deluge and the test builds out of Training Grounds. Jumping into sewer water splashes in the sump.
