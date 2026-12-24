@@ -9,7 +9,7 @@ HERE=pathlib.Path(__file__).resolve().parent;ROOT=HERE.parent.parent;OUT=ROOT/'s
 hx=lambda s:tuple(int(s[i:i+2],16) for i in(1,3,5))
 # 1-9 stone, 10-13 old gold, 14-18 iron
 PAL=[(0,0,0)]+[hx(c) for c in['#141a26','#222b3c','#334057','#475874','#5e7293','#788db0','#94aacb','#b3c7e1','#d6e5f4','#2c2517','#5f4f2e','#9c834b','#d8c083','#171c26','#353d4c','#606c82','#98a6bd','#d3deec']]
-BPAL=[(0,0,0)]+[hx(c) for c in['#05070b','#0a0e16','#121825','#1c2536','#29354b','#3a4a65','#4f6283','#3b321d','#77643a','#c9ae6c','#ffcf7a','#fff1c9']]
+BPAL=[(0,0,0)]+[hx(c) for c in['#05070b','#0d121d','#1a2437','#2c3a55','#4a5d80','#7389b0','#a3b8da','#3b321d','#77643a','#c9ae6c','#ffcf7a','#fff1c9']]
 from statues import STATUES
 def h2(a,b,s=0):
     a=np.asarray(a).astype(np.int64);b=np.asarray(b).astype(np.int64);n=(a*374761393+b*668265263+s*1274126177)&0xffffffff;n=((n^(n>>13))*1274126177)&0xffffffff;return ((n^(n>>16))&0xffffff)/16777215.
@@ -22,18 +22,60 @@ def jag(pts,seed,amp=5,step=11):
         for k in range(n):
             t=k/n;j=(0,0) if k==0 or fl else (r.uniform(-amp,amp),r.uniform(-amp,amp));o.append((a[0]+(b[0]-a[0])*t+j[0],a[1]+(b[1]-a[1])*t+j[1]))
     return o
+def shards(pts,seed,amp=6):
+    """How cast metal and carved, unjointed stone break: long angular pieces, in and out, never an even wobble."""
+    r=np.random.RandomState(seed);o=[];sg=1
+    for i,a in enumerate(pts):
+        b=pts[(i+1)%len(pts)];L=math.hypot(b[0]-a[0],b[1]-a[1]);o.append((a[0],a[1]))
+        if len(a)>2:continue
+        d=r.uniform(8,15);nx,ny=(b[1]-a[1])/max(L,1),-(b[0]-a[0])/max(L,1)
+        while d<L-6:
+            j=sg*r.uniform(.35,1)*amp;sg=-sg if r.rand()<.8 else sg;o.append((a[0]+(b[0]-a[0])*d/L+nx*j,a[1]+(b[1]-a[1])*d/L+ny*j));d+=r.uniform(6,19)
+    return o
+def deep(pts,by=34):
+    """The same outline with its floors dropped, so how ragged the walls are never bumps the floor."""
+    o=[];n=len(pts)
+    for i,a in enumerate(pts):
+        o.append((a[0],a[1]));b=pts[(i+1)%n]
+        if len(a)>2:o+=[(a[0],a[1]-by),(b[0],b[1]-by)]
+    return o
+SKULL=['...xxxxx...','..xhhhhhx..','.xhhhhhhsx.','.xhhhhhhsx.','.xhkkhkksx.','.xskkhkksx.','.xhhhkhhsx.','..xshhhsx..','...xhkhx...','...xkhkx...','....xxx....']
 def bake(name):
     S=STATUES[name];x0,y0,x1,y1=S['box'];K=2;raw=TMP/(name+'.raw')
     subprocess.check_call(['gcc','-O3','-march=native','-ffast-math','-fopenmp',str(HERE/'sculpt.c'),'-lm','-o',str(TMP/'sculpt')]);subprocess.check_call([str(TMP/'sculpt'),str(S['id']),*map(str,(x0,y0,x1,y1,K)),str(raw)])
     b=raw.read_bytes();W,H=map(int,np.frombuffer(b[:8],np.int32));a=np.frombuffer(b[8:],np.float32).reshape(H,W,8);z,nx,ny,nz,ao,m=[a[...,i] for i in range(6)];m=m.astype(int)
     yy,xx=np.mgrid[0:H,0:W];wx=x0+(xx+.5)/K;wy=y1-(yy+.5)/K;on=z>-900
     P=lambda pts:np.array([[(x-x0)*K,(y1-y)*K] for x,y,*_ in pts]).round().astype(np.int32)
+    # stone is laid in courses: worked out first, because that's how it breaks
+    ch=S.get('course',21);wob=(noise((H,W),90,5)-.5)*5;cy=(wy+wob*.35)/ch;row=np.floor(cy).astype(int);fy=cy-row;arc=wx+z*.75;bw=ch*(1.35+.9*h2(row,row*0,3));off=h2(row,row*0,5)*bw;cx=(arc+off)/bw;col=np.floor(cx).astype(int);fx=cx-col
+    mason=np.isin(m,[1,2])
+    # what breaks as masonry, and into which blocks: smoothed, so a rope or a stitched band across the stone doesn't crumble it into specks
+    brk=cv2.blur((np.isin(m,[1,2,16])|(np.isin(m,[4])&(z<-900))).astype('f4'),(61,61))>.45*cv2.blur((on).astype('f4'),(61,61));zs=cv2.GaussianBlur(np.where(on,z,0).astype('f4'),(0,0),6);bcl=np.floor((wx+zs*.75+off)/bw).astype(int);bid=row*4096+bcl
+    def tidy(A,n):
+        for v in(1,0):
+            k,lab_,s_,_=cv2.connectedComponentsWithStats((A==(v>0)).astype(np.uint8),connectivity=4);bad=np.flatnonzero(s_[:,4]<n)
+            if len(bad):A=np.where(np.isin(lab_,bad[bad>0]),v==0,A)
+        return A
+    ruf=(noise((H,W),12,91)-.5)*3.4+(noise((H,W),5,92)-.5)*2.2
+    def broken(p,seed,amp):
+        """An outline, broken the way the material breaks. Masonry loses whole blocks, so the edge steps along the courses; the rest shears into shards."""
+        def dist(q):
+            t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[P(q)],1);return (cv2.distanceTransform(t,cv2.DIST_L2,5)-cv2.distanceTransform(1-t,cv2.DIST_L2,5))/K
+        D=dist(deep(p));near=brk&(np.abs(D)<46);out=np.zeros((H,W),bool)
+        if near.any():
+            u,inv=np.unique(bid[near],return_inverse=True);n=np.bincount(inv);mean=np.bincount(inv,D[near])/n;mean+=(h2(u,u*0,seed)-.5)*13;out[near]=(mean>0)[inv]
+        lim=amp+2.5;A=np.where(brk,((D+ruf*.5>-lim)&out)|(D+ruf*.5>lim),dist(deep(shards(p,seed,amp*1.7)))>0)
+        A=tidy(cv2.medianBlur(A.astype(np.uint8),7)>0,420);o=np.ones((H,W),bool)
+        for a_,b_ in zip(p,p[1:]+p[:1]):# floors stay dead level
+            if len(a_)>2:o&=wy>a_[1]
+        return A&o
     # rooms: broken open, so you see into the hollow
-    room=np.zeros((H,W),np.uint8)
-    for i,r in enumerate(S.get('rooms',[])):cv2.fillPoly(room,[P(jag(r['p'],100+i,r.get('amp',5),r.get('step',11)))],1)
-    room=(room>0)&on
-    for i,r in enumerate(S.get('gone',[])):# bites clean through: sky
-        t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[P(jag(r['p'],300+i,r.get('amp',5),r.get('step',11)))],1);on&=t==0;room&=t==0
+    room=np.zeros((H,W),bool);bite=np.zeros((H,W),bool);floors=[]
+    for i,r in enumerate(S.get('rooms',[])):
+        room|=broken(r['p'],100+i,r.get('amp',5));p=r['p'];floors+=[(min(a_[0],b_[0]),max(a_[0],b_[0]),a_[1]) for a_,b_ in zip(p,p[1:]+p[:1]) if len(a_)>2]
+    room&=on;on0=on.copy()
+    for i,r in enumerate(S.get('gone',[])):bite|=broken(r['p'],300+i,r.get('amp',5))# bites clean through: sky
+    on&=~bite;room&=~bite
     # parts that pass behind, so you can walk in front of them
     beh=np.zeros((H,W),np.uint8)
     for r in S.get('behind',[]):cv2.fillPoly(beh,[P(r['p'])],1)
@@ -45,9 +87,7 @@ def bake(name):
     # light: high and to the left, soft from the sky, dark in every fold
     L=np.array(S.get('light',[-.5,.7,.51]));L=L/np.linalg.norm(L);lam=np.clip(nx*L[0]+ny*L[1]+nz*L[2],0,1);sky=.5+.5*ny;aoc=np.clip((ao-.12)/.75,0,1)
     l=(.60*lam+.26*sky+.10)*(.22+.78*aoc**1.15);fz=cv2.GaussianBlur(np.where(on,z,-60).astype('f4'),(0,0),22);l+=np.clip((z-fz)/60,-.10,.10)
-    # stone: laid in courses
-    ch=S.get('course',21);wob=(noise((H,W),90,5)-.5)*5;cy=(wy+wob*.35)/ch;row=np.floor(cy).astype(int);fy=cy-row;arc=wx+z*.75;bw=ch*(1.35+.9*h2(row,row*0,3));off=h2(row,row*0,5)*bw;cx=(arc+off)/bw;col=np.floor(cx).astype(int);fx=cx-col
-    blk=h2(col,row,7);mason=np.isin(m,[1,2]);l=l+np.where(mason,np.where(blk<.14,-.055,np.where(blk<.6,0,np.where(blk<.88,.03,.06))),0)
+    blk=h2(col,row,7);l=l+np.where(mason,np.where(blk<.14,-.055,np.where(blk<.6,0,np.where(blk<.88,.03,.06))),0)
     l+=((noise((H,W),46,8)-.5)*.07+(noise((H,W),14,9)-.5)*.035)*(m!=5)
     # rain: long dark streaks below every ledge
     cs=h2(xx//3,xx*0,21);st_=noise((H,W),60,12);l-=np.where((cs<.17)&(st_>.52)&(nz>.35),np.where(m==5,.045,.07),0)
@@ -60,17 +100,30 @@ def bake(name):
     lit=t>=4;t=np.where((jy|jx)&lit&~skip,np.maximum(2,t-2),t);below=mason&(fy*ch>=ch-1.0)&lit;t=np.where(below&(blk>.35),np.minimum(9,t+1),t)
     # a corner knocked off here and there
     chip=mason&(h2(col,row,17)<.12)&((fx*bw)+(1-fy)*ch<6.5+4*blk);t=np.where(chip,np.maximum(1,t-3),t)
-    # cracks, drawn
-    ink=np.zeros((H,W),np.uint8);lt=np.zeros((H,W),np.uint8)
+    # cracks: in masonry they climb the joints like stairs and now and then split a block; in carved stone they run in long hard strokes. Thick in the middle, a hair at the ends
+    ink=np.zeros((H,W),np.uint8)
     for i,c in enumerate(S.get('cracks',[])):
-        r=np.random.RandomState(500+i);pts=[]
-        for a_,b_ in zip(c['p'],c['p'][1:]):
-            n_=max(2,int(math.hypot(b_[0]-a_[0],b_[1]-a_[1])/6))
-            for k in range(n_):pts.append((a_[0]+(b_[0]-a_[0])*k/n_+r.uniform(-2.6,2.6),a_[1]+(b_[1]-a_[1])*k/n_+r.uniform(-2,2)))
-        pts.append(c['p'][-1]);q=P(pts);cv2.polylines(lt,[q+[2,1]],False,1,1);cv2.polylines(ink,[q],False,1,c.get('w',2))
-        for k in range(2,len(pts)-2,5):
-            e=(pts[k][0]+r.choice([-1,1])*r.uniform(6,16),pts[k][1]-r.uniform(3,14));cv2.polylines(ink,[P([pts[k],e])],False,1,1)
-    t=np.where((lt>0)&(t>2),np.minimum(9,t+1),t);t=np.where(ink>0,1,t)
+        r=np.random.RandomState(500+i);p=c['p'];pts=[]
+        for a_,b_ in zip(p,p[1:]):
+            L_=math.hypot(b_[0]-a_[0],b_[1]-a_[1]);d=0;sg=1
+            while d<L_:
+                j=sg*r.uniform(.4,3);sg=-sg if r.rand()<.7 else sg;nx_,ny_=(b_[1]-a_[1])/L_,-(b_[0]-a_[0])/L_;pts.append((a_[0]+(b_[0]-a_[0])*d/L_+nx_*j,a_[1]+(b_[1]-a_[1])*d/L_+ny_*j));d+=r.uniform(8,21)
+        pts.append(p[-1]);one=np.zeros((H,W),np.uint8);fre=np.zeros((H,W),np.uint8);cv2.polylines(fre,[P(pts)],False,1,1)
+        band=np.zeros((H,W),np.uint8);cv2.polylines(band,[P(pts)],False,1,int(34*K/2));band=band>0
+        if (mason&(fre>0)).sum()>.5*(fre>0).sum():
+            side=np.zeros((H,W),np.uint8);q=sorted([p[0],p[-1]],key=lambda a:-a[1]);cv2.fillPoly(side,[P(pts+[(-4000,p[-1][1]),(-4000,p[0][1])])],1)
+            nb=mason&band;u,inv=np.unique(bid[nb],return_inverse=True);lab=np.zeros((H,W),np.uint8);lab[nb]=1+((np.bincount(inv,side[nb].astype(float))/np.bincount(inv))>.5)[inv]
+            e=np.zeros((H,W),bool);e[:,1:]|=(lab[:,1:]!=lab[:,:-1])&(lab[:,1:]>0)&(lab[:,:-1]>0);e[1:]|=(lab[1:]!=lab[:-1])&(lab[1:]>0)&(lab[:-1]>0)
+            ys=[a[1] for a in p];e&=(wy<max(ys))&(wy>min(ys));split=(h2(col,row,40+i)<.22);one=np.where(split,(fre>0)&band,e).astype(np.uint8)
+        else:
+            one=fre.copy()
+            for k in range(1,len(pts)-1,3):# a side branch, short, always outward
+                a_,b_=pts[k],pts[k+1];an=math.atan2(b_[1]-a_[1],b_[0]-a_[0])+r.choice([-1,1])*r.uniform(.6,1.1);ln=r.uniform(6,15);cv2.polylines(one,[P([a_,(a_[0]+math.cos(an)*ln,a_[1]+math.sin(an)*ln)])],False,1,1)
+        # the width: full in the middle third
+        yy_=np.array([a[1] for a in p],float);xx_=np.array([a[0] for a in p],float);cxm,cym=pts[len(pts)//2];R=max(np.hypot(xx_-cxm,yy_-cym).max(),1);g_=1-np.hypot(wx-cxm,wy-cym)/R
+        fat=cv2.dilate(one,np.ones((2,2),np.uint8));fat2=cv2.dilate(one,np.ones((3,3),np.uint8));ink|=np.where(g_>.62,fat2 if c.get('w',2)>2 else fat,np.where(g_>.18,fat,one)).astype(np.uint8)
+    ink&=on.astype(np.uint8);lt=(cv2.dilate(np.roll(np.roll(ink,1,0),1,1),np.ones((1,1),np.uint8))>0)&(ink==0);dk=(np.roll(ink,-1,0)>0)&(ink==0)
+    t=np.where(lt&(t>2)&(t<10),np.minimum(9,t+1),t);t=np.where(dk&(t>3)&(t<10),t-1,t);t=np.where(ink>0,np.where(t>=14,14,1),t)
     for q in S.get('tears',[]):
         w=(np.abs(wx-q[0]-(noise((H,W),30,77)-.5)*3)<q[3])&(wy<q[1])&(wy>q[2])&(m==3);t=np.where(w,np.maximum(1,t-2),t)
     # gold and iron have their own ramps; most of the gilt has gone
@@ -82,6 +135,18 @@ def bake(name):
     if S.get('stole'):
         bd=m==16;u=np.abs(np.abs(wx)-np.where(wy>260,25+(wy-260)/180*11,25));t=np.where(bd&(u>10.5)&(u<12.5),np.digitize(l,[.30,.5,.7])+10,t);v=(wy%26)-13;cr=bd&(((np.abs(v)<7)&(u<1.6))|((np.abs(v-2)<1.6)&(u<5)));t=np.where(cr,np.digitize(l,[.30,.5,.7])+10,t)
     tb=t.copy();t=np.where(sol,t,0)
+    # how far each texel is from the hole, or from the stone, in each of the four directions
+    hole=(room|bite)&~sol
+    def reach(M,ax,rev):
+        n_=W if ax else H;ix=xx if ax else yy;big=10**6
+        if rev:q=np.where(M,ix,-big);return ix-np.maximum.accumulate(q,axis=ax)# the nearest one before this
+        q=np.where(M,ix,big);return np.flip(np.minimum.accumulate(np.flip(q,ax),axis=ax),ax)-ix# the nearest one after
+    # the broken lip: chunks off the face of the stone round every hole, each its own flat facet
+    q5,q7=yy//9,xx//9;cw_=lambda a,b,s:2+7*h2(a,b,s)*(h2(a//3,b,s+1)<.62)
+    fl_,fr_,fu_,fd_=reach(hole,1,1),reach(hole,1,0),reach(hole,0,1),reach(hole,0,0);st0=sol&(t<10);me=sol&(t>=14)
+    rim=lambda d,w:(d>0)&(d<=w)
+    for d_,w_,v_,mv in((fd_,cw_(q7,q7*0,83),3,15),(fr_,cw_(q5,q5*0,81),4,15),(fl_,cw_(q5,q5*0,82),8,18)):
+        c_=rim(d_,w_);t=np.where(c_&st0,v_,t);t=np.where(c_&me,mv,t);e_=rim(d_,w_+1.01)&~c_;t=np.where(e_&st0,np.maximum(1,t-1),t)
     # edges. where one thing passes in front of another: ink behind, a paler lip in front
     Z=np.where(sol,z,-300);
     def sh(A,dy,dx,f=0):
@@ -97,22 +162,98 @@ def bake(name):
     t2=np.where(sol&up1&up2&(~up3|~up4)&(t<10),np.maximum(t,7),t2);t2=np.where(sol&up5&False,t,t2)
     t2=np.where(sol&lf&~lf2&(t<10),np.minimum(9,t+1),t2)
     t2=np.where(sol&(~lf|~rt|~dn),dark,t2);t2=np.where(sol&(~up1|~up2),top,t2)
+    # a floor broken out of stone is worn and uneven to look at, though it's level to stand on
+    fw=sol&(fu_>0)&(fu_<=2)&(top==9);qk=np.floor((wx+h2(np.floor(wy),0*row,71)*9)/9.5).astype(int);t2=np.where(fw&(h2(qk,qk*0,72)<.42),7,t2);t2=np.where(fw&(((wx+h2(np.floor(wy),0*row,71)*9)%9.5)<.6)&(h2(qk,qk*0,73)<.6),4,t2)
     t=np.where(sol,t2,0)
     # ---- behind: the hollow, its iron and whatever was left inside
     B=np.zeros((H,W),int);inside=cv2.erode(on.astype(np.uint8),np.ones((3,3),np.uint8),iterations=6)>0;hol=inside|room
-    bl=.34-.10*np.abs(wx-S.get('cx',0))/200+(noise((H,W),70,51)-.5)*.10;brow=np.floor(wy/17).astype(int);bcol=np.floor((wx+h2(brow,brow*0,2)*30)/29).astype(int);bl+=(h2(bcol,brow,3)-.5)*.09
-    dist=cv2.distanceTransform(room.astype(np.uint8),cv2.DIST_L2,5)/K;bl+=np.clip(dist/40,0,1)*.10-.02
-    B=np.digitize(bl,[.17,.25,.33,.41,.49])+1;B=np.where(((wy%17)<.6)|(((wx+h2(brow,brow*0,2)*30)%29)<.6),np.maximum(1,B-1),B)
-    bi=np.zeros((H,W),np.uint8)
+    kind=S.get('inner','brick');bl=.31-.05*np.clip(np.abs(wx-S.get('cx',0))/200,0,1)+(noise((H,W),90,51)-.5)*.05
+    # the light that comes in through the hole lands down and to the right of it; the rest of the back wall is in the shadow of the front one
+    sx_,sy_=int(9*K),int(11*K);pool=np.zeros((H,W),bool);pool[sy_:,sx_:]=(room|bite)[:-sy_,:-sx_];pool=cv2.medianBlur(pool.astype(np.uint8),9)>0
+    deepk=np.where(hol,np.where(pool,.115,-.045),0);bl+=deepk
+    if kind=='brick':
+        bh=15;brow=np.floor(wy/bh).astype(int);bx=(wx+h2(brow,brow*0,2)*30)/26;bcol=np.floor(bx).astype(int);fyb=(wy/bh-brow)*bh;fxb=(bx-bcol)*26;hb=h2(bcol,brow,3);bl+=(hb-.5)*.10
+        B=np.digitize(bl,[.15,.23,.31,.39,.47])+1
+        B=np.where((fyb>bh-1.6)&(fyb<=bh-.6)&(hb>.38),B+1,B)# the top arris of a brick catches a little
+        B=np.where((fyb<.6)|(fxb<.6)|(fyb>bh-.55),np.maximum(1,B-2),B)
+        gone_=h2(bcol,brow,19)<.03;B=np.where(gone_&(fyb>1)&(fxb>1),1,B);B=np.where(gone_&(fyb>1)&(fyb<2.6)&(fxb>1),4,B)# here and there one has dropped out
+        B=np.where((h2(bcol,brow,23)<.16)&(fxb+fyb*1.3<7+5*hb),np.maximum(1,B-1),B)
+    elif kind=='cast':# inside a bell: smooth metal, turned in rings, darker toward the crown
+        an=S['axis'];ca,sa=math.cos(an[2]),math.sin(an[2]);u=(wx-an[0])*ca+(wy-an[1])*sa;v=-(wx-an[0])*sa+(wy-an[1])*ca
+        bl=.33-.0022*u-.0036*v+deepk*.8+(noise((H,W),40,57)-.5)*.10;B=np.digitize(bl,[.13,.21,.29,.37,.46])+1;ru=(u+v*v*.0022)%19;B=np.where(ru<1.2,np.minimum(7,B+1),np.where((ru>=1.2)&(ru<2.4),np.maximum(1,B-1),B))
+        B=np.where((h2(np.floor(v*1.1).astype(int),0*row,58)<.10)&(noise((H,W),30,59)>.5),np.maximum(1,B-1),B)
+    else:# inside an organ: ranks of pipes and the rods that worked them
+        pw=9.;pc=np.floor(wx/pw).astype(int);fxp=wx-pc*pw;tall=S['pipes'][0]+ (S['pipes'][1]-S['pipes'][0])*h2(pc,pc*0,61);prof=np.array([1,3,5,7,6,5,4,3,2])[np.clip(fxp,0,8).astype(int)]
+        B=np.where(wy<tall,prof,np.digitize(bl,[.2,.3,.4])+1);B=np.where((wy<tall)&(wy>tall-1.2),7,B);mo=np.abs(wy-(S['pipes'][2]+8*h2(pc,pc*0,62)));B=np.where((mo<2.6)&(fxp>2)&(fxp<7)&(wy<tall),1,B);B=np.where((mo>=2.6)&(mo<3.4)&(fxp>2)&(fxp<7)&(wy<tall),6,B)
+        B=np.where(~pool&(B>1),B-1,B)
+    # niches in the wall, with someone's remains in them
+    def stamp(A,sp,X,Y,key):
+        for a_,ln in enumerate(sp):
+            for b_,ch_ in enumerate(ln):
+                if ch_ in key and 0<=Y+a_<H and 0<=X+b_<W:A[Y+a_,X+b_]=key[ch_]
+    for k_,(nx_,ny_,nw,nh,sk) in enumerate(S.get('niche',[])):
+        X0,Y0=P([(nx_-nw/2,ny_+nh)])[0];X1,Y1=P([(nx_+nw/2,ny_)])[0];r_=(X1-X0)//2;c_=(X0+r_,Y0+r_)
+        nm=np.zeros((H,W),np.uint8);cv2.circle(nm,c_,r_,1,-1);nm[Y0+r_:Y1,X0:X1+1]=1;ring=cv2.dilate(nm,np.ones((3,3),np.uint8),iterations=3)>0;nm=nm>0;rg=ring&~nm&(yy<Y1)
+        ang=np.floor((np.arctan2(yy-c_[1],xx-c_[0])+math.pi)*4).astype(int);seg=np.where(yy<c_[1],ang,100+(yy-c_[1])//11);B=np.where(rg,np.where(h2(seg,seg*0,k_)<.4,4,5),B);B=np.where(rg&((yy>=c_[1])&((yy-c_[1])%11==0)|(yy<c_[1])&(((np.arctan2(yy-c_[1],xx-c_[0])+math.pi)*4)%1<.10)),2,B)
+        B=np.where(nm,1,B);B=np.where(nm&(xx>X1-5)&(yy>Y0+r_*.6),3,B);B[Y1:Y1+2,X0-5:X1+6]=6;B[Y1+2:Y1+4,X0-5:X1+6]=2
+        w_=len(SKULL[0])
+        for q_ in range(sk):
+            sp=SKULL if h2(q_,k_,5)<.6 else [s_[::-1] for s_ in SKULL];stamp(B,sp,int((X0+X1)//2-(sk*(w_-1))//2+q_*(w_-1)),Y1-len(SKULL),dict(x=1,h=6,s=4,k=1))
+    B=np.clip(B,1,7);bi=np.zeros((H,W),np.uint8)
     def bar(p,q,w,c):
-        cv2.line(bi,tuple(P([p])[0]),tuple(P([q])[0]),1,int(w*K)+2);cv2.line(bi,tuple(P([p])[0]),tuple(P([q])[0]),int(c),int(w*K));dx,dy=(-1,0) if abs(p[0]-q[0])<abs(p[1]-q[1]) else (0,-1);A=P([p])[0]+[dx*int(w*K/2-1),dy*int(w*K/2-1)];C=P([q])[0]+[dx*int(w*K/2-1),dy*int(w*K/2-1)];cv2.line(bi,tuple(A),tuple(C),int(c)+1,2)
-    for s in S.get('iron',[]):bar(s[0],s[1],s[2],5)
-    B=np.where(bi>0,bi,B)
+        cv2.line(bi,tuple(P([p])[0]),tuple(P([q])[0]),1,int(w*K)+3);cv2.line(bi,tuple(P([p])[0]),tuple(P([q])[0]),int(c)-1,int(w*K));dx,dy=(-1,0) if abs(p[0]-q[0])<abs(p[1]-q[1]) else (0,-1);h_=int(w*K/2-1)
+        for k_,cc in((h_,c+1),(h_-2,c)):A=P([p])[0]+[dx*k_,dy*k_];C=P([q])[0]+[dx*k_,dy*k_];cv2.line(bi,tuple(A),tuple(C),int(cc),2 if cc==c else 1)
+    irs=S.get('iron',[])
+    for s in irs:bar(s[0],s[1],s[2],5)
+    for a_ in range(len(irs)):# a riveted plate wherever two of them meet
+        for b_ in range(a_+1,len(irs)):
+            (p1,p2,w1),(p3,p4,w2)=irs[a_],irs[b_];d1=(p2[0]-p1[0],p2[1]-p1[1]);d2=(p4[0]-p3[0],p4[1]-p3[1]);cr_=d1[0]*d2[1]-d1[1]*d2[0]
+            if abs(cr_)<1e-6:continue
+            s_=((p3[0]-p1[0])*d2[1]-(p3[1]-p1[1])*d2[0])/cr_;t_=((p3[0]-p1[0])*d1[1]-(p3[1]-p1[1])*d1[0])/cr_
+            if not(-.02<=s_<=1.02 and -.02<=t_<=1.02):continue
+            X,Y=P([(p1[0]+d1[0]*s_,p1[1]+d1[1]*s_)])[0];g_=int(max(w1,w2)*K/2)+3;cv2.rectangle(bi,(X-g_-1,Y-g_-1),(X+g_+1,Y+g_+1),1,-1);cv2.rectangle(bi,(X-g_,Y-g_),(X+g_,Y+g_),4,-1);cv2.line(bi,(X-g_,Y-g_),(X+g_,Y-g_),6,1);cv2.line(bi,(X-g_,Y-g_),(X-g_,Y+g_),5,1)
+            for ex in(-1,1):
+                for ey in(-1,1):
+                    a2,b2=X+ex*(g_-3),Y+ey*(g_-3);cv2.rectangle(bi,(a2,b2),(a2+1,b2+1),6,-1);cv2.line(bi,(a2,b2+2),(a2+2,b2+2),2,1)
+    B=np.where(bi>0,np.where(pool|(bi<4),bi,bi-1),B)
+    for s in S.get('chain',[]):# x, top, length
+        X,Y=P([(s[0],s[1])])[0]
+        for k_ in range(int(s[2]*K)):
+            y_=Y+k_;q_=k_%10
+            if not 0<=y_<H:continue
+            if q_<6:B[y_,X-3:X+4]=[1,5 if 0<q_<5 else 6,1 if 0<q_<5 else 5,1 if 0<q_<5 else 5,1 if 0<q_<5 else 5,4 if 0<q_<5 else 4,1]
+            else:B[y_,X-1:X+2]=[1,6,1]
     for f in S.get('back',[]):f(B,P,cv2,K)
-    B=np.where(hol&(on&~beh|~on),B,0);B=np.where(beh,np.where(tb>=10,np.clip(tb-2,8,10),np.clip(tb-1,2,7)),B)
+    # the thickness of the wall: its broken end, seen on every side of the hole. Lit where it faces the light, black where it hangs over
+    d_r,d_l,d_u,d_d=reach(sol,1,0),reach(sol,1,1),reach(sol,0,1),reach(sol,0,0);wd=np.minimum(d_r+d_l,400);hd=np.minimum(d_u+d_d,400);cfa=np.floor((wx+z*.75)/19).astype(int)*0+xx//31
+    thin=np.where(bite,.62,1.)*S.get('wall',1.);qy=yy//11;Tr=np.minimum((9+6*h2(row,row*0,61)+2.4*h2(qy,qy*0,64))*thin*K/1.35,.24*wd);Tl=np.minimum((6+5*h2(row,row*0,62)+2.4*h2(qy,qy*0,65))*thin*K/1.35,.18*wd);Tu=np.minimum((5+5*h2(cfa,cfa*0,63)+2.2*h2(xx//13,xx*0,66))*thin*K/1.35,.24*hd);Td=np.full((H,W),5.5*K*.8)
+    ns=np.stack([d_r/np.maximum(Tr,1),d_l/np.maximum(Tl,1),d_u/np.maximum(Tu,1),np.where(bite,99,d_d/Td)]);wh=ns.argmin(0);mn=ns.min(0);hz=room|bite;fc=(tidy(room&~sol&(mn<=1),90)|tidy(bite&~sol&(mn<=1),520))&hz&~sol
+    jy2=(fy*ch<.8);bk=h2(row,wh,67);bk2=h2(cfa,wh,68)
+    fr=np.where(bk<.3,5,6);fr=np.where(jy2,3,np.where(fy*ch>ch-1.2,np.minimum(7,fr+1),fr));fr=np.where((mn>.72)&(h2(xx//4,yy//4,69)<.5),fr-1,fr)
+    fl2=np.where(bk<.5,3,4);fl2=np.where(jy2,1,fl2);fu2=np.where(bk2<.5,2,3);fu2=np.where((xx%31)<1,1,fu2)
+    qf=np.floor((wx+wy*.0)/13).astype(int);ff=np.where(h2(qf,qf*0,74)<.35,4,5);ff=np.where((wx%13)<.6,3,ff);ff=np.where(mn>.55,np.maximum(3,ff-1),ff)
+    if kind=='cast':fr=np.where(mn<.35,7,6);fl2=np.where(mn<.4,4,3);fu2=np.where(mn<.4,3,2);ff=np.where(mn<.4,6,5)
+    Fc=np.choose(wh,[fr,fl2,fu2,ff]);line=hz&~sol&(mn>1)&(cv2.dilate(fc.astype(np.uint8),np.ones((3,3),np.uint8))>0)
+    B=np.where(line,1,B);B=np.where(fc,Fc,B)
+    # its shadow on whatever's behind
+    sh1=np.roll(np.roll(fc|sol,5,0),4,1)&hz&~fc&~sol&~line;B=np.where(sh1&(B>1),B-1,B)
+    # what fell: broken blocks heaped against the walls
+    for i,(fa,fb,fy_) in enumerate(floors):
+        r=np.random.RandomState(700+i);ln=fb-fa;spots=[]
+        for e_,sg in((fa,1),(fb,-1)):
+            for k in range(int(r.randint(4,8)*min(1,ln/90)*S.get('rubble',1)+1.5)):spots.append((e_+sg*(3+abs(r.normal(0,1))*min(20,ln*.13)),r.uniform(.6,1.15)))
+        for k in range(int(ln/60)):spots.append((r.uniform(fa+8,fb-8),r.uniform(.35,.7)))
+        spots.sort(key=lambda q:-q[1])
+        for x_,s_ in spots:
+            w_,h_=r.uniform(5,11)*s_,r.uniform(3.5,8)*s_;edge=min(x_-fa,fb-x_);y_=fy_+max(0,(12-edge))*r.uniform(0,.45)*(s_>.55);k1,k2,k3=r.uniform(-.3,.3,3)
+            q=P([(x_-w_/2,y_),(x_-w_/2*(1+k1*.5),y_+h_*(.7+k2)),(x_-w_*.12,y_+h_),(x_+w_/2*(.8+k3*.5),y_+h_*(.85+k1)),(x_+w_/2,y_)]);tm=np.zeros((H,W),np.uint8);cv2.fillPoly(tm,[q],1);tm=(tm>0)&hz&~sol
+            ed=(cv2.dilate(tm.astype(np.uint8),np.ones((3,3),np.uint8))>0)&~tm&hz&~sol;up_=tm&~np.roll(tm,2,0);rg_=tm&(xx>P([(x_+w_*.16,0)])[0][0]);B=np.where(ed,1,B);B=np.where(tm,4,B);B=np.where(rg_,3,B);B=np.where(up_,6 if s_>.5 else 5,B)
+    keepb=bite&fc
+    B=np.where(hol&(on&~beh|~on)|keepb,B,0);B=np.where(beh,np.where(tb>=10,np.clip(tb-2,8,10),np.clip(tb-1,2,7)),B)
     OUT.mkdir(exist_ok=True)
     def save(A,pal,fn):
         im=Image.fromarray(A.astype(np.uint8),'P');im.putpalette(sum((list(c) for c in pal),[])+[0]*(768-3*len(pal)));im.save(OUT/fn,transparency=0,optimize=True)
+    see=(B>0)|sol;ed_=(B>0)&~sol&~(sh(see,0,1,False)&sh(see,0,-1,False)&sh(see,1,0,False)&sh(see,-1,0,False));B=np.where(ed_,1,B)# where the back wall itself is torn off against the sky
     save(t,PAL,name+'-art.png');save(B,BPAL,name+'-back.png')
     zz=np.where(sol,z,0);zl=cv2.resize(zz.astype('f4'),(W//K,H//K),interpolation=cv2.INTER_AREA);lo,hi=S.get('zr',(-110,140));hg=np.clip((zl-lo)/(hi-lo),0,1)*200+30;jl=cv2.resize(((jy|jx)&sol).astype('f4'),(W//K,H//K),interpolation=cv2.INTER_AREA);hg-=jl*16
     ms=sol[1::2,1::2]&sol[0::2,0::2]|(sol[1::2,0::2]&sol[0::2,1::2]) # a px is stone if a diagonal of its texels is

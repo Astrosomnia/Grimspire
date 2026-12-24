@@ -34,7 +34,7 @@ const MONO_K={
   allGrey:['fire'],          // skin pieces that go fully grey (the Fire button only lights up when it's used)
   // levels, layer by layer (24 Dec, second pass: the stone and what stood behind it were the same grey)
   stone:[.62,1.5,.05,.40],   // the battlefield's own curve: its darks times this, its lights times this, and the brightnesses it turns between
-  deep:.075,                 // a trace of light on stone nothing reaches, so a big mass of rock keeps its strata instead of going to a black hole
+  deep:.11,                  // a trace of light on stone nothing reaches, so a big mass of rock keeps its strata instead of going to a black hole
   fire:.5,                   // how much of its own warmth a fire's light keeps on the stone (the flames themselves keep all of it)
   halo:.42,                  // how strongly haze gathers behind the battlefield's edges, so a dark wall never meets a dark sky
   glow:[1.05,1.62],          // a squad's lit parts: saturation and brightness, so the colour doesn't burn out to white
