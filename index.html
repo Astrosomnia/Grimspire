@@ -1022,6 +1022,8 @@ body #gtPickL .gtopt.v2card[data-kind]:not([data-kind=mod]) .gttop{display:none}
 /* (24 Dec, Jarred) the briefing is one line now, so it can be read from across the room */
 body #gtIntro ul{font-size:20px;line-height:1.35;max-width:46ch;text-wrap:balance}
 @media (max-width:640px),(max-height:480px){body #gtIntro ul{font-size:17px}}
+/* the two buttons that end a climb, once they've been pressed */
+#pause .go.ask{color:#ffb3ad;border-color:#a8343c}
 /* END V2CSS:flow */
 /* BEGIN V2CSS:light */
 /* END V2CSS:light */
@@ -4459,7 +4461,10 @@ function navArsenal(code){const tiles=[...document.querySelectorAll('#agrid .til
     if(sc<bs){bs=sc;best=b}}
   if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
 function closeArsenal(){const was=!$('#arsenal').hidden;$('#arsenal').hidden=true;if(was&&S.phase==='aim'&&localTurn())act('a',0)}
-function setPause(p){if(!$('#gtPick').hidden)return;{const w=$('#gfxWhy');w.hidden=LIT.ok;if(!LIT.ok)w.textContent='Simple graphics on this device. '+(LIT.why||'No WebGL2')}if(S.phase==='title'||S.phase==='over')return;$('#pFoes').hidden=!(S.cfg&&S.cfg.gaunt&&GT);$('#pRestart').hidden=S.mode==='online';$('#pRestart').textContent=S.cfg.gaunt?'Restart the run':'Restart this battle';$('#pForfeit').hidden=S.mode!=='online';$('#pause').querySelector('h2').textContent=S.mode==='online'?'Match '+fmtCode(NET.code):'Paused';if(S.mode==='online'){$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}return}S.paused=p;$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}}
+/* (24 Dec) leaving a climb ends it for good, so those two buttons ask once more. Opening or closing the menu forgets the first press */
+function sure(b,go){if(!(S.cfg&&S.cfg.gaunt&&GT&&!GT.test&&S.phase!=='over'&&S.phase!=='title')||b.dataset.was){sureNot();go();return}sureNot();b.dataset.was=b.textContent;b.textContent='End the climb? Press again';b.classList.add('ask')}
+function sureNot(){for(const b of document.querySelectorAll('#pause [data-was]')){b.textContent=b.dataset.was;delete b.dataset.was;b.classList.remove('ask')}}
+function setPause(p){if(!$('#gtPick').hidden)return;sureNot();{const w=$('#gfxWhy');w.hidden=LIT.ok;if(!LIT.ok)w.textContent='Simple graphics on this device. '+(LIT.why||'No WebGL2')}if(S.phase==='title'||S.phase==='over')return;$('#pFoes').hidden=!(S.cfg&&S.cfg.gaunt&&GT);$('#pRestart').hidden=S.mode==='online';$('#pRestart').textContent=S.cfg.gaunt?'Restart the run':'Restart this battle';$('#pForfeit').hidden=S.mode!=='online';$('#pause').querySelector('h2').textContent=S.mode==='online'?'Match '+fmtCode(NET.code):'Paused';if(S.mode==='online'){$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}return}S.paused=p;$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}}
 
 /* ================= actions ================= */
 function dropDepth(x,y){let k=0;while(k<300&&!isSolid(x,y+k+1))k++;return k}
@@ -5875,9 +5880,8 @@ const axY=()=>clamp((key('down')?1:0)-(key('up')?1:0)+stick.y,-1,1);
 addEventListener('keydown',e=>{
   if(S.phase==='title'||S.phase==='over'||!$('#gtPick').hidden)return;
   if(e.key==='?'||e.code==='F1'){e.preventDefault();const el=document.getElementById('keyHint');if(el){el.dataset.pin=el.dataset.pin?'':'1';hintFade()}return}
-  if(!$('#relM').hidden&&S.phase!=='title'){if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();$('#relClose').click()}return}
-  if(!$('#glassM').hidden){if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();$('#gmClose').click()}return}
-  if(!$('#keys').hidden){if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();$('#kClose').click()}return}
+  // (24 Dec) whatever window is on top gets the keys: Escape or P closes it, and nothing reaches the battle underneath. An online battle keeps running behind its pause menu, so that counts too
+  {const m=flowTop();if(m&&m.id!=='arsenal'&&m.id!=='end'){if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(m.id==='pause')setPause(false);else{const b=[...m.querySelectorAll('button')].find(q=>/^(Close|Back|Cancel)$/.test(q.textContent.trim()));if(b)b.click()}}return}}
   if(e.code==='KeyR'&&gtKneelGrave()&&localTurn()){e.preventDefault();act('kneel',1);return}
   if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(!$('#arsenal').hidden)closeArsenal();else setPause(!S.paused);return}
   const ka=KEYMAP[e.code];
@@ -5989,11 +5993,11 @@ function roseGeom(){const w=innerWidth,h=innerHeight,land=w>h;
   b.addEventListener('click',e=>{if(ate){e.stopImmediatePropagation();e.preventDefault();ate=false}},true)})();
 $('#aClose').addEventListener('click',closeArsenal);$('#arsenal').addEventListener('click',e=>{if(e.target.id==='arsenal')closeArsenal()});
 $('#pauseBtn').addEventListener('click',()=>setPause(true));$('#pResume').addEventListener('click',()=>setPause(false));
-$('#pRestart').addEventListener('click',()=>{
+$('#pRestart').addEventListener('click',()=>sure($('#pRestart'),()=>{
   if(!S.cfg.gaunt){newGame(S.mode,undefined,S.cfg);return}
   // (24 Dec, Jarred) all or nothing: there's no second go at a floor, only a new run
   const t=GT.test;setPause(false);if(t){Object.assign(GT,structuredClone(GT.entry));gtFloor()}else flowAgain()
-});$('#pQuit').addEventListener('click',quitToTitle);
+}));$('#pQuit').addEventListener('click',()=>sure($('#pQuit'),quitToTitle));
 {const vs=$('#vSfx'),vm=$('#vMus');vs.value=Math.round(VOL.sfx*100);vm.value=Math.round(VOL.mus*100);$('#oSfx').textContent=vs.value+'%';$('#oMus').textContent=vm.value+'%';
   vs.addEventListener('input',()=>{setSfxVol(vs.value/100);$('#oSfx').textContent=vs.value+'%';saveVol()});
   vs.addEventListener('change',()=>sfx('clink'));
@@ -6656,7 +6660,7 @@ function gtCovered(a,t){if(!a)return false;if(!los(a.x,a.y-14,t.x,t.y-12))return
 function gtOathDmg(t,d){const a=S.active,o=GT.oath;if(!o||!a||a.team!==GT.me||t.team!==GT.foe)return d;const w=S.weapon[S.team];
   t.gtBy={w,turn:S.turnN};
   if(o==='abyss')d*=GT_OATHW.abyss.dmg;
-  else if(o==='marksman'&&t.gtMark&&w!=='rail'){d*=GT_OATHW.marksman.blast;t.gtMarkUsed=1}
+  else if(o==='marksman'&&t.gtMark&&w!=='rail'&&(WP[w]||{}).cat!=='Melee'){d*=GT_OATHW.marksman.blast;t.gtMarkUsed=1}
   else if(o==='pyre'&&t.gtBurn>0)d*=GT_OATHW.pyre.burnK;
   else if(o==='breach'&&(w==='frag'||w==='buster')&&gtCovered(a,t))d*=GT_OATHW.breach.dmg;
   else if(o==='rabble'){if(t.gk==='peon')return Math.max(d,t.hp);d*=GT_OATHW.rabble.tough}
@@ -6664,9 +6668,10 @@ function gtOathDmg(t,d){const a=S.active,o=GT.oath;if(!o||!a||a.team!==GT.me||t.
   return Math.max(1,Math.round(d))}
 // how much of the floor's stone is gone (0..1); counted at most once a second
 function gtSolidN(){let n=0;for(let i=0;i<solid.length;i++)if(solid[i])n++;return n}
-function gtRuin(){if(!GT.solid0)return 0;if(GT.ruinAt!==undefined&&time-GT.ruinAt<1)return GT.ruinV;GT.ruinAt=time;GT.ruinV=Math.max(0,1-gtSolidN()/GT.solid0);return GT.ruinV}
-function gtOathExtra(){const r=gtRuin();if(gtOath('ruin'))return r>=GT_OATHW.ruin.t2?2:r>=GT_OATHW.ruin.t1?1:0;if(gtOath('sanctity'))return r<=GT_OATHW.sanctity.max?1:0;return 0}
-function gtOathNote(){const r=gtRuin(),pc=(r*100).toFixed(1)+'%';if(gtOath('ruin'))return`Oath of Ruin · ${pc} of the floor destroyed · +${gtOathExtra()} choice${gtOathExtra()===1?'':'s'}`;
+// (24 Dec) to a tenth of a percent, the figure on screen, so what you read is what you're paid; now: count again, don't use the last second's
+function gtRuin(now){if(!GT.solid0)return 0;if(!now&&GT.ruinAt!==undefined&&time-GT.ruinAt<1)return GT.ruinV;GT.ruinAt=time;GT.ruinV=Math.round(Math.max(0,1-gtSolidN()/GT.solid0)*1000)/1000;return GT.ruinV}
+function gtOathExtra(){const r=gtRuin(true);if(gtOath('ruin'))return r>=GT_OATHW.ruin.t2?2:r>=GT_OATHW.ruin.t1?1:0;if(gtOath('sanctity'))return r<=GT_OATHW.sanctity.max?1:0;return 0}
+function gtOathNote(){const r=gtRuin(true),pc=(r*100).toFixed(1)+'%';if(gtOath('ruin'))return`Oath of Ruin · ${pc} of the floor destroyed · +${gtOathExtra()} choice${gtOathExtra()===1?'':'s'}`;
   if(gtOath('sanctity'))return`Oath of Sanctity · ${pc} destroyed · ${gtOathExtra()?'+1 choice':'no bonus'}`;return''}
 // oath triggers on deaths and drownings
 // a drowning is yours if it happens on your own turn, not in a between-turn event (the Tide's rise, the rush, the Toll)
@@ -8884,7 +8889,7 @@ function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose
   if(!F.sol&&!F.mir&&F.d>=RW.solid){F.sol=1;roseLight(a.team,1,7,t.x,t.y-14)}
   if(t.hp===0&&raw-d>=RW.over&&!F.mir)roseFeat('over',t.x,t.y-14)}
 function roseKill(t,aby){try{roseKill2(t,aby)}finally{voiceKill(t,aby)}}
-function roseKill2(t,aby){if(S.dead&&!aby)S.dead.push(troopers.indexOf(t));/* the sump keeps its own: no Miracle brings back the drowned */const a=S.active;if(!a||!S.rose||a===t||S.phase==='event')return;
+function roseKill2(t,aby){if(S.dead){const i=troopers.indexOf(t);S.dead=S.dead.filter(q=>q!==i);if(!aby)S.dead.push(i)}/* the sump keeps its own: no Miracle brings back the drowned */const a=S.active;if(!a||!S.rose||a===t||S.phase==='event')return;
   if(!foe(a.team,t.team)){if(a.team===t.team&&!HBY&&!(S.feat&&S.feat.n===S.turnN&&S.feat.mir)){t.bySin=1;if(roseOn(a.team)&&S.rose[a.team].length)roseFeat('sin',t.x,t.y-14)}return}
   a.blood=(a.blood||0)|1<<t.team;if(!roseOn(a.team))return;const F=roseTally(),x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12);F.k++;
   if(F.mir)return;// a Miracle doesn't pay for the next one
@@ -8910,7 +8915,7 @@ function amenStep(p){if(p.am!==0)return;const q=amenIn(p);
 function amenLate(p,dt){if(p.am!==-2)return;p.amL-=dt;if(press.has('fire')){p.am=-1;V2R.amen={x:p.x,y:p.y,t:0,ok:0,late:1}}else if(p.amL<=0)p.am=-1}
 
 /* ---- Consecrate: spend four panes on this turn's shot ---- */
-const consCan=()=>{const t=S.active;return!!(t&&t.alive&&S.phase==='aim'&&!S.fired&&!S.charging&&!S.cons&&roseOn(S.team)&&S.rose[S.team].length>=RW.cons.cost&&curW().id!=='miracle')};
+const consCan=()=>{const t=S.active;return!!(t&&t.alive&&S.phase==='aim'&&!S.fired&&!S.charging&&!consOn()&&roseOn(S.team)&&S.rose[S.team].length>=RW.cons.cost&&curW().id!=='miracle')};
 function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;R.splice(Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),RW.cons.cost);S.cons=S.turnN||1;voice('cons',t);V2R.brk.push({n:RW.cons.cost,team:S.team});V2R.key=null;
   flashes.push({x:t.x,y:t.y-14,r:60,c:[255,216,120],life:.45,max:.45,i:.8});for(let i=0;i<14;i++)parts.push({k:'mote',x:t.x+rnd(-9,9),y:t.y-rnd(2,30),vx:rnd(-14,14),vy:rnd(-60,-14),life:rnd(.5,1.1),max:1.1,col:i%2?'#ffd84a':'#fff6dc'});sfx('relbell');return true}
 const consOn=()=>!!S.cons&&S.cons===(S.turnN||1);
@@ -8997,7 +9002,7 @@ function rosePaint(cv,lit,wave,dead){const N=cv.width,M=roseMap(N),g=cv.getConte
   const fe=document.createElement('div');fe.id='feats';fe.setAttribute('aria-live','polite');document.body.append(fe);
   const ov=document.createElement('canvas');ov.id='glassFx';ov.hidden=true;document.body.append(ov);V2R.cv=cv;V2R.ov=ov;V2R.glow=gl;V2R.cue=cue;V2R.fe=fe;
   const go=e=>{e.stopPropagation();if(roseFull(S.team)&&canPick()&&localTurn()){initAudio();act('w','miracle')}};cv.addEventListener('click',go);cue.addEventListener('click',go);
-  addEventListener('keydown',e=>{if(e.code==='KeyG'&&!S.paused&&$('#arsenal').hidden&&$('#gtPick').hidden&&consCan()&&!isCPU()&&localTurn()){e.preventDefault();act('cons',1);return}
+  addEventListener('keydown',e=>{if(e.code==='KeyG'&&!S.paused&&!flowTop()&&$('#arsenal').hidden&&$('#gtPick').hidden&&consCan()&&!isCPU()&&localTurn()){e.preventDefault();act('cons',1);return}
     if(e.code==='KeyR'&&S.phase==='aim'&&!S.paused&&$('#arsenal').hidden&&$('#gtPick').hidden&&!(typeof gtKneelGrave==='function'&&gtKneelGrave())&&roseFull(S.team)&&canPick()&&localTurn()){e.preventDefault();act('w','miracle')}})}
 const roseView=()=>S.cfg&&S.cfg.gaunt&&GT?GT.me:S.team;
 function roseHudAt(){const r=V2R.cv.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width]}
@@ -10762,7 +10767,7 @@ const RUNX={found:[],t:0,el:null};
 /* one call a frame, from roseFrame: shows a Relic you've just earned */
 function runFrame(dt){if(RUNX.el){RUNX.t-=dt;if(RUNX.t<=0){RUNX.el.remove();RUNX.el=null}return}if(!RUNX.found.length||S.phase==='title')return;const id=RUNX.found.shift(),R=RELICS[id],e=document.createElement('div');e.id='relFound';e.append(relIcon(id,3));const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.textContent=R.n;p.textContent=R.deed+'. It can turn up on the climb from now on.';d.append(b,p);e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;sfx('assemble')}
 /* hooks */
-function runFloor(){GT.fl={forge:0,first:0,saved:0};if(relHas('halo')){const R=S.rose[GT.me];while(R.length<RELW.halo)R.push(8)}if(relHas('rope'))gtAdd('bell',RELW.ropes);}
+function runFloor(){GT.fl={forge:0,first:0,saved:0};if(relHas('halo')){const R=S.rose[GT.me];while(R.length<RELW.halo)R.push(8)}if(relHas('rope')){const A=S.ammo[GT.me];A.bell=(A.bell||0)+RELW.ropes}/* straight into hand: what the squad carries has been dealt out by now */}
 function runWind(){if(!relHas('vane')||S.team!==GT.me||!S.active)return;const f=troopers.filter(o=>o.alive&&o.team===GT.foe&&!(o.gin<1)).sort((a,b)=>Math.abs(a.x-S.active.x)-Math.abs(b.x-S.active.x))[0];if(f)S.wind=Math.abs(S.wind)*(Math.sign(f.x-S.active.x)||1)}
 function runClear(){return relHas('hourglass')&&S.team===GT.me&&S.feat&&S.feat.n===S.turnN&&S.feat.k>0?RELW.clear:0}
 function runAshore(t){if(relOn()&&t.team===GT.me&&!S.esc)deed('ashore')}
@@ -10770,11 +10775,11 @@ function runAshore(t){if(relOn()&&t.team===GT.me&&!S.esc)deed('ashore')}
 function runFall(t,d){if(!relOn()||t.team!==GT.me||S.esc)return d;if(!relHas('tooth')){if(d>0&&t.hp>d)deed('fall');return d}for(const o of troopers)if(o.alive&&o.team===GT.foe&&!(o.gin<1)&&Math.abs(o.x-t.x)<26&&Math.abs(o.y-t.y)<22){hurt(o,RELW.tooth);shove(o,Math.sign(o.x-t.x||1)*180,-140)}parts.push({k:'ring',x:t.x,y:t.y-2,vx:0,vy:0,life:.35,max:.35,r:34,col:[226,190,120]});shake=Math.min(12,shake+4);return 0}
 function runDmg(t,d){const a=S.active;if(!relOn()||!a||a.team!==GT.me||t.team!==GT.foe||!GT.fl)return d;if(relHas('first')&&!GT.fl.first&&d>=4){GT.fl.first=1;d=Math.min(d+RELW.firstMax,Math.round(d*RELW.firstK));texts.push({x:t.x,y:t.y-62,txt:'First Blood',life:1.6,col:'#e6d3a0',small:true})}
   if(relHas('nail')){const n=troopers.filter(o=>o.team===GT.me&&!o.alive&&!o.bySin).length;if(n)d=Math.round(d*(1+RELW.nail*Math.min(3,n)))}return d}
-function runDrown(t){if(!relOn())return;facDrown(t);if(t.team===GT.me){deed('lost');return}if(S.active&&S.active.team===GT.me)deed('drown');if(!relHas('bell')||!S.active||S.active.team!==GT.me)return;let n=0;
+function runDrown(t){if(!relOn())return;facDrown(t);if(t.team===GT.me){deed('lost');return}foeDown(t);if(S.active&&S.active.team===GT.me)deed('drown');if(!relHas('bell')||!S.active||S.active.team!==GT.me)return;let n=0;
   for(const o of troopers)if(o.alive&&o!==t&&o.team===GT.foe&&!o.warden&&!(o.gin<1)&&Math.hypot(o.x-t.x,o.y-t.y)<RELW.tollR){o.stag=true;n++}parts.push({k:'ring',x:t.x,y:Math.min(t.y,sump-6),vx:0,vy:0,life:.8,max:.8,r:RELW.tollR,col:[226,190,120]});if(n)texts.push({x:clamp(t.x,40,W-40),y:sump-62,txt:'The bell tolls',life:1.8,col:'#e6d3a0',small:true});sfx('relbell')}
 /* true if the Charter pulls them out: called before a drowning or a fall out of the world is final */
 function runSave(t){if(!relHas('charter')||!GT.fl||GT.fl.saved||t.team!==GT.me||t.hp<=0||S.esc)return false;let best=null,bd=1e9;for(let q=0;q<W;q+=12){for(const s of[-1,1]){const x=clamp(t.x+s*q,14,W-14),y=stands(x,60,sump-12|0).pop();if(y===undefined)continue;const d=Math.abs(x-t.x)+Math.abs(y-sump)*.4;if(d<bd){bd=d;best=[x,y]}}if(best&&q>bd)break}
-  if(!best)return false;GT.fl.saved=1;t.hp=Math.min(t.hp,RELW.charterHp);[t.x,t.y]=best;t.vx=t.vy=0;t.air=t.wet=t.skid=t.knocked=false;t.rope=t.haul=null;t.breath=0;bubbles(t.x,t.y,10);texts.push({x:t.x,y:t.y-44,txt:t.name+' crawls out',life:2.4,col:'#e6d3a0',small:true});sfx('splash');if(t===S.active&&S.phase==='aim')S.phase='end';return true}
+  if(!best)return false;GT.fl.saved=1;t.hp=RELW.charterHp;[t.x,t.y]=best;t.vx=t.vy=0;t.air=t.wet=t.skid=t.knocked=false;t.rope=t.haul=null;t.breath=0;bubbles(t.x,t.y,10);texts.push({x:t.x,y:t.y-44,txt:t.name+' crawls out',life:2.4,col:'#e6d3a0',small:true});sfx('splash');if(t===S.active&&S.phase==='aim')S.phase='end';return true}
 function runBlast(x,y){if(!relHas('censer')||!S.active||S.active.team!==GT.me)return;for(let i=0;i<RELW.censer;i++)fires.push({x:x+rnd(-26,26),y:y-rnd(4,18),vy:-rnd(20,90),air:true,life:rnd(6,9),tick:rnd(0,.5)})}
 function runCrate(t){if(!relHas('tithe')||!t||t.team!==GT.me)return;RUNX.tithe=1;try{roseLight(GT.me,RELW.tithePanes,8,t.x,t.y-14)}finally{RUNX.tithe=0}t.hp=Math.max(t.hp,Math.min(Math.max(100,t.gtMax||0),t.hp+RELW.titheHeal));texts.push({x:t.x,y:t.y-38,txt:'+'+RELW.titheHeal,life:1.5,col:'#a0ff46'})}
 /* a brilliant turn pays: the first turn in a run that lights five panes drops a Forge crate where it happened */
@@ -12918,7 +12923,9 @@ function clearNet(){try{localStorage.removeItem('gs-online')}catch(e){}}
 function becomeActor(k){NET.role='act';if(k>0){document.title='\u25CF Your turn \u00B7 Grimspire';try{navigator.vibrate&&navigator.vibrate([90,60,90])}catch(e){}}NET.k=k;NET.step=0;NET.rec=[];NET.last=null;NET.sentTo=0;NET.chunkI=0;NET.handover=false;
   NET.att=Math.floor(RR()*1e9).toString(36);NET.qd=new Set();if(NET.unC){NET.unC();NET.unC=null}LH.clear();LP.clear();LA.length=0;
   BE.update(NET.code,{att:NET.att,actor:NET.me,turnK:k}).catch(e=>netMsg('Connection problem: '+e.message))}
-function becomeWatcher(k){NET.role='watch';document.title=TITLE0;NET.k=k;NET.step=0;NET.avail=0;NET.final=null;NET.ent=new Map();NET.H=0;NET.SX=0;NET.SY=0;NET.skip=false;NET.chunkAtt=null;
+function becomeWatcher(k){NET.role='watch';document.title=TITLE0;NET.k=k;NET.step=0;NET.avail=0;NET.final=null;NET.ent=new Map();NET.H=0;NET.SX=0;NET.SY=0;NET.skip=false;NET.chunkAtt=null;NET.lag=0;
+  // which attempt at this turn to follow. The match only names the turn being played now, so one that names another turn says nothing about this one
+  NET.matchAtt=NET.match&&NET.match.turnK===k&&NET.match.att||'';
   NET.base=snapState();if(NET.unC)NET.unC();NET.unC=BE.watchChunks(NET.code,k,netOnChunks)}
 function netOnChunks(list){if(NET.role!=='watch')return;
   const att=NET.matchAtt;if(!att)return;
@@ -12927,13 +12934,14 @@ function netOnChunks(list){if(NET.role!=='watch')return;
   for(const c of list){if(c.att!==att)continue;for(const e of JSON.parse(c.e))NET.ent.set(e[0],e);NET.avail=Math.max(NET.avail,c.to);if(c.fin!=null)NET.final=c.fin}}
 function netOnMatch(d){NET.match=d;
   if(NET.started&&(d.round||0)>(NET.round||0)&&d.status==='playing'){NET.role=null;if(NET.unC){NET.unC();NET.unC=null}startOnline(NET.code,NET.me,d);return}
-  if(d.att!==NET.matchAtt){NET.matchAtt=d.att||'';if(NET.role==='watch'&&NET.unC){NET.unC();NET.unC=BE.watchChunks(NET.code,NET.k,netOnChunks)}}
+  /* (24 Dec) an empty one means the turn is over, and its last message may still be on its way: keep listening for it */if(d.att&&d.turnK===NET.k&&d.att!==NET.matchAtt){NET.matchAtt=d.att;if(NET.role==='watch'&&NET.unC){NET.unC();NET.unC=BE.watchChunks(NET.code,NET.k,netOnChunks)}}
   if(d.snapK!=null&&d.snapK>NET.snapK){NET.snap=d.snap;NET.snapK=d.snapK}}
 function netFlush(fin){const c={k:NET.k,att:NET.att,i:NET.chunkI++,from:NET.sentTo,to:NET.step,e:JSON.stringify(NET.rec),fin:fin?NET.step:null};
   NET.rec=[];NET.sentTo=NET.step;BE.addChunk(NET.code,c).catch(e=>netMsg('Connection problem: '+e.message))}
 function netHandover(over){netFlush(true);const snap=snapState();
   BE.update(NET.code,{snap,snapK:NET.k,turnK:NET.k+1,actor:S.team,att:'',status:over?'over':'playing'}).catch(e=>netMsg('Connection problem: '+e.message));
   NET.snapK=NET.k;if(NET.leaving){NET.leaving=false;clearNet();netLeave();quitToTitle();return}if(over){NET.role='done';clearNet();return}becomeWatcher(NET.k+1)}
+const NETLAG=300;// ticks to wait for a turn's last message once its result is in (5 s)
 function netTick(){
   if(NET.role==='act'){for(const g of(NET.match&&NET.match.gone)||[])if(!S.gone.includes(g)&&!NET.qd.has(g)){NET.qd.add(g);act('q',g)}
     const f=localFrame(),[h,p,sx,sy,acts]=f,l=NET.last;
@@ -12948,8 +12956,10 @@ function netTick(){
     while(NET.pace>=1){NET.pace--;if(NET.step>=NET.avail)break;
       const e=NET.ent.get(NET.step);let p=0,acts=[];if(e){NET.H=e[1];p=e[2];NET.SX=e[3];NET.SY=e[4];acts=e[5]}
       simStep([NET.H,p,NET.SX,NET.SY,acts]);NET.step++}
+    // the turn's result is in and its last message never came: don't wait for ever, go to the result
+    if(NET.final==null&&NET.snapK>=NET.k&&NET.step>=NET.avail){if(++NET.lag>NETLAG)NET.final=NET.step}else NET.lag=0;
     if(NET.final!=null&&NET.step>=NET.final&&NET.snapK>=NET.k){
-      NET.skip=false;const pre=stateHash();loadState(NET.snap);NET.log.push([NET.k,pre,stateHash(),NET.step]);if(S.phase!=='over'){if(S.team===NET.me)becomeActor(NET.k+1);else becomeWatcher(NET.k+1)}}
+      NET.skip=false;const pre=stateHash();loadState(NET.snap);NET.log.push([NET.k,pre,stateHash(),NET.step]);/* the result can be from a later turn than the one we were watching: carry on from there */const k=NET.snapK+1;if(S.phase!=='over'){if(S.team===NET.me)becomeActor(k);else becomeWatcher(k)}}
     return}
   localFrame()}
 function netMaxSteps(){return S.mode==='online'&&NET.role==='watch'&&NET.skip?600:5}
@@ -12958,7 +12968,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=205;// bump on every release that changes the sim
+const GV=206;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -13036,7 +13046,7 @@ function devInfo(){const u=navigator.userAgent,sm=Math.min(screen.width,screen.h
   return`${kind} · ${os} ${br} · ${innerWidth}×${innerHeight}${innerWidth>innerHeight?' landscape':' portrait'}`}
 function drawRep(){segBtns($('#rKind'),['Bug','Controls','Idea','Balance'],RP.kind,v=>{RP.kind=v;drawRep()})}
 function openRep(){$('#rep').hidden=false;$('#rMsg').textContent='';try{$('#rWho').value=localStorage.getItem('gs-who')||''}catch(e){}drawRep();setTimeout(()=>$('#rTi').focus(),0)}
-for(const id of['#rWho','#rTi','#rBo'])$(id).addEventListener('keydown',e=>e.stopPropagation());
+for(const id of['#rWho','#rTi','#rBo'])$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Escape'){e.preventDefault();$('#rClose').click()}});
 $('#rClose').addEventListener('click',()=>{$('#rep').hidden=true});
 $('#goReport').addEventListener('click',openRep);$('#pReport').addEventListener('click',openRep);
 $('#rSend').addEventListener('click',async()=>{const title=$('#rTi').value.trim(),body=$('#rBo').value.trim(),who=$('#rWho').value.trim().slice(0,40);

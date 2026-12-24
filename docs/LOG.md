@@ -6,6 +6,22 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-24 · Claude · GPT's first list of bugs, all confirmed and fixed (GV 206)
+
+- **Jarred** passed on GPT's list and asked if I agree. Every one reproduced on the live build (GV 205) before it was touched. `tools/test/reported.py` plays each one out; run it on an old `index.html` to watch them fail.
+- **Consecrate** works every turn again. The flag from the first use was never cleared, for either squad.
+- **Online softlock:** the end of a turn sends its last message and its result separately. If the result landed first, the next player stopped listening and watched for ever. They keep listening now, and if the message never comes they move on to the result after five seconds. Two more found in the same code: with three or more players, someone slow to finish watching could get stuck or pick up at the wrong turn.
+- **Bellringer's Rope** puts its two bells in hand on that floor. They were going into a bag that had already been dealt out.
+- **Keys and windows:** whatever window is on top gets the keys, Escape or P closes it, and nothing reaches the battle underneath. Online, where the battle doesn't pause, the pause menu let them through too (Enter jumped).
+- **Back to title** and **Restart the run** ask once more on a climb.
+- **The drowned stay drowned:** someone who fell, was brought back and then drowned can't be raised by the Miracle.
+- **Enemies tab** counts Risen who drown or fall out of the world.
+- **Oaths:** the Marksman's bonus is for shells and grenades, not fists or blades. Ruin and Sanctity use the figure on screen, so exactly 2.5% pays, and they count again at the end so the last blast is in.
+- **Sump Charter** always brings them back on 15.
+- **Checked:** `reported.py` (20), `netplay.py` normal, `late` and `lost`, `v2det.py`, `ascent.py`, `risen.py`, `guillotine.py`. The three-player case is tested on one machine, not with three real people.
+
+---
+
 ## 2026-12-24 · Claude · Back to brick, and set pieces missing their insides on the first battle (no GV change)
 
 - **Jarred:** ground back to brick for the moment. The rock still has rough edges, and the brick worked.

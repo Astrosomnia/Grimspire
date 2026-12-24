@@ -1,10 +1,12 @@
 """Two devices play a real online match against each other through the game's own local stand-in (?mock=1, nothing leaves the
 machine): the lobby, turns, a Miracle, hand-overs. After every hand-over both must hold the same battle, and the watcher's own
-replay must already agree with the state it is then sent. Run: python3 tools/test/netplay.py [turns] [seed: 40 is the Saint, 32 the Nave]"""
+replay must already agree with the state it is then sent. Run: python3 tools/test/netplay.py [turns] [seed: 40 is the Saint, 32 the Nave, 0 any] [late | lost]
+late: every turn's last message arrives after its result, which used to leave the next player watching for ever. lost: it never arrives"""
 import sys,json,time;sys.path.insert(0,__file__.rsplit('/',1)[0])
 from gs import G
 N=int(sys.argv[1]) if len(sys.argv)>1 else 8
-SEED=sys.argv[2] if len(sys.argv)>2 else ''
+SEED=sys.argv[2] if len(sys.argv)>2 and sys.argv[2]!='0' else ''
+LAG=sys.argv[3] if len(sys.argv)>3 else ''
 F='''([n,ms])=>{for(let i=0;i<n;i++){const q=window.__raf;window.__raf=[];window.__now+=ms;for(const f of q)f(window.__now)}}'''
 with G(520,340,hash='?mock=1') as g:
     a=g.p;a.evaluate("sessionStorage.setItem('gsuid','devA')")
@@ -18,6 +20,8 @@ with G(520,340,hash='?mock=1') as g:
             a.wait_for_timeout(15)
     if SEED:
         for p in(a,b):ev(p,'{const n=newGame;newGame=(m,s,c)=>n(m,m==="online"?%s:s,c)}'%SEED)
+    if LAG:
+        for p in(a,b):ev(p,"{const f=BE.addChunk;BE.addChunk=function(c,x){if(x.fin==null)return f.call(this,c,x);%s;return Promise.resolve()}}"%("setTimeout(()=>f.call(this,c,x),120)" if LAG=='late' else "''"))
     run();ev(a,"$('#goNet').click()");ev(b,"$('#goNet').click()");run()
     ev(a,"$('#nCreate').click()");a.wait_for_timeout(400);run(3)
     code=ev(a,"NET.code||(Object.keys(localStorage).filter(k=>k.startsWith('gsm:m:')).pop()||'').slice(6)");print('code',code)
@@ -47,6 +51,7 @@ with G(520,340,hash='?mock=1') as g:
             print('FAIL no hand-over after turn',q+1,[ev(z,"JSON.stringify([NET.role,NET.k,S.phase,S.team,S.turnN,NET.step,NET.avail,NET.final,projs.length,!!S.mir,S.wait,S.ev&&S.ev.k,S.deathCd])") for z in(a,b)]);same=False;break
         ha,hb=ev(a,ST),ev(b,ST);log=[json.loads(ev(z,"JSON.stringify(NET.log.slice(-1)[0]||null)")) for z in(a,b)]
         w=[l for l in log if l and l[0]==ev(a,"NET.k")-1];drift=[l for l in w if l[1]!=l[2]]
+        if LAG=='lost':drift=[]# the end of the turn never came, so the watcher takes the result as sent
         if ev(p,"S.phase==='over'"):# the winning turn: no hand-over, so both must reach the same ending by themselves
             for _ in range(300):
                 if all(ev(z,"S.phase==='over'") for z in(a,b)):break
@@ -55,6 +60,6 @@ with G(520,340,hash='?mock=1') as g:
             print('PASS' if ok else 'FAIL','turn',q+1,who,'ended the battle; both saw the same ending' if ok else e,flush=True);break
         # the fair moment to compare is the hand-over itself: what the watcher worked out against what it is then sent
         cmp=[c for z in(a,b) for c in json.loads(ev(z,"JSON.stringify(__cmp.splice(0))"))]
-        ok=len(cmp)>=1 and all(all(c[1:]) for c in cmp) and bool(w) and not drift;# (two when a trooper loses their turn at once)same&=ok
+        ok=len(cmp)>=1 and (LAG=='lost' or all(all(c[1:]) for c in cmp)) and bool(w) and not drift;# (two when a trooper loses their turn at once)same&=ok
         print('PASS' if ok else 'FAIL','turn',q+1,who,'Miracle' if cast else 'shot','panes, dice, turn, water, squads',[c[1:] for c in cmp],'' if json.loads(ha)[0]==json.loads(hb)[0] else 'sampled apart: '+str([ev(z,"JSON.stringify([S.phase,NET.role,NET.step])") for z in(a,b)]),'replay agreed' if w and not drift else 'replay drifted' if drift else 'no replay log','%ds'%(time.time()-t0),flush=True)
     print('Miracles cast',casts);same&=casts>0;print(g.err[:4]);sys.exit(0 if same and not g.err else 1)
