@@ -154,7 +154,7 @@ void main(){
 }`}
 // the backdrop: sky, lightning, the three bands of the city with their haze and water. Alpha is open sky (for the shafts and the glow over the water).
 function v2FsBack(){return v2Glsl()+`
-uniform sampler2D uSky,uN,uB0,uB1,uB2,uFx;uniform vec2 uRes,uCam,uMx;uniform float uScale,uT,uSt,uFxOn;
+uniform sampler2D uSky,uN,uB0,uB1,uB2,uFx;uniform vec2 uRes,uCam,uMx;uniform float uScale,uT,uSt,uFxOn,uCx;
 uniform vec4 uBd[3];uniform vec4 uBk[3];uniform vec3 uStone[3],uMist[3];uniform vec4 uBeam[2];
 uniform sampler2D uSolid;uniform vec2 WH;uniform vec3 uSea,uLt,uWarm,uCool,uCS,uCLt,uFlC,uHz;uniform vec4 uMi;uniform vec4 uFl;uniform vec4 uEx;
 out vec4 o;
@@ -162,7 +162,7 @@ vec4 N(vec2 p){return textureLod(uN,p,0.);}
 vec4 plate(sampler2D t,vec2 px,float H,float ppt){vec2 ip=floor(px),f=px-ip;f=clamp((f-.5)*max(ppt,1.)+.5,0.,1.);vec2 ts=vec2(textureSize(t,0));
   return textureLod(t,(ip+f)/ts,max(0.,-log2(ppt)));}
 void band(inout vec3 c,inout float open,sampler2D t,int i,vec2 w,vec2 sp){
-  float fi=float(i);vec4 B=uBd[i],K=uBk[i];float v=w.y-B.x,X=w.x-uCam.x*(1.-B.y);
+  float fi=float(i);vec4 B=uBd[i],K=uBk[i];float v=w.y-B.x,X=w.x-uCx*(1.-B.y);
   // light lying on the water behind this band
   c+=uMist[i]*K.w*smoothstep(-240.,-40.,v)*(1.-smoothstep(-40.,40.,v));
   float wt=smoothstep(-3.,26.,v);if(v>-3.){vec3 far=mix(uMist[i]*.5,uSea,smoothstep(0.,34.,v));c=mix(c,far,wt);open=mix(open,.25,wt);}
@@ -201,7 +201,7 @@ void main(){
   if(uFxOn>.5){vec4 f=textureLod(uFx,sp,0.);c=mix(c,f.rgb,f.a);}
   c+=uHz*exp(-abs(w.y-uBd[0].x+30.)/60.)*.5;
   band(c,open,uB0,0,w,sp);beams(c,w,cl);
-  if(uEx.z>0.){for(int i=0;i<4;i++){float f=float(i);float X=w.x-uCam.x*(1.-uBd[1].y)-(h1(vec2(f,uEx.w))*.9+f)*420.;float dy=w.y-uBd[1].x+18.;float s=26.+34.*h1(vec2(f,uEx.w+2.));float fl=.82+.1*sin(uT*2.1+f*2.)+.08*sin(uT*5.3+f*4.);
+  if(uEx.z>0.){for(int i=0;i<4;i++){float f=float(i);float X=w.x-uCx*(1.-uBd[1].y)-(h1(vec2(f,uEx.w))*.9+f)*420.;float dy=w.y-uBd[1].x+18.;float s=26.+34.*h1(vec2(f,uEx.w+2.));float fl=.82+.1*sin(uT*2.1+f*2.)+.08*sin(uT*5.3+f*4.);
       float up=dy<0.?dy/(s*2.4):dy/s;c+=vec3(1.,.42,.10)*exp(-(X*X)/(s*s*3.)-up*up)*fl*uEx.z*.8+vec3(1.,.72,.3)*exp(-(X*X)/(s*s*.22)-up*up*7.)*fl*uEx.z*.6;}}
   band(c,open,uB1,1,w,sp);band(c,open,uB2,2,w,sp);
   o=vec4(enc(c),open);
@@ -311,12 +311,18 @@ function v2Pace(L){if(V2.quality!==undefined){if(L.q!==V2.quality)v2Quality(L,V2
   const P=L.pace||(L.pace=[]);P.push(d);if(P.length<90)return;const s=P.slice().sort((a,b)=>a-b),mid=s[45];P.length=0;
   if(L.was){if(mid>L.was.mid*.92)L.dud=(L.dud||0)+1;else L.dud=0;if(L.dud>=2){v2Quality(L,L.was.q0);L.held=true;return}}
   if(mid>21&&L.q<5&&liteForce()>=0){L.was={mid,q0:L.dud?L.was.q0:L.q};v2Quality(L,L.q+1)}else L.was=null}
+/* (24 Dec, Jarred: zooming made the birds and barges slide about) One rule for everything behind the battlefield: it's placed from the middle
+   of the view, so zooming opens it out from there and nothing slides sideways. It used to be placed from the top left corner.
+   Birds and barges are on the furthest skyline band's own plane, across and up, so they never move against the roofs they fly behind. */
+const skyMid=()=>cam.x+cw/scale/2;
+function skyPut(s,shx,shy){const P=V2_BANDS[0].par;ctx.setTransform(s*scale,0,0,s*scale,(cw/2-skyMid()*P*scale+shx*P)*s,(-cam.y*scale+shy)*s)}
+const skySees=(x,r)=>Math.abs(x-skyMid()*V2_BANDS[0].par)<cw/scale/2+r;
 // The sky lift. Replaces the 2D skyline: only the far war and the ships are still drawn on a canvas, small, and uploaded only when there is something in the air.
 function v2Backdrop(dt,shx,shy){const L=LIT.v2;if(!L||!L.P&&!L.lite)return false;v2MoodTick(L);if(!L.lite)v2Bands(L);v2Pace(L);
   const f=L.fxc||(L.fxc=mk(1,1)),k=.5,w=Math.max(1,Math.round(cw*k)),h=Math.max(1,Math.round(ch*k)),old=ctx;if(f.width!==w||f.height!==h){f.width=w;f.height=h;L.fxOn=true}
-  const busy=far.b.some(b=>b.age+dt>=0)||sky.ships.some(s=>{const x=(s.x-cam.x*(s.d?.28:.12))*scale;return x>-60&&x<cw+60});
-  const g=f.getContext('2d');if(L.fxOn){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h)}
-  ctx=g;try{ctx.setTransform(k,0,0,k,0,0);farWar(dt);for(const d of[0,1]){const par=d?.28:.12;ctx.setTransform(k*scale,0,0,k*scale,(-cam.x*par*scale+shx*par)*k,(-cam.y*par*scale+shy*par)*k);skyShips(d?0:dt,d)}}finally{ctx=old}
+  const busy=far.b.some(b=>b.age+dt>=0)||sky.ships.some(s=>skySees(s.x,60))||DR.birds.some(b=>skySees(b.x,90));
+  const g=f.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);
+  ctx=g;try{ctx.setTransform(k,0,0,k,0,0);farWar(dt);for(const d of[0,1]){skyPut(k,shx,shy);skyShips(d?0:dt,d)}}finally{ctx=old}
   L.fxNew=busy||L.fxOn;L.fxOn=busy;
   // another module can paint over the finished sky at full size: V2.skyHook=(ctx,shx,shy)=>...
   if(typeof V2.skyHook==='function'){ctx.setTransform(DPR,0,0,DPR,0,0);V2.skyHook(ctx,shx,shy);litGrab(LIT.bg.fx);L.hook=true}else L.hook=false;
@@ -331,23 +337,23 @@ function v2Passes(gw,gh,k,cx,cy){const L=LIT.v2;if(!L||!L.m)return;const gl=LIT.
   if(L.mlNew){L.mlNew=false;litDerive(null)}
   const fl=v2Flash(L),hz=bandHz(),hyR=((hz-V2_BANDS[0].hor)-cy)*k;// the far waterline, in pixels down the screen
   const st=Math.max(2,Math.round(gw/cw*(cw>=1900?3:2)));L.st=st;const sw=Math.ceil(gw/st),sh=Math.ceil(gh/st),port=ch>cw?1:0;
-  const mr=m.moon.r*Math.min(gw,gh)*(port?1.12:1),mxp=L.mx*gw-(cx-W/2)*.012*k,myp=(m.moon.y+port*.03)*gh-(cy-hz+430)*.012*k;L.mp=[mxp/gw,1-myp/gh];
+  const mr=m.moon.r*Math.min(gw,gh)*(port?1.12:1),zx=cx+gw/k/2,zy=cy+gh/k/2,kb=baseScale*gw/cw,/* the middle of the view, and the zoom it starts at: the sky itself doesn't zoom */mxp=L.mx*gw-(zx-W/2)*.012*kb,myp=(m.moon.y+port*.03)*gh-(zy-hz+230)*.012*kb;L.mp=[mxp/gw,1-myp/gh];
   const moved=Math.abs(cx-L.cx)*k>.12||Math.abs(cy-L.cy)*k>.12||L.k0!==k,rt=v2NeedRT(L,'rt',gw,gh,false),sr=v2NeedRT(L,'srt',sw,sh,true);
   L.fr++;const old=L.fr-(L.bfr||-99),need=moved||L.fresh||fl[0]>0||L.fl0>0||old>=(L.q>1?6:3)||(L.fxNew&&old>=2)||L.gw!==gw;
-  const skyMove=Math.abs(cx-(L.scx??1e9))*k*.05>st*.5||Math.abs(cy-(L.scy??1e9))*k*.05>st*.5||Math.abs(hyR-(L.shy??1e9))>st*1.5;
-  if(need&&(L.fresh||skyMove||L.gw!==gw||Math.abs(time-L.t)>(L.q>1?.16:.08)||L.fr<3)){L.t=time;L.scx=cx;L.scy=cy;L.shy=hyR;
-    const p=P.sky;gl.useProgram(p.p);litBind(p,'uN',0,L.noise);v2U(p,'uR',[sw,sh]);v2U(p,'uT',time);v2U(p,'uP',[cx*k*.045/gh,cy*k*.03/gh]);v2U(p,'uHy',clamp(hyR/st,sh*.3,sh*1.5));v2U(p,'uTilt',L.tilt);
+  const skyMove=Math.abs(zx-(L.scx??1e9))*kb*.05>st*.5||Math.abs(zy-(L.scy??1e9))*kb*.05>st*.5||Math.abs(hyR-(L.shy??1e9))>st*1.5;
+  if(need&&(L.fresh||skyMove||L.gw!==gw||Math.abs(time-L.t)>(L.q>1?.16:.08)||L.fr<3)){L.t=time;L.scx=zx;L.scy=zy;L.shy=hyR;
+    const p=P.sky;gl.useProgram(p.p);litBind(p,'uN',0,L.noise);v2U(p,'uR',[sw,sh]);v2U(p,'uT',time);v2U(p,'uP',[zx*kb*.045/gh,zy*kb*.03/gh]);v2U(p,'uHy',clamp(hyR/st,sh*.3,sh*1.5));v2U(p,'uTilt',L.tilt);
     v2U(p,'uS0',m.sky[0]);v2U(p,'uS1',m.sky[1]);v2U(p,'uS2',m.sky[2]);v2U(p,'uGlow',m.glow);v2U(p,'uSk',[m.skyK[0],m.skyK[1],m.glowK,0]);
     v2U(p,'uMoon',[Math.round(mxp/st)+.5,Math.round(myp/st)+.5,mr/st,m.moon.k]);v2U(p,'uHi',m.moonHi);v2U(p,'uLo',m.moonLo);v2U(p,'uCor',m.corona);v2U(p,'uLt',m.light);
     v2U(p,'uCl',[m.cloud.cover,m.cloud.dens,m.cloud.speed,m.cloud.scale]);v2U(p,'uCx',[m.stars,m.aurora,m.cloud.low,.55*m.moon.r/.098]);v2U(p,'uCD',m.cloudD);v2U(p,'uCL',m.cloudL);litQuad(sr)}
   if(need){L.bfr=L.fr;L.cx=cx;L.cy=cy;L.k0=k;L.gw=gw;L.fresh=false;L.fl0=fl[0];const p=P.back;gl.useProgram(p.p);litBind(p,'uSky',0,sr.t);litBind(p,'uN',1,L.noise);for(let i=0;i<3;i++)litBind(p,'uB'+i,2+i,L.bt[i]);
     if(L.fxNew&&!L.hook){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,LIT.bg.fx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,L.fxc)}litBind(p,'uFx',5,LIT.bg.fx);v2U(p,'uFxOn',L.fxOn||L.hook?1:0);
-    v2U(p,'uRes',[gw,gh]);v2U(p,'uCam',[cx,cy]);v2U(p,'uScale',k);v2U(p,'uT',time);v2U(p,'uSt',st);v2U(p,'uMx',[mxp/gw,0]);
+    v2U(p,'uRes',[gw,gh]);v2U(p,'uCam',[cx,cy]);v2U(p,'uCx',zx);v2U(p,'uScale',k);v2U(p,'uT',time);v2U(p,'uSt',st);v2U(p,'uMx',[mxp/gw,0]);
     const bd=[],bk=[];V2_BANDS.forEach((B,i)=>{bd.push(hz-B.hor,B.par,PX*B.z,B.rows);bk.push(m.fog[i],m.win[i],m.mistA[i],[0,.26,.17][i])});v2U(p,'uBd',bd);v2U(p,'uBk',bk);
     gl.uniform3fv(p.u.uStone,m.stone.flat());gl.uniform3fv(p.u.uMist,m.mist.flat());
     v2U(p,'uSea',m.sea);v2U(p,'uLt',v2Mul(m.light,m.lightK));v2U(p,'uWarm',m.warm);v2U(p,'uCool',m.cool);v2U(p,'uCS',m.cloudD);v2U(p,'uCLt',m.cloudL);v2U(p,'uFlC',[.5,.62,.72]);v2U(p,'uHz',v2Mul(m.glow,.25));
     v2U(p,'uMi',[m.mistH,m.billow,44,0]);v2U(p,'uFl',[fl[0],fl[1],hyR,fl[2]]);v2U(p,'uEx',[m.rim,m.lane*2.2,m.fires,(L.sd%97)]);
-    const bm=[];for(let i=0;i<2;i++){const x=(i?.74:.22)*cw/scale+cam.x*.88+(v2h(L.sd,i,30)-.5)*120;bm.push(x,hz-V2_BANDS[0].hor+6,(i?-.22:.26)+Math.sin(time*.07+i*2.4+L.sd%7)*.34,m.beams*(i?.8:1))}v2U(p,'uBeam',bm);
+    const bm=[];for(let i=0;i<2;i++){const x=(i?.24:-.28)*cw/baseScale+zx*(1-V2_BANDS[0].par)+(v2h(L.sd,i,30)-.5)*120;bm.push(x,hz-V2_BANDS[0].hor+6,(i?-.22:.26)+Math.sin(time*.07+i*2.4+L.sd%7)*.34,m.beams*(i?.8:1))}v2U(p,'uBeam',bm);
     litBind(p,'uSolid',6,LIT.blB.t);v2U(p,'WH',[W,H]);
     // below the play waterline the scene draws its own water, so the backdrop stops there
     const sy=clamp(Math.floor(gh-(sump+4-cy)*k),0,gh-1);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,sy,gw,gh-sy);litQuad(rt);gl.disable(gl.SCISSOR_TEST)}

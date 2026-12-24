@@ -224,6 +224,7 @@ Everything held has a hand on it, and shots leave the barrel you can see. `arms.
 
 ## Ground, set dressing and the pointer (`ground.js`, `dress.js`)
 - **Ground is brick for now** (Jarred, 24 Dec), with uneven map ends. The kit's own rock is there but still rough: `#rock` in the address shows it, `ROCKS=true` in `ground.js` brings it back. It's only paint. The uneven ends (`groundEdge`) do change collision.
+- **Placing anything in the sky:** call `skyPut` first, so it sits on the skyline's plane and zooms from the middle of the view.
 - `dress.js` draws birds, barges, candles, ripples, the wind dial, the cursor and the Deluge's furniture.
 
 ## Lettering

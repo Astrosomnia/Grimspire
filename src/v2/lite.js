@@ -52,12 +52,12 @@ function liteBuild(L,enc){const ready=!!window.GRIMSPIRE_ART_READY,w=Math.ceil(c
 function liteDraw(g,q,camx,camy){const L=LITE.L_,hz=bandHz(),k=scale*q,w=cw*q,h=ch*q,port=ch>cw;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;
   const hy=(hz-V2_BANDS[0].hor-camy)*k,off=clamp(Math.round((hy-h*(port?.46:.62))*.4),-h*.2,h*.2);g.drawImage(LITE.sky,0,off-h*.2,w,h*1.4);
   const tile=(im,x,y,iw,ih)=>{x=Math.round(-((x%iw)+iw)%iw);for(;x<w;x+=Math.round(iw))g.drawImage(im,x,Math.round(y),Math.round(iw),Math.ceil(ih))};
-  V2_BANDS.forEach((B,i)=>{const im=LITE.bands[i],z=PX*B.z*k,y=(hz-B.hor-camy)*k,px=camx*B.par*k;if(y>h+260*k)return;
+  V2_BANDS.forEach((B,i)=>{const im=LITE.bands[i],z=PX*B.z*k,y=(hz-B.hor-camy)*k,px=(camx+w/k/2)*B.par*k-w/2;/* from the middle of the view, like the full renderer */if(y>h+260*k)return;
       if(im&&y>-10)tile(im,px,y-(B.rows-16)*z,im.width*z,im.height*z);
       if(y<h){g.drawImage(LITE.water[i],0,Math.round(y-3*k),w,Math.ceil(64*k));g.fillStyle=LITE.sea;g.fillRect(0,Math.max(0,Math.round(y+61*k)-1),w,h);
         const rf=LITE.refl[i];if(rf)tile(rf,px,y,rf.width*z,rf.height*z);
         const mx=L.mx*w,ln=L.m.lane*(1-L.m.billow);if(ln>.02)for(let r=0;r<16;r++){const v=2+r*4,a=ln*Math.exp(-v/60);for(let j=0;j<4;j++){const e=v2h(r,j,i+50);if(e<.35)continue;const X=(v2h(r,j,i+60)-.5)*(.10+.012*r)*h;g.fillStyle=LITE.road+(a*e).toFixed(2)+')';g.fillRect(Math.round(mx+X),Math.round(y+v*k),Math.ceil((5+14*v2h(r,j,i+70))*k),Math.max(1,Math.round(1.6*k)))}}}
-      tile(LITE.mist[i],camx*B.par*k+i*200*k,y-250*k,770*k,340*k)});}
+      tile(LITE.mist[i],px+i*200*k,y-250*k,770*k,340*k)});}
 // lit renderer: the painted sky goes up as a picture, every second or third frame, or when the view moves
 function litePass(L,k,cx,cy){const gl=LIT.gl,q=Math.min(1,k/scale),w=Math.max(2,Math.round(cw*q)),h=Math.max(2,Math.round(ch*q)),c=LITE.cv||(LITE.cv=mk(2,2));if(c.width!==w||c.height!==h){c.width=w;c.height=h;L.ln=-9}
   L.mp=[L.mx,1-L.m.moon.y];L.sh=false;liteBuild(L,true);const moved=Math.abs(cx-(L.lx??1e9))*k>.4||Math.abs(cy-(L.ly??1e9))*k>.4||L.lk!==k||L.ln!==LITE.n;L.lf=(L.lf||0)+1;if(!moved&&!(L.fxNew&&L.lf%3===0))return;if(L.q>3&&L.ln===LITE.n&&L.lf%2)return;
@@ -67,4 +67,4 @@ function litePass(L,k,cx,cy){const gl=LIT.gl,q=Math.min(1,k/scale),w=Math.max(2,
 // no lit renderer at all: the same picture straight onto the 2D canvas
 function liteFlat(dt,shx,shy){const L=LITE.L||(LITE.L={q:3});v2MoodTick(L);liteBuild(L,false);const s=ctx;s.save();try{const c=LITE.cv||(LITE.cv=mk(2,2)),w=Math.round(cw),h=Math.round(ch),cx=cam.x-shx/scale,cy=cam.y-shy/scale;const g=c.getContext('2d',{alpha:false});if(c.width!==w||c.height!==h||Math.abs(cx-(L.lx??1e9))*scale>.4||Math.abs(cy-(L.ly??1e9))*scale>.4||L.lk!==scale||L.ln!==LITE.n){c.width=w;c.height=h;L.lx=cx;L.ly=cy;L.lk=scale;L.ln=LITE.n;liteDraw(g,1,cx,cy)}
     s.setTransform(DPR,0,0,DPR,0,0);s.globalAlpha=1;s.globalCompositeOperation='source-over';s.imageSmoothingEnabled=false;s.drawImage(c,0,0,cw,ch);farWar(dt);
-    for(const d of[0,1]){const par=d?.28:.12;s.setTransform(DPR*scale,0,0,DPR*scale,(-cam.x*par*scale+shx*par)*DPR,(-cam.y*par*scale+shy*par)*DPR);skyShips(d?0:dt,d)}}finally{s.restore()}return true}
+    for(const d of[0,1]){skyPut(DPR,shx,shy);skyShips(d?0:dt,d)}}finally{s.restore()}return true}

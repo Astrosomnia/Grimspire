@@ -3951,7 +3951,7 @@ function farWar(dt){
     const L=RR()<.5;volley(L,TEAM[L?0:1].col,0);
     if(RR()<.55)volley(!L,TEAM[L?1:0].col,.5+RR()*.8)}
   for(const b of far.b)b.age+=dt;far.b=far.b.filter(b=>b.age<b.life);
-  const ox=-cam.x*.04*scale,oy=-cam.y*.04*scale,U=cw;
+  const ox=-(skyMid()-W/2)*.04*baseScale,oy=-(cam.y+ch/scale/2-H*.6)*.04*baseScale,U=cw;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
   for(const b of far.b){if(b.age<0)continue;const c=Math.cos(b.a),s=Math.sin(b.a),bx=b.x*cw+ox,by=b.y*ch+oy;ctx.strokeStyle=b.col;ctx.shadowColor=b.col;
     if(b.beam){const f=1-b.age/b.life;ctx.globalAlpha=.35*f*f;ctx.shadowBlur=14;ctx.lineWidth=2.5*f+.5;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+c*U*1.3,by+s*U*1.3);ctx.stroke();continue}
@@ -3964,7 +3964,7 @@ function farWar(dt){
 const sky={ships:[],t:0};
 function skyShips(dt,depth){
   dressPlan();if(depth===0){sky.t-=dt;if(sky.t<=0){sky.t=(DR.sky&2?5:26)+RR()*9;const d=RR()<.6?0:1,dir=RR()<.5?1:-1;
-    sky.ships.push({d,dir,age:0,life:46+RR()*30,x:RR()*W,y:H*(d?.12+RR()*.22:.06+RR()*.2),v:(d?20+RR()*16:9+RR()*9)*dir,col:[TEAM[0].col,TEAM[1].col,'#ffb21e','#ff3b3b'][RR()*4|0],ph:RR()*9})}
+    sky.ships.push({d,dir,age:0,life:46+RR()*30,x:-450+RR()*(900+W*.12),y:bandHz()-220-RR()*125,v:(d?20+RR()*16:9+RR()*9)*dir,col:[TEAM[0].col,TEAM[1].col,'#ffb21e','#ff3b3b'][RR()*4|0],ph:RR()*9})}
     for(const s of sky.ships){s.x+=s.v*dt;s.age+=dt}sky.ships=sky.ships.filter(s=>s.age<s.life)}
   for(const s of sky.ships){if(s.d!==depth)continue;const f=Math.sign(s.v),blink=Math.sin(time*6+s.ph)>.6,fade=Math.min(1,s.age/2.5,(s.life-s.age)/2.5);ctx.save();ctx.globalAlpha=fade;
     dressBarge(s,fade);ctx.restore()}
@@ -8559,7 +8559,7 @@ function render(dt){if(S.phase==='title'&&typeof v2Title==='function'&&v2Title(l
   farWar(dt);
   {const LS=NS.on?nsLayers():layers;for(let li=0;li<LS.length;li++){const Ly=LS[li];
     ctx.setTransform(DPR*scale,0,0,DPR*scale,(-cam.x*Ly.par*scale+shx*Ly.par)*DPR,(-cam.y*Ly.par*scale+shy*Ly.par)*DPR);
-    skyShips(li===0?dt:0,li===0?0:1);
+    ctx.save();skyPut(DPR,shx,shy);skyShips(li===0?dt:0,li===0?0:1);ctx.restore();
     if(Ly.full){nsLayerDraw(Ly,shx,shy);if(li===LS.length-1){ctx.save();ctx.setTransform(1,0,0,1,0,0);nsDrawBackPieces(shx,shy);ctx.restore()}continue}
     ctx.drawImage(Ly.c,0,0,W,H);ctx.fillStyle=Ly.col;ctx.fillRect(0,H-1,W,1800);
     for(const n of Ly.signs){if(Math.sin(time*19+n.ph*7)>.96)continue;ctx.shadowColor=n.col;ctx.shadowBlur=14;ctx.fillStyle=n.col;ctx.globalAlpha=Ly.par<.3?.5:.75;
@@ -11102,7 +11102,7 @@ function groundRock(){if(!GRK||!ROCKS||GEN_TPL==='shaft'||typeof labArt==='undef
 /* ==== DRESSING ==== drawing only: birds and barges in the far sky, rings on the water, candle stands, the wind dial, the pointer */
 var DR={key:'',birds:[],traffic:0,stands:[],rip:[],seaT:0};
 function dressPlan(){const k=[S.seed,W,H,GEN_TPL||'',S.phase==='title'].join();if(DR.key===k)return;DR.key=k;const h=(a,b=0)=>v2h(S.seed|0,a,b);DR.birds=[];DR.stands=[];DR.rip=[];const r=h(1);DR.sky=r<.38?1:r<.7?2:r<.82?3:0;// 1 birds, 2 barges, 3 both, 0 a quiet sky
-  if(DR.sky&1)for(let f=0,n=1+(h(2)*2|0);f<n;f++){const c=6+(h(3,f)*9|0),dir=h(4,f)<.5?1:-1;DR.birds.push({d:h(5,f)<.6?0:1,dir,v:(11+h(6,f)*9)*dir,x:h(7,f)*W,y:H*(.10+h(8,f)*.26),n:Array.from({length:c},(_,i)=>[-(i>>1)*(7+h(9,i)*5)-(i&1)*3,(i&1?1:-1)*(i>>1)*(2.4+h(10,i)*2)+h(11,i)*4,h(12,i)*6])})}
+  if(DR.sky&1)for(let f=0,n=1+(h(2)*2|0);f<n;f++){const c=6+(h(3,f)*9|0),dir=h(4,f)<.5?1:-1;DR.birds.push({d:h(5,f)<.6?0:1,dir,v:(11+h(6,f)*9)*dir,x:-720+h(7,f)*(1440+W*.12),up:200+h(8,f)*125,/* how high over the far waterline: in and out of the tallest roofs */n:Array.from({length:c},(_,i)=>[-(i>>1)*(7+h(9,i)*5)-(i&1)*3,(i&1?1:-1)*(i>>1)*(2.4+h(10,i)*2)+h(11,i)*4,h(12,i)*6])})}
   if(naveOn()||S.esc||S.phase==='title')return;
   // a stand of candles, one to three a map, on level stone away from the edges
   for(let i=0,k=0;i<26&&k<1+(h(20)*3|0);i++){const x=Math.round(90+h(21,i)*(W-180)),y=surf(x);if(y<90||y>sump-60||[-9,-5,5,9].some(d=>Math.abs(surf(x+d)-y)>1)||isRung&&isRung(x,y+1)||DR.stands.some(s=>Math.abs(s.x-x)<220)||fixtures.some(f=>Math.abs(f.x-x)<34&&Math.abs(f.y-y)<40)||barrels.some(b=>Math.abs(b.x-x)<30)||troopers.some(t=>Math.abs(t.x-x)<22&&Math.abs(t.y-y)<20))continue;DR.stands.push({x,y,on:1,s:i});k++}}
@@ -11113,7 +11113,7 @@ let DRS=null;function dressArt(){if(DRS)return DRS;const o={};o.barge=v2px(['...
     for(const[x,h]of[[7,4],[10,7],[13,5],[16,9],[19,6],[22,8],[25,3]]){R(x,11-h,2,h,'#d9c69a');R(x,11-h,1,h,'#f3e8c8');if((x*7+h)%3===0)R(x,12,1,3+(h>>1),'#d9c69a')}});o.wicks=[[7,4],[10,7],[13,5],[16,9],[19,6],[22,8],[25,3]];
   return DRS=o}
 /* the far sky. depth 0 is the further band. Called where the old ships were */
-function dressSky(dt,depth){dressPlan();const A=dressArt();for(const f of DR.birds){if(f.d!==depth)continue;f.x+=f.v*dt*(depth?1:.7);if(f.x<-240)f.x=W+240;if(f.x>W+240)f.x=-240;ctx.fillStyle=depth?'#080b12':'#141a28';for(const[a,b,p]of f.n){const q=(time*6+p*2)%4|0,x=Math.round(f.x+a*f.dir+Math.sin(time*.8+p)*2),y=Math.round(f.y+b+Math.sin(time*.5+p)*2),w=depth?2:1.4,u=q===0?-1:q===2?1:0;ctx.fillRect(x-w*1.5,y+u,w,1);ctx.fillRect(x+w*.5,y+u,w,1);ctx.fillRect(x-w*.5,y,w,1.2)}}}
+function dressSky(dt,depth){dressPlan();const A=dressArt();for(const f of DR.birds){if(f.d!==depth)continue;f.x+=f.v*dt*(depth?1:.7);{const a=-720,b=W*.12+720;if(f.x<a)f.x=b;if(f.x>b)f.x=a}if(!skySees(f.x,90))continue;const fy=bandHz()-f.up;ctx.fillStyle=depth?'#080b12':'#141a28';for(const[a,b,p]of f.n){const q=(time*6+p*2)%4|0,x=Math.round(f.x+a*f.dir+Math.sin(time*.8+p)*2),y=Math.round(fy+b+Math.sin(time*.5+p)*2),w=depth?2:1.4,u=q===0?-1:q===2?1:0;ctx.fillRect(x-w*1.5,y+u,w,1);ctx.fillRect(x+w*.5,y+u,w,1);ctx.fillRect(x-w*.5,y,w,1.2)}}}
 function dressBarge(s,fade){const A=dressArt(),f=Math.sign(s.v),z=s.d?1.5:.85;ctx.save();ctx.translate(Math.round(s.x),Math.round(s.y+Math.sin(time*.6+s.ph)*2));ctx.scale(-f*z,z);ctx.imageSmoothingEnabled=false;if(s.d){ctx.globalAlpha=fade*.8;ctx.drawImage(A.beam,-34,5)}ctx.globalAlpha=fade;ctx.drawImage(A.barge,-12,-4);if((time*1.2+s.ph|0)%2){ctx.fillStyle=s.col;ctx.fillRect(-10,2,1,1);ctx.fillRect(9,2,1,1)}ctx.restore()}
 /* rings where something went in, and a short stepped plume */
 function dressRipple(x,y,k=1){if(DR.rip.length>24)DR.rip.shift();DR.rip.push({x,y,t:0,k})}
@@ -12217,12 +12217,12 @@ function liteBuild(L,enc){const ready=!!window.GRIMSPIRE_ART_READY,w=Math.ceil(c
 function liteDraw(g,q,camx,camy){const L=LITE.L_,hz=bandHz(),k=scale*q,w=cw*q,h=ch*q,port=ch>cw;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;
   const hy=(hz-V2_BANDS[0].hor-camy)*k,off=clamp(Math.round((hy-h*(port?.46:.62))*.4),-h*.2,h*.2);g.drawImage(LITE.sky,0,off-h*.2,w,h*1.4);
   const tile=(im,x,y,iw,ih)=>{x=Math.round(-((x%iw)+iw)%iw);for(;x<w;x+=Math.round(iw))g.drawImage(im,x,Math.round(y),Math.round(iw),Math.ceil(ih))};
-  V2_BANDS.forEach((B,i)=>{const im=LITE.bands[i],z=PX*B.z*k,y=(hz-B.hor-camy)*k,px=camx*B.par*k;if(y>h+260*k)return;
+  V2_BANDS.forEach((B,i)=>{const im=LITE.bands[i],z=PX*B.z*k,y=(hz-B.hor-camy)*k,px=(camx+w/k/2)*B.par*k-w/2;/* from the middle of the view, like the full renderer */if(y>h+260*k)return;
       if(im&&y>-10)tile(im,px,y-(B.rows-16)*z,im.width*z,im.height*z);
       if(y<h){g.drawImage(LITE.water[i],0,Math.round(y-3*k),w,Math.ceil(64*k));g.fillStyle=LITE.sea;g.fillRect(0,Math.max(0,Math.round(y+61*k)-1),w,h);
         const rf=LITE.refl[i];if(rf)tile(rf,px,y,rf.width*z,rf.height*z);
         const mx=L.mx*w,ln=L.m.lane*(1-L.m.billow);if(ln>.02)for(let r=0;r<16;r++){const v=2+r*4,a=ln*Math.exp(-v/60);for(let j=0;j<4;j++){const e=v2h(r,j,i+50);if(e<.35)continue;const X=(v2h(r,j,i+60)-.5)*(.10+.012*r)*h;g.fillStyle=LITE.road+(a*e).toFixed(2)+')';g.fillRect(Math.round(mx+X),Math.round(y+v*k),Math.ceil((5+14*v2h(r,j,i+70))*k),Math.max(1,Math.round(1.6*k)))}}}
-      tile(LITE.mist[i],camx*B.par*k+i*200*k,y-250*k,770*k,340*k)});}
+      tile(LITE.mist[i],px+i*200*k,y-250*k,770*k,340*k)});}
 // lit renderer: the painted sky goes up as a picture, every second or third frame, or when the view moves
 function litePass(L,k,cx,cy){const gl=LIT.gl,q=Math.min(1,k/scale),w=Math.max(2,Math.round(cw*q)),h=Math.max(2,Math.round(ch*q)),c=LITE.cv||(LITE.cv=mk(2,2));if(c.width!==w||c.height!==h){c.width=w;c.height=h;L.ln=-9}
   L.mp=[L.mx,1-L.m.moon.y];L.sh=false;liteBuild(L,true);const moved=Math.abs(cx-(L.lx??1e9))*k>.4||Math.abs(cy-(L.ly??1e9))*k>.4||L.lk!==k||L.ln!==LITE.n;L.lf=(L.lf||0)+1;if(!moved&&!(L.fxNew&&L.lf%3===0))return;if(L.q>3&&L.ln===LITE.n&&L.lf%2)return;
@@ -12232,7 +12232,7 @@ function litePass(L,k,cx,cy){const gl=LIT.gl,q=Math.min(1,k/scale),w=Math.max(2,
 // no lit renderer at all: the same picture straight onto the 2D canvas
 function liteFlat(dt,shx,shy){const L=LITE.L||(LITE.L={q:3});v2MoodTick(L);liteBuild(L,false);const s=ctx;s.save();try{const c=LITE.cv||(LITE.cv=mk(2,2)),w=Math.round(cw),h=Math.round(ch),cx=cam.x-shx/scale,cy=cam.y-shy/scale;const g=c.getContext('2d',{alpha:false});if(c.width!==w||c.height!==h||Math.abs(cx-(L.lx??1e9))*scale>.4||Math.abs(cy-(L.ly??1e9))*scale>.4||L.lk!==scale||L.ln!==LITE.n){c.width=w;c.height=h;L.lx=cx;L.ly=cy;L.lk=scale;L.ln=LITE.n;liteDraw(g,1,cx,cy)}
     s.setTransform(DPR,0,0,DPR,0,0);s.globalAlpha=1;s.globalCompositeOperation='source-over';s.imageSmoothingEnabled=false;s.drawImage(c,0,0,cw,ch);farWar(dt);
-    for(const d of[0,1]){const par=d?.28:.12;s.setTransform(DPR*scale,0,0,DPR*scale,(-cam.x*par*scale+shx*par)*DPR,(-cam.y*par*scale+shy*par)*DPR);skyShips(d?0:dt,d)}}finally{s.restore()}return true}
+    for(const d of[0,1]){skyPut(DPR,shx,shy);skyShips(d?0:dt,d)}}finally{s.restore()}return true}
 // END V2:lite
 // BEGIN V2:citadel
 /* ==== THE CITADEL: the Spire on the title, and the city stacked up its sides ====
@@ -12605,7 +12605,7 @@ void main(){
 }`}
 // the backdrop: sky, lightning, the three bands of the city with their haze and water. Alpha is open sky (for the shafts and the glow over the water).
 function v2FsBack(){return v2Glsl()+`
-uniform sampler2D uSky,uN,uB0,uB1,uB2,uFx;uniform vec2 uRes,uCam,uMx;uniform float uScale,uT,uSt,uFxOn;
+uniform sampler2D uSky,uN,uB0,uB1,uB2,uFx;uniform vec2 uRes,uCam,uMx;uniform float uScale,uT,uSt,uFxOn,uCx;
 uniform vec4 uBd[3];uniform vec4 uBk[3];uniform vec3 uStone[3],uMist[3];uniform vec4 uBeam[2];
 uniform sampler2D uSolid;uniform vec2 WH;uniform vec3 uSea,uLt,uWarm,uCool,uCS,uCLt,uFlC,uHz;uniform vec4 uMi;uniform vec4 uFl;uniform vec4 uEx;
 out vec4 o;
@@ -12613,7 +12613,7 @@ vec4 N(vec2 p){return textureLod(uN,p,0.);}
 vec4 plate(sampler2D t,vec2 px,float H,float ppt){vec2 ip=floor(px),f=px-ip;f=clamp((f-.5)*max(ppt,1.)+.5,0.,1.);vec2 ts=vec2(textureSize(t,0));
   return textureLod(t,(ip+f)/ts,max(0.,-log2(ppt)));}
 void band(inout vec3 c,inout float open,sampler2D t,int i,vec2 w,vec2 sp){
-  float fi=float(i);vec4 B=uBd[i],K=uBk[i];float v=w.y-B.x,X=w.x-uCam.x*(1.-B.y);
+  float fi=float(i);vec4 B=uBd[i],K=uBk[i];float v=w.y-B.x,X=w.x-uCx*(1.-B.y);
   // light lying on the water behind this band
   c+=uMist[i]*K.w*smoothstep(-240.,-40.,v)*(1.-smoothstep(-40.,40.,v));
   float wt=smoothstep(-3.,26.,v);if(v>-3.){vec3 far=mix(uMist[i]*.5,uSea,smoothstep(0.,34.,v));c=mix(c,far,wt);open=mix(open,.25,wt);}
@@ -12652,7 +12652,7 @@ void main(){
   if(uFxOn>.5){vec4 f=textureLod(uFx,sp,0.);c=mix(c,f.rgb,f.a);}
   c+=uHz*exp(-abs(w.y-uBd[0].x+30.)/60.)*.5;
   band(c,open,uB0,0,w,sp);beams(c,w,cl);
-  if(uEx.z>0.){for(int i=0;i<4;i++){float f=float(i);float X=w.x-uCam.x*(1.-uBd[1].y)-(h1(vec2(f,uEx.w))*.9+f)*420.;float dy=w.y-uBd[1].x+18.;float s=26.+34.*h1(vec2(f,uEx.w+2.));float fl=.82+.1*sin(uT*2.1+f*2.)+.08*sin(uT*5.3+f*4.);
+  if(uEx.z>0.){for(int i=0;i<4;i++){float f=float(i);float X=w.x-uCx*(1.-uBd[1].y)-(h1(vec2(f,uEx.w))*.9+f)*420.;float dy=w.y-uBd[1].x+18.;float s=26.+34.*h1(vec2(f,uEx.w+2.));float fl=.82+.1*sin(uT*2.1+f*2.)+.08*sin(uT*5.3+f*4.);
       float up=dy<0.?dy/(s*2.4):dy/s;c+=vec3(1.,.42,.10)*exp(-(X*X)/(s*s*3.)-up*up)*fl*uEx.z*.8+vec3(1.,.72,.3)*exp(-(X*X)/(s*s*.22)-up*up*7.)*fl*uEx.z*.6;}}
   band(c,open,uB1,1,w,sp);band(c,open,uB2,2,w,sp);
   o=vec4(enc(c),open);
@@ -12762,12 +12762,18 @@ function v2Pace(L){if(V2.quality!==undefined){if(L.q!==V2.quality)v2Quality(L,V2
   const P=L.pace||(L.pace=[]);P.push(d);if(P.length<90)return;const s=P.slice().sort((a,b)=>a-b),mid=s[45];P.length=0;
   if(L.was){if(mid>L.was.mid*.92)L.dud=(L.dud||0)+1;else L.dud=0;if(L.dud>=2){v2Quality(L,L.was.q0);L.held=true;return}}
   if(mid>21&&L.q<5&&liteForce()>=0){L.was={mid,q0:L.dud?L.was.q0:L.q};v2Quality(L,L.q+1)}else L.was=null}
+/* (24 Dec, Jarred: zooming made the birds and barges slide about) One rule for everything behind the battlefield: it's placed from the middle
+   of the view, so zooming opens it out from there and nothing slides sideways. It used to be placed from the top left corner.
+   Birds and barges are on the furthest skyline band's own plane, across and up, so they never move against the roofs they fly behind. */
+const skyMid=()=>cam.x+cw/scale/2;
+function skyPut(s,shx,shy){const P=V2_BANDS[0].par;ctx.setTransform(s*scale,0,0,s*scale,(cw/2-skyMid()*P*scale+shx*P)*s,(-cam.y*scale+shy)*s)}
+const skySees=(x,r)=>Math.abs(x-skyMid()*V2_BANDS[0].par)<cw/scale/2+r;
 // The sky lift. Replaces the 2D skyline: only the far war and the ships are still drawn on a canvas, small, and uploaded only when there is something in the air.
 function v2Backdrop(dt,shx,shy){const L=LIT.v2;if(!L||!L.P&&!L.lite)return false;v2MoodTick(L);if(!L.lite)v2Bands(L);v2Pace(L);
   const f=L.fxc||(L.fxc=mk(1,1)),k=.5,w=Math.max(1,Math.round(cw*k)),h=Math.max(1,Math.round(ch*k)),old=ctx;if(f.width!==w||f.height!==h){f.width=w;f.height=h;L.fxOn=true}
-  const busy=far.b.some(b=>b.age+dt>=0)||sky.ships.some(s=>{const x=(s.x-cam.x*(s.d?.28:.12))*scale;return x>-60&&x<cw+60});
-  const g=f.getContext('2d');if(L.fxOn){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h)}
-  ctx=g;try{ctx.setTransform(k,0,0,k,0,0);farWar(dt);for(const d of[0,1]){const par=d?.28:.12;ctx.setTransform(k*scale,0,0,k*scale,(-cam.x*par*scale+shx*par)*k,(-cam.y*par*scale+shy*par)*k);skyShips(d?0:dt,d)}}finally{ctx=old}
+  const busy=far.b.some(b=>b.age+dt>=0)||sky.ships.some(s=>skySees(s.x,60))||DR.birds.some(b=>skySees(b.x,90));
+  const g=f.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);
+  ctx=g;try{ctx.setTransform(k,0,0,k,0,0);farWar(dt);for(const d of[0,1]){skyPut(k,shx,shy);skyShips(d?0:dt,d)}}finally{ctx=old}
   L.fxNew=busy||L.fxOn;L.fxOn=busy;
   // another module can paint over the finished sky at full size: V2.skyHook=(ctx,shx,shy)=>...
   if(typeof V2.skyHook==='function'){ctx.setTransform(DPR,0,0,DPR,0,0);V2.skyHook(ctx,shx,shy);litGrab(LIT.bg.fx);L.hook=true}else L.hook=false;
@@ -12782,23 +12788,23 @@ function v2Passes(gw,gh,k,cx,cy){const L=LIT.v2;if(!L||!L.m)return;const gl=LIT.
   if(L.mlNew){L.mlNew=false;litDerive(null)}
   const fl=v2Flash(L),hz=bandHz(),hyR=((hz-V2_BANDS[0].hor)-cy)*k;// the far waterline, in pixels down the screen
   const st=Math.max(2,Math.round(gw/cw*(cw>=1900?3:2)));L.st=st;const sw=Math.ceil(gw/st),sh=Math.ceil(gh/st),port=ch>cw?1:0;
-  const mr=m.moon.r*Math.min(gw,gh)*(port?1.12:1),mxp=L.mx*gw-(cx-W/2)*.012*k,myp=(m.moon.y+port*.03)*gh-(cy-hz+430)*.012*k;L.mp=[mxp/gw,1-myp/gh];
+  const mr=m.moon.r*Math.min(gw,gh)*(port?1.12:1),zx=cx+gw/k/2,zy=cy+gh/k/2,kb=baseScale*gw/cw,/* the middle of the view, and the zoom it starts at: the sky itself doesn't zoom */mxp=L.mx*gw-(zx-W/2)*.012*kb,myp=(m.moon.y+port*.03)*gh-(zy-hz+230)*.012*kb;L.mp=[mxp/gw,1-myp/gh];
   const moved=Math.abs(cx-L.cx)*k>.12||Math.abs(cy-L.cy)*k>.12||L.k0!==k,rt=v2NeedRT(L,'rt',gw,gh,false),sr=v2NeedRT(L,'srt',sw,sh,true);
   L.fr++;const old=L.fr-(L.bfr||-99),need=moved||L.fresh||fl[0]>0||L.fl0>0||old>=(L.q>1?6:3)||(L.fxNew&&old>=2)||L.gw!==gw;
-  const skyMove=Math.abs(cx-(L.scx??1e9))*k*.05>st*.5||Math.abs(cy-(L.scy??1e9))*k*.05>st*.5||Math.abs(hyR-(L.shy??1e9))>st*1.5;
-  if(need&&(L.fresh||skyMove||L.gw!==gw||Math.abs(time-L.t)>(L.q>1?.16:.08)||L.fr<3)){L.t=time;L.scx=cx;L.scy=cy;L.shy=hyR;
-    const p=P.sky;gl.useProgram(p.p);litBind(p,'uN',0,L.noise);v2U(p,'uR',[sw,sh]);v2U(p,'uT',time);v2U(p,'uP',[cx*k*.045/gh,cy*k*.03/gh]);v2U(p,'uHy',clamp(hyR/st,sh*.3,sh*1.5));v2U(p,'uTilt',L.tilt);
+  const skyMove=Math.abs(zx-(L.scx??1e9))*kb*.05>st*.5||Math.abs(zy-(L.scy??1e9))*kb*.05>st*.5||Math.abs(hyR-(L.shy??1e9))>st*1.5;
+  if(need&&(L.fresh||skyMove||L.gw!==gw||Math.abs(time-L.t)>(L.q>1?.16:.08)||L.fr<3)){L.t=time;L.scx=zx;L.scy=zy;L.shy=hyR;
+    const p=P.sky;gl.useProgram(p.p);litBind(p,'uN',0,L.noise);v2U(p,'uR',[sw,sh]);v2U(p,'uT',time);v2U(p,'uP',[zx*kb*.045/gh,zy*kb*.03/gh]);v2U(p,'uHy',clamp(hyR/st,sh*.3,sh*1.5));v2U(p,'uTilt',L.tilt);
     v2U(p,'uS0',m.sky[0]);v2U(p,'uS1',m.sky[1]);v2U(p,'uS2',m.sky[2]);v2U(p,'uGlow',m.glow);v2U(p,'uSk',[m.skyK[0],m.skyK[1],m.glowK,0]);
     v2U(p,'uMoon',[Math.round(mxp/st)+.5,Math.round(myp/st)+.5,mr/st,m.moon.k]);v2U(p,'uHi',m.moonHi);v2U(p,'uLo',m.moonLo);v2U(p,'uCor',m.corona);v2U(p,'uLt',m.light);
     v2U(p,'uCl',[m.cloud.cover,m.cloud.dens,m.cloud.speed,m.cloud.scale]);v2U(p,'uCx',[m.stars,m.aurora,m.cloud.low,.55*m.moon.r/.098]);v2U(p,'uCD',m.cloudD);v2U(p,'uCL',m.cloudL);litQuad(sr)}
   if(need){L.bfr=L.fr;L.cx=cx;L.cy=cy;L.k0=k;L.gw=gw;L.fresh=false;L.fl0=fl[0];const p=P.back;gl.useProgram(p.p);litBind(p,'uSky',0,sr.t);litBind(p,'uN',1,L.noise);for(let i=0;i<3;i++)litBind(p,'uB'+i,2+i,L.bt[i]);
     if(L.fxNew&&!L.hook){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,LIT.bg.fx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,L.fxc)}litBind(p,'uFx',5,LIT.bg.fx);v2U(p,'uFxOn',L.fxOn||L.hook?1:0);
-    v2U(p,'uRes',[gw,gh]);v2U(p,'uCam',[cx,cy]);v2U(p,'uScale',k);v2U(p,'uT',time);v2U(p,'uSt',st);v2U(p,'uMx',[mxp/gw,0]);
+    v2U(p,'uRes',[gw,gh]);v2U(p,'uCam',[cx,cy]);v2U(p,'uCx',zx);v2U(p,'uScale',k);v2U(p,'uT',time);v2U(p,'uSt',st);v2U(p,'uMx',[mxp/gw,0]);
     const bd=[],bk=[];V2_BANDS.forEach((B,i)=>{bd.push(hz-B.hor,B.par,PX*B.z,B.rows);bk.push(m.fog[i],m.win[i],m.mistA[i],[0,.26,.17][i])});v2U(p,'uBd',bd);v2U(p,'uBk',bk);
     gl.uniform3fv(p.u.uStone,m.stone.flat());gl.uniform3fv(p.u.uMist,m.mist.flat());
     v2U(p,'uSea',m.sea);v2U(p,'uLt',v2Mul(m.light,m.lightK));v2U(p,'uWarm',m.warm);v2U(p,'uCool',m.cool);v2U(p,'uCS',m.cloudD);v2U(p,'uCLt',m.cloudL);v2U(p,'uFlC',[.5,.62,.72]);v2U(p,'uHz',v2Mul(m.glow,.25));
     v2U(p,'uMi',[m.mistH,m.billow,44,0]);v2U(p,'uFl',[fl[0],fl[1],hyR,fl[2]]);v2U(p,'uEx',[m.rim,m.lane*2.2,m.fires,(L.sd%97)]);
-    const bm=[];for(let i=0;i<2;i++){const x=(i?.74:.22)*cw/scale+cam.x*.88+(v2h(L.sd,i,30)-.5)*120;bm.push(x,hz-V2_BANDS[0].hor+6,(i?-.22:.26)+Math.sin(time*.07+i*2.4+L.sd%7)*.34,m.beams*(i?.8:1))}v2U(p,'uBeam',bm);
+    const bm=[];for(let i=0;i<2;i++){const x=(i?.24:-.28)*cw/baseScale+zx*(1-V2_BANDS[0].par)+(v2h(L.sd,i,30)-.5)*120;bm.push(x,hz-V2_BANDS[0].hor+6,(i?-.22:.26)+Math.sin(time*.07+i*2.4+L.sd%7)*.34,m.beams*(i?.8:1))}v2U(p,'uBeam',bm);
     litBind(p,'uSolid',6,LIT.blB.t);v2U(p,'WH',[W,H]);
     // below the play waterline the scene draws its own water, so the backdrop stops there
     const sy=clamp(Math.floor(gh-(sump+4-cy)*k),0,gh-1);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,sy,gw,gh-sy);litQuad(rt);gl.disable(gl.SCISSOR_TEST)}

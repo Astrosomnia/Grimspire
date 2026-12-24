@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-24 · Claude · Zooming no longer slides the background about (no GV change)
+
+- **Jarred:** zooming in makes the birds and ships move around weirdly, like they're on a different plane.
+- **They were.** Birds and barges zoomed out from the top left corner of the screen, and followed the camera up and down at a different rate from the skyline behind them. The skyline, clouds, moon and searchlights had the same corner problem, only milder.
+- **One rule now** for everything behind the battlefield: it's placed from the middle of the view (`skyMid`), so zooming opens it out from there. Birds and barges sit on the furthest skyline band's own plane (`skyPut`), across and up, so they never move against the roofs they fly behind. Phones (`lite.js`) do the same.
+- **Birds popped in and out:** a flock on its own didn't count as something in the sky, so it was only drawn while a barge or a distant volley was up there too. It counts now.
+- **Checked:** zoomed in on the same spot before and after, desktop and phone; `v2det.py`, `ascent.py`.
+
+---
+
 ## 2026-12-24 · Claude · GPT's first list of bugs, all confirmed and fixed (GV 206)
 
 - **Jarred** passed on GPT's list and asked if I agree. Every one reproduced on the live build (GV 205) before it was touched. `tools/test/reported.py` plays each one out; run it on an old `index.html` to watch them fail.
