@@ -261,7 +261,7 @@ def regression(pg):
     pg.wait_for_selector('#gtPickL .faccard', state='attached')
     pg.evaluate("""()=>{
       pick();pick();until(()=>s.phase==='aim');window.gt=__GT();
-      check(gt.floor===1&&!gt.found&&s.active.hp===100,'again');
+      check(gt.floor===1&&!gt.found&&s.active.hp===100,'again '+[gt.floor,gt.found,s.active.hp,s.active.name,s.team===gt.me,gt.oath,a.tpl&&a.tpl.kind,g.troopers.filter(t=>!t.gk).map(t=>t.hp).join('/')]);
       for(const t of g.troopers)if(!t.gk)t.alive=false;
       pass();check(el('#eKick').textContent==='The squad fell','defeat');
     }""")
