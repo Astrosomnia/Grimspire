@@ -6,7 +6,7 @@ What's done, what's next. How we work and where things live are in [`HANDOVER.md
 On `main` and live since 24 Dec, GV 205 (design in [`GRIMSPIRE-2.md`](GRIMSPIRE-2.md)). It already covers items 4 (feats pay Forge) and the kneel half of 7 below.
 1. **Look at it on his Pixel:** does the sky show, and is it quick enough?
 2. **Playtest:** the Colossus and the new rock maps, the longer rush, the Guillotine mod, squads and traits, the punched icons, the wheel, the Deluge's rooms.
-3. **Pick:** rock ground or brick, which blackletter, which Relics to build next.
+3. **Rock ground:** back to brick for now (24 Dec). Polish the rock's edges and joins, then try it again. **Pick:** which blackletter, which Relics to build next.
 4. **Boss:** a bot rarely beats it, in any build. Tune once a person has tried. Kept off the Colossus until then.
 5. **Later:** second and third traits and weapon swaps per squad, the sound mix heard as a whole turn.
 6. **Harder the more you climb (Jarred, 24 Dec):** lots of enemy types, with new ones joining as someone plays more. The Enemies tab is ready for them. Suggested next step: each win unlocks one new enemy into the floor lists, so the first climb stays gentle. Needs Jarred's call before any numbers change.

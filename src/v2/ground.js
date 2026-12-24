@@ -1,8 +1,9 @@
 /* ==== THE GROUND ====
    Hills, banks and floating islands used to be the same small brick everywhere, so a hill read as a wall cut to a hill's outline. Now they're
    heaps of the same crags the kit is built on. And the ends of the land step in and out instead of dropping straight down.
-   To go back: ROCKS=false, or #brick in the address to look at the old way. groundEdge changes the shape of the map (sim), the rest is paint. */
-var ROCKS=!/(^#|&)brick\b/.test(location.hash);
+   (24 Dec, Jarred) brick for the moment: the rock still has rough edges. #rock in the address shows it while it's being polished; ROCKS=true brings it back.
+   groundEdge changes the shape of the map (sim) and stays on either way; the rest is paint. */
+var ROCKS=/(^#|&)rock\b/.test(location.hash);
 var GRK={art:['R05','R08','R09','R10','R05','R08'],row:88,step:180,edge:34};// which crags, how far apart the rows are, how far the ends of the land step in
 /* sim: the first and last stretch of land. Rows whose edge is dead straight get bitten back a slab at a time */
 function groundEdge(){if(!GRK||NS.drowned||GEN_TPL==='shaft'||GEN_TPL==='room')return;const R=hrand((Math.random()*2147483647)|0),g=mctx,kit=(x,y)=>(NS.kit||[]).some(p=>x>p.x-2&&x<p.x+p.w+2&&y>p.y-2&&y<p.y+p.h+2);

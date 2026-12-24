@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-24 · Claude · Back to brick, and set pieces missing their insides on the first battle (no GV change)
+
+- **Jarred:** ground back to brick for the moment. The rock still has rough edges, and the brick worked.
+- **Brick is the default.** `#rock` in the address shows the rock while it's being polished; `ROCKS=true` in `ground.js` brings it back. Paint only: the same seeds give the same maps, so both online players can differ. The new rock maps and the uneven land ends stay.
+- **Mono:** brick goes darker with depth than rock did, so deep stone gets a bit more light (`MONO_K.deep`). The Saint's lantern burns white like every other lamp.
+- **Bug fixed:** on the first battle after loading, statues and set pieces could lose their insides and have brick painted over them. Their three pictures shared one waiting list, so the first to load drew the other two blank. Each waits for its own now, and they load with the page.
+- **Checked:** eight maps in both grounds, same map hash; pictures loaded late and out of order on purpose; `v2det.py`, `ascent.py`.
+
+---
+
 ## 2026-12-24 · Claude · Grimspire 2.0 is on `main` (GV 205)
 
 - **Jarred:** "can we just push this to a main branch", so there's one GitHub link that's always up to date.

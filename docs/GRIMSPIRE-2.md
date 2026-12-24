@@ -223,7 +223,7 @@ A phone gets a painted sky, water and mist drawn on the 2D canvas instead of the
 Everything held has a hand on it, and shots leave the barrel you can see. `arms.js` also holds the Guillotine (a Mortar mod: `GUIL`, and `guillo` in `GT_MODS`), the aiming line, the turning frame and the deaths. `WHEEL` tunes the weapon wheel.
 
 ## Ground, set dressing and the pointer (`ground.js`, `dress.js`)
-- Ground is the kit's own rock, with uneven map ends. **To go back to brick:** `ROCKS=false` in `ground.js`, or `#brick` in the address to compare. The rough ends change collision, so both online players need the same setting.
+- **Ground is brick for now** (Jarred, 24 Dec), with uneven map ends. The kit's own rock is there but still rough: `#rock` in the address shows it, `ROCKS=true` in `ground.js` brings it back. It's only paint. The uneven ends (`groundEdge`) do change collision.
 - `dress.js` draws birds, barges, candles, ripples, the wind dial, the cursor and the Deluge's furniture.
 
 ## Lettering

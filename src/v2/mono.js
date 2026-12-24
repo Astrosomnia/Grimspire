@@ -34,7 +34,7 @@ const MONO_K={
   allGrey:['fire'],          // skin pieces that go fully grey (the Fire button only lights up when it's used)
   // levels, layer by layer (24 Dec, second pass: the stone and what stood behind it were the same grey)
   stone:[.62,1.5,.05,.40],   // the battlefield's own curve: its darks times this, its lights times this, and the brightnesses it turns between
-  deep:.11,                  // a trace of light on stone nothing reaches, so a big mass of rock keeps its strata instead of going to a black hole
+  deep:[.3,.11],                // a trace of light on stone nothing reaches, so a big hill keeps its courses (brick) or its strata (rock) instead of going to a black hole
   fire:.5,                   // how much of its own warmth a fire's light keeps on the stone (the flames themselves keep all of it)
   halo:.42,                  // how strongly haze gathers behind the battlefield's edges, so a dark wall never meets a dark sky
   glow:[1.05,1.62],          // a squad's lit parts: saturation and brightness, so the colour doesn't burn out to white
@@ -186,7 +186,7 @@ function monoShader(kind,src){const P=monoPatches(kind);if(!P.length)return src;
 function monoOops(e){if(!MONO.oops){MONO.oops=1;console.warn('mono:',e)}}
 if(typeof v2Shader==='function'){const f=v2Shader;v2Shader=function(kind,src){return monoShader(kind,f(kind,src))}}
 for(const[n,k]of[['v2FsSky','sky'],['v2FsBack','back']])try{if(n==='v2FsSky'&&typeof v2FsSky==='function'){const f=v2FsSky;v2FsSky=()=>monoShader('sky',f())}if(n==='v2FsBack'&&typeof v2FsBack==='function'){const f=v2FsBack;v2FsBack=()=>monoShader('back',f())}}catch(e){monoOops(e)}
-if(typeof v2SceneU==='function'){const f=v2SceneU;v2SceneU=function(S){f(S);try{const L=LIT.v2;MONO.reveal=Math.min(1,Math.max(0,(L&&L.fl0)||0));v2U(S,'uMono',MONO.k*(1-MONO_K.reveal*MONO.reveal));const m=L&&L.m,g=MONO_K;v2U(S,'uMonoT',m&&m.tint||g.tint);v2U(S,'uMH',m&&m.halo||[.4,.42,.45]);v2U(S,'uRoad',m&&m.road||v2Mul(m.light,m.lightK));v2U(S,'uMC',g.stone);v2U(S,'uMG',[g.glow[0],g.glow[1],g.halo,g.deep])}catch(e){}}}
+if(typeof v2SceneU==='function'){const f=v2SceneU;v2SceneU=function(S){f(S);try{const L=LIT.v2;MONO.reveal=Math.min(1,Math.max(0,(L&&L.fl0)||0));v2U(S,'uMono',MONO.k*(1-MONO_K.reveal*MONO.reveal));const m=L&&L.m,g=MONO_K;v2U(S,'uMonoT',m&&m.tint||g.tint);v2U(S,'uMH',m&&m.halo||[.4,.42,.45]);v2U(S,'uRoad',m&&m.road||v2Mul(m.light,m.lightK));v2U(S,'uMC',g.stone);v2U(S,'uMG',[g.glow[0],g.glow[1],g.halo,g.deep[typeof ROCKS!=='undefined'&&ROCKS?1:0]])}catch(e){}}}
 if(typeof v2FinalU==='function'){const f=v2FinalU;v2FinalU=function(F){f(F);try{const w=MONO.wash;v2U(F,'uMW',[w[0],w[1],w[2],monoWashNow()*MONO.k])}catch(e){}}}
 if(typeof v2MoodTick==='function'){const f=v2MoodTick;v2MoodTick=function(L){const m=f(L);try{return monoMoodTick(L)}catch(e){monoOops(e);return m}}}
 if(typeof gatherLights==='function'){const f=gatherLights;gatherLights=function(){const L=f();try{return monoLights(L)}catch(e){monoOops(e);return L}}}
@@ -216,3 +216,4 @@ if(typeof labDraw==='function'){const f=labDraw;labDraw=function(a,...r){try{if(
   a=M[k]||(M[k]={doc:a.doc,frames:a.frames.map(x=>x&&x.emis?Object.assign({},x,{emis:monoLit(x.emis,tm)}):x)})}}catch(e){monoOops(e)}return f(a,...r)}}
 /* no lit renderer (an old phone): everything the world has drawn so far goes grey in one pass, just before the troopers go on in their own colours */
 if(typeof drawFalls==='function'){const f=drawFalls;drawFalls=function(){f.apply(this,arguments);if(LIT.on!==false&&LIT.ok||!MONO.on)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='saturation';ctx.globalAlpha=.92;ctx.fillStyle='#808080';ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}}
+if(typeof colLamp==='function'){const f=colLamp;colLamp=function(){const q=f();if(MONO.k<.5||!q)return q;try{return q._hot||(q._hot=monoHot(q))}catch(e){monoOops(e);return q}}}

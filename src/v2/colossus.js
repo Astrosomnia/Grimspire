@@ -22,13 +22,13 @@ const COLS={
 const COLP={hand:{w:236,x:-134,k:1.2},queen:{w:352,x:-180,k:1.1},bell:{w:232,x:-118,up:16,rock:1,k:.8},organ:{w:318,x:-159,k:1}};
 const COLN={saint:'The Lantern Saint',sleeper:'The Sleeper'};
 function colKind(seed=S.seed){const k=Object.keys(COLS);return k[hrand((seed^0x434f4c)|0)()*k.length|0]}
-function colPre(){if(typeof COLD==='undefined')return;for(const k in COLD)if(!COLI.img[k]){const o=COLI.img[k]={};for(const p of['art','back','height']){const i=new Image();i.decoding='sync';i.onload=()=>{o[p].ok=1;if(o.todo){for(const f of o.todo.splice(0))f();toplAll=true;rimDirty=true;NS.backGen=-1;NS.layers=null;if(typeof LIT!=='undefined')LIT.key=null}};o[p]=i;i.src=COLD[k][p]}}}
+function colPre(){if(typeof COLD==='undefined')return;for(const k in COLD)if(!COLI.img[k]){const o=COLI.img[k]={};for(const p of['art','back','height']){const i=new Image();i.decoding='sync';i.onload=()=>{i.ok=1;const q=i.todo;if(q){i.todo=null;for(const f of q)f();/* only what was waiting for this one picture: the three load in any order */toplAll=true;rimDirty=true;NS.backGen=-1;NS.layers=null;if(typeof LIT!=='undefined')LIT.key=null}};o[p]=i;i.src=COLD[k][p]}}}
 function colMask(k){let m=COLI.mask[k];if(m)return m;const D=COLD[k],n=D.w*D.h,u=new Uint8Array(n),A=[];for(let c=35;c<126;c++){const s=String.fromCharCode(c);if(s!=='\\'&&s!=='`'&&s!=='$')A.push(s)}const N=A.length-44,ix={};A.forEach((c,i)=>ix[c]=i);
   let p=0,on=0,dd=[];for(const ch_ of D.rle){const v=ix[ch_];if(v>=44)dd.push(v-44);else{let r=v;for(let q=dd.length-1;q>=0;q--)r=r*N+dd[q]+44;dd.length=0;if(on)u.fill(1,p,p+r);p+=r;on^=1}}
   const c=mk(D.w,D.h),g=c.getContext('2d'),im=g.createImageData(D.w,D.h),q=new Uint32Array(im.data.buffer);for(let i=0;i<n;i++)if(u[i])q[i]=0xffffffff;g.putImageData(im,0,0);return COLI.mask[k]={u,c,w:D.w,h:D.h}}
 /* put a statue down with its water line at y=wl and its own x=0 at world x. Everything lands on whole px, so the mask is exact */
 function colStamp(g,k,cx,wl,flip){colPre();const D=COLD[k],M=colMask(k),I=COLI.img[k],x=Math.round(flip?cx-(D.w-D.ox):cx-D.ox),y=Math.round(wl-D.oy),w=D.w,h=D.h,at=(c,img,sc,X=0,Y=0)=>{const q=c.getContext('2d');q.save();q.imageSmoothingEnabled=sc<1;q.imageSmoothingQuality='high';if(flip){q.translate(X+w*(sc<1?1:sc),Y);q.scale(-1,1)}else q.translate(X,Y);if(sc<1)q.drawImage(img,0,0,w,h);else q.drawImage(img,0,0);q.restore()},
-    when=(p,f)=>{if(I[p].ok)f();else(I.todo||(I.todo=[])).push(f)};
+    when=(p,f)=>{if(I[p].ok)f();else(I[p].todo||(I[p].todo=[])).push(f)};
   g.save();g.imageSmoothingEnabled=false;if(flip){g.translate(x+w,y);g.scale(-1,1);g.drawImage(M.c,0,0)}else g.drawImage(M.c,x,y);g.restore();
   const tw=250,th=135,gen=genTerrain.n;for(let ty=0;ty<h;ty+=th)for(let tx=0;tx<w;tx+=tw){const q=Math.min(tw,w-tx),s=Math.min(th,h-ty);let any=false;for(let b=0;b<s&&!any;b+=2)for(let a=0;a<q;a+=2)if(M.u[(ty+b)*w+(flip?w-1-tx-a:tx+a)]){any=true;break}if(!any)continue;
       const body=mk(q*2,s*2),sol=mk(q,s);body._nsB=body;at(sol,M.c,1,-tx,-ty);when('art',()=>{const b=body.getContext('2d');b.save();b.imageSmoothingEnabled=false;b.translate(-tx*2,-ty*2);if(flip){b.translate(w*2,0);b.scale(-1,1)}b.drawImage(I.art,0,0);b.restore()});
@@ -103,3 +103,5 @@ function colDraw(){if(!colOn())return;const T=NS.tpl,C=COLS[T.k],f=x=>T.x+(T.mir
 /* where the water starts in the drowned city. The statue needs a taller world than anything else, and all of it above the water */
 function colSump(){return GEN_TPL==='colossus'?H-COLK.deep:Math.round(H*.6)}
 function sump0(){return BHZ.s}
+// have the pictures ready before the first battle asks for them
+setTimeout(()=>{try{colPre()}catch(e){}},400);
