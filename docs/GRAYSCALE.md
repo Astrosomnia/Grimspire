@@ -1,6 +1,6 @@
 # Grey Grimspire
 
-*24 Dec 2026. Branch `claude/grayscale`, off `claude/grimspire-2` at `75adbab`. `main` and `claude/grimspire-2` are untouched.*
+*24 Dec 2026. Part of `claude/grimspire-2` since GV 205, and on by default. `claude/grayscale` is merged and no longer worked on.*
 
 ## The principle (Jarred)
 
@@ -13,16 +13,35 @@ Two aesthetics have been applied to everything: the ancient, oppressive, ecclesi
 | Grey (the world) | Colour (alive, or happening) |
 |---|---|
 | Stone, ground, the back walls, guts of broken stone | Bright saturated pixels on anything that moves: eyes, reactor cores, the Risen's lamps, shots, tracers, flames |
-| Sky, moon, cloud, the city bands, haze, mist, the sump's glow, water | The light those throw: squad lights, shells, blasts, beams, fire, mines, Miracles, ropes |
-| The world's own lamps and lit windows (fixtures, sewer falls and pools, room lights, graffiti, Nave glass, the Colossus lantern, candle stands, set pieces, kit window glow): grey and a little dimmer | A blast's light falls on the grey stone, water and glass in its colour, then drains away with the light |
+| Sky, moon, cloud (one thing in each sky may keep colour, below), the city bands, haze, mist, the sump's glow, water | The light those throw: squad lights, shells, blasts, beams, fire, mines, Miracles, ropes |
+| The world's own lamps and lit windows (fixtures, sewer falls and pools, room lights, graffiti, Nave glass, the Colossus lantern, candle stands, set pieces, kit window glow): white-hot or grey | A blast's light falls on the grey stone, water and glass in its colour, then drains away with the light |
 | The interface: iron and bone | A big blast tints the whole frame for a moment |
 | The title scene | A trooper who dies leaves a pool of their squad's colour that fades over about 3 s |
 | | Lightning shows the city's true colours for an instant (Storm) |
 | | Pips: panel rivets, the crest's rose, the menu's amber mark, a ruby pip on main buttons, each weapon's colour on its tile, the squad lancets, the Fire button while it's used, Amen |
 
-## Legibility
+## Levels (second pass, GV 205)
 
-Value does the work hue did. In grey the mood's stone edge light is 1.4× brighter, the moonlit rim on troopers 1.6×, and the city's rim 1.25×, so stone stands off the sky, troopers stand off stone, and water stays near black. Troopers read by silhouette plus their pinpricks of colour.
+Taking the hue out of a colour picture leaves everything the same grey. So the grey version has its own levels, set by hand.
+
+1. **Only the battlefield has true black and true white.** Its darks are pushed down and its lights up (`MONO_K.stone`). Stone nothing reaches keeps a trace of light so big rocks keep their strata (`deep`).
+2. **What's behind it is a narrow run of mid greys, paler with distance.** Haze gathers just behind the battlefield's edges (`halo`), so a dark wall always has something paler to stand against.
+3. **Each sky has its own key** (`MONO_SKIES`), because hue can't tell them apart any more:
+
+| Sky | Key | What keeps colour |
+|---|---|---|
+| Vesper | Mid grey, pale horizon | Nothing |
+| Storm | Charcoal, light low band | Nothing; lightning shows true colour |
+| Ashfall | Pale and smoky, warm paper | The fires and embers |
+| Choirlight | Black sky, stars | The aurora |
+| Blood moon | Near black | The moon and its road on the water |
+| Above cloud | High and white | Nothing |
+| Sudden death | Whatever the sky was | The moon turns red |
+
+4. **Squads own the colour.** A trooper's eyes, pack and gun lights all burn in the squad's own hue, taken to full strength (`monoGlow`), and the light they throw is a tight pool, not a wash (`squad`). Fires keep their flames but only half their warmth on the stone (`fire`).
+5. **The world's lamps, crosses and candles burn white**, so none of them can be taken for a squad.
+
+Check it with `python3 tools/test/readability.py out.png mono`: how much of the battlefield's outline melts into what's behind, over six skies and five maps. First pass 29%, now about 16%.
 
 ## How it's built
 
@@ -30,10 +49,10 @@ All in `src/v2/mono.js` and `mono.css`. No other module is edited: the block sit
 
 - **Switch:** Pause → Monochrome. `#colour` (or `#color`) in the address starts in colour, `#mono` in grey. The last choice is kept on the device.
 - **Numbers:** `MONO_K` at the top of the module (tint, lamp brightness, how far blast light carries, the death pool, the wash, lightning, the legibility lifts, which skin pixels count as pips).
-- **Merging new 2.0 work:** the only shared lines are the two block markers in `index.html`. Merge `claude/grimspire-2` in, then run `python3 tools/v2.py`. If a wrapped function is renamed the wrap is skipped and that part stays in colour; if a shader patch's anchor text changes it warns `mono: patch missed` in the console.
+- **If it breaks:** a renamed function skips its wrap and that part stays in colour; a shader patch whose anchor text has changed warns `mono: patch missed` in the console.
+- **No lit renderer:** the world is greyed in one pass before the troopers are drawn, so squads keep their colour there too.
 
-## Checked, and not
+## Known gaps
 
-- Both patched shaders pass `glslangValidator` (GLSL ES 3.00), and the whole script passes `node --check`. Every mood's colours grey to within the tint.
-- **Not seen running.** There's no browser in this session, so no screenshot was taken and no test that needs one (`ascent.py`, `v2det.py`, `netplay.py`) was run. Frame cost should be a handful of shader instructions and a few object copies a frame.
-- Known gaps: rain keeps its pale blue-grey; sky-ship engine glow and candle flames stay as small warm points; on the title, switching back to colour may need a reload.
+- Not played by hand yet, and not timed on a real phone.
+- On the title, switching back to colour may need a reload.

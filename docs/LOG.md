@@ -6,6 +6,23 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-24 · Claude · One branch, a black-and-white look with its own levels, and broken stone that looks broken (branch `claude/grimspire-2`, GV 205)
+
+- **Jarred:** merge mono and 2.0 so there's one branch. The rose's thick coloured outline constrains the shards: revert it. Trim the arch and cross on top of windows. Wind is too OTT and "Wind 7" isn't needed. The holes in the bell and statues feel "more coded than pixel-art-drawn". And the big one: he's leaning towards mono, so give it real levels, keep the battlefield clear of the nearest backdrop, give every faction a glowing colour, let the aurora keep its colour, "nothing is sacred".
+- **One branch:** `claude/grayscale` is merged into `claude/grimspire-2` and points at the same commit. Mono is on by default; Pause → Monochrome or `#colour` turns it off.
+- **Mono, second pass** (`src/v2/mono.js`, rules in [`GRAYSCALE.md`](GRAYSCALE.md)):
+  - Each of the six skies has its own greys (`MONO_SKIES`), and at most one thing in it keeps colour: the aurora, the blood moon, the ashfall's fires. In sudden death the moon goes red in any sky.
+  - Only the battlefield has true black and white. What's behind is a narrow run of mid greys, paler with distance, and haze gathers behind the battlefield's edges.
+  - Squads own the colour: eyes, packs and the lights on their guns all burn in the squad's hue, pushed further so the Hollow read as green. Lamps, crosses and candles burn white, so a gold cross can't pass for a Halo Guard.
+  - Phones and the no-graphics fallback get the same treatment.
+- **Measured** (`tools/test/readability.py`, new: six skies on five maps): the share of the battlefield's outline that melts into the backdrop fell from 29% to about 16%, and the average step in brightness across it rose from 29 to 53 (out of 255).
+- **Broken stone** (`tools/colossus/bake.py`): masonry now breaks along its courses, metal and carved stone in shards. Holes show the thickness of the wall, light falls through onto the back, there's rubble on the floors, burial niches in both statues, a clapper in the bell and pipes in the organ. Cracks climb the joints. Collision changed slightly with it, so **both online players need the same build**.
+- **Interface:** plain rose, the window crest is 36 px tall instead of a full arch, wind is a small row of arrows with no text.
+- **Checked by machine:** the same battle drawn, undrawn and reloaded on five kinds of map (`v2det.py`); six online turns with four Miracles, both sides agreeing (`netplay.py 6`); `ascent.py`, `risen.py`, `guillotine.py`, art tests; how much of each statue can be reached, before and after (the same to within 1%). **Not played by hand; phone speed not measured on a real phone.**
+- **Seen once, not explained:** `ascent.py`'s "again" check (starting a new climb after a finished one) failed one time on GV 204, then passed in more than 60 fresh tries. The message now prints what it saw.
+
+---
+
 ## 2026-12-24 · Claude · Punched-metal icons, one-line floor cards, Enemies tab, Guillotine as a mod (branch `claude/grimspire-2`, GV 204)
 
 - **Jarred, playing 2.0:** the arsenal icons "just being the guns" lose what they do and are "all at different pixel scales"; split the difference with the old ones, "more pictographic", "like punched metal", not glass. Floor cards have way too much text: just the job. Enemy notes to an Enemies tab in the Reliquary, so there can be lots of types and it can get harder the more people play. The Guillotine should be a Mortar mod, it's so close.

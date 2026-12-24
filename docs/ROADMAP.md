@@ -8,7 +8,7 @@ On branch `claude/grimspire-2` (design in [`GRIMSPIRE-2.md`](GRIMSPIRE-2.md)). N
 2. **Playtest:** the Colossus and the new rock maps, the longer rush, the Guillotine mod, squads and traits, the punched icons, the wheel, the Deluge's rooms.
 3. **Pick:** rock ground or brick, which blackletter, which Relics to build next.
 4. **Boss:** a bot rarely beats it, in any build. Tune once a person has tried. Kept off the Colossus until then.
-5. **Before it ships:** Kneel into the Balance Sheet, and the online notice that both players need to refresh (GV 204).
+5. **Before it ships:** Kneel into the Balance Sheet, and the online notice that both players need to refresh (GV 205).
 6. **Later:** second and third traits and weapon swaps per squad, the sound mix heard as a whole turn.
 7. **Harder the more you climb (Jarred, 24 Dec):** lots of enemy types, with new ones joining as someone plays more. The Enemies tab is ready for them. Suggested next step: each win unlocks one new enemy into the floor lists, so the first climb stays gentle. Needs Jarred's call before any numbers change.
 

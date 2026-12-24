@@ -32,3 +32,4 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `netplay.py [turns]`: two simulated devices play a whole online match through the game's own `?mock=1` stand-in. Compares them at every hand-over and at the end. Random map each run, so run it a few times.
 - `autorun.py`: the machine plays both sides of Ascent floors; win rates and stalls.
 - `risen.py`: the Risen's rules.
+- `readability.py [out.png] [mono|colour] [index.html]`: six skies on five maps. How much of the battlefield's outline melts into the backdrop, the step in brightness across it, and a contact sheet to look at.

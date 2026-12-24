@@ -80,6 +80,7 @@ A rendered frame costs about a second here (software GL), and several people sha
 | `foes` | The Reliquary's Enemies tab |
 | `punch` | The arsenal's punched-metal pictures |
 | `light` | Sky moods, moon, shafts, weather, the grade |
+| `mono` | The black-and-white look, on by default ([`GRAYSCALE.md`](GRAYSCALE.md)) |
 | `colossus` | The statue battlefields and the big stone pieces |
 | `land` | The plans for the three rock maps |
 
