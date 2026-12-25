@@ -78,5 +78,25 @@ def run(game):
             want = 1/6 if mode == 'Ascent' else 1/5
             say(abs(r[0]-want) < .03 and r[1] == 0, f'{mode}: about one crate in {round(1/want)}' + (', none on floor one, one a floor' if mode == 'Ascent' else ''), r)
             print(g.err[:3]); global bad; bad += bool(g.err)
-run(sys.argv[1] if len(sys.argv) > 1 else None)
+
+def marks():
+    # the mark by the squad's name: clear of the names, the clock and the pause button on every screen, and it opens and shuts
+    for w, h, ph in ((1280, 720, False), (390, 760, True), (844, 390, True), (360, 640, True)):
+        with G(w=w, h=h, phone=ph, hash='#mono') as g:
+            g.frames(2); g.p.wait_for_timeout(500); g.ev(LIB); hits = []; n = 0
+            for start in (ASC, "newGame('hot',35,Object.assign(mkCfg('hot',[0,1]),{mode:'hot',map:'open'}));CT.step(300)", "newGame('hot',35,Object.assign(mkCfg('hot',[0,1,2,3]),{mode:'hot',map:'open'}));CT.step(300)"):
+                g.ev(start); g.ev("for(const tm of new Set(cuAsc()?[GT.me]:S.order)){const e=cuNew('gale',troopers.find(t=>t.team===tm));cuLand(e)}"); g.frames(4)
+                r = js(g, "const R=o=>o.getBoundingClientRect(),X=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1,M=[...document.querySelectorAll('.cuchip')],T=[R($('#glass')),R($('#pauseBtn')),...[...document.querySelectorAll('#hud .team')].map(cuSpan)];return JSON.stringify([M.length,M.filter(m=>T.some(t=>X(R(m),t))||R(m).left<0||R(m).right>innerWidth).map(m=>m.id)])")
+                n += r[0]; hits += r[1]
+            say(n == 7 and not hits, f'{w}x{h}: the mark sits clear of the names, the clock and pause', [n, hits])
+            x, y = js(g, "const r=$('.cuchip').getBoundingClientRect();return JSON.stringify([r.left+19,r.top+20])"); see = "return JSON.stringify([!!document.querySelector('.cuchip.open'),getComputedStyle($('.cutip')).visibility==='visible',(r=>r.left>=0&&r.right<=innerWidth)($('.cutip').getBoundingClientRect()),S.fired||S.paused||false])"
+            act = (lambda a, b: g.p.touchscreen.tap(a, b)) if ph else (lambda a, b: g.p.mouse.move(a, b))
+            act(x, y); g.frames(2); g.p.wait_for_timeout(300); o = js(g, see)
+            act(*((x, y) if ph else (w/2, h/2))); g.frames(2); g.p.wait_for_function("getComputedStyle(document.querySelector('.cutip')).visibility==='hidden'", timeout=5000, polling=100); c = js(g, see)
+            if ph: act(x, y); g.frames(2); act(w/2, h/2); g.frames(2); g.p.wait_for_timeout(400); c2 = js(g, see); c = [c[0] or c2[0], c[1] or c2[1], c[2], c[3] or c2[3]]
+            say(o == [True, True, True, False] and c[:2] == [False, False] and not c[3], f"{w}x{h}: {'a tap' if ph else 'pointing at it'} opens it, {'another tap, or a tap elsewhere,' if ph else 'moving off'} shuts it", [o, c])
+            say(js(g, "return JSON.stringify(Object.keys(CU).filter(id=>CU[id].at!=='now'&&!CU_IS[id]))") == [], 'every curse that stays has something to say')
+            print(g.err[:3]); global bad; bad += bool(g.err)
+if len(sys.argv) < 2 or sys.argv[1] == 'marks': marks()
+if sys.argv[1:] != ['marks']: run(sys.argv[1] if len(sys.argv) > 1 else None)
 print('ALL PASS' if not bad else f'{bad} FAILED'); sys.exit(bool(bad))

@@ -107,7 +107,7 @@ function cuLift(e,quiet){const q=S.cu;if(!q)return;const i=q.a.indexOf(e);if(i<0
   if(e.id==='moon')cuGrav();
   if(!quiet&&e.on)cuSfx('lift')}
 function cuClear(){clearTimeout(CUT);S.cuNow=S.cuPend=S.cuShow=null;S.cuHold=0;if(S.cu)for(const e of S.cu.a.slice())cuLift(e,true);S.cu=null;G=G0;cuHide();cuFlipSet()}
-function cuNewGame(){cuClear();S.cu={a:[],used:cuAsc()?(GT.cursed||[]).slice():[],fl:0}}
+function cuNewGame(){cuClear();CUOPEN=null;S.cu={a:[],used:cuAsc()?(GT.cursed||[]).slice():[],fl:0}}
 
 /* ---- turn by turn ---- */
 // a squad's turn has just ended. Potato runs out here: 'boom' tells nextTurn to play it
@@ -232,24 +232,49 @@ function cuPicked(){const o=$('#cuBar');if(o)o.remove();if(S.cuNow){S.cuPend=S.c
 function cuLoot(c,t,txt){const e=cuRoll(t);if(!e)return;e.d.note=t.name+' opened it. '+txt;S.cuShow=e;S.cuHold=CUW.hold;S.charging=false}
 
 /* ---- what you see while it lasts ---- */
-function cuCount(e){if(!e.on)return'next turn';if(e.id==='bound')return'';if(e.left>=90)return'';if(e.id==='stag')return'';return e.left===1?'last turn':e.left+(e.id==='mark'?' rounds':' turns')}
-var CUHS='';
+/* The mark by a cursed squad's name (Jarred: "just the curse icon roundel in the top corner"). The numeral inside is turns left; a curse that lasts
+   the whole floor shows its sigil instead, and one that hasn't started yet is dim. Point at it, or tap it, and it opens to say what it does */
+function cuRoundel(e){const n=cuTurns(e),C=CURSE_COL,W=19,H=21,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),wait=!e.on,B=Array.from({length:H},()=>Array(W).fill(0)),
+    r=["..#...........#..","..##.........##..","...##.......##...",".....#######.....","....#.......#....","...#.........#...","..#...........#..","..#...........#..","..#...........#..","..#...........#..","..#...........#..","..#...........#..","..#...........#..","...#.........#...","....#.......#....",".....#######.....",".......###.......","........#........","........#........"];
+  r.forEach((q,y)=>[...q].forEach((k,x)=>{if(k==='#')B[y+1][x+1]=1}));
+  for(let y=5;y<16;y++){const a=B[y].indexOf(1),b=B[y].lastIndexOf(1);for(let x=a+1;x<b;x++)if(!B[y][x])B[y][x]=2}
+  const D={1:["####",".##.",".##.",".##.",".##.",".##.","####"],2:["#######",".##.##.",".##.##.",".##.##.",".##.##.",".##.##.","#######"],3:["##########",".##.##.##.",".##.##.##.",".##.##.##.",".##.##.##.",".##.##.##.","##########"],4:["#########","##.##.##.","##.##.##.","##.##.##.","##.##.##.","##..###..","##...#..."],
+    0:["#########",".#..#..#.","..#.o.#..","...#o#...","....o....","...#o#...","..#####..","...###...","....#...."]}[n]||[];
+  const gw=D.length?D[0].length:0,ox=1+Math.round((17-gw)/2),oy=n?7:6;D.forEach((q,y)=>[...q].forEach((k,x)=>{if(k!=='.')B[y+oy][x+ox]=k==='o'?4:3}));
+  const at=(x,y)=>B[y]&&B[y][x]||0,pal=wait?{1:C.mid,2:'#1a060a',3:'#c98a84',4:'#c98a84'}:{1:C.hot,2:'#26070c',3:C.core,4:'#fff6ea'};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=at(x,y);if(v){g.fillStyle=v===1&&!wait&&y>12?C.mid:pal[v];g.fillRect(x,y,1,1)}else if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>at(x+a,y+b)===1)){g.fillStyle=C.ink;g.fillRect(x,y,1,1)}}return c}
+function cuTurns(e){return e.id==='stag'?1:!e.on?CU[e.id].t||0:e.left>=90?0:Math.min(4,e.left)}
+// what it does, without the turns: the numeral has those
+var CU_IS={moon:()=>'Gravity has let go.',soft:()=>'Every blast digs twice as deep.',slip:()=>'This squad gets knocked twice as far.',vol:()=>'Anyone who dies blows up.',bound:(a,b)=>`${a} and ${b} are tied together. Hurt one and you hurt both.`,
+  potato:(a,b,h)=>`${h} is holding a live charge. Hit someone to pass it on.`,mark:a=>`They all go for ${a}.`,stag:()=>'Nobody can move. Everybody can still shoot.',frag:()=>'Frags and nothing else.',dip:()=>'A random weapon every turn.',dark:()=>'Somebody put the lights out.',
+  cross:()=>'Left is right and up is down.',head:()=>'The world is upside down.',poss:()=>'Something else plays this turn.',gale:()=>'Full wind.',pin:()=>"This squad's shells bounce once before they blow.",back:()=>'Any shell that misses comes back.',sleep:()=>'This squad wakes up somewhere else every turn.'};
+function cuWhen(e){const n=e.left,w=e.id==='mark'?'round':'turn';if(!e.on)return'Starts next turn';if(e.id==='stag')return'This round';if(n>=90)return'Until the floor ends';const c=`${n} ${w}${n===1?'':'s'}`;return e.id==='potato'?`Blows in ${c}`:`${c} left`}
+var CUHS='',CUHT=0,CUOPEN=null;// the squad whose mark is open
+function cuOpen(tm){CUOPEN=tm;for(const o of document.querySelectorAll('.cuchip')){const on=o._tm===tm;o.classList.toggle('open',on);o.setAttribute('aria-expanded',on)}}
+addEventListener('pointerdown',e=>{if(CUOPEN!==null&&!(e.target.closest&&e.target.closest('.cuchip')))cuOpen(null)},true);
 function cuHud(){const live=S.phase!=='title'&&S.phase!=='over';cuFlipSet();
   if(live&&S.cuShow&&S.cuHold>0){const m=$('#cuM');if(!m||m.hidden||m._e!==S.cuShow){cuCard(S.cuShow,S.cuShow.d.note);$('#cuM')._e=S.cuShow}}
   else if(!S.cuNow){const m=$('#cuM');if(m&&!m.hidden){m.hidden=true;m._e=null}}
-  const A=live&&S.cu?S.cu.a:[],key=A.map(e=>[e.id,e.tm,e.on,e.left,e.d.h,e.d.id].join()).join('|')+(live&&$('#v2obj')?'o':'');if(key===CUHS&&A.every(e=>document.getElementById('cuC'+e.tm)))return;CUHS=key;
-  for(const o of document.querySelectorAll('.cuchip'))o.remove();
-  for(const e of A){const i=S.order.indexOf(e.tm),box=cuAsc()?$('#tl'):document.querySelectorAll('#hud .team')[cuSlot(e.tm)];if(!box)continue;const d=document.createElement('div');d.className='cuchip'+(e.on?'':' wait');d.id='cuC'+e.tm;
-    const n=e.id==='potato'&&troopers[e.d.h]?troopers[e.d.h].name+' has it':CU[e.id].n,c=cuCount(e),s=document.createElement('span');const many=S.order.length>2;s.textContent=many?(e.on&&e.left<90&&e.id!=='stag'?e.left:''):n+(c?', '+c:'');d.append(curseChip(CURSE_COL),s);if(many){d.classList.add('sm');d.title=n}
-    if(cuAsc()){box.append(d);continue}
-    // Skirmish: hung under the squad's own box, clear of the pause button, without pushing anything about
-    d.classList.add('pin');document.body.append(d);const b=many?cuLans(box):box.getBoundingClientRect(),P=$('#pauseBtn').getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight;let x=b.left+b.width/2<innerWidth/2?Math.max(8,b.left):Math.min(innerWidth-8,b.right)-w,y=many?b.top+(b.height-h)/2:b.bottom+6;
-    if(many)x=b.left+b.width/2<innerWidth/2?b.right+6:b.left-w-6;else if(P.width&&x<P.right+4&&x+w>P.left-4&&y<P.bottom+4&&y+h>P.top-4)y=P.bottom+8;d.style.left=Math.round(x)+'px';d.style.top=Math.round(y)+'px'}}
+  const A=live&&S.cu?S.cu.a:[],key=A.map(e=>[e.id,e.tm,e.on,e.left,e.d.h].join()).join('|')+S.order;
+  if(key===CUHS&&A.every(e=>document.getElementById('cuC'+e.tm))){if(A.length&&++CUHT%30===0)cuPlace();return}CUHS=key;
+  for(const o of document.querySelectorAll('.cuchip'))o.remove();if(!A.some(e=>e.tm===CUOPEN))CUOPEN=null;
+  const nm=i=>troopers[i]?troopers[i].name:'Someone';
+  for(const e of A){const d=document.createElement('button'),t=document.createElement('span'),b=document.createElement('b'),p=document.createElement('span'),s=document.createElement('small');
+    d.type='button';d.tabIndex=-1;d.className='cuchip'+(e.on?'':' wait');d.id='cuC'+e.tm;d._tm=e.tm;t.className='cutip';b.textContent=CU[e.id].n;p.textContent=CU_IS[e.id]?CU_IS[e.id](nm(e.w),nm(e.f),nm(e.d.h)):'';s.textContent=cuWhen(e);t.append(b,p,s);d.append(cuRoundel(e),t);
+    d.setAttribute('aria-label',`${TEAM[e.tm].name}, cursed. ${b.textContent}. ${p.textContent} ${s.textContent}`);
+    // a mouse opens it by pointing, a finger by tapping
+    d.addEventListener('pointerenter',v=>{if(v.pointerType==='mouse')cuOpen(e.tm)});d.addEventListener('pointerleave',v=>{if(v.pointerType==='mouse')cuOpen(null)});
+    d.addEventListener('pointerdown',v=>{v.preventDefault();v.stopPropagation();if(v.pointerType!=='mouse')cuOpen(CUOPEN===e.tm?null:e.tm)});d.addEventListener('click',v=>{v.preventDefault();d.blur()});
+    document.body.append(d)}
+  cuPlace();cuOpen(CUOPEN)}
+// beside the squad's name and pips, on the side nearer the clock; it opens toward the clock if there's room, and downward if not
+function cuPlace(){const G=$('#glass')||$('#timer'),K=G?G.getBoundingClientRect():{left:innerWidth/2,right:innerWidth/2};
+  for(const d of document.querySelectorAll('.cuchip')){const box=(hudEls['b'+d._tm]);if(!box||!box.isConnected){d.hidden=true;continue}d.hidden=false;const b=cuSpan(box),left=b.left+b.right<innerWidth,w=d.offsetWidth,h=d.offsetHeight,t=d.lastChild,x=Math.round(left?b.right+8:b.left-8-w),y=Math.round(Math.max(4,(b.top+b.bottom-h)/2));
+    d.style.left=x+'px';d.style.top=y+'px';d.classList.toggle('r',!left);const tw=t.offsetWidth,room=left?K.left-x-w:x-K.right,side=room>=tw+14;d.classList.toggle('down',!side);t.style.left=side?'':Math.round(Math.min(innerWidth-8-tw,Math.max(8,left?b.left:b.right-tw))-x)+'px'}}
 addEventListener('resize',()=>{CUHS=''});
-// which of the squad boxes along the top is theirs
-function cuSlot(tm){const b=[...document.querySelectorAll('#hud .team')],n=TEAM[tm].name,k=b.findIndex(x=>x.querySelector('.tname')&&x.querySelector('.tname').textContent===n);return k<0?S.order.indexOf(tm):k}
-// the pips themselves: their row runs the width of the panel
-function cuLans(box){const r=[...box.querySelectorAll('.lans>*')].map(o=>o.getBoundingClientRect()).filter(q=>q.width);if(!r.length)return box.getBoundingClientRect();const left=Math.min(...r.map(q=>q.left)),right=Math.max(...r.map(q=>q.right)),top=Math.min(...r.map(q=>q.top)),bottom=Math.max(...r.map(q=>q.bottom));return{left,right,top,bottom,width:right-left,height:bottom-top}}
+// where a squad's own name and pips really end: their boxes run the width of the panel
+function cuSpan(box){const q=[],n=box.querySelector('.tname');if(n&&n.firstChild){const r=document.createRange();r.selectNodeContents(n);q.push(r.getBoundingClientRect())}for(const o of box.querySelectorAll('.lans>*'))q.push(o.getBoundingClientRect());
+  const u=q.filter(r=>r.width);if(!u.length)return box.getBoundingClientRect();return{left:Math.min(...u.map(r=>r.left)),right:Math.max(...u.map(r=>r.right)),top:Math.min(...u.map(r=>r.top)),bottom:Math.max(...u.map(r=>r.bottom))}}
 function cuFlipSet(){const on=cuFlip();if(document.body.classList.contains('cuflip')!==on)document.body.classList.toggle('cuflip',on)}
 /* Crossed wires: something is askew. The world swims by a couple of pixels and splits red and blue where a slow band passes over it. It hits
    harder for the first second, then settles. The shader half is in light.js (uCW); names, the reticle and the interface stay put, so you can still aim */
