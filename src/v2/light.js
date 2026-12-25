@@ -156,7 +156,7 @@ void main(){
 function v2FsBack(){return v2Glsl()+`
 uniform sampler2D uSky,uN,uB0,uB1,uB2,uFx;uniform vec2 uRes,uCam,uMx;uniform float uScale,uT,uSt,uFxOn,uCx;
 uniform vec4 uBd[3];uniform vec4 uBk[3];uniform vec3 uStone[3],uMist[3];uniform vec4 uBeam[2];
-uniform sampler2D uSolid;uniform vec2 WH;uniform vec3 uSea,uLt,uWarm,uCool,uCS,uCLt,uFlC,uHz;uniform vec4 uMi;uniform vec4 uFl;uniform vec4 uEx;uniform vec3 uBmC,uGA,uGB;
+uniform sampler2D uSolid;uniform vec2 WH;uniform vec3 uSea,uLt,uWarm,uCool,uCS,uCLt,uFlC,uHz;uniform vec4 uMi;uniform vec4 uFl;uniform vec4 uEx;uniform vec3 uBmC;
 out vec4 o;
 vec4 N(vec2 p){return textureLod(uN,p,0.);}
 vec4 plate(sampler2D t,vec2 px,float H,float ppt){vec2 ip=floor(px),f=px-ip;f=clamp((f-.5)*max(ppt,1.)+.5,0.,1.);vec2 ts=vec2(textureSize(t,0));
@@ -171,8 +171,8 @@ void band(inout vec3 c,inout float open,sampler2D t,int i,vec2 w,vec2 sp){
     vec4 T=plate(t,vec2((X+jx)/B.z,row),B.w,ppt);float a=T.a;
     if(a>.004){float k=v<0.?1.:.78*exp(-v/60.)*step(.18,h1(vec2(floor(v/B.z),floor(X/B.z/9.)+floor(uT*1.7))));
       float L=T.r/a,body=min(L,.45),rim=smoothstep(.5,.95,L);
-      vec3 s=uStone[i]*K.x+(1.-K.x)*body*(uStone[i]*1.1+.22);s+=uLt*rim*uEx.x*(.17-.035*fi);float gz=1.-smoothstep(.04,.12,L);s*=1.-.8*gz;// glass, or the lead between it
-      c=c*(1.-a*k)+s*a*k+mix((uWarm*T.g+uCool*T.b)*K.y,(uGA*T.g+uGB*T.b)*(.75+.2*fi)*(1.+.08*sin(uT*.7+X*.02)),gz)*k;open*=1.-a*(v<0.?1.:0.);}}
+      vec3 s=uStone[i]*K.x+(1.-K.x)*body*(uStone[i]*1.1+.22);s+=uLt*rim*uEx.x*(.17-.035*fi);
+      c=c*(1.-a*k)+s*a*k+(uWarm*T.g+uCool*T.b)*K.y*k;open*=1.-a*(v<0.?1.:0.);}}
   // mist: low on the water, its top edge torn into slow patches; a thinner haze stands above it
   float n=N(vec2(X*.0013+uT*(.0016+.0012*fi),.21+fi*.29+v*.0011)).r,n2=N(vec2(X*.0041-uT*.003,.55+fi*.2+v*.005)).g;
   float mh=uMi.x*(.25+1.5*n*n+.4*(n2-.5));float m=K.z*smoothstep(-mh,4.,v)*(v>0.?mix(1.,.42,smoothstep(0.,58.,v)):1.);
@@ -287,22 +287,18 @@ function v2Plate(k,lift){const L=LIT.v2,C=L.plates||(L.plates={});if(C[k])return
   for(let i=0;i<d.length;i+=4){if(d[i+3]<128){d[i+3]=0;continue}const l=.3*d[i]+.59*d[i+1]+.11*d[i+2];d[i]=Math.min(112,l*1.9+(lift||0));d[i+1]=d[i+2]=0;d[i+3]=255;
     if(e&&e[i+3]>127){if(e[i]>e[i+2])d[i+1]=255;else d[i+2]=255}}
   g.putImageData(im,0,0);return C[k]=c}
-/* ---- lit windows in the far city ---- (25 Dec, Jarred: "a select few backdrop windows illuminated in colour too")
-   The plates are full of real openings: a rose, triple lancets, a great hall, a dome's drum. A few on each skyline get glass with a light behind it.
-   Boxes are plate px, each round one window or one group; only the gaps inside a box are glazed. Nothing in the bottom
-   36 px: the mist hides the wall there and the glass would hang in the air. In the band's texture glass has no red: g is the
-   candlelit colour, b the neon one. #glass=0 none, 1 a few (default), 2 lots */
-const CITY_GLASS={SKY01:[[136,140,76,78],[150,220,56,58]],SKY02:[[541,220,17,78]],SKY03:[[149,90,39,46],[151,192,22,72]],
-  SKY04:[[489,184,16,48],[529,184,18,56],[577,184,18,46],[358,236,26,32]],SKY05:[[153,254,19,46],[374,274,40,36],[619,248,20,46]],SKY06:[[134,206,27,32],[193,258,42,48]],SKY07:[[364,254,18,52],[466,252,18,56]],SKY08:[[612,256,30,60],[178,224,27,36],[180,272,24,34]]};
-const glassLevel=()=>{const h=/(?:^#|&)glass=(\d)/.exec(location.hash);return h?+h[1]:1};
-function cityGlass(g,k,ox,oy,pw,flip,sd,slot){const Q=CITY_GLASS[k],lv=glassLevel();if(!Q||!lv)return;const H=(a,b)=>v2h(sd+a,slot*7+b,k.charCodeAt(4)),first=H(1,2)*Q.length|0,n=lv>1?Q.length:1+(H(5,6)<.7?1:0);
-  for(let i=0;i<n;i++){const q=Q[(first+i*(Q.length>3?2:1))%Q.length],by=q[1]-2,w=q[2]+4,h=q[3]+4,bx=q[0]-2,x=ox+(flip?pw-bx-w:bx),y=oy+by;if(x<0||y<0||x+w>g.canvas.width||y+h>g.canvas.height)continue;const im=g.getImageData(x,y,w,h),d=im.data,neon=H(7,i)<.6,U=new Uint8Array(w*h);
-    // a real window is closed all round: a gap that runs out of the box is sky, and one of a few pixels is a crack
-    for(let s=0;s<w*h;s++){if(U[s]||d[s*4+3]>127)continue;const st=[s],reg=[];let open=false;U[s]=1;while(st.length){const o=st.pop(),a=o%w,b=o/w|0;reg.push(o);if(!a||!b||a===w-1||b===h-1)open=true;for(const[e,f]of[[a-1,b],[a+1,b],[a,b-1],[a,b+1]])if(e>=0&&f>=0&&e<w&&f<h&&!U[f*w+e]&&d[(f*w+e)*4+3]<128){U[f*w+e]=1;st.push(f*w+e)}}if(!open&&reg.length>17)for(const o of reg)U[o]=2}
-    for(let b=0;b<h;b++)for(let a=0;a<w;a++){const o=(b*w+a)*4;if(U[b*w+a]!==2)continue;const c=a/5|0,r=(b+(c&1)*3)/6|0,lead=a%5===4||(b+(c&1)*3)%6===5,t=v2h(c+i*31,r,sd+slot),v=lead?0:Math.round((.42+.5*t)*(.7+.3*b/h)*255),alt=v2h(c,r,sd+9)<.12;d[o]=0;d[o+1]=neon!==alt?0:v;d[o+2]=neon!==alt?v:0;d[o+3]=255}
-    g.putImageData(im,x,y)}}
-// the two colours it's lit in: candlelight, and the sky's own neon
-function glassCols(L){const mono=typeof MONO!=='undefined'&&MONO.k>.5,q=v2Num({a:'#ff8a34',b:mono?MONO_NEON.hue[L.name]||MONO_NEON.hue.vesper:'#2f9dff'});return{a:q.a.map(v=>v*1.25),b:q.b.map(v=>v*(mono?1.9:1.3))}}
+/* ---- lit windows in the far city ---- (25 Dec, Jarred: "Keep them subtle, small, and single colour in the background, like it used to be, but sparsely")
+   The plates are drawn with little lit slits all over. Most go dark; one small group is left burning every CITY_LIT.gap px or so along a skyline,
+   and they all burn the same colour (the b channel, uCool). No leaded glass, no second hue */
+const CITY_LIT={gap:230,near:6,w:22,h:22,mist:30};
+function cityLights(g,sd){const w=g.canvas.width,h=g.canvas.height,im=g.getImageData(0,0,w,h),d=im.data,lit=new Set(),G=[],N=CITY_LIT.near;
+  for(let i=0;i<w*h;i++)if(d[i*4+3]>127&&(d[i*4+1]>127||d[i*4+2]>127))lit.add(i);if(!lit.size)return;const all=[...lit];
+  // slits that stand together are one window
+  for(const s of all){if(!lit.delete(s))continue;const st=[s],px=[];let x0=w,x1=0,y0=h,y1=0;while(st.length){const o=st.pop(),x=o%w,y=o/w|0;px.push(o);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+      for(let b=-N;b<=N;b++)for(let a=-N;a<=N;a++){const q=o+b*w+a;if(x+a>=0&&x+a<w&&lit.delete(q))st.push(q)}}G.push({px,x:x0,ok:x1-x0<CITY_LIT.w&&y1-y0<CITY_LIT.h&&y1<h-CITY_LIT.mist})}
+  G.sort((a,b)=>a.x-b.x);let at=v2h(sd,3,11)*CITY_LIT.gap*.6,k=0;
+  for(const q of G){const on=q.ok&&q.x>=at&&q.x<w-CITY_LIT.gap*.4;if(on)at=q.x+CITY_LIT.gap*(.7+.6*v2h(sd,k++,12));for(const o of q.px){d[o*4+1]=0;d[o*4+2]=on?255:0;if(!on)d[o*4]*=.35}}
+  g.putImageData(im,0,0)}
 function v2Bands(L){const ready=!!window.GRIMSPIRE_ART_READY&&typeof labArt!=='undefined'&&labArt.has('SKY01'),key=L.sd+'|'+L.side+'|'+ready;if(L.bandKey===key)return;L.bandKey=key;
   const gl=LIT.gl;(L.bt||[]).forEach(t=>gl.deleteTexture(t));L.bt=[];L.cx=1e9;
   const n=Math.max(1,Math.min(5,Math.floor(gl.getParameter(gl.MAX_TEXTURE_SIZE)/704)));L.ringW=n*704;
@@ -311,10 +307,11 @@ function v2Bands(L){const ready=!!window.GRIMSPIRE_ART_READY&&typeof labArt!=='u
     // a shuffled deal, no plate beside itself, the join included
     const seq=[],R=j=>v2h(L.sd,bi*17+j,j*3+1);let bag=[];for(let i=0;i<n;i++){if(!bag.length)bag=ks.slice();let j=R(i)*bag.length|0;for(let t=0;t<bag.length&&(bag[j]===seq[i-1]||(i===n-1&&bag[j]===seq[0]));t++)j=(j+1)%bag.length;seq.push(bag.splice(j,1)[0])}
     const put=(img,x,y,flip)=>{for(const o of[-c.width,0,c.width]){if(x+o>c.width||x+o+img.width<0)continue;g.save();if(flip){g.translate(x+o+img.width,y);g.scale(-1,1);g.drawImage(img,0,0)}else g.drawImage(img,x+o,y);g.restore()}};
-    seq.forEach((k,i)=>{const p=v2Plate(k);put(p,i*704,B.rows-p.height,R(i+40)<.5)});if(bi)seq.forEach((k,i)=>cityGlass(g,k,i*704,B.rows-v2Plate(k).height,v2Plate(k).width,R(i+40)<.5,L.sd+bi*50,i));
+    seq.forEach((k,i)=>{const p=v2Plate(k);put(p,i*704,B.rows-p.height,R(i+40)<.5)});
     // the distant landmarks (the saint, the drowned dome, the broken bridge) stand in front of the near band, a shade paler for being huge
     if(bi===2){const lm=['B01','B02','B03'].filter(k=>labArt.has(k)&&v2Plate(k,64));for(let i=0;i<Math.min(2,lm.length);i++){const p=v2Plate(lm.splice(v2h(L.sd,i,77)*lm.length|0,1)[0]);
         put(p,Math.round((.5+i)*c.width/2+(v2h(L.sd,i,78)-.5)*500),B.rows-16-p.height+Math.round(p.height*(.05+.1*v2h(L.sd,i,79))),v2h(L.sd,i,80)<.5);}}
+    cityLights(g,L.sd+bi*50);
     // the edge that faces the moon
     const r=L.rimc||(L.rimc=mk(1,1));r.width=c.width;r.height=c.height;const q=r.getContext('2d');q.drawImage(c,0,0);q.globalCompositeOperation='destination-out';q.drawImage(c,L.side>0?1:-1,1);q.globalCompositeOperation='source-in';q.fillStyle='#f00';q.fillRect(0,0,c.width,c.height);
     g.globalCompositeOperation='lighter';g.drawImage(r,0,0);g.globalCompositeOperation='source-over';
@@ -333,7 +330,7 @@ function v2Quality(L,q){L.q=q;L.lite=q>=3||!L.P;L.rk=V2_RK[q]||1;if(!L.lite&&L.l
 function v2Pace(L){if(V2.quality!==undefined){if(L.q!==V2.quality)v2Quality(L,V2.quality);return}const now=performance.now(),d=now-(L.now||now);L.now=now;if(L.held||d<=0||d>250||document.hidden||S.phase==='title')return;
   const P=L.pace||(L.pace=[]);P.push(d);if(P.length<90)return;const s=P.slice().sort((a,b)=>a-b),mid=s[45];P.length=0;
   if(L.was){if(mid>L.was.mid*.92)L.dud=(L.dud||0)+1;else L.dud=0;if(L.dud>=2){v2Quality(L,L.was.q0);L.held=true;return}}
-  if(mid>21&&L.q<5&&liteForce()>=0){L.was={mid,q0:L.dud?L.was.q0:L.q};v2Quality(L,L.q+1)}else L.was=null}
+  if(mid>21&&L.q<5&&liteForce()>=0){L.was={mid,q0:L.dud&&L.was?L.was.q0:L.q};v2Quality(L,L.q+1)}else{L.was=null;L.dud=0}}// one step that didn't help, then a fast spell, then slow again: there's nothing to go back to
 /* (24 Dec, Jarred: zooming made the birds and barges slide about) One rule for everything behind the battlefield: it's placed from the middle
    of the view, so zooming opens it out from there and nothing slides sideways. It used to be placed from the top left corner.
    Birds and barges are on the furthest skyline band's own plane, across and up, so they never move against the roofs they fly behind. */
@@ -377,7 +374,7 @@ function v2Passes(gw,gh,k,cx,cy){const L=LIT.v2;if(!L||!L.m)return;const gl=LIT.
     v2U(p,'uRes',[gw,gh]);v2U(p,'uCam',[cx,cy]);v2U(p,'uCx',zx);v2U(p,'uScale',k);v2U(p,'uT',time);v2U(p,'uSt',st);v2U(p,'uMx',[mxp/gw,0]);
     const bd=[],bk=[];V2_BANDS.forEach((B,i)=>{bd.push(hz-B.hor,B.par,PX*B.z,B.rows);bk.push(m.fog[i],m.win[i],m.mistA[i],[0,.26,.17][i])});v2U(p,'uBd',bd);v2U(p,'uBk',bk);
     gl.uniform3fv(p.u.uStone,m.stone.flat());gl.uniform3fv(p.u.uMist,m.mist.flat());
-    v2U(p,'uSea',m.sea);v2U(p,'uLt',v2Mul(m.light,m.lightK));v2U(p,'uWarm',m.warm);v2U(p,'uCool',m.cool);{const q=glassCols(L);v2U(p,'uGA',q.a);v2U(p,'uGB',q.b)}v2U(p,'uCS',m.cloudD);v2U(p,'uCLt',m.cloudL);v2U(p,'uFlC',[.5,.62,.72]);v2U(p,'uHz',v2Mul(m.glow,.25));
+    v2U(p,'uSea',m.sea);v2U(p,'uLt',v2Mul(m.light,m.lightK));v2U(p,'uWarm',m.warm);v2U(p,'uCool',m.cool);v2U(p,'uCS',m.cloudD);v2U(p,'uCLt',m.cloudL);v2U(p,'uFlC',[.5,.62,.72]);v2U(p,'uHz',v2Mul(m.glow,.25));
     v2U(p,'uMi',[m.mistH,m.billow,44,0]);v2U(p,'uFl',[fl[0],fl[1],hyR,fl[2]]);v2U(p,'uEx',[m.rim,m.lane*2.2,m.fires,(L.sd%97)]);
     v2Beams(L,p,zx,hz);
     litBind(p,'uSolid',6,LIT.blB.t);v2U(p,'WH',[W,H]);

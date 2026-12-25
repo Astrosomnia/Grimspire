@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-25 · Claude · City windows back to small and plain
+
+- **Jarred, on the leaded glass in the skyline:** "Don't do windows like this. Keep them subtle, small, and single colour in the background, like it used to be, but sparsely." The patchwork panes from this morning's batch are gone, along with `#glass`.
+- What's lit now is the little slits the skyline was drawn with, all in the sky's one neon colour. Most have gone dark: one small group about every 230 px of skyline, a handful on screen. `CITY_LIT` in `light.js`, and `cityLights()` does it for the full sky and the phone's painted one.
+- **Found while testing it:** on a device whose frame rate dipped, recovered and dipped again, the bit that lowers the picture quality to keep up could trip over itself, dropping a frame every couple of seconds and never lowering anything. In since the painted phone sky went in (24 Dec). Fixed in `v2Pace` (`light.js`).
+- Drawing only, so GV stays at 210 and nobody has to refresh to play online.
+
+---
+
 ## 2026-12-25 · Claude · Cursed crates, all 21, live (GV 210)
 
 **The idea (Jarred).** A crate that looks like any other. Open it and a single curse lands on you, then it's a normal crate: "you get the pro choice, but there's a random con. That way there's no 'pick the least bad each time'."
@@ -55,7 +64,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 **Black and white**
 - **Warm things keep a trace of themselves.** What helped the Deluge in colour was the oxblood cloth and the amber candles. So cloth, candle flames and the light they throw, timber and gilt keep some colour now; blues, greens and violets still go grey. `#warm=0` off, `#warm=1` flames and cloth, `#warm=2` a breath of brown in the timber as well (the default). `MONO_WARM` in `mono.js`.
-- **A few lit windows in the far city:** real openings in the skyline plates (roses, triple lancets, drums) get leaded glass, in the sky's own neon or candlelight. One or two to a building. `#glass=0` none, `#glass=1` the default, `#glass=2` all of them. `CITY_GLASS` in `light.js`.
+- *(Cut the same day, see above.)* **A few lit windows in the far city:** real openings in the skyline plates (roses, triple lancets, drums) get leaded glass, in the sky's own neon or candlelight. One or two to a building. `#glass=0` none, `#glass=1` the default, `#glass=2` all of them. `CITY_GLASS` in `light.js`.
 
 **Menus**
 - Enemies is out of the pause menu; it lives in the Reliquary.

@@ -47,7 +47,7 @@ const MONO_K={
      2  and the crosses, tubes and strips on the battlefield, with the light they throw
      3  and the searchlights, and a window here and there in the far city
    #neon=0 to 3 in the address looks at any of them. */
-const MONO_NEON={level:3,hue:{vesper:'#704dff',storm:'#3f6dff',ashfall:'#7a4dff',choirlight:'#7a5cff',bloodmoon:'#ff2a1c',abovecloud:'#5a6bff'},kinds:['cross','bar','strip'],wash:.68,beam:1.5,beams:{abovecloud:.5,bloodmoon:.45},win:.55};
+const MONO_NEON={level:3,hue:{vesper:'#704dff',storm:'#3f6dff',ashfall:'#7a4dff',choirlight:'#7a5cff',bloodmoon:'#ff2a1c',abovecloud:'#5a6bff'},kinds:['cross','bar','strip'],wash:.68,beam:1.5,beams:{abovecloud:.5,bloodmoon:.45},win:.85};
 /* ---- what's warm ---- (25 Dec, Jarred: the Deluge looks better in colour, "the subtle browns and reds help. Wonder what we could bring across?")
    It was the cloth and the candles. So warm things keep a trace of themselves: 1 flames, the light they throw and strong red cloth; 2 a breath of brown in
    timber, gilt and stone as well. Only reds to golds: blues, greens and violets still go grey, so squads and neon keep their owners. #warm=0 to 2 */
