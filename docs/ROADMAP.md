@@ -19,9 +19,6 @@ The 4-floor roguelike slice (design in [`ASCENT.md`](ASCENT.md), factions in [`A
 2. **Effigy finish:** role glyphs on tags; check Peon reach and Acolyte barrel at phone zoom.
 3. **Art fixes (ChatGPT):** K08-style tracery in the card lancet glass; a Prior glyph that reads as a cracked ring.
 
-**On a test link**
-- **Cursed crates** (branch `curses`, GV 209): all 21 built and tested, waiting on Jarred to play them before they go near `main`.
-
 **Next builds**
 4. **Feats pay Forge:** named shots (three down in one action, ricochet kill, double drowning) get a banner and, once a floor, a Forge crate.
 5. **Bellwarden rework:** part HP without the 15-a-hit cap, spawn on the template's top role, Shock cancels only its gun.
@@ -86,6 +83,7 @@ Prototype in HTML/canvas to nail the loop, weapons and feel, then rebuild in **G
 - The roguelike prototype: now the Ascent, see its section above
 
 ## Done
+- **Cursed crates (25 Dec, GV 210):** 21 curses in the Ascent, Skirmish and online. See LOG.
 - 18 Dec: trooper reactions (flinch, flail with the arm bent at the elbow, tumble, get-up push, landing knees, teeter, stagger sway, squash-turn); stagger lasts the whole turn; machine grenades plan with the real bounce rules; chainblade no longer slides victims up walls.
 - **Drowned-city atmosphere (17 Dec):** approved skyline plates SKY01–08, cold sky and screen-sized clouded moon, low waterline mist, restrained windows, blood bake for sudden death. See LOG and docs/SKYLINE-ATMOSPHERE.md.
 - **Training Grounds (17 Dec, GV 87):** Free Fire (god mode) and Tactical Sim (realtime, cooldowns, Risen shoot back); Doomsday flood plays out; Grapnel mid-jump. See LOG.

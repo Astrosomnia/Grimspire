@@ -41,6 +41,8 @@ var CU_CPU=['water','swap','gift','moon','soft','slip','vol','bound','potato','s
 // Lucky dip: what can come up, and how often. The CPU only gets what it knows how to fire
 var CU_DIP=[['mortar',2],['rail',2],['chain',2],['fist',3],['scatter',3],['bolter',3],['las',3],['flamer',3],['moth',2],['bell',3],['mine',2],['sun',2],['votive',2],['buster',2],['lance',1],['minigun',1],['cherub',1],['pod',1]],CU_DIPCPU=['mortar','rail','chain','fist','scatter','bolter','las','flamer','moth','sun','lance','minigun','cherub'];
 var CU_HASH=(()=>{const m=/(?:^#|&)curse(?:=(\w+))?(?:&|$)/.exec(location.hash);return m?m[1]&&CU[m[1]]?m[1]:'all':''})();
+// the #curse switch is one player's, so it never counts online: two devices with different odds would play two different matches (netplay.py turns it on for both)
+function cuForce(){return S.mode==='online'&&!window.CU_NET?'':CU_HASH}
 var CURSE_COL={ink:'#0a0304',deep:'#4a0711',mid:'#c3122b',hot:'#ff4a3d',core:'#ffd7a8',txt:'#ff6a5e'};
 var CUH=0,CUB=0,CUT=0;// foes hurt so far, a bond already passing damage on, the card's timer
 
@@ -80,8 +82,8 @@ function cuNew(id,t){const e={id,tm:t.team,w:troopers.indexOf(t),f:-1,on:0,left:
   if(id==='swap'||id==='bound'){const F=cuFoes(t);if(!F.length)return null;e.f=troopers.indexOf(F[Math.floor(Math.random()*F.length)])}return e}
 function cuRoll(t){if(!t||!t.alive||t.hp<=0||S.train||S.esc||S.prep||NS.labTestOn)return null;const q=S.cu||(S.cu={a:[],used:[],fl:0}),A=cuAsc();
   if(q.a.some(e=>e.tm===t.team))return null;
-  if(!CU_HASH){if(A&&(GT.floor<CUW.floor||q.fl>=CUW.perFloor))return null;if(Math.random()>=(A?CUW.odds:CUW.oddsMP))return null}
-  if(CU_HASH&&CU_HASH!=='all')return cuNew(CU_HASH,t);
+  const X=cuForce();if(!X){if(A&&(GT.floor<CUW.floor||q.fl>=CUW.perFloor))return null;if(Math.random()>=(A?CUW.odds:CUW.oddsMP))return null}
+  if(X&&X!=='all')return cuNew(X,t);
   const C=Object.keys(CU).filter(id=>!q.used.includes(id)&&cuCan(id,t));return C.length?cuNew(C[Math.floor(Math.random()*C.length)],t):null}
 // what it says. The Ascent talks to you; in Skirmish everyone's reading, so it's "their"
 function cuText(e){const A=cuAsc(),n=i=>troopers[i]?troopers[i].name:'someone';return CU[e.id].s({a:n(e.w),b:n(e.f),y:A?'your':'their',Y:A?'Your':'Their',till:A?'until the floor ends':'for the next four rounds'})}
@@ -304,5 +306,5 @@ function cuDraw(s){const q=S.cu;if(!q||!q.a.length)return;ctx.save();ctx.imageSm
 
 /* ---- trying them out: #curse puts the list in the pause menu ---- */
 if(CU_HASH)setTimeout(()=>{const box=document.querySelector('#pause .pbtns');if(!box)return;const d=document.createElement('div');d.id='cuTry';const h=document.createElement('p');h.textContent='Curse whoever is up';d.append(h);
-  for(const id in CU){const b=document.createElement('button');b.type='button';b.textContent=CU[id].n;b.addEventListener('click',()=>{const t=S.active;if(!t||S.phase!=='aim'||!S.cu)return;for(const e of S.cu.a.slice())if(e.tm===t.team)cuLift(e,true);const e=cuNew(id,t);if(!e)return;setPause(false);if(cuAsc())S.cuPend=e;else{e.d.note=t.name+' opened it.';S.cuShow=e;S.cuHold=CUW.hold}});d.append(b)}
+  for(const id in CU){const b=document.createElement('button');b.type='button';b.textContent=CU[id].n;b.addEventListener('click',()=>{const t=S.active;if(!t||S.phase!=='aim'||!S.cu||S.mode==='online')return;for(const e of S.cu.a.slice())if(e.tm===t.team)cuLift(e,true);const e=cuNew(id,t);if(!e)return;setPause(false);if(cuAsc())S.cuPend=e;else{e.d.note=t.name+' opened it.';S.cuShow=e;S.cuHold=CUW.hold}});d.append(b)}
   box.querySelector('#pResume').after(d)},0);

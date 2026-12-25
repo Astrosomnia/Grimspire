@@ -4338,7 +4338,7 @@ function nextTurn(){
   statTurnEnd();if(winCheck())return;
   const ev=[];cuTurnEnd(ev);S.turnN++;for(const z of zones)z.left--;zones=zones.filter(z=>z.left>0);
   {const o=S.order,nx=nextSide(S.team);if(o.indexOf(nx)<=o.indexOf(S.team)){S.rnd=(S.rnd||0)+1;if(S.rnd>SD_ROUND)ev.push('rise')}}
-  if(S.turnN>=2&&!S.train&&Math.random()<(CU_HASH?.5:S.cfg.gaunt ? .14 : DROP.chance))ev.push('drop');
+  if(S.turnN>=2&&!S.train&&Math.random()<(cuForce()?.5:S.cfg.gaunt ? .14 : DROP.chance))ev.push('drop');
   if(S.cfg&&S.cfg.gaunt)gtEvents(ev);
   if(ev.length){S.events=ev;S.ev=null;S.phase='event';S.active=null;S.camFree=false;return}
   beginTurn();
@@ -13082,6 +13082,8 @@ var CU_CPU=['water','swap','gift','moon','soft','slip','vol','bound','potato','s
 // Lucky dip: what can come up, and how often. The CPU only gets what it knows how to fire
 var CU_DIP=[['mortar',2],['rail',2],['chain',2],['fist',3],['scatter',3],['bolter',3],['las',3],['flamer',3],['moth',2],['bell',3],['mine',2],['sun',2],['votive',2],['buster',2],['lance',1],['minigun',1],['cherub',1],['pod',1]],CU_DIPCPU=['mortar','rail','chain','fist','scatter','bolter','las','flamer','moth','sun','lance','minigun','cherub'];
 var CU_HASH=(()=>{const m=/(?:^#|&)curse(?:=(\w+))?(?:&|$)/.exec(location.hash);return m?m[1]&&CU[m[1]]?m[1]:'all':''})();
+// the #curse switch is one player's, so it never counts online: two devices with different odds would play two different matches (netplay.py turns it on for both)
+function cuForce(){return S.mode==='online'&&!window.CU_NET?'':CU_HASH}
 var CURSE_COL={ink:'#0a0304',deep:'#4a0711',mid:'#c3122b',hot:'#ff4a3d',core:'#ffd7a8',txt:'#ff6a5e'};
 var CUH=0,CUB=0,CUT=0;// foes hurt so far, a bond already passing damage on, the card's timer
 
@@ -13121,8 +13123,8 @@ function cuNew(id,t){const e={id,tm:t.team,w:troopers.indexOf(t),f:-1,on:0,left:
   if(id==='swap'||id==='bound'){const F=cuFoes(t);if(!F.length)return null;e.f=troopers.indexOf(F[Math.floor(Math.random()*F.length)])}return e}
 function cuRoll(t){if(!t||!t.alive||t.hp<=0||S.train||S.esc||S.prep||NS.labTestOn)return null;const q=S.cu||(S.cu={a:[],used:[],fl:0}),A=cuAsc();
   if(q.a.some(e=>e.tm===t.team))return null;
-  if(!CU_HASH){if(A&&(GT.floor<CUW.floor||q.fl>=CUW.perFloor))return null;if(Math.random()>=(A?CUW.odds:CUW.oddsMP))return null}
-  if(CU_HASH&&CU_HASH!=='all')return cuNew(CU_HASH,t);
+  const X=cuForce();if(!X){if(A&&(GT.floor<CUW.floor||q.fl>=CUW.perFloor))return null;if(Math.random()>=(A?CUW.odds:CUW.oddsMP))return null}
+  if(X&&X!=='all')return cuNew(X,t);
   const C=Object.keys(CU).filter(id=>!q.used.includes(id)&&cuCan(id,t));return C.length?cuNew(C[Math.floor(Math.random()*C.length)],t):null}
 // what it says. The Ascent talks to you; in Skirmish everyone's reading, so it's "their"
 function cuText(e){const A=cuAsc(),n=i=>troopers[i]?troopers[i].name:'someone';return CU[e.id].s({a:n(e.w),b:n(e.f),y:A?'your':'their',Y:A?'Your':'Their',till:A?'until the floor ends':'for the next four rounds'})}
@@ -13345,7 +13347,7 @@ function cuDraw(s){const q=S.cu;if(!q||!q.a.length)return;ctx.save();ctx.imageSm
 
 /* ---- trying them out: #curse puts the list in the pause menu ---- */
 if(CU_HASH)setTimeout(()=>{const box=document.querySelector('#pause .pbtns');if(!box)return;const d=document.createElement('div');d.id='cuTry';const h=document.createElement('p');h.textContent='Curse whoever is up';d.append(h);
-  for(const id in CU){const b=document.createElement('button');b.type='button';b.textContent=CU[id].n;b.addEventListener('click',()=>{const t=S.active;if(!t||S.phase!=='aim'||!S.cu)return;for(const e of S.cu.a.slice())if(e.tm===t.team)cuLift(e,true);const e=cuNew(id,t);if(!e)return;setPause(false);if(cuAsc())S.cuPend=e;else{e.d.note=t.name+' opened it.';S.cuShow=e;S.cuHold=CUW.hold}});d.append(b)}
+  for(const id in CU){const b=document.createElement('button');b.type='button';b.textContent=CU[id].n;b.addEventListener('click',()=>{const t=S.active;if(!t||S.phase!=='aim'||!S.cu||S.mode==='online')return;for(const e of S.cu.a.slice())if(e.tm===t.team)cuLift(e,true);const e=cuNew(id,t);if(!e)return;setPause(false);if(cuAsc())S.cuPend=e;else{e.d.note=t.name+' opened it.';S.cuShow=e;S.cuHold=CUW.hold}});d.append(b)}
   box.querySelector('#pResume').after(d)},0);
 // END V2:curse
 
@@ -13481,7 +13483,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=209;// bump on every release that changes the sim
+const GV=210;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

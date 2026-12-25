@@ -24,7 +24,7 @@ with G(520,340,hash='?mock=1') as g:
     if SEED:
         for p in(a,b):ev(p,'{const n=newGame;newGame=(m,s,c)=>n(m,m==="online"?%s:s,c)}'%SEED)
     if CURSE:
-        for p in(a,b):ev(p,"{const C=%s,o=beginTurn;let k=0,n=-1;beginTurn=function(){o();const t=S.active;(window.__see=window.__see||[]).push([S.turnN,S.team,cuMine('dark')?'dark':cuFlip()?'head':cuMine('cross')?'cross':'']);if(!t||S.turnN===n||S.mode!=='online')return;n=S.turnN;CU_HASH=C[(S.turnN-1)%%C.length];if(S.cu&&!S.cu.a.some(e=>e.tm===t.team)&&(!['swap','bound','gift'].includes(CU_HASH)||cuCan(CU_HASH,t)))crates.push({x:t.x,y:t.y,vy:0,type:'arms',land:true})}}"%json.dumps(CIDS))
+        for p in(a,b):ev(p,"{window.CU_NET=1;const C=%s,o=beginTurn;let k=0,n=-1;beginTurn=function(){o();const t=S.active;(window.__see=window.__see||[]).push([S.turnN,S.team,cuMine('dark')?'dark':cuFlip()?'head':cuMine('cross')?'cross':'']);if(!t||S.turnN===n||S.mode!=='online')return;n=S.turnN;CU_HASH=C[(S.turnN-1)%%C.length];if(S.cu&&!S.cu.a.some(e=>e.tm===t.team)&&(!['swap','bound','gift'].includes(CU_HASH)||cuCan(CU_HASH,t)))crates.push({x:t.x,y:t.y,vy:0,type:'arms',land:true})}}"%json.dumps(CIDS))
     if LAG:
         for p in(a,b):ev(p,"{const f=BE.addChunk;BE.addChunk=function(c,x){if(x.fin==null)return f.call(this,c,x);%s;return Promise.resolve()}}"%("setTimeout(()=>f.call(this,c,x),120)" if LAG=='late' else "''"))
     run();ev(a,"$('#goNet').click()");ev(b,"$('#goNet').click()");run()

@@ -6,7 +6,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-25 · Claude · Cursed crates, all 21, on their own branch (GV 209, `curses`, not live)
+## 2026-12-25 · Claude · Cursed crates, all 21, live (GV 210)
 
 **The idea (Jarred).** A crate that looks like any other. Open it and a single curse lands on you, then it's a normal crate: "you get the pro choice, but there's a random con. That way there's no 'pick the least bad each time'."
 
@@ -21,7 +21,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 **The 21.** Straight away: High water, Trade places, Parting gift. For the rest of the floor (four rounds in Skirmish): Moonfall, Soft stone, Slippery, Volatile, Bound. Counting down: Hot potato, Marked. On your next turns: Seized up 1, Headstand 1, Possessed 1, Lights out 2, Crossed wires 2, Frags only 3, Lucky dip 3, Gale 3, Pinball 3, Return to sender 3, Sleepwalker 3. Evil twin is out (Jarred). Marked needs CPU enemies, so it never comes up between people.
 
-**Where:** `src/v2/curse.js` and `curse.css`; every number is in `CUW`. Odds are on the Balance Sheet. `#curse` in the address curses every crate and lists all 21 in the pause menu; `#curse=dark` (or any id) picks one.
+**Where:** `src/v2/curse.js` and `curse.css`; every number is in `CUW`. Odds are on the Balance Sheet. `#curse` in the address curses every crate and lists all 21 in the pause menu; `#curse=dark` (or any id) picks one. It does nothing in an online match, where two players with different odds would end up in two different matches.
 
 **Checked**
 - `tools/test/curse.py` (new): every curse does what its card says and lets go on time, in the Ascent and in Skirmish.
