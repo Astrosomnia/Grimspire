@@ -83,6 +83,7 @@ A rendered frame costs about a second here (software GL), and several people sha
 | `mono` | The black-and-white look, on by default ([`GRAYSCALE.md`](GRAYSCALE.md)) |
 | `colossus` | The statue battlefields and the big stone pieces |
 | `land` | The plans for the three rock maps |
+| `curse` | Cursed crates: the catalogue (`CU`), every number (`CUW`), the sigil and its cards. `#curse` curses every crate and lists them all in the pause menu; `#curse=<id>` picks one. Branch `curses` only for now |
 
 ### Shared palette (`V2.C`)
 Ink `#07090f`, iron `#1b202b`, iron light `#3a4252`, bone `#e6e4de`, ash `#9aa0ab`, gold leaf `#e2b04a`; glass: ruby `#e0274f`, magenta `#ff2e88`, cobalt `#2f5bff`, cyan `#3ff3ff`, amber `#ffb21e`, viridian `#21c78a`, violet `#8b5cff`, opal `#e8f4ff`.

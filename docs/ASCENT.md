@@ -28,6 +28,8 @@ Four floors, turn-based, your squad of four. HP and inventory carry over; the de
 
 In-fight: crates in risky spots (Arms, Medicae, Wrath; Forge only placed on floors 2–3 and in 5% of drops). **Tools never take your turn** (Grapnel, Seraph Pack, Fabricator, Plasma Cutter, Teleporter), in every mode.
 
+**Cursed crates** (25 Dec, on the `curses` branch, not live): about one crate in six from floor 2 carries a curse, with no tell. One random curse lands on your squad, then the crate pays out as normal. One a floor at most, never the same one twice in a climb. The list and every number: `src/v2/curse.js`.
+
 ## Breakthrough playtest
 
 21 Dec 2026 · ChatGPT · proposed on `codex/ascent-breakthrough` against `ascent` at `3c3d639`. Claude's Climb, Keep and route rules are included. The changes below are for playtesting. The original assessment from 20 Dec follows.

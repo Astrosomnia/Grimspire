@@ -38,5 +38,7 @@ Set `GRIMSPIRE_GAME` to test another build.
 
 - `wheel.py`: the touch weapon wheel with a simulated thumb: one steady rate, nothing pulls, every weapon lasts about as long.
 - `review.py`: what was left of GPT's stage 2 review, and both ways out of a climb landing on a title you can use.
+- `curse.py`: every cursed crate, in the Ascent and in Skirmish: does it do what the card says, and does it let go on time.
+- `netplay.py [turns] 0 curse[:id,id]`: an online match with a cursed crate every turn.
 - `store.py`: save data that's blocked, full or rubbish.
 - `deluge.py [index.html] [picture.png]`: nobody can get stuck in the Deluge (crates, slabs that grow back, girders, what each trooper goes in with), a cutter every turn, and the clock and feet stopping while the wheel is open.

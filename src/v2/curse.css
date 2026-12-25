@@ -1,0 +1,29 @@
+/* ---- cursed crates: the card, the bar over the crate, the label in the fight (src/v2/curse.js) ---- */
+#cuM{z-index:14;cursor:pointer;--cr-txt:#ff6a5e;--cr-deep:#4a0711;--cr-mid:#c3122b}
+#cuM .apanel{width:min(94vw,400px);max-width:400px;animation:none}
+#cuM .apanel::before{filter:hue-rotate(155deg) saturate(1.4)}
+#cuM .ahead{justify-content:center}#cuM .ahead h2{color:var(--cr-txt);text-align:center;flex:1 1 100%}
+#cuM .cucard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;border:8px solid transparent;border-image:var(--v2-plate) 28 fill/14px stretch;padding:10px 10px 14px;image-rendering:pixelated}
+#cuM .v2pic canvas{display:block;width:272px;height:308px;image-rendering:pixelated}
+#cuM .cucard b{font:400 43px/.9 var(--gs);color:#f4efe2;margin-top:6px}
+#cuM .cucard p{margin:0;font:500 16px/1.4 var(--rd);color:#e6d8d3;text-wrap:balance;max-width:30ch}
+#cuM .cucard small{font:400 14px/1.3 var(--rd);color:#c3cad6}
+#cuM.in .v2pic{animation:cuBurn .5s steps(6) both}
+#cuM.in .cucard b,#cuM.in .cucard p,#cuM.in .cucard small{animation:cuUp .25s steps(4) .4s both}
+@keyframes cuBurn{from{filter:brightness(4) saturate(.2);clip-path:inset(46% 0 46% 0)}40%{filter:brightness(2.4)}to{filter:none;clip-path:inset(0)}}
+@keyframes cuUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#cuBar{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:4px 14px 4px 10px;background:linear-gradient(#1d0609,#14050a);box-shadow:inset 0 0 0 2px #4a0711,inset 4px 0 0 #c3122b}
+#cuBar canvas{width:42px;height:48px;image-rendering:pixelated;flex:none}
+#cuBar div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;text-align:left}
+#cuBar b{font:400 28px/1 var(--gs);color:#ff6a5e}#cuBar span{font:500 15px/1.3 var(--rd);color:#e6d8d3}
+.cuchip{display:flex;align-items:center;gap:7px;width:max-content;max-width:min(46vw,260px);margin-top:6px;padding:4px 10px 4px 6px;background:rgba(20,5,10,.84);box-shadow:inset 0 0 0 2px #4a0711;font:600 14px/1.2 var(--rd);letter-spacing:0;color:#ff6a5e;text-shadow:none;text-align:left}
+.cuchip canvas{width:21px;height:24px;image-rendering:pixelated;flex:none}.cuchip.wait{color:#c98a84}.cuchip.wait canvas{opacity:.6}
+.cuchip.pin{position:fixed;z-index:4;margin:0!important;pointer-events:none}.cuchip.sm{padding:1px 6px 1px 3px;font-size:12px;gap:4px}.cuchip.sm canvas{width:21px;height:24px}
+@media (max-height:660px){#cuM .v2pic canvas{width:204px;height:231px}#cuM .cucard b{font-size:32px}}
+@media (max-height:480px){#cuM .apanel{width:min(94vw,560px);max-width:560px}#cuM .cucard{display:grid;grid-template-columns:auto 1fr;text-align:left;justify-items:start;align-content:center;column-gap:18px;row-gap:4px;padding:4px 10px 6px}#cuM .v2pic{grid-row:1/5}#cuM .v2pic canvas{width:136px;height:154px}#cuM .cucard b{align-self:end}
+  #cuBar{padding:2px 10px 2px 6px;margin-bottom:4px}#cuBar canvas{width:21px;height:24px}#cuBar b{font-size:21px}#cuBar span{font-size:13px}.cuchip{font-size:12px;padding:3px 8px 3px 5px;margin-top:4px}}
+@media (max-width:480px){.cuchip{font-size:12px;padding:3px 8px 3px 5px}#cuBar{gap:9px}#cuBar span{font-size:14px}}
+/* Headstand: the battle turns over, the labels and buttons don't */
+#cv,#glc{transition:transform .45s steps(9)}body.cuflip #cv,body.cuflip #glc{transform:rotate(180deg)}
+#cuTry{display:grid;grid-template-columns:1fr 1fr;gap:4px}#cuTry p{grid-column:1/-1;margin:4px 0 0;font:600 13px/1.3 var(--rd);color:#ff6a5e}
+#cuTry button{font:600 13px/1.2 var(--rd);color:#f4efe2;background:#1d0609;border:0;box-shadow:inset 0 0 0 2px #4a0711;padding:9px 8px;min-height:36px;cursor:pointer;text-align:left}#cuTry button:hover,#cuTry button:focus-visible{background:#3a0a12}

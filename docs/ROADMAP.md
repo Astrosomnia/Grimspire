@@ -19,6 +19,9 @@ The 4-floor roguelike slice (design in [`ASCENT.md`](ASCENT.md), factions in [`A
 2. **Effigy finish:** role glyphs on tags; check Peon reach and Acolyte barrel at phone zoom.
 3. **Art fixes (ChatGPT):** K08-style tracery in the card lancet glass; a Prior glyph that reads as a cracked ring.
 
+**On a test link**
+- **Cursed crates** (branch `curses`, GV 209): all 21 built and tested, waiting on Jarred to play them before they go near `main`.
+
 **Next builds**
 4. **Feats pay Forge:** named shots (three down in one action, ricochet kill, double drowning) get a banner and, once a floor, a Forge crate.
 5. **Bellwarden rework:** part HP without the 15-a-hit cap, spawn on the template's top role, Shock cancels only its gun.

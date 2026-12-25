@@ -6,6 +6,34 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-25 · Claude · Cursed crates, all 21, on their own branch (GV 209, `curses`, not live)
+
+**The idea (Jarred).** A crate that looks like any other. Open it and a single curse lands on you, then it's a normal crate: "you get the pro choice, but there's a random con. That way there's no 'pick the least bad each time'."
+
+**How it runs**
+- No tell. A red card with a sigil says what you've got, then the usual pick opens with the curse still written across the top. In a fight it sits under your squad's name with the turns left.
+- **Ascent:** about one crate in six, from floor 2, one a floor at most, never the same curse twice in a climb.
+- **Skirmish and online:** about one in five. You get the crate as normal, and everyone sees the card and who opened it for 2.6 s. The clock waits. One curse per squad at a time, no repeats in a match.
+- Curses belong to the squad that opened the crate. The big ones (gravity, stone, Volatile, Seized up, High water) hit everybody. The ones about what you see or press (Lights out, Headstand, Crossed wires) only touch that player, on their own turns; online, only their screen changes.
+- Timed curses start on your **next** turn, so you always get one normal turn with what you just picked.
+- CPU squads can be cursed too, with the 16 that mean something to a CPU.
+
+**The 21.** Straight away: High water, Trade places, Parting gift. For the rest of the floor (four rounds in Skirmish): Moonfall, Soft stone, Slippery, Volatile, Bound. Counting down: Hot potato, Marked. On your next turns: Seized up 1, Headstand 1, Possessed 1, Lights out 2, Crossed wires 2, Frags only 3, Lucky dip 3, Gale 3, Pinball 3, Return to sender 3, Sleepwalker 3. Evil twin is out (Jarred). Marked needs CPU enemies, so it never comes up between people.
+
+**Where:** `src/v2/curse.js` and `curse.css`; every number is in `CUW`. Odds are on the Balance Sheet. `#curse` in the address curses every crate and lists all 21 in the pause menu; `#curse=dark` (or any id) picks one.
+
+**Checked**
+- `tools/test/curse.py` (new): every curse does what its card says and lets go on time, in the Ascent and in Skirmish.
+- 53 CPU battles with curses laid all the time: all finished, longest turn 18 s.
+- Online between two simulated devices: 98 turns with a curse in play on nearly every one, both always agreed, Possessed included (`netplay.py 14 0 curse`).
+- The rest of the suite, same as 208.
+- **Not checked:** by hand, on a real phone, or online between two real people.
+
+**Asks**
+- **Jarred:** play them. Which ones are too mean, which are too tame, and is one crate in six right?
+
+---
+
 ## 2026-12-25 · Claude · The Christmas batch: statues get their depth back, the Deluge can't trap you, a little warmth in the grey (GV 208)
 
 **The set pieces**
