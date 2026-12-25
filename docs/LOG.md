@@ -6,7 +6,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-25 · Claude · Title footer (branch `title-foot`, not live)
+## 2026-12-25 · Claude · Title footer (live)
 
 - **Jarred:** "clumsy, stacked like this". Field report is off the title; it stays in the pause menu as *Report a bug or idea*. The Reliquary plate is smaller, without the count. Best climb is off the title too (Jarred: "let's kill it for now. It's related to a part of the game that we haven't even fleshed out fully yet"). The game still records it.
 - On portrait phones the menu and footer now move up when the screen is short, so nothing runs into the copyright line. Checked at ten sizes, 320x568 to 1920x1080. Drawing only, GV stays 211.
