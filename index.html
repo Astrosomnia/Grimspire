@@ -535,32 +535,31 @@ button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 #ftMenu button:focus{outline:none}
 #ftMenu button:focus-visible{outline:none}
 #ftMenu button:active{color:#fff3cf}
-#ftFoot{display:flex;align-items:center;gap:22px;margin-top:26px;font:600 14px/1.2 var(--rd);color:#d9dbe2;text-shadow:0 0 6px #04050a,0 0 3px #04050a,1px 1px 0 #04050a}
-#ftFoot .lnk{font:inherit;color:inherit;opacity:1;letter-spacing:0;margin:0;padding:12px 0;text-shadow:inherit;text-decoration:underline;text-decoration-color:#74839f;text-decoration-thickness:2px;text-underline-offset:5px}
-#ftFoot .lnk:hover{color:#ffc23f;text-decoration-color:currentColor}
+#ftFoot{display:flex;align-items:center;gap:16px;margin-top:22px;font:600 14px/1.2 var(--rd);color:#d9dbe2;text-shadow:0 0 6px #04050a,0 0 3px #04050a,1px 1px 0 #04050a}
 /* the Reliquary: not a main item, but its own small plate, not small print (25 Dec, Jarred) */
-#goRelics{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 10px 1px 7px;border:7px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;color:#f4efe2;cursor:pointer;text-shadow:1px 1px 0 #04050a}
-#goRelics[hidden]{display:none}#goRelics i{width:22px;height:26px;background:var(--v2-relq) 0 0/100% 100% no-repeat;image-rendering:pixelated;flex:none}
-#goRelics b{font:400 24px/1 var(--gs);padding-bottom:3px}#goRelics small{font:600 13px/1 var(--rd);color:#ffd98a}#goRelics small:empty{display:none}
+#goRelics{position:relative;display:flex;align-items:center;gap:7px;height:36px;padding:0 6px 0 3px;border:6px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;color:#f4efe2;cursor:pointer;text-shadow:1px 1px 0 #04050a}
+#goRelics[hidden]{display:none}#goRelics::before{content:'';position:absolute;inset:-10px -8px}#goRelics i{width:18px;height:21px;background:var(--v2-relq) 0 0/100% 100% no-repeat;image-rendering:pixelated;flex:none}
+#goRelics b{font:400 21.5px/1 var(--gs);padding-bottom:2px}
 #goRelics:hover,#goRelics:focus-visible{border-image-source:var(--v2-chipHi);color:#ffc23f;outline:none}
-#ftBest{color:#ffd98a}
+/* how high you've been: two short lines, as tall as the plate beside them */
+#ftBest{display:grid;gap:3px;margin:0;white-space:nowrap;font:600 12px/1 var(--rd);color:#b6bdca;text-align:left}#ftBest[hidden]{display:none}#ftBest b{font:600 15px/1 var(--rd);color:#ffd98a}
 #ftTip{position:absolute;z-index:2;pointer-events:none;text-align:center;padding:4px 8px 6px;text-shadow:var(--out);white-space:nowrap}
 #ftTip b{display:block;font:400 28px/1 var(--gs);color:#f4efe2}
 #ftTip span{font:600 13px/1.2 var(--rd);color:#ffd98a}
 #copy{z-index:1;font:600 12px/1 var(--rd);letter-spacing:0;color:#a3abba;opacity:1;right:max(14px,env(safe-area-inset-right,0px));text-shadow:0 0 4px #04050a,1px 1px 0 #04050a}
 @media (min-height:980px) and (min-width:1400px){#ov .card{width:min(760px,42vw)}#ftMenu button{font-size:64.5px;min-height:80px}#ftMenu button#goAscent{font-size:129px;min-height:140px}#ftMenu button span{font-size:17px;line-height:20px}#ftMenu button#goAscent span{font-size:20px;line-height:24px}#ftMenu button::before{width:33px;height:60px;margin-top:-32px}#ftMenu button#goAscent::before{width:44px;height:80px;margin-top:-40px}#ftFoot{font-size:16px}}
 @media (min-width:761px) and (max-height:620px){#ftMenu button{font-size:32.25px;min-height:42px}#ftMenu button#goAscent{font-size:64.5px;min-height:74px;margin-bottom:6px}#ftMenu button.sel:not(#goAscent){transform:translateY(-4px)}#ov .logo{width:78%;margin-bottom:2vh}#ftFoot{margin-top:12px}}
-@media (max-height:430px){#ftFoot .lnk{padding:11px 0!important;margin:-6px 0!important}#goRelics{min-height:36px;margin:-5px 0}#goRelics b{font-size:21.5px}}
-@media (max-height:430px){#ov .card{padding-bottom:26px;width:min(440px,50vw)}#ov .logo{width:66%;margin:0 0 2px -1.2%}#ftMenu button{font-size:32.25px;min-height:36px;padding:0 14px 2px 0}#ftMenu button#goAscent{font-size:53.75px;min-height:56px;margin-bottom:8px}#ftMenu button span{font-size:12px;line-height:13px;left:100%;top:50%;margin:-6px 0 0 4px}#ftMenu button#goAscent span{font-size:13px;left:3px;top:100%;margin-top:-7px}#ftMenu button.sel:not(#goAscent){transform:none}#ftMenu button::before{width:16px;height:29px;margin:-15px 6px 0 0}#ftMenu button#goAscent::before{width:22px;height:40px;margin-top:-20px}#ftFoot{margin-top:4px;font-size:12px}#ftFoot .lnk{padding:6px 0}}
+@media (max-height:430px){#ov .card{padding-bottom:26px;width:min(440px,50vw)}#ov .logo{width:66%;margin:0 0 2px -1.2%}#ftMenu button{font-size:32.25px;min-height:36px;padding:0 14px 2px 0}#ftMenu button#goAscent{font-size:53.75px;min-height:56px;margin-bottom:8px}#ftMenu button span{font-size:12px;line-height:13px;left:100%;top:50%;margin:-6px 0 0 4px}#ftMenu button#goAscent span{font-size:13px;left:3px;top:100%;margin-top:-7px}#ftMenu button.sel:not(#goAscent){transform:none}#ftMenu button::before{width:16px;height:29px;margin:-15px 6px 0 0}#ftMenu button#goAscent::before{width:22px;height:40px;margin-top:-20px}#ftFoot{margin-top:6px}#goRelics{height:32px}}
 @media (orientation:portrait){#ov .card{left:0;right:0;width:auto;justify-content:flex-start;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 2.2vh) 0 0}#ov .logo{width:min(94vw,680px);margin:0}
-  #ftMenu{position:absolute;top:52.6%;left:0;right:0;align-items:center}#ftMenu button{text-align:center;font-size:43px;min-height:48px;padding:1px 10px 3px}#ftMenu button#goAscent{font-size:64.5px;min-height:70px;margin-bottom:14px;padding-inline:0}
+  #ftMenu{position:absolute;top:min(52.6%,calc(100% - env(safe-area-inset-bottom,0px) - 354px));left:0;right:0;align-items:center}#ftMenu button{text-align:center;font-size:43px;min-height:48px;padding:1px 10px 3px}#ftMenu button#goAscent{font-size:64.5px;min-height:70px;margin-bottom:14px;padding-inline:0}
   #ftMenu button span,#ftMenu button#goAscent span{left:-40px;right:-40px;top:100%;text-align:center;font-size:13px;line-height:15px;margin-top:-6px}#ftMenu button#goAscent span{font-size:14px;margin-top:-6px}#ftMenu button.sel:not(#goAscent){transform:translateY(-5px)}
   #ftMenu button::before{width:16px;height:29px;margin:-17px 4px 0 0}#ftMenu button#goAscent::before{width:22px;height:40px;margin:-22px 8px 0 0}
   #ftMenu button.sel::after{content:'';position:absolute;left:100%;top:50%;width:16px;height:29px;margin:-17px 0 0 4px;background:var(--v2-mark) 0 0/100% 100%;image-rendering:pixelated}#ftMenu button#goAscent.sel::after{width:22px;height:40px;margin:-22px 0 0 8px}
-  #ftFoot{position:absolute;top:calc(52.6% + 292px);left:0;right:0;justify-content:center;margin:0;font-size:13px;gap:20px}#ftFoot .lnk{padding:8px 0}
+  /* under the menu, but never into the line at the bottom */
+  #ftFoot{position:absolute;top:min(calc(52.6% + 296px),calc(100% - env(safe-area-inset-bottom,0px) - 64px));left:0;right:0;justify-content:center;margin:0}
   #copy{left:0;right:0;text-align:center;bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}}
 /* a short phone: everything a size down, so the last line and the footer both fit */
-@media (orientation:portrait) and (max-height:640px){#ftMenu{top:47%}#ftMenu button#goAscent{font-size:43px;min-height:54px;margin-bottom:17px}#ftMenu button{font-size:28.67px;min-height:39px}#ftFoot{top:calc(47% + 230px)}}
+@media (orientation:portrait) and (max-height:640px){#ftMenu{top:47%}#ftMenu button#goAscent{font-size:43px;min-height:54px;margin-bottom:17px}#ftMenu button{font-size:28.67px;min-height:39px}#ftFoot{top:min(calc(47% + 240px),calc(100% - env(safe-area-inset-bottom,0px) - 60px))}}
 @media (orientation:portrait) and (min-width:700px){#ftMenu button{font-size:43px;min-height:64px}#ftMenu button#goAscent{font-size:86px;min-height:104px}#ftFoot{top:calc(52.6% + 396px)}}
 
 /* ---------- panels ---------- */
@@ -1088,7 +1087,7 @@ html.mono .go.alt span{color:#b6bdca}
 html.mono .go:not(.alt):not(.v2card)::after{content:'';position:absolute;right:5px;top:5px;width:4px;height:4px;background:#e0274f;box-shadow:0 0 0 1px #04050a;pointer-events:none}
 html.mono :is(#ftBest,#ftTip span,#adet p .dmod,#v2obj b,#dArs .ui-weapon-ammo em,#bArs .ui-weapon-ammo em,#bSwap small,#gtIntroT,#gtPickL .gtroads .road small,#gtPickL .gtplate b,#rose .rnode i,#rose .rcard .rh em,#rose .rhub small,#consCue,.ncode,#relFound b){color:#e6e4de!important}
 html.mono .etab tr.won td:first-child::after{color:#e6e4de}
-html.mono #ftMenu button.sel,html.mono #ftMenu button#goAscent.sel,html.mono #ftFoot .lnk:hover{color:#f4efe2}
+html.mono #ftMenu button.sel,html.mono #ftMenu button#goAscent.sel{color:#f4efe2}
 html.mono button:focus-visible{outline-color:#e6e4de}
 html.mono body.kb .modal :is(button,a,select,input):focus,html.mono body.kb #end button:focus,html.mono :is(.jrow input,.rin,#chatIn):focus{outline-color:#e6e4de}
 html.mono .slider.lift{box-shadow:0 0 0 3px #c4c8d0}
@@ -1365,7 +1364,7 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
       <button id="goNet" type="button">Online<span>Make a match, share the code</span></button>
       <button id="goTrain" type="button">Training Grounds<span>Try anything. Nothing counts</span></button>
     </nav>
-    <div id="ftFoot"><button id="goRelics" type="button" hidden><i aria-hidden="true"></i><b>Reliquary</b><small></small></button><button class="lnk" id="goReport" type="button">Field report</button><span id="ftBest" hidden></span></div>
+    <div id="ftFoot"><button id="goRelics" type="button" hidden><i aria-hidden="true"></i><b>Reliquary</b></button><p id="ftBest" hidden><span>Best</span><b></b></p></div>
   </div>
 </div>
 
@@ -10872,7 +10871,7 @@ function ftBuild(){const z=ftSize(),r=v2Run(),key=[z.W,z.H,z.k].join();if(FT.S&&
   FT.S=ftScene(z.W,z.H,z.port?{port:true,hz:.5,shore:Math.round(z.H*.11),ceil:Math.round(z.H*.15),hy:30,best:r.best,graves:r.graves,art,ex:1240,still:false}:{best:r.best,graves:r.graves,art,ex:1240,still:false});
   if(!same)FT.S.sh=-1;
   const G=FT.S.graves.filter(e=>e.n);cv.setAttribute('aria-label','The Spire at night, over black water.'+(G.length?' Graves on the shore: '+G.map(e=>e.n).join(', ')+'.':''));
-  const b=$('#ftBest');b.hidden=!r.runs;b.textContent=r.wins?`Reached the top ${r.wins===1?'once':r.wins+' times'}`:`Best climb: floor ${Math.max(1,r.best)} of ${typeof GT_STAGES==='number'?GT_STAGES:4}`}
+  const b=$('#ftBest');b.hidden=!r.runs;b.lastChild.textContent=r.wins?'The top'+(r.wins>1?' ×'+r.wins:''):'Floor '+Math.max(1,r.best)}
 // one frame of the title. Returns false while the world should still draw underneath
 function v2Title(now){const ov=$('#ov');if(ov.hidden)return false;if(FT.n++<3)return false;
   if(now-FT.last<29)return true;const dt=Math.min(.1,(now-FT.last)/1000);FT.last=now;
@@ -10992,7 +10991,7 @@ hood:R=>{for(let i=0;i<16;i++){const h=i<4?1+i:i<11?5+(i>>3):7+((i-11)>>1);R(10-
 function relIcon(id,k=2,dark){const key='rel'+id+(dark?'d':'');let c=V2.img[key];if(!c){c=V2.img[key]=RELFN[id]?v2art(20,20,RELFN[id]):v2px(RELPX[id],RELPAL);if(dark){const g=c.getContext('2d');g.globalCompositeOperation='source-in';g.fillStyle='#2f3a50';g.fillRect(0,0,c.width,c.height)}}
   const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);o.className='relico';o.style.width=c.width*k+'px';o.style.height=c.height*k+'px';return o}
 /* the Reliquary: every relic, and the deed that earns the ones you don't have */
-function relShow(tab){relPlate();const foes=tab==='foes';$('#relM').hidden=false;$('#relT0').setAttribute('aria-selected',String(!foes));$('#relT1').setAttribute('aria-selected',String(foes));$('#relL').hidden=foes;$('#foeL').hidden=!foes;
+function relShow(tab){const foes=tab==='foes';$('#relM').hidden=false;$('#relT0').setAttribute('aria-selected',String(!foes));$('#relT1').setAttribute('aria-selected',String(foes));$('#relL').hidden=foes;$('#foeL').hidden=!foes;
   {const o=foeRec(),b=$('#relT1');b.textContent='Enemies';if(!foes&&FOES.some(F=>o.foes[F.id]&&!o.foes[F.id].seen))b.append(document.createElement('i'))}$('#relM .apanel').scrollTop=0;if(foes)foeShow();else relList();if(!coarse)$(foes?'#relT1':'#relT0').focus({preventScroll:true})}
 function relList(){const L=$('#relL');L.replaceChildren(...Object.keys(RELICS).map(id=>{const R=RELICS[id],open=relOpen(id),d=document.createElement('div');d.className='niche'+(open?'':' shut');d.append(relIcon(id,3,!open));const t=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');b.textContent=R.n;p.textContent=open?R.s:R.deed;t.append(b,p);d.append(t);return d}));
   const n=Object.keys(RELICS).filter(relOpen).length;$('#relN').textContent=`${n} of ${Object.keys(RELICS).length}`}
@@ -11000,9 +10999,8 @@ const relOut=()=>{$('#relM').hidden=true;$('#pause').hidden=!S.paused;if(S.pause
 $('#relClose').addEventListener('click',relOut);$('#relM').addEventListener('click',e=>{if(e.target===$('#relM'))relOut()});
 $('#relT0').addEventListener('click',()=>relShow());$('#relT1').addEventListener('click',()=>relShow('foes'));
 /* its plate on the title: a little gabled shrine with a light in it, and how much of it you've filled */
-function relPlate(){const b=document.getElementById('goRelics');if(!b)return;const k=Object.keys(RELICS);b.querySelector('small').textContent=k.filter(relOpen).length+'/'+k.length}
 {const b=document.getElementById('goRelics');if(b){b.hidden=false;b.addEventListener('click',()=>relShow());
-  v2Var('relq',v2px(['.....gg.....','....gggg....','.....gg.....','....aaaa....','...abbbba...','..abbbbbba..','.abbbccbbba.','aaaaaaaaaaaa','.ab.wyyw.ba.','.ab.yyyy.ba.','.ab.yYYy.ba.','.ab.yYYy.ba.','.aaaaaaaaaa.','aabbbbbbbbaa'],{a:'#c8973d',b:'#7a5320',c:'#e23a5a',g:'#ffd98a',w:'#fff3cf',y:'#ffb84a',Y:'#fff0c0'}));relPlate()}}
+  v2Var('relq',v2px(['.....gg.....','....gggg....','.....gg.....','....aaaa....','...abbbba...','..abbbbbba..','.abbbccbbba.','aaaaaaaaaaaa','.ab.wyyw.ba.','.ab.yyyy.ba.','.ab.yYYy.ba.','.ab.yYYy.ba.','.aaaaaaaaaa.','aabbbbbbbbaa'],{a:'#c8973d',b:'#7a5320',c:'#e23a5a',g:'#ffd98a',w:'#fff3cf',y:'#ffb84a',Y:'#fff0c0'}));}}
 // END V2:run
 
 // BEGIN V2:foes
@@ -13612,7 +13610,7 @@ function repWhere(){if(S.phase==='title')return'title';const m=S.train?'training
 function openRep(){$('#rep').hidden=false;$('#rMsg').textContent='';try{$('#rWho').value=localStorage.getItem('gs-who')||''}catch(e){}drawRep();setTimeout(()=>$('#rTi').focus(),0)}
 for(const id of['#rWho','#rTi','#rBo'])$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Escape'){e.preventDefault();$('#rClose').click()}});
 $('#rClose').addEventListener('click',()=>{$('#rep').hidden=true});
-$('#goReport').addEventListener('click',openRep);$('#pReport').addEventListener('click',openRep);
+$('#pReport').addEventListener('click',openRep);
 $('#rSend').addEventListener('click',async()=>{const title=$('#rTi').value.trim(),body=$('#rBo').value.trim(),who=$('#rWho').value.trim().slice(0,40);
   if(!title){$('#rMsg').textContent='Give it a one-line summary first.';return}
   try{localStorage.setItem('gs-who',who)}catch(e){}
@@ -13889,7 +13887,7 @@ drawWeapSpr=function(k,rimOnly){
 
 if(location.pathname==='/api/game'){
   // Preview uses local play only. Do not send sandbox matches or reports to live services.
-  for(const id of ['goNet','goReport','pReport']){const el=document.getElementById(id);if(el){el.hidden=true;el.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation()},true)}}
+  for(const id of ['goNet','pReport']){const el=document.getElementById(id);if(el){el.hidden=true;el.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation()},true)}}
 }
 
 // Category dummies are independent of the weapon slots. Props have no collision or damage model.

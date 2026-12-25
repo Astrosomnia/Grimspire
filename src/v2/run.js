@@ -81,7 +81,7 @@ hood:R=>{for(let i=0;i<16;i++){const h=i<4?1+i:i<11?5+(i>>3):7+((i-11)>>1);R(10-
 function relIcon(id,k=2,dark){const key='rel'+id+(dark?'d':'');let c=V2.img[key];if(!c){c=V2.img[key]=RELFN[id]?v2art(20,20,RELFN[id]):v2px(RELPX[id],RELPAL);if(dark){const g=c.getContext('2d');g.globalCompositeOperation='source-in';g.fillStyle='#2f3a50';g.fillRect(0,0,c.width,c.height)}}
   const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);o.className='relico';o.style.width=c.width*k+'px';o.style.height=c.height*k+'px';return o}
 /* the Reliquary: every relic, and the deed that earns the ones you don't have */
-function relShow(tab){relPlate();const foes=tab==='foes';$('#relM').hidden=false;$('#relT0').setAttribute('aria-selected',String(!foes));$('#relT1').setAttribute('aria-selected',String(foes));$('#relL').hidden=foes;$('#foeL').hidden=!foes;
+function relShow(tab){const foes=tab==='foes';$('#relM').hidden=false;$('#relT0').setAttribute('aria-selected',String(!foes));$('#relT1').setAttribute('aria-selected',String(foes));$('#relL').hidden=foes;$('#foeL').hidden=!foes;
   {const o=foeRec(),b=$('#relT1');b.textContent='Enemies';if(!foes&&FOES.some(F=>o.foes[F.id]&&!o.foes[F.id].seen))b.append(document.createElement('i'))}$('#relM .apanel').scrollTop=0;if(foes)foeShow();else relList();if(!coarse)$(foes?'#relT1':'#relT0').focus({preventScroll:true})}
 function relList(){const L=$('#relL');L.replaceChildren(...Object.keys(RELICS).map(id=>{const R=RELICS[id],open=relOpen(id),d=document.createElement('div');d.className='niche'+(open?'':' shut');d.append(relIcon(id,3,!open));const t=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');b.textContent=R.n;p.textContent=open?R.s:R.deed;t.append(b,p);d.append(t);return d}));
   const n=Object.keys(RELICS).filter(relOpen).length;$('#relN').textContent=`${n} of ${Object.keys(RELICS).length}`}
@@ -89,6 +89,5 @@ const relOut=()=>{$('#relM').hidden=true;$('#pause').hidden=!S.paused;if(S.pause
 $('#relClose').addEventListener('click',relOut);$('#relM').addEventListener('click',e=>{if(e.target===$('#relM'))relOut()});
 $('#relT0').addEventListener('click',()=>relShow());$('#relT1').addEventListener('click',()=>relShow('foes'));
 /* its plate on the title: a little gabled shrine with a light in it, and how much of it you've filled */
-function relPlate(){const b=document.getElementById('goRelics');if(!b)return;const k=Object.keys(RELICS);b.querySelector('small').textContent=k.filter(relOpen).length+'/'+k.length}
 {const b=document.getElementById('goRelics');if(b){b.hidden=false;b.addEventListener('click',()=>relShow());
-  v2Var('relq',v2px(['.....gg.....','....gggg....','.....gg.....','....aaaa....','...abbbba...','..abbbbbba..','.abbbccbbba.','aaaaaaaaaaaa','.ab.wyyw.ba.','.ab.yyyy.ba.','.ab.yYYy.ba.','.ab.yYYy.ba.','.aaaaaaaaaa.','aabbbbbbbbaa'],{a:'#c8973d',b:'#7a5320',c:'#e23a5a',g:'#ffd98a',w:'#fff3cf',y:'#ffb84a',Y:'#fff0c0'}));relPlate()}}
+  v2Var('relq',v2px(['.....gg.....','....gggg....','.....gg.....','....aaaa....','...abbbba...','..abbbbbba..','.abbbccbbba.','aaaaaaaaaaaa','.ab.wyyw.ba.','.ab.yyyy.ba.','.ab.yYYy.ba.','.ab.yYYy.ba.','.aaaaaaaaaa.','aabbbbbbbbaa'],{a:'#c8973d',b:'#7a5320',c:'#e23a5a',g:'#ffd98a',w:'#fff3cf',y:'#ffb84a',Y:'#fff0c0'}));}}

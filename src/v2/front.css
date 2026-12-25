@@ -26,32 +26,31 @@ button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 #ftMenu button:focus{outline:none}
 #ftMenu button:focus-visible{outline:none}
 #ftMenu button:active{color:#fff3cf}
-#ftFoot{display:flex;align-items:center;gap:22px;margin-top:26px;font:600 14px/1.2 var(--rd);color:#d9dbe2;text-shadow:0 0 6px #04050a,0 0 3px #04050a,1px 1px 0 #04050a}
-#ftFoot .lnk{font:inherit;color:inherit;opacity:1;letter-spacing:0;margin:0;padding:12px 0;text-shadow:inherit;text-decoration:underline;text-decoration-color:#74839f;text-decoration-thickness:2px;text-underline-offset:5px}
-#ftFoot .lnk:hover{color:#ffc23f;text-decoration-color:currentColor}
+#ftFoot{display:flex;align-items:center;gap:16px;margin-top:22px;font:600 14px/1.2 var(--rd);color:#d9dbe2;text-shadow:0 0 6px #04050a,0 0 3px #04050a,1px 1px 0 #04050a}
 /* the Reliquary: not a main item, but its own small plate, not small print (25 Dec, Jarred) */
-#goRelics{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 10px 1px 7px;border:7px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;color:#f4efe2;cursor:pointer;text-shadow:1px 1px 0 #04050a}
-#goRelics[hidden]{display:none}#goRelics i{width:22px;height:26px;background:var(--v2-relq) 0 0/100% 100% no-repeat;image-rendering:pixelated;flex:none}
-#goRelics b{font:400 24px/1 var(--gs);padding-bottom:3px}#goRelics small{font:600 13px/1 var(--rd);color:#ffd98a}#goRelics small:empty{display:none}
+#goRelics{position:relative;display:flex;align-items:center;gap:7px;height:36px;padding:0 6px 0 3px;border:6px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;color:#f4efe2;cursor:pointer;text-shadow:1px 1px 0 #04050a}
+#goRelics[hidden]{display:none}#goRelics::before{content:'';position:absolute;inset:-10px -8px}#goRelics i{width:18px;height:21px;background:var(--v2-relq) 0 0/100% 100% no-repeat;image-rendering:pixelated;flex:none}
+#goRelics b{font:400 21.5px/1 var(--gs);padding-bottom:2px}
 #goRelics:hover,#goRelics:focus-visible{border-image-source:var(--v2-chipHi);color:#ffc23f;outline:none}
-#ftBest{color:#ffd98a}
+/* how high you've been: two short lines, as tall as the plate beside them */
+#ftBest{display:grid;gap:3px;margin:0;white-space:nowrap;font:600 12px/1 var(--rd);color:#b6bdca;text-align:left}#ftBest[hidden]{display:none}#ftBest b{font:600 15px/1 var(--rd);color:#ffd98a}
 #ftTip{position:absolute;z-index:2;pointer-events:none;text-align:center;padding:4px 8px 6px;text-shadow:var(--out);white-space:nowrap}
 #ftTip b{display:block;font:400 28px/1 var(--gs);color:#f4efe2}
 #ftTip span{font:600 13px/1.2 var(--rd);color:#ffd98a}
 #copy{z-index:1;font:600 12px/1 var(--rd);letter-spacing:0;color:#a3abba;opacity:1;right:max(14px,env(safe-area-inset-right,0px));text-shadow:0 0 4px #04050a,1px 1px 0 #04050a}
 @media (min-height:980px) and (min-width:1400px){#ov .card{width:min(760px,42vw)}#ftMenu button{font-size:64.5px;min-height:80px}#ftMenu button#goAscent{font-size:129px;min-height:140px}#ftMenu button span{font-size:17px;line-height:20px}#ftMenu button#goAscent span{font-size:20px;line-height:24px}#ftMenu button::before{width:33px;height:60px;margin-top:-32px}#ftMenu button#goAscent::before{width:44px;height:80px;margin-top:-40px}#ftFoot{font-size:16px}}
 @media (min-width:761px) and (max-height:620px){#ftMenu button{font-size:32.25px;min-height:42px}#ftMenu button#goAscent{font-size:64.5px;min-height:74px;margin-bottom:6px}#ftMenu button.sel:not(#goAscent){transform:translateY(-4px)}#ov .logo{width:78%;margin-bottom:2vh}#ftFoot{margin-top:12px}}
-@media (max-height:430px){#ftFoot .lnk{padding:11px 0!important;margin:-6px 0!important}#goRelics{min-height:36px;margin:-5px 0}#goRelics b{font-size:21.5px}}
-@media (max-height:430px){#ov .card{padding-bottom:26px;width:min(440px,50vw)}#ov .logo{width:66%;margin:0 0 2px -1.2%}#ftMenu button{font-size:32.25px;min-height:36px;padding:0 14px 2px 0}#ftMenu button#goAscent{font-size:53.75px;min-height:56px;margin-bottom:8px}#ftMenu button span{font-size:12px;line-height:13px;left:100%;top:50%;margin:-6px 0 0 4px}#ftMenu button#goAscent span{font-size:13px;left:3px;top:100%;margin-top:-7px}#ftMenu button.sel:not(#goAscent){transform:none}#ftMenu button::before{width:16px;height:29px;margin:-15px 6px 0 0}#ftMenu button#goAscent::before{width:22px;height:40px;margin-top:-20px}#ftFoot{margin-top:4px;font-size:12px}#ftFoot .lnk{padding:6px 0}}
+@media (max-height:430px){#ov .card{padding-bottom:26px;width:min(440px,50vw)}#ov .logo{width:66%;margin:0 0 2px -1.2%}#ftMenu button{font-size:32.25px;min-height:36px;padding:0 14px 2px 0}#ftMenu button#goAscent{font-size:53.75px;min-height:56px;margin-bottom:8px}#ftMenu button span{font-size:12px;line-height:13px;left:100%;top:50%;margin:-6px 0 0 4px}#ftMenu button#goAscent span{font-size:13px;left:3px;top:100%;margin-top:-7px}#ftMenu button.sel:not(#goAscent){transform:none}#ftMenu button::before{width:16px;height:29px;margin:-15px 6px 0 0}#ftMenu button#goAscent::before{width:22px;height:40px;margin-top:-20px}#ftFoot{margin-top:6px}#goRelics{height:32px}}
 @media (orientation:portrait){#ov .card{left:0;right:0;width:auto;justify-content:flex-start;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 2.2vh) 0 0}#ov .logo{width:min(94vw,680px);margin:0}
-  #ftMenu{position:absolute;top:52.6%;left:0;right:0;align-items:center}#ftMenu button{text-align:center;font-size:43px;min-height:48px;padding:1px 10px 3px}#ftMenu button#goAscent{font-size:64.5px;min-height:70px;margin-bottom:14px;padding-inline:0}
+  #ftMenu{position:absolute;top:min(52.6%,calc(100% - env(safe-area-inset-bottom,0px) - 354px));left:0;right:0;align-items:center}#ftMenu button{text-align:center;font-size:43px;min-height:48px;padding:1px 10px 3px}#ftMenu button#goAscent{font-size:64.5px;min-height:70px;margin-bottom:14px;padding-inline:0}
   #ftMenu button span,#ftMenu button#goAscent span{left:-40px;right:-40px;top:100%;text-align:center;font-size:13px;line-height:15px;margin-top:-6px}#ftMenu button#goAscent span{font-size:14px;margin-top:-6px}#ftMenu button.sel:not(#goAscent){transform:translateY(-5px)}
   #ftMenu button::before{width:16px;height:29px;margin:-17px 4px 0 0}#ftMenu button#goAscent::before{width:22px;height:40px;margin:-22px 8px 0 0}
   #ftMenu button.sel::after{content:'';position:absolute;left:100%;top:50%;width:16px;height:29px;margin:-17px 0 0 4px;background:var(--v2-mark) 0 0/100% 100%;image-rendering:pixelated}#ftMenu button#goAscent.sel::after{width:22px;height:40px;margin:-22px 0 0 8px}
-  #ftFoot{position:absolute;top:calc(52.6% + 292px);left:0;right:0;justify-content:center;margin:0;font-size:13px;gap:20px}#ftFoot .lnk{padding:8px 0}
+  /* under the menu, but never into the line at the bottom */
+  #ftFoot{position:absolute;top:min(calc(52.6% + 296px),calc(100% - env(safe-area-inset-bottom,0px) - 64px));left:0;right:0;justify-content:center;margin:0}
   #copy{left:0;right:0;text-align:center;bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}}
 /* a short phone: everything a size down, so the last line and the footer both fit */
-@media (orientation:portrait) and (max-height:640px){#ftMenu{top:47%}#ftMenu button#goAscent{font-size:43px;min-height:54px;margin-bottom:17px}#ftMenu button{font-size:28.67px;min-height:39px}#ftFoot{top:calc(47% + 230px)}}
+@media (orientation:portrait) and (max-height:640px){#ftMenu{top:47%}#ftMenu button#goAscent{font-size:43px;min-height:54px;margin-bottom:17px}#ftMenu button{font-size:28.67px;min-height:39px}#ftFoot{top:min(calc(47% + 240px),calc(100% - env(safe-area-inset-bottom,0px) - 60px))}}
 @media (orientation:portrait) and (min-width:700px){#ftMenu button{font-size:43px;min-height:64px}#ftMenu button#goAscent{font-size:86px;min-height:104px}#ftFoot{top:calc(52.6% + 396px)}}
 
 /* ---------- panels ---------- */

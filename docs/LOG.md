@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-25 · Claude · Title footer (branch `title-foot`, not live)
+
+- **Jarred:** "clumsy, stacked like this". Field report is off the title; it stays in the pause menu as *Report a bug or idea*. The Reliquary plate is smaller, without the count. Best climb is two short lines, *Best* over *Floor 2* (or *The top*, with ×2 and so on after more wins).
+- On portrait phones the menu and footer now move up when the screen is short, so nothing runs into the copyright line. Checked at ten sizes, 320x568 to 1920x1080. Drawing only, GV stays 211.
+
+---
+
 ## 2026-12-25 · Claude · The Rose says why (GV 211, live)
 
 - **Jarred:** "we need to make 'why did that glass appear in the rose' clearer. Maybe the feats appear onscreen, and those sort of dissolve into the glass that flies up to the top. All except white, which is just from hits, right? ... sometimes like 4 colours appear and I have no idea what or why."
