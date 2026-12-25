@@ -428,8 +428,7 @@ function ftBuild(){const z=ftSize(),r=v2Run(),key=[z.W,z.H,z.k].join();if(FT.S&&
   const art=c=>{try{return typeof labArt!=='undefined'&&labArt.has(c)?labArt.get(c).frames[0].body:null}catch(e){return null}};
   FT.S=ftScene(z.W,z.H,z.port?{port:true,hz:.5,shore:Math.round(z.H*.11),ceil:Math.round(z.H*.15),hy:30,best:r.best,graves:r.graves,art,ex:1240,still:false}:{best:r.best,graves:r.graves,art,ex:1240,still:false});
   if(!same)FT.S.sh=-1;
-  const G=FT.S.graves.filter(e=>e.n);cv.setAttribute('aria-label','The Spire at night, over black water.'+(G.length?' Graves on the shore: '+G.map(e=>e.n).join(', ')+'.':''));
-  const b=$('#ftBest');b.hidden=!r.runs;b.lastChild.textContent=r.wins?'The top'+(r.wins>1?' ×'+r.wins:''):'Floor '+Math.max(1,r.best)}
+  const G=FT.S.graves.filter(e=>e.n);cv.setAttribute('aria-label','The Spire at night, over black water.'+(G.length?' Graves on the shore: '+G.map(e=>e.n).join(', ')+'.':''));}
 // one frame of the title. Returns false while the world should still draw underneath
 function v2Title(now){const ov=$('#ov');if(ov.hidden)return false;if(FT.n++<3)return false;
   if(now-FT.last<29)return true;const dt=Math.min(.1,(now-FT.last)/1000);FT.last=now;
