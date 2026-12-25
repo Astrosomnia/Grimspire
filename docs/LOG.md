@@ -6,7 +6,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-25 · Claude · The Rose says why (GV 211, branch `rose-feats`, not live)
+## 2026-12-25 · Claude · The Rose says why (GV 211, live)
 
 - **Jarred:** "we need to make 'why did that glass appear in the rose' clearer. Maybe the feats appear onscreen, and those sort of dissolve into the glass that flies up to the top. All except white, which is just from hits, right? ... sometimes like 4 colours appear and I have no idea what or why."
 - **Why it was unclear.** The names and the glass were two effects that happened to overlap: every shard flew from the body at once while the names sat in the middle and faded on their own. Three things also put glass in with no reason given: in Skirmish the window simply swapped to the other squad's when the turn passed (that's the "4 colours"), the Broken Halo lit four panes at the start of a floor, and the Tithe Box lit one from a crate. A fifth name at once pushed the first off before it could be read.

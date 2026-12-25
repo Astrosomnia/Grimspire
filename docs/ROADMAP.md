@@ -83,6 +83,7 @@ Prototype in HTML/canvas to nail the loop, weapons and feel, then rebuild in **G
 - The roguelike prototype: now the Ascent, see its section above
 
 ## Done
+- **The Rose says why (25 Dec, GV 211):** each feat's name turns into the glass it lights. See LOG.
 - **Cursed crates (25 Dec, GV 210):** 21 curses in the Ascent, Skirmish and online. See LOG.
 - 18 Dec: trooper reactions (flinch, flail with the arm bent at the elbow, tumble, get-up push, landing knees, teeter, stagger sway, squash-turn); stagger lasts the whole turn; machine grenades plan with the real bounce rules; chainblade no longer slides victims up walls.
 - **Drowned-city atmosphere (17 Dec):** approved skyline plates SKY01–08, cold sky and screen-sized clouded moon, low waterline mist, restrained windows, blood bake for sudden death. See LOG and docs/SKYLINE-ATMOSPHERE.md.
