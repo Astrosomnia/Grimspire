@@ -270,7 +270,7 @@ function cuHud(){const live=S.phase!=='title'&&S.phase!=='over';cuFlipSet();
     document.body.append(d)}
   cuPlace();cuOpen(CUOPEN)}
 // beside the squad's name and pips, on the side nearer the clock; it opens toward the clock if there's room, and downward if not
-function cuPlace(){const G=$('#glass')||$('#timer'),K=G?G.getBoundingClientRect():{left:innerWidth/2,right:innerWidth/2};
+function cuPlace(){const G=document.querySelector('#hud .trow')||$('#timer'),K=G?G.getBoundingClientRect():{left:innerWidth/2,right:innerWidth/2};
   for(const d of document.querySelectorAll('.cuchip')){const box=(hudEls['b'+d._tm]);if(!box||!box.isConnected){d.hidden=true;continue}d.hidden=false;const b=cuSpan(box),left=b.left+b.right<innerWidth,w=d.offsetWidth,h=d.offsetHeight,t=d.lastChild,x=Math.round(left?b.right+8:b.left-8-w),y=Math.round(Math.max(4,(b.top+b.bottom-h)/2));
     d.style.left=x+'px';d.style.top=y+'px';d.classList.toggle('r',!left);const tw=t.offsetWidth,room=left?K.left-x-w:x-K.right,side=room>=tw+14;d.classList.toggle('down',!side);t.style.left=side?'':Math.round(Math.min(innerWidth-8-tw,Math.max(8,left?b.left:b.right-tw))-x)+'px'}}
 addEventListener('resize',()=>{CUHS=''});

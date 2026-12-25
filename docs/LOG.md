@@ -6,6 +6,20 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-25 · Claude · The Rose says why (GV 211, branch `rose-feats`, not live)
+
+- **Jarred:** "we need to make 'why did that glass appear in the rose' clearer. Maybe the feats appear onscreen, and those sort of dissolve into the glass that flies up to the top. All except white, which is just from hits, right? ... sometimes like 4 colours appear and I have no idea what or why."
+- **Why it was unclear.** The names and the glass were two effects that happened to overlap: every shard flew from the body at once while the names sat in the middle and faded on their own. Three things also put glass in with no reason given: in Skirmish the window simply swapped to the other squad's when the turn passed (that's the "4 colours"), the Broken Halo lit four panes at the start of a floor, and the Tithe Box lit one from a crate. A fifth name at once pushed the first off before it could be read.
+- **Now:** names come up one under another with their panes beside them, then go in the same order. The letters run into the panes, and the panes fly to the exact places they light, one at a time. About two seconds for one feat, three and a half for four.
+- **White means a kill or 30 damage in a turn, and nothing else.** Last one standing was white too; it's gold now.
+- **In Skirmish and online** the window waits for the last of a squad's glass, then turns over to show the next squad's.
+- **Relics say so:** Broken Halo and Tithe Box come up by name and turn into their own glass.
+- Glass keeps its colour once it's in the window. Amber used to come out yellow.
+- Timing is all in `FT_ROSE` in `rose.js`. `tools/test/feats.py` is new.
+- **GV 211** because Last one standing's pane has a different colour, and panes travel with an online match.
+
+---
+
 ## 2026-12-25 · Claude · City windows back to small and plain
 
 - **Jarred, on the leaded glass in the skyline:** "Don't do windows like this. Keep them subtle, small, and single colour in the background, like it used to be, but sparsely." The patchwork panes from this morning's batch are gone, along with `#glass`.

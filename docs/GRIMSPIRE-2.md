@@ -22,7 +22,7 @@ One image does four jobs: it's the meter, the look, the sound and the story. Gla
 
 | | In 1.0 | In 2.0 |
 |---|---|---|
-| A great shot | Damage number | A named **Feat**, a shard of glass flies from the body to your window, a bell note, the choir gains a voice |
+| A great shot | Damage number | A named **Feat** that runs into its own glass, which flies to the panes it lights, with a bell note for each; the choir gains a voice. A plain white pane flies straight from whoever you hit |
 | Watching the shell | Watching | **Amen:** a ring closes on the shell; press fire on the beat and it's consecrated |
 | Momentum | None | The **Rose**: twelve panes. Full means a **Miracle**, one per faction, big enough to turn a fight |
 | Enemies | Red holograms | **The Risen:** drowned, armoured, lit, readable by outline. Two new kinds that need artillery to beat |

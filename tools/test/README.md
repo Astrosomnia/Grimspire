@@ -40,5 +40,6 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `review.py`: what was left of GPT's stage 2 review, and both ways out of a climb landing on a title you can use.
 - `curse.py`: every cursed crate, in the Ascent and in Skirmish: does it do what the card says, and does it let go on time. `curse.py marks` checks only the roundel by the squad name, on four screen sizes.
 - `netplay.py [turns] 0 curse[:id,id]`: an online match with a cursed crate every turn.
+- `feats.py`: the Rose: every named feat's glass lands in the right panes, in order, after its name has gone; white never has a name.
 - `store.py`: save data that's blocked, full or rubbish.
 - `deluge.py [index.html] [picture.png]`: nobody can get stuck in the Deluge (crates, slabs that grow back, girders, what each trooper goes in with), a cutter every turn, and the clock and feet stopping while the wheel is open.
