@@ -14,7 +14,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 - No tell. A red card with a sigil says what you've got, then the usual pick opens with the curse still written across the top. In a fight it sits under your squad's name with the turns left.
 - **Ascent:** about one crate in six, from floor 2, one a floor at most, never the same curse twice in a climb.
 - **Skirmish and online:** about one in five. You get the crate as normal, and everyone sees the card and who opened it for 2.6 s. The clock waits. One curse per squad at a time, no repeats in a match.
-- Curses belong to the squad that opened the crate. The big ones (gravity, stone, Volatile, Seized up, High water) hit everybody. The ones about what you see or press (Lights out, Headstand, Crossed wires) only touch that player, on their own turns; online, only their screen changes.
+- Curses belong to the squad that opened the crate. The big ones (gravity, stone, Volatile, Seized up, High water) hit everybody. The ones about what you see or press (Lights out, Headstand, Crossed wires) only bite on that player's own turns. Online the opponent's screen goes dark or turns over with them (Jarred: "They're basically seeing how their opponent is playing"); at first it was the cursed player's screen only.
 - Timed curses start on your **next** turn, so you always get one normal turn with what you just picked.
 - CPU squads can be cursed too, with the 16 that mean something to a CPU.
 

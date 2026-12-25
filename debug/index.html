@@ -13076,8 +13076,8 @@ function cuGet(id,tm){const q=S.cu;if(!q||!q.a.length)return null;for(const e of
 function cuOn(id,tm){return !!cuGet(id,tm)}
 const cuAsc=()=>!!(S.cfg&&S.cfg.gaunt&&GT);
 const cuCpu=tm=>!!(S.ctl&&S.ctl[tm]==='c');
-// is what this turn shows on this screen? The cursed player's own turn, and online only on their device
-function cuMine(id){return S.phase!=='title'&&S.phase!=='over'&&S.phase!=='event'&&!!S.active&&S.active.team===S.team&&cuOn(id,S.team)&&!cuCpu(S.team)&&(S.mode!=='online'||S.team===NET.me)}
+// does this turn look different? The cursed player's own turns. Online both screens show it (Jarred: "They're basically seeing how their opponent is playing")
+function cuMine(id){return S.phase!=='title'&&S.phase!=='over'&&S.phase!=='event'&&!!S.active&&S.active.team===S.team&&cuOn(id,S.team)&&!cuCpu(S.team)}
 const cuFlip=()=>cuMine('head');
 function cuTool(w){return w.cat==='Tools'}
 // Frags only and Lucky dip put everything else away; Possessed keeps its hands off anything you can run out of. Tools always work
