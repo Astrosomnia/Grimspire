@@ -12856,7 +12856,14 @@ function v2Shader(kind,src){
     ['c+=vec3(.01,.05,.065)*fbm(vec2(w.x*.012-uTime*.02,w.y*.03))*exp(-abs(w.y-uSump)/55.);',`c+=CYA*.05*exp(-abs(w.y-uSump)/55.);
   {float v=w.y-uSump,mh=uWat.w>.5?58.:30.;if(v>-mh*1.7&&v<46.){float n=NT(vec2(w.x*.0011+uTime*.003,.4+v*.0030)).r*.55+NT(vec2(w.x*.0031-uTime*.006,.1+v*.008)).r*.45;float top=mh*(.25+1.9*n*n);
     float a=smoothstep(-top,2.,v)*(v>0.?1.-smoothstep(0.,46.,v):1.)*smoothstep(.22,.62,n);a*=uWat.w;c=mix(c,uWM*(.7+.6*n),min(a,.8));}}`]],
-  final:[['uniform float uTime,uAM;','uniform float uTime,uAM;uniform sampler2D uSh;uniform vec3 uShC,uGain,uLift;uniform vec4 uGrd;'],
+  final:[['uniform float uTime,uAM;','uniform float uTime,uAM;uniform sampler2D uSh;uniform vec3 uShC,uGain,uLift;uniform vec4 uGrd;uniform vec4 uCW;'],
+    // Crossed wires (curse.js, cuWarpU): the picture swims a little and its colours come apart along a slow band that drifts across. Whole pixels, so nothing blurs
+    ['void main(){vec3 c=textureLod(tC,vUv,0.).rgb;',`void main(){vec2 uW=vUv;vec3 c;if(uCW.x>0.){vec2 tx=1./vec2(textureSize(tC,0)),p=vec2(vUv.x*uCW.w,vUv.y);float t=uCW.y;
+    float b=smoothstep(.12,.85,sin(p.x*2.1+p.y*2.9-t*.62)*.7+sin(p.y*2.1-p.x*1.3+t*.37)*.3);
+    vec2 d=vec2(sin(p.y*10.+t*1.2)*.6+sin(p.y*26.-t*1.9+p.x*4.)*.4,sin(p.x*8.-t*1.)*.5+sin(p.x*17.+t*1.5)*.25)*(.3+.7*b);
+    d=floor(d*uCW.x+.5)*tx;vec2 s=vec2(floor(uCW.z*b+.5),0.)*tx;uW=vUv+d;
+    c=vec3(textureLod(tC,uW+s,0.).r,textureLod(tC,uW,0.).g,textureLod(tC,uW-s,0.).b);}else c=textureLod(tC,vUv,0.).rgb;`],
+    ['textureLod(tB1,vUv,0.).rgb*.6+textureLod(tB2,vUv,0.).rgb*.4','textureLod(tB1,uW,0.).rgb*.6+textureLod(tB2,uW,0.).rgb*.4'],
     ['vec2 v=vUv-.5;c*=1.-dot(v,v)*1.05;','c+=uShC*textureLod(uSh,vUv,0.).r;vec2 v=vUv-.5;c*=uGain*(1.-dot(v,v)*uGrd.z);'],
     ['c=pow(c,vec3(1.05,1.03,1.01));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.93);','c=pow(c,vec3(uGrd.y));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,uGrd.x);c+=uLift*(1.-c);'],
     ['c+=(h1(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.022;','c+=(h1(gl_FragCoord.xy)-.5)*.006;']]};
@@ -13000,7 +13007,7 @@ function v2Beams(L,p,zx,hz){const m=L.m,bm=[];for(let i=0;i<2;i++){const x=(i?.2
 function v2SceneU(S){const L=LIT.v2;if(!L||!L.m)return;const m=L.m,fl=L.fl0||0;litBind(S,'uAtlas',11,L.noise);litBind(S,'uFx',14,L.rt.t);
   v2U(S,'ML',L.ml);v2U(S,'MOOND',[L.ml[0]*.954,L.ml[1]*.954,.3]);v2U(S,'CYA',v2Mul(m.sump,m.sumpK));v2U(S,'uMoonC',v2Mul(m.light,m.lightK*(1+.5*fl)));v2U(S,'uHorC',m.sky[2]);v2U(S,'uAmb',v2Mul(m.amb,1+.6*fl));v2U(S,'uAmb2',m.amb2);v2U(S,'uEdge',m.edge);
   v2U(S,'uDynA',m.dyn);v2U(S,'uDynR',m.dynRim);v2U(S,'uWatC',m.water);v2U(S,'uWatT',m.waterT);v2U(S,'uWM',m.waterMist);v2U(S,'uStT',m.stoneT);v2U(S,'uWat',[m.rough,m.lane,L.q>1?0:m.rings,m.waterMistA]);v2U(S,'uWx',[.42,L.mp[0],0,0])}
-function v2FinalU(F){const L=LIT.v2;if(!L||!L.m)return;const m=L.m;litBind(F,'uSh',5,L.sh?L.shT:L.blank);v2U(F,'uShC',v2Mul(m.light,L.sh?m.shaft*1.35:0));v2U(F,'uGain',v2Mul(m.gain,m.gainK));v2U(F,'uLift',m.lift);v2U(F,'uGrd',[m.sat,m.con,m.vig,0])}
+function v2FinalU(F){const L=LIT.v2;if(!L||!L.m)return;const m=L.m;litBind(F,'uSh',5,L.sh?L.shT:L.blank);v2U(F,'uShC',v2Mul(m.light,L.sh?m.shaft*1.35:0));v2U(F,'uGain',v2Mul(m.gain,m.gainK));v2U(F,'uLift',m.lift);v2U(F,'uGrd',[m.sat,m.con,m.vig,0]);cuWarpU(F)}
 
 /* ---- weather, on the 2D canvas over everything ---- */
 const V2_ASH={ash:['#8d8079','#6e635e','#544c49'],ember:['#ffb24a','#ff7a2a'],mote:['#ffe2a0','#cdd8ee'],soot:['#a34a38','#6a2a24']};
@@ -13039,7 +13046,8 @@ function v2Fore(shx,shy){if(!LIT.v2)return false;for(const f of nsForeground())i
    in the pause menu; #curse=moon (any id) makes it always that one. */
 var CUW={odds:1/6,oddsMP:1/5,floor:2,perFloor:1,mpTurns:4,hold:2.6,show:1700,
   moon:.42,soft:2,softMax:60,slip:[1.42,1.12],rise:46,wobble:1.6,
-  pop:{r:32,dmg:30},potato:{r:40,dmg:42},back:{r:.85,rMax:46,dmg:.6,dMax:60},pin:.72,gift:2.4,dark:.94};
+  pop:{r:32,dmg:30},potato:{r:40,dmg:42},back:{r:.85,rMax:46,dmg:.6,dMax:60},pin:.72,gift:2.4,dark:.94,
+  warp:[3.2,2,1.2]};
 var CU={
   water:{n:'High water',at:'now',s:c=>'The sump rises, right now.'},
   swap:{n:'Trade places',at:'now',s:c=>`${c.a} just swapped spots with ${c.b}.`},
@@ -13277,6 +13285,13 @@ function cuSlot(tm){const b=[...document.querySelectorAll('#hud .team')],n=TEAM[
 // the pips themselves: their row runs the width of the panel
 function cuLans(box){const r=[...box.querySelectorAll('.lans>*')].map(o=>o.getBoundingClientRect()).filter(q=>q.width);if(!r.length)return box.getBoundingClientRect();const left=Math.min(...r.map(q=>q.left)),right=Math.max(...r.map(q=>q.right)),top=Math.min(...r.map(q=>q.top)),bottom=Math.max(...r.map(q=>q.bottom));return{left,right,top,bottom,width:right-left,height:bottom-top}}
 function cuFlipSet(){const on=cuFlip();if(document.body.classList.contains('cuflip')!==on)document.body.classList.toggle('cuflip',on)}
+/* Crossed wires: something is askew. The world swims by a couple of pixels and splits red and blue where a slow band passes over it. It hits
+   harder for the first second, then settles. The shader half is in light.js (uCW); names, the reticle and the interface stay put, so you can still aim */
+var CUWP={k:0,t0:0,on:0};
+function cuWarpU(F){const want=cuMine('cross')?1:0;if(want&&!CUWP.on)CUWP.t0=time;CUWP.on=want;CUWP.k+=(want-CUWP.k)*.08;if(CUWP.k<.02)CUWP.k=want?.02:0;
+  if(!CUWP.k){v2U(F,'uCW',[0,0,0,1]);return}
+  const c=LIT.cv,px=(LIT.rt&&LIT.rt.w||c.width)/Math.max(1,cw),kick=1+CUW.warp[2]*Math.exp(-Math.max(0,time-CUWP.t0)*2.2);
+  v2U(F,'uCW',[CUW.warp[0]*px*CUWP.k*kick,reduce?1.7:time,CUW.warp[1]*px*CUWP.k*kick,cw/Math.max(1,ch)])}
 /* Lights out: the dark is a sheet over the finished picture with holes punched in it by whatever's burning. Flat steps, four world pixels to a cell */
 var CUDK={k:0,c:null,s:null};
 function cuShade(L,WT){const want=cuMine('dark')?1:0;CUDK.k+=(want-CUDK.k)*.09;if(CUDK.k<.02){CUDK.k=0;return}const C=4,x0=Math.floor(cam.x/C)-3,y0=Math.floor(cam.y/C)-3,w=Math.ceil(cw/scale/C)+7,h=Math.ceil(ch/scale/C)+7;

@@ -12,7 +12,8 @@
    in the pause menu; #curse=moon (any id) makes it always that one. */
 var CUW={odds:1/6,oddsMP:1/5,floor:2,perFloor:1,mpTurns:4,hold:2.6,show:1700,
   moon:.42,soft:2,softMax:60,slip:[1.42,1.12],rise:46,wobble:1.6,
-  pop:{r:32,dmg:30},potato:{r:40,dmg:42},back:{r:.85,rMax:46,dmg:.6,dMax:60},pin:.72,gift:2.4,dark:.94};
+  pop:{r:32,dmg:30},potato:{r:40,dmg:42},back:{r:.85,rMax:46,dmg:.6,dMax:60},pin:.72,gift:2.4,dark:.94,
+  warp:[3.2,2,1.2]};
 var CU={
   water:{n:'High water',at:'now',s:c=>'The sump rises, right now.'},
   swap:{n:'Trade places',at:'now',s:c=>`${c.a} just swapped spots with ${c.b}.`},
@@ -250,6 +251,13 @@ function cuSlot(tm){const b=[...document.querySelectorAll('#hud .team')],n=TEAM[
 // the pips themselves: their row runs the width of the panel
 function cuLans(box){const r=[...box.querySelectorAll('.lans>*')].map(o=>o.getBoundingClientRect()).filter(q=>q.width);if(!r.length)return box.getBoundingClientRect();const left=Math.min(...r.map(q=>q.left)),right=Math.max(...r.map(q=>q.right)),top=Math.min(...r.map(q=>q.top)),bottom=Math.max(...r.map(q=>q.bottom));return{left,right,top,bottom,width:right-left,height:bottom-top}}
 function cuFlipSet(){const on=cuFlip();if(document.body.classList.contains('cuflip')!==on)document.body.classList.toggle('cuflip',on)}
+/* Crossed wires: something is askew. The world swims by a couple of pixels and splits red and blue where a slow band passes over it. It hits
+   harder for the first second, then settles. The shader half is in light.js (uCW); names, the reticle and the interface stay put, so you can still aim */
+var CUWP={k:0,t0:0,on:0};
+function cuWarpU(F){const want=cuMine('cross')?1:0;if(want&&!CUWP.on)CUWP.t0=time;CUWP.on=want;CUWP.k+=(want-CUWP.k)*.08;if(CUWP.k<.02)CUWP.k=want?.02:0;
+  if(!CUWP.k){v2U(F,'uCW',[0,0,0,1]);return}
+  const c=LIT.cv,px=(LIT.rt&&LIT.rt.w||c.width)/Math.max(1,cw),kick=1+CUW.warp[2]*Math.exp(-Math.max(0,time-CUWP.t0)*2.2);
+  v2U(F,'uCW',[CUW.warp[0]*px*CUWP.k*kick,reduce?1.7:time,CUW.warp[1]*px*CUWP.k*kick,cw/Math.max(1,ch)])}
 /* Lights out: the dark is a sheet over the finished picture with holes punched in it by whatever's burning. Flat steps, four world pixels to a cell */
 var CUDK={k:0,c:null,s:null};
 function cuShade(L,WT){const want=cuMine('dark')?1:0;CUDK.k+=(want-CUDK.k)*.09;if(CUDK.k<.02){CUDK.k=0;return}const C=4,x0=Math.floor(cam.x/C)-3,y0=Math.floor(cam.y/C)-3,w=Math.ceil(cw/scale/C)+7,h=Math.ceil(ch/scale/C)+7;

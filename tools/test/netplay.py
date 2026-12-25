@@ -24,7 +24,7 @@ with G(520,340,hash='?mock=1') as g:
     if SEED:
         for p in(a,b):ev(p,'{const n=newGame;newGame=(m,s,c)=>n(m,m==="online"?%s:s,c)}'%SEED)
     if CURSE:
-        for p in(a,b):ev(p,"{const C=%s,o=beginTurn;let k=0,n=-1;beginTurn=function(){o();const t=S.active;(window.__see=window.__see||[]).push([S.turnN,S.team,cuMine('dark')?'dark':cuFlip()?'head':'']);if(!t||S.turnN===n||S.mode!=='online')return;n=S.turnN;CU_HASH=C[(S.turnN-1)%%C.length];if(S.cu&&!S.cu.a.some(e=>e.tm===t.team)&&(!['swap','bound','gift'].includes(CU_HASH)||cuCan(CU_HASH,t)))crates.push({x:t.x,y:t.y,vy:0,type:'arms',land:true})}}"%json.dumps(CIDS))
+        for p in(a,b):ev(p,"{const C=%s,o=beginTurn;let k=0,n=-1;beginTurn=function(){o();const t=S.active;(window.__see=window.__see||[]).push([S.turnN,S.team,cuMine('dark')?'dark':cuFlip()?'head':cuMine('cross')?'cross':'']);if(!t||S.turnN===n||S.mode!=='online')return;n=S.turnN;CU_HASH=C[(S.turnN-1)%%C.length];if(S.cu&&!S.cu.a.some(e=>e.tm===t.team)&&(!['swap','bound','gift'].includes(CU_HASH)||cuCan(CU_HASH,t)))crates.push({x:t.x,y:t.y,vy:0,type:'arms',land:true})}}"%json.dumps(CIDS))
     if LAG:
         for p in(a,b):ev(p,"{const f=BE.addChunk;BE.addChunk=function(c,x){if(x.fin==null)return f.call(this,c,x);%s;return Promise.resolve()}}"%("setTimeout(()=>f.call(this,c,x),120)" if LAG=='late' else "''"))
     run();ev(a,"$('#goNet').click()");ev(b,"$('#goNet').click()");run()
@@ -72,7 +72,7 @@ with G(520,340,hash='?mock=1') as g:
         cmp=[c for z in(a,b) for c in json.loads(ev(z,"JSON.stringify(__cmp.splice(0))"))]
         ok=len(cmp)>=1 and (LAG=='lost' or all(all(c[1:]) for c in cmp)) and bool(w) and not drift;# (two when a trooper loses their turn at once)same&=ok
         print('PASS' if ok else 'FAIL','turn',q+1,who,'Miracle' if cast else laid if CURSE else 'shot','panes, dice, turn, water, squads',[c[1:] for c in cmp],'' if json.loads(ha)[0]==json.loads(hb)[0] else 'sampled apart: '+str([ev(z,"JSON.stringify([S.phase,NET.role,NET.step])") for z in(a,b)]),'replay agreed' if w and not drift else 'replay drifted' if drift else 'no replay log','%ds'%(time.time()-t0),flush=True)
-    if CURSE:# Lights out and Headstand show on both screens, whoever's turn it is
+    if CURSE:# Lights out, Headstand and Crossed wires show on both screens, whoever's turn it is
         see=[{(t,m):x for t,m,x in json.loads(ev(z,"JSON.stringify(window.__see||[])"))} for z in(a,b)];both=[k for k in see[0] if k in see[1]];n=sum(1 for k in both if see[0][k]);ok=all(see[0][k]==see[1][k] for k in both)
-        print('PASS' if ok else 'FAIL','both screens looked the same,',n,'turns dark or upside down');same&=ok
+        print('PASS' if ok else 'FAIL','both screens looked the same,',n,'turns dark, upside down or askew');same&=ok
     print('Miracles cast',casts);same&=casts>0 or CURSE;print(g.err[:4]);sys.exit(0 if same and not g.err else 1)
