@@ -6,7 +6,7 @@ from gs import G
 bad = 0
 def say(ok, what, got=''):
     global bad; bad += not ok; print('PASS' if ok else 'FAIL', what, '' if ok else json.dumps(got)[:400])
-lit_want = lambda lit: [0, 1, 2, 5, 6, 7, 8, 9]  # the kill, Baptised, Two at once (3), Long shot, Amen, Up close, Sent flying
+lit_want = lambda lit: list(range(10))  # the kill, Baptised, Two at once (3), Long shot, Amen, Up close, Sent flying
 SK = "newGame('hot',36,Object.assign(mkCfg('hot',[0,1]),{mode:'hot',map:'open'}));{let n=0;while(S.phase!=='aim'&&n++<4000)simStep([0,0,0,0,[]])}"
 ASC = "(()=>{Object.assign(GT_DEV,{tpl:null,oath:null,seed:3});gtStartTest('climb',2);let i=0;while(S.phase!=='aim'&&i++<6000)simStep([0,0,0,0,[]]);$('#gtIntro').hidden=true})()"
 # what the window is really showing, read back from its pixels: the colour index of each pane, or -1
@@ -25,7 +25,7 @@ for w, h, ph in ((1280, 720, False), (390, 760, True)):
             if s != prev: seq.append(s); prev = s
         end = js(f"return [{SEEN},S.rose[S.team],V2R.feats.length,V2R.shards.length,V2R.fe.children.length]")
         say(end[0][:len(end[1])] == end[1] and end[2:] == [0, 0, 0] and len(end[1]) == 9, tag + 'six feats at once: every pane ends up right, no names left over', end)
-        lit = [s[0] for s in seq]; say(sorted(set(lit)) == lit_want(lit) and lit == sorted(lit), tag + "each name's panes light together, one name at a time", lit)
+        lit = [s[0] for s in seq]; say(sorted(set(lit)) == lit_want(lit) and lit == sorted(lit), tag + "panes light one after another, in order", lit)
         names = [n for s in seq for n in s[1]]; order = list(dict.fromkeys(names))
         say(order == ['Baptised', 'Two at once', 'Long shot', 'Amen', 'Up close', 'Sent flying'], tag + 'all six names show, in order', order)
         # the pane that lights next always belongs to the name that has just gone
