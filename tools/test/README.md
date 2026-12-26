@@ -43,3 +43,4 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `feats.py`: the Rose: every named feat's glass lands in the right panes, in order, after its name has gone; white never has a name.
 - `store.py`: save data that's blocked, full or rubbish.
 - `deluge.py [index.html] [picture.png]`: nobody can get stuck in the Deluge (crates, slabs that grow back, girders, what each trooper goes in with), a cutter every turn, and the clock and feet stopping while the wheel is open.
+- `panes.py [folder]`: the four Panes: lit, dim, broken, what relights them, and that they stay with their trooper between floors. A folder gets screenshots on both screens.

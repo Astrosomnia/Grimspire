@@ -6,6 +6,29 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · Claude · Panes, the 2.1 test (branch `claude/panes`, not on `main`)
+
+- **The idea (Jarred, with GPT and Claude).** One small piece of coloured glass per trooper. It changes that trooper and nobody else. **Lit:** ready. **Dim:** spent, and that trooper's own Feat relights it. **Broken:** gone. You can break a dim one on purpose to use it one last time; damage never breaks one. It dies with its trooper: no drops, no picking one up.
+- **The four,** handed out in squad order on floor 1, Ascent only:
+
+| Pane | Does | Relit by | How |
+|---|---|---|---|
+| Butcher (ruby) | A melee hit gives another move and melee strike, 12 s | Up close | Goes off by itself |
+| Ghost (cobalt) | The Risen can't pick them until your next turn. Stray damage still hurts. If they're the only one left, they're found | Long shot | Button, before or after the shot |
+| Saint (gold) | A kneel doesn't cost the shot | Amen | Goes off by itself |
+| Martyr (magenta) | A blast around them, 38 damage, radius 44. Doesn't hurt them or dig | Overkill | Button, doesn't cost the shot |
+
+- **The button** sits by the weapon: whose Pane, its state, what it does. **V** on a keyboard. Breaking takes two presses.
+- Once a turn per Pane, or the Butcher would relight himself forever. A miss doesn't break the Butcher's. Dim stays dim between floors. Whoever you kneel for comes back with a dim Pane, not a broken one.
+- **Ghost lasts one round,** not until they next act, or you could park them unseen and never pick them.
+- **Drawing:** six pixels between the neck and the pack, in the trooper's own frame. When a Feat's name turns to glass, a thread of it goes to the trooper, and it clinks.
+- **Not in yet:** the Glazier, the purse, any way to mend a broken Pane, replacements for new recruits.
+- **Where:** `src/v2/panes.js`, `panes.css`. Every number is in `PANEW`. `#panes=off` takes it out. GV 212.
+- **Checked:** `tools/test/panes.py` (new); `dsim` matches `main`; curse, feats, risen and v2det pass; sixteen machine-played floors and four button-mashed ones, no stalls. **No person has played it.** Every number is a first guess.
+- **What we want to know:** do you pick a trooper because of their colour, do you take a worse shot to relight one, and does breaking one hurt?
+
+---
+
 ## 2026-12-25 · Claude · Title footer (live)
 
 - **Jarred:** "clumsy, stacked like this". Field report is off the title; it stays in the pause menu as *Report a bug or idea*. The Reliquary plate is smaller, without the count. Best climb is off the title too (Jarred: "let's kill it for now. It's related to a part of the game that we haven't even fleshed out fully yet"). The game still records it.

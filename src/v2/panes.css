@@ -1,0 +1,16 @@
+/* the Pane button (panes.js): same iron chip as Consecrate */
+#paneB{position:fixed;left:0;top:0;z-index:5;display:flex;align-items:center;gap:9px;min-height:44px;max-width:min(300px,calc(100vw - 20px));padding:1px 9px 1px 7px;border:6px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;color:#e6e4de;font:600 13px/1.25 var(--rd,'Chakra Petch',monospace);text-align:left;text-shadow:1px 1px 0 #04050a;cursor:default}
+#paneB[hidden]{display:none}
+#paneB i{flex:none;width:8px;height:16px;background:linear-gradient(var(--pc),var(--pc)) 0 0/4px 12px no-repeat,linear-gradient(var(--pc),var(--pc)) 4px 4px/4px 12px no-repeat}
+#paneB.lit i,#paneB.armed i{filter:drop-shadow(0 0 5px var(--pc)) drop-shadow(0 0 2px var(--pc))}
+#paneB.dim:not(.armed) i{--pc:var(--pd)}
+#paneB.broken i{background:linear-gradient(#39404b,#39404b) 4px 12px/4px 4px no-repeat}
+#paneB span{display:block}
+#paneB b{display:block;font-weight:700}
+#paneB small{display:block;font-size:12px;font-weight:400;color:#b3b9c4}
+#paneB em{display:block;font-style:normal;font-weight:700;color:#fff}
+#paneB.can{cursor:pointer}
+#paneB.can:hover{border-image-source:var(--v2-chipHi)}
+#paneB.sure small{color:#ff8a7a;font-weight:700}
+#paneFx{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;image-rendering:pixelated}
+#paneFx[hidden]{display:none}

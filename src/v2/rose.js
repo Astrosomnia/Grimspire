@@ -46,7 +46,7 @@ function roseLight(team,n,c,x,y,f){const R=S.rose[team],was=R.length;
   if(R.length>was)runPanes(team,R.length-was,x,y);
   if(was<RW.n&&R.length>=RW.n){V2R.pulse=1;if(!isCPU()){updWeapUI();voice('full',S.active)}}}
 function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id],F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;if(S.cfg&&S.cfg.gaunt&&GT){const T=GT.feats||(GT.feats={});T[id]=(T[id]||0)+1;if(team===GT.me){if(id==='long')deed('long');if(id==='chandelier')deed('chand')}}
-  roseLight(team,f.p,f.c,x,y,roseSay(f.n,f.p,f.c,team))}
+  roseLight(team,f.p,f.c,x,y,roseSay(f.n,f.p,f.c,team));pnFeat(id)}
 // puts a name on screen, and hands back what holds the glass it will turn into
 function roseSay(n,p,c,team){const f={n,p,c,team,t:0,sh:[]};V2R.feats.push(f);return f}
 /* other modules report what happened through here */
