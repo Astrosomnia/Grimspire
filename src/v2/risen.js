@@ -168,16 +168,18 @@ const rzBarn=(x,y)=>{rzr(x,y,3,2,30);rzp(x,y,31);rzp(x+1,y,22);rzp(x+2,y+1,29)};
 /* ---- the five of them ---- pose p: {f:gait phase or null, b:breath -1..1, a:what they're doing} */
 const RZA={};
 // Peon: a hunched, drowned labourer under a shell of barnacled plate. All back, arms and hooks; the head hangs below the shoulders
-RZA.peon=p=>{const w=p.f!=null,run=p.a==='run',c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=(w?-Math.abs(s)*1.6:p.b*.8),L=run?4:w?2:0,wind=p.a==='wind',cl=p.a==='claw'?p.i:-1,air=p.a==='air',fl=p.a==='flinch',haul=p.a==='haul';
-  const hx=-6,hy=-17+by,sx=5+L+(wind?-6:0)+(cl>=0?4:0)-(fl?5:0),sy=-31+by+(wind?-5:0)+(cl>=0?cl:0)+(run?2:0);
+RZA.peon=p=>{const w=p.f!=null,run=p.a==='run',c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=(w?-Math.abs(s)*1.6:p.b*.8),L=run?4:w?2:0,wind=p.a==='wind',cl=p.a==='claw'?p.i:-1,air=p.a==='air',fl=p.a==='flinch',haul=p.a==='haul',up=p.a==='climb',
+    grip=(q,a,b,out)=>{q=((p.i/8+q)%1+1)%1;return q<.62?[0,a+(b-a)*q/.62]:[-out*Math.sin((q-.62)/.38*3.1416),b+(a-b)*(q-.62)/.38]},gN=up&&grip(0,-51,-30,5),gF=up&&grip(.5,-52,-31,4),kn=up&&grip(.5,-11,1,3),kf=up&&grip(0,-10,1,3);// (26 Dec) up a face: each hand and foot holds its place on the stone while the body goes past it, then lets go and reaches
+  const hx=up?-4:-6,hy=(up?-16+Math.sin(p.i*1.5708):-17)+by,sx=up?1:5+L+(wind?-6:0)+(cl>=0?4:0)-(fl?5:0),sy=up?-33-Math.sin(p.i*1.5708):-31+by+(wind?-5:0)+(cl>=0?cl:0)+(run?2:0);
   let fN=w?[1+c*10,-Math.max(0,-s)*6]:[4,0],fF=w?[-5-c*10,-Math.max(0,s)*6]:[-9,0];if(air){const q=p.i*1.57;fN=[4+Math.cos(q)*7,-3+Math.sin(q)*5];fF=[-8+Math.sin(q)*6,-2+Math.cos(q)*5]}if(cl>=0){fN=[9,0];fF=[-12,0]}if(wind){fN=[3,0];fF=[-12,0]}
   let hN=[14+(p.b||0),-6],hF=[9-(p.b||0),-8];if(run){hN=[21+c*-5,-15+s*4];hF=[22+c*5,-22-s*4]}else if(w){hN=[12-c*8,-7-Math.abs(s)*2];hF=[8+c*8,-8]}
   if(wind){hN=[-9,-47];hF=[3,-51]}if(cl===0){hN=[24,-41];hF=[27,-33]}if(cl===1){hN=[29,-22];hF=[27,-15]}if(cl===2){hN=[20,-7];hF=[17,-9]}
   if(air){const q=p.i*1.57;hN=[12+Math.cos(q)*11,-36+Math.sin(q)*13];hF=[2+Math.cos(q+2)*14,-38+Math.sin(q+2)*10]}if(fl){hN=[17,-24];hF=[12,-34]}if(haul){hN=[17,-2];hF=[-14,-2]}
+  if(up){hN=[13+gN[0],gN[1]];hF=[14+gF[0],gF[1]];fN=[4+kn[0],kn[1]];fF=[3+kf[0],kf[1]]}
   const claw=(x,y,dx,dy,far)=>rzPart(()=>{const n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,B=far?30:31;rzBlob(x,y,3.2,3,0,far?[6,6,7,7]:RZM.flesh);for(const o of[-2.6,0,2.6]){const ax=x-uy*o+ux*2,ay=y+ux*o+uy*2,bx=ax+ux*5,cy=ay+uy*5;rzLine(ax,ay,bx,cy,B,2);rzLine(bx,cy,bx+ux*2+uy*2.4*(p.a==='claw'?1:-1)*0+ux,cy+uy*2+1.6,B)}});
   const dirOf=(k,h)=>[h[0]-k[0],h[1]-k[1]];
   // far side
-  const kF=rzArm(sx+3,sy+2,hF[0],hF[1],14,14,1,4,[6,6,7,7]);claw(kF[2],kF[3],...(haul?[-.6,1]:wind?[-.5,-1]:run?[1,.1]:cl===0?[1,-.2]:cl>=0?[.7,1]:[.35,1]),1);
+  const kF=rzArm(sx+3,sy+2,hF[0],hF[1],14,14,1,4,[6,6,7,7]);claw(kF[2],kF[3],...(haul?[-.6,1]:up?[1,.35]:wind?[-.5,-1]:run?[1,.1]:cl===0?[1,-.2]:cl>=0?[.7,1]:[.35,1]),1);
   rzLeg(hx-2,hy+1,fF[0],fF[1],9,9,3.4,RZM.flesh,[22,22,23,23],1);
   // rags off the hip
   rzPart(()=>rzPoly([[hx-6,hy-2],[hx+7,hy-1],[hx+6-c,hy+9],[hx+2,hy+6],[hx-1-c*2,hy+12],[hx-4,hy+7],[hx-8-c*2,hy+10]],(x,y)=>x>hx+2?11:y>hy+5?10:12));
@@ -190,14 +192,15 @@ RZA.peon=p=>{const w=p.f!=null,run=p.a==='run',c=w?Math.cos(p.f):0,s=w?Math.sin(
   rzPart(()=>{for(const[u,v]of[[-9,-12],[-3,-17],[4,-19]]){const X=hx+u+(v<-15?(sx-5)*.9:0),Y=v<-15?sy+v+8:hy+v+3;rzPoly([[X-2.6,Y+4],[X-1,Y-4],[X+2.8,Y+3]],(x,y)=>x<X?30:31)}});
   rzPart(()=>{rzBarn(hx-7,hy-5);rzBarn(sx-8,sy-4);rzWeed(hx-8,hy-3,11,p.b+(p.f||0),2);rzWeed(sx-11,sy+1,9,1+p.b+(p.f||0),2)},0);
   // the head, slung low and forward
-  const X=sx+9+(wind?-1:0)+(fl?-3:0),Y=sy+4+(wind?-5:0)+(p.b||0)*.5-(fl?5:0),open=wind||cl>=0||run||air?3:1;
+  const X=sx+(up?7:9)+(wind?-1:0)+(fl?-3:0),Y=sy+(up?-6:4)+(wind?-5:0)+(p.b||0)*.5-(fl?5:0),open=wind||cl>=0||run||air?3:1;
   rzPart(()=>{rzLimb(sx+2,sy,4.2,X-2,Y,3.6,RZM.flesh);rzBlob(X,Y+1,4.8,4.6,.3,RZM.flesh);rzPoly([[X-2,Y+3],[X+5,Y+3],[X+5,Y+6+open],[X+2,Y+8+open],[X-2,Y+6+open]],(x,y)=>x>X+2?8:7);rzr(X,Y+4,6,open+1,1);for(const i of[1,3,5])rzp(X+i,Y+4,31);for(const i of[0,2,4])rzp(X+i,Y+4+open,31)});
   rzPart(()=>{rzPoly([[X-7,Y+1],[X-6,Y-4],[X-2,Y-8],[X+3,Y-7],[X+6,Y-3],[X+9,Y+1],[X+3,Y+2]],(x,y)=>y<Y-5?5:x>X+3?4:x>X-3?33:32);rzLine(X-7,Y+1,X+9,Y+1,2);rzp(X-1,Y-3,2);rzr(X+1,Y-6,1,4,3)});
   rzPart(()=>{rzr(X+1,Y+1,6,3,1);rzr(X+2,Y+1,2,2,35);rzr(X+5,Y+1,2,2,35);rzp(X+6,Y+1,37);rzp(X+3,Y+1,36)},0);
   // near arm over everything, a broken shackle on the wrist
-  const kN=rzArm(sx-1,sy+1,hN[0],hN[1],14,15,1,4.8,RZM.flesh);claw(kN[2],kN[3],...(haul?[.6,1]:wind?[-.8,-1]:run?[1,.25]:cl===0?[1,-.4]:cl===1?[1,.7]:cl===2?[.2,1]:fl?[1,-.6]:air?dirOf(kN,hN):[.45,1]),0);
+  const kN=rzArm(sx-1,sy+1,hN[0],hN[1],14,15,1,4.8,RZM.flesh);claw(kN[2],kN[3],...(haul?[.6,1]:up?[1,.35]:wind?[-.8,-1]:run?[1,.25]:cl===0?[1,-.4]:cl===1?[1,.7]:cl===2?[.2,1]:fl?[1,-.6]:air?dirOf(kN,hN):[.45,1]),0);
   rzPart(()=>{const ux=kN[2]-kN[0],uy=kN[3]-kN[1],n=Math.hypot(ux,uy)||1,q=[kN[0]+ux*.72,kN[1]+uy*.72];rzLimb(q[0]-uy/n*3.4,q[1]+ux/n*3.4,1.2,q[0]+uy/n*3.4,q[1]-ux/n*3.4,1.2,RZM.iron)});
-  if(!air&&!haul&&!wind)rzPart(()=>rzChain(kN[0]+(kN[2]-kN[0])*.7-2,kN[1]+(kN[3]-kN[1])*.7+3,kN[2]-6-c*3,Math.min(-1,kN[3]+7),0),0);
+  if(up)rzPart(()=>rzChain(kN[0]+(kN[2]-kN[0])*.7-1,kN[1]+(kN[3]-kN[1])*.7+3,kN[2]-6,kN[3]+20,0),0);
+  if(!air&&!haul&&!wind&&!up)rzPart(()=>rzChain(kN[0]+(kN[2]-kN[0])*.7-2,kN[1]+(kN[3]-kN[1])*.7+3,kN[2]-6-c*3,Math.min(-1,kN[3]+7),0),0);
   if(cl===0||cl===1)rzPart(()=>{for(const o of[0,4,8]){const r=31-o;for(let a=(cl?-.55:-1.15);a<(cl?.45:-.2);a+=.03)rzp(-2+Math.cos(a)*r,-24+Math.sin(a)*r,o===4?36:31)}},0)};
 
 // Pontifex: a Peon's bones under a yoke, an iron girder roped across its back as long as it is tall, a lamp swinging off the end
@@ -360,13 +363,22 @@ function rzGlow(){if(RZGLOW)return RZGLOW;const c=RZGLOW=mk(33,33),g=c.getContex
 // a rim mask in the colour of the light that catches it (colours are rounded so few are ever needed)
 function rzTint(m,c){const q=c.map(v=>Math.min(255,(v>>5<<5)+24)),k=q.join();let M=RZT.get(m);if(!M){if(RZT.size>700)RZT.clear();RZT.set(m,M=new Map())}let o=M.get(k);if(!o){o=mk(m.width,m.height);const g=o.getContext('2d');g.drawImage(m,0,0);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${k})`;g.fillRect(0,0,o.width,o.height);M.set(k,o)}return o}
 function rzState(t){let v=RZV.get(t);if(!v){v={ph:v2h(t.x|0,t.y|0)*6.28,aim:.12,ca:.4,cv:0,r0:null,seen:time};RZV.set(t,v)}return v}
+// climbing: v.cs once it has left the ground, v.cu while it's going up the face (the hands go by height, so they never slide), not while it swings over the lip
+function rzUp(t,v){if(v.cy===undefined||time-(v.ct0||0)>.25){v.cs=v.cu=false;v.cy=t.y;v.cx=t.x}v.ct0=time;
+  if(t.y<v.cy-.01){v.cs=v.cu=true}else if(t.x!==v.cx)v.cu=false;v.cy=t.y;v.cx=t.x;return v.cs}
+// half the lips they climb to have nothing under them but air: there they go up their own chain, hooked over the edge
+function rzHook(t,v){const a=S.ev&&S.ev.wave&&S.ev.wave.find(a=>a.p===t),c=a&&a.climb;if(!c||!v.cs)return;
+  if(v.hk!==c){v.hk=c;v.hl=null;const d=Math.sign(c[0]-c[2])||t.face,y=c[1]+1;let x=c[2];while(x!==c[0]&&(x-c[0])*d<0&&!isSolid(x,y))x+=d;let n=0,m=0;for(let q=y+5;q<t.y-3;q+=2){n++;for(let k=3;k<12;k+=2)if(isSolid(c[2]+d*k,q)){m++;break}}
+    if(n>2&&m<n*.6)v.hl=[c[2]+d*7,x,y,t.y-2,d]}
+  const h=v.hl;if(!h)return;const g=(x,y,i)=>{x=Math.round(x);y=Math.round(y);ctx.fillStyle='#0a0c12';ctx.fillRect(x-1,y-1,i?3:2,3);ctx.fillStyle=i?'#93a2ac':'#5f6d7a';if(i)ctx.fillRect(x-1,y,2,1);else ctx.fillRect(x,y-1,1,2)};
+  for(let y=h[2],i=0;y<h[3];y+=2,i++)g(h[0]+(y>t.y?Math.sin(time*7+y*.12)*Math.min(2,(y-t.y)*.08):0),y,i%2);const L=Math.abs(h[1]-h[0]);for(let k=0;k<=L+3;k+=2)g(h[0]+Math.sign(h[1]-h[0]||h[4])*k,h[2]-1,k%4)}
 // which pose they're in, and what's laid over it
 function rzPose(t,v){const K=t.gk,b=Math.round(Math.sin(time*1.7+v.ph)*2)/2,gun=K==='acolyte'?'gun':K==='prior'?'cannon':null,rush=S.ev&&S.ev.k==='rush',P={b};
   const hit=HITFX.get(t),since=t.gtClaw!==undefined?time-t.gtClaw:9,flung=(t.air||t.skid)&&t.knocked||t.down>0;
   if(K==='pavise'){P.d=t.sh||0;P.up=risenDoor(t)?1:0}
   if(flung||t.air||t.wet){P.b=0;P.a='air';P.i=t.down>0?0:Math.floor(time*(flung?9:4)+v.ph)%4}
   else if(t.gtLeap){P.b=0;P.a='air';P.i=Math.floor(time*8)%4}
-  else if(t.gtClimb){P.b=0;P.a='haul';if(Math.floor(time*7)%2)P.b=1}
+  else if(t.gtClimb&&rzUp(t,v)){P.b=0;if(v.cu&&(K==='peon'||K==='pontifex')){P.a='climb';P.i=(Math.floor(-t.y/2.6)%8+8)%8}else{P.a='haul';if(Math.floor(time*7)%2)P.b=1}}
   else if(t.gtWind){P.b=0;P.a=K==='thurifer'?'run':'wind';if(K==='thurifer')P.f=0}
   else if(since>=0&&since<.33&&K!=='thurifer'){P.b=0;P.a=K==='pavise'?'bash':'claw';if(K==='peon'||K==='pontifex')P.i=Math.min(2,Math.floor(since/.11))}
   else if(hit!==undefined&&time-hit>=0&&time-hit<.2){P.b=0;P.a='flinch'}
@@ -393,6 +405,7 @@ function risenDraw(t){const v=rzState(t),k=scale*DPR*PX;let rise=1;
   const[K,P,over]=rzPose(t,v),A=animPose(t),LT=lightOn(t),hit=HITFX.get(t),fl=hit!==undefined&&time-hit>=0&&time-hit<.08?.55:0;
   if(rise<1&&(K==='peon'||K==='pontifex')){P.b=0;P.a='haul';delete P.f}
   const f=rzFrame(K,P),bob=t.wet?Math.sin(time*2.4+t.x)*1.2:0,sq=Math.max(t.sq||0,A.sq*.6);
+  if(t.gtClimb&&!t.gtLeap&&P.a!=='air')rzHook(t,v);
   ctx.save();ctx.translate(t.x,t.y+1+bob);if(A.tilt){ctx.translate(0,-10*Math.min(1,Math.abs(A.tilt)));ctx.rotate(A.tilt);ctx.translate(0,10*Math.min(1,Math.abs(A.tilt)))}ctx.scale(t.face*PX*A.sx*(1+sq*.16),PX*(1-sq*.22));
   const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=k<.95;if(k<.95)ctx.imageSmoothingQuality='high';
   let dy=0;if(rise<1){const e=1-Math.pow(1-rise,2.2);dy=Math.round((1-e)*-f.y*(K==='peon'?.86:1));ctx.beginPath();ctx.rect(-80,-140,160,140);ctx.clip();ctx.translate(Math.round(Math.sin(time*46)*(1-rise)*1.4),0)}

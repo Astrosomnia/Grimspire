@@ -1269,6 +1269,8 @@ html.mono.punched .ag2 .tile[aria-pressed="true"]{border-color:#e6e4de}
       <button class="go alt" id="pRestart" type="button">Restart this battle</button>
       <label class="vol" for="vSfx"><span>Effects</span><input type="range" id="vSfx" min="0" max="100" step="1" value="100"><output id="oSfx">100%</output></label>
       <label class="vol" for="vMus"><span>Music</span><input type="range" id="vMus" min="0" max="100" step="1" value="75"><output id="oMus">75%</output></label>
+      <label class="vol" for="vGfx"><span>Picture</span><input type="range" id="vGfx" min="0" max="6" step="1" value="6"><output id="oGfx">Auto</output></label>
+      <button class="go alt" id="pGfx" type="button" hidden>Automatic picture</button>
       <button class="go alt" id="pFull" type="button" hidden>Full screen</button>
       <button class="go alt" id="pLevers" type="button" hidden>Reset controls</button>
       <button class="go alt" id="pKeys" type="button" hidden>Keyboard</button>
@@ -3313,7 +3315,7 @@ function litFrame0(lights,shx,shy){const gl=LIT.gl,T=LIT.T;
   const key=genTerrain.n+'|'+W+'|'+H+'|'+(NS.kit?NS.kit.length:0)+'|'+dressSeed+'|'+!!window.GRIMSPIRE_ART_READY+'|'+NS.backGen;if(W!==LIT.W||H!==LIT.H)LIT.lm=null;
   if(key!==LIT.key){LIT.key=key;litBuild0()}else litFlush0();
   // the frame is drawn a little smaller than the screen on phones and stretched; the 2D canvas above stays sharp
-  const cap=(LIT.coarse?6.5e5:2.3e6)*(LIT.v2&&LIT.v2.rk||1),px=cv.width*cv.height,rs=px>cap?Math.sqrt(cap/px):1,gw=Math.round(cv.width*rs),gh=Math.round(cv.height*rs),c=LIT.cv;
+  const cap=LIT.coarse?6.5e5:2.3e6,px=cv.width*cv.height,rs=Math.min(1,px>cap?Math.sqrt(cap/px):1,(LIT.v2&&LIT.v2.rk||1)*Math.min(1.6,window.devicePixelRatio||1)/DPR*(px>cap?Math.sqrt(cap/px):1)),gw=Math.round(cv.width*rs),gh=Math.round(cv.height*rs),c=LIT.cv;
   if(c.width!==gw||c.height!==gh||!LIT.rt){c.width=gw;c.height=gh;litFree(LIT.rt);LIT.rb.forEach(litFree);LIT.rt=litTarget(gw,gh,true,false);LIT.rb=[];let bw=gw,bh=gh;for(let i=0;i<4;i++){bw=Math.max(2,bw>>1);bh=Math.max(2,bh>>1);LIT.rb.push(litTarget(bw,bh,true,false))}}
   if(typeof v2Passes==='function')v2Passes(gw,gh,DPR*scale*rs,cam.x-shx/scale,cam.y-shy/scale);
   gl.disable(gl.BLEND);const S=LIT.P.scene;gl.useProgram(S.p);gl.uniform2f(S.u.WH,W,H);
@@ -3334,11 +3336,11 @@ function litFrame0(lights,shx,shy){const gl=LIT.gl,T=LIT.T;
     if(s.tg<0){s.tg=L.i;s.x+=(L.x-s.x)*.4;s.y+=(L.y-s.y)*.4;s.r=L.r;s.c=L.c}else{s.tg=Math.min(1.5,s.tg+L.i*.2);s.r=Math.max(s.r,L.r)}}
   for(const[k,s]of M){const tg=Math.max(0,s.tg);s.i+=(tg-s.i)*Math.min(1,dtL*(tg>s.i?18:s.tg<0?7:14));if(s.tg<0&&s.i<.02)M.delete(k)}
   const all=[...M.values()].filter(L=>L.i>.01&&Math.hypot(L.x-vx,L.y-vy)<vr+L.r*1.7+140);
-  {const Lp=LIT.P.lmap,T_=LIT.lmT,ls=LIT.hdr?1:.25;gl.useProgram(Lp.p);gl.bindFramebuffer(gl.FRAMEBUFFER,T_.f);gl.viewport(0,0,T_.w,T_.h);gl.drawBuffers(LIT.lmD?[gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]:[gl.COLOR_ATTACHMENT0]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.uniform2f(Lp.u.WH,W,H);
-    for(const L of all){const m=L.i*1.6/255*ls;gl.uniform3f(Lp.u.uLt,L.x,L.y,L.r*1.7);gl.uniform3f(Lp.u.uC,L.c[0]*m,L.c[1]*m,L.c[2]*m);gl.drawArrays(gl.TRIANGLES,0,3)}
-    naveLM(ls);// V2 nave: the baked shafts of window light and moonlight
-    gl.disable(gl.BLEND);gl.useProgram(S.p);gl.uniform1f(S.u.uNave,naveOn()?1:0);litBind(S,'uLM',12,T_.t);if(LIT.lmD)litBind(S,'uLD',13,LIT.lmD);gl.uniform1f(S.u.uLDOn,LIT.lmD?1:0);gl.uniform1f(S.u.uLMs,1/ls)}
+  {const Lp=LIT.P.lmap,T_=LIT.lmT,ls=LIT.hdr?1:.25;LIT.lf=(LIT.lf||0)+1;if(!(LIT.v2&&LIT.v2.q>4&&LIT.lf&1)){gl.useProgram(Lp.p);gl.bindFramebuffer(gl.FRAMEBUFFER,T_.f);gl.viewport(0,0,T_.w,T_.h);gl.drawBuffers(LIT.lmD?[gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]:[gl.COLOR_ATTACHMENT0]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.uniform2f(Lp.u.WH,W,H);gl.enable(gl.SCISSOR_TEST);
+    for(const L of all){const m=L.i*1.6/255*ls;gl.uniform3f(Lp.u.uLt,L.x,L.y,L.r*1.7);gl.uniform3f(Lp.u.uC,L.c[0]*m,L.c[1]*m,L.c[2]*m);{/* each light is drawn as one big triangle: keep it to the square its circle sits in */const R=L.r*1.7,sx=T_.w/W,sy=T_.h/H,x0=Math.max(0,Math.floor((L.x-R)*sx)-1),y0=Math.max(0,Math.floor((L.y-R)*sy)-1),x1=Math.min(T_.w,Math.ceil((L.x+R)*sx)+1),y1=Math.min(T_.h,Math.ceil((L.y+R)*sy)+1);if(x1<=x0||y1<=y0)continue;gl.scissor(x0,y0,x1-x0,y1-y0)}gl.drawArrays(gl.TRIANGLES,0,3)}
+    gl.disable(gl.SCISSOR_TEST);naveLM(ls);// V2 nave: the baked shafts of window light and moonlight
+    gl.disable(gl.BLEND)}gl.useProgram(S.p);gl.uniform1f(S.u.uNave,naveOn()?1:0);litBind(S,'uLM',12,T_.t);if(LIT.lmD)litBind(S,'uLD',13,LIT.lmD);gl.uniform1f(S.u.uLDOn,LIT.lmD?1:0);gl.uniform1f(S.u.uLMs,1/ls)}
   const Ls=all.filter(L=>L.y<sump).sort((a,b)=>b.i*b.r-a.i*a.r).slice(0,NL);
   const la=new Float32Array(NL*4),lc=new Float32Array(NL*3);Ls.forEach((L,i)=>{la[i*4]=L.x;la[i*4+1]=L.y;la[i*4+2]=L.r*1.7;const m=L.i*1.6/255;lc[i*3]=L.c[0]*m;lc[i*3+1]=L.c[1]*m;lc[i*3+2]=L.c[2]*m});
   {const sa=new Float32Array(8);let n=0;for(const sh of ships){if(n>1)break;const d=Math.sign(sh.vx)||1;sa.set([sh.x+6*d,sh.y+8,0,1.4],n*4);n++}gl.uniform4fv(S.u.uSp,sa)}
@@ -4650,7 +4652,7 @@ function closeArsenal(){const was=!$('#arsenal').hidden;$('#arsenal').hidden=tru
 /* (24 Dec) leaving a climb ends it for good, so those two buttons ask once more. Opening or closing the menu forgets the first press */
 function sure(b,go){if(!(S.cfg&&S.cfg.gaunt&&GT&&!GT.test&&S.phase!=='over'&&S.phase!=='title')||b.dataset.was){sureNot();go();return}sureNot();b.dataset.was=b.textContent;b.textContent='End the climb? Press again';b.classList.add('ask')}
 function sureNot(){for(const b of document.querySelectorAll('#pause [data-was]')){b.textContent=b.dataset.was;delete b.dataset.was;b.classList.remove('ask')}}
-function setPause(p){if(!$('#gtPick').hidden||$('#cuM')&&!$('#cuM').hidden)return;sureNot();{const w=$('#gfxWhy');w.hidden=false;w.textContent=(LIT.ok?'':'Simple graphics on this device. '+(LIT.why||'No WebGL2')+'. ')+'Graphics chip: '+gpuName()}if(S.phase==='title'||S.phase==='over')return;$('#pRestart').hidden=S.mode==='online';$('#pRestart').textContent=S.cfg.gaunt?'Restart the run':'Restart this battle';$('#pForfeit').hidden=S.mode!=='online';$('#pause').querySelector('h2').textContent=S.mode==='online'?'Match '+fmtCode(NET.code):'Paused';if(S.mode==='online'){$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}return}S.paused=p;$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}}
+function setPause(p){if(!$('#gtPick').hidden||$('#cuM')&&!$('#cuM').hidden)return;sureNot();{const w=$('#gfxWhy');gfxUI();w.hidden=false;w.textContent=(LIT.ok?'':'Simple graphics on this device. '+(LIT.why||'No WebGL2')+'. ')+'Graphics chip: '+gpuName()}if(S.phase==='title'||S.phase==='over')return;$('#pRestart').hidden=S.mode==='online';$('#pRestart').textContent=S.cfg.gaunt?'Restart the run':'Restart this battle';$('#pForfeit').hidden=S.mode!=='online';$('#pause').querySelector('h2').textContent=S.mode==='online'?'Match '+fmtCode(NET.code):'Paused';if(S.mode==='online'){$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}return}S.paused=p;$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}}
 
 /* ================= actions ================= */
 function dropDepth(x,y){let k=0;while(k<300&&!isSolid(x,y+k+1))k++;return k}
@@ -5479,7 +5481,7 @@ function puff(x,y){for(let i=0;i<5;i++)parts.push({k:'smoke',x:x+rnd(-4,4),y:y-2
    brushing lips on a rough wall slides past them instead of standing on them */
 function footing(x,y,s){return isSolid(x+3*s,y)&&!isSolid(x+3*s,y-8)&&!isSolid(x+5*s,y-8)}
 function updTrooper(t,dt){
-  if(!t.alive)return;if(t.rapt)return;/* held in the light by updRapt */if(t.wdAir||t.gtClimb){t.air=false;t.vx=t.vy=0;return}/* the Bellwarden's leap is scripted */
+  if(!t.alive)return;if(t.rapt)return;/* held in the light by updRapt */if(t.wdAir||t.gtClimb&&!t.knocked){t.air=false;t.vx=t.vy=0;return}/* the Bellwarden's leap is scripted */
   if(t.sq)t.sq=Math.max(0,t.sq-dt*3);
   const tt=t.down>0?-(t.downDir||1)*1.45:(t.knocked&&(t.air||t.skid))?clamp(-t.vx/320,-.75,.75):0;
   t.tilt=(t.tilt||0)+(tt-(t.tilt||0))*Math.min(1,dt*(t.down>0?12:6));
@@ -5499,7 +5501,7 @@ function updTrooper(t,dt){
     // so someone knocked down there never got up and lost the turn
     const ground=isSolid(t.x,t.y+1)||isSolid(t.x-3,t.y+1)||isSolid(t.x+3,t.y+1)||isSolid(t.x,t.y)||footing(t.x,t.y,-1)||footing(t.x,t.y,1);
     if(!ground){t.air=true;t.vy=0;if(!t.skid)t.vx=0;t.skid=false}
-    else{if(isSolid(t.x,t.y))t.y--;
+    else{if(isSolid(t.x,t.y))t.y--;if(t.knocked&&!t.skid&&!(t.down>0))t.knocked=false;/* (26 Dec) a small shove never left the ground, so nothing ever cleared it, and a Peon marked knocked can't climb */
       if(t.skid){const sg=Math.sign(t.vx);let dist=Math.abs(t.vx)*dt;
         while(dist>0){const st=Math.min(1,dist);dist-=st;const nx=t.x+sg*st;let ny=t.y,k=0;
           while(isSolid(nx,ny)&&k<6){ny--;k++}
@@ -8377,7 +8379,7 @@ function update(dt){
 }
 
 /* ================= render ================= */
-function resize(){DPR=Math.min(1.6,window.devicePixelRatio||1);cw=innerWidth;ch=innerHeight;cv.width=Math.round(cw*DPR);cv.height=Math.round(ch*DPR);
+function resize(){DPR=LIT.v2?v2Dpr():Math.min(1.6,window.devicePixelRatio||1);cw=innerWidth;ch=innerHeight;cv.width=Math.round(cw*DPR);cv.height=Math.round(ch*DPR);
   lit.width=cv.width;lit.height=cv.height;lmap.width=Math.ceil(cw/3);lmap.height=Math.ceil(ch/3);
   baseScale=clamp(Math.min(cw/700,ch/400),.55,2);scale=baseScale*S.zoom;grainPat=ctx.createPattern(grain,'repeat')}
 addEventListener('resize',resize);
@@ -8769,7 +8771,7 @@ function drawGrave(g){const r=g.rise===undefined?1:g.rise,h=18*r;if(g.bx===undef
 
 // sudden death: the sky bleeds crimson and the moon turns to blood (cosmetic, eased over a few seconds)
 let BLEED=0;const mixc=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')})`,mixa=(a,b,k,al)=>`rgba(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')},${al})`;
-function render(dt){if(S.phase==='title'&&typeof v2Title==='function'&&v2Title(last))return;// the title draws its own scene
+function render(dt){if(LIT.v2&&LIT.v2.rsz){LIT.v2.rsz=false;resize()}if(S.phase==='title'&&typeof v2Title==='function'&&v2Title(last))return;// the title draws its own scene
  
   {const tgt=troopers.length&&(S.rnd||0)>=SD_ROUND?1:0;BLEED+=(tgt-BLEED)*Math.min(1,dt*.35);if(BLEED<.002)BLEED=tgt?BLEED:0}
   updCamera(dt);if(rimDirty)rebuildRim();
@@ -9586,16 +9588,18 @@ const rzBarn=(x,y)=>{rzr(x,y,3,2,30);rzp(x,y,31);rzp(x+1,y,22);rzp(x+2,y+1,29)};
 /* ---- the five of them ---- pose p: {f:gait phase or null, b:breath -1..1, a:what they're doing} */
 const RZA={};
 // Peon: a hunched, drowned labourer under a shell of barnacled plate. All back, arms and hooks; the head hangs below the shoulders
-RZA.peon=p=>{const w=p.f!=null,run=p.a==='run',c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=(w?-Math.abs(s)*1.6:p.b*.8),L=run?4:w?2:0,wind=p.a==='wind',cl=p.a==='claw'?p.i:-1,air=p.a==='air',fl=p.a==='flinch',haul=p.a==='haul';
-  const hx=-6,hy=-17+by,sx=5+L+(wind?-6:0)+(cl>=0?4:0)-(fl?5:0),sy=-31+by+(wind?-5:0)+(cl>=0?cl:0)+(run?2:0);
+RZA.peon=p=>{const w=p.f!=null,run=p.a==='run',c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=(w?-Math.abs(s)*1.6:p.b*.8),L=run?4:w?2:0,wind=p.a==='wind',cl=p.a==='claw'?p.i:-1,air=p.a==='air',fl=p.a==='flinch',haul=p.a==='haul',up=p.a==='climb',
+    grip=(q,a,b,out)=>{q=((p.i/8+q)%1+1)%1;return q<.62?[0,a+(b-a)*q/.62]:[-out*Math.sin((q-.62)/.38*3.1416),b+(a-b)*(q-.62)/.38]},gN=up&&grip(0,-51,-30,5),gF=up&&grip(.5,-52,-31,4),kn=up&&grip(.5,-11,1,3),kf=up&&grip(0,-10,1,3);// (26 Dec) up a face: each hand and foot holds its place on the stone while the body goes past it, then lets go and reaches
+  const hx=up?-4:-6,hy=(up?-16+Math.sin(p.i*1.5708):-17)+by,sx=up?1:5+L+(wind?-6:0)+(cl>=0?4:0)-(fl?5:0),sy=up?-33-Math.sin(p.i*1.5708):-31+by+(wind?-5:0)+(cl>=0?cl:0)+(run?2:0);
   let fN=w?[1+c*10,-Math.max(0,-s)*6]:[4,0],fF=w?[-5-c*10,-Math.max(0,s)*6]:[-9,0];if(air){const q=p.i*1.57;fN=[4+Math.cos(q)*7,-3+Math.sin(q)*5];fF=[-8+Math.sin(q)*6,-2+Math.cos(q)*5]}if(cl>=0){fN=[9,0];fF=[-12,0]}if(wind){fN=[3,0];fF=[-12,0]}
   let hN=[14+(p.b||0),-6],hF=[9-(p.b||0),-8];if(run){hN=[21+c*-5,-15+s*4];hF=[22+c*5,-22-s*4]}else if(w){hN=[12-c*8,-7-Math.abs(s)*2];hF=[8+c*8,-8]}
   if(wind){hN=[-9,-47];hF=[3,-51]}if(cl===0){hN=[24,-41];hF=[27,-33]}if(cl===1){hN=[29,-22];hF=[27,-15]}if(cl===2){hN=[20,-7];hF=[17,-9]}
   if(air){const q=p.i*1.57;hN=[12+Math.cos(q)*11,-36+Math.sin(q)*13];hF=[2+Math.cos(q+2)*14,-38+Math.sin(q+2)*10]}if(fl){hN=[17,-24];hF=[12,-34]}if(haul){hN=[17,-2];hF=[-14,-2]}
+  if(up){hN=[13+gN[0],gN[1]];hF=[14+gF[0],gF[1]];fN=[4+kn[0],kn[1]];fF=[3+kf[0],kf[1]]}
   const claw=(x,y,dx,dy,far)=>rzPart(()=>{const n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,B=far?30:31;rzBlob(x,y,3.2,3,0,far?[6,6,7,7]:RZM.flesh);for(const o of[-2.6,0,2.6]){const ax=x-uy*o+ux*2,ay=y+ux*o+uy*2,bx=ax+ux*5,cy=ay+uy*5;rzLine(ax,ay,bx,cy,B,2);rzLine(bx,cy,bx+ux*2+uy*2.4*(p.a==='claw'?1:-1)*0+ux,cy+uy*2+1.6,B)}});
   const dirOf=(k,h)=>[h[0]-k[0],h[1]-k[1]];
   // far side
-  const kF=rzArm(sx+3,sy+2,hF[0],hF[1],14,14,1,4,[6,6,7,7]);claw(kF[2],kF[3],...(haul?[-.6,1]:wind?[-.5,-1]:run?[1,.1]:cl===0?[1,-.2]:cl>=0?[.7,1]:[.35,1]),1);
+  const kF=rzArm(sx+3,sy+2,hF[0],hF[1],14,14,1,4,[6,6,7,7]);claw(kF[2],kF[3],...(haul?[-.6,1]:up?[1,.35]:wind?[-.5,-1]:run?[1,.1]:cl===0?[1,-.2]:cl>=0?[.7,1]:[.35,1]),1);
   rzLeg(hx-2,hy+1,fF[0],fF[1],9,9,3.4,RZM.flesh,[22,22,23,23],1);
   // rags off the hip
   rzPart(()=>rzPoly([[hx-6,hy-2],[hx+7,hy-1],[hx+6-c,hy+9],[hx+2,hy+6],[hx-1-c*2,hy+12],[hx-4,hy+7],[hx-8-c*2,hy+10]],(x,y)=>x>hx+2?11:y>hy+5?10:12));
@@ -9608,14 +9612,15 @@ RZA.peon=p=>{const w=p.f!=null,run=p.a==='run',c=w?Math.cos(p.f):0,s=w?Math.sin(
   rzPart(()=>{for(const[u,v]of[[-9,-12],[-3,-17],[4,-19]]){const X=hx+u+(v<-15?(sx-5)*.9:0),Y=v<-15?sy+v+8:hy+v+3;rzPoly([[X-2.6,Y+4],[X-1,Y-4],[X+2.8,Y+3]],(x,y)=>x<X?30:31)}});
   rzPart(()=>{rzBarn(hx-7,hy-5);rzBarn(sx-8,sy-4);rzWeed(hx-8,hy-3,11,p.b+(p.f||0),2);rzWeed(sx-11,sy+1,9,1+p.b+(p.f||0),2)},0);
   // the head, slung low and forward
-  const X=sx+9+(wind?-1:0)+(fl?-3:0),Y=sy+4+(wind?-5:0)+(p.b||0)*.5-(fl?5:0),open=wind||cl>=0||run||air?3:1;
+  const X=sx+(up?7:9)+(wind?-1:0)+(fl?-3:0),Y=sy+(up?-6:4)+(wind?-5:0)+(p.b||0)*.5-(fl?5:0),open=wind||cl>=0||run||air?3:1;
   rzPart(()=>{rzLimb(sx+2,sy,4.2,X-2,Y,3.6,RZM.flesh);rzBlob(X,Y+1,4.8,4.6,.3,RZM.flesh);rzPoly([[X-2,Y+3],[X+5,Y+3],[X+5,Y+6+open],[X+2,Y+8+open],[X-2,Y+6+open]],(x,y)=>x>X+2?8:7);rzr(X,Y+4,6,open+1,1);for(const i of[1,3,5])rzp(X+i,Y+4,31);for(const i of[0,2,4])rzp(X+i,Y+4+open,31)});
   rzPart(()=>{rzPoly([[X-7,Y+1],[X-6,Y-4],[X-2,Y-8],[X+3,Y-7],[X+6,Y-3],[X+9,Y+1],[X+3,Y+2]],(x,y)=>y<Y-5?5:x>X+3?4:x>X-3?33:32);rzLine(X-7,Y+1,X+9,Y+1,2);rzp(X-1,Y-3,2);rzr(X+1,Y-6,1,4,3)});
   rzPart(()=>{rzr(X+1,Y+1,6,3,1);rzr(X+2,Y+1,2,2,35);rzr(X+5,Y+1,2,2,35);rzp(X+6,Y+1,37);rzp(X+3,Y+1,36)},0);
   // near arm over everything, a broken shackle on the wrist
-  const kN=rzArm(sx-1,sy+1,hN[0],hN[1],14,15,1,4.8,RZM.flesh);claw(kN[2],kN[3],...(haul?[.6,1]:wind?[-.8,-1]:run?[1,.25]:cl===0?[1,-.4]:cl===1?[1,.7]:cl===2?[.2,1]:fl?[1,-.6]:air?dirOf(kN,hN):[.45,1]),0);
+  const kN=rzArm(sx-1,sy+1,hN[0],hN[1],14,15,1,4.8,RZM.flesh);claw(kN[2],kN[3],...(haul?[.6,1]:up?[1,.35]:wind?[-.8,-1]:run?[1,.25]:cl===0?[1,-.4]:cl===1?[1,.7]:cl===2?[.2,1]:fl?[1,-.6]:air?dirOf(kN,hN):[.45,1]),0);
   rzPart(()=>{const ux=kN[2]-kN[0],uy=kN[3]-kN[1],n=Math.hypot(ux,uy)||1,q=[kN[0]+ux*.72,kN[1]+uy*.72];rzLimb(q[0]-uy/n*3.4,q[1]+ux/n*3.4,1.2,q[0]+uy/n*3.4,q[1]-ux/n*3.4,1.2,RZM.iron)});
-  if(!air&&!haul&&!wind)rzPart(()=>rzChain(kN[0]+(kN[2]-kN[0])*.7-2,kN[1]+(kN[3]-kN[1])*.7+3,kN[2]-6-c*3,Math.min(-1,kN[3]+7),0),0);
+  if(up)rzPart(()=>rzChain(kN[0]+(kN[2]-kN[0])*.7-1,kN[1]+(kN[3]-kN[1])*.7+3,kN[2]-6,kN[3]+20,0),0);
+  if(!air&&!haul&&!wind&&!up)rzPart(()=>rzChain(kN[0]+(kN[2]-kN[0])*.7-2,kN[1]+(kN[3]-kN[1])*.7+3,kN[2]-6-c*3,Math.min(-1,kN[3]+7),0),0);
   if(cl===0||cl===1)rzPart(()=>{for(const o of[0,4,8]){const r=31-o;for(let a=(cl?-.55:-1.15);a<(cl?.45:-.2);a+=.03)rzp(-2+Math.cos(a)*r,-24+Math.sin(a)*r,o===4?36:31)}},0)};
 
 // Pontifex: a Peon's bones under a yoke, an iron girder roped across its back as long as it is tall, a lamp swinging off the end
@@ -9778,13 +9783,22 @@ function rzGlow(){if(RZGLOW)return RZGLOW;const c=RZGLOW=mk(33,33),g=c.getContex
 // a rim mask in the colour of the light that catches it (colours are rounded so few are ever needed)
 function rzTint(m,c){const q=c.map(v=>Math.min(255,(v>>5<<5)+24)),k=q.join();let M=RZT.get(m);if(!M){if(RZT.size>700)RZT.clear();RZT.set(m,M=new Map())}let o=M.get(k);if(!o){o=mk(m.width,m.height);const g=o.getContext('2d');g.drawImage(m,0,0);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${k})`;g.fillRect(0,0,o.width,o.height);M.set(k,o)}return o}
 function rzState(t){let v=RZV.get(t);if(!v){v={ph:v2h(t.x|0,t.y|0)*6.28,aim:.12,ca:.4,cv:0,r0:null,seen:time};RZV.set(t,v)}return v}
+// climbing: v.cs once it has left the ground, v.cu while it's going up the face (the hands go by height, so they never slide), not while it swings over the lip
+function rzUp(t,v){if(v.cy===undefined||time-(v.ct0||0)>.25){v.cs=v.cu=false;v.cy=t.y;v.cx=t.x}v.ct0=time;
+  if(t.y<v.cy-.01){v.cs=v.cu=true}else if(t.x!==v.cx)v.cu=false;v.cy=t.y;v.cx=t.x;return v.cs}
+// half the lips they climb to have nothing under them but air: there they go up their own chain, hooked over the edge
+function rzHook(t,v){const a=S.ev&&S.ev.wave&&S.ev.wave.find(a=>a.p===t),c=a&&a.climb;if(!c||!v.cs)return;
+  if(v.hk!==c){v.hk=c;v.hl=null;const d=Math.sign(c[0]-c[2])||t.face,y=c[1]+1;let x=c[2];while(x!==c[0]&&(x-c[0])*d<0&&!isSolid(x,y))x+=d;let n=0,m=0;for(let q=y+5;q<t.y-3;q+=2){n++;for(let k=3;k<12;k+=2)if(isSolid(c[2]+d*k,q)){m++;break}}
+    if(n>2&&m<n*.6)v.hl=[c[2]+d*7,x,y,t.y-2,d]}
+  const h=v.hl;if(!h)return;const g=(x,y,i)=>{x=Math.round(x);y=Math.round(y);ctx.fillStyle='#0a0c12';ctx.fillRect(x-1,y-1,i?3:2,3);ctx.fillStyle=i?'#93a2ac':'#5f6d7a';if(i)ctx.fillRect(x-1,y,2,1);else ctx.fillRect(x,y-1,1,2)};
+  for(let y=h[2],i=0;y<h[3];y+=2,i++)g(h[0]+(y>t.y?Math.sin(time*7+y*.12)*Math.min(2,(y-t.y)*.08):0),y,i%2);const L=Math.abs(h[1]-h[0]);for(let k=0;k<=L+3;k+=2)g(h[0]+Math.sign(h[1]-h[0]||h[4])*k,h[2]-1,k%4)}
 // which pose they're in, and what's laid over it
 function rzPose(t,v){const K=t.gk,b=Math.round(Math.sin(time*1.7+v.ph)*2)/2,gun=K==='acolyte'?'gun':K==='prior'?'cannon':null,rush=S.ev&&S.ev.k==='rush',P={b};
   const hit=HITFX.get(t),since=t.gtClaw!==undefined?time-t.gtClaw:9,flung=(t.air||t.skid)&&t.knocked||t.down>0;
   if(K==='pavise'){P.d=t.sh||0;P.up=risenDoor(t)?1:0}
   if(flung||t.air||t.wet){P.b=0;P.a='air';P.i=t.down>0?0:Math.floor(time*(flung?9:4)+v.ph)%4}
   else if(t.gtLeap){P.b=0;P.a='air';P.i=Math.floor(time*8)%4}
-  else if(t.gtClimb){P.b=0;P.a='haul';if(Math.floor(time*7)%2)P.b=1}
+  else if(t.gtClimb&&rzUp(t,v)){P.b=0;if(v.cu&&(K==='peon'||K==='pontifex')){P.a='climb';P.i=(Math.floor(-t.y/2.6)%8+8)%8}else{P.a='haul';if(Math.floor(time*7)%2)P.b=1}}
   else if(t.gtWind){P.b=0;P.a=K==='thurifer'?'run':'wind';if(K==='thurifer')P.f=0}
   else if(since>=0&&since<.33&&K!=='thurifer'){P.b=0;P.a=K==='pavise'?'bash':'claw';if(K==='peon'||K==='pontifex')P.i=Math.min(2,Math.floor(since/.11))}
   else if(hit!==undefined&&time-hit>=0&&time-hit<.2){P.b=0;P.a='flinch'}
@@ -9811,6 +9825,7 @@ function risenDraw(t){const v=rzState(t),k=scale*DPR*PX;let rise=1;
   const[K,P,over]=rzPose(t,v),A=animPose(t),LT=lightOn(t),hit=HITFX.get(t),fl=hit!==undefined&&time-hit>=0&&time-hit<.08?.55:0;
   if(rise<1&&(K==='peon'||K==='pontifex')){P.b=0;P.a='haul';delete P.f}
   const f=rzFrame(K,P),bob=t.wet?Math.sin(time*2.4+t.x)*1.2:0,sq=Math.max(t.sq||0,A.sq*.6);
+  if(t.gtClimb&&!t.gtLeap&&P.a!=='air')rzHook(t,v);
   ctx.save();ctx.translate(t.x,t.y+1+bob);if(A.tilt){ctx.translate(0,-10*Math.min(1,Math.abs(A.tilt)));ctx.rotate(A.tilt);ctx.translate(0,10*Math.min(1,Math.abs(A.tilt)))}ctx.scale(t.face*PX*A.sx*(1+sq*.16),PX*(1-sq*.22));
   const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=k<.95;if(k<.95)ctx.imageSmoothingQuality='high';
   let dy=0;if(rise<1){const e=1-Math.pow(1-rise,2.2);dy=Math.round((1-e)*-f.y*(K==='peon'?.86:1));ctx.beginPath();ctx.rect(-80,-140,160,140);ctx.clip();ctx.translate(Math.round(Math.sin(time*46)*(1-rise)*1.4),0)}
@@ -13043,7 +13058,7 @@ function v2Shader(kind,src){
   for(const[a,b]of P[kind]){if(!src.includes(a))console.warn('v2 light: patch missed',kind,a.slice(0,60));src=src.replace(a,()=>b)}
   return src}
 // called from litInit, inside its try: if any of these won't compile the game falls back to the classic look, as it does for its own
-function v2LitProg(prog){const L=LIT.v2={q:0,t:-9,sky:0,fr:0,cx:1e9,cy:1e9,m:null};const f=liteForce();if(f>0||!f&&liteSmall()){L.lite=true;L.q=3;LIT.liteWhy='phone';try{L.PL={sky:prog(v2FsSky()),comp:prog(liteFsComp())}}catch(e){L.PL=null;LIT.skyWhy='still: '+String(e&&e.message||e).slice(0,200)}return}
+function v2LitProg(prog){const L=LIT.v2={q:0,t:-9,sky:0,fr:0,cx:1e9,cy:1e9,m:null};const f=liteForce();if(f>0||!f&&liteSmall()){L.lite=true;L.q=3;L.phone=liteSmall();LIT.liteWhy='phone';try{L.PL={sky:prog(v2FsSky()),comp:prog(liteFsComp())}}catch(e){L.PL=null;LIT.skyWhy='still: '+String(e&&e.message||e).slice(0,200)}return}
   // some drivers won't build the full sky. That's no reason to lose the rest of the lit look: paint it instead
   try{L.P={sky:prog(v2FsSky()),back:prog(v2FsBack()),shaft:prog(v2FsShaft())}}catch(e){L.P=null;L.lite=true;L.q=3;LIT.liteWhy='sky shader failed: '+String(e&&e.message||e).slice(0,300);console.warn(LIT.liteWhy)}}
 
@@ -13105,15 +13120,35 @@ function v2Bands(L){const ready=!!window.GRIMSPIRE_ART_READY&&typeof labArt!=='u
 // Lightning: once every dozen seconds or so, a slow swell and a long fall, never two beats closer than a second.
 function v2Flash(L){const m=L.m;if(L.flashTest)return L.flashTest;if(!m.flash||L.fall!==V2_MOODS.storm.fall)return[0,0,0];const T=11,i=Math.floor(time/T),t0=2+v2h(i,L.sd,5)*6,t=time-i*T-t0;if(t<0||t>1.7)return[0,0,0];
   const a=t<.16?t/.16:Math.exp(-(t-.16)*2.6),b=t>.5?.35*Math.min(1,(t-.5)/.2)*Math.exp(-Math.max(0,t-.7)*3):0;return[Math.min(1,a*.9+b)*(.6+.4*v2h(i,L.sd,6)),.1+.8*v2h(i,L.sd,7),v2h(i,L.sd,8)]}
-/* Keeps the frame rate up by giving things away a step at a time, looking at about a second and a half of frames each go:
-   1 no shafts, 2 the sky redraws half as often and the weather thins, 3 the painted sky (lite.js), 4 and 5 the lit picture is drawn smaller.
-   If two steps in a row buy nothing the machine is capped, not struggling, so it takes them back and stops. V2.quality pins it. */
-const V2_RK=[1,1,1,1,.68,.46];
-function v2Quality(L,q){L.q=q;L.lite=q>=3||!L.P;L.rk=V2_RK[q]||1;if(!L.lite&&L.liteRT){L.liteRT=false;L.rt=null;L.fresh=true;L.bandKey='';L.gw=0}}
-function v2Pace(L){if(V2.quality!==undefined){if(L.q!==V2.quality)v2Quality(L,V2.quality);return}const now=performance.now(),d=now-(L.now||now);L.now=now;if(L.held||d<=0||d>250||document.hidden||S.phase==='title')return;
-  const P=L.pace||(L.pace=[]);P.push(d);if(P.length<90)return;const s=P.slice().sort((a,b)=>a-b),mid=s[45];P.length=0;
-  if(L.was){if(mid>L.was.mid*.92)L.dud=(L.dud||0)+1;else L.dud=0;if(L.dud>=2){v2Quality(L,L.was.q0);L.held=true;return}}
-  if(mid>21&&L.q<5&&liteForce()>=0){L.was={mid,q0:L.dud&&L.was?L.was.q0:L.q};v2Quality(L,L.q+1)}else{L.was=null;L.dud=0}}// one step that didn't help, then a fast spell, then slow again: there's nothing to go back to
+/* Keeps the frame rate up by giving things away a step at a time. What costs is pixels: on a weak chip four fifths of a frame is the lit scene and the final
+   pass, and both go with the size they're drawn at. So every step draws the lit picture smaller (V2_RK, of the screen's width and height), and:
+     1 no shafts  2 the sky redraws half as often and the weather thins  3 the painted sky (lite.js)  5 the lights are worked out every other frame
+     and the layer the troopers and shots are drawn on comes down too (V2_DK)
+   Phones start on 3, at full size. (26 Dec, a laptop at 12 frames a second: the old steps saved a quarter between them all, the two that shrank the picture never
+   did on a 1366 x 768 screen, and after two that didn't help it went back to full and stopped for good.)
+   It looks at a second and a bit at a time, and drops more than one step if it's a long way off. If it gets to the bottom and nothing has changed at a steady 30 the
+   screen is capped, not struggling, so it all goes back. What a machine ends up on is kept for three days. V2.quality pins it: the Picture slider in Pause. */
+var V2_DK={pc:[1.6,1.6,1.25,1,1,1,.8],phone:[1.6,1.6,1.6,1.6,1.3,1.1,1]};// (var: the first resize comes before this line)
+const V2_QMAX=6,V2_RK={pc:[1,.88,.76,.64,.52,.42,.33],phone:[1,1,1,1,.82,.66,.5]};
+const v2Kind=L=>L.phone?'phone':'pc';
+function v2Dpr(){const L=LIT.ok&&LIT.v2;return Math.min(L&&V2_DK&&V2_DK[L.phone?'phone':'pc'][L.q]||1.6,window.devicePixelRatio||1,1.6)}
+function v2Quality(L,q){q=Math.max(L.phone||!L.P?3:0,Math.min(V2_QMAX,q));L.q=q;L.lite=q>=3||!L.P;L.rk=V2_RK[v2Kind(L)][q]||1;L.rsz=v2Dpr()!==DPR;if(!L.lite&&L.liteRT){L.liteRT=false;L.rt=null;L.fresh=true;L.bandKey='';L.gw=0}}
+const v2Shape=()=>screen.width+'x'+screen.height;
+function v2Kept(q){try{if(q===undefined){const o=JSON.parse(localStorage.getItem('gs-gq')||'null');return o&&o.w===v2Shape()&&Date.now()-o.t<2592e5?o.q:null}localStorage.setItem('gs-gq',JSON.stringify({q,t:Date.now(),w:v2Shape()}))}catch(e){}return null}
+function v2Pace(L){if(V2.quality!==undefined){const q=Math.max(L.phone||!L.P?3:0,V2.quality);if(L.q!==q)v2Quality(L,q);L.first=undefined;return}
+  if(!L.kept){L.kept=1;const q=v2Kept();if(q===-1)L.held=true;else if(q!==null&&q>L.q&&liteForce()>=0)v2Quality(L,q)}
+  const now=performance.now(),d=now-(L.now||now);L.now=now;if(L.held||d<=0||d>1500||document.hidden||S.phase==='title')return;
+  const P=L.pace||(L.pace=[]);P.push(d);L.pt=(L.pt||0)+d;if(P.length<90&&!(L.pt>1300&&P.length>7))return;const s=P.slice().sort((a,b)=>a-b),mid=s[s.length>>1];P.length=0;L.pt=0;
+  if(!L.warm){L.warm=1;return}// the first look is at a battle still being built
+  if(L.first===undefined){L.first=mid;L.q0=L.q}
+  if(mid<=21||liteForce()<0)return;
+  if(L.q<V2_QMAX){v2Quality(L,L.q+(mid>70?3:mid>38?2:1));v2Kept(L.q);return}
+  if(mid>L.first*.9&&Math.abs(mid-33.4)<2.5){v2Quality(L,L.q0);v2Kept(-1)}L.held=true}
+/* ---- the slider ---- Pause > Picture. Right is everything on; moving it pins it, Automatic hands it back */
+function gfxSet(q){V2.quality=q===null?undefined:q;try{q===null?localStorage.removeItem('gs-gfx'):localStorage.setItem('gs-gfx',String(q))}catch(e){}const L=LIT.v2;if(!L)return;L.held=false;L.pace=null;L.first=undefined;if(q!==null)v2Quality(L,q);else{L.warm=0;v2Quality(L,0);v2Kept(L.q)}gfxUI()}
+function gfxUI(){const r=$('#vGfx'),L=LIT.ok&&LIT.v2;r.closest('.vol').hidden=!L;$('#pGfx').hidden=!L||V2.quality===undefined;if(!L)return;const lo=L.phone||!L.P?3:0;r.max=V2_QMAX-lo;r.value=V2_QMAX-L.q;const t=Math.round(L.rk*100)+'%';$('#oGfx').textContent=V2.quality===undefined?'Auto '+t:t}
+{let q=null;try{const v=localStorage.getItem('gs-gfx');if(v!==null&&v!==''&&+v>=0&&+v<=6)q=+v}catch(e){}if(q!==null)V2.quality=q;
+  $('#vGfx').addEventListener('input',e=>gfxSet(V2_QMAX-e.target.value));$('#pGfx').addEventListener('click',()=>{gfxSet(null);$('#vGfx').focus()})}
 /* (24 Dec, Jarred: zooming made the birds and barges slide about) One rule for everything behind the battlefield: it's placed from the middle
    of the view, so zooming opens it out from there and nothing slides sideways. It used to be placed from the top left corner.
    Birds and barges are on the furthest skyline band's own plane, across and up, so they never move against the roofs they fly behind. */
@@ -13806,7 +13841,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=216;// bump on every release that changes the sim
+const GV=217;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

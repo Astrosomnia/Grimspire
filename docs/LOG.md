@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · Runs on weak machines; Peons climb (GV 217)
+Jarred: an Acer touchscreen laptop at "probably like 12 fps", a weight audit, sliders as a last resort. And "we definitely need a Peon climbing animation. It's weird that they just float up."
+- **The audit.** Nearly all of a frame is the graphics chip filling pixels: game logic 0.1 ms, drawing code about 10, the chip the rest. The old quality steps saved 23% between them: the two that shrink the picture were capped at a fixed number of pixels, so they did nothing on 1366 x 768; and after two steps that didn't help it went back to full and stopped for good.
+- **Now** every step draws the lit picture smaller (`V2_RK`), the bottom ones shrink the trooper layer too (`V2_DK`) and work the lights out every other frame, and there's a step 6. Each light only fills its own square. Whole frame in software at 1366 x 768, step 0 to 6: 183, 138, 104, 72, 53, 36, 26 ms (was 179 to 137).
+- **`v2Pace`** looks at about 1.3 s at a time, drops up to three steps at once, keeps the step for three days (`gs-gq`), and only goes back up if the screen turns out to be capped at 30.
+- **Pause > Picture**: the slider. Moving it pins the step (`gs-gfx`); "Automatic picture" hands it back.
+- **Peons (and Pontifexes) climb** hand over hand, hands and feet planted by height so they don't slide, then haul over the lip. Where there's no wall under a lip they go up their own chain (`rzHook`). Looks only.
+- **Bug:** a small shove marked somebody `knocked` without lifting them off the ground, and nothing cleared it. A Peon like that started its climb and dropped it every frame, for the rest of the fight. Cleared on the ground now, and a hit in mid-climb throws them off the wall.
+
 ## 2026-12-26 · Claude · Smaller sockets (live)
 
 - **Jarred:** gems "25% smaller", and the empty one "more knocked back. It looks like a black gem". Both done: an empty socket is now a dent in the plate with no frame.

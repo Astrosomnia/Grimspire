@@ -260,7 +260,7 @@ function v2Shader(kind,src){
   for(const[a,b]of P[kind]){if(!src.includes(a))console.warn('v2 light: patch missed',kind,a.slice(0,60));src=src.replace(a,()=>b)}
   return src}
 // called from litInit, inside its try: if any of these won't compile the game falls back to the classic look, as it does for its own
-function v2LitProg(prog){const L=LIT.v2={q:0,t:-9,sky:0,fr:0,cx:1e9,cy:1e9,m:null};const f=liteForce();if(f>0||!f&&liteSmall()){L.lite=true;L.q=3;LIT.liteWhy='phone';try{L.PL={sky:prog(v2FsSky()),comp:prog(liteFsComp())}}catch(e){L.PL=null;LIT.skyWhy='still: '+String(e&&e.message||e).slice(0,200)}return}
+function v2LitProg(prog){const L=LIT.v2={q:0,t:-9,sky:0,fr:0,cx:1e9,cy:1e9,m:null};const f=liteForce();if(f>0||!f&&liteSmall()){L.lite=true;L.q=3;L.phone=liteSmall();LIT.liteWhy='phone';try{L.PL={sky:prog(v2FsSky()),comp:prog(liteFsComp())}}catch(e){L.PL=null;LIT.skyWhy='still: '+String(e&&e.message||e).slice(0,200)}return}
   // some drivers won't build the full sky. That's no reason to lose the rest of the lit look: paint it instead
   try{L.P={sky:prog(v2FsSky()),back:prog(v2FsBack()),shaft:prog(v2FsShaft())}}catch(e){L.P=null;L.lite=true;L.q=3;LIT.liteWhy='sky shader failed: '+String(e&&e.message||e).slice(0,300);console.warn(LIT.liteWhy)}}
 
@@ -322,15 +322,35 @@ function v2Bands(L){const ready=!!window.GRIMSPIRE_ART_READY&&typeof labArt!=='u
 // Lightning: once every dozen seconds or so, a slow swell and a long fall, never two beats closer than a second.
 function v2Flash(L){const m=L.m;if(L.flashTest)return L.flashTest;if(!m.flash||L.fall!==V2_MOODS.storm.fall)return[0,0,0];const T=11,i=Math.floor(time/T),t0=2+v2h(i,L.sd,5)*6,t=time-i*T-t0;if(t<0||t>1.7)return[0,0,0];
   const a=t<.16?t/.16:Math.exp(-(t-.16)*2.6),b=t>.5?.35*Math.min(1,(t-.5)/.2)*Math.exp(-Math.max(0,t-.7)*3):0;return[Math.min(1,a*.9+b)*(.6+.4*v2h(i,L.sd,6)),.1+.8*v2h(i,L.sd,7),v2h(i,L.sd,8)]}
-/* Keeps the frame rate up by giving things away a step at a time, looking at about a second and a half of frames each go:
-   1 no shafts, 2 the sky redraws half as often and the weather thins, 3 the painted sky (lite.js), 4 and 5 the lit picture is drawn smaller.
-   If two steps in a row buy nothing the machine is capped, not struggling, so it takes them back and stops. V2.quality pins it. */
-const V2_RK=[1,1,1,1,.68,.46];
-function v2Quality(L,q){L.q=q;L.lite=q>=3||!L.P;L.rk=V2_RK[q]||1;if(!L.lite&&L.liteRT){L.liteRT=false;L.rt=null;L.fresh=true;L.bandKey='';L.gw=0}}
-function v2Pace(L){if(V2.quality!==undefined){if(L.q!==V2.quality)v2Quality(L,V2.quality);return}const now=performance.now(),d=now-(L.now||now);L.now=now;if(L.held||d<=0||d>250||document.hidden||S.phase==='title')return;
-  const P=L.pace||(L.pace=[]);P.push(d);if(P.length<90)return;const s=P.slice().sort((a,b)=>a-b),mid=s[45];P.length=0;
-  if(L.was){if(mid>L.was.mid*.92)L.dud=(L.dud||0)+1;else L.dud=0;if(L.dud>=2){v2Quality(L,L.was.q0);L.held=true;return}}
-  if(mid>21&&L.q<5&&liteForce()>=0){L.was={mid,q0:L.dud&&L.was?L.was.q0:L.q};v2Quality(L,L.q+1)}else{L.was=null;L.dud=0}}// one step that didn't help, then a fast spell, then slow again: there's nothing to go back to
+/* Keeps the frame rate up by giving things away a step at a time. What costs is pixels: on a weak chip four fifths of a frame is the lit scene and the final
+   pass, and both go with the size they're drawn at. So every step draws the lit picture smaller (V2_RK, of the screen's width and height), and:
+     1 no shafts  2 the sky redraws half as often and the weather thins  3 the painted sky (lite.js)  5 the lights are worked out every other frame
+     and the layer the troopers and shots are drawn on comes down too (V2_DK)
+   Phones start on 3, at full size. (26 Dec, a laptop at 12 frames a second: the old steps saved a quarter between them all, the two that shrank the picture never
+   did on a 1366 x 768 screen, and after two that didn't help it went back to full and stopped for good.)
+   It looks at a second and a bit at a time, and drops more than one step if it's a long way off. If it gets to the bottom and nothing has changed at a steady 30 the
+   screen is capped, not struggling, so it all goes back. What a machine ends up on is kept for three days. V2.quality pins it: the Picture slider in Pause. */
+var V2_DK={pc:[1.6,1.6,1.25,1,1,1,.8],phone:[1.6,1.6,1.6,1.6,1.3,1.1,1]};// (var: the first resize comes before this line)
+const V2_QMAX=6,V2_RK={pc:[1,.88,.76,.64,.52,.42,.33],phone:[1,1,1,1,.82,.66,.5]};
+const v2Kind=L=>L.phone?'phone':'pc';
+function v2Dpr(){const L=LIT.ok&&LIT.v2;return Math.min(L&&V2_DK&&V2_DK[L.phone?'phone':'pc'][L.q]||1.6,window.devicePixelRatio||1,1.6)}
+function v2Quality(L,q){q=Math.max(L.phone||!L.P?3:0,Math.min(V2_QMAX,q));L.q=q;L.lite=q>=3||!L.P;L.rk=V2_RK[v2Kind(L)][q]||1;L.rsz=v2Dpr()!==DPR;if(!L.lite&&L.liteRT){L.liteRT=false;L.rt=null;L.fresh=true;L.bandKey='';L.gw=0}}
+const v2Shape=()=>screen.width+'x'+screen.height;
+function v2Kept(q){try{if(q===undefined){const o=JSON.parse(localStorage.getItem('gs-gq')||'null');return o&&o.w===v2Shape()&&Date.now()-o.t<2592e5?o.q:null}localStorage.setItem('gs-gq',JSON.stringify({q,t:Date.now(),w:v2Shape()}))}catch(e){}return null}
+function v2Pace(L){if(V2.quality!==undefined){const q=Math.max(L.phone||!L.P?3:0,V2.quality);if(L.q!==q)v2Quality(L,q);L.first=undefined;return}
+  if(!L.kept){L.kept=1;const q=v2Kept();if(q===-1)L.held=true;else if(q!==null&&q>L.q&&liteForce()>=0)v2Quality(L,q)}
+  const now=performance.now(),d=now-(L.now||now);L.now=now;if(L.held||d<=0||d>1500||document.hidden||S.phase==='title')return;
+  const P=L.pace||(L.pace=[]);P.push(d);L.pt=(L.pt||0)+d;if(P.length<90&&!(L.pt>1300&&P.length>7))return;const s=P.slice().sort((a,b)=>a-b),mid=s[s.length>>1];P.length=0;L.pt=0;
+  if(!L.warm){L.warm=1;return}// the first look is at a battle still being built
+  if(L.first===undefined){L.first=mid;L.q0=L.q}
+  if(mid<=21||liteForce()<0)return;
+  if(L.q<V2_QMAX){v2Quality(L,L.q+(mid>70?3:mid>38?2:1));v2Kept(L.q);return}
+  if(mid>L.first*.9&&Math.abs(mid-33.4)<2.5){v2Quality(L,L.q0);v2Kept(-1)}L.held=true}
+/* ---- the slider ---- Pause > Picture. Right is everything on; moving it pins it, Automatic hands it back */
+function gfxSet(q){V2.quality=q===null?undefined:q;try{q===null?localStorage.removeItem('gs-gfx'):localStorage.setItem('gs-gfx',String(q))}catch(e){}const L=LIT.v2;if(!L)return;L.held=false;L.pace=null;L.first=undefined;if(q!==null)v2Quality(L,q);else{L.warm=0;v2Quality(L,0);v2Kept(L.q)}gfxUI()}
+function gfxUI(){const r=$('#vGfx'),L=LIT.ok&&LIT.v2;r.closest('.vol').hidden=!L;$('#pGfx').hidden=!L||V2.quality===undefined;if(!L)return;const lo=L.phone||!L.P?3:0;r.max=V2_QMAX-lo;r.value=V2_QMAX-L.q;const t=Math.round(L.rk*100)+'%';$('#oGfx').textContent=V2.quality===undefined?'Auto '+t:t}
+{let q=null;try{const v=localStorage.getItem('gs-gfx');if(v!==null&&v!==''&&+v>=0&&+v<=6)q=+v}catch(e){}if(q!==null)V2.quality=q;
+  $('#vGfx').addEventListener('input',e=>gfxSet(V2_QMAX-e.target.value));$('#pGfx').addEventListener('click',()=>{gfxSet(null);$('#vGfx').focus()})}
 /* (24 Dec, Jarred: zooming made the birds and barges slide about) One rule for everything behind the battlefield: it's placed from the middle
    of the view, so zooming opens it out from there and nothing slides sideways. It used to be placed from the top left corner.
    Birds and barges are on the furthest skyline band's own plane, across and up, so they never move against the roofs they fly behind. */
