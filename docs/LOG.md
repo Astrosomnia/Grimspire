@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · Claude · Panes, after Jarred's first go (branch `claude/panes`, GV 214, not on `main`)
+
+- **Jarred, one level in:** "It's unreal. Works super well." Three problems: "Butcher just looped like crazy" (a second strike, a double kill, half the Rose in one turn); it wasn't clear what gave which colour, or that the red one relit it; and the glow was "a tad too strong, it's erring light. Doesn't feel like a hanging glass thing".
+- **Light it one turn, use it the next.** All four Panes: spent this turn, it can't be relit until next turn; relit this turn, it can't be used until next turn. At best that's every other turn. A Ghost with a good long shot had the same loop.
+- **The Butcher's second strike lights nothing in the Rose.** A double kill on it used to be worth 7 panes. First strikes pay as before. `PANEW.rose=true` puts it back. This half is Claude's call, for Jarred to judge.
+- **Saying why:** when a Feat relights a Pane, its name on screen has a line under it, "relights The Butcher". A dim Pane's button names its Feat in that Feat's colour: "Relit by Up close: kill in melee".
+- **Glass, not a lamp:** the halo is half as wide and under half as strong, and it no longer floods the trooper and the wall. `PANEW.glow`.
+- **Checked:** `panes.py`, `feats`, `risen`, `v2det` and `curse` pass; `dsim` matches `main`. Nobody has played this version yet.
+
+---
+
 ## 2026-12-26 · Claude · Panes, the 2.1 test (branch `claude/panes`, not on `main`)
 
 - **The idea (Jarred, with GPT and Claude).** One small piece of coloured glass per trooper. It changes that trooper and nobody else. **Lit:** ready. **Dim:** spent, and that trooper's own Feat relights it. **Broken:** gone. You can break a dim one on purpose to use it one last time; damage never breaks one. It dies with its trooper: no drops, no picking one up.

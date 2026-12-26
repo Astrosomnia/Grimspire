@@ -45,8 +45,8 @@ function roseLight(team,n,c,x,y,f){const R=S.rose[team],was=R.length;
   for(let i=0;i<n&&R.length<RW.cap;i++){const s={x,y,c,i:R.length,team,t:0,a:RR()*6.28,s:RR()<.5?-1:1};R.push(c);if(f)f.sh.push(s);else if(s.i<RW.n){s.t=q0-=.2;V2R.shards.push(s)}}
   if(R.length>was)runPanes(team,R.length-was,x,y);
   if(was<RW.n&&R.length>=RW.n){V2R.pulse=1;if(!isCPU()){updWeapUI();voice('full',S.active)}}}
-function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id],F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;if(S.cfg&&S.cfg.gaunt&&GT){const T=GT.feats||(GT.feats={});T[id]=(T[id]||0)+1;if(team===GT.me){if(id==='long')deed('long');if(id==='chandelier')deed('chand')}}
-  roseLight(team,f.p,f.c,x,y,roseSay(f.n,f.p,f.c,team));pnFeat(id)}
+function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id];if(f&&f.p>0&&pnMute(team))return;const F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;if(S.cfg&&S.cfg.gaunt&&GT){const T=GT.feats||(GT.feats={});T[id]=(T[id]||0)+1;if(team===GT.me){if(id==='long')deed('long');if(id==='chandelier')deed('chand')}}
+  const say=roseSay(f.n,f.p,f.c,team);roseLight(team,f.p,f.c,x,y,say);pnFeat(id,say)}
 // puts a name on screen, and hands back what holds the glass it will turn into
 function roseSay(n,p,c,team){const f={n,p,c,team,t:0,sh:[]};V2R.feats.push(f);return f}
 /* other modules report what happened through here */
@@ -57,14 +57,14 @@ function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(
 function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;const F=roseTally();F.d+=d;
   if(d>=10&&Math.hypot(t.x-a.x,t.y-a.y)>=RW.long&&!F.mir)roseFeat('long',t.x,t.y-14);
   if(AMK&&d>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}if(BNK&&d>=12)roseFeat('bank',t.x,t.y-14);
-  if(!F.sol&&!F.mir&&F.d>=RW.solid){F.sol=1;roseLight(a.team,1,7,t.x,t.y-14)}
+  if(!F.sol&&!F.mir&&F.d>=RW.solid&&!pnMute(a.team)){F.sol=1;roseLight(a.team,1,7,t.x,t.y-14)}
   if(t.hp===0&&raw-d>=RW.over&&!F.mir)roseFeat('over',t.x,t.y-14)}
 function roseKill(t,aby){try{roseKill2(t,aby)}finally{voiceKill(t,aby)}}
 function roseKill2(t,aby){if(S.dead){const i=troopers.indexOf(t);S.dead=S.dead.filter(q=>q!==i);if(!aby)S.dead.push(i)}/* the sump keeps its own: no Miracle brings back the drowned */const a=S.active;if(!a||!S.rose||a===t||S.phase==='event')return;
   if(!foe(a.team,t.team)){if(a.team===t.team&&!HBY&&!(S.feat&&S.feat.n===S.turnN&&S.feat.mir)){t.bySin=1;if(roseOn(a.team)&&S.rose[a.team].length)roseFeat('sin',t.x,t.y-14)}return}
   a.blood=(a.blood||0)|1<<t.team;if(!roseOn(a.team))return;const F=roseTally(),x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12);F.k++;
   if(F.mir)return;// a Miracle doesn't pay for the next one
-  roseLight(a.team,1,7,x,y);
+  if(!pnMute(a.team))roseLight(a.team,1,7,x,y);
   if(aby)roseFeat('drown',x,y);if(F.k===2)roseFeat('two',x,y);else if(F.k===3){roseFeat('three',x,y);deed('three')}else if(F.k>=4)roseFeat('many',x,y);
   if(F.k>=3)V2R.impact=.085;
   if(t.blood&&troopers.some(o=>o.team!==t.team&&!foe(o.team,a.team)&&t.blood>>o.team&1))roseFeat('paid',x,y);
@@ -208,7 +208,7 @@ function roseAt(i){const[x,y,w]=roseHudAt();if(i>=RW.n)return[x,y];const o=roseP
 function roseNames(dt){const V=V2R,top=flowTop();V.sp=0;if(S.paused||top&&top.id!=='end')return;const sp=V.sp=dt*(V.feats.length>5?1.6:1);
   let live=V.feats.filter(f=>f.el);if(live.length&&live.every(f=>f.gone)){V.fe.replaceChildren();V.feats=V.feats.filter(f=>!f.el);live=[]}
   const next=V.feats.find(f=>!f.el),last=live[live.length-1];
-  if(next&&live.length<FT_ROSE.max&&(!last||last.t>=FT_ROSE.gap)){const e=next.el=document.createElement('div');e.className='feat'+(next.p<0?' bad':'');e.style.setProperty('--fc',V2.C[RC[next.c]]);const b=document.createElement('b');b.textContent=next.n;e.append(b);V.fe.append(e);if(next.p<0)roseNote(0,true);live.push(next)}
+  if(next&&live.length<FT_ROSE.max&&(!last||last.t>=FT_ROSE.gap)){const e=next.el=document.createElement('div');e.className='feat'+(next.p<0?' bad':'');e.style.setProperty('--fc',V2.C[RC[next.c]]);const b=document.createElement('b');b.textContent=next.n;e.append(b);if(next.re){const s=document.createElement('small');s.textContent='relights '+next.re;e.append(s);e.classList.add('re')}V.fe.append(e);if(next.p<0)roseNote(0,true);live.push(next)}
   V.mq=Math.max(0,(V.mq||0)-sp);
   for(const f of live){f.t+=sp;if(f.gone)continue;
     if(f.m!==undefined){f.m+=sp;if(f.m>=f.end){f.gone=1;f.dust=null}continue}

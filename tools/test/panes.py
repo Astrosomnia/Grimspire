@@ -28,7 +28,12 @@ with G(w=1280, h=720, hash='') as g:
     r = js("T.stage('butcher',90,14);" + FIST + "const a=[S.phase,S.retreat>5,T.st('butcher'),pnCan()];pnGo(0);return a.concat([S.phase,S.fired,T.st('butcher'),hasAmmo(WP.fist),hasAmmo(WP.mortar),hasAmmo(WP.grapnel)])")
     say(r == ['retreat', True, 'lit', 'go', 'aim', False, 'dim', True, False, True], 'Butcher: a melee hit only offers. Take it for another melee strike, and the Pane goes dim', r)
     r = js("const p=T.f[0];T.put(p,S.active.x+14*S.active.face);p.hp=5;" + FIST + "return [S.phase,T.st('butcher'),p.alive,pnCan()]")
-    say(r == ['retreat', 'lit', False, ''], 'Butcher: a second strike that kills relights it, and there is no third', r)
+    say(r == ['retreat', 'dim', False, ''], "Butcher: a kill on the second strike doesn't relight it, and there is no third", r)
+    TWO = "T.stage('butcher',90,14);pnSet(S.active,'lit');S.rose[S.team]=[];" + FIST + "const a=S.rose[S.team].length;pnGo(0);const two=troopers.filter(o=>o.team===GT.foe).slice(0,2);two.forEach((p,i)=>{Object.assign(p,{alive:true,kc:0,dissolve:0,rapt:0,gin:1,hp:5});T.put(p,S.active.x+(11+i*5)*S.active.face)});" + FIST + "return [S.rose[S.team].length-a,two.map(p=>p.alive)]"
+    r = js(TWO); c = js("PANEW.rose=true;try{" + TWO + "}finally{PANEW.rose=false}")
+    say(r == [0, [False, False]] and c[0] > 5, 'Butcher: a double kill on the second strike lights nothing in the Rose (it used to light %s)' % c[0], [r, c])
+    r = js("T.stage('butcher',5,14);pnSet(S.active,'dim');S.rose[S.team]=[];" + FIST + "const a=[T.st('butcher'),pnCan(),S.rose[S.team].length>1,V2R.feats.some(f=>f.re==='The Butcher')];T.stage('butcher',90,14);" + FIST + "return a.concat(pnCan())")
+    say(r == ['lit', '', True, True, 'go'], 'Butcher: a kill on an ordinary strike relights it, says so, and it is ready next turn', r)
     r = js("T.stage('butcher',90,14);" + FIST + "T.until(()=>S.phase!=='retreat');return T.st('butcher')")
     say(r == 'lit', 'Butcher: ignore the offer and nothing is spent', r)
     r = js("T.stage('butcher',90,14);pnSet(S.active,'dim');" + FIST + "const c=pnCan();pnGo(0);const b=T.st('butcher');pnGo(1);return [c,b,T.st('butcher'),S.phase]")
@@ -44,6 +49,8 @@ with G(w=1280, h=720, hash='') as g:
     say(r[0] > 0 and r[1] == 0, 'Ghost: stray damage still hurts, and it ends on your next turn', r)
     r = js("T.stage('ghost',90,60);pnSet(S.active,'dim');const p=troopers.find(o=>o.alive&&o.team===GT.foe);p.x=clamp(S.active.x+(S.active.x<W/2?700:-700),20,W-20);hurt(p,20);return [T.st('ghost'),PN.th.filter(h=>h.t===S.active).length]")
     say(r == ['lit', 1], 'Ghost: a long shot relights it', r)
+    r = js("T.stage('ghost',90,60);pnSet(S.active,'lit');pnGo(0);S.feat=null;roseFeat('long',S.active.x,S.active.y);const a=T.st('ghost');S.turnN+=2;S.feat=null;roseFeat('long',S.active.x,S.active.y);S.active.gh=0;const b=[T.st('ghost'),pnCan()];S.turnN+=2;return [a].concat(b,pnCan())")
+    say(r == ['dim', 'lit', '', 'go'], 'spent this turn, it stays dim this turn. Relit this turn, it waits for the next', r)
     # ---- Saint
     GRAVE = "const t=S.active,d=T.who('martyr');d.alive=false;d.hp=0;pnDeath(d);graves.length=0;graves.push({x:t.x+4,y:t.y,team:GT.me,name:d.name,rise:1});"
     r = js("T.stage('saint',90,200);" + GRAVE + "const c=pnCan();pnGo(0);return [c,d.alive,d.pane.st,T.st('saint'),S.phase,S.fired]")
