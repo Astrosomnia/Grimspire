@@ -45,6 +45,17 @@ for w, h, ph in ((1280, 720, False), (390, 760, True)):
         e = js(f"return [{SEEN}.filter(c=>c>=0).length,S.rose[S.team].length,V2R.feats.length,V2R.shards.length]"); say(e[0] == e[1] and e[2:] == [0, 0], tag + 'spending the window with glass in the air leaves nothing behind', e)
         g.ev("S.feat=null;S.rose[S.team]=[1,2,3,4];roseFeat('sin',0,0)"); run(120)
         e = js(f"return [{SEEN}.filter(c=>c>=0),S.rose[S.team],V2R.feats.length]"); say(e == [[1, 2], [1, 2], 0], tag + 'Fratricide takes two and goes', e)
+        # nothing is said over the top of a running Chainblade; white glass says why; the same Feat twice is one name with two panes
+        g.ev("S.feat=null;S.rose[S.team]=[];V2R.feats=[];V2R.shards=[];V2R.fe.replaceChildren();S.saw={t:9,bite:9,owner:S.active,last:[]};roseLight(S.team,1,7,0,0,roseSay('Kill',1,7,S.team));roseFeat('close',0,0);roseFeat('close',0,0)")
+        for i in range(12): g.ev("roseNames(.033)")
+        a = js("return document.querySelectorAll('.feat').length"); g.ev("S.saw=null;S.punch=null")
+        for i in range(30): g.ev("roseNames(.033)")
+        b = js("return [...document.querySelectorAll('.feat')].map(e=>[e.textContent,e.querySelectorAll('canvas').length])")
+        say(a == 0 and b == [['Kill', 1], ['Up close', 2]], tag + 'names wait for the saw, each with its glass beside it', [a, b]); run(200)
+        # the window itself opens the list, and Done goes straight back to the fight
+        g.ev("S.rose[S.team]=[7]"); run(3); q = g.ev("(()=>{const r=$('#glass').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.12]})()"); g.p.mouse.click(*q); run(2)
+        a = js("return [S.paused,$('#glassM').hidden,$('#gmList').children.length>10]"); g.ev("$('#gmClose').click()"); run(2)
+        say(a == [True, False, True] and js("return !S.paused&&$('#pause').hidden&&$('#glassM').hidden"), tag + 'tap the window for the list, Done goes back', a)
         # glass from a Relic says which
         g.ev(ASC); g.ev("GT.relics=GT.relics||[];S.rose[GT.me]=[];S.feat=null"); own = js("GT.relics=['halo','tithe'];runFloor();runCrate(S.active);return [V2R.feats.map(f=>[f.n,f.sh.length]),S.rose[GT.me].length]"); run(190)
         say(own == [[['Broken Halo', 4], ['Tithe Box', 1]], 5] and js(f"return {SEEN}.filter(c=>c>=0).length") == 5, tag + 'glass from a Relic comes with its name', own)

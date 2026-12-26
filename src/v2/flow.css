@@ -55,3 +55,14 @@ body #gtIntro ul{font-size:20px;line-height:1.35;max-width:46ch;text-wrap:balanc
 #pause .go.ask{color:#ffb3ad;border-color:#a8343c}
 /* the road screen on a phone keeps one width, whatever the road you've picked has to say (25 Dec, Jarred: the buttons jumped) */
 @media (max-width:759px){#gtPick.scr:has(.gtwin) .apanel{width:min(100%,440px)!important;max-width:none!important;box-sizing:border-box;padding-left:8px!important;padding-right:8px!important}#gtPick.scr:has(.gtwin) .gtroads .road{flex:1 1 0;min-width:0}}
+/* the reward reels */
+.v2card.rolling .v2pic>canvas{visibility:hidden}
+.v2card.rolling .v2pic{position:relative;overflow:hidden}
+.v2card .reel{position:absolute;left:0;top:0;display:flex!important;flex-direction:column;will-change:transform}
+.v2card .reel canvas{flex:none;display:block}
+body #gtPickL .v2card.rolling :is(.gtn,.gtr,.gttop,.v2pic~span){visibility:hidden}
+.v2card.rolling{cursor:default}
+.v2card.landed .v2pic{animation:rollHit .34s steps(5)}
+body #gtPickL .v2card.landed :is(.gtn,.gtr,.gttop,.v2pic~span){animation:rollIn .3s steps(4)}
+@keyframes rollHit{from{filter:brightness(2.4);transform:translateY(5px)}}
+@keyframes rollIn{from{opacity:0}}

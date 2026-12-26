@@ -12,7 +12,7 @@ const RW={n:12,solid:30,// damage in one turn that lights a plain pane
   long:620,fling:300,slam:360,over:35};
 ICONS.miracle='<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 9V2.5M12 15v6.5M9 12H2.5M15 12h6.5M9.9 9.9 5.3 5.3M14.1 9.9l4.6-4.6M9.9 14.1l-4.6 4.6M14.1 14.1l4.6 4.6"/></g>';
 const RC=['cyan','amber','cobalt','viridian','violet','magenta','ruby','opal','gold'];
-// white (7, opal) is only ever a kill or a solid turn: anything with a name has a colour (25 Dec, Jarred)
+// white (7, opal) is only ever a kill or a solid turn (25 Dec, Jarred). They say so too now (26 Dec: "one white, and one red. None of them said what or why")
 const FEATS={drown:{n:'Baptised',p:1,c:0,max:3},two:{n:'Two at once',p:3,c:1},three:{n:'Three at once',p:2,c:1},many:{n:'Clear the pews',p:3,c:1},
   long:{n:'Long shot',p:1,c:2},bank:{n:'Off the wall',p:1,c:3},slam:{n:'Slammed',p:1,c:4,max:2},fling:{n:'Sent flying',p:1,c:4},
   close:{n:'Up close',p:1,c:6,max:2},over:{n:'Overkill',p:1,c:5},paid:{n:'Paid back',p:2,c:6,max:2},last:{n:'Last one standing',p:1,c:8,max:3},
@@ -48,7 +48,7 @@ function roseLight(team,n,c,x,y,f){const R=S.rose[team],was=R.length;
 function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id];if(f&&f.p>0&&pnMute(team))return;const F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;if(S.cfg&&S.cfg.gaunt&&GT){const T=GT.feats||(GT.feats={});T[id]=(T[id]||0)+1;if(team===GT.me){if(id==='long')deed('long');if(id==='chandelier')deed('chand')}}
   const say=roseSay(f.n,f.p,f.c,team);roseLight(team,f.p,f.c,x,y,say);pnFeat(id);glzFeat(id,team)}
 // puts a name on screen, and hands back what holds the glass it will turn into
-function roseSay(n,p,c,team){const f={n,p,c,team,t:0,sh:[]};V2R.feats.push(f);return f}
+function roseSay(n,p,c,team){const o=p>0&&V2R.feats.find(f=>f.n===n&&f.c===c&&f.team===team&&f.p>0&&!f.gone&&f.m===undefined);if(o){o.p+=p;return o}/* the same thing twice is one name with more glass beside it */const f={n,p,c,team,t:0,sh:[]};V2R.feats.push(f);return f}
 /* other modules report what happened through here */
 function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(S.feat&&S.feat.n===S.turnN&&S.feat.mir))return;const t=o.t;
   if(k==='slam'){if(t&&foe(a.team,t.team)&&o.v>=RW.slam)roseFeat('slam',t.x,t.y-12)}
@@ -57,14 +57,14 @@ function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(
 function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;const F=roseTally();F.d+=d;
   if(d>=10&&Math.hypot(t.x-a.x,t.y-a.y)>=RW.long&&!F.mir)roseFeat('long',t.x,t.y-14);
   if(AMK&&d>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}if(BNK&&d>=12)roseFeat('bank',t.x,t.y-14);
-  if(!F.sol&&!F.mir&&F.d>=RW.solid&&!pnMute(a.team)){F.sol=1;roseLight(a.team,1,7,t.x,t.y-14)}
+  if(!F.sol&&!F.mir&&F.d>=RW.solid&&!pnMute(a.team)){F.sol=1;roseLight(a.team,1,7,t.x,t.y-14,roseSay(RW.solid+' damage',1,7,a.team))}
   if(t.hp===0&&raw-d>=RW.over&&!F.mir)roseFeat('over',t.x,t.y-14)}
 function roseKill(t,aby){try{roseKill2(t,aby)}finally{voiceKill(t,aby)}}
 function roseKill2(t,aby){if(S.dead){const i=troopers.indexOf(t);S.dead=S.dead.filter(q=>q!==i);if(!aby)S.dead.push(i)}/* the sump keeps its own: no Miracle brings back the drowned */const a=S.active;if(!a||!S.rose||a===t||S.phase==='event')return;
   if(!foe(a.team,t.team)){if(a.team===t.team&&!HBY&&!(S.feat&&S.feat.n===S.turnN&&S.feat.mir)){t.bySin=1;if(roseOn(a.team)&&S.rose[a.team].length)roseFeat('sin',t.x,t.y-14)}return}
   a.blood=(a.blood||0)|1<<t.team;if(!roseOn(a.team))return;const F=roseTally(),x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12);F.k++;
   if(F.mir)return;// a Miracle doesn't pay for the next one
-  if(!pnMute(a.team))roseLight(a.team,1,7,x,y);
+  if(!pnMute(a.team))roseLight(a.team,1,7,x,y,roseSay('Kill',1,7,a.team));
   if(aby)roseFeat('drown',x,y);if(F.k===2)roseFeat('two',x,y);else if(F.k===3){roseFeat('three',x,y);deed('three')}else if(F.k>=4)roseFeat('many',x,y);
   if(F.k>=3)V2R.impact=.085;
   if(t.blood&&troopers.some(o=>o.team!==t.team&&!foe(o.team,a.team)&&t.blood>>o.team&1))roseFeat('paid',x,y);
@@ -175,7 +175,7 @@ function consPlace(){const b=V2R.cb,t=$(coarse?'#bArs':'#dArs').getBoundingClien
   const cb=document.createElement('button');cb.type='button';cb.id='consCue';cb.hidden=true;document.body.append(cb);V2R.cb=cb;cb.addEventListener('click',e=>{e.stopPropagation();if(consCan()&&!isCPU()&&localTurn()){initAudio();act('cons',1)}});
   const fe=document.createElement('div');fe.id='feats';fe.setAttribute('aria-live','polite');document.body.append(fe);
   const ov=document.createElement('canvas');ov.id='glassFx';ov.hidden=true;document.body.append(ov);V2R.cv=cv;V2R.ov=ov;V2R.glow=gl;V2R.cue=cue;V2R.fe=fe;
-  const go=e=>{e.stopPropagation();if(roseFull(S.team)&&canPick()&&localTurn()){initAudio();act('w','miracle')}};cv.addEventListener('click',go);cue.addEventListener('click',go);
+  const go=e=>{e.stopPropagation();if(roseFull(S.team)&&canPick()&&localTurn()){initAudio();act('w','miracle')}};cv.addEventListener('click',e=>{if(roseFull(S.team)&&canPick()&&localTurn())return go(e);e.stopPropagation();if(!S.paused&&S.rose&&S.phase!=='title'&&S.phase!=='over'){setPause(true);if(S.paused){$('#pGlass').click();V2R.peek=1}}});cue.addEventListener('click',go);
   addEventListener('keydown',e=>{if(e.code==='KeyG'&&!S.paused&&!flowTop()&&$('#arsenal').hidden&&$('#gtPick').hidden&&consCan()&&!isCPU()&&localTurn()){e.preventDefault();act('cons',1);return}
     if(e.code==='KeyR'&&S.phase==='aim'&&!S.paused&&$('#arsenal').hidden&&$('#gtPick').hidden&&!(typeof gtKneelGrave==='function'&&gtKneelGrave())&&roseFull(S.team)&&canPick()&&localTurn()){e.preventDefault();act('w','miracle')}})}
 const roseView=()=>S.cfg&&S.cfg.gaunt&&GT?GT.me:S.team;
@@ -185,8 +185,12 @@ function roseHudAt(){const r=V2R.cv.getBoundingClientRect();return[r.left+r.widt
    Names fade up one under another and wait to be read, then go in the same order. The word unravels from one end and is already rising as it does:
    it turns into its panes on the way, one leading the next along a slight curve, and each peels off into the place it lights. ("let's just have it turn
    into three as they move up. They can sorta lead each other with a little organic curve") Nothing stops between the word and the window. No spin, no
-   bounce, no sparkle, and one low bell for each name. Seconds. */
-const FT_ROSE={gap:.25,hold:1,step:.75,fly:1.45,lag:.17,loose:.42,join:.5,max:4,turn:.5,kindle:.55};
+   bounce, no sparkle, and one low bell for each name. Seconds.
+   (26 Dec) Each name has its own glass beside it, the very panes it lights, and they leave from there. And nothing comes up while a Chainblade is still running
+   or the camera is in close on a kill: it was all said over the top of the fight, and gone by the time you could look. */
+function featGlass(f){if(f.ic===f.sh.length)return;f.ic=f.sh.length;let e=f.el.lastChild;if(e.nodeName!=='SPAN'){e=document.createElement('span');f.el.append(e)}
+  e.replaceChildren(...f.sh.map(s=>{const o=rosePane(s.i,s.c),c=mk(o.width,o.height);c.getContext('2d').drawImage(o,0,0);c.style.width=o.width*2+'px';return c}))}
+const FT_ROSE={gap:.25,hold:1.5,wait:6,step:.75,fly:1.45,lag:.17,loose:.42,join:.5,max:4,turn:.5,kindle:.55};
 const roseEase=u=>u*u*(3-2*u);
 // where a piece of glass is, t seconds after it set off: a long shallow S from the word (or the hit) round to its place, coming at the window from outside
 function rosePath(s,t){const[cx,cy,w]=roseHudAt(),[hx,hy]=roseAt(s.i),u=Math.max(0,Math.min(1,t/FT_ROSE.fly)),e=roseEase(u),R=w/2;let a=(s.i%12)*Math.PI/6;if(a>Math.PI)a-=2*Math.PI;
@@ -201,16 +205,17 @@ function featDust(f){const b=f.el.firstChild,r=b.getBoundingClientRect(),cs=getC
   g.font=`400 ${parseFloat(cs.fontSize)/2}px ${cs.fontFamily}`;g.fillStyle='#fff';const m=g.measureText(f.n),A=m.fontBoundingBoxAscent||h*.7,D=m.fontBoundingBoxDescent||h*.2;g.fillText(f.n,0,(r.height/2-A-D)/2+A);
   const d=g.getImageData(0,0,c.width,c.height).data;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>96)q.push([x,y]);const st=Math.max(1,Math.ceil(q.length/800));
   // the end nearer the glass's side of the window goes first, and leads
-  const N=V2R.cv.width,n=f.sh.length,[cx]=roseHudAt(),mx=f.sh.reduce((a,s)=>a+roseAt(s.i)[0],0)/n-cx,sd=mx<-1?-1:1,L=FT_ROSE;f.sh.forEach((s,j)=>{const z=(j+.5)/n;s.from=1;s.sd=sd;s.sx=r.left+r.width*(sd>0?1-z:z)*.5+r.width*.25;s.sy=r.top+r.height/2;s.t=-j*L.lag;s.q=j<n-1});
+  const N=V2R.cv.width,n=f.sh.length,[cx]=roseHudAt(),mx=f.sh.reduce((a,s)=>a+roseAt(s.i)[0],0)/n-cx,sd=mx<-1?-1:1,L=FT_ROSE;f.sh.forEach((s,j)=>{const z=(j+.5)/n;s.from=1;s.sd=sd;const q=f.el.lastChild.children[j],u=q&&q.getBoundingClientRect();s.sx=u&&u.width?u.left+u.width/2:r.left+r.width*(sd>0?1-z:z)*.5+r.width*.25;s.sy=u&&u.width?u.top+u.height/2:r.top+r.height/2;s.st=3;s.t=-j*L.lag;s.q=j<n-1});
   f.dust=reduce?[]:q.filter((_,i)=>i%st===0).map(([x,y])=>{const z=Math.min(.999,Math.max(0,sd>0?1-x/w:x/w)),j=z*n|0;return{x:r.left/2+x,y:r.top/2+y,d:j*L.lag+L.loose*(.7*(z*n-j)+.3*RR()),j,a:(RR()-.5)*N*.17,b:(RR()-.5)*N*.17}});f.end=(n-1)*L.lag+L.loose+L.join}
 // where pane i sits in the window on screen; anything past the twelfth waits behind the middle
 function roseAt(i){const[x,y,w]=roseHudAt();if(i>=RW.n)return[x,y];const o=rosePane(i,0),z=w/V2R.cv.width;return[x+o.dx*z,y+o.dy*z]}
 function roseNames(dt){const V=V2R,top=flowTop();V.sp=0;if(S.paused||top&&top.id!=='end')return;const sp=V.sp=dt*(V.feats.length>5?1.6:1);
   let live=V.feats.filter(f=>f.el);if(live.length&&live.every(f=>f.gone)){V.fe.replaceChildren();V.feats=V.feats.filter(f=>!f.el);live=[]}
+  if((S.saw||S.punch)&&V.feats.some(f=>!f.el)&&(V.sit=(V.sit||0)+dt)<FT_ROSE.wait&&!live.length)return;if(!S.saw&&!S.punch)V.sit=0;
   const next=V.feats.find(f=>!f.el),last=live[live.length-1];
   if(next&&live.length<FT_ROSE.max&&(!last||last.t>=FT_ROSE.gap)){const e=next.el=document.createElement('div');e.className='feat'+(next.p<0?' bad':'');e.style.setProperty('--fc',V2.C[RC[next.c]]);const b=document.createElement('b');b.textContent=next.n;e.append(b);V.fe.append(e);if(next.p<0)roseNote(0,true);live.push(next)}
   V.mq=Math.max(0,(V.mq||0)-sp);
-  for(const f of live){f.t+=sp;if(f.gone)continue;
+  for(const f of live){f.t+=sp;if(f.gone)continue;if(f.m===undefined)featGlass(f);
     if(f.m!==undefined){f.m+=sp;if(f.m>=f.end){f.gone=1;f.dust=null}continue}
     if(f.t<FT_ROSE.hold||V.mq>0||live.some(o=>o!==f&&!o.gone&&live.indexOf(o)<live.indexOf(f)&&o.m===undefined))continue;V.mq=FT_ROSE.step;
     if(f.sh.length){f.m=0;featDust(f);f.el.classList.add('melt');V.shards.push(...f.sh)}else{f.gone=1;f.el.classList.add('fout')}}}
@@ -246,7 +251,7 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title'){if(V2R.fe.fir
   for(const f of melt){const C=`rgb(${ROSEC[f.c]})`,at=f.sh.map(s=>rosePath(s,s.t)),in_=f.sh.map(()=>[0,0]),U=f.dust.map(p=>Math.max(0,Math.min(1,(f.m-p.d)/FT_ROSE.join)));
     c2.fillStyle='#05060a';f.dust.forEach((p,i)=>{if(!U[i])c2.fillRect(Math.round(p.x)-1,Math.round(p.y)-1,3,3)});c2.fillStyle=C;
     f.dust.forEach((p,i)=>{const u=U[i],t=at[p.j],k2=in_[p.j];if(!t)return;k2[1]++;if(u>=1){k2[0]++;return}const e=u*u*(3-2*u);c2.fillRect(Math.round(p.x+(t[0]/k+p.a-p.x)*e),Math.round(p.y+(t[1]/k+p.b-p.y)*e),1,1)});
-    f.sh.forEach((s,i)=>{s.st=Math.min(3,(in_[i][0]/Math.max(1,in_[i][1])*4.6|0)-1)})}
+    f.sh.forEach((s,i)=>{s.st=3})}
   for(const s of V.shards){if(s.t<0||s.hit)continue;if(s.sx===undefined){s.sx=(s.x-cam.x)*scale;s.sy=(s.y-cam.y)*scale;s.sd=roseAt(s.i)[0]<s.sx?-1:1}
     const u=reduce?1:s.t/FT_ROSE.fly,st=s.from?s.st===undefined?3:s.st:Math.min(3,s.t/.3*4|0),P=t=>{const[x,y]=rosePath(s,t);return[x/k,y/k]};
     if(st===3&&u<.96)for(const[b,al]of[[.1,.12],[.05,.24]]){const[x,y]=P(s.t-b);paneAt(c2,s.i,s.c,x,y,3,al)}
@@ -339,4 +344,4 @@ function glassList(){const row=(col,n,how,p,max)=>{const l=document.createElemen
     i.style.background=col;b.textContent=n;s.textContent=how+(max>1?`. Up to ${max} times a turn`:'');d.append(b,s);e.textContent=p>0?'+'+p:'\u2212'+-p;if(p<0)l.className='bad';l.append(i,d,e);return l};
   $('#gmList').replaceChildren(row(V2.C.opal,'Any kill','On top of everything below',1),row(V2.C.opal,'A solid turn',`${RW.solid} damage in one turn`,1),...Object.keys(FEATHOW).map(k=>{const f=FEATS[k];return row(V2.C[RC[f.c]],f.n,FEATHOW[k],f.p,f.max||1)}))}
 $('#pGlass').addEventListener('click',()=>{glassList();$('#pause').hidden=true;$('#glassM').hidden=false;$('#gmClose').focus()});
-$('#gmClose').addEventListener('click',()=>{$('#glassM').hidden=true;$('#pause').hidden=!S.paused;$('#pGlass').focus()});
+$('#gmClose').addEventListener('click',()=>{$('#glassM').hidden=true;if(V2R.peek){V2R.peek=0;setPause(false);return}/* opened from the window itself: straight back to the fight */$('#pause').hidden=!S.paused;$('#pGlass').focus()});

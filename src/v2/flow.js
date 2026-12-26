@@ -138,3 +138,22 @@ addEventListener('keydown',e=>{const m=flowTop();if(!m||m.id==='arsenal'||e.ctrl
     const side=D[0]?Math.max(0,Math.max(q.top-r.bottom,r.top-q.bottom)):Math.max(0,Math.max(q.left-r.right,r.left-q.right)),s=f+side*3+Math.abs(D[0]?y-cy:x-cx)*.35;if(s<bs){bs=s;best=b}}
   if(best){best.focus();best.scrollIntoView({block:'nearest'})}},true);
 addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;document.body.classList.remove('kb');const b=e.target.closest&&e.target.closest('#gtPick button,#end .btns button,#pause button,#trainM button');if(b&&!b.disabled&&document.activeElement!==b)b.focus({preventScroll:true})});
+
+/* ---- a floor's reward is rolled for ---- (26 Dec, Jarred: "load in and reveal one at a time. Like they're being rolled")
+   The picks are already made. Each card's picture runs through what else could have come up and stops on its own, left to right; its name and words arrive with it.
+   A tap or a key lands them all, and never takes one by accident. Seconds. */
+const ROLL={first:.85,step:.6,n:7,more:5};
+function flowRoll(spare){const L=$('#gtPickL'),B=[...L.querySelectorAll('.gtopt.v2card')];if(FLOW.roll)FLOW.roll.end();if(!B.length||ftCalm()||!B[0].animate)return;
+  const pics=spare().map(o=>{const c=gtOptBtn(o,'mod',()=>{}).querySelector('.v2pic canvas');return c}).filter(Boolean);if(pics.length<4)pics.push(...B.map(b=>b.querySelector('.v2pic canvas')));// a small pool is only what's on the table
+  const copy=c=>{const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);o.style.width=c.style.width;o.style.height=c.style.height;return o};
+  const R=FLOW.roll={left:B.length,raf:0,end(){for(const r of rows)r.land()}};
+  const rows=B.map((b,i)=>{const pic=b.querySelector('.v2pic'),real=pic.querySelector('canvas'),n=ROLL.n+i*ROLL.more,s=document.createElement('span');s.className='reel';
+    s.append(copy(real));for(let k=0;k<n;k++)s.append(copy(pics[(k*3+i*2)%pics.length]));pic.append(s);b.classList.add('rolling');b.setAttribute('aria-busy','true');const h=real.getBoundingClientRect().height||real.height*2;
+    const A=s.animate([{transform:`translateY(${-n*h}px)`},{transform:`translateY(${h*.045}px)`,offset:.93},{transform:'none'}],{duration:(ROLL.first+i*ROLL.step)*1000,easing:'cubic-bezier(.2,.55,.35,1)',fill:'both'});
+    const r={b,s,h,at:n,done:0,land(){if(r.done)return;r.done=1;A.cancel();s.remove();b.classList.remove('rolling');b.classList.add('landed');b.removeAttribute('aria-busy');tone(150,58,.17,.26);noise(.05,1900,.1);if(b.classList.contains('r-legendary')){tone(659,659,.9,.05);tone(988,988,1.1,.04)}
+      if(--R.left<=0){cancelAnimationFrame(R.raf);if(FLOW.roll===R)FLOW.roll=null;if(b.isConnected&&!$('#gtPick').hidden)B[0].focus({preventScroll:true})}}};A.onfinish=()=>r.land();return r});
+  if(document.activeElement&&L.contains(document.activeElement))document.activeElement.blur();
+  // one click of the reel for each picture that goes by, from whichever card is next to stop
+  const tick=()=>{if(FLOW.roll!==R)return;if(!L.contains(B[0])||$('#gtPick').hidden){R.end();return}const r=rows.find(r=>!r.done);if(r){const y=new DOMMatrixReadOnly(getComputedStyle(r.s).transform).m42,k=Math.round(-y/r.h);if(k<r.at){r.at=k;tone(620,430,.025,.045)}}R.raf=requestAnimationFrame(tick)};R.raf=requestAnimationFrame(tick)}
+for(const k of['click','keydown'])$('#gtPick').addEventListener(k,e=>{if(!FLOW.roll||!e.isTrusted)return;e.preventDefault();e.stopPropagation();FLOW.roll.end()},true);
+addEventListener('keydown',e=>{if(!FLOW.roll||!e.isTrusted||!['Enter','Space','Escape'].includes(e.code))return;e.preventDefault();e.stopImmediatePropagation();FLOW.roll.end()},true);

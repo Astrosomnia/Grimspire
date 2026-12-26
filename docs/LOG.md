@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · What gave you that glass; rewards roll in; a small Pane tag
+Jarred: "I STILL don't see any info about what results in what colours. Chainblade gave me 3 gold, one white, and one red. None of them said what or why."
+- The names were there, but they came up inside the kill close-up, over the fight, with the saw still running, and were gone before the glass landed. White glass never said anything.
+- **Names wait** for the Chainblade to stop and the camera to come back (`FT_ROSE.wait` at most), and stay up half as long again.
+- **Each name has its own glass beside it** (`featGlass`), the very panes it lights, and they fly from there. The same Feat twice is one name with more glass.
+- **White says why:** "Kill", or "30 damage".
+- **Tap the window** (when it isn't full) for the whole list; Done goes straight back to the fight.
+- **A floor's reward is rolled for** (`flowRoll`): each card's picture spins through what else could have come up and they stop left to right, names arriving with them. A tap or key lands them all and never picks one. Not on crates, Oaths or the squad screen.
+- **The Pane button is a tag:** the glass and what it does ("Go again"), or the Feat it's waiting for. The description opens the first time that Pane is carried in a climb, on hover, on a tap that can't do anything else, and when it asks to be broken.
+Drawing only: GV stays 217.
+
 ## 2026-12-26 · Runs on weak machines; Peons climb (GV 217)
 Jarred: an Acer touchscreen laptop at "probably like 12 fps", a weight audit, sliders as a last resort. And "we definitely need a Peon climbing animation. It's weird that they just float up."
 - **The audit.** Nearly all of a frame is the graphics chip filling pixels: game logic 0.1 ms, drawing code about 10, the chip the rest. The old quality steps saved 23% between them: the two that shrink the picture were capped at a fixed number of pixels, so they did nothing on 1366 x 768; and after two steps that didn't help it went back to full and stopped for good.

@@ -23,7 +23,7 @@ var PANEW={on:!/[#&]panes=off/.test(location.hash),order:['butcher','ghost','sai
   at:{x:-3,top:30},// where the glass sits: pixels ahead of the feet, pixels up
   rose:false,// does the Butcher's second strike light the Rose?
   glow:{r:4,a:.42,light:26,i:.26},// a lit one: the halo round it (pixels, strength) and what it throws on the trooper. Glass, not a lamp
-  sure:3,// seconds a first tap on Break stays live
+  sure:3,read:4,// seconds a first tap on Break stays live
   fly:1.05,
   swallow:40,// the Glutton
   hand:150,// the most health the Red Hand can leave somebody on
@@ -136,26 +136,29 @@ function pnThread(t,id){PN.th.push({t,id,n:FEATS[id].n,w:0,u:-1})}
 function pnThreads(dt){const o=PN.ov;if(!PN.th.length){if(!o.hidden)o.hidden=true;return}
   const k=2,w=Math.ceil(cw/k),h=Math.ceil(ch/k);if(o.width!==w||o.height!==h){o.width=w;o.height=h}o.hidden=false;const g=o.getContext('2d');g.clearRect(0,0,w,h);const sp=S.paused?0:dt;
   for(const T of PN.th){T.w+=sp;const f=V2R.feats.find(f=>f.n===T.n&&f.el&&!f.gone);
-    if(T.u<0){if(f&&f.m!==undefined||T.w>4||T.w>.4&&!V2R.feats.some(f=>f.n===T.n&&!f.gone)){const r=f?f.el.firstChild.getBoundingClientRect():null;T.sx=r?r.left+r.width/2:cw/2;T.sy=r?r.top+r.height/2:ch*.3;T.u=0}else continue}
+    if(T.u<0){if(f&&f.m!==undefined||T.w>11||T.w>.4&&!V2R.feats.some(f=>f.n===T.n&&!f.gone)){const r=f?f.el.firstChild.getBoundingClientRect():null;T.sx=r?r.left+r.width/2:cw/2;T.sy=r?r.top+r.height/2:ch*.3;T.u=0}else continue}
     T.u+=sp/PANEW.fly;const ex=(T.t.x+T.t.face*PANEW.at.x-cam.x)*scale,ey=(T.t.y-PANEW.at.top+2-cam.y)*scale,C=PNC[PANES[T.t.pane.id].c],mx=(T.sx+ex)/2+(ex<T.sx?-1:1)*-60,my=T.sy+(ey-T.sy)*.2;
     if(T.u<1&&!reduce)for(let i=0;i<30;i++){const u=T.u-i*.016;if(u<0)continue;const e=u*u*(3-2*u),a=1-e,X=a*a*T.sx+2*a*e*mx+e*e*ex,Y=a*a*T.sy+2*a*e*my+e*e*ey,s=i<2?5:i<6?4:i<13?3:i<21?2:1;g.globalAlpha=1-i/31;g.fillStyle=i<2?C[1]:C[0];g.fillRect(Math.round(X/k-s/2),Math.round(Y/k-s/2),s,s)}
     g.globalAlpha=1;
     if(T.u>=1||reduce){T.done=1;if(T.t.alive){pnClink();PN.woke=1.3;const x=T.t.x+T.t.face*PANEW.at.x,y=T.t.y-PANEW.at.top+2;flashes.push({x,y,r:64,c:C[3],life:.6,max:.6,i:.8});for(let i=0;i<18;i++)parts.push({k:'spark',x,y,vx:(RR()-.5)*90,vy:(RR()-.6)*90,life:.2+RR()*.3,max:.5,c:C[3]})}}}
   PN.th=PN.th.filter(T=>!T.done)}
-/* the button: whose Pane, what state it's in, and what it will do. The first tap on Break asks, the second does it */
+/* the button: whose Pane, what state it's in, and what it will do. The first tap on Break asks, the second does it.
+   (26 Dec, Jarred: the descriptions "take up a whole lot of visual real estate") It's a tag now: the glass and one or two words, what it does or, if it's dark, the Feat
+   it's waiting for. The whole description opens the first time a Pane is carried in a climb, under a mouse, on a tap that can't do anything else, and when it asks */
 {const b=document.createElement('button');b.type='button';b.id='paneB';b.hidden=true;b.innerHTML='<i></i><span><b></b><small></small></span>';document.body.append(b);PN.b=b;
   const ov=document.createElement('canvas');ov.id='paneFx';ov.hidden=true;document.body.append(ov);PN.ov=ov;
-  const go=()=>{const c=pnCan();if(!c||!localTurn())return;initAudio();if(c==='go'){act('pane',0);return}if(PN.sure>0){PN.sure=0;act('pane',1)}else PN.sure=PANEW.sure};
-  b.addEventListener('click',e=>{e.stopPropagation();go()});
+  const go=()=>{const c=pnCan();if(!localTurn())return;if(!c){PN.open=PN.open>0?0:PANEW.read;return}initAudio();if(c==='go'){act('pane',0);return}if(PN.sure>0){PN.sure=0;act('pane',1)}else PN.sure=PANEW.sure};
+  b.addEventListener('click',e=>{e.stopPropagation();go()});b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')PN.hov=true});b.addEventListener('pointerleave',()=>{PN.hov=false});
   addEventListener('keydown',e=>{if(e.code!=='KeyV'||e.repeat||S.paused||S.phase==='title'||S.phase==='over'||KEYMAP.KeyV||flowTop()||!$('#arsenal').hidden||!$('#gtPick').hidden||!pnCan())return;e.preventDefault();go()})}
 function pnPlace(){const b=PN.b,t=$(coarse?'#bArs':'#dArs').getBoundingClientRect();if(b.hidden||!t.width)return;const w=b.offsetWidth,h=b.offsetHeight,c=V2R.cb,up=coarse&&!c.hidden?c.offsetHeight+4:0,x=coarse?Math.min(innerWidth-w-10,t.right-w):t.right+16,y=coarse?t.top-h-8-up:t.top+(t.height-h)/2-8;b.style.transform=`translate(${Math.round(Math.max(6,x))}px,${Math.round(y)}px)`}
 function pnFrame(dt){pnThreads(dt);const b=PN.b,t=S.active,show=pnMine(t)&&t.alive&&!S.esc&&!isCPU()&&localTurn()&&!S.paused&&!S.ars&&!rose&&!GT.lift&&['aim','resolve','retreat'].includes(S.phase);PN.sure=Math.max(0,PN.sure-dt);PN.woke=Math.max(0,(PN.woke||0)-dt);
-  if(!show){if(!b.hidden)b.hidden=true;PN.key='';PN.sure=0;PN.pop=false;return}
+  if(!show){if(!b.hidden)b.hidden=true;PN.key='';PN.sure=0;PN.pop=false;PN.open=0;PN.hov=false;return}
   const P=PANES[t.pane.id],st=pnState(t),c=pnCan(),pop=!!(c&&P.now);if(c!=='break')PN.sure=0;if(pop&&!PN.pop){pnTone(1975.5,.5,.05);pnTone(2637,.6,.04,.09)}PN.pop=pop;
   const R=FEATS[P.feat],rl=st==='dim'&&PN.sure<=0&&!pop,s=st==='broken'?'Broken':PN.sure>0?'Break it for good? '+(coarse?'Tap again':'[V] again'):pop?P.now:P.lit,
-    a=c==='go'?P.go:c==='break'?(PN.sure>0?'':P.brk):'',key=[P.n,st,c,s,a,PN.sure>0,rl,PN.woke>0,innerWidth,innerHeight,time*2|0].join('|');if(key===PN.key)return;PN.key=key;
-  b.hidden=false;b.className=st+(c?' can':'')+(PN.sure>0?' sure':'')+(pop?' pop':'')+(PN.woke>0?' woke':'');b.setAttribute('aria-disabled',c?'false':'true');b.style.setProperty('--pc',PNC[P.c][0]);b.style.setProperty('--pd',PNC[P.c][2]);
-  b.querySelector('b').textContent=P.n;const q=b.querySelector('small');q.replaceChildren(s);if(rl){const u=document.createElement('u');u.textContent=R.n;u.style.color=V2.C[P.c];q.replaceChildren(u)}if(a){const em=document.createElement('em');em.textContent=a+(coarse?'':'  [V]');q.append(em)}pnPlace()}
+    a=c==='go'?P.go:c==='break'?(PN.sure>0?'':P.brk):'',seen=GT.pnSeen||(GT.pnSeen={}),big=(PN.open=Math.max(0,(PN.open||0)-dt),seen[t.pane.id]||(seen[t.pane.id]=1,PN.open=PANEW.read+1.5),PN.sure>0||PN.open>0||!!PN.hov),key=[big,P.n,st,c,s,a,PN.sure>0,rl,PN.woke>0,innerWidth,innerHeight,time*2|0].join('|');if(key===PN.key)return;PN.key=key;
+  b.hidden=false;b.className=st+(big?'':' tag')+(c?' can':'')+(PN.sure>0?' sure':'')+(pop?' pop':'')+(PN.woke>0?' woke':'');b.setAttribute('aria-disabled',c?'false':'true');b.style.setProperty('--pc',PNC[P.c][0]);b.style.setProperty('--pd',PNC[P.c][2]);
+  b.setAttribute('aria-label',[P.n,rl?R.n:s,a].join('. '));if(!big){const u=document.createElement('u'),q=b.querySelector('small');u.textContent=rl?R.n:st==='broken'?'Broken':P.go;if(rl)u.style.color=V2.C[P.c];b.querySelector('b').textContent='';q.replaceChildren(u);if(c==='go'&&!coarse){const e=document.createElement('em');e.textContent='[V]';q.append(e)}pnPlace();return}
+  b.querySelector('b').textContent=P.n;const q=b.querySelector('small');q.replaceChildren(s);if(rl){const u=document.createElement('u');u.textContent=R.n;u.style.color=V2.C[P.c];q.replaceChildren(u,P.lit)}if(a){const em=document.createElement('em');em.textContent=a+(coarse?'':'  [V]');q.append(em)}pnPlace()}
 {const r=roseFrame;roseFrame=function(dt){r(dt);pnFrame(dt)}}
 /* the pause menu's list of what lights the Glass gets whatever the squad is carrying on top */
 {const g=glassList;glassList=function(){g();if(!pnOn())return;const rows=troopers.filter(t=>t.team===GT.me&&t.alive&&t.pane).map(t=>{const P=PANES[t.pane.id],l=document.createElement('li'),i=document.createElement('i'),d=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small');i.style.background=PNC[P.c][t.pane.st==='lit'?0:2];b.textContent=P.n+', '+t.name;s.textContent=P.lit;d.append(b,s);l.append(i,d,document.createElement('em'));return l});$('#gmList').prepend(...rows)}}
