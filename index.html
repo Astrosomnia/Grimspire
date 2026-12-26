@@ -246,6 +246,7 @@ body.intitle #copy{display:block}
 .vol input{width:100%;min-width:0;accent-color:var(--fire);height:28px}
 
 #net{z-index:8}
+#net.invited :is(.sgrp:has(#nCnt),#nModeG,#nCreate,#nResume){display:none}
 #dbg{position:fixed;z-index:9;right:max(10px,env(safe-area-inset-right,0px));top:calc(var(--hudh,82px) + 46px);display:grid;gap:6px;justify-items:end;font-size:11px}
 #dbg button,#dbg select,#dbg input{font:inherit;font-size:11px;color:var(--bone);background:rgba(4,5,8,.85);border:1px solid #ff3b3b;padding:5px 8px}
 #dbT{color:#ff3b3b!important;letter-spacing:.2em;font-weight:700}
@@ -1550,14 +1551,14 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
       <div class="sgrp"><h3>Your squad</h3><div class="facs" id="nFac"></div></div>
       <div class="sgrp"><h3>Players</h3><div class="seg" id="nCnt"></div></div>
       <div class="sgrp" id="nModeG"><h3>Rules</h3><div class="seg" id="nMode"><button type="button" data-v="ffa">Free-for-all</button><button type="button" data-v="teams">2 v 2</button></div></div>
-      <button class="go" id="nCreate" type="button">Create a match<span>Send the code to the others</span></button>
+      <button class="go" id="nCreate" type="button">Create a match<span>Send the link to the others</span></button>
       <div class="jrow"><input id="nCode" placeholder="Enter code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="go alt" id="nJoin" type="button">Join</button></div>
       <button class="go alt" id="nResume" type="button" hidden>Resume</button>
     </div>
     <div id="nWait" class="pbtns" hidden>
       <div class="ncode" id="nCodeShow">———</div>
-      <p class="how" id="nWaitTxt">Send this code to your opponents. The battle starts when everyone has joined.</p>
-      <button class="go alt" id="nCopy" type="button">Copy code</button>
+      <p class="how" id="nWaitTxt">Send the link or this code to your opponents. The battle starts when everyone has joined.</p>
+      <button class="go alt" id="nCopy" type="button">Copy invite link</button>
     </div>
     <p class="nmsg" id="nMsg" role="status"></p>
   </div>
@@ -1617,7 +1618,7 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
       <button id="goRematch" type="button" hidden>Rematch<span>Same players, new map</span></button>
       <button id="goCpu" type="button">Skirmish<span>Your squad against one to three machines</span></button>
       <button id="goHot" type="button">Pass and play<span>Two to four players, one device</span></button>
-      <button id="goNet" type="button">Online<span>Make a match, share the code</span></button>
+      <button id="goNet" type="button">Online<span>Make a match, send the link</span></button>
       <button id="goTrain" type="button">Training Grounds<span>Try anything. Nothing counts</span></button>
     </nav>
     <div id="ftFoot"><button id="goRelics" type="button" hidden><i aria-hidden="true"></i><b>Reliquary</b></button></div>
@@ -14148,14 +14149,14 @@ function netHud(){if(S.mode!=='online'||!NET.started)return;let t='';
   const el=$('#netTxt');if(el.innerHTML!==t){el.innerHTML=t;el.hidden=!t}const sk=$('#netSkip'),show=!vs&&NET.role==='watch'&&NET.avail-NET.step>120;if(sk.hidden===show)sk.hidden=!show}
 // ---- lobby ----
 function netWaitUI(d){$('#nMain').hidden=true;$('#nWait').hidden=false;$('#nCodeShow').textContent=fmtCode(NET.code);
-  const got=(d&&d.seats)||[],n=(d&&d.n)||2;$('#nWaitTxt').innerHTML=`Send this code to your opponents. ${got.length} of ${n} joined: `+got.map(f=>`<b style="color:${TEAM[f].col}">${TEAM[f].name}</b>`).join(', ')+'.'}
+  const got=(d&&d.seats)||[],n=(d&&d.n)||2;$('#nWaitTxt').innerHTML=`Send the link or this code to your opponents. ${got.length} of ${n} joined: `+got.map(f=>`<b style="color:${TEAM[f].col}">${TEAM[f].name}</b>`).join(', ')+'.'}
 function watchLobby(code){if(NET.unM)NET.unM();NET.unM=BE.watchMatch(code,d=>{netOnMatch(d);if(NET.started)return;if(d.status==='playing'&&d.players&&d.players[BE.uid]!=null)startOnline(code,d.players[BE.uid],d);else if(d.status==='waiting')netWaitUI(d)})}
 async function netCreate(){netMsg('Connecting…');try{await BE.init();let code,tries=0;const f=NU.me[0],n=NU.cnt,teams=n===4&&NU.rules==='teams';
     for(;;){code=newCode();try{await BE.create(code,{host:BE.uid,n,mode:teams?'teams':'ffa',players:{[BE.uid]:f},seats:[f],seed:(RR()*2147483647)|0,round:0,status:'waiting',created:Date.now(),snap:null,snapK:-1,turnK:0,att:'',actor:null,gone:[],vers:{}});break}catch(e){if(++tries>4)throw e}}
     PREF.nu={me:NU.me,cnt:NU.cnt,rules:NU.rules};savePref();
     NET.code=code;NET.me=f;saveNet();netMsg('');netWaitUI({seats:[f],n});watchLobby(code)}
   catch(e){netMsg(onlineErr(e))}}
-async function netJoin(raw){const code=(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<5){netMsg('Codes look like ASH-4721.');return}
+async function netJoin(raw){initAudio();/* an invite's first tap is what lets the sound start */const code=(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<5){netMsg('Codes look like ASH-4721.');return}
   netMsg('Joining…');try{await BE.init();const d=await BE.join(code,NU.me[0]);const me=d.players[BE.uid];
     if(me!==NU.me[0]&&d.status!=='over')netMsg(`${TEAM[NU.me[0]].name} was taken. You lead ${TEAM[me].name}.`);else netMsg('');
     NET.code=code;NET.me=me;saveNet();if(d.status==='over'){netMsg('That match has finished.');clearNet();return}
@@ -14167,7 +14168,7 @@ function netReset(){chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC
 function drawNet(){facChips($('#nFac'),false,NU.me,drawNet);segBtns($('#nCnt'),[2,3,4],NU.cnt,v=>{NU.cnt=v;drawNet()});
   $('#nModeG').hidden=NU.cnt!==4;for(const b of $('#nMode').children)b.setAttribute('aria-pressed',String(b.dataset.v===NU.rules))}
 for(const b of $('#nMode').children)b.addEventListener('click',()=>{NU.rules=b.dataset.v;drawNet()});
-function openNet(){initAudio();netReset();$('#net').hidden=false;$('#nMain').hidden=false;$('#nWait').hidden=true;netMsg('');drawNet();
+function openNet(){initAudio();netReset();$('#net').classList.remove('invited');$('#nCopy').textContent='Copy invite link';$('#net').hidden=false;$('#nMain').hidden=false;$('#nWait').hidden=true;netMsg('');drawNet();
   const sv=savedNet(),rb=$('#nResume');rb.hidden=!sv;if(sv)rb.innerHTML=`Resume ${fmtCode(sv.code)}<span>Pick up where you left off</span>`}
 $('#goNet').addEventListener('click',openNet);
 $('#nClose').addEventListener('click',()=>{$('#net').hidden=true;if(!NET.started&&NET.unM){NET.unM();NET.unM=null}});
@@ -14175,7 +14176,14 @@ $('#nCreate').addEventListener('click',netCreate);
 $('#nJoin').addEventListener('click',()=>netJoin($('#nCode').value));
 $('#nCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')netJoin($('#nCode').value)});
 $('#nResume').addEventListener('click',()=>{const sv=savedNet();if(sv)netJoin(sv.code)});
-$('#nCopy').addEventListener('click',e=>{const t=fmtCode(NET.code);try{navigator.clipboard.writeText(t).then(()=>{e.target.textContent='Copied'},()=>{})}catch(_){}});
+/* invite links: #join=ASH-4721. It's a # so the page isn't downloaded again under a new address. Opening one fills the code in and leaves the squad to pick; it never takes a seat by itself */
+const netLink=()=>location.href.split('#')[0]+'#join='+fmtCode(NET.code);
+$('#nCopy').addEventListener('click',()=>{const t=netLink(),no=()=>netMsg('Couldn\u2019t copy. The link is '+t);try{navigator.clipboard.writeText(t).then(()=>{$('#nCopy').textContent='Link copied'},no)}catch(_){no()}});
+function netInvite(){const m=/(?:^#|&)join=([a-z]{3})-?(\d{4})(?=&|$)/i.exec(location.hash);if(!m)return;
+  const rest=location.hash.slice(1).split('&').filter(x=>!/^join=/i.test(x)).join('&');try{history.replaceState(null,'',location.pathname+location.search+(rest?'#'+rest:''))}catch(e){}
+  if(S.phase!=='title'){alertMsg('Leave this battle first, then open the invite again.');return}
+  openNet();$('#net').classList.add('invited');$('#nCode').value=(m[1]+'-'+m[2]).toUpperCase();netMsg('You\u2019ve been invited. Pick your squad, then Join.')}
+setTimeout(netInvite,0);addEventListener('hashchange',netInvite);
 $('#netSkip').addEventListener('click',()=>{NET.skip=true});
 /* ---- chat (online only, outside the simulation) ---- */
 const CHAT={un:null,seen:new Set(),last:0,open:false};

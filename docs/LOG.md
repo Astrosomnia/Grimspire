@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · Invite links for online matches (live)
+
+- From an outside code review Jarred passed on. The waiting room's button is now **Copy invite link** (it was Copy code). The code is still there in big letters for reading out.
+- Opening the link brings up Online with the code filled in and only the squad choice and Join showing. It never takes a seat by itself. A link opened in the middle of a battle leaves the battle alone.
+- The link is `#join=ASH-4721` on the end of the usual address. A `#`, not a `?`, so nobody downloads the page twice.
+- **From the same review, not done:** its `data:null` bug isn't one (it matched ordinary code reading `.data`). CSS tidy-up and renaming the saves aren't worth the risk. Seeds and an installable app are for later. Moving the art into its own file is worth doing but needs a matching change in the Forge; Jarred hasn't approved it yet.
+- **Checked:** new `tools/test/invite.py` (copying, opening, joining, a full match, a wrong code, mid-battle) and `netplay.py`, both on the game's local stand-in. **Not tried between two real devices.** No sim change, so GV stays 223.
+
+---
+
 ## 2026-12-27 · Claude · Dearer glass, Paneless, and windows in the Deluge (GV 223, live)
 
 - **Prices** (Jarred: "6 for white 8 for one of them, randomly (like a discount) 10 for the others, and 18 for the bangers... it should really cost. Getting them should be cool, not a matter of course"). All in `GLZ`.
