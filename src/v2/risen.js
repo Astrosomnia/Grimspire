@@ -21,10 +21,12 @@ GT_FOES.prior.more={bh:33,bw:2};
 /* Who turns up. HP and one rush's worth of melee, against 1.0 in brackets:
    Purge 1: 260 HP, 48 + one censer (270, 60) · Purge 2: 320, 46 (300, 48) · Purge 3: 310, 34 + censer (300, 48)
    Hunt 2: 320, 22 (300, 24) · Hunt 3: 310, 10 + censer (300, 24) · Tide 2: 210, 34 (190, 36) · Tide 3: 200, 22 + censer (190, 36) · Boss escort: 170, 22 (150, 24) */
-GT_FIGHTS.purge.foes=st=>st<=1?['peon','acolyte','peon','peon','thurifer','peon']:st===2?['peon','acolyte','pavise','peon','acolyte','pontifex']:['peon','acolyte','pavise','pontifex','acolyte','thurifer'];
-GT_FIGHTS.hunt.foes=st=>st<=2?['prior','peon','acolyte','pavise']:['prior','thurifer','acolyte','pavise'];
+// floor 4 is floor 3 with one more Peon (27 Dec, when the climb went to five floors)
+const fourth=(st,F)=>st>=4?F.concat('peon'):F;
+GT_FIGHTS.purge.foes=st=>fourth(st,st<=1?['peon','acolyte','peon','peon','thurifer','peon']:st===2?['peon','acolyte','pavise','peon','acolyte','pontifex']:['peon','acolyte','pavise','pontifex','acolyte','thurifer']);
+GT_FIGHTS.hunt.foes=st=>fourth(st,st<=2?['prior','peon','acolyte','pavise']:['prior','thurifer','acolyte','pavise']);
 GT_FIGHTS.hunt.waves={every:2,foes:[['peon','peon'],['thurifer','pontifex'],['pavise','peon']]};
-GT_FIGHTS.tide.foes=st=>st<=2?['peon','acolyte','pavise','pontifex']:['pontifex','acolyte','pavise','thurifer'];
+GT_FIGHTS.tide.foes=st=>fourth(st,st<=2?['peon','acolyte','pavise','pontifex']:['pontifex','acolyte','pavise','thurifer']);
 GT_FIGHTS.tide.waves={every:2,foes:[['peon','acolyte'],['thurifer','acolyte']]};
 GT_FIGHTS.boss.foes=()=>['warden','peon','pavise','acolyte'];
 const GT_CENSER=Object.assign({},WP.frag,{id:'gtcenser',name:'Censer',r:RISEN.thurifer.r,dmg:RISEN.thurifer.dmg});

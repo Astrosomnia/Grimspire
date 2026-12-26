@@ -13,7 +13,7 @@ with G(w=390,h=844,phone=True,hash='#mono',dpr=1,game=game) as g:
     g.p.wait_for_timeout(800);g.p.touchscreen.tap(*b);g.p.wait_for_timeout(350);ok('  and the next tap opens the arsenal',g.ev("!$('#arsenal').hidden"));g.ev("closeArsenal()")
     a=json.loads(g.ev("(()=>{const q=time-GT.t0;setPause(true);for(let i=0;i<1800;i++)simStep([0,0,0,0,[]]);const r=time-GT.t0;setPause(false);for(let i=0;i<60;i++)simStep([0,0,0,0,[]]);return JSON.stringify([q,r,time-GT.t0])})()"));ok('thirty seconds on pause is not run time',a[1]-a[0]<.1 and .9<a[2]-a[1]<1.1,[round(v,1) for v in a])
     k=g.ev("(()=>{let got=[];VOX.now=[];const o=RR;const m=troopers.filter(t=>t.team===GT.me&&t.alive);for(const t of m.slice(2)){t.alive=false;t.hp=0}const v=m[1];S.active=null;for(let i=0;i<40;i++){VOX.now=[];VOX.last=-99;v.hp=0;v.alive=true;voiceKill(v,false);if(VOX.now[0])got.push(VOX.now[0].k)}return [...new Set(got)].join()})()");ok('the last one standing gets the last-one line',k=='last',k)
-    ok('a report says which floor of which run',g.ev("typeof repWhere==='function'&&repWhere()") and 'ascent floor 2/4' in g.ev("repWhere()"),g.ev("typeof repWhere==='function'&&repWhere()"))
+    ok('a report says which floor of which run',g.ev("typeof repWhere==='function'&&repWhere()") and 'ascent floor 2/%s '%g.ev('GT_STAGES') in g.ev("repWhere()"),g.ev("typeof repWhere==='function'&&repWhere()"))
 with G(w=1100,h=700,hash='#mono',dpr=1,game=game) as g:
     g.frames(2);g.p.wait_for_timeout(300);g.ev("newGame('hot',35,Object.assign(mkCfg('hot',[0,1]),{mode:'hot',map:'open'}))");g.frames(2)
     r=[]

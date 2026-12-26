@@ -424,9 +424,9 @@ const FT={cv:null,g:null,S:null,t0:0,n:0,cam:0,px:0,tx:0,last:-1e9,key:'',stale:
 const ftCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function ftSize(){const cw=innerWidth,ch=innerHeight,dpr=window.devicePixelRatio||1,port=ch>cw*1.05,want=port?Math.max(cw/300,Math.min(cw/255,ch/500)):Math.max(ch/384,1.25),k=Math.max(1,Math.round(want*dpr)),W=Math.ceil(cw*dpr/k),H=Math.ceil(ch*dpr/k);return{W,H,k:k/dpr,port}}
 function ftBuild(){const z=ftSize(),r=v2Run(),key=[z.W,z.H,z.k].join();if(FT.S&&key===FT.key&&!FT.stale)return;
-  const same=FT.S&&key===FT.key;FT.key=key;FT.stale=false;const cv=FT.cv||(FT.cv=$('#ftCv'));cv.width=z.W;cv.height=z.H;cv.style.width=z.W*z.k+'px';cv.style.height=z.H*z.k+'px';FT.g=cv.getContext('2d',{alpha:false});FT.k=z.k;
+  /* the spire has four tiers however many floors the climb has, and anybody who's been to the top has lit all of it */const tiers=r.wins?4:Math.ceil((r.best||0)*4/GT_STAGES-.001);const same=FT.S&&key===FT.key;FT.key=key;FT.stale=false;const cv=FT.cv||(FT.cv=$('#ftCv'));cv.width=z.W;cv.height=z.H;cv.style.width=z.W*z.k+'px';cv.style.height=z.H*z.k+'px';FT.g=cv.getContext('2d',{alpha:false});FT.k=z.k;
   const art=c=>{try{return typeof labArt!=='undefined'&&labArt.has(c)?labArt.get(c).frames[0].body:null}catch(e){return null}};
-  FT.S=ftScene(z.W,z.H,z.port?{port:true,hz:.5,shore:Math.round(z.H*.11),ceil:Math.round(z.H*.15),hy:30,best:r.best,graves:r.graves,art,ex:1240,still:false}:{best:r.best,graves:r.graves,art,ex:1240,still:false});
+  FT.S=ftScene(z.W,z.H,z.port?{port:true,hz:.5,shore:Math.round(z.H*.11),ceil:Math.round(z.H*.15),hy:30,best:tiers,graves:r.graves,art,ex:1240,still:false}:{best:tiers,graves:r.graves,art,ex:1240,still:false});
   if(!same)FT.S.sh=-1;
   const G=FT.S.graves.filter(e=>e.n);cv.setAttribute('aria-label','The Spire at night, over black water.'+(G.length?' Graves on the shore: '+G.map(e=>e.n).join(', ')+'.':''));}
 // one frame of the title. Returns false while the world should still draw underneath

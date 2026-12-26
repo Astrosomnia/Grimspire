@@ -17,7 +17,7 @@ const foeName=id=>(GT_FOES[id]||{}).name||id;
 function foeWhere(id){const out=[];for(const k of['purge','hunt','tide','boss']){const F=GT_FIGHTS[k];if(!F)continue;let on=!!(F.waves&&F.waves.foes.flat().includes(id));for(let s=1;s<=GT_STAGES;s++)on=on||F.foes(s).includes(id);if(on)out.push(k==='boss'?'the last floor':F.name)}const s=out.join(', ');return s&&s[0].toUpperCase()+s.slice(1)}
 /* ---- what you've met ---- */
 function foeRec(){const o=v2Run();if(!o.foes){o.foes={};// runs from before this existed: whoever stands on the floors you've already reached
-    const add=(n,L)=>{if((o.best||0)>=n)for(const k of L)o.foes[k]={n:0,seen:1}};add(1,['peon','acolyte','thurifer']);add(2,['prior','pavise','pontifex']);add(4,['warden'])}return o}
+    const add=(n,L)=>{if((o.best||0)>=n)for(const k of L)o.foes[k]={n:0,seen:1}};add(1,['peon','acolyte','thurifer']);add(2,['prior','pavise','pontifex']);add(GT_STAGES,['warden'])}return o}
 function foeMeet(ids){if(!GT||GT.test)return;const o=foeRec();let ch=0;for(const k of new Set(ids))if(FOES.some(f=>f.id===k)&&!o.foes[k]){o.foes[k]={n:0,seen:0};ch=1}if(ch)v2RunSave(o)}
 function foeDown(t){if(!GT||GT.test||!t.gk&&!t.warden)return;const k=t.warden?'warden':t.gk,o=foeRec(),r=o.foes[k]||(o.foes[k]={n:0,seen:0});r.n=(r.n||0)+1;v2RunSave(o)}
 /* ---- their picture ---- the game's own puppets, one art pixel to one, lifted out of the dark they're drawn for */

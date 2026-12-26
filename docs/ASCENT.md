@@ -15,7 +15,7 @@ Four floors, turn-based, your squad of four. HP and inventory carry over; the de
 - **Before floor 1:** take an Oath (it brings its own start). Floor 1 is always a Purge that pays a Doctrine.
 - **Each floor opens with a brief** (fight, template, how to win, what it pays) that fades to the line top left.
 - **Clearing a floor:** the squad is lifted out by a dropship and the camera rides up with it. Then you **claim the reward that floor's route promised** (1 of 3).
-- **Then choose the way up:** two routes, each a fight type on a template, each showing what it pays (Doctrine, Forge (mods), Arms, Rites). Floor 4 is always the Bellwarden.
+- **Then choose the way up:** two routes, each a fight type on a template, each showing what it pays (Doctrine, Forge (mods), Arms, Rites). Floor 5 (it was 4 until 27 Dec) is always the Bellwarden.
 
 | Fight | Win by |
 |---|---|

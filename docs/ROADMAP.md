@@ -12,7 +12,7 @@ On `main` and live since 24 Dec, GV 205 (design in [`GRIMSPIRE-2.md`](GRIMSPIRE-
 6. **Harder the more you climb (Jarred, 24 Dec):** lots of enemy types, with new ones joining as someone plays more. The Enemies tab is ready for them. Suggested next step: each win unlocks one new enemy into the floor lists, so the first climb stays gentle. Needs Jarred's call before any numbers change.
 
 ## The Ascent: current focus (21 Dec 2026)
-The 4-floor roguelike slice (design in [`ASCENT.md`](ASCENT.md), factions in [`ASCENT-FACTIONS.md`](ASCENT-FACTIONS.md)). On `main` since 24 Dec with 2.0; keep Ascent code gated to its mode.
+The 5-floor roguelike slice (4 until 27 Dec) (design in [`ASCENT.md`](ASCENT.md), factions in [`ASCENT-FACTIONS.md`](ASCENT-FACTIONS.md)). On `main` since 24 Dec with 2.0; keep Ascent code gated to its mode.
 
 **Before it's published**
 1. **Playtest (Jarred):** two sockets, Prior 150, escort rule, Frost chill, Seeker, reliquary cards. All checked by tests and screenshots only.
@@ -20,6 +20,8 @@ The 4-floor roguelike slice (design in [`ASCENT.md`](ASCENT.md), factions in [`A
 3. **Art fixes (ChatGPT):** K08-style tracery in the card lancet glass; a Prior glyph that reads as a cracked ring.
 
 **Next builds**
+- **White Panes** (Jarred asked, 27 Dec; nothing decided): clear glass with nobody in it that soaks one hit, then it's gone. Claude's pitch: the Glazier sells them for about 4 when you can't afford a person, so a poor floor still buys something.
+- **Gunsmith, and glass in the Deluge** (Jarred, 27 Dec; nothing decided). Notes in the log for GV 220.
 - **Meet the Glazier after the first failed climb,** back on the Ark, rather than after floor 1 (Jarred, 26 Dec). Fine as it is for now.
 - **Best climb, per faction,** inside the Ascent's own menu, once the Ascent is balanced (Jarred, 25 Dec). Runs are still recorded, but not by faction yet.
 4. **Feats pay Forge:** named shots (three down in one action, ricochet kill, double drowning) get a banner and, once a floor, a Forge crate.

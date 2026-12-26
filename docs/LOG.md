@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · Five floors (GV 221, live)
+
+- Jarred: "add one more level to Ascent (five total)". `GT_STAGES` is 5. Three floors between the first Purge and the Bellwarden, so one more reward and one more visit to the Glazier.
+- **Floor 4** has floor 3's Risen and crates, plus one more Peon. The blood moon is always over it now. The sky above the clouds still belongs to the Bellwarden.
+- **You're never offered the kind of fight you've just had.** With three in a row it would have come up a lot.
+- Anybody who has already won keeps their whole spire lit on the title.
+- **Two crashes caught on the way:** the crates waiting on a floor and the crates that drop were both lists of exactly four. New `tools/test/floors.py` walks all five to a win and checks every per-floor list is long enough. To change the number of floors again, run it and it says what's missing.
+- **Balance is a guess.** The extra reward and visit make a squad stronger by the Bellwarden than it used to be, and he hasn't changed.
+
+---
+
 ## 2026-12-27 · Claude · The game is 38% lighter to download (live)
 
 - Jarred: "compress as much as possible re: forge". The page went from 13 MB to 8.1, and the download from 8.8 MB to 5.4. Every baked-in PNG is a lossless WebP now, and a picture used twice is stored once.

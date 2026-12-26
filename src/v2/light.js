@@ -73,7 +73,7 @@ const V2_BLEEDS={
   eclipse:{sky:['#010000','#060102','#3c0a08'],skyK:[.14,.45],glow:'#7a1c0c',glowK:.9,moonHi:'#160304',moonLo:'#040001',corona:[1.5,.16,.06],cloudD:'#030001',cloudL:'#a02c14',stars:.8,aurora:0,
     stone:['#2c0808','#0e0304','#030102'],mist:['#6a180e','#30090a','#100405'],sea:'#080102',light:'#ff8a54',lightK:.7,edge:'#36282a',dynRim:'#7a3e26',waterMist:'#3a100c',lane:.6,shaft:.22}
 };
-const V2_FLOORS=[['vesper'],['storm','ashfall'],['choirlight','bloodmoon'],['abovecloud']];// the Ascent: dusk at the water, weather, omens, out above it all
+const V2_FLOORS=[['vesper'],['storm','ashfall'],['choirlight'],['bloodmoon'],['abovecloud']];// the Ascent: dusk at the water, weather, omens, out above it all
 
 /* ---- which night is it ---- */
 function v2MoodForced(){const m=location.hash.match(/(?:^#|&)mood=([a-z ]+)/i);const a=(m&&m[1].toLowerCase())||V2.mood;return a&&V2_MOODS[a]?a:null}

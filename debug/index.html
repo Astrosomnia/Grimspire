@@ -1445,7 +1445,7 @@ html.mono #gtPickL .gtroads .road[aria-pressed="true"] small{color:#07090f!impor
       <details id="gtDev" hidden style="margin-top:4px;font:12px 'Chakra Petch',monospace;color:#9aa6b8"><summary style="cursor:pointer;letter-spacing:.12em;text-transform:uppercase;font-size:10px">Ascent test builds</summary>
         <div style="display:grid;gap:6px;margin-top:8px">
           <label>Build <select id="gtDevBuild"><option value="">None (normal run)</option><option value="kin">The Kineticist</option><option value="drown">The Drowned</option><option value="exec">The Executioner</option><option value="meteor">The Meteor</option><option value="demo">The Demolitionist</option></select></label>
-          <label>Floor <select id="gtDevFloor"><option value="1">1 · Purge</option><option value="2">2 · Hunt</option><option value="3">3 · Tide</option><option value="4">4 · The Bellwarden</option></select></label>
+          <label>Floor <select id="gtDevFloor"><option value="1">1 · Purge</option><option value="2">2 · Hunt</option><option value="3">3 · Tide</option><option value="4">4 · Purge</option><option value="5">5 · The Bellwarden</option></select></label>
           <label>Oath <select id="gtDevOath"><option value="">None</option><option value="blade">Blade</option><option value="abyss">Abyss</option><option value="marksman">Marksman</option><option value="pyre">Pyre</option><option value="breach">Breach</option><option value="judgement">Judgement</option><option value="rabble">Rabble</option><option value="ruin">Ruin</option><option value="sanctity">Sanctity</option></select></label>
           <label>Fight <select id="gtDevFight"><option value="">The floor's own</option><option value="escape">Deluge (flooding tower)</option><option value="siege">Vigil (dig in and hold)</option></select></label>
           <label>Template <select id="gtDevTpl"><option value="">Random</option><option value="bridge">The Bridge</option><option value="climb">The Climb</option><option value="room">The Keep</option><option value="nave">The Nave</option><option value="colossus">The Colossus</option><option value="open">Open (normal map)</option></select></label>
@@ -1599,7 +1599,7 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
     <h1 class="logo"><img src="assets/branding/grimspire-logo-v4.webp" width="2172" height="724" alt="Grimspire" decoding="async"></h1>
     <p class="result" id="result" hidden></p><div id="lede" hidden></div>
     <nav id="ftMenu" aria-label="Main menu">
-      <button id="goAscent" type="button">The Ascent<span>Four floors, one squad</span></button>
+      <button id="goAscent" type="button">The Ascent<span>Five floors, one squad</span></button>
       <button id="goRematch" type="button" hidden>Rematch<span>Same players, new map</span></button>
       <button id="goCpu" type="button">Skirmish<span>Your squad against one to three machines</span></button>
       <button id="goHot" type="button">Pass and play<span>Two to four players, one device</span></button>
@@ -6825,7 +6825,7 @@ function vgDraw(k){vgBar();
   ctx.restore()}
 // END GRIMSPIRE_VIGIL
 // BEGIN GRIMSPIRE_ASCENT
-/* The Ascent · four floors. The squad gets one action, then Peons move together and one gunner fires.
+/* The Ascent · five floors. The squad gets one action, then Peons move together and one gunner fires.
    Use the shared combat simulation for both sides. Only the Ascent schedules the rush. */
 /* 2.0: what the hooks below do when src/v2/risen.js is empty (its own declarations come later and win) */
 function risenRusher(o){return o.gk==='peon'}function risenFall(){}function risenGuard(){return false}function risenClang(){}function risenBlast(){return 1}function risenCenser(){}function risenFace(){}function risenRush(){}
@@ -6863,7 +6863,7 @@ GT_FIGHTS.escape={type:'escape',name:'Deluge',foes:()=>[],extra:1,
 // siege: dig in, then hold (see VIGIL)
 GT_FIGHTS.siege={type:'siege',name:'Vigil',foes:()=>[],rounds:VIGIL.rounds,
   sub:'Vigil. Dig in, then hold',how:['Dig in, then hold for six turns.']};
-const GT_STAGES=4;
+const GT_STAGES=5;// (27 Dec, Jarred) was 4
 const GT_REWARDS={doc:{name:'Doctrine',col:'#ffd76a'},mod:{name:'Forge',col:'#ff7a3d'},arms:{name:'Arms',col:'#8fb3dc'},rites:{name:'Rites',col:'#a0ff46'},relic:{name:'Relic',col:'#e6d3a0'}};
 const GT_TPLN={bridge:'The Bridge',climb:'The Climb',room:'The Keep',nave:'The Nave',colossus:'The Colossus',open:'Open ground',shaft:'The Shaft'};
 // which statue it is only comes with the floor's seed
@@ -7678,8 +7678,8 @@ const GT_PICKS=[
 const GT_KIT={grapnel:5,jet:2,fab:3};// plus the unlimited ones: Pyre Mortar, Frag Charge, Lancet Rifle, Chainblade, Thunder Fist
 const GT_ARMS=[['scatter',2],['bolter',2],['las',2],['flamer',2],['moth',1],['bell',2],['mine',2],['sun',1],['votive',1],['buster',1],['cutter',3],['warp',1]];
 const GT_WRATH=['lance','nuke','rapture','minigun','cherub','pod'];
-const GT_PLACED=[['arms','arms'],['arms','forge','med'],['forge','arms','med'],['heavy','arms','med']];// crates waiting on each floor
-const GT_MIX=[{arms:65,med:35,heavy:0,forge:0},{arms:50,med:28,heavy:17,forge:5},{arms:45,med:27,heavy:23,forge:5},{arms:40,med:25,heavy:35,forge:0}];// drops by floor (%)
+const GT_PLACED=[['arms','arms'],['arms','forge','med'],['forge','arms','med'],['forge','arms','med'],['heavy','arms','med']];// crates waiting on each floor. One row a floor, GT_STAGES of them (tools/test/floors.py checks)
+const GT_MIX=[{arms:65,med:35,heavy:0,forge:0},{arms:50,med:28,heavy:17,forge:5},{arms:45,med:27,heavy:23,forge:5},{arms:45,med:27,heavy:23,forge:5},{arms:40,med:25,heavy:35,forge:0}];// drops by floor (%)
 function gtCrateType(){const M=GT_MIX[GT.floor-1];let r=Math.random()*100;for(const k of['arms','med','heavy','forge']){if(r<M[k])return k;r-=M[k]}return'arms'}
 function gtPlaceCrates(){const mine=troopers.filter(t=>t.team===GT.me),foes=troopers.filter(t=>t.team===GT.foe),c=[],top=surfTop();
   for(let k=0;k<220;k++){const x=rnd(70,W-70),st=stands(x,60,sump-12).filter(y=>!isSolid(x,y-16)&&!wAt(x,y-4));if(!st.length)continue;const y=st[Math.floor(rnd(0,st.length))];
@@ -7733,7 +7733,7 @@ if(DBG.on||/(^#|&)test\b/.test(location.hash))$('#gtDev').hidden=false;// (24 De
 {const c=$('#gtDevFac');try{c.checked=!!localStorage.getItem('gs2-allfac')}catch(e){}setTimeout(()=>{if(c.checked)FLOW.all=true},0);c.addEventListener('change',()=>{FLOW.all=c.checked;try{c.checked?localStorage.setItem('gs2-allfac','1'):localStorage.removeItem('gs2-allfac')}catch(e){}})}
 $('#gtDevGo').addEventListener('click',()=>{initAudio();const b=$('#gtDevBuild').value,f=+$('#gtDevFloor').value;GT_DEV.group=$('#gtDevGroup').checked;GT_DEV.tpl=$('#gtDevTpl').value||null;GT_DEV.oath=$('#gtDevOath').value||null;GT_DEV.fight=$('#gtDevFight').value||null;gtStartTest(b,f)});
 $('#gtDevGroup').addEventListener('change',e=>{GT_DEV.group=e.target.checked});
-function gtStartTest(build,floor){gtStart(true);GT.floor=floor||1;GT.plan=[gtRoute(1,'purge','doc'),gtRoute(2,'hunt','mod'),gtRoute(3,'tide','doc'),gtRoute(4,'boss',null)];const B=GT_BUILDS[build];
+function gtStartTest(build,floor){gtStart(true);GT.floor=floor||1;GT.plan=[gtRoute(1,'purge','doc'),gtRoute(2,'hunt','mod'),gtRoute(3,'tide','doc'),gtRoute(4,'purge','mod'),gtRoute(5,'boss',null)];const B=GT_BUILDS[build];
   if(B){GT.mods=JSON.parse(JSON.stringify(B.mods));for(const st of['mortar','frag','rail'])GT.mods[st]=GT.mods[st]||[];GT.docs=B.docs.slice();for(const id in B.inv)gtAdd(id,B.inv[id]);GT.build=build}
   if(GT_DEV.fight)GT.plan[GT.floor-1]=gtRoute(GT.floor,GT_DEV.fight,'mod');
   if(GT_DEV.oath)gtTakeOath(GT_DEV.oath);
@@ -7755,7 +7755,7 @@ function gtNear(a,taken){for(let k=0;k<80;k++){const x=a.x+rnd(-70,70);for(let y
    Effigies are dealt to roles with some randomness, and the generator's dressing, crates and the destructible stone
    leave other ways in. 'open' is the normal generator with grouped placement. */
 const GT_TPLS={bridge:1,climb:1,room:1,open:1,nave:1,colossus:1.1};// weights per floor
-const GT_TPL_FLOOR=['open',null,null,null];// set a template per floor to force it
+const GT_TPL_FLOOR=['open',null,null,null,null];// set a template per floor to force it
 // (21 Dec) Random with rules: never the same template twice in a row, a named template at most twice a run, the two roads
 // offered always differ, and some fights lean to the ground that suits them (the Tide to the Climb).
 const GT_TPL_LEAN={siege:{climb:0,room:1.6,bridge:1.4,nave:0,colossus:0},tide:{climb:2.5,room:.5,colossus:1.6},hunt:{bridge:1.5,room:1.5,nave:2},boss:{climb:1.3,bridge:1.3,room:0,nave:2.6,colossus:0}};
@@ -7811,7 +7811,7 @@ function gtReward(kind,then,extra=0,note=''){const pick=[],R=GT_REWARDS[kind]||G
   gtChoose(`Floor ${GT.floor} cleared · ${R.name}`,(note?note+'\n':'')+GT.roster.map(r=>r.name+' '+r.hp).join('   '),pick,then)}
 function gtRoutes(){const st=GT.floor+1;
   if(st>=GT_STAGES){const r=gtRoute(st,'boss',null);gtSpire(st,[{r,go:()=>{GT.plan[st-1]=r;GT.floor=st}}]);return}
-  const types=gtRoll(['purge','hunt','tide','escape'],2),rws=gtRoll(Object.keys(GT_REWARDS).filter(k=>k!=='relic'||relAny()),2);
+  /* never what you've just done, now there are three of these in a row (27 Dec) */const types=gtRoll(['purge','hunt','tide','escape'].filter(k=>k!==gtL().type),2),rws=gtRoll(Object.keys(GT_REWARDS).filter(k=>k!=='relic'||relAny()),2);
   const seen=[],opts=types.map((ty,i)=>{const r=gtRoute(st,ty,rws[i],seen);seen.push(r.tpl);return{r,go:()=>{GT.plan[st-1]=r;GT.floor=st}}});
   gtSpire(st,opts)}
 // (21 Dec, Jarred) the way up is a stained-glass window: the floors you've won are lit medallions up a lancet, the
@@ -9610,10 +9610,12 @@ GT_FOES.prior.more={bh:33,bw:2};
 /* Who turns up. HP and one rush's worth of melee, against 1.0 in brackets:
    Purge 1: 260 HP, 48 + one censer (270, 60) · Purge 2: 320, 46 (300, 48) · Purge 3: 310, 34 + censer (300, 48)
    Hunt 2: 320, 22 (300, 24) · Hunt 3: 310, 10 + censer (300, 24) · Tide 2: 210, 34 (190, 36) · Tide 3: 200, 22 + censer (190, 36) · Boss escort: 170, 22 (150, 24) */
-GT_FIGHTS.purge.foes=st=>st<=1?['peon','acolyte','peon','peon','thurifer','peon']:st===2?['peon','acolyte','pavise','peon','acolyte','pontifex']:['peon','acolyte','pavise','pontifex','acolyte','thurifer'];
-GT_FIGHTS.hunt.foes=st=>st<=2?['prior','peon','acolyte','pavise']:['prior','thurifer','acolyte','pavise'];
+// floor 4 is floor 3 with one more Peon (27 Dec, when the climb went to five floors)
+const fourth=(st,F)=>st>=4?F.concat('peon'):F;
+GT_FIGHTS.purge.foes=st=>fourth(st,st<=1?['peon','acolyte','peon','peon','thurifer','peon']:st===2?['peon','acolyte','pavise','peon','acolyte','pontifex']:['peon','acolyte','pavise','pontifex','acolyte','thurifer']);
+GT_FIGHTS.hunt.foes=st=>fourth(st,st<=2?['prior','peon','acolyte','pavise']:['prior','thurifer','acolyte','pavise']);
 GT_FIGHTS.hunt.waves={every:2,foes:[['peon','peon'],['thurifer','pontifex'],['pavise','peon']]};
-GT_FIGHTS.tide.foes=st=>st<=2?['peon','acolyte','pavise','pontifex']:['pontifex','acolyte','pavise','thurifer'];
+GT_FIGHTS.tide.foes=st=>fourth(st,st<=2?['peon','acolyte','pavise','pontifex']:['pontifex','acolyte','pavise','thurifer']);
 GT_FIGHTS.tide.waves={every:2,foes:[['peon','acolyte'],['thurifer','acolyte']]};
 GT_FIGHTS.boss.foes=()=>['warden','peon','pavise','acolyte'];
 const GT_CENSER=Object.assign({},WP.frag,{id:'gtcenser',name:'Censer',r:RISEN.thurifer.r,dmg:RISEN.thurifer.dmg});
@@ -11166,9 +11168,9 @@ const FT={cv:null,g:null,S:null,t0:0,n:0,cam:0,px:0,tx:0,last:-1e9,key:'',stale:
 const ftCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function ftSize(){const cw=innerWidth,ch=innerHeight,dpr=window.devicePixelRatio||1,port=ch>cw*1.05,want=port?Math.max(cw/300,Math.min(cw/255,ch/500)):Math.max(ch/384,1.25),k=Math.max(1,Math.round(want*dpr)),W=Math.ceil(cw*dpr/k),H=Math.ceil(ch*dpr/k);return{W,H,k:k/dpr,port}}
 function ftBuild(){const z=ftSize(),r=v2Run(),key=[z.W,z.H,z.k].join();if(FT.S&&key===FT.key&&!FT.stale)return;
-  const same=FT.S&&key===FT.key;FT.key=key;FT.stale=false;const cv=FT.cv||(FT.cv=$('#ftCv'));cv.width=z.W;cv.height=z.H;cv.style.width=z.W*z.k+'px';cv.style.height=z.H*z.k+'px';FT.g=cv.getContext('2d',{alpha:false});FT.k=z.k;
+  /* the spire has four tiers however many floors the climb has, and anybody who's been to the top has lit all of it */const tiers=r.wins?4:Math.ceil((r.best||0)*4/GT_STAGES-.001);const same=FT.S&&key===FT.key;FT.key=key;FT.stale=false;const cv=FT.cv||(FT.cv=$('#ftCv'));cv.width=z.W;cv.height=z.H;cv.style.width=z.W*z.k+'px';cv.style.height=z.H*z.k+'px';FT.g=cv.getContext('2d',{alpha:false});FT.k=z.k;
   const art=c=>{try{return typeof labArt!=='undefined'&&labArt.has(c)?labArt.get(c).frames[0].body:null}catch(e){return null}};
-  FT.S=ftScene(z.W,z.H,z.port?{port:true,hz:.5,shore:Math.round(z.H*.11),ceil:Math.round(z.H*.15),hy:30,best:r.best,graves:r.graves,art,ex:1240,still:false}:{best:r.best,graves:r.graves,art,ex:1240,still:false});
+  FT.S=ftScene(z.W,z.H,z.port?{port:true,hz:.5,shore:Math.round(z.H*.11),ceil:Math.round(z.H*.15),hy:30,best:tiers,graves:r.graves,art,ex:1240,still:false}:{best:tiers,graves:r.graves,art,ex:1240,still:false});
   if(!same)FT.S.sh=-1;
   const G=FT.S.graves.filter(e=>e.n);cv.setAttribute('aria-label','The Spire at night, over black water.'+(G.length?' Graves on the shore: '+G.map(e=>e.n).join(', ')+'.':''));}
 // one frame of the title. Returns false while the world should still draw underneath
@@ -11322,7 +11324,7 @@ const foeName=id=>(GT_FOES[id]||{}).name||id;
 function foeWhere(id){const out=[];for(const k of['purge','hunt','tide','boss']){const F=GT_FIGHTS[k];if(!F)continue;let on=!!(F.waves&&F.waves.foes.flat().includes(id));for(let s=1;s<=GT_STAGES;s++)on=on||F.foes(s).includes(id);if(on)out.push(k==='boss'?'the last floor':F.name)}const s=out.join(', ');return s&&s[0].toUpperCase()+s.slice(1)}
 /* ---- what you've met ---- */
 function foeRec(){const o=v2Run();if(!o.foes){o.foes={};// runs from before this existed: whoever stands on the floors you've already reached
-    const add=(n,L)=>{if((o.best||0)>=n)for(const k of L)o.foes[k]={n:0,seen:1}};add(1,['peon','acolyte','thurifer']);add(2,['prior','pavise','pontifex']);add(4,['warden'])}return o}
+    const add=(n,L)=>{if((o.best||0)>=n)for(const k of L)o.foes[k]={n:0,seen:1}};add(1,['peon','acolyte','thurifer']);add(2,['prior','pavise','pontifex']);add(GT_STAGES,['warden'])}return o}
 function foeMeet(ids){if(!GT||GT.test)return;const o=foeRec();let ch=0;for(const k of new Set(ids))if(FOES.some(f=>f.id===k)&&!o.foes[k]){o.foes[k]={n:0,seen:0};ch=1}if(ch)v2RunSave(o)}
 function foeDown(t){if(!GT||GT.test||!t.gk&&!t.warden)return;const k=t.warden?'warden':t.gk,o=foeRec(),r=o.foes[k]||(o.foes[k]={n:0,seen:0});r.n=(r.n||0)+1;v2RunSave(o)}
 /* ---- their picture ---- the game's own puppets, one art pixel to one, lifted out of the dark they're drawn for */
@@ -13087,7 +13089,7 @@ const V2_BLEEDS={
   eclipse:{sky:['#010000','#060102','#3c0a08'],skyK:[.14,.45],glow:'#7a1c0c',glowK:.9,moonHi:'#160304',moonLo:'#040001',corona:[1.5,.16,.06],cloudD:'#030001',cloudL:'#a02c14',stars:.8,aurora:0,
     stone:['#2c0808','#0e0304','#030102'],mist:['#6a180e','#30090a','#100405'],sea:'#080102',light:'#ff8a54',lightK:.7,edge:'#36282a',dynRim:'#7a3e26',waterMist:'#3a100c',lane:.6,shaft:.22}
 };
-const V2_FLOORS=[['vesper'],['storm','ashfall'],['choirlight','bloodmoon'],['abovecloud']];// the Ascent: dusk at the water, weather, omens, out above it all
+const V2_FLOORS=[['vesper'],['storm','ashfall'],['choirlight'],['bloodmoon'],['abovecloud']];// the Ascent: dusk at the water, weather, omens, out above it all
 
 /* ---- which night is it ---- */
 function v2MoodForced(){const m=location.hash.match(/(?:^#|&)mood=([a-z ]+)/i);const a=(m&&m[1].toLowerCase())||V2.mood;return a&&V2_MOODS[a]?a:null}
@@ -14072,7 +14074,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=220;// bump on every release that changes the sim
+const GV=221;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

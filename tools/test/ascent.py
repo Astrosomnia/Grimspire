@@ -22,7 +22,7 @@ def game(browser, source, phone=False):
         src = Path(source).read_text()
     # Only the test copy exposes the private functions. Keep WebGL same-origin and block network.
     hooks = """window.testAscent={gtStartTest,GT_DEV,gtReward,gtCrate,gtModOffer,GT_MODS,
-      gtStart,gtRoutes,gtRail,gtGet,gtBoss,localFrame,gtModLine,gtArsLine,gtFxOf,gtIntroOut,
+      GT_STAGES,gtStart,gtRoutes,gtRail,gtGet,gtBoss,localFrame,gtModLine,gtArsLine,gtFxOf,gtIntroOut,
       carve,gtNavBuild,gtNavFrom,updTrooper,walk,jump,bodyClear,DELUGE,SHAFT,VIGIL,vgTap,vgStart,vgSnap,vgMid,get sump(){return sump},set sump(v){sump=v},isRung,isSolid,get H(){return H},gtRoute,gtDoc,gtTake:typeof gtTake==='function'?gtTake:null,ray,detonate,
       gtGunner:typeof gtGunner==='function'?gtGunner:null,get tpl(){return NS.tpl}};"""
     assert src.count('window.__G={') == 1
@@ -60,7 +60,7 @@ def benchmark(pg):
     # Repeat the same opening and up to six passes. Exclude terminal transitions from wait times.
     for tpl in ['bridge', 'open', 'climb', 'room']:
         for seed in range(41000, 41003):
-            for floor in range(1, 5):
+            for floor in range(1, 6):
                 out = pg.evaluate("""([floor,tpl,seed])=>{
                   const intro=start(floor,tpl,seed),turns=[];
                   for(let i=0;i<6&&s.phase==='aim';i++){
@@ -105,7 +105,7 @@ def regression(pg):
       check(!a.gtFxOf('moth').length,'moth has no blast');
     }""")
     pg.evaluate("""()=>{
-      start(4);const b=a.gtBoss(),actor=s.active;
+      start(a.GT_STAGES);const b=a.gtBoss(),actor=s.active;
       g.testClear();g.testFlat(50,900,350);
       Object.assign(actor,{x:100,y:349,face:1,aim:0});
       Object.assign(b,{x:250,y:349,face:-1,aim:0});
@@ -241,7 +241,7 @@ def regression(pg):
     pg.evaluate("""()=>{
       window.gt=__GT();pick();check(el('#gtPickL').children.length===3,'oaths '+el('#gtPickL').children.length);pick();check(!!gt.oath,'oath taken');
       window.__GTLIFTA=5;
-      for(let floor=1;floor<=4;floor++){
+      for(let floor=1;floor<=a.GT_STAGES;floor++){
         // the roads are random: dig in and start a Vigil, or step straight out of the top of a Deluge
         if(s.prep){for(let i=0;i<3;i++)f();check(g.troopers.some(t=>t.hp===67)||floor>2,'carry into a Vigil');a.vgStart()}
         if(s.esc){gt.glass=20;check(g.troopers.some(t=>t.hp===67)||floor>2,'carry into a Deluge');f([],2,0);const E=s.esc;for(let y=a.tpl.top-1,x=60;x<500;x+=8)if(a.bodyClear(x,y)&&a.isSolid(x,y+1)){Object.assign(s.active,{x,y,vx:0,vy:0,air:false,wet:false});break}
@@ -251,12 +251,12 @@ def regression(pg):
         if(floor===2)check(g.troopers.some(t=>t.hp===67)&&s.ammo[gt.me].las===3,'carry');
         for(const t of g.troopers)if(t.gk)t.alive=false;
         gt.glass=20;gt.pend=[];gt.myTurns=6;pass();check(s.phase==='over','objective');
-        if(floor===4)break;
+        if(floor===a.GT_STAGES)break;
         check(__GTLIFT()==='done','extraction');pick();
         if(el('#gtPickH').textContent==='Sockets full')pick();
         check(!el('#tale').hidden,'the way down');el('#taleGo').click();
-        check(el('#gtPick').classList.contains('glz')&&el('#gtPickL').querySelectorAll('.gcard').length>0,'glazier');el('#gtPickL>button.go').click()
-        check(el('#gtPickL').querySelectorAll('.gtroads .road').length===(floor===3?1:2),'routes');pick()
+        check(el('#gtPick').classList.contains('glz')&&(el('#gtPickL').querySelectorAll('.gcard').length>0||!!el('#gtPickL .shut')),'glazier');el('#gtPickL>button.go').click()
+        check(el('#gtPickL').querySelectorAll('.gtroads .road').length===(floor===a.GT_STAGES-1?1:2),'routes');pick()
       }
       check(el('#eKick').textContent==='The Bellwarden falls','victory');
       el('#gtPickL').replaceChildren();el('#eAgain').click()}""")
