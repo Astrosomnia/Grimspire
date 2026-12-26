@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · Claude · The way down: Jarred's words, over just the rain (live)
+
+- **Jarred** rewrote the first meeting as three short stanzas and wants it over the rain alone: his workshop no longer fades up behind the text, there or on later visits. The faint cloud that was there from the start stays.
+- Each line now waits for as long as the one before takes to read. Words and looks only, GV stays 218.
+
+---
+
 ## 2026-12-26 · Claude · Meeting the Glazier, results about people, and ChatGPT's playtest fixes (GV 218, live)
 
 **Jarred, of the first shop:** "rather than this just popping up apropos of nothing, let's do a bit of a text narrative... couple of lines that fade in, over a dark background image." And: "I had 21 shards, without knowing why or what they were."

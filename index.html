@@ -1171,19 +1171,17 @@ body #gtPick.glz #gtPickL>button.go{margin-top:12px;width:100%;position:sticky;b
 /* the tale: a few lines over the clouds and the rain (tale.js) */
 #tale{z-index:9;background:#04050a;padding:24px;overflow:hidden auto;cursor:pointer;transition:opacity .55s}#tale[hidden]{display:none}
 #tale.out{opacity:0;pointer-events:none}
-#tale>:is(.tsky,.troom,canvas){position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#tale .tsky{inset:-12% -20%;width:140%;height:124%;background:url(assets/bg/clouds.webp) 30% 20%/cover no-repeat;filter:grayscale(1) brightness(.8);opacity:.3;animation:tsky 70s linear infinite alternate;transition:opacity 2.4s}
+#tale>:is(.tsky,canvas){position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#tale .tsky{inset:-12% -20%;width:140%;height:124%;background:url(assets/bg/clouds.webp) 30% 20%/cover no-repeat;filter:grayscale(1) brightness(.8);opacity:.3;animation:tsky 70s linear infinite alternate}
 @keyframes tsky{to{transform:translateX(9%)}}
-#tale .troom{background:url(assets/glass/glazier.webp) 45% 40%/cover no-repeat;opacity:0;transition:opacity 2.4s;-webkit-mask:radial-gradient(ellipse at 50% 46%,#000 20%,transparent 78%);mask:radial-gradient(ellipse at 50% 46%,#000 20%,transparent 78%)}
-#tale.lamp .troom{opacity:.24}#tale.lamp .tsky{opacity:.12}
 #tale canvas{image-rendering:pixelated}
 #tale .tbox{position:relative;display:grid;gap:clamp(26px,5vh,48px);justify-items:center;width:min(100%,680px);text-align:center}
-#taleL{display:grid;gap:clamp(16px,3vh,28px)}
+#taleL{display:grid;gap:6px}
 #taleL p{margin:0;font:400 clamp(19px,1.1vw + 13px,27px)/1.5 var(--rd);color:#e6e4de;opacity:0;transition:opacity 1.3s;text-wrap:balance;text-shadow:0 0 14px #04050a,0 0 4px #04050a}
-#taleL p.in{opacity:1}#taleL p.in.was{opacity:.5}#taleL b{font-weight:700}
+#taleL p.new{margin-top:clamp(20px,3.6vh,34px)}#taleL p.in{opacity:1}#taleL p.in.was{opacity:.5}#taleL b{font-weight:700}
 #tale .go{text-align:center;min-width:min(280px,80vw);opacity:0;visibility:hidden;transition:opacity .8s .9s}#tale.done .go{opacity:1;visibility:visible}#tale.one .go{display:none}
 @media (min-width:2000px) and (min-height:1250px){#tale .tbox{zoom:1.5}}
-@media (max-height:480px){#tale{padding:12px 24px}#taleL{gap:8px}#taleL p{font-size:16px;line-height:1.35}#tale .tbox{gap:10px;width:min(100%,760px)}#tale .go{font-size:24px;min-height:0;padding-block:3px 6px}}
+@media (max-height:480px){#tale{padding:12px 24px}#taleL{gap:2px}#taleL p{font-size:16px;line-height:1.35}#taleL p.new{margin-top:10px}#tale .tbox{gap:10px;width:min(100%,760px)}#tale .go{font-size:24px;min-height:0;padding-block:3px 6px}}
 
 /* the end of a climb: who, then the Window, then the numbers */
 #relM{z-index:8}/* it opens from here too */
@@ -1585,7 +1583,7 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
 <!-- END V2HTML:run -->
 <!-- BEGIN V2HTML:tale -->
 <div class="modal" id="tale" role="dialog" aria-modal="true" hidden>
-  <div class="tsky" aria-hidden="true"></div><div class="troom" aria-hidden="true"></div><canvas id="taleR" aria-hidden="true"></canvas>
+  <div class="tsky" aria-hidden="true"></div><canvas id="taleR" aria-hidden="true"></canvas>
   <div class="tbox"><div id="taleL" aria-live="polite"></div><button class="go" id="taleGo" type="button">Go below</button></div>
 </div>
 <!-- END V2HTML:tale -->
@@ -14749,14 +14747,16 @@ function winShow(){const L=$('#winL'),ids=GLZ_ART,n=ids.filter(glzBought).length
 // END V2:glazier
 // BEGIN V2:tale
 /* ==== THE TALE ==== (26 Dec, Jarred: "rather than this just popping up apropos of nothing... couple of lines that fade in, over a dark background")
-   A few lines over the clouds and the rain, then whatever comes next. Two uses:
+   A few lines over the rain and nothing else (Jarred: "no image fading in"), then whatever comes next. Two uses:
      tale()     going down to the Glazier. The first time it says what the glass is; after that it's one line about who came back
      taleEnd()  the end of a climb, told by who fell, what they carried and who's in the Great Window for good
    Looks and words only. EVERY LINE IS IN TALE; a word in {braces} is filled in, and a [colour] is said in its own glass. */
-const TALE={gap:2.3,one:2.6,fade:.55,guard:.25,
-  first:['The Ark is quiet between floors. Rain on the hull. {bunk}',
+const TALE={gap:.9,ch:.022,one:2.6,fade:.55,guard:.25,
+  /* Jarred's words, 26 Dec. A line starting with | begins a new stanza */
+  first:['The Ark is quiet between floors.',
+    '|Rain on the hull. {bunk}',
     'The window lit up while you fought. You came back with as much of the glass as you could carry.',
-    'Below deck, an old man is putting people back together. One face at a time, out of broken glass.',
+    '|Below deck, an old man works by lamplight, piecing together faces from shards.',
     'He is always short of [hue]. You have [hue].'],
   none:'He is always short of colour. So are you.',
   odd:'You\u2019ve brought him [hue]. He has nobody in [hue].',
@@ -14770,12 +14770,12 @@ const taleAnd=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.leng
 const taleThe=id=>PANES[id].n.replace(/^The /,'the ');
 const taleSay=(e,t,hue)=>{for(const p of t.split(/(\[hue\])/))if(p==='[hue]'){const b=glzEl('b','',GLZN[hue]);b.style.color=V2.C[hue];e.append(b)}else if(p)e.append(p);return e};
 function taleStop(){TL.to.forEach(clearTimeout);TL.to=[];cancelAnimationFrame(TL.raf);TL.then=null;const T=$('#tale');T.hidden=true;T.className='modal'}
-/* lines: text. o.hue: the colour [hue] stands for. o.room: which line his lamp comes up on. o.auto: seconds, then it moves on by itself; otherwise there's a button */
+/* lines: text. The next one waits gap seconds and ch more for every letter of the one before. o.hue: the colour [hue] stands for. o.clink: the line that sounds like glass. o.auto: seconds, then it moves on by itself; otherwise there's a button */
 function tale(lines,o,then){taleStop();const T=$('#tale'),L=$('#taleL'),go=$('#taleGo'),calm=ftCalm();TL.then=then;TL.n=0;TL.at=performance.now();T.classList.toggle('one',!!o.auto);T.setAttribute('aria-label','The Ark');
-  L.replaceChildren(...lines.map(t=>taleSay(glzEl('p'),t,o.hue)));go.textContent=TALE.go;T.hidden=false;T.scrollTop=0;taleRain();
-  const P=[...L.children],show=()=>{if(TL.n>=P.length)return;P.forEach((p,i)=>p.classList.toggle('was',i<TL.n&&TL.n<P.length));P[TL.n].classList.add('in');if(TL.n===o.room)T.classList.add('lamp');if(TL.n===o.clink)pnClink();TL.n++;if(TL.n===P.length){P.forEach(p=>p.classList.remove('was'));T.classList.add('done');if(!coarse&&!o.auto)go.focus({preventScroll:true});if(o.auto)TL.to.push(setTimeout(taleGo,o.auto*1000))}};
+  L.replaceChildren(...lines.map(t=>taleSay(glzEl('p',t[0]==='|'?'new':''),t.replace(/^\|/,''),o.hue)));go.textContent=TALE.go;T.hidden=false;T.scrollTop=0;taleRain();
+  const P=[...L.children],show=()=>{if(TL.n>=P.length)return;P.forEach((p,i)=>p.classList.toggle('was',i<TL.n&&TL.n<P.length));P[TL.n].classList.add('in');if(TL.n===o.clink)pnClink();TL.n++;if(TL.n===P.length){P.forEach(p=>p.classList.remove('was'));T.classList.add('done');if(!coarse&&!o.auto)go.focus({preventScroll:true});if(o.auto)TL.to.push(setTimeout(taleGo,o.auto*1000))}};
   TL.all=()=>{TL.to.forEach(clearTimeout);TL.to=[];while(TL.n<P.length)show()};
-  if(calm)TL.all();else P.forEach((p,i)=>TL.to.push(setTimeout(show,(.5+i*TALE.gap)*1000)))}
+  if(calm)TL.all();else{let at=.5;for(const p of P){TL.to.push(setTimeout(show,at*1000));at+=TALE.gap+p.textContent.length*TALE.ch}}}
 function taleGo(){const T=$('#tale'),f=TL.then;if(T.hidden||!f)return;TL.then=null;TL.to.forEach(clearTimeout);T.classList.add('out');f();TL.to=[setTimeout(taleStop,ftCalm()?0:TALE.fade*1000)]}
 // a tap brings up the rest; the next one goes. On the one-line version a tap just goes
 $('#tale').addEventListener('click',e=>{if(!TL.then)return;if(e.target.id==='taleGo'){taleGo();return}if(performance.now()-TL.at<TALE.guard*1000)return;TL.at=performance.now();if($('#tale').classList.contains('one'))taleGo();else if(TL.n<$('#taleL').children.length)TL.all()});
@@ -14785,8 +14785,8 @@ function taleRain(){const c=$('#taleR'),k=3,w=c.width=Math.ceil(innerWidth/k),h=
   const draw=t=>{if($('#tale').hidden)return;const d=last?Math.min(.05,(t-last)/1000):0;last=t;g.clearRect(0,0,w,h);for(const r of R){r[1]+=d*h*(.7+r[2]*.9);r[0]-=d*h*.1;if(r[1]>h){r[1]=-14;r[0]=Math.random()*w*1.1}g.fillStyle=`rgba(190,205,228,${(.07+.13*r[2]).toFixed(2)})`;g.fillRect(r[0]|0,r[1]|0,1,Math.ceil(9*r[2]));g.fillRect((r[0]|0)-1,(r[1]|0)+Math.ceil(9*r[2]),1,Math.ceil(5*r[2]))}if(!ftCalm())TL.raf=requestAnimationFrame(draw)};TL.raf=requestAnimationFrame(draw)}
 /* what's said on the way down. seen: the names that came down last time */
 function taleGlazier(first,then){const now=GT.roster.map(r=>r.name),gone=(GT.fell||[]).filter(f=>f.f===GT.floor&&!now.includes(f.n)).map(f=>f.n),B=GT.bench.find(b=>(GT.hue||{})[PANES[b.id].c]&&!b.sold),pick=a=>a[Math.random()*a.length|0];
-  if(first){const L=TALE.first.map(t=>t.replace('{bunk}',gone.length?TALE.bunk(gone):TALE.whole));if(GT.scrap||!B)L[3]=GT.scrapHad?TALE.odd:TALE.none;tale(L,{hue:GT.scrapHad||B&&PANES[B.id].c,room:2,clink:1},then);return}
-  const all=now.length===4,line=now.length===1&&gone.length?TALE.alone(now[0]):gone.length?TALE.bunk(gone):GT.floor===GT_STAGES-1?TALE.last:pick(all?TALE.back:TALE.back.slice(0,3));tale([line],{auto:TALE.one,room:0},then)}
+  if(first){const L=TALE.first.map(t=>t.replace('{bunk}',gone.length?TALE.bunk(gone):TALE.whole));if(GT.scrap||!B)L[4]=GT.scrapHad?TALE.odd:TALE.none;tale(L,{hue:GT.scrapHad||B&&PANES[B.id].c,clink:2},then);return}
+  const all=now.length===4,line=now.length===1&&gone.length?TALE.alone(now[0]):gone.length?TALE.bunk(gone):GT.floor===GT_STAGES-1?TALE.last:pick(all?TALE.back:TALE.back.slice(0,3));tale([line],{auto:TALE.one},then)}
 
 /* ---- the end of a climb ---- */
 const TALEND={road:{purge:'Purge',hunt:'Hunt',tide:'Tide',siege:'Vigil',escape:'Deluge',boss:'the Bellwarden'},
