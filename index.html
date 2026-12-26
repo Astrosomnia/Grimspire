@@ -591,11 +591,17 @@ button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 .go.alt:hover{border-image-source:var(--v2-plateHi);color:#fff}
 /* factions and choices: a pane of that colour, lit when chosen */
 .facs{gap:8px}
-.fac{position:relative;border:8px solid transparent;border-image:var(--v2-plate) 28 fill/14px stretch;image-rendering:pixelated;background:none;padding:3px 6px 6px;gap:4px;align-content:start}
-.fac b{font:400 26px/1 var(--gs);text-shadow:none}.fac span{font:400 13px/1.3 var(--rd);color:#b6bdca}
-.fac:hover{border-image-source:var(--v2-plateHi)}
-.fac[aria-pressed="true"]{border-image-source:var(--v2-glass);background:var(--v2-lead) 0 0/32px 48px,var(--fc);background-clip:padding-box,border-box;box-shadow:none;border-color:transparent;color:#0a0508}
-.fac[aria-pressed="true"] span{color:#0a0508;font-weight:600}
+/* the squads' windows (27 Dec, Jarred's art: art/glass/factions.py). Lit is chosen, unlit isn't */
+.fwin{display:block;aspect-ratio:5/8;background:url(assets/glass/factions-1.webp) calc(var(--i)*100%/3) 0/400% 100% no-repeat;image-rendering:auto}
+.facs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fac{border:0;background:none;box-shadow:none;padding:4px 0 6px;gap:7px;justify-items:center;align-content:start;text-align:center}
+.fac .fwin{width:min(100%,96px);filter:saturate(.45) brightness(.42)}
+.fac b{font:400 21px/1 var(--gs);text-shadow:none;color:#98a1b2;white-space:nowrap}
+.fac:hover .fwin{filter:saturate(.8) brightness(.72)}
+.fac[aria-pressed="true"]{background:none;box-shadow:none}.fac[aria-pressed="true"] b{color:var(--fc)}
+.fac[aria-pressed="true"] .fwin{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--fc) 50%,transparent))}
+.facd{grid-column:1/-1;margin:0;min-height:1.3em;font:400 14px/1.3 var(--rd);color:#c3cad6;text-align:center}
+@media (max-width:420px){.fac b{font-size:18px}}
 .seg{gap:8px}
 .seg button,.kslot{font:600 14px/1 var(--rd);letter-spacing:0;text-transform:none;color:#d5d8e2;border:6px solid transparent;border-image:var(--v2-plate) 28 fill/14px stretch;image-rendering:pixelated;background:none;padding:9px 8px;min-height:44px}
 .seg button:hover,.kslot:hover{border-image-source:var(--v2-plateHi)}
@@ -1030,6 +1036,10 @@ body #gtPickL .gtopt.v2card[data-kind]:not(.faccard)::after{content:attr(data-kn
 @media (max-width:759px),(max-height:599px){body #gtPickL .gtopt.v2card[data-kind]:not(.faccard)::after{left:auto;right:0;top:0;height:18px;line-height:18px;padding:0 8px;font-size:11px}body #gtPickL .v2card .gtn{padding-right:64px}body #gtPickL .faccard .gtn{padding-right:0}}
 @media (min-width:760px) and (min-height:600px){body #gtPickL .gtopt.v2card[data-kind]:not(.faccard){padding-top:30px}}
 /* faction cards */
+.faccard .v2pic{position:relative}.faccard .fwin{width:88px}.faccard:not(.shut) .fwin{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--gc) 30%,transparent))}
+.faccard.shut .fwin{filter:grayscale(1) brightness(.3)}.v2card .v2pic canvas.flock{position:absolute;left:50%;top:50%;width:32px!important;height:40px!important;transform:translate(-50%,-50%)}
+@media (min-width:760px) and (min-height:600px){.faccard .fwin{width:auto;height:clamp(230px,38vh,340px)}.v2card .v2pic canvas.flock{width:48px!important;height:60px!important}}
+@media (min-width:640px) and (max-height:599px){.faccard .fwin{width:56px}}
 .faccard .fdesc{display:grid;gap:9px;text-align:left}.faccard .fdesc>span{display:block}.faccard .fdesc small{display:inline;font:600 12px/1.3 var(--rd);color:#98a1b2;margin-right:7px}.faccard .fdesc b{display:inline;font:600 14px/1.3 var(--rd);color:var(--gc)}.faccard .fdesc b:not(:empty)::after{content:'. '}
 .faccard.shut .gtn,.faccard.shut .fdesc b{color:#8a93a6!important}.faccard.shut .fdesc{color:#98a1b2}.faccard .gtn{color:var(--gc)!important}
 .faccard.no{animation:facNo .3s steps(6)}@keyframes facNo{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
@@ -6385,8 +6395,9 @@ const PREF=(()=>{try{return JSON.parse(localStorage.getItem('gs-setup')||'null')
 function savePref(){try{localStorage.setItem('gs-setup',JSON.stringify(PREF))}catch(e){}}
 // faction chips: single pick (your squad) or multi pick (who plays, pass-and-play)
 function facChips(el,multi,sel,onChange,taken){el.innerHTML='';TEAM.forEach((T,f)=>{const b=document.createElement('button');b.type='button';b.className='fac';b.style.setProperty('--fc',T.col);
-    b.innerHTML=`<b>${T.name}</b><span>${FACDESC[f]}</span>`;b.setAttribute('aria-pressed',String(sel.includes(f)));b.disabled=!!(taken&&taken.includes(f));
-    b.addEventListener('click',()=>{if(multi){const i=sel.indexOf(f);if(i>=0){if(sel.length>2)sel.splice(i,1)}else sel.push(f)}else sel.splice(0,sel.length,f);facChips(el,multi,sel,onChange,taken);onChange&&onChange()});el.append(b)})}
+    b.innerHTML=`<i class="fwin" style="--i:${f}" aria-hidden="true"></i><b>${T.name}</b>`;b.title=FACDESC[f];b.setAttribute('aria-pressed',String(sel.includes(f)));b.disabled=!!(taken&&taken.includes(f));
+    b.addEventListener('click',()=>{if(multi){const i=sel.indexOf(f);if(i>=0){if(sel.length>2)sel.splice(i,1)}else sel.push(f)}else sel.splice(0,sel.length,f);facChips(el,multi,sel,onChange,taken);onChange&&onChange()});el.append(b)});
+  if(!multi){const p=document.createElement('p');p.className='facd';p.textContent=FACDESC[sel[0]];el.append(p)}}
 function segBtns(el,vals,cur,onPick,label){el.innerHTML='';for(const v of vals){const b=document.createElement('button');b.type='button';b.textContent=label?label(v):v;b.setAttribute('aria-pressed',String(v===cur));b.addEventListener('click',()=>onPick(v));el.append(b)}}
 const SU={mode:'cpu',me:[0],hot:[0,1],cnt:1,rules:'ffa',diff:'inquisitor'};Object.assign(SU,PREF.su||{});
 function drawSetup(){const cpu=SU.mode==='cpu';$('#sTitle').textContent=cpu?'Skirmish':'Pass and play';
@@ -12901,7 +12912,7 @@ function flowStart(){const t=S.phase==='title'&&!$('#ov').hidden&&!ftCalm();flow
 function flowOut(){$('#gtPick').hidden=true;flowDive(0);const b=$('#goAscent');if(b)b.focus({preventScroll:true})}
 function flowFactions(){if(!GT)return;const o=relRec(),L=$('#gtPickL');$('#gtPickH').textContent='Choose your squad';$('#gtPickTxt').hidden=true;
   L.replaceChildren(...TEAM.map((T,i)=>{const open=facOpen(i),b=document.createElement('button');b.type='button';b.className='go alt gtopt v2card faccard'+(open?'':' shut');b.style.setProperty('--gc',T.col);b.setAttribute('aria-disabled',String(!open));
-    const pic=document.createElement('span');pic.className='v2pic';pic.setAttribute('aria-hidden','true');const big=v2Tall(),c=flowFacWin(i,open,big?104:44,big?(innerHeight<800?112:140):60);c.style.width=c.width*2+'px';c.style.height=c.height*2+'px';pic.append(c);
+    const pic=document.createElement('span');pic.className='v2pic';pic.setAttribute('aria-hidden','true');const w=document.createElement('i');w.className='fwin';w.style.setProperty('--i',i);pic.append(w);if(!open)pic.append(flowLock());
     const n=document.createElement('b');n.className='gtn';n.textContent=T.name;const d=document.createElement('span');d.className='fdesc';
     const row=(k,v,x)=>{const p=document.createElement('span'),a=document.createElement('b'),e=document.createElement('small');e.textContent=k;a.textContent=v;p.append(e,a,document.createTextNode(x));return p};
     if(open)d.append(row('Trait',TRAITS[i].n,TRAITS[i].s),row('Miracle',MIR[i].name,MIR[i].desc));else{const K=FACLOCK[i],p=row('Locked','',K.s+(K.k?` ${Math.min(K.at,o[K.k]||0)} so far.`:''));d.append(p,row('Miracle',MIR[i].name,MIR[i].desc))}
@@ -12999,13 +13010,9 @@ function flowCloth(o,w,h){const c=mk(w,h),g=c.getContext('2d'),big=w>70,R=(k,x,y
   const m=flowGlyph(o,big?50:25),X=(w-m.width)>>1,Y=Math.round((y0+y1-m.height)/2)-(big?2:1);g.drawImage(ftTint(m,'#8a5f1e'),X+1,Y+1);flowMark(g,m,X,Y,'#1f6b46','#d9a53a');
   for(const x of[big?6:2,w-(big?9:4)]){const t=big?38:18,y=y1-t+(big?6:3);R('#04050a',x-1,y-1,big?5:3,t+2);R('#d8cfb8',x,y,big?3:1,t);if(big)R('#8f866f',x+2,y,1,t);R('#ffb21e',x,y-(big?7:4),big?3:1,big?6:3);R('#fff3cf',x+(big?1:0),y-(big?4:2),1,big?3:1);g.globalAlpha=.16;R('#ff9a30',x-(big?6:3),y-(big?13:7),big?15:8,big?17:9);g.globalAlpha=1}
   return c}
-// a squad's window: their colour, and one of them standing in it
-function flowFig(i){const k='fig'+i;if(V2.img[k])return V2.img[k];const w=96,h=104,c=mk(w,h);const keep=ctx,sc=scale;try{ctx=c.getContext('2d',{willReadFrequently:true});ctx.translate(w/2-5,h-3);ctx.scale(1.95/PX,1.95/PX);const t={team:i,name:'',x:0,y:0,vx:0,vy:0,hp:100,alive:true,face:1,aim:-.18,air:false,anim:0,moving:false,lastPow:{},wpn:'mortar',kc:0};drawTrooper(t)}catch(e){console.warn(e)}finally{ctx=keep}
-  // back onto the grid: hard edges, and enough light to see them by
-  const g=c.getContext('2d'),d=g.getImageData(0,0,w,h),p=d.data;for(let j=0;j<p.length;j+=4){const on=p[j+3]>96;p[j+3]=on?255:0;if(on)for(let q=0;q<3;q++)p[j+q]=Math.min(255,p[j+q]*1.5+16)}g.putImageData(d,0,0);return typeof SPR!=='undefined'&&SPR.ready?V2.img[k]=c:c}
-function flowFacWin(i,open,w,h){const col=TEAM[i].col,c=v2Win({kind:'faction',id:'',col:open?col:'#59647a',blank:1},w,h),g=c.getContext('2d'),big=w>70,m=flowFig(i),s=big?1:.44,W=Math.round(m.width*s),H=Math.round(m.height*s),X=(w-W)>>1,Y=h-(big?14:4)-H,q=open?m:ftTint(m,'#0a0e18');g.imageSmoothingEnabled=false;const k=ftTint(m,'#04050a');for(const[a,b]of[[-1,0],[1,0],[0,-1]])g.drawImage(k,X+a,Y+b,W,H);g.drawImage(q,X,Y,W,H);
-  if(!open){const x=(w>>1)-(big?7:4),y=Y+Math.round(H*.4),z=big?14:8;ftR(g,FI.o,x-1,y-1,z+2,z-1);ftR(g,'#c9922a',x,y,z,z-3);ftR(g,'#f0c766',x,y,z,1);ftR(g,FI.o,x+z/2-1,y+3,2,big?5:2);for(const a of[x+2,x+z-4])ftR(g,FI.r,a,y-(big?6:3),2,big?6:3);ftR(g,FI.r,x+2,y-(big?7:4),z-4,2)}
-  return c}
+// the padlock on a squad's window you haven't earned. The windows themselves are painted: .fwin in front.css
+function flowLock(){const c=mk(16,20),g=c.getContext('2d'),x=1,y=8,z=14;ftR(g,FI.o,x-1,y-1,z+2,z-1);ftR(g,'#c9922a',x,y,z,z-3);ftR(g,'#f0c766',x,y,z,1);ftR(g,FI.o,x+z/2-1,y+3,2,5);for(const a of[x+2,x+z-4])ftR(g,FI.r,a,y-6,2,6);ftR(g,FI.r,x+2,y-7,z-4,2);c.className='flock';return c}
+setTimeout(()=>{new Image().src='assets/glass/factions-1.webp'},1500);// there before anybody opens a screen that shows them
 
 /* ---- 5. keyboard ---- arrows or WASD move between buttons by where they are on screen; the pointer and the keys share one highlight */
 function flowTop(){const L=[...document.querySelectorAll('.modal')].filter(m=>m.id!=='ov'&&!m.hidden&&m.getClientRects().length);return L.pop()||(!$('#end').hidden?$('#end'):null)}

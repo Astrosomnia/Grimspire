@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · A window for each squad (live)
+
+- Jarred's art, "Let's lock em in", for choosing your squad. All four in grey, so the only colour is the glass and the glow.
+- **The Ascent:** the painted window replaces the pixel one on each card. A squad you haven't earned is unlit, with the padlock over it.
+- **Skirmish, Pass and play, Online:** four windows in a row in place of the four boxes of text. Yours is lit, the rest are dark. The line about your squad sits underneath. In Pass and play every squad in the battle is lit.
+- **Compressed:** 2.4 MB down to about 110 KB for all four, fetched just after the title is up. The rippled glass is smoothed a little so it doesn't turn to noise on a phone.
+- Source: `art/glass/factions-src.webp`. `art/glass/factions.py` cuts it into `assets/glass/factions-1.webp`. The look is `.fwin` in `src/v2/front.css`.
+- **Checked:** two phones, a phone on its side and a laptop; `ascent`, `invite`, `split`. Looks only, GV stays 223.
+
+---
+
 ## 2026-12-27 · Claude · The art is a file of its own (live)
 
 - Jarred: "Yes on splitting. It's time." An update to the game is now about a 0.7 MB download for anybody who's played before. It was 5.4. A first visit is the same as ever.

@@ -38,7 +38,7 @@ function flowStart(){const t=S.phase==='title'&&!$('#ov').hidden&&!ftCalm();flow
 function flowOut(){$('#gtPick').hidden=true;flowDive(0);const b=$('#goAscent');if(b)b.focus({preventScroll:true})}
 function flowFactions(){if(!GT)return;const o=relRec(),L=$('#gtPickL');$('#gtPickH').textContent='Choose your squad';$('#gtPickTxt').hidden=true;
   L.replaceChildren(...TEAM.map((T,i)=>{const open=facOpen(i),b=document.createElement('button');b.type='button';b.className='go alt gtopt v2card faccard'+(open?'':' shut');b.style.setProperty('--gc',T.col);b.setAttribute('aria-disabled',String(!open));
-    const pic=document.createElement('span');pic.className='v2pic';pic.setAttribute('aria-hidden','true');const big=v2Tall(),c=flowFacWin(i,open,big?104:44,big?(innerHeight<800?112:140):60);c.style.width=c.width*2+'px';c.style.height=c.height*2+'px';pic.append(c);
+    const pic=document.createElement('span');pic.className='v2pic';pic.setAttribute('aria-hidden','true');const w=document.createElement('i');w.className='fwin';w.style.setProperty('--i',i);pic.append(w);if(!open)pic.append(flowLock());
     const n=document.createElement('b');n.className='gtn';n.textContent=T.name;const d=document.createElement('span');d.className='fdesc';
     const row=(k,v,x)=>{const p=document.createElement('span'),a=document.createElement('b'),e=document.createElement('small');e.textContent=k;a.textContent=v;p.append(e,a,document.createTextNode(x));return p};
     if(open)d.append(row('Trait',TRAITS[i].n,TRAITS[i].s),row('Miracle',MIR[i].name,MIR[i].desc));else{const K=FACLOCK[i],p=row('Locked','',K.s+(K.k?` ${Math.min(K.at,o[K.k]||0)} so far.`:''));d.append(p,row('Miracle',MIR[i].name,MIR[i].desc))}
@@ -136,13 +136,9 @@ function flowCloth(o,w,h){const c=mk(w,h),g=c.getContext('2d'),big=w>70,R=(k,x,y
   const m=flowGlyph(o,big?50:25),X=(w-m.width)>>1,Y=Math.round((y0+y1-m.height)/2)-(big?2:1);g.drawImage(ftTint(m,'#8a5f1e'),X+1,Y+1);flowMark(g,m,X,Y,'#1f6b46','#d9a53a');
   for(const x of[big?6:2,w-(big?9:4)]){const t=big?38:18,y=y1-t+(big?6:3);R('#04050a',x-1,y-1,big?5:3,t+2);R('#d8cfb8',x,y,big?3:1,t);if(big)R('#8f866f',x+2,y,1,t);R('#ffb21e',x,y-(big?7:4),big?3:1,big?6:3);R('#fff3cf',x+(big?1:0),y-(big?4:2),1,big?3:1);g.globalAlpha=.16;R('#ff9a30',x-(big?6:3),y-(big?13:7),big?15:8,big?17:9);g.globalAlpha=1}
   return c}
-// a squad's window: their colour, and one of them standing in it
-function flowFig(i){const k='fig'+i;if(V2.img[k])return V2.img[k];const w=96,h=104,c=mk(w,h);const keep=ctx,sc=scale;try{ctx=c.getContext('2d',{willReadFrequently:true});ctx.translate(w/2-5,h-3);ctx.scale(1.95/PX,1.95/PX);const t={team:i,name:'',x:0,y:0,vx:0,vy:0,hp:100,alive:true,face:1,aim:-.18,air:false,anim:0,moving:false,lastPow:{},wpn:'mortar',kc:0};drawTrooper(t)}catch(e){console.warn(e)}finally{ctx=keep}
-  // back onto the grid: hard edges, and enough light to see them by
-  const g=c.getContext('2d'),d=g.getImageData(0,0,w,h),p=d.data;for(let j=0;j<p.length;j+=4){const on=p[j+3]>96;p[j+3]=on?255:0;if(on)for(let q=0;q<3;q++)p[j+q]=Math.min(255,p[j+q]*1.5+16)}g.putImageData(d,0,0);return typeof SPR!=='undefined'&&SPR.ready?V2.img[k]=c:c}
-function flowFacWin(i,open,w,h){const col=TEAM[i].col,c=v2Win({kind:'faction',id:'',col:open?col:'#59647a',blank:1},w,h),g=c.getContext('2d'),big=w>70,m=flowFig(i),s=big?1:.44,W=Math.round(m.width*s),H=Math.round(m.height*s),X=(w-W)>>1,Y=h-(big?14:4)-H,q=open?m:ftTint(m,'#0a0e18');g.imageSmoothingEnabled=false;const k=ftTint(m,'#04050a');for(const[a,b]of[[-1,0],[1,0],[0,-1]])g.drawImage(k,X+a,Y+b,W,H);g.drawImage(q,X,Y,W,H);
-  if(!open){const x=(w>>1)-(big?7:4),y=Y+Math.round(H*.4),z=big?14:8;ftR(g,FI.o,x-1,y-1,z+2,z-1);ftR(g,'#c9922a',x,y,z,z-3);ftR(g,'#f0c766',x,y,z,1);ftR(g,FI.o,x+z/2-1,y+3,2,big?5:2);for(const a of[x+2,x+z-4])ftR(g,FI.r,a,y-(big?6:3),2,big?6:3);ftR(g,FI.r,x+2,y-(big?7:4),z-4,2)}
-  return c}
+// the padlock on a squad's window you haven't earned. The windows themselves are painted: .fwin in front.css
+function flowLock(){const c=mk(16,20),g=c.getContext('2d'),x=1,y=8,z=14;ftR(g,FI.o,x-1,y-1,z+2,z-1);ftR(g,'#c9922a',x,y,z,z-3);ftR(g,'#f0c766',x,y,z,1);ftR(g,FI.o,x+z/2-1,y+3,2,5);for(const a of[x+2,x+z-4])ftR(g,FI.r,a,y-6,2,6);ftR(g,FI.r,x+2,y-7,z-4,2);c.className='flock';return c}
+setTimeout(()=>{new Image().src='assets/glass/factions-1.webp'},1500);// there before anybody opens a screen that shows them
 
 /* ---- 5. keyboard ---- arrows or WASD move between buttons by where they are on screen; the pointer and the keys share one highlight */
 function flowTop(){const L=[...document.querySelectorAll('.modal')].filter(m=>m.id!=='ov'&&!m.hidden&&m.getClientRects().length);return L.pop()||(!$('#end').hidden?$('#end'):null)}
