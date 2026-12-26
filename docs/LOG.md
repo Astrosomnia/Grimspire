@@ -6,6 +6,19 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · Claude · Smaller sockets (live)
+
+- **Jarred:** gems "25% smaller", and the empty one "more knocked back. It looks like a black gem". Both done: an empty socket is now a dent in the plate with no frame.
+
+---
+
+## 2026-12-26 · Claude · A frame counter for everyone, for a few days (live)
+
+- **Jarred:** the game ran at "like 12fps, if that" on an Acer touchscreen laptop. A small counter now sits in the bottom left corner: frames a second now, the average over this visit's fighting, the quality step and the size being drawn. Pause names the graphics chip.
+- **To turn it off:** `FPS_SHOW=false` in `index.html`. `#fps` in the address still shows it.
+
+---
+
 ## 2026-12-26 · Claude · Mods you can see (live)
 
 - **Jarred:** "It's also kinda difficult to instantly perceive Common mods on weapons. It blends in." On a 360 px phone the mod line was also cut in half.

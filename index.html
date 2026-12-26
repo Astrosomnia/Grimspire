@@ -976,19 +976,20 @@ body #bFire.amen{background:var(--v2-fireOn) 0 0/100% 100% no-repeat!important;c
 
 /* mod sockets (26 Dec, Jarred). A cut gem stands on its corner so it never reads as a rivet */
 .ag2 .tile>span.gems{display:flex}
-.gems{position:absolute;right:7px;bottom:6px;display:flex;gap:7px;z-index:1;pointer-events:none}
-.gem{display:block;flex:none;width:8px;height:8px;transform:rotate(45deg);background:#05070c;box-shadow:0 0 0 1px #05070c,0 0 0 2px #59647a;text-decoration:none}
-.gem.on{background:linear-gradient(90deg,#fff 0 45%,var(--g) 45%);box-shadow:0 0 0 1px #05070c,0 0 0 2px var(--g),0 0 9px 2px color-mix(in srgb,var(--g) 65%,transparent)}
+.gems{position:absolute;right:7px;bottom:6px;display:flex;gap:6px;z-index:1;pointer-events:none}
+/* empty: a dent in the iron, dark under its top edge and a thin lip of light below. No frame, or it reads as a black stone */
+.gem{display:block;flex:none;width:5px;height:5px;transform:rotate(45deg);background:#141924;box-shadow:inset 1.5px 1.5px 0 #0a0d14,1px 1px 0 #37415380;text-decoration:none}
+.gem.on{background:linear-gradient(90deg,#fff 0 45%,var(--g) 45%);box-shadow:0 0 0 1px #05070c,0 0 0 2px var(--g),0 0 7px 1px color-mix(in srgb,var(--g) 60%,transparent)}
 .gems.lent{right:auto;left:7px}/* the count has the other corner */
 .ui-weapon-tile{position:relative}
-.ui-weapon-tile .gems,.ui-weapon-tile .gems.lent{right:auto;left:50%;bottom:0;transform:translateX(-50%);gap:8px}
-#rose .rnode .gems{right:3px;bottom:2px;gap:5px}#rose .rnode .gems.lent{right:auto;left:3px}#rose .rnode .gem{width:6px;height:6px}
+.ui-weapon-tile .gems,.ui-weapon-tile .gems.lent{right:auto;left:50%;bottom:1px;transform:translateX(-50%);gap:7px}
+#rose .rnode .gems{right:3px;bottom:2px;gap:5px}#rose .rnode .gems.lent{right:auto;left:3px}#rose .rnode .gem{width:4px;height:4px}
 #adet .dmods{list-style:none;margin:0;padding:0;display:grid;gap:7px}#adet .dmods:empty{display:none}
 #adet .dmods li{display:flex;gap:12px;align-items:flex-start;padding-left:4px;font:400 14px/1.35 var(--rd);color:#d0d5df}
-#adet .dmods .gem{margin-top:5px}#adet .dmods b{font-weight:700;color:var(--g)}#adet .dmods span{min-width:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+#adet .dmods .gem{margin-top:6px}#adet .dmods b{font-weight:700;color:var(--g)}#adet .dmods span{min-width:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
 #adet.modded p{min-height:0}#adet dd.up{color:#fff3d2;font-weight:700}
 @media (max-width:640px){#adet.asc,body:not(.coarse) #adet.asc{height:248px}#adet.modded p{display:none}#adet .dmods{height:calc(1.35em * 4 + 4px);font-size:13.5px;align-content:start;gap:4px}#adet .dmods li{font-size:13.5px}#adet .dmods li:not(:only-child) span{-webkit-line-clamp:2}#adet .dmods li:only-child span{-webkit-line-clamp:4}}
-@media (max-height:480px){#adet.modded p{-webkit-line-clamp:2}#adet .dmods{gap:4px}#adet .dmods li{font-size:13px;line-height:1.25}#adet .dmods span{-webkit-line-clamp:2}.ag2 .gems{right:5px;bottom:4px;gap:5px}.ag2 .gems.lent{right:auto;left:5px}.ag2 .gem{width:6px;height:6px}}
+@media (max-height:480px){#adet.modded p{-webkit-line-clamp:2}#adet .dmods{gap:4px}#adet .dmods li{font-size:13px;line-height:1.25}#adet .dmods span{-webkit-line-clamp:2}.ag2 .gems{right:5px;bottom:4px;gap:5px}.ag2 .gems.lent{right:auto;left:5px}.ag2 .gem{width:4px;height:4px}}
 #rose .rcard p .mn{font:700 13px/1.35 var(--rd)}
 /* END V2CSS:punch */
 /* BEGIN V2CSS:flow */
@@ -4649,7 +4650,7 @@ function closeArsenal(){const was=!$('#arsenal').hidden;$('#arsenal').hidden=tru
 /* (24 Dec) leaving a climb ends it for good, so those two buttons ask once more. Opening or closing the menu forgets the first press */
 function sure(b,go){if(!(S.cfg&&S.cfg.gaunt&&GT&&!GT.test&&S.phase!=='over'&&S.phase!=='title')||b.dataset.was){sureNot();go();return}sureNot();b.dataset.was=b.textContent;b.textContent='End the climb? Press again';b.classList.add('ask')}
 function sureNot(){for(const b of document.querySelectorAll('#pause [data-was]')){b.textContent=b.dataset.was;delete b.dataset.was;b.classList.remove('ask')}}
-function setPause(p){if(!$('#gtPick').hidden||$('#cuM')&&!$('#cuM').hidden)return;sureNot();{const w=$('#gfxWhy');w.hidden=LIT.ok;if(!LIT.ok)w.textContent='Simple graphics on this device. '+(LIT.why||'No WebGL2')}if(S.phase==='title'||S.phase==='over')return;$('#pRestart').hidden=S.mode==='online';$('#pRestart').textContent=S.cfg.gaunt?'Restart the run':'Restart this battle';$('#pForfeit').hidden=S.mode!=='online';$('#pause').querySelector('h2').textContent=S.mode==='online'?'Match '+fmtCode(NET.code):'Paused';if(S.mode==='online'){$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}return}S.paused=p;$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}}
+function setPause(p){if(!$('#gtPick').hidden||$('#cuM')&&!$('#cuM').hidden)return;sureNot();{const w=$('#gfxWhy');w.hidden=false;w.textContent=(LIT.ok?'':'Simple graphics on this device. '+(LIT.why||'No WebGL2')+'. ')+'Graphics chip: '+gpuName()}if(S.phase==='title'||S.phase==='over')return;$('#pRestart').hidden=S.mode==='online';$('#pRestart').textContent=S.cfg.gaunt?'Restart the run':'Restart this battle';$('#pForfeit').hidden=S.mode!=='online';$('#pause').querySelector('h2').textContent=S.mode==='online'?'Match '+fmtCode(NET.code):'Paused';if(S.mode==='online'){$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}return}S.paused=p;$('#pause').hidden=!p;if(p){closeArsenal();LH.clear()}}
 
 /* ================= actions ================= */
 function dropDepth(x,y){let k=0;while(k<300&&!isSolid(x,y+k+1))k++;return k}
@@ -13909,9 +13910,15 @@ function markPrev(){for(const L of LERP())for(const o of L){o._px=o.x;o._py=o.y}
 function simStep(f){markPrev();inSim(()=>{feed(f);if(S.punch){S.punch.t+=STEP;if(S.punch.t>1.4)S.punch=null}if(S.hitstop>0){S.hitstop-=STEP;if(press.size)S.hold=[...new Set((S.hold||[]).concat([...press]))];return}if(S.hold){for(const k of S.hold)press.add(k);S.hold=null}/* a press made while the world holds its breath still counts */let sc=1;if(S.slow&&!(S.paused&&S.mode!=='online')){S.slow.t-=STEP;sc=.3;if(S.slow.t<=0)S.slow=null}time+=STEP*sc;update(STEP*sc)})}
 function tick(){if(S.mode==='online'&&S.phase!=='title'&&S.phase!=='over')return netTick();simStep(localFrame())}
 // #fps in the address: a small frame counter under the left health bar (frame rate, worst frame, renderer, pixels)
-const FPS=/(^#|&)fps\b/i.test(location.hash)?{el:null,n:0,t:0,worst:0}:null;
-function fpsTick(dt){const f=FPS;if(!f.el){f.el=document.createElement('div');f.el.style.cssText='position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 82px);z-index:5;pointer-events:none;font:600 11px/1.3 "Chakra Petch",monospace;color:#cfd6e4;background:rgba(0,0,0,.55);padding:2px 6px;letter-spacing:.06em';document.body.appendChild(f.el)}
-  f.n++;f.t+=dt;f.worst=Math.max(f.worst,dt);if(f.t>=.5){const px=LIT.ok&&LIT.cv?LIT.cv.width+'×'+LIT.cv.height:cv.width+'×'+cv.height;f.el.textContent=Math.round(f.n/f.t)+' FPS · worst '+Math.round(f.worst*1000)+' ms · '+(LIT.ok?'lit'+(LIT.v2?' q'+LIT.v2.q:''):'classic '+(LIT.why||''))+' '+px;f.n=0;f.t=0;f.worst=0}}
+/* (26 Dec, Jarred: "small, in the bottom corner ... We'll turn it off again in a few days") FPS_SHOW=false turns it off for everyone; #fps in the address still shows it.
+   now, the average over this visit's fighting (menus, hidden tabs and hitches over a second don't count), the quality step (0 is everything on), what's being drawn */
+const FPS_SHOW=true;
+const FPS=FPS_SHOW||/(^#|&)fps\b/i.test(location.hash)?{el:null,n:0,t:0,an:0,at:0}:null;
+function gpuName(){if(gpuName.v!==undefined)return gpuName.v;let v='';try{const gl=LIT.gl||document.createElement('canvas').getContext('webgl2');const e=gl&&gl.getExtension('WEBGL_debug_renderer_info');v=gl?String(gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER)):'none'}catch(e){v='unknown'}
+  const m=/ANGLE \([^,]*, ?(.+?)(?: \(0x| Direct3D|, D3D|, OpenGL|, Vulkan|\))/.exec(v);return gpuName.v=(m?m[1]:v).slice(0,60)}
+function fpsTick(dt){const f=FPS;if(!f.el){f.el=document.createElement('div');f.el.id='fpsN';f.el.setAttribute('aria-hidden','true');f.el.style.cssText='position:fixed;left:max(4px,env(safe-area-inset-left,0px));bottom:max(1px,env(safe-area-inset-bottom,0px));z-index:40;pointer-events:none;font:600 10px/12px "Chakra Petch",monospace;color:#cfd6e4;background:rgba(4,5,10,.72);padding:0 4px;white-space:nowrap';document.body.appendChild(f.el)}
+  f.n++;f.t+=dt;if(dt<1&&!document.hidden&&S.phase!=='title'&&S.phase!=='over'&&!S.paused){f.an++;f.at+=dt}
+  if(f.t>=.5){const c=LIT.ok&&LIT.cv?LIT.cv:cv;f.el.textContent=Math.round(f.n/f.t)+' fps'+(f.at>3?', average '+Math.round(f.an/f.at):'')+' \u00b7 '+(LIT.ok?'q'+(LIT.v2?LIT.v2.q:'-'):'simple')+' \u00b7 '+c.width+'\u00d7'+c.height;f.n=0;f.t=0}}
 function frame(now){requestAnimationFrame(frame);/* first, so one bad frame can never stop the game */const real=Math.min(.1,(now-last)/1000);last=now;if(FPS)fpsTick((now-(FPS.last||now))/1000),FPS.last=now;chargeSound();acc+=real;
   const max=netMaxSteps();let n=0;while(acc>=STEP&&n<max){acc-=STEP;n++;tick()}if(n>=max)acc=Math.min(acc,STEP);netCatchUp();
   {const a=Math.min(1,acc/STEP),sw=[];
