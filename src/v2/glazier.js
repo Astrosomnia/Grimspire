@@ -14,7 +14,7 @@
    Everything here happens between floors, so none of it is in the sim except glzFeat, glzBroke and glzPay's counting. EVERY NUMBER IS IN GLZ. */
 var GLZ={price:8,dear:14,show:4,first:2};
 const GLZN={ruby:'red',magenta:'pink',gold:'gold',cobalt:'blue',viridian:'green',cyan:'pale blue',violet:'purple',amber:'orange'};
-const GLZ_ART=['butcher','redhand','martyr','glutton','saint','ghost','steeplejack','mason','escape','diver','ferryman','anchor','banner','unresting'];// left to right in assets/glass/portraits-14.webp: lit above, drawing below
+const GLZ_ART=['butcher','redhand','martyr','glutton','saint','ghost','steeplejack','mason','escape','diver','ferryman','anchor','banner','unresting'];// left to right in assets/glass/portraits-14b.webp: lit above, drawing below
 const GLZ_SAY={first:'Empty your pockets.',then:'There\u2019s enough here to finish somebody.',swap:p=>'One each. I\u2019ll have '+p+' back, then?',back:['Wipe your feet.','Still raining, then.','Mind the glass.','Let\u2019s see what you\u2019ve broken.'],who:'Who\u2019s carrying it?',sold:['Look after that one.','Don\u2019t drop it.','They waited a long time for that.'],mend:'I only just fixed that one.',full:'One each. They\u2019re heavier than they look.',
   scrap:(c,had)=>(had?'Good '+had+', that. Nobody to put it in.':'You\u2019ve brought me nothing with any colour in it.')+' I\u2019ve a bit of '+c+' lying about.',hue:c=>'No '+c+' in here. Bring me some.',short:'That\u2019s not enough glass.',none:'Nobody left to carry it.'};
 const glzRec=k=>{const o=relRec();return Array.isArray(o[k])?o[k]:[]};

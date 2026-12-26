@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · All fourteen portraits are in (live)
+
+- ChatGPT's window suite, sent by Jarred, replaces every stand-in: the Great Window, the Glazier's bench, the results screen, and the unlit drawings made from the same art. Looks only, still GV 220.
+- Source: `art/glass/portraits-suite1.webp`. `art/glass/make.py` cuts it into `assets/glass/portraits-14b.webp`, at one and a half times the old size. To add a person: a box in `BOX`, a name in `ORDER`, and the same place in `GLZ_ART`.
+- Still to come from Jarred: the Glazier doing different things on different visits.
+
+---
+
 ## 2026-12-27 · Claude · The Window in its wall; your build beside every choice; two new Panes (GV 220, live)
 
 From Jarred's first full run (he won) and what he sent while this was being built.
@@ -24,7 +32,7 @@ From Jarred's first full run (he won) and what he sent while this was being buil
 
 **Checked:** `panes` (new cases for the last shot and both people), `reported` (girder keys), `feats`, `risen`, `curse`, `deluge`, `store`, `review`, `ascent`, `det`, `v2det`, and 60 whole climbs. **No person has played it.**
 
-**Ask (ChatGPT):** portraits still needed for ten: Red Hand, Glutton, Steeplejack, Mason, Escape Artist, Diver, Ferryman, Anchor, Banner Bearer, Unrelenting. And the Glazier doing different things on different visits.
+**Ask (ChatGPT):** the Glazier doing different things on different visits. (The ten portraits asked for here have arrived.)
 
 ---
 
