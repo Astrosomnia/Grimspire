@@ -12,7 +12,7 @@
    in the pause menu; #curse=moon (any id) makes it always that one. */
 var CUW={odds:1/6,oddsMP:1/5,floor:2,perFloor:1,mpTurns:4,hold:2.6,show:1700,
   moon:.42,soft:2,softMax:60,slip:[1.42,1.12],rise:46,wobble:1.6,
-  pop:{r:32,dmg:30},potato:{r:40,dmg:42},back:{r:.85,rMax:46,dmg:.6,dMax:60},pin:.72,gift:2.4,dark:.94,
+  pop:{r:32,dmg:30},potato:{r:40,dmg:42},back:{r:.85,rMax:46,dmg:.6,dMax:60},pin:.72,gift:2.4,dark:.955,darkR:.75,darkI:1.03,/* (26 Dec, Jarred: "15% darker") the dark itself, how far a light reaches into it, how much it clears. Measured: the field is 15% dimmer than at .94, .8, 1.1 */
   warp:[3.2,2,1.2]};
 var CU={
   water:{n:'High water',at:'now',s:c=>'The sump rises, right now.'},
@@ -291,7 +291,7 @@ function cuShade(L,WT){const want=cuMine('dark')?1:0;CUDK.k+=(want-CUDK.k)*.09;i
   const c=CUDK.c||(CUDK.c=document.createElement('canvas'));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');
   if(!CUDK.s){const s=CUDK.s=document.createElement('canvas'),n=48;s.width=s.height=n*2;const q=s.getContext('2d'),im=q.createImageData(n*2,n*2);for(let y=0;y<n*2;y++)for(let x=0;x<n*2;x++){const d=Math.hypot(x-n+.5,y-n+.5)/n;im.data[(y*n*2+x)*4+3]=d<.34?255:d<.56?190:d<.78?110:d<1?48:0}q.putImageData(im,0,0)}
   g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,h);g.fillStyle='rgba(2,3,7,'+(CUW.dark*Math.round(CUDK.k*6)/6)+')';g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-out';g.imageSmoothingEnabled=false;
-  for(const l of L){if(!l||!(l.i>.06))continue;const r=Math.max(2,Math.round(l.r*.8/C)),x=Math.round(l.x/C)-x0,y=Math.round(l.y/C)-y0;if(x<-r||y<-r||x>w+r||y>h+r)continue;g.globalAlpha=Math.min(1,l.i*1.1);g.drawImage(CUDK.s,x-r,y-r,r*2,r*2)}
+  for(const l of L){if(!l||!(l.i>.06))continue;const r=Math.max(2,Math.round(l.r*CUW.darkR/C)),x=Math.round(l.x/C)-x0,y=Math.round(l.y/C)-y0;if(x<-r||y<-r||x>w+r||y>h+r)continue;g.globalAlpha=Math.min(1,l.i*CUW.darkI);g.drawImage(CUDK.s,x-r,y-r,r*2,r*2)}
   g.globalAlpha=1;ctx.save();ctx.setTransform(...WT);ctx.imageSmoothingEnabled=false;ctx.globalCompositeOperation='source-over';ctx.drawImage(c,x0*C,y0*C,w*C,h*C);ctx.restore()}
 // marks in the world: the sigil over whoever's marked, the tie between two, the charge somebody's stuck with
 function cuDraw(s){const q=S.cu;if(!q||!q.a.length)return;ctx.save();ctx.imageSmoothingEnabled=false;

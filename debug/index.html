@@ -483,12 +483,16 @@ body.esc #glass,body.esc #glassGlow,body.labgod #glass,body.labgod #glassGlow,bo
 #timer .ui-digit-slot{height:1em;width:.62em}#timer .ui-digit{line-height:1}
 #bFire.amen{color:#10131b!important;background:#e2b04a!important;border-color:#ffe9a8!important}
 
-/* Consecrate: a plate beside the weapon it's for (25 Dec, Jarred: as loose text under the clock it didn't look like a button). Placed by consPlace() */
-#consCue{position:fixed;left:0;top:0;z-index:5;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 9px 0 6px;border:6px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;color:#ffd98a;font:600 14px/1 var(--rd,'Chakra Petch',monospace);text-shadow:1px 1px 0 #04050a;cursor:pointer;white-space:pre}
-#consCue::before{content:'';width:18px;height:18px;background:var(--v2-pane4) 0 0/100% 100% no-repeat;image-rendering:pixelated;flex:none}
-#consCue:hover{border-image-source:var(--v2-chipHi);color:#fff3cf}
-#consCue[hidden]{display:none}
-#consCue.on{color:#14100a;text-shadow:none;border-image:none;border-color:#7a5a1e;background:#e2b04a;box-shadow:0 0 0 2px #04050a,0 0 18px #ffd98a88;pointer-events:none}
+/* Consecrate: four panes beside the weapon they're for (rose.js, consPaint). Placed by consPlace() */
+#consCue{position:fixed;left:0;top:0;z-index:5;display:block;padding:0;border:6px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;cursor:pointer}
+#consCue[hidden]{display:none}#consCue:hover{border-image-source:var(--v2-chipHi)}
+#consCue canvas{display:block;width:44px;height:44px;image-rendering:pixelated}
+#consCue kbd{position:absolute;right:-3px;bottom:-4px;padding:1px 4px;background:#07090f;box-shadow:0 0 0 1px #3a4252;color:#e6e4de;font:700 11px/1.2 var(--rd)}.coarse #consCue kbd,#consCue.on kbd{display:none}
+#consCue span{position:absolute;right:-6px;bottom:calc(100% + 14px);width:max-content;max-width:min(232px,calc(100vw - 24px));padding:8px 11px;background:#e6e4de;color:#07090f;font:600 13px/1.35 var(--rd);text-align:left;box-shadow:0 0 0 3px #04050a;visibility:hidden;pointer-events:none}
+#consCue span::after{content:'';position:absolute;right:26px;top:100%;border:7px solid transparent;border-top-color:#e6e4de;border-bottom:0}
+#consCue:is(.say,:focus-visible) span{visibility:visible}@media (hover:hover){#consCue:hover span{visibility:visible}}#consCue span:empty{display:none}
+#consCue.on{pointer-events:none;opacity:.75}
+:is(#dArs,#bArs).cons .ui-weapon-tile{filter:drop-shadow(0 0 3px #ffd98a) drop-shadow(0 0 13px #e2b04a)!important}
 #gmList{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 #gmList li{display:grid;grid-template-columns:18px 1fr auto;gap:12px;align-items:center;padding:7px 4px;border-bottom:2px solid #1b2436}
 #gmList li:last-child{border-bottom:0}
@@ -696,6 +700,7 @@ button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 .slider b{font:600 12px/1 var(--rd);letter-spacing:0;text-transform:none;color:#c3cad6;text-shadow:0 0 4px #04050a,0 0 2px #04050a}.slider.h b{bottom:-15px}.slider.v b{top:-15px}
 #bArs .ui-weapon-tile{width:66px;height:57px}#bArs .ui-weapon-tile .ico{width:40px!important;height:40px!important;opacity:1}
 #bFuse{min-height:36px!important}
+#dFuse small{margin-left:9px;font:600 11px/1 var(--rd);color:#8d95a4}
 #gtKneel{bottom:132px!important}
 /* squad chips */
 body #gtSquad{top:calc(var(--tlh,110px) + 8px);gap:6px;max-width:calc(100vw - 32px)}
@@ -840,7 +845,7 @@ body #bFire.amen{background:var(--v2-fireOn) 0 0/100% 100% no-repeat!important;c
   body #gtIntro{top:6%;padding:18px 16px;font-size:14px}body #gtIntro h2{font-size:53.75px}body #gtIntroT{margin-bottom:6px}body #gtIntro ul{margin-bottom:6px}body #gtIntro small{margin-top:6px}#banner{font-size:53.75px;top:max(26%,96px)}}
 
 /* very large screens: whole art pixels again, one size up */
-@media (min-width:2000px) and (min-height:1250px){.apanel,#end .card,#hud .tside,body #gtSquad,#desk .drow{zoom:1.5}body #gtSquad{top:calc(var(--tlh,160px)/1.5 + 6px)}#ftMenu button{font-size:86px;min-height:106px}#ftMenu button#goAscent{font-size:172px;min-height:184px}#ftMenu button span{font-size:22px;line-height:26px}#ftMenu button#goAscent span{font-size:26px;line-height:30px}#ov .card{width:min(960px,42vw)}#ftFoot{font-size:20px;margin-top:40px}#banner{font-size:144px}#banner small{font-size:24px}body #gtIntro h2{font-size:144px}body #gtIntro,body #gtIntroT,body #gtIntroR{font-size:22px}.keys{font-size:15px}}
+@media (min-width:2000px) and (min-height:1250px){#uiContext{bottom:calc(env(safe-area-inset-bottom,0px) + 200px)}.apanel,#end .card,#hud .tside,body #gtSquad,#desk .drow{zoom:1.5}body #gtSquad{top:calc(var(--tlh,160px)/1.5 + 6px)}#ftMenu button{font-size:86px;min-height:106px}#ftMenu button#goAscent{font-size:172px;min-height:184px}#ftMenu button span{font-size:22px;line-height:26px}#ftMenu button#goAscent span{font-size:26px;line-height:30px}#ov .card{width:min(960px,42vw)}#ftFoot{font-size:20px;margin-top:40px}#banner{font-size:144px}#banner small{font-size:24px}body #gtIntro h2{font-size:144px}body #gtIntro,body #gtIntroT,body #gtIntroR{font-size:22px}.keys{font-size:15px}}
 /* END V2CSS:front */
 
 
@@ -1167,6 +1172,7 @@ body #gtPick.glz #gtPickL>button.go{margin-top:12px;width:100%;position:sticky;b
 .gheaps.many .gheap{min-width:58px}.gheaps.many canvas{width:87px;height:63px;margin:-10px -12px 0}.gheaps.many b{font-size:18px}
 @media (max-width:599px){.gheaps.many .gheap{width:19%;min-width:0}.gheaps.many canvas{width:70px;height:50px;margin:-12px -8px 0}.gheaps.many b{font-size:15px;white-space:normal;text-align:center}.gheaps.many{gap:4px 1%}}
 @media (max-height:480px) and (min-width:600px){.gpic{border:0;box-shadow:inset 0 0 0 2px #1b202b,0 0 0 3px #04050a}.gheaps.many canvas{width:44px;height:32px;margin:-6px -6px -2px}.gheaps.many b{font-size:15px}}
+.gheap.none{opacity:.3}.gtot small{max-width:92px}@media (max-width:599px){.gtot small{max-width:none}}
 /* END V2CSS:glazier */
 /* BEGIN V2CSS:tale */
 /* the tale: a few lines over the clouds and the rain (tale.js) */
@@ -1261,7 +1267,7 @@ html.mono .go:hover{background:var(--v2-lead) 0 0/32px 48px,#e6e4de}
 html.mono .go.alt,html.mono .go.alt:hover{background:none;color:#eceae4}
 html.mono .go.alt span{color:#b6bdca}
 html.mono .go:not(.alt):not(.v2card)::after{content:'';position:absolute;right:5px;top:5px;width:4px;height:4px;background:#e0274f;box-shadow:0 0 0 1px #04050a;pointer-events:none}
-html.mono :is(#ftBest,#ftTip span,#adet p .dmod,#v2obj b,#dArs .ui-weapon-ammo em,#bArs .ui-weapon-ammo em,#bSwap small,#gtIntroT,#gtPickL .gtroads .road small,#gtPickL .gtplate b,#rose .rnode i,#rose .rcard .rh em,#rose .rhub small,#consCue,.ncode,#relFound b){color:#e6e4de!important}
+html.mono :is(#ftBest,#ftTip span,#adet p .dmod,#v2obj b,#dArs .ui-weapon-ammo em,#bArs .ui-weapon-ammo em,#bSwap small,#gtIntroT,#gtPickL .gtroads .road small,#gtPickL .gtplate b,#rose .rnode i,#rose .rcard .rh em,#rose .rhub small,#consCue kbd,.ncode,#relFound b){color:#e6e4de!important}
 html.mono .etab tr.won td:first-child::after{color:#e6e4de}
 html.mono #ftMenu button.sel,html.mono #ftMenu button#goAscent.sel{color:#f4efe2}
 html.mono button:focus-visible{outline-color:#e6e4de}
@@ -1597,6 +1603,9 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
 <script>
 (()=>{
 'use strict';
+/* (26 Dec, Jarred: "I want people to start again") everybody's progress is wiped once when this number goes up: climbs, drawings, the Window, Relics,
+   squads, enemies met, graves, what the hints think you've learnt. Settings stay: sound, keys, picture, Skirmish set-up, an online match in progress */
+const SAVE_ERA='2';try{if(localStorage.getItem('gs-era')!==SAVE_ERA){for(const k of['gs2-run','gs2-amen','gs-turnsSeen'])localStorage.removeItem(k);localStorage.setItem('gs-era',SAVE_ERA)}}catch(e){}
 /* ================= constants ================= */
 const G0=620,W0=2000,H0=900,WACC=180,
   /* wind push by strength 0.0 to 1.0: each step up hits harder than the last (about 300*w^1.7); a table so every device gets identical numbers */
@@ -5582,7 +5591,7 @@ function updTrooper(t,dt){
   if(t.haul){updHaul(t,dt);return}
   if(t.rope){updRope(t,dt,ctrl);return}
   if(t.ropeLink&&!t.air&&!t.wire){t.ropeLink=0;t.ropeFree=0;if(t===S.active&&curW().kind==='rope'&&!hasAmmo(curW())){S.weapon[S.team]=S.lastAtk[S.team];S.shots=gtShots(curW());updWeapUI()}}
-  if(t.wet){updSwim(t,dt);return}
+  if(t.wet){t.air=false;/* (26 Dec) nobody swims and flies at once: the end of the turn waited for them to land, and they drowned first */updSwim(t,dt);return}
   if(t.recover>0)t.recover-=dt;
   if(t.crouch>0){t.crouch-=dt;t.sq=.35;if(t.crouch<=0)launchJump(t)}
   if(!t.air&&t.y>sump-2){enterWater(t);return}
@@ -6151,7 +6160,7 @@ const LH=new Set(),LP=new Set(),LS={x:0,y:0},LA=[];         // what this device'
 const KBIT=['left','right','up','down','fire','jump','rotl','rotr'];
 // UI actions that change the game go through a queue so they land on a step, in order, on every device
 function act(k,v){if(k==='t'||k==='f'||k==='g'||k==='c'){for(let i=LA.length-1;i>=0;i--)if(LA[i][0]===k)LA.splice(i,1)}LA.push([k,v])}
-function applyAct(a){const[k,v]=a;if(k==='kneel'){gtKneel();return}if(k==='a'){S.ars=!!v&&S.phase==='aim';return}if(k==='c'){if(S.cherub)S.cherub.goal=v&&cuX()<0?[2*S.cherub.x-v[0],2*S.cherub.y-v[1]]:v;return}if(k==='k'){cutChutes();return}if(k==='cons'){consGo();return}if(k==='pane'){pnGo(v);return}if(k==='q'){withdraw(v);return}if(k==='w')selectWeapon(v);else if(k==='f'){if(!S.charging){S.fuse=v;if(S.fuseT)S.fuseT[S.team]=v}}else if(k==='g'){S.span=v===2?2:1}
+function applyAct(a){let[k,v]=a;if(k==='kneel'){gtKneel();return}if(k==='a'){S.ars=!!v&&S.phase==='aim';return}if(k==='c'){if(S.cherub)S.cherub.goal=v&&cuX()<0?[2*S.cherub.x-v[0],2*S.cherub.y-v[1]]:v;return}if(k==='k'){cutChutes();return}if(k==='cons'){consGo();return}if(k==='pane'){pnGo(v);return}if(k==='q'){withdraw(v);return}if(k==='w')selectWeapon(v);else if(k==='f'){if(!S.charging){S.fuse=v;if(S.fuseT)S.fuseT[S.team]=v}}else if(k==='g'){S.span=v===2?2:1}
   else if(k==='s')switchTo(v<0?undefined:troopers[v]);
   else if(k==='t'){const w=curW();if(S.phase==='aim'&&!isCPU()&&(w.kind==='target'||w.kind==='build'||w.kind==='warp')){v=cuTap(v);S.target={x:clamp(v[0],10,W-10),y:v[1]}}}}
 /* (21 Nov, Lyra) a key still held when the turn changes hands is ignored until it's let go, so the last player's jump
@@ -6183,11 +6192,11 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyL'&&!ka){nsToggle();return}
   if(ka==='swap'){e.preventDefault();act('s',-1);return}
   if((ka==='rotl'||ka==='rotr')&&!e.repeat&&curW().kind!=='build'&&$('#arsenal').hidden&&!S.paused){e.preventDefault();cycleWeapon(ka==='rotl'?-1:1);return}
-  if(/^Digit[1-5]$/.test(e.code)&&curW().kind==='grenade'&&!S.charging){act('f',+e.code.slice(5));return}
-  if(/^Digit[12]$/.test(e.code)&&curW().kind==='build'){act('g',+e.code.slice(5));return}
+  if(/^(Digit|Numpad)[1-5]$/.test(e.code)&&curW().kind==='grenade'&&!S.charging){act('f',+e.code.slice(-1));return}
+  if(/^(Digit|Numpad)[12]$/.test(e.code)&&curW().kind==='build'){act('g',+e.code.slice(-1));return}
   if(ka==='zoomIn'){setZoom(S.zoom*1.15);return}
   if(ka==='zoomOut'){setZoom(S.zoom/1.15);return}
-  const k=KEYMAP[e.code];if(!k||!KBIT.includes(k)||S.paused||!$('#arsenal').hidden)return;e.preventDefault();if(!LH.has(k))LP.add(k);LH.add(k)});
+  const k=KEYMAP[e.code];if(!k||!KBIT.includes(k)||S.paused||!$('#arsenal').hidden)return;e.preventDefault();if(k!=='fire')MSTEER=false;if(!LH.has(k))LP.add(k);LH.add(k)});
 addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k){LH.delete(k);LSTALE.delete(k)}});
 addEventListener('blur',()=>{LH.clear();LSTALE.clear();LS.x=LS.y=0});
 /* ---- keyboard remap (desktop) ---- */
@@ -8045,7 +8054,7 @@ function targetAt(sx,sy){const w=curW();if(S.phase!=='aim'||isCPU()||!localTurn(
 function tapAt(sx,sy){if(S.prep){if(!S.paused)vgTap(sx,sy);return}if(DBG.placing){dbgPlace(sx,sy);return}if(crates.some(c=>c.para&&!c.landed)&&localTurn()){act('k',1);return}if(targetAt(sx,sy))return}// swapping is the swap button or X only
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse.x=e.clientX;mouse.y=e.clientY;mouse.in=true}});
 document.addEventListener('mouseout',e=>{if(!e.relatedTarget)mouse.in=false});addEventListener('blur',()=>{mouse.in=false});
-let mdown=null;
+let mdown=null,MSTEER=false;// the mouse is carrying the girder (or the Teleport mark): the view stays on the trooper instead of running after it. The movement keys take it back
 /* (15 Dec, Claude) Cherub: hold a finger (or the mouse button) on the map and it flies to that point */
 let csteer=null;const steerOn=()=>S.cherub&&!isCPU()&&localTurn();
 function steerTo(e){const p=toWorld(e.clientX,e.clientY);act('c',[Math.round(p.x),Math.round(p.y)])}
@@ -8055,7 +8064,7 @@ for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(cstee
 cv.addEventListener('pointerdown',e=>{initAudio();if(DBG.placing&&e.pointerType==='mouse'){dbgPlace(e.clientX,e.clientY);return}if(e.pointerType==='mouse'){mdown={x:e.clientX,y:e.clientY};return}try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:S.zoom}}});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);
-  if(!p){if(e.pointerType==='mouse'&&curW().kind==='target'&&S.phase==='aim'&&!isCPU())targetAt(e.clientX,e.clientY);return}
+  if(!p){if(e.pointerType==='mouse'&&['target','build','warp'].includes(curW().kind)&&S.phase==='aim'&&!isCPU()&&!S.paused&&!S.fired&&targetAt(e.clientX,e.clientY))MSTEER=true;return}
   if(e.pointerType==='mouse')return;
   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);setZoom(pinch.z*d/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);return}
@@ -8517,7 +8526,7 @@ function updCamera(dt){
   else if(S.cherub){fx=S.cherub.x;fy=S.cherub.y}
   else if(S.moth){fx=S.moth.x;fy=S.moth.y}
   else if(S.hook){fx=(S.hook.x+S.hook.owner.x)/2;fy=(S.hook.y+S.hook.owner.y)/2}
-  else if(S.active&&(curW().kind==='target'||curW().kind==='build'||curW().kind==='warp')&&S.target&&S.phase==='aim'){fx=S.target.x;fy=S.target.y||S.active.y-20}
+  else if(S.active&&(curW().kind==='target'||(curW().kind==='build'||curW().kind==='warp')&&!MSTEER)&&S.target&&S.phase==='aim'){fx=S.target.x;fy=S.target.y||S.active.y-20}
   else if(wardenLook(vw,vh)){[fx,fy]=wardenLook(vw,vh);snap=true}
   else if(S.active){fx=S.active.x;fy=S.active.y-12;snap=S.camSnap}
   if(fx!==null&&naveOn())fy-=naveLift(fy,vh);
@@ -9109,7 +9118,7 @@ function updHud(){netHud();{const tc=S.phase==='aim'||S.phase==='retreat'?TEAM[S
   else if(S.phase==='retreat'){setT('timer',String(Math.ceil(S.retreat)));const vv=votiveOf(S.team);setT('turn',vv&&vv.turn===S.turnN?'Get to cover · fire to set off the Votive':'Get to cover')}
   else{setT('timer','—');setT('turn',S.cut&&!isCPU()?'Cutting · aim to steer · fire to stop':S.mobile&&S.phase==='resolve'&&!isCPU()?'Get clear':'')}
   const fab=S.phase==='aim'&&!isCPU()&&w.kind==='build',gren=(S.phase==='aim'&&!isCPU()&&w.kind==='grenade')||fab,ft=fab?`Span ×${S.span||1}`:`Fuse ${S.fuse}s`;
-  for(const id of['#bFuse','#dFuse']){const el=$(id);if(el.hidden===gren)el.hidden=!gren;if(gren&&el.textContent!==ft)el.textContent=ft}
+  for(const id of['#bFuse','#dFuse']){const el=$(id);if(el.hidden===gren)el.hidden=!gren;if(gren&&el.dataset.t!==ft){el.dataset.t=ft;el.textContent=ft;if(id==='#dFuse'){const k=document.createElement('small');k.textContent=fab?'1\u20132':'1\u20135';el.append(k)}}}
   const sw=canSwitch(),bs=$('#bSwap');if(bs.hidden===sw)bs.hidden=!sw;
   if(sw){const free=gtFreeSwitch(),nl=S.swapsLeft[S.team],tx=free?'∞':S.swapped?'✓':'×'+nl,sm=bs.querySelector('small');if(sm&&sm.textContent!==tx){sm.textContent=tx;bs.setAttribute('aria-label',free?'Switch freely before moving or firing. The last trooper sits out.':S.swapped?'Switch trooper (cycling, already paid for)':`Switch trooper, ${nl} left this game`)}}
   const idle=S.phase==='aim'&&!S.armed;if(hc.idle!==idle){hc.idle=idle;hudEls.timer.classList.toggle('idle',idle)}
@@ -9251,7 +9260,7 @@ function amenLate(p,dt){if(p.am!==-2)return;p.amL-=dt;if(press.has('fire')){p.am
 
 /* ---- Consecrate: spend four panes on this turn's shot ---- */
 const consCan=()=>{const t=S.active;return!!(t&&t.alive&&S.phase==='aim'&&!S.fired&&!S.charging&&!consOn()&&roseOn(S.team)&&S.rose[S.team].length>=RW.cons.cost&&curW().id!=='miracle')};
-function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;const at=Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),cs=R.splice(at,RW.cons.cost);glzBroke(S.team,RW.cons.cost);S.cons=S.turnN||1;voice('cons',t);V2R.brk.push({cs,at,team:S.team});V2R.key=null;
+function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;const at=Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),cs=R.splice(at,RW.cons.cost);glzBroke(S.team,cs);if(S.cfg&&S.cfg.gaunt&&GT&&!GT.test&&!isCPU()&&!relRec().cons){const o=relRec();o.cons=1;relSave(o)}S.cons=S.turnN||1;voice('cons',t);V2R.brk.push({cs,at,team:S.team});V2R.key=null;
   flashes.push({x:t.x,y:t.y-14,r:60,c:[255,216,120],life:.45,max:.45,i:.8});for(let i=0;i<14;i++)parts.push({k:'mote',x:t.x+rnd(-9,9),y:t.y-rnd(2,30),vx:rnd(-14,14),vy:rnd(-60,-14),life:rnd(.5,1.1),max:1.1,col:i%2?'#ffd84a':'#fff6dc'});sfx('relbell');return true}
 const consOn=()=>!!S.cons&&S.cons===(S.turnN||1);
 function consDmg(t,d){const a=S.active;return consOn()&&a&&a!==t&&!HBY&&S.phase!=='event'&&!S.mir?Math.max(1,Math.round(d*RW.cons.dmg)):d}
@@ -9262,7 +9271,7 @@ function mirCap(t,d){const M=S.mir;if(!M||!(t.prior||t.warden))return d;const i=
 function roseCast(){const t=S.active,k=S.team;if(!t||t.air||!roseFull(k))return;const T=S.target;let x=T?clamp(T.x,8,W-8):t.x,y=t.y;
   if(k!==3){const near=troopers.filter(o=>o.alive&&foe(o.team,k)&&Math.abs(o.x-x)<30&&(!T||!T.y||T.y<30||Math.abs(o.y-T.y)<90)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
     y=k===1&&near?near.y-11:k===1&&T&&T.y>30?Math.min(T.y,sump-8):surf(x);if(k===2&&near)y=near.y;y=Math.min(y,sump-4)}
-  roseTally().mir=1;deed('smash');glzBroke(k,RW.n);const cs=S.rose[k].slice(0,RW.n);S.rose[k]=S.rose[k].slice(RW.n);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
+  roseTally().mir=1;deed('smash');const cs=S.rose[k].slice(0,RW.n);glzBroke(k,cs);S.rose[k]=S.rose[k].slice(RW.n);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
   if(k===3){for(let i=(S.dead||[]).length-1;i>=0;i--){const o=troopers[S.dead[i]];if(o&&!o.alive&&o.team===k){S.mir.who=S.dead[i];break}}}
   S.lastAtk[k]=S.lastAtk[k]||'mortar';S.moved=true;S.weapon[k]=S.lastAtk[k];S.active.wpn=S.weapon[k];finish();V2R.smash={team:k,t:0,cs};S.hitstop=.12;shake=Math.min(30,shake+12)}
 function mirImpact(x){for(let y=0;y<sump;y+=3)if(isSolid(x,y))return y;return sump}
@@ -9331,12 +9340,16 @@ function rosePaint(cv,lit,wave,dead,kin={},dim=0){const N=cv.width,M=roseMap(N),
     d[o]=Math.min(255,c[0]);d[o+1]=Math.min(255,c[1]);d[o+2]=Math.min(255,c[2]);d[o+3]=255}
   g.putImageData(im,0,0)}
 v2Var('pane4',v2px(['....kk....','...kyyk...','..kyYyyk..','.kkyyyykk.','kookkkkook','koOokkoOok','.kookkook.','..kkyykk..','..kyYyyk..','...kyyk...'].map(r=>r),{k:'#14100a',y:'#ffd98a',Y:'#fff6d8',o:'#e2963a',O:'#ffc873'}));
+/* the button is the four panes it would break, in their own glass (26 Dec, Jarred: "it takes up a lot of room"). Broken, only the lead is left and the weapon has the light */
+const CONSC=c=>RC[c]==='opal'?['#c9d3e2','#ffffff','#5d6a80']:PNC[RC[c]];
+function consPaint(cs){const g=V2R.cbc.getContext('2d'),R=(k,x,y,w=1,h=1)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};g.clearRect(0,0,22,22);
+  for(let i=0;i<4;i++){const ox=[11,16,11,6][i],oy=[6,11,16,11][i],C=cs&&CONSC(cs[i]);for(let y=-5;y<=5;y++)for(let x=-5;x<=5;x++){const d=Math.abs(x)+Math.abs(y);if(d>5)continue;R(d===5?'#04050a':!C?(d===4?'#4a3a1c':'#0b0d13'):x+y<-2||d===4&&y<0?C[1]:x+y>2?C[2]:C[0],ox+x,oy+y)}}}
 /* beside the weapon tile: above it on a phone, to its left on a desktop */
-function consPlace(){const b=V2R.cb,t=$(coarse?'#bArs':'#dArs').getBoundingClientRect();if(b.hidden||!t.width)return;const w=b.offsetWidth,h=b.offsetHeight,x=coarse?Math.min(innerWidth-w-10,t.right-w):t.left-w-16,y=coarse?t.top-h-8:t.top+(t.height-h)/2-8;b.style.transform=`translate(${Math.round(Math.max(6,x))}px,${Math.round(y)}px)`}
+function consPlace(){const b=V2R.cb,t=$(coarse?'#bArs':'#dArs').getBoundingClientRect();if(b.hidden||!t.width)return;const w=b.offsetWidth,h=b.offsetHeight,x=coarse?Math.min(innerWidth-w-10,t.right-w):t.left-w-10,y=coarse?t.top-h-8:t.top+(t.height-h)/2-8;b.classList.toggle('far',coarse);b.style.transform=`translate(${Math.round(Math.max(6,x))}px,${Math.round(y)}px)`}
 {const row=document.querySelector('#hud .trow'),cv=document.createElement('canvas');cv.id='glass';cv.width=cv.height=64;cv.setAttribute('aria-hidden','true');
   const gl=document.createElement('i');gl.id='glassGlow';row.prepend(gl,cv);
   const cue=document.createElement('button');cue.type='button';cue.id='mirCue';cue.hidden=true;document.body.append(cue);
-  const cb=document.createElement('button');cb.type='button';cb.id='consCue';cb.hidden=true;document.body.append(cb);V2R.cb=cb;cb.addEventListener('click',e=>{e.stopPropagation();if(consCan()&&!isCPU()&&localTurn()){initAudio();act('cons',1)}});
+  const cb=document.createElement('button');cb.type='button';cb.id='consCue';cb.hidden=true;V2R.cbc=mk(22,22);V2R.cbs=document.createElement('span');V2R.cbk=document.createElement('kbd');V2R.cbk.textContent='G';cb.append(V2R.cbc,V2R.cbk,V2R.cbs);document.body.append(cb);V2R.cb=cb;cb.addEventListener('click',e=>{e.stopPropagation();if(consCan()&&!isCPU()&&localTurn()){initAudio();act('cons',1)}});
   const fe=document.createElement('div');fe.id='feats';fe.setAttribute('aria-live','polite');document.body.append(fe);
   const ov=document.createElement('canvas');ov.id='glassFx';ov.hidden=true;document.body.append(ov);V2R.cv=cv;V2R.ov=ov;V2R.glow=gl;V2R.cue=cue;V2R.fe=fe;
   const go=e=>{e.stopPropagation();if(roseFull(S.team)&&canPick()&&localTurn()){initAudio();act('w','miracle')}};cv.addEventListener('click',e=>{if(roseFull(S.team)&&canPick()&&localTurn())return go(e);e.stopPropagation();if(!S.paused&&S.rose&&S.phase!=='title'&&S.phase!=='over'){setPause(true);if(S.paused){$('#pGlass').click();V2R.peek=1}}});cue.addEventListener('click',go);
@@ -9398,7 +9411,11 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title'){if(V2R.fe.fir
   const wave=full&&!reduce?Math.floor(time*10)*.6%12:null,dim=V.turn?V.dim:0,key=JSON.stringify(kin)+dim+tm+':'+R.map((c,i)=>fly.some(s=>s.i===i)?'-':c).join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on,kin,dim)}
   const g=full?1:0;if(V.gl!==g){V.gl=g;V.glow.classList.toggle('on',!!g);V.glow.style.setProperty('--mc',`rgb(${MIR[tm].c})`)}
   const cue=mine&&curW().id!=='miracle'&&!S.fired?MIR[now].name+(coarse||gtKneelGrave()?'':'  [R]'):'';if(V.ct!==cue){V.ct=cue;V.cue.hidden=!cue;V.cue.textContent=cue;V.cue.style.color=`rgb(${MIR[now].c})`}
-  {const on=consOn()&&S.phase==='aim'&&!isCPU(),tx=S.paused||rose||!$('#pause').hidden?'':on?'Consecrated':consCan()&&!isCPU()&&localTurn()&&!S.ars?'Consecrate'+(coarse?'':'  G'):'',pk=tx+'|'+innerWidth+'|'+innerHeight+'|'+(time*2|0);if(tx&&V.cbp!==pk){V.cbp=pk;requestAnimationFrame(consPlace)}if(V.cbt!==tx){V.cbt=tx;V.cb.hidden=!tx;V.cb.textContent=tx;V.cb.classList.toggle('on',on);if(tx)consPlace();V.cb.setAttribute('aria-label',on?'This shot is consecrated':'Break four panes. This turn hits a quarter harder')}}
+  {const on=consOn()&&S.phase==='aim'&&!isCPU(),up=!(S.paused||rose||!$('#pause').hidden||S.ars)&&localTurn()&&(on||consCan()&&!isCPU()),b=V.cb,cs=up&&!on?R.slice(Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost)).slice(0,4):null,asc=!!(S.cfg&&S.cfg.gaunt&&GT);
+    for(const id of['#dArs','#bArs'])$(id).classList.toggle('cons',up&&on);
+    // said out loud until they've done it once. In the climb it's the only way to carry glass home
+    const say=up&&!on&&asc&&!GT.test&&!S.esc&&!(V.cbSaid===undefined?V.cbSaid=relRec().cons||0:V.cbSaid);if(on)V.cbSaid=1;
+    const pk=up+'|'+on+'|'+(cs||[]).join('')+'|'+say+'|'+innerWidth+'|'+innerHeight+'|'+(time*2|0);if(V.cbp!==pk){V.cbp=pk;b.hidden=!up;if(up){b.classList.toggle('on',on);b.classList.toggle('say',say);consPaint(cs);V.cbs.textContent=on?'':asc&&pnOn()?'Break four panes. This shot hits harder, and you keep the glass.':'Break four panes. This shot hits harder.';b.setAttribute('aria-label',on?'This shot is consecrated':'Consecrate. '+V.cbs.textContent);consPlace();requestAnimationFrame(consPlace)}}}
   if(V.impact>0){if(!V.imp){V.imp=1;for(const c of[cv,LIT.cv])if(c)c.style.filter='grayscale(1) contrast(5) brightness(1.25)'}V.impact-=dt;if(V.impact<=0){V.imp=0;for(const c of[cv,LIT.cv])if(c)c.style.filter=''}}
   if(V.smash||V.brk.length){const ok=s=>s.i<S.rose[s.team].length&&!(V.smash&&V.smash.team===s.team);V.shards=V.shards.filter(ok);for(const f of V.feats)f.sh=f.sh.filter(ok)}
   if(V.smash){const M=V.smash;V.smash=null;roseSmash(M.cs);buzz([30,40,70])}
@@ -11165,7 +11182,7 @@ const relOpen=id=>!!RELICS[id].open||(relRec().relics||[]).includes(id)||(GT&&GT
 function relOffer(skip){const ids=Object.keys(RELICS).filter(r=>relOpen(r)&&!(GT.relics||[]).includes(r)&&!skip.includes('rel'+r));if(!ids.length||(GT.relics||[]).length>=RELW.max)return null;const r=ids[Math.floor(Math.random()*ids.length)],R=RELICS[r];
   return{id:'rel'+r,kind:'relic',relic:r,tag:'Relic',col:'#e6d3a0',name:R.n,sub:R.s,go:()=>{(GT.relics||(GT.relics=[])).push(r)}}}
 const relAny=()=>!!relOffer([]);
-function runEntry(){Object.assign(GT.entry,structuredClone({relics:GT.relics||[],forged:GT.forged||0,tally:GT.tally||{},glass:GT.glass||0,hue:GT.hue||{},bench:GT.bench||null}))}
+function runEntry(){Object.assign(GT.entry,structuredClone({relics:GT.relics||[],forged:GT.forged||0,tally:GT.tally||{},glass:GT.glass||0,heap:GT.heap||{},broke:{},hue:GT.hue||{},bench:GT.bench||null}))}
 /* Deeds: counts for this run; the first time one is met its Relic joins the pool, this run included */
 function deed(k,n=1){if(!relOn()||GT.test)return;const T=GT.tally||(GT.tally={});T[k]=(T[k]||0)+n;for(const id in RELICS){const R=RELICS[id];if(R.k!==k||T[k]<R.at||relOpen(id))continue;
     const o=relRec();o.relics=(o.relics||[]).concat(id);relSave(o);(GT.newRel||(GT.newRel=[])).push(id);RUNX.found.push(id)}}
@@ -13365,7 +13382,7 @@ function v2Fore(shx,shy){if(!LIT.v2)return false;for(const f of nsForeground())i
    in the pause menu; #curse=moon (any id) makes it always that one. */
 var CUW={odds:1/6,oddsMP:1/5,floor:2,perFloor:1,mpTurns:4,hold:2.6,show:1700,
   moon:.42,soft:2,softMax:60,slip:[1.42,1.12],rise:46,wobble:1.6,
-  pop:{r:32,dmg:30},potato:{r:40,dmg:42},back:{r:.85,rMax:46,dmg:.6,dMax:60},pin:.72,gift:2.4,dark:.94,
+  pop:{r:32,dmg:30},potato:{r:40,dmg:42},back:{r:.85,rMax:46,dmg:.6,dMax:60},pin:.72,gift:2.4,dark:.955,darkR:.75,darkI:1.03,/* (26 Dec, Jarred: "15% darker") the dark itself, how far a light reaches into it, how much it clears. Measured: the field is 15% dimmer than at .94, .8, 1.1 */
   warp:[3.2,2,1.2]};
 var CU={
   water:{n:'High water',at:'now',s:c=>'The sump rises, right now.'},
@@ -13644,7 +13661,7 @@ function cuShade(L,WT){const want=cuMine('dark')?1:0;CUDK.k+=(want-CUDK.k)*.09;i
   const c=CUDK.c||(CUDK.c=document.createElement('canvas'));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');
   if(!CUDK.s){const s=CUDK.s=document.createElement('canvas'),n=48;s.width=s.height=n*2;const q=s.getContext('2d'),im=q.createImageData(n*2,n*2);for(let y=0;y<n*2;y++)for(let x=0;x<n*2;x++){const d=Math.hypot(x-n+.5,y-n+.5)/n;im.data[(y*n*2+x)*4+3]=d<.34?255:d<.56?190:d<.78?110:d<1?48:0}q.putImageData(im,0,0)}
   g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,h);g.fillStyle='rgba(2,3,7,'+(CUW.dark*Math.round(CUDK.k*6)/6)+')';g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-out';g.imageSmoothingEnabled=false;
-  for(const l of L){if(!l||!(l.i>.06))continue;const r=Math.max(2,Math.round(l.r*.8/C)),x=Math.round(l.x/C)-x0,y=Math.round(l.y/C)-y0;if(x<-r||y<-r||x>w+r||y>h+r)continue;g.globalAlpha=Math.min(1,l.i*1.1);g.drawImage(CUDK.s,x-r,y-r,r*2,r*2)}
+  for(const l of L){if(!l||!(l.i>.06))continue;const r=Math.max(2,Math.round(l.r*CUW.darkR/C)),x=Math.round(l.x/C)-x0,y=Math.round(l.y/C)-y0;if(x<-r||y<-r||x>w+r||y>h+r)continue;g.globalAlpha=Math.min(1,l.i*CUW.darkI);g.drawImage(CUDK.s,x-r,y-r,r*2,r*2)}
   g.globalAlpha=1;ctx.save();ctx.setTransform(...WT);ctx.imageSmoothingEnabled=false;ctx.globalCompositeOperation='source-over';ctx.drawImage(c,x0*C,y0*C,w*C,h*C);ctx.restore()}
 // marks in the world: the sigil over whoever's marked, the tie between two, the charge somebody's stuck with
 function cuDraw(s){const q=S.cu;if(!q||!q.a.length)return;ctx.save();ctx.imageSmoothingEnabled=false;
@@ -13815,12 +13832,12 @@ function pnThreads(dt){const o=PN.ov;if(!PN.th.length){if(!o.hidden)o.hidden=tru
   const go=()=>{const c=pnCan();if(!localTurn())return;if(!c){PN.open=PN.open>0?0:PANEW.read;return}initAudio();if(c==='go'){act('pane',0);return}if(PN.sure>0){PN.sure=0;act('pane',1)}else PN.sure=PANEW.sure};
   b.addEventListener('click',e=>{e.stopPropagation();go()});b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')PN.hov=true});b.addEventListener('pointerleave',()=>{PN.hov=false});
   addEventListener('keydown',e=>{if(e.code!=='KeyV'||e.repeat||S.paused||S.phase==='title'||S.phase==='over'||KEYMAP.KeyV||flowTop()||!$('#arsenal').hidden||!$('#gtPick').hidden||!pnCan())return;e.preventDefault();go()})}
-function pnPlace(){const b=PN.b,t=$(coarse?'#bArs':'#dArs').getBoundingClientRect();if(b.hidden||!t.width)return;const w=b.offsetWidth,h=b.offsetHeight,c=V2R.cb,up=coarse&&!c.hidden?c.offsetHeight+4:0,x=coarse?Math.min(innerWidth-w-10,t.right-w):t.right+16,y=coarse?t.top-h-8-up:t.top+(t.height-h)/2-8;b.style.transform=`translate(${Math.round(Math.max(6,x))}px,${Math.round(y)}px)`}
+function pnPlace(){const b=PN.b,t=$(coarse?'#bArs':'#dArs').getBoundingClientRect();if(b.hidden||!t.width)return;const w=b.offsetWidth,h=b.offsetHeight,c=V2R.cb,cw_=coarse&&!c.hidden?c.offsetWidth+6:0,fits=w+cw_<=innerWidth-20,up=cw_&&!fits?c.offsetHeight+4:0,z=$('#dFuse'),R=!coarse&&!z.hidden?Math.max(t.right,z.getBoundingClientRect().right):t.right,x=coarse?Math.min(innerWidth-10,t.right)-w-(fits?cw_:0):R+12,y=coarse?t.top-h-8-up:t.top+(t.height-h)/2-8;b.style.transform=`translate(${Math.round(Math.max(6,x))}px,${Math.round(y)}px)`}
 function pnFrame(dt){pnThreads(dt);const b=PN.b,t=S.active,show=pnMine(t)&&t.alive&&!S.esc&&!isCPU()&&localTurn()&&!S.paused&&!S.ars&&!rose&&!GT.lift&&['aim','resolve','retreat'].includes(S.phase);PN.sure=Math.max(0,PN.sure-dt);PN.woke=Math.max(0,(PN.woke||0)-dt);
   if(!show){if(!b.hidden)b.hidden=true;PN.key='';PN.sure=0;PN.pop=false;PN.open=0;PN.hov=false;return}
   const P=PANES[t.pane.id],st=pnState(t),c=pnCan(),pop=!!(c&&P.now);if(c!=='break')PN.sure=0;if(pop&&!PN.pop){pnTone(1975.5,.5,.05);pnTone(2637,.6,.04,.09)}PN.pop=pop;
   const R=FEATS[P.feat],rl=st==='dim'&&PN.sure<=0&&!pop,s=st==='broken'?'Broken':PN.sure>0?'Break it for good? '+(coarse?'Tap again':'[V] again'):pop?P.now:P.lit,
-    a=c==='go'?P.go:c==='break'?(PN.sure>0?'':P.brk):'',seen=GT.pnSeen||(GT.pnSeen={}),big=(PN.open=Math.max(0,(PN.open||0)-dt),seen[t.pane.id]||(seen[t.pane.id]=1,PN.open=PANEW.read+1.5),PN.sure>0||PN.open>0||!!PN.hov),key=[big,P.n,st,c,s,a,PN.sure>0,rl,PN.woke>0,innerWidth,innerHeight,time*2|0].join('|');if(key===PN.key)return;PN.key=key;
+    a=c==='go'?P.go:c==='break'?(PN.sure>0?'':P.brk):'',seen=GT.pnSeen||(GT.pnSeen={}),big=(PN.open=Math.max(0,(PN.open||0)-dt),seen[t.pane.id]||(seen[t.pane.id]=1,PN.open=PANEW.read+1.5),PN.sure>0||(PN.open>0||!!PN.hov)&&!(coarse&&!V2R.cb.hidden&&V2R.cb.classList.contains('say'))),key=[big,P.n,st,c,s,a,PN.sure>0,rl,PN.woke>0,innerWidth,innerHeight,$('#dFuse').hidden,V2R.cb.hidden,time*2|0].join('|');if(key===PN.key)return;PN.key=key;
   b.hidden=false;b.className=st+(big?'':' tag')+(c?' can':'')+(PN.sure>0?' sure':'')+(pop?' pop':'')+(PN.woke>0?' woke':'');b.setAttribute('aria-disabled',c?'false':'true');b.style.setProperty('--pc',PNC[P.c][0]);b.style.setProperty('--pd',PNC[P.c][2]);
   b.setAttribute('aria-label',[P.n,rl?R.n:s,a].join('. '));if(!big){const u=document.createElement('u'),q=b.querySelector('small');u.textContent=rl?R.n:st==='broken'?'Broken':P.go;if(rl)u.style.color=V2.C[P.c];b.querySelector('b').textContent='';q.replaceChildren(u);if(c==='go'&&!coarse){const e=document.createElement('em');e.textContent='[V]';q.append(e)}pnPlace();return}
   b.querySelector('b').textContent=P.n;const q=b.querySelector('small');q.replaceChildren(s);if(rl){const u=document.createElement('u');u.textContent=R.n;u.style.color=V2.C[P.c];q.replaceChildren(u,P.lit)}if(a){const em=document.createElement('em');em.textContent=a+(coarse?'':'  [V]');q.append(em)}pnPlace()}
@@ -13961,7 +13978,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=218;// bump on every release that changes the sim
+const GV=219;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -14659,17 +14676,19 @@ window.GRIMSPIRE_ART_SIM=labSimKey;
 // BEGIN V2:glazier
 /* ==== THE GLAZIER (26 Dec, Jarred) ==== what the glass is for once a floor's over, and how Panes are found. The menu version: no room to walk round yet
    After every floor but the last, and after its reward, you stop at his bench.
-     The purse  GT.glass. Glass you broke on purpose (a Miracle, Consecrate) pays in full, glass left in the window pays half, and clearing a floor pays a little
+     The purse  GT.glass, and GT.heap for how much of it is which colour. Only glass you BROKE (26 Dec, Jarred: "Gaining them doesn't cut it. You have to
+                shatter"): the twelve panes of a Miracle, the four of a Consecrate, each in its own colour. Glass left hanging in the window pays nothing,
+                nor does clearing the floor. Too little to buy anything and there's no visit, only a line on the way past; the first meeting waits for it
      The bench  GT.bench: four drawings a climb, rolled the first time you see him, out of the ones he has. One is always one you've never bought, if there is one
                 He starts with none (Jarred, 26 Dec: "I'd rather start with 0, but be able to pay for one or two"). The first Feat you pull in a colour finds
                 somebody, so what you did on the first floor decides who's on the bench the first time you meet him: two at most. Fewer than four, and
                 whoever you find later in the climb is added. Nothing on screen mentions any of it until you've met him
-     Colour     GT.hue: he can only cut a colour you've lit this climb. The rest stay on show, uncut, so you know what to bring. Colours are never spent
+     Colour     GT.hue: he can only cut a colour you've broken this climb. The rest stay on show, uncut, so you know what to bring. Colours are never spent
      Glass      two prices. Mending a broken Pane costs what that Pane costs
    For good, in the browser with the run record: rec.panes = drawings earned by deed, rec.win = Panes you've bought at least once, whose Portraits stand in the
    Great Window. A deed is always the Pane's own colour of Feat, some number of times in one climb.
    Everything here happens between floors, so none of it is in the sim except glzFeat, glzBroke and glzPay's counting. EVERY NUMBER IS IN GLZ. */
-var GLZ={clear:8,left:.5,price:8,dear:14,show:4,first:2};
+var GLZ={price:8,dear:14,show:4,first:2};
 const GLZN={ruby:'red',magenta:'pink',gold:'gold',cobalt:'blue',viridian:'green',cyan:'pale blue',violet:'purple',amber:'orange'};
 const GLZ_ART=['butcher','redhand','martyr','glutton','saint','ghost','mason','escape','diver','ferryman','anchor','unresting'];// left to right in assets/glass/portraits.webp: lit above, drawing below
 const GLZ_SAY={first:'Empty your pockets.',then:'There\u2019s enough here to finish somebody.',swap:p=>'One each. I\u2019ll have '+p+' back, then?',back:['Wipe your feet.','Still raining, then.','Mind the glass.','Let\u2019s see what you\u2019ve broken.'],who:'Who\u2019s carrying it?',sold:['Look after that one.','Don\u2019t drop it.','They waited a long time for that.'],mend:'I only just fixed that one.',full:'One each. They\u2019re heavier than they look.',
@@ -14681,11 +14700,11 @@ const glzBought=id=>glzRec('win').includes(id);
 const glzCost=id=>PANES[id].dear?GLZ.dear:GLZ.price;
 const glzDeed=id=>{const D=PANES[id].deed;return D.any?Object.values(FEATS).filter(f=>f.p>0&&RC[f.c]===PANES[id].c).map(f=>f.n).join(' or '):D.at<2?FEATS[D.f].n:FEATS[D.f].n+', '+(['','once','twice','three times','four times','five times'][D.at]||D.at+' times')+' in one climb'};
 /* ---- counted while you fight ---- */
-function glzFeat(id,team){if(!pnOn()||team!==GT.me)return;const f=FEATS[id];if(!(f.p>0))return;(GT.hue||(GT.hue={}))[RC[f.c]]=1;if(GT.test)return;const n=(GT.feats||{})[id]||0;
+function glzFeat(id,team){if(!pnOn()||team!==GT.me)return;const f=FEATS[id];if(!(f.p>0))return;if(GT.test)return;const n=(GT.feats||{})[id]||0;
   for(const k in PANES){const P=PANES[k],D=P.deed;if((D.any?P.c!==RC[f.c]:D.f!==id)||n<D.at||glzDrawn(k))continue;glzFind(k);if(glzMet())RUNX.found.push({pane:k,by:D.any?id:''})}}
 function glzFind(k){const o=relRec();o.panes=glzRec('panes').concat(k);if(!GT.test)relSave(o);(GT.newPane||(GT.newPane=[])).push(k)}
-function glzBroke(team,n){if(pnOn()&&team===GT.me)GT.broke=(GT.broke||0)+n}
-function glzPay(){if(!pnOn())return;const left=Math.min(RW.n,(S.rose&&S.rose[GT.me]||[]).length);{const win=(GT.broke||0)+Math.floor(left*GLZ.left);GT.paid=[GLZ.clear,win];GT.glass=(GT.glass||0)+GLZ.clear+win}GT.broke=0;for(const t of troopers)if(t.team===GT.me&&!t.alive&&GT.panes)delete GT.panes[t.name]}
+function glzBroke(team,cs){if(!pnOn()||team!==GT.me)return;const B=GT.broke||(GT.broke={}),U=GT.hue||(GT.hue={});for(const c of cs){const k=RC[c];B[k]=(B[k]||0)+1;if(k!=='opal')U[k]=1}}
+function glzPay(){if(!pnOn())return;const H=GT.heap||(GT.heap={});GT.paid=0;for(const k in GT.broke||{}){H[k]=(H[k]||0)+GT.broke[k];GT.paid+=GT.broke[k]}GT.glass=(GT.glass||0)+GT.paid;GT.broke={};for(const t of troopers)if(t.team===GT.me&&!t.alive&&GT.panes)delete GT.panes[t.name]}
 /* ---- pictures ---- one cell of the sheet, as an element that fits whatever box it's given */
 function glzPort(id,lit){const e=document.createElement('i');e.className='port'+(lit?' lit':'');e.style.backgroundPosition=`${GLZ_ART.indexOf(id)/(GLZ_ART.length-1)*100}% ${lit?0:100}%`;e.setAttribute('aria-hidden','true');return e}
 function glzEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
@@ -14705,29 +14724,32 @@ const GLZ_MOST=26;
 function glzHeap(cv,C,n,sd){const g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);if(n<1)return;n=Math.min(GLZ_MOST,Math.round(n*1.5)+1);let m=2;while(m*(m+1)/2<n)m++;const L=[];let k=0;
   for(let r=0;r<m&&k<n;r++){const c=m-r,mid=(c-1)/2,o=[...Array(c).keys()].sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));for(const i of o){if(k>=n)break;const a=v2h(k,sd+31),b=v2h(k,sd+57);L.push([w/2+(i-mid)*7.6+(a-.5)*4,h-7-r*5.6+(b-.5)*2.4,5+a*2.2,(b-.5)*2.6+(r?0:1.2),k]);k++}}
   for(const[x,y,r,a,q]of L.reverse())glzShard(g,Math.round(x),Math.round(y),r,a,C,q*7+sd*101)}
-function glzHeaps(){const F=GT.feats||{},H=[];for(const c in GLZN)if((GT.hue||{})[c]){const ids=Object.keys(FEATS).filter(id=>FEATS[id].p>0&&RC[FEATS[id].c]===c&&F[id]);H.push({k:c,c:PNC[c],w:Math.max(1,ids.reduce((a,id)=>a+F[id]*FEATS[id].p,0)),n:ids.length?ids.sort((a,b)=>F[b]-F[a]).slice(0,2).map(id=>FEATS[id].n):['His own']})}
-  H.push({k:'clear',c:GLZ_CLEAR,w:Math.max(2,Math.min(14,GT.kills||0)),n:['Kills']});
+function glzHeaps(){const F=GT.feats||{},H=[],own=GT.heap||{};for(const c in GLZN)if((GT.hue||{})[c]){const ids=Object.keys(FEATS).filter(id=>FEATS[id].p>0&&RC[FEATS[id].c]===c&&F[id]);H.push({k:c,c:PNC[c],n:ids.length&&own[c]?ids.sort((a,b)=>F[b]-F[a]).slice(0,2).map(id=>FEATS[id].n):['His own']})}
+  if(own.opal)H.push({k:'opal',c:GLZ_CLEAR,n:['Kills']});
   if(H.length>5)for(const h of H)h.n.length=1;
-  for(const h of H){const e=h.el=glzEl('span','gheap'),cv=h.cv=mk(58,42),t=glzEl('span');cv.setAttribute('aria-hidden','true');if(V2.C[h.k])e.style.setProperty('--pc',V2.C[h.k]);t.append(...h.n.map(n=>glzEl('b','',n)));e.append(cv,t)}return H}
-const glzHeapN=(H,h,n)=>Math.max(n>0||h.k!=='clear'&&GT.glass<1?1:0,Math.round(n*h.w/H.reduce((a,x)=>a+x.w,0)));
+  for(const h of H){const e=h.el=glzEl('span','gheap'),cv=h.cv=mk(58,42),t=glzEl('span');cv.setAttribute('aria-hidden','true');if(V2.C[h.k]&&h.k!=='opal')e.style.setProperty('--pc',V2.C[h.k]);t.append(...h.n.map(n=>glzEl('b','',n)));e.append(cv,t)}return H}
+// n of the purse has been counted out so far. A colour he can cut always shows at least one piece
+const glzHeapN=(h,n)=>Math.max(n>0&&h.k!=='opal'?1:0,Math.round(((GT.heap||{})[h.k]||0)*(GT.glass>0?n/GT.glass:1)));
+// paying takes from the biggest heap each time, and leaves one of every colour for as long as it can
+function glzSpend(cost){GT.glass-=cost;const H=GT.heap||(GT.heap={});while(cost-->0){let b='',n=0;for(const k in H){const q=H[k]-(k==='opal'?0:1)+.001*(k==='opal');if(q>n){n=q;b=k}}if(!b)b=Object.keys(H).find(k=>H[k]>0);if(!b)break;H[b]--}}
 /* ---- the bench ---- */
 function glzRoll(max=GLZ.show){const hue=GT.hue||(GT.hue={});if(!Object.keys(PANES).some(glzDrawn)){const k=gtRoll(Object.keys(PANES).filter(x=>PANES[x].deed.any||PANES[x].deed.start),1)[0];glzFind(k)}const all=Object.keys(PANES).filter(glzDrawn),mix=gtRoll(all,all.length),out=[],take=f=>{const k=mix.find(x=>!out.includes(x)&&f(x));if(k&&out.length<max)out.push(k)};
   const can=x=>hue[PANES[x].c],cheap=x=>!PANES[x].dear;
   take(x=>can(x)&&cheap(x)&&!glzBought(x));take(x=>can(x)&&cheap(x));if(!out.some(x=>!glzBought(x)))take(x=>!glzBought(x));while(out.length<Math.min(max,all.length))take(()=>true);
   if(!out.some(can)){const s=out.find(cheap);if(s){hue[PANES[s].c]=1;GT.scrapHad=Object.keys(hue).filter(c=>c!==PANES[s].c)[0]||'';GT.scrap=PANES[s].c}}
   return gtRoll(out,out.length).map(id=>({id,sold:0}))}
-function glzShop(then){if(!glzBench()){then();return}taleGlazier(!glzMet(),()=>glzOpen(then))}
+function glzShop(then){if(!pnOn()||!GT.roster||!GT.roster.length){then();return}if((GT.glass||0)<GLZ.price){if(glzMet())taleEmpty(then);else then();return}if(!glzBench()){then();return}taleGlazier(!glzMet(),()=>glzOpen(then))}
 function glzBench(){if(!pnOn()||!GT.roster||!GT.roster.length)return false;GT.panes=GT.panes||{};GT.benchNew=!GT.bench;if(GT.benchNew)GT.bench=glzRoll(glzMet()?GLZ.show:GLZ.first);else for(const id of gtRoll(Object.keys(PANES).filter(x=>glzDrawn(x)&&!GT.bench.some(B=>B.id===x)),12))if(GT.bench.length<GLZ.show)GT.bench.push({id,sold:0});return true}
 function glzOpen(then){
   const P=$('#gtPick'),L=$('#gtPickL'),one=a=>a[Math.random()*a.length|0],rec=relRec();let sel=null,swap=null,shown=0,raf=0;const first=!rec.met,wait=ms=>setTimeout(()=>{if(first&&say===GLZ_SAY.first&&!P.hidden&&box.isConnected)talk(GT.scrap?GLZ_SAY.scrap(GLZN[GT.scrap],GLZN[GT.scrapHad]):GLZ_SAY.then)},ms);let say=GT.scrap&&GT.benchNew&&!first?GLZ_SAY.scrap(GLZN[GT.scrap],GLZN[GT.scrapHad]):rec.met?one(GLZ_SAY.back):GLZ_SAY.first;if(!rec.met&&!GT.test){rec.met=1;relSave(rec)}
   glzShardUrl();$('#gtPickH').textContent='The Glazier';$('#gtPickTxt').hidden=true;P.classList.remove('crate');
   const box=glzEl('div','glzB'),pic=glzEl('div','gpic'),bub=glzEl('p','gsay'),bar=glzEl('div','gbar'),tot=glzEl('div','gtot'),purse=glzEl('span','purse'),paid=glzEl('small'),hues=glzEl('div','gheaps'),cards=glzEl('div','gcards'),sq=glzEl('div','gsq'),go=glzEl('button','go','Back up');go.type='button';
-  bub.setAttribute('aria-live','polite');pic.append(bub);tot.append(purse,paid);if(GT.paid)paid.append(glzEl('span','',GT.paid[0]+' for the floor'),glzEl('span','',GT.paid[1]+' from the window'));bar.append(hues,tot);box.append(pic,bar,cards,sq);L.replaceChildren(box,go);
+  bub.setAttribute('aria-live','polite');pic.append(bub);tot.append(purse,paid);if(GT.paid)paid.textContent=GT.paid+' broken on that floor';bar.append(hues,tot);box.append(pic,bar,cards,sq);L.replaceChildren(box,go);
   const talk=t=>{say=t;bub.textContent=t;bub.classList.remove('in');void bub.offsetWidth;bub.classList.add('in')},no=b=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('clink')};
-  const buy=(id,name,cost,line)=>{GT.glass-=cost;GT.panes[name]={id,st:'lit'};const now=!glzBought(id);(GT.cut||(GT.cut=[])).push({id,n:name,f:GT.floor,first:now});if(now&&!GT.test){const o=relRec();o.win=glzRec('win').concat(id);o.who=Object.assign({},o.who,{[id]:name});relSave(o)}pnClink();sfx('assemble');sel=null;talk(line);paint(name)};
+  const buy=(id,name,cost,line)=>{glzSpend(cost);GT.panes[name]={id,st:'lit'};const now=!glzBought(id);(GT.cut||(GT.cut=[])).push({id,n:name,f:GT.floor,first:now});if(now&&!GT.test){const o=relRec();o.win=glzRec('win').concat(id);o.who=Object.assign({},o.who,{[id]:name});relSave(o)}pnClink();sfx('assemble');sel=null;talk(line);paint(name)};
   const coins=()=>{purse.replaceChildren(glzEl('i'),glzEl('b','',String(Math.round(shown))));purse.setAttribute('aria-label',Math.round(shown)+' glass')};
   const count=()=>{const d=GT.glass-shown;if(P.hidden||!box.isConnected)return;if(Math.abs(d)<.5||reduce){shown=GT.glass;coins();heaps();return}shown+=Math.sign(d)*Math.max(.35,Math.abs(d)*.09);coins();heaps();raf=requestAnimationFrame(count)};
-  let heapK='';const H=glzHeaps(),heaps=()=>{const n=Math.round(shown),k=H.map(h=>glzHeapN(H,h,n)).join();if(k===heapK)return;const more=heapK&&n>+heaps.n;heaps.n=n;heapK=k;H.forEach((h,i)=>glzHeap(h.cv,h.c,+k.split(',')[i],i));if(more||!heaps.t||performance.now()-heaps.t>90){heaps.t=performance.now();sfx('clink')}};
+  let heapK='';const H=glzHeaps(),heaps=()=>{const n=Math.round(shown),k=H.map(h=>glzHeapN(h,n)).join();if(k===heapK)return;const more=heapK&&n>+heaps.n;heaps.n=n;heapK=k;H.forEach((h,i)=>{const q=+k.split(',')[i];glzHeap(h.cv,h.c,q,i);h.el.classList.toggle('none',!q)});if(more||!heaps.t||performance.now()-heaps.t>90){heaps.t=performance.now();sfx('clink')}};
   const paint=(lit)=>{const f=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.k;cancelAnimationFrame(raf);if(!paint.on){paint.on=1;coins();setTimeout(()=>{if(box.isConnected)count()},reduce?0:650)}else count();
     cards.dataset.n=GT.bench.length;cards.replaceChildren(...GT.bench.map(B=>{const id=B.id,Q=PANES[id],can=!!(GT.hue||{})[Q.c],cost=glzCost(id),b=glzEl('button','gcard'+(can?' can':'')+(B.sold?' sold':'')+(sel===id?' sel':'')+(can&&GT.glass<cost&&!B.sold?' short':''));b.type='button';b.dataset.k=id;b.style.setProperty('--pc',V2.C[Q.c]);b.setAttribute('aria-pressed',String(sel===id));
       const d=glzEl('span','gtx');d.append(glzEl('b','',Q.n),glzEl('small','',Q.lit),glzEl('u','',FEATS[Q.feat].n));const pr=glzEl('span','purse');pr.append(glzEl('i'),glzEl('b','',String(cost)));if(!B.sold)d.append(pr);
@@ -14758,7 +14780,7 @@ const TALE={gap:.9,ch:.022,one:2.6,fade:.55,guard:.25,
   /* Jarred's words, 26 Dec. A line starting with | begins a new stanza */
   first:['The Ark is quiet between floors.',
     '|Rain on the hull. {bunk}',
-    'The window lit up while you fought. You came back with as much of the glass as you could carry.',
+    'You broke the window, and came back with as much of the glass as you could carry.',
     '|Below deck, an old man works by lamplight, piecing together faces from shards.',
     'He is always short of [hue]. You have [hue].'],
   none:'He is always short of colour. So are you.',
@@ -14767,6 +14789,7 @@ const TALE={gap:.9,ch:.022,one:2.6,fade:.55,guard:.25,
   alone:n=>`${n} has the whole Ark to themselves tonight.`,
   last:'He\u2019s turned his bench around, so he can see the stairs.',
   back:['The light below deck is still on.','Down to the Ark. He heard you on the ladder.','Rain on the hull. Somebody has kept the soup warm.','All of you came back. Nobody says so out loud.'],
+  none_:'He looked at your hands, and went back to work.',few:'He weighed what you had. Not enough to finish anybody.',
   go:'Go below'};
 const TL={to:[],raf:0,then:null,n:0,at:0};
 const taleAnd=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
@@ -14787,6 +14810,8 @@ addEventListener('keydown',e=>{const T=$('#tale');if(T.hidden||e.repeat||e.ctrlK
 function taleRain(){const c=$('#taleR'),k=3,w=c.width=Math.ceil(innerWidth/k),h=c.height=Math.ceil(innerHeight/k),g=c.getContext('2d'),n=Math.min(90,w*h/1500|0),R=Array.from({length:n},()=>[Math.random()*w,Math.random()*h,.4+Math.random()*.6]);let last=0;
   const draw=t=>{if($('#tale').hidden)return;const d=last?Math.min(.05,(t-last)/1000):0;last=t;g.clearRect(0,0,w,h);for(const r of R){r[1]+=d*h*(.7+r[2]*.9);r[0]-=d*h*.1;if(r[1]>h){r[1]=-14;r[0]=Math.random()*w*1.1}g.fillStyle=`rgba(190,205,228,${(.07+.13*r[2]).toFixed(2)})`;g.fillRect(r[0]|0,r[1]|0,1,Math.ceil(9*r[2]));g.fillRect((r[0]|0)-1,(r[1]|0)+Math.ceil(9*r[2]),1,Math.ceil(5*r[2]))}if(!ftCalm())TL.raf=requestAnimationFrame(draw)};TL.raf=requestAnimationFrame(draw)}
 /* what's said on the way down. seen: the names that came down last time */
+// nothing he can use: no visit, just the look he gave you
+function taleEmpty(then){const now=GT.roster.map(r=>r.name),gone=(GT.fell||[]).filter(f=>f.f===GT.floor&&!now.includes(f.n)).map(f=>f.n),s=GT.glass>0?TALE.few:TALE.none_;tale(gone.length?[TALE.bunk(gone),'|'+s]:[s],{auto:TALE.one},then)}
 function taleGlazier(first,then){const now=GT.roster.map(r=>r.name),gone=(GT.fell||[]).filter(f=>f.f===GT.floor&&!now.includes(f.n)).map(f=>f.n),B=GT.bench.find(b=>(GT.hue||{})[PANES[b.id].c]&&!b.sold),pick=a=>a[Math.random()*a.length|0];
   if(first){const L=TALE.first.map(t=>t.replace('{bunk}',gone.length?TALE.bunk(gone):TALE.whole));if(GT.scrap||!B)L[4]=GT.scrapHad?TALE.odd:TALE.none;tale(L,{hue:GT.scrapHad||B&&PANES[B.id].c,clink:2},then);return}
   const all=now.length===4,line=now.length===1&&gone.length?TALE.alone(now[0]):gone.length?TALE.bunk(gone):GT.floor===GT_STAGES-1?TALE.last:pick(all?TALE.back:TALE.back.slice(0,3));tale([line],{auto:TALE.one},then)}

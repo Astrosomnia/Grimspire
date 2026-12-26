@@ -6,6 +6,30 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · Claude · Break it to keep it; a small Consecrate; girders by mouse; everybody starts again (GV 219, live)
+
+**Break it to keep it.** Jarred: "What if you *have* to break the window to get the shards? Gaining them doesn't cut it. You have to shatter."
+- Only broken glass goes home: a Miracle's twelve panes, a Consecrate's four, each in its own colour (`GT.heap`). Clearing a floor and glass left in the window pay nothing. Prices are the same (8, and 14).
+- He only cuts colours you've broken. His heaps are the real pieces now, one drawn for each.
+- Too little to buy anything: no visit, just a line on the way past ("He looked at your hands, and went back to work."). The first meeting waits until you can afford somebody.
+- The CPU, consecrating whenever it could with extra health, broke 12 on floor one (median) and 20 of 23 squads could buy. Saving up for Miracles only: 12 of 24.
+
+**Consecrate is four panes, not a plate.** Jarred: "it takes up a lot of room." The button shows the four it would break, in their colours, at under half the old width. Once broken, the lead is left empty and the weapon glows. It says what it does until you've done it once in a climb. The Pane tag sits past the fuse button instead of on top of it.
+
+**Bug, since the curses (GV 210): clicking or tapping the field to aim threw an error,** so girders, the Teleport and Miracles couldn't be aimed that way. Fixed. Girders and the Teleport mark now follow the mouse and go down where you click; the keys still work.
+
+**Rare, and older:** somebody swimming could also be marked as in the air. The turn then waited for them to land, and they drowned waiting. One climb in 120 with the CPU playing.
+
+**Fuse:** 1 to 5 already set it, but the button was hidden. It shows the keys now, and the number pad works too.
+
+**Everybody starts again.** Saved progress is wiped once, on each player's next visit: climbs, drawings, the Window, Relics, squads, enemies met, graves, hints. Settings stay. Raise `SAVE_ERA` at the top of the script to do it again.
+
+**Lights out** is 15% darker, measured over five maps (`CUW.dark`, `darkR`, `darkI`).
+
+**Checked:** `climb` (about 240 climbs), `panes`, `ascent`, `reported` (two new cases), `feats`, `risen`, `curse`, `deluge`, `store`, `review`, `v2det`, `det`, and the keys and mouse by hand in a browser. **No person has played it.**
+
+---
+
 ## 2026-12-26 · Claude · The Rose breaks in its own colours (live)
 
 - **Jarred:** "when shattering the Rose for either, make sure only the actual colours fall, not a rainbow." A Miracle threw all nine colours at random and Consecrate always threw pink and white. Now each pane breaks where it hangs into pieces of its own glass: seven a pane for a Miracle (four on a phone), six for Consecrate. The mix on the way down is the mix that was in the window. Same when a curse or Fratricide takes panes. Looks only, GV stays 218.

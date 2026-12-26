@@ -7,7 +7,7 @@ const TALE={gap:.9,ch:.022,one:2.6,fade:.55,guard:.25,
   /* Jarred's words, 26 Dec. A line starting with | begins a new stanza */
   first:['The Ark is quiet between floors.',
     '|Rain on the hull. {bunk}',
-    'The window lit up while you fought. You came back with as much of the glass as you could carry.',
+    'You broke the window, and came back with as much of the glass as you could carry.',
     '|Below deck, an old man works by lamplight, piecing together faces from shards.',
     'He is always short of [hue]. You have [hue].'],
   none:'He is always short of colour. So are you.',
@@ -16,6 +16,7 @@ const TALE={gap:.9,ch:.022,one:2.6,fade:.55,guard:.25,
   alone:n=>`${n} has the whole Ark to themselves tonight.`,
   last:'He\u2019s turned his bench around, so he can see the stairs.',
   back:['The light below deck is still on.','Down to the Ark. He heard you on the ladder.','Rain on the hull. Somebody has kept the soup warm.','All of you came back. Nobody says so out loud.'],
+  none_:'He looked at your hands, and went back to work.',few:'He weighed what you had. Not enough to finish anybody.',
   go:'Go below'};
 const TL={to:[],raf:0,then:null,n:0,at:0};
 const taleAnd=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
@@ -36,6 +37,8 @@ addEventListener('keydown',e=>{const T=$('#tale');if(T.hidden||e.repeat||e.ctrlK
 function taleRain(){const c=$('#taleR'),k=3,w=c.width=Math.ceil(innerWidth/k),h=c.height=Math.ceil(innerHeight/k),g=c.getContext('2d'),n=Math.min(90,w*h/1500|0),R=Array.from({length:n},()=>[Math.random()*w,Math.random()*h,.4+Math.random()*.6]);let last=0;
   const draw=t=>{if($('#tale').hidden)return;const d=last?Math.min(.05,(t-last)/1000):0;last=t;g.clearRect(0,0,w,h);for(const r of R){r[1]+=d*h*(.7+r[2]*.9);r[0]-=d*h*.1;if(r[1]>h){r[1]=-14;r[0]=Math.random()*w*1.1}g.fillStyle=`rgba(190,205,228,${(.07+.13*r[2]).toFixed(2)})`;g.fillRect(r[0]|0,r[1]|0,1,Math.ceil(9*r[2]));g.fillRect((r[0]|0)-1,(r[1]|0)+Math.ceil(9*r[2]),1,Math.ceil(5*r[2]))}if(!ftCalm())TL.raf=requestAnimationFrame(draw)};TL.raf=requestAnimationFrame(draw)}
 /* what's said on the way down. seen: the names that came down last time */
+// nothing he can use: no visit, just the look he gave you
+function taleEmpty(then){const now=GT.roster.map(r=>r.name),gone=(GT.fell||[]).filter(f=>f.f===GT.floor&&!now.includes(f.n)).map(f=>f.n),s=GT.glass>0?TALE.few:TALE.none_;tale(gone.length?[TALE.bunk(gone),'|'+s]:[s],{auto:TALE.one},then)}
 function taleGlazier(first,then){const now=GT.roster.map(r=>r.name),gone=(GT.fell||[]).filter(f=>f.f===GT.floor&&!now.includes(f.n)).map(f=>f.n),B=GT.bench.find(b=>(GT.hue||{})[PANES[b.id].c]&&!b.sold),pick=a=>a[Math.random()*a.length|0];
   if(first){const L=TALE.first.map(t=>t.replace('{bunk}',gone.length?TALE.bunk(gone):TALE.whole));if(GT.scrap||!B)L[4]=GT.scrapHad?TALE.odd:TALE.none;tale(L,{hue:GT.scrapHad||B&&PANES[B.id].c,clink:2},then);return}
   const all=now.length===4,line=now.length===1&&gone.length?TALE.alone(now[0]):gone.length?TALE.bunk(gone):GT.floor===GT_STAGES-1?TALE.last:pick(all?TALE.back:TALE.back.slice(0,3));tale([line],{auto:TALE.one},then)}

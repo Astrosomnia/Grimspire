@@ -28,7 +28,7 @@ const relOpen=id=>!!RELICS[id].open||(relRec().relics||[]).includes(id)||(GT&&GT
 function relOffer(skip){const ids=Object.keys(RELICS).filter(r=>relOpen(r)&&!(GT.relics||[]).includes(r)&&!skip.includes('rel'+r));if(!ids.length||(GT.relics||[]).length>=RELW.max)return null;const r=ids[Math.floor(Math.random()*ids.length)],R=RELICS[r];
   return{id:'rel'+r,kind:'relic',relic:r,tag:'Relic',col:'#e6d3a0',name:R.n,sub:R.s,go:()=>{(GT.relics||(GT.relics=[])).push(r)}}}
 const relAny=()=>!!relOffer([]);
-function runEntry(){Object.assign(GT.entry,structuredClone({relics:GT.relics||[],forged:GT.forged||0,tally:GT.tally||{},glass:GT.glass||0,hue:GT.hue||{},bench:GT.bench||null}))}
+function runEntry(){Object.assign(GT.entry,structuredClone({relics:GT.relics||[],forged:GT.forged||0,tally:GT.tally||{},glass:GT.glass||0,heap:GT.heap||{},broke:{},hue:GT.hue||{},bench:GT.bench||null}))}
 /* Deeds: counts for this run; the first time one is met its Relic joins the pool, this run included */
 function deed(k,n=1){if(!relOn()||GT.test)return;const T=GT.tally||(GT.tally={});T[k]=(T[k]||0)+n;for(const id in RELICS){const R=RELICS[id];if(R.k!==k||T[k]<R.at||relOpen(id))continue;
     const o=relRec();o.relics=(o.relics||[]).concat(id);relSave(o);(GT.newRel||(GT.newRel=[])).push(id);RUNX.found.push(id)}}

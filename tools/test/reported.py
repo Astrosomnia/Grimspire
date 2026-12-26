@@ -86,5 +86,12 @@ with G(w=1100,h=640,game=GAME) as g:
       S.phase='event';S.events=[];const M=gtNavBuild();gtNavFrom(M,true);const mk=(p,e)=>Object.assign({p,target:t,x0:p.x,y0:p.y,run:GT_RUSH.seconds,d0:300,dist:300,climb:null,wall:false},e);
       S.ev={k:'rush',M,t:0,at:0,i:0,st:'move',focus:p,wave:[mk(p,{}),mk(q,{leap:{x0:q.x,y0:q.y,x1:q.x+40,y1:q.y,u:0,dur:.6}})]};t.hp=0;let e=0;for(let i=0;i<1200&&S.phase!=='over';i++)try{simStep([0,0,0,0,[]])}catch(_){e++}$('#end').hidden=true;return JSON.stringify([e,S.phase])""")
     say(r==[0,'over'],'The last trooper dies mid-rush: no frozen picture, just the loss',r)
+    # ---- 26 Dec: a click on the field threw from the curses on, so girders and Teleports couldn't be put anywhere by mouse or touch
+    r=js(g,"""newGame('hot',7,Object.assign(mkCfg('hot',[0,1]),{mode:'hot',map:'open'}));{let n=0;while(S.phase!=='aim'&&n++<4000)simStep([0,0,0,0,[]])}const t=S.active,o=[];for(const id of['fab','warp']){S.ammo[S.team][id]=2;selectWeapon(id);simStep([0,0,0,0,[['t',[t.x+40|0,t.y-50|0]]]]);o.push(S.target.x===(t.x+40|0)&&S.target.y===(t.y-50|0))}return JSON.stringify(o)""")
+    say(r==[True,True],'A click or a tap puts the girder and the Teleport mark where you point',r)
+    # somebody swimming who was also down as in the air: the turn waited for them to land, and they drowned waiting
+    r=js(g,"""newGame('hot',35,Object.assign(mkCfg('hot',[0,1]),{mode:'hot',map:'open'}));{let n=0;while(S.phase!=='aim'&&n++<4000)simStep([0,0,0,0,[]])}const t=S.active,X=Math.round(t.x);for(let y=sump-90;y<H;y++)for(let x=X-60;x<=X+60;x++)solid[y*W+x]=Math.abs(x-X)<22&&y<sump+WADE-2?0:1;
+      Object.assign(t,{x:X,y:sump+6,vx:0,vy:0});enterWater(t);const w=t.wet;t.air=true;S.phase='end';S.wait=0;const T=S.turnN;let i=0;while(S.turnN===T&&i++<1200)simStep([0,0,0,0,[]]);return JSON.stringify([w,i<400,t.alive])""")
+    say(r==[True,True,True],'A swimmer never holds up the end of the turn',r)
     print(g.err[:3]);bad+=bool(g.err)
 sys.exit(1 if bad else 0)

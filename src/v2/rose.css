@@ -28,12 +28,16 @@ body.esc #glass,body.esc #glassGlow,body.labgod #glass,body.labgod #glassGlow,bo
 #timer .ui-digit-slot{height:1em;width:.62em}#timer .ui-digit{line-height:1}
 #bFire.amen{color:#10131b!important;background:#e2b04a!important;border-color:#ffe9a8!important}
 
-/* Consecrate: a plate beside the weapon it's for (25 Dec, Jarred: as loose text under the clock it didn't look like a button). Placed by consPlace() */
-#consCue{position:fixed;left:0;top:0;z-index:5;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 9px 0 6px;border:6px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;color:#ffd98a;font:600 14px/1 var(--rd,'Chakra Petch',monospace);text-shadow:1px 1px 0 #04050a;cursor:pointer;white-space:pre}
-#consCue::before{content:'';width:18px;height:18px;background:var(--v2-pane4) 0 0/100% 100% no-repeat;image-rendering:pixelated;flex:none}
-#consCue:hover{border-image-source:var(--v2-chipHi);color:#fff3cf}
-#consCue[hidden]{display:none}
-#consCue.on{color:#14100a;text-shadow:none;border-image:none;border-color:#7a5a1e;background:#e2b04a;box-shadow:0 0 0 2px #04050a,0 0 18px #ffd98a88;pointer-events:none}
+/* Consecrate: four panes beside the weapon they're for (rose.js, consPaint). Placed by consPlace() */
+#consCue{position:fixed;left:0;top:0;z-index:5;display:block;padding:0;border:6px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;cursor:pointer}
+#consCue[hidden]{display:none}#consCue:hover{border-image-source:var(--v2-chipHi)}
+#consCue canvas{display:block;width:44px;height:44px;image-rendering:pixelated}
+#consCue kbd{position:absolute;right:-3px;bottom:-4px;padding:1px 4px;background:#07090f;box-shadow:0 0 0 1px #3a4252;color:#e6e4de;font:700 11px/1.2 var(--rd)}.coarse #consCue kbd,#consCue.on kbd{display:none}
+#consCue span{position:absolute;right:-6px;bottom:calc(100% + 14px);width:max-content;max-width:min(232px,calc(100vw - 24px));padding:8px 11px;background:#e6e4de;color:#07090f;font:600 13px/1.35 var(--rd);text-align:left;box-shadow:0 0 0 3px #04050a;visibility:hidden;pointer-events:none}
+#consCue span::after{content:'';position:absolute;right:26px;top:100%;border:7px solid transparent;border-top-color:#e6e4de;border-bottom:0}
+#consCue:is(.say,:focus-visible) span{visibility:visible}@media (hover:hover){#consCue:hover span{visibility:visible}}#consCue span:empty{display:none}
+#consCue.on{pointer-events:none;opacity:.75}
+:is(#dArs,#bArs).cons .ui-weapon-tile{filter:drop-shadow(0 0 3px #ffd98a) drop-shadow(0 0 13px #e2b04a)!important}
 #gmList{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 #gmList li{display:grid;grid-template-columns:18px 1fr auto;gap:12px;align-items:center;padding:7px 4px;border-bottom:2px solid #1b2436}
 #gmList li:last-child{border-bottom:0}

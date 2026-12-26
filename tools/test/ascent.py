@@ -244,13 +244,13 @@ def regression(pg):
       for(let floor=1;floor<=4;floor++){
         // the roads are random: dig in and start a Vigil, or step straight out of the top of a Deluge
         if(s.prep){for(let i=0;i<3;i++)f();check(g.troopers.some(t=>t.hp===67)||floor>2,'carry into a Vigil');a.vgStart()}
-        if(s.esc){check(g.troopers.some(t=>t.hp===67)||floor>2,'carry into a Deluge');f([],2,0);const E=s.esc;for(let y=a.tpl.top-1,x=60;x<500;x+=8)if(a.bodyClear(x,y)&&a.isSolid(x,y+1)){Object.assign(s.active,{x,y,vx:0,vy:0,air:false,wet:false});break}
+        if(s.esc){gt.glass=20;check(g.troopers.some(t=>t.hp===67)||floor>2,'carry into a Deluge');f([],2,0);const E=s.esc;for(let y=a.tpl.top-1,x=60;x<500;x+=8)if(a.bodyClear(x,y)&&a.isSolid(x,y+1)){Object.assign(s.active,{x,y,vx:0,vy:0,air:false,wet:false});break}
           let n=0;while(s.phase!=='over'&&++n<400)f();check(gt.roster.length===4,'out of the Deluge');check(__GTLIFT()==='done','extraction');pick();if(el('#gtPickH').textContent==='Sockets full')pick();el('#taleGo').click();el('#gtPickL>button.go').click();pick();continue}
         until(()=>s.phase==='aim');check(gt.floor===floor&&s.team===gt.me,'floor '+floor);
         if(floor===1){s.active.hp=67;s.ammo[gt.me].las=3}
         if(floor===2)check(g.troopers.some(t=>t.hp===67)&&s.ammo[gt.me].las===3,'carry');
         for(const t of g.troopers)if(t.gk)t.alive=false;
-        gt.pend=[];gt.myTurns=6;pass();check(s.phase==='over','objective');
+        gt.glass=20;gt.pend=[];gt.myTurns=6;pass();check(s.phase==='over','objective');
         if(floor===4)break;
         check(__GTLIFT()==='done','extraction');pick();
         if(el('#gtPickH').textContent==='Sockets full')pick();

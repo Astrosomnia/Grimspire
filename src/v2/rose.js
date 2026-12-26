@@ -87,7 +87,7 @@ function amenLate(p,dt){if(p.am!==-2)return;p.amL-=dt;if(press.has('fire')){p.am
 
 /* ---- Consecrate: spend four panes on this turn's shot ---- */
 const consCan=()=>{const t=S.active;return!!(t&&t.alive&&S.phase==='aim'&&!S.fired&&!S.charging&&!consOn()&&roseOn(S.team)&&S.rose[S.team].length>=RW.cons.cost&&curW().id!=='miracle')};
-function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;const at=Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),cs=R.splice(at,RW.cons.cost);glzBroke(S.team,RW.cons.cost);S.cons=S.turnN||1;voice('cons',t);V2R.brk.push({cs,at,team:S.team});V2R.key=null;
+function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;const at=Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),cs=R.splice(at,RW.cons.cost);glzBroke(S.team,cs);if(S.cfg&&S.cfg.gaunt&&GT&&!GT.test&&!isCPU()&&!relRec().cons){const o=relRec();o.cons=1;relSave(o)}S.cons=S.turnN||1;voice('cons',t);V2R.brk.push({cs,at,team:S.team});V2R.key=null;
   flashes.push({x:t.x,y:t.y-14,r:60,c:[255,216,120],life:.45,max:.45,i:.8});for(let i=0;i<14;i++)parts.push({k:'mote',x:t.x+rnd(-9,9),y:t.y-rnd(2,30),vx:rnd(-14,14),vy:rnd(-60,-14),life:rnd(.5,1.1),max:1.1,col:i%2?'#ffd84a':'#fff6dc'});sfx('relbell');return true}
 const consOn=()=>!!S.cons&&S.cons===(S.turnN||1);
 function consDmg(t,d){const a=S.active;return consOn()&&a&&a!==t&&!HBY&&S.phase!=='event'&&!S.mir?Math.max(1,Math.round(d*RW.cons.dmg)):d}
@@ -98,7 +98,7 @@ function mirCap(t,d){const M=S.mir;if(!M||!(t.prior||t.warden))return d;const i=
 function roseCast(){const t=S.active,k=S.team;if(!t||t.air||!roseFull(k))return;const T=S.target;let x=T?clamp(T.x,8,W-8):t.x,y=t.y;
   if(k!==3){const near=troopers.filter(o=>o.alive&&foe(o.team,k)&&Math.abs(o.x-x)<30&&(!T||!T.y||T.y<30||Math.abs(o.y-T.y)<90)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
     y=k===1&&near?near.y-11:k===1&&T&&T.y>30?Math.min(T.y,sump-8):surf(x);if(k===2&&near)y=near.y;y=Math.min(y,sump-4)}
-  roseTally().mir=1;deed('smash');glzBroke(k,RW.n);const cs=S.rose[k].slice(0,RW.n);S.rose[k]=S.rose[k].slice(RW.n);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
+  roseTally().mir=1;deed('smash');const cs=S.rose[k].slice(0,RW.n);glzBroke(k,cs);S.rose[k]=S.rose[k].slice(RW.n);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
   if(k===3){for(let i=(S.dead||[]).length-1;i>=0;i--){const o=troopers[S.dead[i]];if(o&&!o.alive&&o.team===k){S.mir.who=S.dead[i];break}}}
   S.lastAtk[k]=S.lastAtk[k]||'mortar';S.moved=true;S.weapon[k]=S.lastAtk[k];S.active.wpn=S.weapon[k];finish();V2R.smash={team:k,t:0,cs};S.hitstop=.12;shake=Math.min(30,shake+12)}
 function mirImpact(x){for(let y=0;y<sump;y+=3)if(isSolid(x,y))return y;return sump}
@@ -167,12 +167,16 @@ function rosePaint(cv,lit,wave,dead,kin={},dim=0){const N=cv.width,M=roseMap(N),
     d[o]=Math.min(255,c[0]);d[o+1]=Math.min(255,c[1]);d[o+2]=Math.min(255,c[2]);d[o+3]=255}
   g.putImageData(im,0,0)}
 v2Var('pane4',v2px(['....kk....','...kyyk...','..kyYyyk..','.kkyyyykk.','kookkkkook','koOokkoOok','.kookkook.','..kkyykk..','..kyYyyk..','...kyyk...'].map(r=>r),{k:'#14100a',y:'#ffd98a',Y:'#fff6d8',o:'#e2963a',O:'#ffc873'}));
+/* the button is the four panes it would break, in their own glass (26 Dec, Jarred: "it takes up a lot of room"). Broken, only the lead is left and the weapon has the light */
+const CONSC=c=>RC[c]==='opal'?['#c9d3e2','#ffffff','#5d6a80']:PNC[RC[c]];
+function consPaint(cs){const g=V2R.cbc.getContext('2d'),R=(k,x,y,w=1,h=1)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};g.clearRect(0,0,22,22);
+  for(let i=0;i<4;i++){const ox=[11,16,11,6][i],oy=[6,11,16,11][i],C=cs&&CONSC(cs[i]);for(let y=-5;y<=5;y++)for(let x=-5;x<=5;x++){const d=Math.abs(x)+Math.abs(y);if(d>5)continue;R(d===5?'#04050a':!C?(d===4?'#4a3a1c':'#0b0d13'):x+y<-2||d===4&&y<0?C[1]:x+y>2?C[2]:C[0],ox+x,oy+y)}}}
 /* beside the weapon tile: above it on a phone, to its left on a desktop */
-function consPlace(){const b=V2R.cb,t=$(coarse?'#bArs':'#dArs').getBoundingClientRect();if(b.hidden||!t.width)return;const w=b.offsetWidth,h=b.offsetHeight,x=coarse?Math.min(innerWidth-w-10,t.right-w):t.left-w-16,y=coarse?t.top-h-8:t.top+(t.height-h)/2-8;b.style.transform=`translate(${Math.round(Math.max(6,x))}px,${Math.round(y)}px)`}
+function consPlace(){const b=V2R.cb,t=$(coarse?'#bArs':'#dArs').getBoundingClientRect();if(b.hidden||!t.width)return;const w=b.offsetWidth,h=b.offsetHeight,x=coarse?Math.min(innerWidth-w-10,t.right-w):t.left-w-10,y=coarse?t.top-h-8:t.top+(t.height-h)/2-8;b.classList.toggle('far',coarse);b.style.transform=`translate(${Math.round(Math.max(6,x))}px,${Math.round(y)}px)`}
 {const row=document.querySelector('#hud .trow'),cv=document.createElement('canvas');cv.id='glass';cv.width=cv.height=64;cv.setAttribute('aria-hidden','true');
   const gl=document.createElement('i');gl.id='glassGlow';row.prepend(gl,cv);
   const cue=document.createElement('button');cue.type='button';cue.id='mirCue';cue.hidden=true;document.body.append(cue);
-  const cb=document.createElement('button');cb.type='button';cb.id='consCue';cb.hidden=true;document.body.append(cb);V2R.cb=cb;cb.addEventListener('click',e=>{e.stopPropagation();if(consCan()&&!isCPU()&&localTurn()){initAudio();act('cons',1)}});
+  const cb=document.createElement('button');cb.type='button';cb.id='consCue';cb.hidden=true;V2R.cbc=mk(22,22);V2R.cbs=document.createElement('span');V2R.cbk=document.createElement('kbd');V2R.cbk.textContent='G';cb.append(V2R.cbc,V2R.cbk,V2R.cbs);document.body.append(cb);V2R.cb=cb;cb.addEventListener('click',e=>{e.stopPropagation();if(consCan()&&!isCPU()&&localTurn()){initAudio();act('cons',1)}});
   const fe=document.createElement('div');fe.id='feats';fe.setAttribute('aria-live','polite');document.body.append(fe);
   const ov=document.createElement('canvas');ov.id='glassFx';ov.hidden=true;document.body.append(ov);V2R.cv=cv;V2R.ov=ov;V2R.glow=gl;V2R.cue=cue;V2R.fe=fe;
   const go=e=>{e.stopPropagation();if(roseFull(S.team)&&canPick()&&localTurn()){initAudio();act('w','miracle')}};cv.addEventListener('click',e=>{if(roseFull(S.team)&&canPick()&&localTurn())return go(e);e.stopPropagation();if(!S.paused&&S.rose&&S.phase!=='title'&&S.phase!=='over'){setPause(true);if(S.paused){$('#pGlass').click();V2R.peek=1}}});cue.addEventListener('click',go);
@@ -234,7 +238,11 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title'){if(V2R.fe.fir
   const wave=full&&!reduce?Math.floor(time*10)*.6%12:null,dim=V.turn?V.dim:0,key=JSON.stringify(kin)+dim+tm+':'+R.map((c,i)=>fly.some(s=>s.i===i)?'-':c).join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on,kin,dim)}
   const g=full?1:0;if(V.gl!==g){V.gl=g;V.glow.classList.toggle('on',!!g);V.glow.style.setProperty('--mc',`rgb(${MIR[tm].c})`)}
   const cue=mine&&curW().id!=='miracle'&&!S.fired?MIR[now].name+(coarse||gtKneelGrave()?'':'  [R]'):'';if(V.ct!==cue){V.ct=cue;V.cue.hidden=!cue;V.cue.textContent=cue;V.cue.style.color=`rgb(${MIR[now].c})`}
-  {const on=consOn()&&S.phase==='aim'&&!isCPU(),tx=S.paused||rose||!$('#pause').hidden?'':on?'Consecrated':consCan()&&!isCPU()&&localTurn()&&!S.ars?'Consecrate'+(coarse?'':'  G'):'',pk=tx+'|'+innerWidth+'|'+innerHeight+'|'+(time*2|0);if(tx&&V.cbp!==pk){V.cbp=pk;requestAnimationFrame(consPlace)}if(V.cbt!==tx){V.cbt=tx;V.cb.hidden=!tx;V.cb.textContent=tx;V.cb.classList.toggle('on',on);if(tx)consPlace();V.cb.setAttribute('aria-label',on?'This shot is consecrated':'Break four panes. This turn hits a quarter harder')}}
+  {const on=consOn()&&S.phase==='aim'&&!isCPU(),up=!(S.paused||rose||!$('#pause').hidden||S.ars)&&localTurn()&&(on||consCan()&&!isCPU()),b=V.cb,cs=up&&!on?R.slice(Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost)).slice(0,4):null,asc=!!(S.cfg&&S.cfg.gaunt&&GT);
+    for(const id of['#dArs','#bArs'])$(id).classList.toggle('cons',up&&on);
+    // said out loud until they've done it once. In the climb it's the only way to carry glass home
+    const say=up&&!on&&asc&&!GT.test&&!S.esc&&!(V.cbSaid===undefined?V.cbSaid=relRec().cons||0:V.cbSaid);if(on)V.cbSaid=1;
+    const pk=up+'|'+on+'|'+(cs||[]).join('')+'|'+say+'|'+innerWidth+'|'+innerHeight+'|'+(time*2|0);if(V.cbp!==pk){V.cbp=pk;b.hidden=!up;if(up){b.classList.toggle('on',on);b.classList.toggle('say',say);consPaint(cs);V.cbs.textContent=on?'':asc&&pnOn()?'Break four panes. This shot hits harder, and you keep the glass.':'Break four panes. This shot hits harder.';b.setAttribute('aria-label',on?'This shot is consecrated':'Consecrate. '+V.cbs.textContent);consPlace();requestAnimationFrame(consPlace)}}}
   if(V.impact>0){if(!V.imp){V.imp=1;for(const c of[cv,LIT.cv])if(c)c.style.filter='grayscale(1) contrast(5) brightness(1.25)'}V.impact-=dt;if(V.impact<=0){V.imp=0;for(const c of[cv,LIT.cv])if(c)c.style.filter=''}}
   if(V.smash||V.brk.length){const ok=s=>s.i<S.rose[s.team].length&&!(V.smash&&V.smash.team===s.team);V.shards=V.shards.filter(ok);for(const f of V.feats)f.sh=f.sh.filter(ok)}
   if(V.smash){const M=V.smash;V.smash=null;roseSmash(M.cs);buzz([30,40,70])}
