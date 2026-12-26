@@ -118,7 +118,12 @@ function glzOpen(then){
         if(mend){const c=glzCost(p.id,1);if(GT.glass<c){talk(GLZ_SAY.short);no(b);return}buy(p.id,r.name,c,GLZ_SAY.mend)}else if(p)no(b)});return b}));
     if(f){const n=[...box.querySelectorAll('button')].find(x=>x.dataset.k===f&&!x.disabled)||(sel&&sq.querySelector('.ask'));if(n&&!coarse)n.focus({preventScroll:true})}};
   go.addEventListener('click',()=>{cancelAnimationFrame(raf);P.classList.remove('glz');P.hidden=true;then()});
-  hues.replaceChildren(...H.map(h=>h.el));hues.classList.toggle('many',H.length>5);P.hidden=false;flowScreen(1);P.classList.add('glz');talk(say);paint();wait(2400);flowDeal('.gcard');if(!coarse&&!FLOW.deal){const f=cards.querySelector('.can:not(.short)')||go;f.focus({preventScroll:true})}}
+  hues.replaceChildren(...H.map(h=>h.el));hues.classList.toggle('many',H.length>5);hues.dataset.n=H.length;glzMore(L);P.hidden=false;flowScreen(1);P.classList.add('glz');talk(say);paint();wait(2400);flowDeal('.gcard');if(!coarse&&!FLOW.deal){const f=cards.querySelector('.can:not(.short)')||go;f.focus({preventScroll:true})}}
+/* the page is longer than a phone, and nothing said so (27 Dec, Jarred: "it was NOT clear to me that I could scroll down"). Says so until the bottom's in sight */
+let GLZ_MO=null;
+function glzMore(L){const P=$('#gtPick'),see=()=>P.classList.toggle('more',P.classList.contains('glz')&&P.scrollHeight-P.clientHeight-P.scrollTop>70);
+  if(!P.querySelector('.gmore')){const d=glzEl('div','gmore'),b=glzEl('button','','More below');b.type='button';b.addEventListener('click',()=>P.scrollBy({top:P.clientHeight*.7,behavior:reduce?'auto':'smooth'}));d.append(b);P.append(d);P.addEventListener('scroll',see,{passive:true});addEventListener('resize',see);if(window.ResizeObserver)GLZ_MO=new ResizeObserver(see);if(GLZ_MO)GLZ_MO.observe(L)}
+  setTimeout(see,0)}
 const glzFree=n=>!GT.panes[n]||GT.panes[n].st==='broken';
 /* ---- the Great Window: everybody you've found, everybody he has a drawing of, and the gaps ---- */
 let WINSEL=null;

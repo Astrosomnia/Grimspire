@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · The Glazier's page says there's more (live)
+
+- Jarred: "it was NOT clear to me that I could scroll down on this screen. The button looks perfectly like it ends the frame." It was pinned to the bottom of the screen, over the White Pane, with the squad showing underneath it.
+- **Back up** is now the last thing on the page, on every screen size.
+- **More below:** until the bottom's in sight, the page fades out and a small button says so. Tapping it scrolls. It works while his cards are still turning over.
+- Choosing somebody on the bench still brings your squad into view, and now Back up with it.
+- Six heaps of glass fit in one row on a phone.
+- **Squad descriptions** lose their colour words (Jarred), now the windows show them: "The old guard of the ward."
+- **Checked:** two phones, a phone on its side and a laptop, with two and four on the bench; `panes`, `ascent`. Looks only, GV stays 223.
+
+---
+
 ## 2026-12-27 · Claude · A window for each squad (live)
 
 - Jarred's art, "Let's lock em in", for choosing your squad. All four in grey, so the only colour is the glass and the glow.

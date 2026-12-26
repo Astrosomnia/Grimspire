@@ -171,7 +171,7 @@ function flowDeal(sel='.gtopt.v2card',key){if(FLOW.deal)FLOW.deal.end();const L=
     an([{transform:'none'},{transform:w+'(0)'}],{duration:D.half*1000,delay:(t0+i*D.turn)*1000,fill:'forwards',easing:'ease-in'}).onfinish=()=>{if(r.done)return;show();noise(.05,1500,.07);tone(150,78,.12,.12);an([{transform:w+'(0)',filter:'brightness(1.9)'},{transform:'none',filter:'none'}],{duration:D.half*1300,fill:'both',easing:'ease-out'}).onfinish=()=>r.up()};return r});
   setTimeout(()=>{if(FLOW.deal===R)R.end()},(t0+B.length*D.turn+1.5)*1000)}
 // true if this press was only for turning the cards over
-function dealTap(e){if(!e.isTrusted)return false;const R=FLOW.deal,up=!$('#gtPick').hidden;if(R){if(!up||!R.B[0].isConnected){R.end();return false}e.preventDefault();e.stopImmediatePropagation();R.end();return true}
+function dealTap(e){if(!e.isTrusted||e.target.closest&&e.target.closest('.gmore'))return false;const R=FLOW.deal,up=!$('#gtPick').hidden;if(R){if(!up||!R.B[0].isConnected){R.end();return false}e.preventDefault();e.stopImmediatePropagation();R.end();return true}
   if(up&&performance.now()-(FLOW.dealAt||-9e9)<DEAL.calm*1000){e.preventDefault();e.stopImmediatePropagation();return true}return false}
 $('#gtPick').addEventListener('click',dealTap,true);
 addEventListener('keydown',e=>{if(['Enter','Space','Escape','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(e.code))dealTap(e)},true);
