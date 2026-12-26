@@ -24,3 +24,20 @@
 @media (max-height:760px){.punched .ag2 .tile,.punched .ag2 .tile:hover:not([aria-disabled="true"]),.punched .ag2 .tile.peek{width:80px;height:54px}}
 @media (max-width:640px){.punched .ag2 .tile,.punched .ag2 .tile:hover:not([aria-disabled="true"]),.punched .ag2 .tile.peek{width:auto;height:52px}.punched .ag2 .pico,.punched #adet .pico{--pu:var(--pub)}.punched #adet .dico{width:72px;height:62px;background-size:72px 62px,56px 46px;background-position:0 0,8px 8px}}
 @media (max-height:480px){.punched .ag2 .tile,.punched .ag2 .tile:hover:not([aria-disabled="true"]),.punched .ag2 .tile.peek{width:60px;height:41px}.punched .ag2 .pico,.punched #adet .pico{--pu:var(--puc)}.punched #adet .dico{width:66px;height:57px;background-size:66px 57px,51px 42px;background-position:0 0,8px 8px}}
+
+/* mod sockets (26 Dec, Jarred). A cut gem stands on its corner so it never reads as a rivet */
+.ag2 .tile>span.gems{display:flex}
+.gems{position:absolute;right:7px;bottom:6px;display:flex;gap:7px;z-index:1;pointer-events:none}
+.gem{display:block;flex:none;width:8px;height:8px;transform:rotate(45deg);background:#05070c;box-shadow:0 0 0 1px #05070c,0 0 0 2px #59647a;text-decoration:none}
+.gem.on{background:linear-gradient(90deg,#fff 0 45%,var(--g) 45%);box-shadow:0 0 0 1px #05070c,0 0 0 2px var(--g),0 0 9px 2px color-mix(in srgb,var(--g) 65%,transparent)}
+.gems.lent{right:auto;left:7px}/* the count has the other corner */
+.ui-weapon-tile{position:relative}
+.ui-weapon-tile .gems,.ui-weapon-tile .gems.lent{right:auto;left:50%;bottom:0;transform:translateX(-50%);gap:8px}
+#rose .rnode .gems{right:3px;bottom:2px;gap:5px}#rose .rnode .gems.lent{right:auto;left:3px}#rose .rnode .gem{width:6px;height:6px}
+#adet .dmods{list-style:none;margin:0;padding:0;display:grid;gap:7px}#adet .dmods:empty{display:none}
+#adet .dmods li{display:flex;gap:12px;align-items:flex-start;padding-left:4px;font:400 14px/1.35 var(--rd);color:#d0d5df}
+#adet .dmods .gem{margin-top:5px}#adet .dmods b{font-weight:700;color:var(--g)}#adet .dmods span{min-width:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+#adet.modded p{min-height:0}#adet dd.up{color:#fff3d2;font-weight:700}
+@media (max-width:640px){#adet.asc,body:not(.coarse) #adet.asc{height:248px}#adet.modded p{display:none}#adet .dmods{height:calc(1.35em * 4 + 4px);font-size:13.5px;align-content:start;gap:4px}#adet .dmods li{font-size:13.5px}#adet .dmods li:not(:only-child) span{-webkit-line-clamp:2}#adet .dmods li:only-child span{-webkit-line-clamp:4}}
+@media (max-height:480px){#adet.modded p{-webkit-line-clamp:2}#adet .dmods{gap:4px}#adet .dmods li{font-size:13px;line-height:1.25}#adet .dmods span{-webkit-line-clamp:2}.ag2 .gems{right:5px;bottom:4px;gap:5px}.ag2 .gems.lent{right:auto;left:5px}.ag2 .gem{width:6px;height:6px}}
+#rose .rcard p .mn{font:700 13px/1.35 var(--rd)}

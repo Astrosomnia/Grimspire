@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · Claude · Mods you can see (live)
+
+- **Jarred:** "It's also kinda difficult to instantly perceive Common mods on weapons. It blends in." On a 360 px phone the mod line was also cut in half.
+- **Sockets on the plate.** In the Ascent each starter's tile shows its two sockets: an empty hole, or a cut gem in the mod's rarity colour (Common is a bright warm white). Same on the weapon button in battle and in the quick wheel. A weapon that only borrows an effect from a starter gets a single gem in the other corner, clear of its count.
+- **In words:** each mod has its own line with its gem, its name in its colour, and what it does. Short versions for this panel are in `GT_BRIEF`; the full wording is still in Your build. The quick wheel's card says the same.
+- **Damage is the real figure** for the Mortar and Frag when a damage mod is in: "52 → 60". It used to say 52 either way.
+- **Checked:** every pair of mods on every starter at four screen sizes: nothing cut off, and the panel is the same height whichever weapon you look at. Drawing only, GV stays 216; `dsim` matches.
+
+---
+
 ## 2026-12-26 · Claude · Reliquary tabs hold still (live)
 
 - **Jarred:** the new-enemy square pushed *Enemies* onto two lines and made the tabs jump. It now floats in the tab's top corner. Drawing only, GV stays 216.
