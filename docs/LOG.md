@@ -9,7 +9,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 ## 2026-12-27 · Claude · The Glazier has things to do; lighter pictures (live)
 
 - **Nine new pictures from Jarred.** Each visit he's doing something else (`GLZ_ROOM` in `src/v2/glazier.js`: where to crop on a phone, when it can turn up, what he says). Hand out the first time you meet. Some only turn up when they fit: the Diver, the Steeplejack's sketch or the Ghost's window when that person is on his bench, red glass when you've brought red, mending his hand when a Pane is broken, looking out at the city when you've lost somebody. The nap and the sparrow come whenever. Nothing repeats until he's run out.
-- **The Ghost's window: he isn't there and nobody speaks.** He's back as soon as you touch something.
+- **The Ghost's window: shop's closed** (Jarred). Nobody there, nothing said, nothing for sale. You keep your glass for next time, so it never falls on the last visit of a climb, and it's one of the rarer ones.
 - **Nine new lines, Claude's.** Jarred to keep or change.
 - **Lighter.** His pictures were 2.5 MB each and are about 75 KB, one a visit, fetched during the rain. Portrait sheet 560 to about 310 KB. Logo 900 to 114 KB. End pictures about 40% smaller, as webp. To add a picture of him: `art/glass/glazier/`, run `art/glass/make.py`, add a line to `GLZ_ROOM`.
 - **Ask (Jarred):** the page itself is 13 MB (8.8 zipped), and 10 of that is the Forge's art baked in as PNG. The same pixels as lossless webp measured 44% smaller on a sample of 150. It's the Forge's block, so it needs a yes.

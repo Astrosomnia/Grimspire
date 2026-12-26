@@ -15,6 +15,7 @@ const TALE={gap:.9,ch:.022,one:2.6,fade:.55,guard:.25,
   bunk:n=>n.length>1?`${taleAnd(n)} have left their bunks made.`:`Nobody has touched ${n[0]}\u2019s bunk.`,whole:'Nobody says much.',
   alone:n=>`${n} has the whole Ark to themselves tonight.`,
   last:'He\u2019s turned his bench around, so he can see the stairs.',
+  out:'Rain on the hull. Somebody has kept the soup warm.',
   back:['The light below deck is still on.','Down to the Ark. He heard you on the ladder.','Rain on the hull. Somebody has kept the soup warm.','All of you came back. Nobody says so out loud.'],
   none_:'He looked at your hands, and went back to work.',few:'He weighed what you had. Not enough to finish anybody.',
   go:'Go below'};
@@ -41,7 +42,7 @@ function taleRain(){const c=$('#taleR'),k=3,w=c.width=Math.ceil(innerWidth/k),h=
 function taleEmpty(then){const now=GT.roster.map(r=>r.name),gone=(GT.fell||[]).filter(f=>f.f===GT.floor&&!now.includes(f.n)).map(f=>f.n),s=GT.glass>0?TALE.few:TALE.none_;tale(gone.length?[TALE.bunk(gone),'|'+s]:[s],{auto:TALE.one},then)}
 function taleGlazier(first,then){const now=GT.roster.map(r=>r.name),gone=(GT.fell||[]).filter(f=>f.f===GT.floor&&!now.includes(f.n)).map(f=>f.n),B=GT.bench.find(b=>(GT.hue||{})[PANES[b.id].c]&&!b.sold),pick=a=>a[Math.random()*a.length|0];
   if(first){const L=TALE.first.map(t=>t.replace('{bunk}',gone.length?TALE.bunk(gone):TALE.whole));if(GT.scrap||!B)L[4]=GT.scrapHad?TALE.odd:TALE.none;tale(L,{hue:GT.scrapHad||B&&PANES[B.id].c,clink:2},then);return}
-  const all=now.length===4,line=now.length===1&&gone.length?TALE.alone(now[0]):gone.length?TALE.bunk(gone):GT.floor===GT_STAGES-1?TALE.last:pick(all?TALE.back:TALE.back.slice(0,3));tale([line],{auto:TALE.one},then)}
+  const all=now.length===4,line=now.length===1&&gone.length?TALE.alone(now[0]):gone.length?TALE.bunk(gone):GT.room==='out'?TALE.out:GT.floor===GT_STAGES-1?TALE.last:pick(all?TALE.back:TALE.back.slice(0,3));tale([line],{auto:TALE.one},then)}
 
 /* ---- the end of a climb ---- */
 const TALEND={road:{purge:'Purge',hunt:'Hunt',tide:'Tide',siege:'Vigil',escape:'Deluge',boss:'the Bellwarden'},

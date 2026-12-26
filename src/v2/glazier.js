@@ -20,21 +20,21 @@ const GLZ_SAY={first:'Empty your pockets.',then:'There\u2019s enough here to fin
 /* ---- what he's doing when you come in ---- (pictures: Jarred, 27 Dec) one picture a visit, fetched while the rain's still on screen.
    x, y: the part that has to stay in view on a phone, as background-position. l: he talks on the left, because what matters is on the right. if: only turns up when
    it's true, and then it's three times as likely. say: his first words. Nothing comes round again until he's run out of other things to be doing.
-   out: nobody's there, so nobody speaks. He's back as soon as you touch anything */
+   out: shop's closed (27 Dec, Jarred). Nobody there, nothing said, nothing for sale, and your glass stays in your pocket for next time. So never on the last visit of a climb */
 const GLZ_ROOM={
   home:{x:42,y:28,say:['Wipe your feet.','Still raining, then.','Mind the glass.']},
   waits:{x:44,y:24,say:['Let\u2019s see what you\u2019ve broken.']},
   ruby:{x:29,y:28,if:()=>GT.hue.ruby,say:['That\u2019s a good red.']},
   diver:{x:58,y:44,l:1,if:()=>glzOn('diver'),say:['I can\u2019t get the hands right.']},
   sketch:{x:62,y:34,if:()=>glzOn('steeplejack'),say:['Fourth go at him.']},
-  out:{x:62,y:42,if:()=>glzOn('ghost')},
+  out:{x:62,y:42,w:1,if:()=>GT.floor<GT_STAGES-1&&glzOn('ghost')},
   hand:{x:54,y:50,l:1,if:()=>Object.values(GT.panes||{}).some(p=>p.st==='broken'),say:['Pass me that screw.']},
   city:{x:78,y:30,l:1,if:()=>(GT.fell||[]).length,say:['There used to be streets between those.']},
   nap:{x:22,y:34,say:['I was resting my eyes.']},
   sparrow:{x:55,y:44,say:['She was here first.']}};
 const glzOn=id=>(GT.bench||[]).some(b=>b.id===id&&!b.sold);
 function glzRoom(){if(!glzMet())return'waits';GT.hue=GT.hue||{};const o=relRec();let seen=Array.isArray(o.rooms)?o.rooms.filter(k=>GLZ_ROOM[k]):[];const ok=Object.keys(GLZ_ROOM).filter(k=>!GLZ_ROOM[k].if||GLZ_ROOM[k].if());let L=ok.filter(k=>!seen.includes(k));if(!L.length){seen=seen.slice(-1);L=ok.filter(k=>!seen.includes(k))}
-  L=L.flatMap(k=>GLZ_ROOM[k].if?[k,k,k]:[k]);const k=L[Math.random()*L.length|0]||'home';if(!GT.test){o.rooms=seen.concat(k);relSave(o)}return k}
+  L=L.flatMap(k=>Array(GLZ_ROOM[k].w||(GLZ_ROOM[k].if?3:1)).fill(k));const k=L[Math.random()*L.length|0]||'home';if(!GT.test){o.rooms=seen.concat(k);relSave(o)}return k}
 const glzRoomSrc=k=>`assets/glass/glazier/${k}.webp`;
 const glzRec=k=>{const o=relRec();return Array.isArray(o[k])?o[k]:[]};
 const glzMet=()=>!!relRec().met;
@@ -89,15 +89,15 @@ function glzRoll(max=GLZ.show){const hue=GT.hue||(GT.hue={});if(!Object.keys(PAN
   take(x=>can(x)&&cheap(x)&&!glzBought(x));take(x=>can(x)&&cheap(x));if(!out.some(x=>!glzBought(x)))take(x=>!glzBought(x));while(out.length<Math.min(max,all.length))take(()=>true);
   if(!out.some(can)){const s=out.find(cheap);if(s){hue[PANES[s].c]=1;GT.scrapHad=Object.keys(hue).filter(c=>c!==PANES[s].c)[0]||'';GT.scrap=PANES[s].c}}
   return gtRoll(out,out.length).map(id=>({id,sold:0}))}
-function glzShop(then){if(!pnOn()||!GT.roster||!GT.roster.length){then();return}if((GT.glass||0)<GLZ.price){if(glzMet())taleEmpty(then);else then();return}if(!glzBench()){then();return}GT.room=glzRoom();new Image().src=glzRoomSrc(GT.room);if(GT.room==='out')new Image().src=glzRoomSrc('home');taleGlazier(!glzMet(),()=>glzOpen(then))}
+function glzShop(then){if(!pnOn()||!GT.roster||!GT.roster.length){then();return}if((GT.glass||0)<GLZ.price){if(glzMet())taleEmpty(then);else then();return}if(!glzBench()){then();return}GT.room=glzRoom();new Image().src=glzRoomSrc(GT.room);taleGlazier(!glzMet(),()=>glzOpen(then))}
 function glzBench(){if(!pnOn()||!GT.roster||!GT.roster.length)return false;GT.panes=GT.panes||{};GT.benchNew=!GT.bench;if(GT.benchNew)GT.bench=glzRoll(glzMet()?GLZ.show:GLZ.first);else for(const id of gtRoll(Object.keys(PANES).filter(x=>glzDrawn(x)&&!GT.bench.some(B=>B.id===x)),12))if(GT.bench.length<GLZ.show)GT.bench.push({id,sold:0});return true}
 function glzOpen(then){
   const P=$('#gtPick'),L=$('#gtPickL'),one=a=>a[Math.random()*a.length|0],rec=relRec();let sel=null,swap=null,shown=0,raf=0;const first=!rec.met,wait=ms=>setTimeout(()=>{if(first&&say===GLZ_SAY.first&&!P.hidden&&box.isConnected)talk(GT.scrap?GLZ_SAY.scrap(GLZN[GT.scrap],GLZN[GT.scrapHad]):GLZ_SAY.then)},ms);let say=GT.scrap&&GT.benchNew&&!first?GLZ_SAY.scrap(GLZN[GT.scrap],GLZN[GT.scrapHad]):rec.met?one((GLZ_ROOM[GT.room]||GLZ_ROOM.home).say||['']):GLZ_SAY.first;if(GT.room==='out')say='';if(!rec.met&&!GT.test){rec.met=1;relSave(rec)}
   glzShardUrl();$('#gtPickH').textContent='The Glazier';$('#gtPickTxt').hidden=true;P.classList.remove('crate');
   const box=glzEl('div','glzB'),pic=glzEl('div','gpic'),bub=glzEl('p','gsay'),bar=glzEl('div','gbar'),tot=glzEl('div','gtot'),purse=glzEl('span','purse'),paid=glzEl('small'),hues=glzEl('div','gheaps'),cards=glzEl('div','gcards'),sq=glzEl('div','gsq'),go=glzEl('button','go','Back up');go.type='button';
-  bub.setAttribute('aria-live','polite');pic.append(bub);tot.append(purse,paid);if(GT.paid)paid.textContent=GT.paid+' broken on that floor';bar.append(hues,tot);box.append(pic,bar,cards,sq);L.replaceChildren(box,go);
+  bub.setAttribute('aria-live','polite');pic.append(bub);tot.append(purse,paid);if(GT.paid)paid.textContent=GT.paid+' broken on that floor';bar.append(hues,tot);if(GT.room==='out'){box.classList.add('shut');box.append(pic,bar)}else box.append(pic,bar,cards,sq);L.replaceChildren(box,go);
   const room=k=>{const R=GLZ_ROOM[k]||GLZ_ROOM.home;pic.dataset.room=k;pic.classList.toggle('l',!!R.l);pic.style.setProperty('--gx',R.x+'%');pic.style.setProperty('--gy',R.y+'%');pic.style.backgroundImage=`url(${glzRoomSrc(k)})`};room(GLZ_ROOM[GT.room]?GT.room:'home');
-  const talk=t=>{bub.hidden=!t;if(t&&pic.dataset.room==='out')room('home');say=t;bub.textContent=t;bub.classList.remove('in');void bub.offsetWidth;bub.classList.add('in')},no=b=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('clink')};
+  const talk=t=>{bub.hidden=!t;say=t;bub.textContent=t;bub.classList.remove('in');void bub.offsetWidth;bub.classList.add('in')},no=b=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('clink')};
   const buy=(id,name,cost,line)=>{glzSpend(cost);GT.panes[name]={id,st:'lit'};const now=!glzBought(id);(GT.cut||(GT.cut=[])).push({id,n:name,f:GT.floor,first:now});if(now&&!GT.test){const o=relRec();o.win=glzRec('win').concat(id);o.who=Object.assign({},o.who,{[id]:name});relSave(o)}pnClink();sfx('assemble');sel=null;talk(line);paint(name)};
   const coins=()=>{purse.replaceChildren(glzEl('i'),glzEl('b','',String(Math.round(shown))));purse.setAttribute('aria-label',Math.round(shown)+' glass')};
   const count=()=>{const d=GT.glass-shown;if(P.hidden||!box.isConnected)return;if(Math.abs(d)<.5||reduce){shown=GT.glass;coins();heaps();return}shown+=Math.sign(d)*Math.max(.35,Math.abs(d)*.09);coins();heaps();raf=requestAnimationFrame(count)};
