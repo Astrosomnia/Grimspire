@@ -132,3 +132,10 @@ test('Thigh and shin need their joints and can go live with the torso',async()=>
   const sh=body(g);sh.expected_head=g.refs[LAB];sh.slot='SHIN';sh.sprite.markers={...sh.sprite.markers,knee:[5,0]};const r=await save(g,sh,user);
   const payload=JSON.parse(g.files(r.commit)[ROOT+'/revisions/'+r.revision+'/payload.json']);assert(payload.assets.THIGH&&payload.assets.SHIN);
   const p=await prepare(g,{revision:r.revision},user,env);await publish(g,{ticket:p.ticket,approve:true,game_hash:p.game_hash},user,env);assert.equal(g.refs.main,p.candidate)});
+test('A release keeps the small pictures main already has, and new art still goes out as PNG',async()=>{const {carry}=await import('./model.mjs'),{createHash}=await import('node:crypto');
+ const png=doc.frames[0].body,key=createHash('sha256').update(png).digest('hex').slice(0,16),webp='data:image/webp;base64,UklGRg==',other=doc.frames[0].emis||png+'A';
+ const main=build(game,'',{assets:{W04:{...doc,frames:[{body:webp}]}},small:{'W04/0/body':key}});
+ const next={assets:{W04:{...doc,frames:[{body:png,emis:other},{body:png}]}}},out=carry(main,next);
+ assert.equal(out.assets.W04.frames[0].body,webp);assert.equal(out.assets.W04.frames[1].body,'=W04/0/body');assert.equal(out.assets.W04.frames[0].emis,other);assert.deepEqual(out.small,{'W04/0/body':key});
+ assert.equal(next.assets.W04.frames[0].body,png,'the saved art itself is untouched');assert.equal(build(main,'',next),build(main,'',next));
+ assert.equal(build(build(main,'',next),'',next),build(main,'',next),'releasing twice changes nothing');assert.deepEqual(carry(game,next),next)});
