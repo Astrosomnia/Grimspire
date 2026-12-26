@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · ChatGPT · Narrative voice guidance
+- Jarred endorsed the Glazier encounter's understated, human voice as a worldbuilding device. Added flexible tonal guidance and a Glazier reference to [`VISION.md`](VISION.md) ([commit](https://github.com/Astrosomnia/Grimspire/commit/886abf7805ef3ca09c8af2dc57f02c4d7f490749)).
+- Guidance, not immutable rules or new lore canon. No game code or dialogue changed.
+
+---
+
 ## 2026-12-26 · Everything you're offered is dealt and turned over
 Jarred, of the rolling rewards: he wants it on "rewards, crates, Oaths. Any loading thing. BUT, I don't want it like a poker machine. No spinning... Maybe a flip over a card... 'this is what you got, *this time*'."
 - The reels are gone. `flowDeal`: cards slide in face down one after another (the back is the Rose with nothing lit), then turn over left to right. About 1.7 s for three; `DEAL` holds the times.
