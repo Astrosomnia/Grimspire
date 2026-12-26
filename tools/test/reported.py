@@ -89,6 +89,10 @@ with G(w=1100,h=640,game=GAME) as g:
     # ---- 26 Dec: a click on the field threw from the curses on, so girders and Teleports couldn't be put anywhere by mouse or touch
     r=js(g,"""newGame('hot',7,Object.assign(mkCfg('hot',[0,1]),{mode:'hot',map:'open'}));{let n=0;while(S.phase!=='aim'&&n++<4000)simStep([0,0,0,0,[]])}const t=S.active,o=[];for(const id of['fab','warp']){S.ammo[S.team][id]=2;selectWeapon(id);simStep([0,0,0,0,[['t',[t.x+40|0,t.y-50|0]]]]);o.push(S.target.x===(t.x+40|0)&&S.target.y===(t.y-50|0))}return JSON.stringify(o)""")
     say(r==[True,True],'A click or a tap puts the girder and the Teleport mark where you point',r)
+    # ---- 27 Dec: the keys only ever slid a girder sideways
+    r=js(g,"""newGame('hot',7,Object.assign(mkCfg('hot',[0,1]),{mode:'hot',map:'open'}));{let n=0;while(S.phase!=='aim'&&n++<4000)simStep([0,0,0,0,[]])}S.ammo[S.team].fab=2;selectWeapon('fab');simStep([0,0,0,0,[]]);const o=[];
+      for(const k of['ArrowUp','ArrowLeft']){const a=[S.target.x,S.target.y];dispatchEvent(new KeyboardEvent('keydown',{key:k,code:k,bubbles:true}));for(let i=0;i<12;i++)simStep(localFrame());dispatchEvent(new KeyboardEvent('keyup',{key:k,code:k,bubbles:true}));o.push([S.target.x-a[0]|0,S.target.y-a[1]|0])}return JSON.stringify(o)""")
+    say(r[0][1]<-10 and r[0][0]==0 and r[1][0]<-10 and r[1][1]==0,'The arrows move a girder up as well as across',r)
     # somebody swimming who was also down as in the air: the turn waited for them to land, and they drowned waiting
     r=js(g,"""newGame('hot',35,Object.assign(mkCfg('hot',[0,1]),{mode:'hot',map:'open'}));{let n=0;while(S.phase!=='aim'&&n++<4000)simStep([0,0,0,0,[]])}const t=S.active,X=Math.round(t.x);for(let y=sump-90;y<H;y++)for(let x=X-60;x<=X+60;x++)solid[y*W+x]=Math.abs(x-X)<22&&y<sump+WADE-2?0:1;
       Object.assign(t,{x:X,y:sump+6,vx:0,vy:0});enterWater(t);const w=t.wet;t.air=true;S.phase='end';S.wait=0;const T=S.turnN;let i=0;while(S.turnN===T&&i++<1200)simStep([0,0,0,0,[]]);return JSON.stringify([w,i<400,t.alive])""")

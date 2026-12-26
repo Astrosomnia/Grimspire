@@ -1,5 +1,5 @@
-"""Builds assets/glass/portraits.webp and glazier.webp.
-Four portraits are ChatGPT's (portraits-gpt.png). The other eight are stand-ins: his halo and water, recoloured, round an emblem. Replace them as portraits arrive.
+"""Builds assets/glass/portraits-14.webp and glazier.webp.
+Four portraits are ChatGPT's (portraits-gpt.png). The other ten are stand-ins: his halo and water, recoloured, round an emblem. Replace them as portraits arrive.
 python3 art/glass/make.py [glazier.png]"""
 import sys, math, colorsys, pathlib
 import numpy as np, cv2, cairocffi as cairo
@@ -8,8 +8,8 @@ src = cv2.imread(str(D/'portraits-gpt.png'))
 W, H, CW, CH = 370, 1012, 132, 361
 panel = lambda c: src[0:H, c-185:c+185].copy()
 ART = {'butcher': panel(195), 'ghost': panel(575), 'saint': panel(954), 'martyr': panel(1339)}
-ORDER = ['butcher','redhand','martyr','glutton','saint','ghost','mason','escape','diver','ferryman','anchor','unresting']
-HUE = {'redhand': 4, 'glutton': 326, 'mason': 152, 'escape': 152, 'diver': 186, 'ferryman': 186, 'anchor': 262, 'unresting': 30}
+ORDER = ['butcher','redhand','martyr','glutton','saint','ghost','steeplejack','mason','escape','diver','ferryman','anchor','banner','unresting']
+HUE = {'steeplejack': 222, 'banner': 30, 'redhand': 4, 'glutton': 326, 'mason': 152, 'escape': 152, 'diver': 186, 'ferryman': 186, 'anchor': 262, 'unresting': 30}
 rng = np.random.RandomState(4)
 def streaks():
     n = rng.rand(H, W).astype(np.float32); k = np.zeros((31,31), np.float32); cv2.line(k, (4,28), (26,2), 1, 1); k /= k.sum()
@@ -56,6 +56,17 @@ def E_anchor(c, col):
 def E_unresting(c, col):
     P(c, [(148,520),(222,520),(212,800),(158,800)], M); P(c, [(148,520),(185,520),(185,800),(158,800)], L); P(c, [(120,460),(250,460),(228,528),(142,528)], K)
     P(c, [(185,170),(232,270),(210,300),(258,330),(246,460),(185,460)], col(1.15)); P(c, [(185,170),(130,280),(150,320),(112,360),(124,460),(185,460)], col(.8)); P(c, [(185,300),(216,390),(205,460),(165,460),(156,400)], L)
+def E_steeplejack(c, col):  # a spire, a rope over the top of it, and the hook
+    P(c, [(185,215),(222,470),(185,470)], M); P(c, [(185,215),(148,470),(185,470)], L); P(c, [(178,150),(192,150),(192,222),(178,222)], L, 7); P(c, [(158,172),(212,172),(212,186),(158,186)], M, 7)
+    P(c, [(136,470),(234,470),(240,500),(130,500)], K); P(c, [(140,500),(185,500),(185,640),(140,640)], M); P(c, [(185,500),(230,500),(230,640),(185,640)], K); P(c, [(164,540),(185,520),(206,540),(206,600),(164,600)], col(1.1))
+    P(c, [(122,640),(248,640),(256,668),(114,668)], L); P(c, [(122,668),(185,668),(185,800),(112,800)], K); P(c, [(185,668),(248,668),(258,800),(185,800)], M)
+    P(c, [(206,262),(218,256),(306,560),(292,566)], L, 7); ring(c, 270, 606, 26, 50, 5, [L, M, L], -.9, 2.9, 8); P(c, [(206,596),(232,612),(212,640)], L, 7)
+def E_banner(c, col):  # a banner held upright in a gale
+    P(c, [(96,190),(114,190),(114,480),(96,480)], M); P(c, [(96,480),(114,480),(114,800),(96,800)], K); P(c, [(105,140),(124,190),(86,190)], L)
+    P(c, [(114,214),(190,236),(190,400),(114,384)], col(1.15)); P(c, [(190,236),(262,214),(262,372),(190,400)], L); P(c, [(262,214),(338,244),(304,300),(338,372),(262,372)], col(.8))
+    P(c, [(114,384),(190,400),(190,530),(114,520)], L); P(c, [(190,400),(262,372),(262,500),(190,530)], col(1)); P(c, [(262,372),(338,372),(300,430),(326,500),(262,500)], M)
+    P(c, [(60,560),(150,540),(160,590),(70,616)], L); P(c, [(70,616),(160,590),(164,636),(82,660)], M)
+    P(c, [(82,660),(164,636),(230,800),(114,800)], K); P(c, [(164,636),(250,700),(300,800),(230,800)], M)
 def stand(k):
     h = HUE[k]; base = cv2.cvtColor(ART['martyr'], cv2.COLOR_BGR2HSV); m = base[...,1] > 70; base[...,0][m] = h//2
     sat = {152: .82, 186: .85, 262: .72, 30: 1}.get(h, 1); base[...,1][m] = (base[...,1][m]*sat).astype(np.uint8)
@@ -83,5 +94,5 @@ if __name__ == '__main__':
     for i, k in enumerate(ORDER):
         im = ART[k] if k in ART else stand(k)
         for j, q in enumerate((im, lead(im))): sheet[j*CH:(j+1)*CH, i*CW:(i+1)*CW] = cv2.resize(np.dstack([q, A]), (CW, CH), interpolation=cv2.INTER_AREA)
-    cv2.imwrite(str(OUT/'portraits.webp'), sheet, [cv2.IMWRITE_WEBP_QUALITY, 86]); cv2.imwrite('/tmp/sheet.png', sheet[...,:3])
+    cv2.imwrite(str(OUT/'portraits-14.webp'), sheet, [cv2.IMWRITE_WEBP_QUALITY, 86]); cv2.imwrite('/tmp/sheet.png', sheet[...,:3])
     if len(sys.argv) > 1: cv2.imwrite(str(OUT/'glazier.webp'), cv2.resize(cv2.imread(sys.argv[1]), (1100, 619), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 74])

@@ -3,7 +3,7 @@
    Sim state: S.rose[team] = colour index per lit pane; S.feat = this turn's tally; S.mir = a Miracle in progress. Everything
    else here (shards, notes, the window itself) is drawing and sound, and never feeds back into the sim.
    TUNING: RW and FEATS hold every number. */
-const RW={n:12,solid:30,// damage in one turn that lights a plain pane
+const RW={n:12,solid:55,// damage in one turn that lights a plain pane (27 Dec, Jarred: was 30, which any decent hit did. A Mortar on its own does 52)
   cap:16,// panes past the twelfth wait behind the window (up to four) and light the next one
   amen:{early:.06,late:.12,rise:240},// Amen: seconds before and after the top of the arc (thumbs and screens run late); least upward speed. It lights a pane, nothing else
   cons:{cost:4,dmg:1.25},// Consecrate: break this many panes before you fire and the turn hits this much harder
@@ -43,6 +43,7 @@ function roseLight(team,n,c,x,y,f){const R=S.rose[team],was=R.length;
   if(n<0){const cs=R.slice(Math.max(0,was+n));for(let i=0;i<-n&&R.length;i++)R.pop();if(R.length<was)V2R.brk.push({cs,at:R.length,team});return}
   let q0=.2;for(const s of V2R.shards)if(!s.hit&&!s.from)q0=Math.min(q0,s.t);/* one queue for the plain ones in flight, so the notes climb in pane order */
   for(let i=0;i<n&&R.length<RW.cap;i++){const s={x,y,c,i:R.length,team,t:0,a:RR()*6.28,s:RR()<.5?-1:1};R.push(c);if(f)f.sh.push(s);else if(s.i<RW.n){s.t=q0-=.2;V2R.shards.push(s)}}
+  if(R.length>was&&S.cfg&&S.cfg.gaunt&&GT&&team===GT.me){const F=GT.fresh&&GT.fresh.n===S.turnN?GT.fresh:(GT.fresh={n:S.turnN,k:0});F.k+=R.length-was}
   if(R.length>was)runPanes(team,R.length-was,x,y);
   if(was<RW.n&&R.length>=RW.n){V2R.pulse=1;if(!isCPU()){updWeapUI();voice('full',S.active)}}}
 function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id];if(f&&f.p>0&&pnMute(team))return;const F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;if(S.cfg&&S.cfg.gaunt&&GT){const T=GT.feats||(GT.feats={});T[id]=(T[id]||0)+1;if(team===GT.me){if(id==='long')deed('long');if(id==='chandelier')deed('chand')}}

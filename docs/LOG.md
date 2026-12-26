@@ -6,6 +6,28 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · The Window in its wall; your build beside every choice; two new Panes (GV 220, live)
+
+From Jarred's first full run (he won) and what he sent while this was being built.
+
+- **The Great Window stands in a wall now** (`src/v2/window.js`): an arch, a rose with a petal for each person, their light on the floor, and one of ours looking up at it. More people only means more numbers in `WINROWS`. The Reliquary has one fixed frame, so nothing jumps between tabs.
+- **Your build beside every choice** (`flowBuild`): sockets, Mods, Oath, Doctrines, Relics, Panes. The weapon a Mod would go on is lit. On a phone it's a button under the cards. Crates lost their old summary line.
+- **Cards in a fight turn over in under half a second** (`DEALQ`). Between floors is unchanged.
+- **Mod cards say what they're for with a bazooka, a grenade or a rifle,** stamped in black (`GTSH`). Not the arsenal's art: "idiot-proof". Arms crates do use the arsenal's art now.
+- **The Steeplejack** (blue, Long shot twice in a climb): their next Grapnel has no end to its line and hauls faster. Gives you one if you have none. **The Banner Bearer** (orange, first Two at once or other orange Feat): nobody within 110 px can be thrown until your next turn. Fourteen people now. Both have stand-in glass from `art/glass/make.py`; the sheet is `portraits-14.webp`.
+- **The last shot's glass goes home** (`glzLast`). It had nowhere to be spent. Glass you were already saving is still lost.
+- **A solid turn is 55 damage, was 30** (`RW.solid`). A Mortar on its own does 52.
+- **Girders by keyboard:** arrows or WASD move them both ways, Q and E turn them.
+- **Fixed before it shipped:** the Window was blank on a phone held sideways.
+
+**Not done, for Jarred to decide:** glass in the Deluge; the gunsmith.
+
+**Checked:** `panes` (new cases for the last shot and both people), `reported` (girder keys), `feats`, `risen`, `curse`, `deluge`, `store`, `review`, `ascent`, `det`, `v2det`, and 60 whole climbs. **No person has played it.**
+
+**Ask (ChatGPT):** portraits still needed for ten: Red Hand, Glutton, Steeplejack, Mason, Escape Artist, Diver, Ferryman, Anchor, Banner Bearer, Unrelenting. And the Glazier doing different things on different visits.
+
+---
+
 ## 2026-12-26 · Claude · Break it to keep it; a small Consecrate; girders by mouse; everybody starts again (GV 219, live)
 
 **Break it to keep it.** Jarred: "What if you *have* to break the window to get the shards? Gaining them doesn't cut it. You have to shatter."

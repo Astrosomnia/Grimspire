@@ -12,7 +12,8 @@
    Show, don't tell (Jarred, 26 Dec, of "relights the Butcher"): the Feat's word on screen, the same word waiting on the dim Pane's button, one colour, and a
    thread of glass running from one to the other. No sentence explains it.
    State: t.pane = { id, st, u: turn it was last used or relit } on the trooper, GT.panes[name] = { id, st } between floors.
-   Until your next turn: t.gh unseen, t.arm damage left to swallow, t.anc can't be shoved, t.dive the sump gives them back, t.go2 won't sit out the next turn.
+   Until your next turn: t.gh unseen, t.arm damage left to swallow, t.anc can't be shoved, t.dive the sump gives them back, t.go2 won't sit out the next turn, t.stj their Grapnel has no end to
+   its line, t.ban nobody of theirs nearby can be shoved.
    At the start of your turn: t.px/t.py where they stood, t.h0 the health each of the Risen had. t.sunk: the turn the sump took them.
    S.pn = { hit: turn a melee hit landed, took: health the last melee kill had, m: turn that's melee only }. Hooks in index.html are one-liners, all named pn*.
    EVERY NUMBER IS IN PANEW. PANEW.on=false (or #panes=off in the address) takes the whole thing out, the Glazier too. */
@@ -28,7 +29,9 @@ var PANEW={on:!/[#&]panes=off/.test(location.hash),order:['butcher','ghost','sai
   swallow:40,// the Glutton
   hand:150,// the most health the Red Hand can leave somebody on
   ferry:35,// health the Ferryman brings them back on
-  wall:{x:24,len:.36}};
+  wall:{x:24,len:.36},
+  steeple:{v:1.3,g:.5,haul:2.4},// the Steeplejack's hook: how much faster it flies, how little it falls, how much faster it hauls. The line has no end
+  banner:110};// how far the Banner Bearer reaches
 /* c: its colour, and so what lights it. feat: the Feat named on the button. deed: how the Glazier gets the drawing: f, that Feat, or any, whichever Feat of its colour; at, times in one climb. dear: costs more */
 var PANES={
   butcher:{n:'The Butcher',c:'ruby',feat:'close',go:'Go again',lit:'Hit somebody up close, then go again',brk:'Break it to go again',now:'You hit. Move and strike again',deed:{any:1,at:1}},
@@ -37,11 +40,13 @@ var PANES={
   glutton:{n:'The Glutton',c:'magenta',feat:'over',go:'Swallow it',lit:'Swallow the next 40 damage before your next turn',brk:'Break it to swallow 40',deed:{f:'over',at:2}},
   saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',brk:'Break it: kneel and keep your shot',deed:{any:1,at:1}},
   ghost:{n:'The Ghost',c:'cobalt',feat:'long',go:'Vanish',lit:'The Risen can\u2019t find you until your next turn',brk:'Break it to vanish',deed:{any:1,at:1}},
+  steeplejack:{n:'The Steeplejack',c:'cobalt',feat:'long',go:'Climb',lit:'Your next Grapnel reaches anywhere',brk:'Break it: a Grapnel that reaches anywhere',deed:{f:'long',at:2}},
   mason:{n:'The Mason',c:'viridian',feat:'bank',go:'Raise it',lit:'Raise a wall in front of you',brk:'Break it to raise a wall',deed:{f:'bank',at:2}},
   escape:{n:'The Escape Artist',c:'viridian',feat:'bank',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:{f:'bank',at:5}},
   diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath',deed:{any:1,at:1}},
   ferryman:{n:'The Ferryman',c:'cyan',feat:'drown',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:{f:'drown',at:4},dear:1},
   anchor:{n:'The Anchor',c:'violet',feat:'fling',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:{f:'fling',at:1,start:1}},
+  banner:{n:'The Banner Bearer',c:'amber',feat:'two',go:'Raise the banner',lit:'Nobody near you can be thrown until your next turn',brk:'Break it to raise the banner',deed:{any:1,at:1}},
   unresting:{n:'The Unrelenting',c:'amber',feat:'two',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:{f:'two',at:2},dear:1}};
 /* glass, glint, ember (dim), light */
 var PNC={ruby:['#f0100c','#ffb0a0','#5a1512',[255,50,40]],cobalt:['#1248ff','#b0ccff','#152a63',[60,110,255]],gold:['#ffcf1a','#fff6b8','#5c4d10',[255,205,60]],magenta:['#ff1690','#ffc0e4','#5e1240',[255,50,160]],
@@ -54,7 +59,10 @@ function pnSet(t,st){if(!t.pane)return;t.pane.st=st;if(GT.panes)GT.panes[t.name]
 function pnSetup(mine){PN.show.clear();PN.th=[];S.pn={hit:0,m:0};for(const t of mine){t.pane=null;pnClear(t);t.go2=0;t.sunk=0;t.px=t.x;t.py=t.y}if(!pnOn())return;
   const live=mine.filter(t=>!t.gone);if(!GT.panes){GT.panes={};if(GT.test)live.forEach((t,i)=>{const id=PANEW.order[i];if(id)GT.panes[t.name]={id,st:'lit'}})}
   for(const t of live){const p=GT.panes[t.name];if(p)t.pane={id:p.id,st:p.st,u:-1}}}
-function pnClear(t){t.gh=0;t.arm=0;t.anc=0;t.dive=0}
+function pnClear(t){t.gh=0;t.arm=0;t.anc=0;t.dive=0;t.stj=0;t.ban=0}
+const pnNear=(b,o)=>Math.hypot(o.x-b.x,o.y-b.y)<=PANEW.banner;
+// somebody whose feet are staying where they are
+const pnHeld=o=>!!(o.anc||pnOn()&&o.team===GT.me&&troopers.some(b=>b.ban&&b.alive&&b.team===o.team&&pnNear(b,o)));
 function pnTurn(){if(S.pn)S.pn={hit:0,m:0};if(pnOn()&&S.team===GT.me)for(const t of troopers)if(t.team===GT.me){pnClear(t);t.px=t.x;t.py=t.y}else t.h0=t.hp}
 // the Unrelenting: whoever went last goes first again, and nobody has to sit out. Called as the next one is picked
 function pnRest(list,at){const t=list[at];if(!t||!t.go2)return null;t.go2=0;if(!pnOn()||!t.alive||t.hp<=0)return null;GT.resting=null;return t}
@@ -89,7 +97,7 @@ function pnKneel(t){if(!PN.kneel)return false;PN.kneel=0;pnSpend(t);return true}
 function pnCan(){const t=S.active;if(!pnMine(t)||!t.alive||t.hp<=0||S.esc||isCPU()||S.paused||S.ars||S.charging||S.cut||S.hook||S.jet&&!S.jet.parked||t.rope||t.haul||t.wet||t.pane.u===S.turnN)return'';
   const id=t.pane.id,st=t.pane.st,aim=S.phase==='aim'&&!S.fired,after=S.phase==='retreat',any=aim||after;if(st==='broken')return'';
   if(!(id==='butcher'?after&&pnHit(t):id==='redhand'?after&&S.pn&&S.pn.hit===S.turnN&&S.pn.took>0&&t.hp<PANEW.hand:id==='saint'?gtKneelGrave():id==='ghost'?any&&!t.gh:id==='glutton'?any&&!t.arm:id==='anchor'?any&&!t.anc:id==='diver'?any&&!t.dive:
-    id==='unresting'?any&&!t.go2:id==='escape'?any&&!t.air&&pnBack(t):id==='mason'?any&&pnWall(t):id==='ferryman'?aim&&!t.air&&pnSunk()&&pnSpot(t.x,t.y,t):aim))return'';
+    id==='unresting'?any&&!t.go2:id==='banner'?any&&!t.ban:id==='steeplejack'?aim&&!t.stj:id==='escape'?any&&!t.air&&pnBack(t):id==='mason'?any&&pnWall(t):id==='ferryman'?aim&&!t.air&&pnSunk()&&pnSpot(t.x,t.y,t):aim))return'';
   return st==='lit'?'go':'break'}
 function pnGo(brk){const c=pnCan();if(!c||(c==='break')!==!!brk)return;const t=S.active,id=t.pane.id;S.moved=true;
   if(id==='saint'){PN.kneel=1;gtKneel();PN.kneel=0;return}
@@ -101,6 +109,8 @@ function pnGo(brk){const c=pnCan();if(!c||(c==='break')!==!!brk)return;const t=S
   if(id==='redhand'){const h=Math.min(PANEW.hand,t.hp+S.pn.took)-t.hp;t.hp+=h;S.pn.took=0;say('+'+h);mote(t.x,t.y);return}
   if(id==='glutton'){t.arm=PANEW.swallow;say('Hungry');mote(t.x,t.y,14);return}
   if(id==='anchor'){t.anc=1;say('Held fast');puff(t.x-6,t.y);puff(t.x+6,t.y);sfx('thud');return}
+  if(id==='steeplejack'){t.stj=1;const A=S.ammo[t.team];A.grapnel=Math.max(1,A.grapnel||0);selectWeapon('grapnel');say('Up');mote(t.x,t.y,14);return}
+  if(id==='banner'){t.ban=1;say('Stand fast');for(const o of troopers)if(o.alive&&o.team===t.team&&pnNear(t,o)){mote(o.x,o.y,12);puff(o.x-6,o.y);puff(o.x+6,o.y)}sfx('thud');return}
   if(id==='diver'){t.dive=1;say('One breath');mote(t.x,t.y,14);return}
   if(id==='unresting'){t.go2=1;say('Not done yet');mote(t.x,t.y,14);return}
   if(id==='escape'){mote(t.x,t.y);[t.x,t.y]=[t.px,t.py];t.vx=t.vy=0;t.skid=t.knocked=false;t.fy=undefined;t.air=!isSolid(t.x,t.y+1);S.camSnap=true;S.camFree=false;mote(t.x,t.y);say('Gone');return}
@@ -120,7 +130,7 @@ function pnFx(t,broke){const C=PNC[PANES[t.pane.id].c],x=t.x+t.face*PANEW.at.x,y
 /* the glass itself: six pixels between the neck and the pack, drawn in the trooper's own frame, so it leans and turns with them */
 const PNG=['x.','Hx','xx','.x'];
 function pnState(t){return PN.th.some(h=>h.t===t)?'dim':t.pane.st}
-const pnLive=t=>t.gh||t.arm>0||t.anc||t.dive||t.go2;// still working: the glass stays lit until it stops
+const pnLive=t=>t.gh||t.arm>0||t.anc||t.dive||t.go2||t.stj||t.ban;// still working: the glass stays lit until it stops
 function pnGlass(t){if(!t.pane||!pnOn()||t.risen)return;const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},C=PNC[PANES[t.pane.id].c],st=pnState(t),x0=PANEW.at.x-1,y0=-PANEW.at.top,I='#07090d'; const off=t===S.active&&PN.pop,live=pnLive(t);
   ctx.save();ctx.shadowColor='transparent';R(x0+1,y0+4,1,5,I);
   if(st==='broken'&&!live){R(x0+1,y0+3,1,1,'#39404b');ctx.restore();return}
@@ -130,6 +140,8 @@ function pnGlass(t){if(!t.pane||!pnOn()||t.risen)return;const R=(x,y,w,h,c)=>{ct
   ctx.restore()}
 {const g=gatherLights;gatherLights=function(){const L=g();if(pnOn())for(const t of troopers)if(t.alive&&t.pane&&(pnState(t)==='lit'||pnLive(t)))L.push({x:t.x+t.face*PANEW.at.x,y:t.y-PANEW.at.top+2,r:PANEW.glow.light,c:PNC[PANES[t.pane.id].c][3],i:PANEW.glow.i*(t.gh?.4:1),h:.12});return L}}
 {const d=drawTrooper;drawTrooper=function(t){if(!t.gh||!t.alive)return d(t);const k=TRA;TRA=k*(.34+.06*Math.sin(time*2.6+t.x));ctx.save();ctx.globalAlpha*=TRA;try{d(t)}finally{ctx.restore();TRA=k}}}
+// how far the banner reaches: faint while it could go up, brighter while it's up
+{const d=drawTrooper;drawTrooper=function(t){const up=t.ban&&t.alive&&pnOn(),may=!up&&t===S.active&&t.alive&&pnMine(t)&&t.pane.id==='banner'&&(PN.hov||PN.open>0)&&pnCan();if(up||may){const n=44,r=PANEW.banner;ctx.save();for(let i=0;i<n;i++){const a=(i+(reduce?0:time*.5))/n*6.2832;ctx.globalAlpha=(up?.6:.3)*(i%2?.5:1);ctx.fillStyle=i%4?PNC.amber[0]:PNC.amber[1];ctx.fillRect(Math.round(t.x+Math.cos(a)*r)-1,Math.round(t.y+Math.sin(a)*r)-1,2,2)}ctx.restore()}return d(t)}}
 /* the relight: as the Feat's name comes apart into the Rose's glass, a thread of the same colour peels off to the trooper who did it. Clink.
    It has to be impossible to miss: nothing on screen says it in words */
 function pnThread(t,id){PN.th.push({t,id,n:FEATS[id].n,w:0,u:-1})}

@@ -27,7 +27,7 @@ function facTurn(a){if(!a||!a.gtSub||!a.alive)return false;a.gtSub=0;const L=tro
 
 /* ---- 2. the screens ---- */
 const FLOW={back:null,all:/(^#|&)unlock\b/.test(location.hash),last:0,cv:null,bk:''};
-function flowScreen(on,back){const P=$('#gtPick');P.classList.remove('glz');P.classList.toggle('scr',!!on);FLOW.back=back||null;const b=$('#gtBackB');b.hidden=!back;if(on)flowBack();P.scrollTop=0}
+function flowScreen(on,back){const P=$('#gtPick');P.classList.remove('glz','hasb');P.classList.toggle('scr',!!on);FLOW.back=back||null;$('#gtBuild').hidden=true;const b=$('#gtBackB');b.hidden=!back;if(on)flowBack();P.scrollTop=0}
 $('#gtBackB').addEventListener('click',()=>{const f=FLOW.back;if(f)f()});
 function flowStart(){const t=S.phase==='title'&&!$('#ov').hidden&&!ftCalm();flowDive(1);clearTimeout(FLOW.to);FLOW.to=setTimeout(flowFactions,t?1050:0)}
 function flowOut(){$('#gtPick').hidden=true;flowDive(0);const b=$('#goAscent');if(b)b.focus({preventScroll:true})}
@@ -83,18 +83,32 @@ function flowPage(o,w,h){const c=mk(w,h),g=c.getContext('2d'),big=w>70,col=FT_ID
   const m=flowGlyph(o,big?50:25);flowMark(g,m,X+(s-m.width>>1),Y+(s-m.height>>1),'#f7eccb','#1a1016');
   let y=Y+s+(big?10:5);R('#a31b36',X,y-1,big?9:5,big?11:6);R('#c3ad80',X+(big?3:2),y+1,big?3:1,big?3:2);for(let r=0;y<y1-(big?7:3);r++,y+=big?6:4){let x=X+(r<2?(big?13:7):0);while(x<X+s-3){const n=2+rnd()*(big?9:5)|0;R(r===3?'#8e2436':'#4a3626',x,y,Math.min(n,X+s-x),big?2:1);x+=n+2}}
   return c}
+// a found weapon as the game's own buttons draw it (PUNCH_ART), for the front of its crate
+function flowPunch(id){const A=typeof PUNCH_ART!=='undefined'&&PUNCH_ART[id];if(!A)return null;let x0=99,x1=-1,y0=99,y1=-1;A.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]!=='.'){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}});if(x1<0)return null;
+  const w=x1-x0+1,h=y1-y0+1,at=(x,y)=>{const r=A[y+y0];return x<0||y<0||x>=w||y>=h?'.':r&&r[x+x0]||'.'},m=mk(w,h),q=m.getContext('2d');for(let y=0;y<h;y++)for(let x=0;x<w;x++)if('#o'.includes(at(x,y)))ftR(q,'#fff',x,y);return m}
+// a Mod goes on one of three things, so the plate says which in the plainest shape there is: a bazooka, a grenade, a rifle (27 Dec, Jarred: "idiot-proof").
+// Not the arsenal's pictures. [x,y,w,h], solid then the seams cut into it. Two sizes, each drawn for itself
+const GTSH={
+  mortar:[[68,24,[[8,5,44,8],[4,4,4,10],[0,2,4,14],[52,3,3,12],[55,2,4,14],[59,4,4,10],[63,6,3,6],[66,8,2,2],[35,0,8,2],[38,2,3,3],[14,13,9,2],[27,13,4,10],[26,21,5,3],[41,13,4,9],[40,20,5,3],[31,14,5,1],[35,14,1,4],[31,17,5,1]],[[15,5,1,8],[47,5,1,8],[58,3,1,12]]],
+          [34,13,[[4,3,22,4],[2,2,2,6],[0,1,2,8],[26,2,2,6],[28,1,2,8],[30,2,2,6],[32,4,2,2],[17,0,5,1],[19,1,1,2],[13,7,2,6],[20,7,2,5]],[[8,3,1,4]]]],
+  frag:[[28,33,[[9,9,12,2],[7,11,16,2],[5,13,20,3],[4,16,22,10],[5,26,20,3],[7,29,16,2],[10,31,10,2],[11,4,8,5],[9,2,12,3],[19,1,6,2],[23,3,3,3],[25,6,3,12],[2,0,5,1],[1,1,1,1],[7,1,1,1],[0,2,1,4],[8,2,1,1],[1,6,1,1],[2,7,5,1],[7,6,1,1],[8,4,1,2]],[[10,11,1,20],[15,10,1,22],[20,11,1,20],[5,15,20,1],[4,20,22,1],[4,25,22,1]]],
+        [16,20,[[5,6,7,1],[3,7,11,2],[2,9,13,7],[3,16,11,2],[5,18,7,1],[6,3,5,3],[5,1,7,2],[11,0,3,1],[13,1,2,2],[14,3,2,6],[1,0,2,1],[0,1,1,2],[3,1,1,2],[1,3,2,1]],[[6,8,1,10],[10,8,1,10],[2,10,13,1],[2,14,13,1]]]],
+  rail:[[74,23,[[48,8,22,3],[68,7,6,5],[35,7,15,6],[19,7,17,8],[24,0,18,5],[21,1,3,3],[42,1,3,3],[27,5,3,2],[36,5,3,2],[12,8,8,5],[0,7,13,9],[0,16,10,2],[0,18,6,1],[20,15,5,3],[19,18,5,3],[18,20,5,3],[25,15,1,3],[25,18,5,1],[29,15,1,3],[32,15,6,6],[33,21,6,2]],[[35,8,1,6],[5,9,1,8],[40,10,8,1]]],
+        [38,12,[[25,4,11,1],[35,3,3,3],[18,3,8,4],[10,3,9,4],[12,0,9,2],[14,2,1,1],[19,2,1,1],[6,4,4,3],[0,3,7,5],[0,8,4,1],[10,7,3,2],[9,9,3,3],[17,7,3,4]],[[18,4,1,3]]]]};
+function flowStamp(id,big){const D=GTSH[id];if(!D)return null;const[w,h,A,B]=D[big?0:1],m=mk(w,h),q=m.getContext('2d'),c=mk(w,h+1),g=c.getContext('2d');for(const a of A)ftR(q,'#fff',...a);for(const a of B)q.clearRect(...a);g.drawImage(ftTint(m,FI.e),0,1);g.drawImage(ftTint(m,'#04050a'),0,0);return c}
 // a Mod: a plate hung over the anvil, the mark still hot in it, the weapon it goes on stamped below
 function flowAnvil(o,w,h){const c=mk(w,h),g=c.getContext('2d'),big=w>70,col=FT_RC[o.rar]||'#8f9a94',hot=o.rar==='Common'?'#ffb46a':ftMix(col,'#ffffff',.35),R=(k,x,y,W=1,H=1)=>ftR(g,k,x,y,W,H),y0=big?14:5;
   for(const x of[Math.round(w*.24),Math.round(w*.76)])for(let y=0;y<y0+2;y+=4){R(FI.o,x-2,y,5,4);R(FI.e,x-1,y,1,3);R(FI.d,x+1,y,1,3);R(FI.r,x,y+3,1,2)}
   const cut=big?7:4,px=(k,i)=>{for(let y=y0+i;y<h-i;y++){const e=Math.max(0,cut-Math.min(y-y0-i,h-i-1-y));R(k,i+e,y,w-(i+e)*2)}};px(FI.o,0);px(FI.r,1);px(FI.d,2);px(FI.c,big?4:3);
   R(FI.R,cut+2,y0+1,w-cut*2-4);R(FI.a,cut+2,h-2,w-cut*2-4);for(const[x,y]of[[5,y0+7],[w-8,y0+7],[5,h-11],[w-8,h-11]])if(big)fiRivet((k,a,b,W,H)=>R(k,a,b,W,H),x,y);
-  const m=flowGlyph(o,big?50:25),hy=o.weapon?Math.round((h-y0)*.36):Math.round((h-y0)*.5),x=(w-m.width)>>1,y=y0+hy-(m.height>>1);
+  const m=flowGlyph(o,big?50:25),st=o.weapon&&flowStamp(o.weapon,big),hy=o.weapon?Math.round((h-y0)*(big||!st?.36:.3)):Math.round((h-y0)*.5),x=(w-m.width)>>1,y=y0+hy-(m.height>>1);
   // the heat round the mark, in three steps, then the mark itself: dark lip, colour, white core
   for(const[r,k]of[[big?7:4,.16],[big?4:2,.3],[2,.55]]){const t=ftTint(m,ftMix(FI.c,col,k));for(let a=-r;a<=r;a+=Math.max(1,r>>1))for(let b=-r;b<=r;b+=Math.max(1,r>>1))if(a*a+b*b<=r*r+1)g.drawImage(t,x+a,y+b)}
   flowMark(g,m,x,y,hot,'#170b08');{const t=ftTint(m,'#fffbe8'),q=t.getContext('2d');q.globalCompositeOperation='destination-in';for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])q.drawImage(m,a,b);if(big)for(const[a,b]of[[2,0],[-2,0],[0,2],[0,-2]])q.drawImage(m,a,b);g.drawImage(t,x,y)}
-  if(o.weapon){const ic=ftIcon(o.weapon,o.again),s=big?36:16,sy=y0+Math.round((h-y0)*.69);R(FI.o,cut+3,sy-2,w-cut*2-6);R(FI.e,cut+3,sy-1,w-cut*2-6);if(ic){const k=ftMask(ic,s),X=(w-s)>>1,Y=sy+Math.round((h-sy-s)/2)-1;g.drawImage(ftTint(k,FI.e),X,Y+1);g.drawImage(ftTint(k,FI.o),X,Y)}}
+  if(o.weapon){const ic=ftIcon(o.weapon,o.again),s=big?36:16,sy=y0+Math.round((h-y0)*(big||!st?.69:.56));R(FI.o,cut+3,sy-2,w-cut*2-6);R(FI.e,cut+3,sy-1,w-cut*2-6);if(st)g.drawImage(st,(w-st.width)>>1,sy+Math.round((h-sy-st.height)/2)-(big?1:0));else if(ic){const k=ftMask(ic,s),X=(w-s)>>1,Y=sy+Math.round((h-sy-s)/2)-1;g.drawImage(ftTint(k,FI.e),X,Y+1);g.drawImage(ftTint(k,FI.o),X,Y)}}
   if(big)for(let i=0;i<14;i++){const a=v2h(i,5),b=v2h(i,8);R(i%3?hot:'#fff0c0',8+a*(w-16)|0,y0+10+b*(h-y0-24)|0,1+(i%4===0),1)}
   return c}
+const ftBig=(m,k)=>{const c=mk(m.width*k,m.height*k),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(m,0,0,c.width,c.height);return c};
 // Arms and Wrath: the crate itself with its lid up
 function flowCrate(o,w,h){const c=mk(w,h),g=c.getContext('2d'),big=w>70,wr=o.kind==='wrath',lit=wr?'#ff4a5a':'#ffc46a',R=(k,x,y,W=1,H=1)=>ftR(g,k,x,y,W,H),W3=['#241a14','#3d2c20','#55402d','#73583c','#94754f'],top=Math.round(h*(big?.34:.36)),b=big?5:3;
   // light coming up out of it
@@ -107,7 +121,7 @@ function flowCrate(o,w,h){const c=mk(w,h),g=c.getContext('2d'),big=w>70,wr=o.kin
   const sw=big?9:4;for(const x of[b-1,w-b+1-sw]){R(FI.o,x-1,top,sw+2,bh);R(FI.d,x,top,sw,bh);R(FI.e,x,top,1,bh);R(FI.a,x+sw-1,top,1,bh);if(big)for(let y=top+5;y<h-6;y+=18)fiRivet((k,a,q,W,H)=>R(k,a,q,W,H),x+3,y)}
   R(FI.o,b-2,top-1,w-b*2+4,big?6:3);R(FI.e,b-1,top,w-b*2+2,big?4:2);R(FI.R,b-1,top,w-b*2+2);
   // stencilled on the front
-  const ic=o.weapon&&ftIcon(o.weapon,o.again),s=Math.round(w*(big?.56:.6)),m=ic?ftMask(ic,s):flowGlyph(o,big?50:25),X=(w-m.width)>>1,Y=top+Math.round((bh-m.height)/2)+(big?2:1);g.drawImage(ftTint(m,W3[0]),X,Y+1);const st=ftTint(m,wr?'#ff8a86':'#f1e2bd'),q=st.getContext('2d');q.globalCompositeOperation='destination-out';q.fillStyle='#000';for(let y=(top-Y)%pl+pl*3;y>-pl;y-=pl)q.fillRect(0,y,m.width,2);g.drawImage(st,X,Y);
+  const ic=o.weapon&&ftIcon(o.weapon,o.again),s=Math.round(w*(big?.56:.6)),sp=o.weapon&&flowPunch(o.weapon),m=sp?ftBig(sp,big?2:1):ic?ftMask(ic,s):flowGlyph(o,big?50:25),X=(w-m.width)>>1,Y=top+Math.round((bh-m.height)/2)+(big?2:1);g.drawImage(ftTint(m,W3[0]),X,Y+1);const st=ftTint(m,wr?'#ff8a86':'#f1e2bd'),q=st.getContext('2d');q.globalCompositeOperation='destination-out';q.fillStyle='#000';for(let y=(top-Y)%pl+pl*3;y>-pl;y-=pl)q.fillRect(0,y,m.width,2);g.drawImage(st,X,Y);
   if(wr){R('#5d0f1c',(w>>1)-(big?9:4),top-(big?3:2),big?18:8,big?11:6);R('#c4203f',(w>>1)-(big?8:3),top-(big?2:1),big?16:6,big?9:4);R('#ff8a94',(w>>1)-(big?8:3),top-(big?2:1),big?16:6)}
   return c}
 // Rites: an altar cloth on its rail, the mark sewn into it, a candle either side
@@ -143,10 +157,12 @@ addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;document.bo
    Anything the climb offers you is dealt face down, one after another, and turned over left to right. A tap or a key turns them all at once, and never picks one:
    the quarter second after counts as the same tap. Seconds. */
 const DEAL={in:.34,slide:.26,gap:.11,wait:.2,turn:.34,half:.13,calm:.25};
+// in the middle of a fight nobody wants to wait: all down together, then flipflipflip (27 Dec, Jarred). About .7 s for three
+const DEALQ={in:.02,slide:.15,gap:.03,wait:.05,turn:.085,half:.09,calm:.25};
 function dealBack(b){const s=document.createElement('span'),c=document.createElement('canvas');s.className='cback';s.setAttribute('aria-hidden','true');c.width=c.height=44;rosePaint(c,[],null,false);s.append(c);b.append(s);return s}
 function flowDeal(sel='.gtopt.v2card',key){if(FLOW.deal)FLOW.deal.end();const L=$('#gtPickL'),B=[...L.querySelectorAll(sel)];if(!B.length||ftCalm()||!B[0].animate)return;
   if(key){const S_=FLOW.dealt||(FLOW.dealt=new WeakSet());if(S_.has(key))return;S_.add(key)}// coming back to the same offer isn't a new one
-  const D=DEAL,in_=$('#gtPick').classList.contains('scr')?D.in:.08,t0=in_+D.slide+(B.length-1)*D.gap+D.wait;let left=B.length;if(L.contains(document.activeElement))document.activeElement.blur();
+  const D=$('#gtPick').classList.contains('scr')?DEAL:DEALQ,in_=D.in,t0=in_+D.slide+(B.length-1)*D.gap+D.wait;let left=B.length;if(L.contains(document.activeElement))document.activeElement.blur();
   const R=FLOW.deal={B,end(){for(const r of rows)r.up()}},rows=B.map((b,i)=>{const back=dealBack(b),w=b.offsetWidth>b.offsetHeight*1.3?'scaleY':'scaleX',A=[],an=(k,o)=>{const a=b.animate(k,o);A.push(a);return a};b.classList.add('facedown');b.setAttribute('aria-busy','true');
     an([{opacity:0,transform:'translateY(34px)'},{opacity:1,transform:'none'}],{duration:D.slide*1000,delay:(in_+i*D.gap)*1000,fill:'backwards',easing:'cubic-bezier(.2,.7,.3,1)'});
     const show=()=>{back.remove();b.classList.remove('facedown');b.removeAttribute('aria-busy')};
@@ -158,3 +174,14 @@ function dealTap(e){if(!e.isTrusted)return false;const R=FLOW.deal,up=!$('#gtPic
   if(up&&performance.now()-(FLOW.dealAt||-9e9)<DEAL.calm*1000){e.preventDefault();e.stopImmediatePropagation();return true}return false}
 $('#gtPick').addEventListener('click',dealTap,true);
 addEventListener('keydown',e=>{if(['Enter','Space','Escape','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(e.code))dealTap(e)},true);
+
+/* ---- your build ---- (27 Dec, Jarred: "a way to see my build. I want to know I'm choosing well") under any choice in a climb. Open or shut, it stays how you left it */
+function flowBuild(on){const E=$('#gtBuild'),L=gtList;E.hidden=true;if(!GT||!GT.mods)return;const row=[];if(GT.oath)row.push([GT_OATHS[GT.oath].name,GT_OATHS[GT.oath].sub]);for(const d of GT.docs||[])row.push([GT_DOCS[d].name,GT_DOCS[d].sub]);for(const k of GT.relics||[])row.push([RELICS[k].n,RELICS[k].s]);
+  for(const n in GT.panes||{})if((GT.roster||troopers.filter(t=>t.alive&&t.team===GT.me)).some(r=>r.name===n))row.push([PANES[GT.panes[n].id].n+', '+n,PANES[GT.panes[n].id].lit]);
+  if(!row.length&&!Object.keys(GT_MODS).some(k=>L(k).length))return;
+  const box=glzEl('div','bb'),guns=glzEl('div','bguns'),btn=glzEl('button','','Your build');btn.type='button';
+  for(const st in GT_MODS){const d=glzEl('div','bgun'+(on===st?' on':''));d.dataset.w=st;d.append(glzEl('b','',WP[st].name));for(let i=0;i<GT_SOCKETS;i++){const m=L(st)[i],q=glzEl('div','bmod'+(m?'':' no'));if(m){const M=GT_MODS[st][m.id],T=GT_TIERS[m.tier];q.style.setProperty('--g',m.tier?T.c:'#fff3d2');q.append(glzEl('b','',M.name+(m.tier?' \u00b7 '+T.n:'')),glzEl('small','',(GT_BRIEF[m.id]||M.sub)(M.v[m.tier])))}else q.append(glzEl('span','','Empty socket'));d.append(q)}guns.append(d)}
+  box.append(guns);if(row.length){const b=glzEl('div','brow');for(const[n,s]of row){const q=glzEl('span');q.append(glzEl('b','',n),glzEl('small','',gtTxt(s)));b.append(q)}box.append(b)}
+  if(FLOW.bo===undefined)FLOW.bo=false;const set=()=>{E.classList.toggle('open',FLOW.bo);btn.setAttribute('aria-expanded',String(!!FLOW.bo))};btn.addEventListener('click',()=>{FLOW.bo=!FLOW.bo;set();if(FLOW.bo)E.scrollIntoView({block:'nearest'})});set();E.replaceChildren(btn,box);E.hidden=false;$('#gtPick').classList.add('hasb')}
+// the weapon a Mod would go on is picked out while you're on its card
+$('#gtPickL').addEventListener('focusin',e=>{const b=e.target.closest('.gtopt'),w=b&&b.dataset.on;for(const d of $('#gtBuild').querySelectorAll('.bgun'))d.classList.toggle('on',!!w&&d.dataset.w===w)});

@@ -14,7 +14,7 @@
    Everything here happens between floors, so none of it is in the sim except glzFeat, glzBroke and glzPay's counting. EVERY NUMBER IS IN GLZ. */
 var GLZ={price:8,dear:14,show:4,first:2};
 const GLZN={ruby:'red',magenta:'pink',gold:'gold',cobalt:'blue',viridian:'green',cyan:'pale blue',violet:'purple',amber:'orange'};
-const GLZ_ART=['butcher','redhand','martyr','glutton','saint','ghost','mason','escape','diver','ferryman','anchor','unresting'];// left to right in assets/glass/portraits.webp: lit above, drawing below
+const GLZ_ART=['butcher','redhand','martyr','glutton','saint','ghost','steeplejack','mason','escape','diver','ferryman','anchor','banner','unresting'];// left to right in assets/glass/portraits-14.webp: lit above, drawing below
 const GLZ_SAY={first:'Empty your pockets.',then:'There\u2019s enough here to finish somebody.',swap:p=>'One each. I\u2019ll have '+p+' back, then?',back:['Wipe your feet.','Still raining, then.','Mind the glass.','Let\u2019s see what you\u2019ve broken.'],who:'Who\u2019s carrying it?',sold:['Look after that one.','Don\u2019t drop it.','They waited a long time for that.'],mend:'I only just fixed that one.',full:'One each. They\u2019re heavier than they look.',
   scrap:(c,had)=>(had?'Good '+had+', that. Nobody to put it in.':'You\u2019ve brought me nothing with any colour in it.')+' I\u2019ve a bit of '+c+' lying about.',hue:c=>'No '+c+' in here. Bring me some.',short:'That\u2019s not enough glass.',none:'Nobody left to carry it.'};
 const glzRec=k=>{const o=relRec();return Array.isArray(o[k])?o[k]:[]};
@@ -89,7 +89,8 @@ function glzOpen(then){
 const glzFree=n=>!GT.panes[n]||GT.panes[n].st==='broken';
 /* ---- the Great Window: everybody you've found, everybody he has a drawing of, and the gaps ---- */
 let WINSEL=null;
-function winShow(){const L=$('#winL'),ids=GLZ_ART,n=ids.filter(glzBought).length;if(!WINSEL||!PANES[WINSEL])WINSEL=ids.find(glzBought)||ids[0];
-  const w=glzEl('div','gwin'),t=glzEl('div','gwt');w.append(...ids.map(id=>{const lit=glzBought(id),dr=glzMet()&&glzDrawn(id),b=glzEl('button',lit?'lit':dr?'drawn':'gap');b.type='button';b.setAttribute('aria-label',dr||lit?PANES[id].n:'Not found yet');b.setAttribute('aria-pressed',String(WINSEL===id));b.style.setProperty('--pc',V2.C[PANES[id].c]);b.append(glzPort(id,lit));b.addEventListener('click',()=>{WINSEL=id;const y=$('#relM .apanel').scrollTop;winShow();$('#relM .apanel').scrollTop=y;const f=$('#winL .gwin').children[ids.indexOf(id)];if(f)f.focus({preventScroll:true})});return b}));
-  const id=WINSEL,Q=PANES[id],lit=glzBought(id),dr=glzMet()&&glzDrawn(id),who=(relRec().who||{})[id];t.style.setProperty('--pc',V2.C[Q.c]);if(dr||lit){t.append(glzEl('b','',Q.n),glzEl('u','',FEATS[Q.feat].n),glzEl('p','',Q.lit+'.'));if(lit&&who)t.append(glzEl('small','','First carried by '+who+'.'));if(!lit)t.append(glzEl('small','','The Glazier has the drawing. Buy it from him once and it stays here.'))}else t.append(glzEl('b','','Somebody\u2019s missing'),...(glzMet()?[glzEl('p','',glzDeed(id)+'.')]:[]));
-  L.replaceChildren(w,t);$('#relN').textContent=`${n} of ${ids.length}`}
+// winShow() is in window.js
+/* the shot that wins the floor breaks what it lit (27 Dec, Jarred: "you hit the last living enemy, and get ~3 glass for it, but no way to spend it").
+   Only that turn's glass: whatever you were saving is still lost. The panes hang for a second, then go */
+function glzLast(){const F=GT.fresh;GT.fresh=null;if(!pnOn()||!F||F.n!==S.turnN||!S.rose)return;const R=S.rose[GT.me],k=Math.min(F.k,R.length);if(!k)return;const cs=R.slice(-k),at=R.length-k;glzBroke(GT.me,cs);
+  setTimeout(()=>{if(S.phase!=='over'||S.rose[GT.me]!==R)return;R.splice(at,k);V2R.brk.push({cs,at,team:GT.me});pnClink()},900)}

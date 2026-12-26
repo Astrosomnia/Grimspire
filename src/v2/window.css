@@ -1,0 +1,39 @@
+/* the Reliquary keeps one frame whatever tab is open: the pages scroll inside it (27 Dec, Jarred: the header jumped between tabs) */
+#relM{--z:1;overflow:hidden}#relM .apanel{display:flex;flex-direction:column;box-sizing:border-box;height:min(860px,calc((100vh - 60px)/var(--z)));height:min(860px,calc((100dvh - 60px)/var(--z)));max-height:none;overflow:visible}
+#relM .apanel>*{flex:none}#relM .apanel>:is(#winL,#relL,#foeL){flex:1 1 0;min-height:0;overflow:hidden auto;scrollbar-gutter:stable;overscroll-behavior:contain;align-content:start;padding-right:4px}
+@media (min-width:2000px) and (min-height:1250px){#relM{--z:1.5}}
+/* the Great Window (window.js) */
+#relM .apanel>#winL{align-content:stretch}#winL{display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:minmax(0,1fr);gap:0 22px}#winL[hidden]{display:none}
+.gwall{position:relative;height:100%;min-height:0;background:#07090f;overflow:hidden;box-shadow:inset 0 0 0 2px #1b202b}.gwall canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.gwall button{position:absolute;padding:0;border:0;background:none;cursor:pointer}.gwall .port{width:100%;transition:filter .18s}
+.gwall .gap .port{background-image:none;background:linear-gradient(#141b29,#0a0e17);-webkit-mask:url(assets/glass/portraits-14.webp) 0 0/1400% 200% no-repeat;mask:url(assets/glass/portraits-14.webp) 0 0/1400% 200% no-repeat}
+.gwall .lit .port{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--pc) 50%,transparent))}
+.gwall button:hover .port{filter:brightness(1.22)}.gwall .gap:hover .port{filter:brightness(1.8)}
+.gwall button[aria-pressed=true] .port{filter:drop-shadow(1px 0 0 #f4e3b4) drop-shadow(-1px 0 0 #f4e3b4) drop-shadow(0 1px 0 #f4e3b4) drop-shadow(0 -1px 0 #f4e3b4) drop-shadow(0 0 10px var(--pc))}
+.gwall button:focus-visible{outline:2px solid #ffc23f;outline-offset:3px}
+#winL .gwt{align-self:center;min-height:190px;padding:0}#winL .gwt b{font-size:38px}#winL .gwt u{font-size:25px}
+@media (max-width:759px){#winL{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#winL .gwt{min-height:118px;padding:12px 2px 0;align-self:start}#winL .gwt b{font-size:30px}#winL .gwt u{font-size:21px}#winL .gwt p{margin:4px 0}}
+/* a phone on its side: the wall keeps its height and the page scrolls */
+@media (max-height:480px) and (min-width:560px){#winL{grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto}#winL .gwall{height:310px}#winL .gwt{position:sticky;top:0;align-self:start}#winL .gwt{min-height:0}#winL .gwt b{font-size:28px}}
+/* your build, under anything you're choosing (flowBuild) */
+#gtBuild[hidden]{display:none!important}#gtBuild{width:100%;max-width:900px;margin:14px auto 0;font:400 13px/1.35 var(--rd);color:#c3cad6;text-align:left}
+#gtBuild>button{display:flex;align-items:center;gap:9px;margin:0 auto;padding:7px 12px;min-height:40px;border:6px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;color:#e6e4de;font:600 13px/1 var(--rd);cursor:pointer}#gtBuild>button::after{content:'+';color:#8d95a4}#gtBuild.open>button::after{content:'\2212'}
+#gtBuild .bb{display:none;margin-top:8px;padding:6px 10px;border:8px solid transparent;border-image:var(--v2-plate) 28 fill/14px stretch;image-rendering:pixelated}#gtBuild.open .bb{display:block}
+.bguns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.bgun>b{display:block;margin-bottom:5px;font:400 23px/1 var(--gs);color:#f4efe2}.bgun.on>b{color:#ffd98a}
+.bmod{display:grid;grid-template-columns:11px minmax(0,1fr);gap:1px 8px;margin-top:5px}.bmod::before{content:'';width:8px;height:8px;margin-top:4px;background:var(--g,#11151e);transform:rotate(45deg);box-shadow:0 0 0 1px #04050a}.bmod.no{color:#7f8796}.bmod b{font-weight:600;color:var(--g)}.bmod small{grid-column:2;font-size:12px;line-height:1.3;color:#a3abba}
+.brow{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;padding-top:9px;border-top:2px solid #262c39}.brow span{max-width:38ch}.brow b{display:block;font-weight:600;color:#ffd98a}.brow small{font-size:12px;color:#a3abba}
+#gtPick.crate #gtBuild{margin-top:8px}
+@media (max-width:599px){.bguns{grid-template-columns:minmax(0,1fr);gap:9px}.bgun>b{font-size:20px;margin:0}.brow span{max-width:none;width:100%}}
+/* wide enough: the build stands beside the cards, always open */
+@media (min-width:1180px) and (min-height:600px){
+  #gtPick.hasb:has(.v2card) .apanel{max-width:min(97vw,1270px)!important}
+  #gtPick.hasb:not(:has(.v2card)) .apanel{width:min(94vw,860px);max-width:860px!important}#gtPick.hasb:not(:has(.v2card)) #gtBuild .bb{position:static}#gtPick.hasb:not(:has(.v2card)) #gtPickL{align-self:start}
+  #gtPick.hasb .pbtns:has(>#gtBuild){display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:0 20px;align-items:stretch}
+  #gtPick.hasb #gtPickTxt{grid-column:1/3;margin-bottom:12px}
+  #gtPick.hasb #gtPickL{grid-column:1;grid-row:2}
+  #gtPick.hasb #gtBuild{grid-column:2;grid-row:2;margin:0;max-width:none;position:relative;min-height:0}
+  #gtPick.hasb #gtBuild>button{display:none}
+  #gtPick.hasb #gtBuild .bb{display:block;margin:0;position:absolute;inset:0;overflow:auto;box-sizing:border-box}
+  #gtPick.hasb #gtBuild .bb::before{content:'Your build';display:block;font:400 26px/1 var(--gs);color:#f4efe2;margin:2px 0 10px}
+  #gtPick.hasb #gtBuild .bguns,#gtPick.hasb #gtBuild .brow{display:grid;grid-template-columns:minmax(0,1fr)}
+}
