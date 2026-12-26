@@ -11,6 +11,8 @@ Each module owns up to three marked blocks in index.html and nothing else may be
   python3 tools/v2.py --check    exit 1 if index.html is out of date with src/v2/
 """
 import re, sys, base64, pathlib, mimetypes
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import gamefiles
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src' / 'v2'
 KINDS = {'js': ('// BEGIN V2:%s\n', '// END V2:%s'), 'css': ('/* BEGIN V2CSS:%s */\n', '/* END V2CSS:%s */'), 'html': ('<!-- BEGIN V2HTML:%s -->\n', '<!-- END V2HTML:%s -->')}
@@ -23,8 +25,7 @@ def assets(text):
     return re.sub(r'\{\{asset:([^}]+)\}\}', sub, text)
 
 def main():
-    f = ROOT / 'index.html'
-    s = old = f.read_text()
+    s = old = gamefiles.whole(ROOT)
     for p in sorted(SRC.glob('*.*')):
         kind = p.suffix[1:]
         if kind not in KINDS: continue
@@ -35,6 +36,6 @@ def main():
         s = s[:i] + (body + '\n' if body else '') + s[j:]
     if '--check' in sys.argv:
         sys.exit(0 if s == old else 'index.html is out of date: run python3 tools/v2.py')
-    f.write_text(s)
+    gamefiles.write(s, ROOT)
     print('packed', ', '.join(p.name for p in sorted(SRC.glob('*.*'))), '->', len(s), 'chars', '(changed)' if s != old else '(no change)')
 main()

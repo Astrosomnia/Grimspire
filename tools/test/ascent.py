@@ -11,15 +11,18 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import gamefiles
+
 
 def game(browser, source, phone=False):
     if phone:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'phone.html'
             subprocess.run(['sh', 'tools/test/wrap.sh', source, path], check=True)
-            src = path.read_text()
+            src = gamefiles.join(path.read_text(), Path(source).resolve().parent)
     else:
-        src = Path(source).read_text()
+        src = gamefiles.join(Path(source).read_text(), Path(source).resolve().parent)
     # Only the test copy exposes the private functions. Keep WebGL same-origin and block network.
     hooks = """window.testAscent={gtStartTest,GT_DEV,gtReward,gtCrate,gtModOffer,GT_MODS,
       GT_STAGES,gtStart,gtRoutes,gtRail,gtGet,gtBoss,localFrame,gtModLine,gtArsLine,gtFxOf,gtIntroOut,

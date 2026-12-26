@@ -36,9 +36,11 @@ node art/lab/tools/add_asset.mjs path/to/sprite.forge.json [--asset <existing as
 It validates the document with the Forge's own rules, writes it under `art/lab/hosted/library/` named by its hash, and registers it in `library.json`. Without `--asset` it becomes a new asset; with it, a new version of an existing one. Commit, push to `art/weapon-lab`, and refresh the Library. Never edit or delete existing library, catalog or revision files: they're immutable history.
 
 ## How art reaches the game
-`index.html` on `main` contains:
-- `// BEGIN/END GRIMSPIRE_ART_ADAPTER`: `const LAB_PAYLOAD={…}`, the art data. **The Forge owns this block** and replaces it on release.
-- `// BEGIN/END GRIMSPIRE_ART_RUNTIME`: the art renderer (draws payload weapons and the arm, ranged origins from the art rig, test props). **Game code, maintained on `main` by Claude.**
+On `main`:
+- `assets/game/art.js` (between `// BEGIN/END GRIMSPIRE_ART_ADAPTER`): `const LAB_PAYLOAD={…}`, the art data. **The Forge owns this file** and replaces it on release.
+- `index.html`, `// BEGIN/END GRIMSPIRE_ART_RUNTIME`: the art renderer (draws payload weapons and the arm, ranged origins from the art rig, test props). **Game code, maintained on `main` by Claude.**
+
+The Forge puts the page and its files back into one whole page to test and fingerprint it, and splits it again to release it (`joinPage` and `splitPage` in `model.mjs`, the twin of `tools/gamefiles.py`).
 
 A Forge test or saved build is the `main` game with a different payload. A revision stores the payload and the `main` commit it was built on; the game is rebuilt from that when it's opened or released, and checked against the recorded fingerprint.
 

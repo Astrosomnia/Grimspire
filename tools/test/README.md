@@ -1,6 +1,6 @@
 # Test scripts
 
-Playwright (Python) scripts used to check builds. Most expect the game at `/home/claude/work/grimspire.html` and the previous build at `/home/claude/work/orig.html` for comparisons: copy `index.html` (or `debug/index.html`) there, and the old one with `git show <ref>:index.html`. Chromium is preinstalled in the Claude workspace.
+Playwright (Python) scripts used to check builds. Most expect the game at `/home/claude/work/grimspire.html` and the previous build at `/home/claude/work/orig.html` for comparisons: run `python3 tools/build.py single /home/claude/work/grimspire.html` (the page and its art in one file), and the old one with `git show <ref>:index.html`. Chromium is preinstalled in the Claude workspace.
 
 - `wrap.sh src out`: wraps the source the way claude.ai does (adds the phone viewport). **Always test phone layouts on a wrapped copy**, or the page renders at desktop width.
 - `shot.py html prefix seed…`: desktop overview and close-ups, plus a phone close-up
@@ -16,6 +16,7 @@ The game exposes `window.__G` for tests: `newGame`, `mkCfg`, `simStep`, `stateHa
 - `v2det.py`: the same battle drawn, undrawn and reloaded, on five kinds of map
 - `netplay.py [turns] [seed]`: two pages play an online match; seed 40 is the Saint
 - `invite.py [picture folder]`: invite links (`#join=ASH-4721`), from copying one to both players being in the battle.
+- `split.py`: the page and the art files beside it add up to the same game, and a missing or out-of-date file tells the player.
 - `risen.py`: the Pavise's door, the Thurifer's censer, the rush, and the same battle twice
 - `dsimart.py path/to/index.html`: ranged weapons (the ones whose firing origins come from the art rig), run twice per seed, with art loaded early and late; hashes must be identical
 

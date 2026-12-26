@@ -59,6 +59,7 @@ if __name__ == '__main__':
         if p.suffix in ('.js', '.css', '.html'):
             s = p.read_text(); t = loose(s)
             if t != s: p.write_text(t); print(f'{p.name}: {len(s)//1024} -> {len(t)//1024} KB. Run tools/v2.py')
-    f = ROOT/'index.html'; s = f.read_text(); t = squash(s)
-    if t != s: f.write_text(t)
+    sys.path.insert(0, str(ROOT/'tools')); import gamefiles
+    s = gamefiles.whole(ROOT); t = squash(s)
+    if t != s: gamefiles.write(t, ROOT)
     print(f'index.html: {len(s)//1024} -> {len(t)//1024} KB')

@@ -6,12 +6,24 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · The art is a file of its own (live)
+
+- Jarred: "Yes on splitting. It's time." An update to the game is now about a 0.7 MB download for anybody who's played before. It was 5.4. A first visit is the same as ever.
+- **What moved,** word for word, out of `index.html` into `assets/game/`: the Forge's art (`art.js`), the statues (`statues.js`) and the sprite sheets (`sprites.js`). They're plain scripts loaded before the game's own, so no game code changed. GV stays 223.
+- **Always the right art:** each tag carries its file's hash, so a changed file is always fetched and a wrong one never runs. If one doesn't arrive, the player gets a message and a Try again button.
+- **Working on it:** still edit `index.html` and run `tools/build.py debug`. `tools/build.py single out.html` gives the whole game in one file.
+- **The Forge** reads and releases the split game (`joinPage`, `splitPage`, `releaseFiles` in `model.mjs`). It still tests and fingerprints one whole page, so old saves open as before.
+- **Checked:** split and rejoined is the same to the byte, in Python and in the Forge. Same maps and battles as before (`det`, `dsim`, `dsim2`, `dsimart`), plus `netplay`, `ascent`, `floors`, `reported`, `store`, a `climb`, `invite` and new `split.py`. 73 Forge tests. A release of the current save has the same art before and after the change.
+- **Not checked:** a real release through the hosted Forge. `lit-height.cjs` crashes, and did before this.
+
+---
+
 ## 2026-12-27 · Claude · Invite links for online matches (live)
 
 - From an outside code review Jarred passed on. The waiting room's button is now **Copy invite link** (it was Copy code). The code is still there in big letters for reading out.
 - Opening the link brings up Online with the code filled in and only the squad choice and Join showing. It never takes a seat by itself. A link opened in the middle of a battle leaves the battle alone.
 - The link is `#join=ASH-4721` on the end of the usual address. A `#`, not a `?`, so nobody downloads the page twice.
-- **From the same review, not done:** its `data:null` bug isn't one (it matched ordinary code reading `.data`). CSS tidy-up and renaming the saves aren't worth the risk. Seeds and an installable app are for later. Moving the art into its own file is worth doing but needs a matching change in the Forge; Jarred hasn't approved it yet.
+- **From the same review, not done:** its `data:null` bug isn't one (it matched ordinary code reading `.data`). CSS tidy-up and renaming the saves aren't worth the risk. Seeds and an installable app are for later. Moving the art into its own file: done, see above.
 - **Checked:** new `tools/test/invite.py` (copying, opening, joining, a full match, a wrong code, mid-battle) and `netplay.py`, both on the game's local stand-in. **Not tried between two real devices.** No sim change, so GV stays 223.
 
 ---

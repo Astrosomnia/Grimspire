@@ -4,6 +4,7 @@ import sys,os,time,threading,http.server,socketserver,functools,base64
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=str(Path(__file__).resolve().parents[2])
+sys.path.insert(0,ROOT+'/tools');import gamefiles
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
     def handle(self):
@@ -11,7 +12,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         except (BrokenPipeError,ConnectionResetError):pass
     def do_GET(self):
         if self.path.split('?')[0].split('#')[0]=='/__game':
-            s=Path(self.server.game).read_text()
+            s=gamefiles.join(Path(self.server.game).read_text(),Path(self.server.game).resolve().parent)# one whole page, whichever build it is
             assert s.count('window.__G={')==1
             s=s.replace('window.__G={','window.__ev=c=>eval(c);window.__G={')
             if self.server.phone:

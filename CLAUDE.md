@@ -12,7 +12,8 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/HANDOVER.md`](docs/HANDOVER.md) and the to
 - Edit `index.html`, then `python3 tools/build.py debug`. Commit and push to `main` when Jarred says "push" (standing approval for visual quick wins toward the north star still applies, tested first). `git fetch` first: a chat can disconnect mid-push.
 - Test locally with the debug build (`debug/index.html` has the TEST panel). For Jarred to try something before it's on `main`, push a branch and share a test link, or publish a private test artifact.
 - Bump `const GV` on any sim change, including changes to grip or muzzle points that ship from the Forge.
-- Never touch the `LAB_PAYLOAD` block by hand; it's the Forge's. `tools/build.py debug` squashes any PNGs left in it (`tools/squash.py`). If a code change needs the art runtime changed, change it between the `GRIMSPIRE_ART_RUNTIME` markers and run `tools/test/art/`.
+- The heavy blocks live beside the page in `assets/game/` (`art.js`, `statues.js`, `sprites.js`). `tools/build.py debug` rewrites their tags, so run it after touching any of them. `tools/build.py single out.html` gives the whole game in one file, which the older tests that open `/home/claude/work/grimspire.html` need. `tools/gamefiles.py` and the Forge's `model.mjs` must split a page identically: change both.
+- Never touch the `LAB_PAYLOAD` block (`assets/game/art.js`) by hand; it's the Forge's. `tools/build.py debug` squashes any PNGs left in it (`tools/squash.py`). If a code change needs the art runtime changed, change it between the `GRIMSPIRE_ART_RUNTIME` markers and run `tools/test/art/`.
 - Before pushing a Forge app change to `art/weapon-lab`, run `node --test art/lab/hosted/test.mjs`. Every push there redeploys the Forge.
 - Log every change in `docs/LOG.md`, move finished items into `docs/ROADMAP.md` Done, and keep the Balance Sheet in sync with number changes.
 

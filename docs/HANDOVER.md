@@ -7,7 +7,7 @@ Start here. This is for everyone working on Grimspire: Jarred, Claude and ChatGP
 For new ChatGPT project chats, [`CHAT-CONTEXT.md`](CHAT-CONTEXT.md) provides paste-ready project instructions pointing back to these current docs.
 
 ## The game
-*A dark fable of war and woe.* A Worms-style artillery game: squads of cyber troopers fighting over a drowned, neon-lit hive ward. One HTML file, played at https://astrosomnia.github.io/Grimspire/. Longer term it becomes an artillery roguelike and moves to Godot as a rebuild, not a port. See [`VISION.md`](VISION.md).
+*A dark fable of war and woe.* A Worms-style artillery game: squads of cyber troopers fighting over a drowned, neon-lit hive ward. One page (`index.html`) with its art beside it, played at https://astrosomnia.github.io/Grimspire/. Longer term it becomes an artillery roguelike and moves to Godot as a rebuild, not a port. See [`VISION.md`](VISION.md).
 
 ## Who does what
 - **Jarred:** direction, playtesting, approvals. Nothing reaches the live game without his OK.
@@ -17,7 +17,7 @@ For new ChatGPT project chats, [`CHAT-CONTEXT.md`](CHAT-CONTEXT.md) provides pas
 ## Where things live
 | What | Where |
 |---|---|
-| The game (source of truth) | `index.html` on `main`. Edit it directly. `debug/index.html` is generated |
+| The game (source of truth) | `index.html` on `main`. Edit it directly. `debug/index.html` is generated. The big art blocks are in `assets/game/` |
 | Docs | `docs/` on `main` (this folder). World art and props: [`WORLD-ART.md`](WORLD-ART.md) |
 | Shared change log | [`docs/LOG.md`](LOG.md) |
 | Forge app | https://grimspire-forge.jarredpowell88.workers.dev/ (GitHub sign-in). Code in `art/lab/hosted/` and `art/lab/forge.html` on branch `art/weapon-lab`; Cloudflare deploys from there |
@@ -43,7 +43,7 @@ Branches: `main` (game, docs, tools), `art/weapon-lab` (Forge app and art data) 
 
 Assets made outside the Forge (by ChatGPT, say) go into the Library as new files under `art/lab/hosted/library/`, registered in `library.json` with their hash. See [`FORGE.md`](FORGE.md).
 
-**Art reaching the game:** the Forge writes art into the game's `LAB_PAYLOAD` block (between `// BEGIN/END GRIMSPIRE_ART_ADAPTER`). Everything else in the file, including the art renderer (`// BEGIN/END GRIMSPIRE_ART_RUNTIME`), is game code that Claude maintains. Weapons W01–W08, equipment W09–W21 and M01, the arm, torso and legs, the parachute, dropship, promethium tank and the four crates go live this way. Ground props, whole-body trooper frames and backgrounds can be tested in the Forge but need code before they can go live.
+**Art reaching the game:** the Forge writes art into the game's `LAB_PAYLOAD` block, which is `assets/game/art.js`. Everything in `index.html`, including the art renderer (`// BEGIN/END GRIMSPIRE_ART_RUNTIME`), is game code that Claude maintains. Weapons W01–W08, equipment W09–W21 and M01, the arm, torso and legs, the parachute, dropship, promethium tank and the four crates go live this way. Ground props, whole-body trooper frames and backgrounds can be tested in the Forge but need code before they can go live.
 
 ## Rules
 - **The sim is deterministic.** Online play replays inputs, so every device must compute the same result. Map generation and sim steps use the seeded generator; cosmetics use `RR` or their own hash. No `Math.pow` and friends in the sim (use lookup tables). Snapshots are plain JSON. Check with `tools/test/dsim*.py`.
