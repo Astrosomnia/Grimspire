@@ -20,8 +20,8 @@ The 5-floor roguelike slice (4 until 27 Dec) (design in [`ASCENT.md`](ASCENT.md)
 3. **Art fixes (ChatGPT):** K08-style tracery in the card lancet glass; a Prior glyph that reads as a cracked ring.
 
 **Next builds**
-- **"Something something Paneless. What do we do with that?"** (Jarred, 27 Dec; nothing decided). Claude's pitch: a Relic called Paneless. Anyone without a Pane takes a third less damage. Sits next to the Glazier's pull to put one on everybody.
-- **Gunsmith, and glass in the Deluge** (Jarred, 27 Dec; nothing decided). Notes in the log for GV 220.
+- **Gunsmith** (Jarred, 27 Dec; nothing decided). Notes in the log for GV 220.
+- **Other rooms alternating with the Glazier** (Jarred, 27 Dec: the new prices will "change obviously" when that happens). Retune `GLZ` then.
 - **Meet the Glazier after the first failed climb,** back on the Ark, rather than after floor 1 (Jarred, 26 Dec). Fine as it is for now.
 - **Best climb, per faction,** inside the Ascent's own menu, once the Ascent is balanced (Jarred, 25 Dec). Runs are still recorded, but not by faction yet.
 4. **Feats pay Forge:** named shots (three down in one action, ricochet kill, double drowning) get a banner and, once a floor, a Forge crate.
@@ -87,6 +87,7 @@ Prototype in HTML/canvas to nail the loop, weapons and feel, then rebuild in **G
 - The roguelike prototype: now the Ascent, see its section above
 
 ## Done
+- **Dearer glass, Paneless and windows in the Deluge (27 Dec, GV 223).** See LOG.
 - **The Rose says why (25 Dec, GV 211):** each feat's name turns into the glass it lights. See LOG.
 - **Cursed crates (25 Dec, GV 210):** 21 curses in the Ascent, Skirmish and online. See LOG.
 - 18 Dec: trooper reactions (flinch, flail with the arm bent at the elbow, tumble, get-up push, landing knees, teeter, stagger sway, squash-turn); stagger lasts the whole turn; machine grenades plan with the real bounce rules; chainblade no longer slides victims up walls.

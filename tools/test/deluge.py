@@ -22,6 +22,17 @@ with G(w=900,h=700,hash='#mono',dpr=1,game=game) as g:
     ok('girders can be put up in there',r[0]=='fab' and r[1] and r[5]==1 and r[6]=='aim' and r[3]+r[4]>=1,r)
     r=json.loads(g.ev("""(()=>{const t=escMe(),A=S.ammo[t.team];A.grapnel=0;A.cutter=0;A.jet=0;escDown();let i=0;while(S.esc&&S.esc.drown&&i++<600)simStep([0,0,0,0,[]]);return JSON.stringify([S.esc&&S.esc.i,A.grapnel,A.cutter])})()"""))
     ok('the next one in has a grapnel and a cutter',r==[1,1,1],r);print(g.err[:2]);bad+=len(g.err)
+    # the windows (27 Dec): the only glass a Deluge pays
+    w=[]
+    for s in range(1,13):
+        g.ev(START%s);w.append(json.loads(g.ev("JSON.stringify([NS.tpl.glass.length,new Set(NS.tpl.glass.map(o=>o.c)).size,NS.tpl.glass.filter(o=>{for(let y=o.y;y<o.y+o.h;y+=3)for(let x=o.x+1;x<o.x+o.w;x+=3)if(!isSolid(x,y))return true;return false}).length])")))
+    ok('three or four windows a tower, each its own colour, all set in whole wall',all(3<=a<=4 and a==b and not c for a,b,c in w),w)
+    SHOT='''(()=>{GT.broke={};GT.glass=0;GT.heap={};const D=DELUGE.win,res=[];for(const o of NS.tpl.glass){const fx=o.x<W/2?o.x+D.w+2:o.x-3,cy=o.y+D.h/2;let b=null,bd=1e9;for(let x=48;x<W-48;x+=4)for(let y=o.y-220;y<o.y+260;y+=2)if(isSolid(x,y+1)&&bodyClear(x,y)){const d=Math.hypot(x-fx,y-14-cy);if(d>50&&d<bd){let c=1;for(let i=0;i<d;i++)for(const q of[-2,0,2])if(isSolid(x+(fx-x)*i/d,y-14+q+(cy-y+14)*i/d)){c=0;break}if(c){bd=d;b=[x,y]}}}
+      if(!b){res.push('unseen');continue}const t=escMe();S.esc.hold=true;S.esc.go=false;t.x=b[0];t.y=b[1];t.air=false;t.vx=t.vy=0;const w=%s;const sx=t.x,sy=t.y-14,a=Math.atan2(cy-sy,fx-sx);if(w==='rail')railShot(t,sx,sy,Math.cos(a),Math.sin(a));else if(w==='scatter')scatterShot(t,sx,sy,Math.cos(a),Math.sin(a));else lasShot(t,sx,sy,Math.cos(a),Math.sin(a));res.push(o.open)}
+      const n=NS.tpl.glass.filter(o=>o.open).length,held=GT.broke;escOver(true);return JSON.stringify([res,n,held,GT.glass,GT.heap,GT.paid])})()'''
+    for s,w in ((2,'rail'),(5,'scatter'),(9,'las')):
+        g.ev(START%s);r=json.loads(g.ev(SHOT%json.dumps(w)));ok(f'{w}: every window can be seen from a ledge and broken from there, and the glass comes home',all(x is True for x in r[0]) and r[1]>=3 and r[3]==r[1]*3==r[5] and len(r[4])==r[1],r)
+    g.ev(START%4);r=json.loads(g.ev("(()=>{GT.broke={};GT.glass=0;S.ammo[GT.me];escOver(true);return JSON.stringify([GT.glass,GT.paid])})()"));ok('break none and it pays none',r==[0,0],r);print(g.err[:2])
     # everywhere else: a cutter every turn; the wheel stops the clock
     r=json.loads(g.ev("""(()=>{newGame('hot',35,Object.assign(mkCfg('hot',[0,1]),{mode:'hot',map:'open'}));const o=[],go=()=>{let n=0;while(S.phase!=='aim'&&n++<6000)simStep([0,0,0,0,[]])};go();S.ammo[0].cutter=0;S.ammo[1].cutter=0;S.ammo[0].grapnel=0;for(let k=0;k<3;k++){S.phase='end';S.wait=.1;for(let i=0;i<30;i++)simStep([0,0,0,0,[]]);go();o.push(S.ammo[S.team].cutter)}return JSON.stringify([o,S.ammo[0].grapnel])})()"""))
     ok('every squad starts its turn with a cutter, whatever it has used',r==[[1,1,1],0],r)

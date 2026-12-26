@@ -6,6 +6,25 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · Dearer glass, Paneless, and windows in the Deluge (GV 223, live)
+
+- **Prices** (Jarred: "6 for white 8 for one of them, randomly (like a discount) 10 for the others, and 18 for the bangers... it should really cost. Getting them should be cool, not a matter of course"). All in `GLZ`.
+  - The 8 is picked fresh each visit, always somebody he can cut if there is one, never a strong one. The old price is crossed out beside it.
+  - Mending costs full price: 10, or 18 for a strong one. He opens up at 6 glass, or 8 the first time.
+  - Over 60 bot climbs, a squad leaves the first visit with about one Pane between them.
+- **Paneless, a Relic** (Jarred: "Paneless as a relic is great"). Anyone without a Pane takes a third less damage (`RELW.bare`).
+  - A white Pane counts as a Pane. A broken one doesn't, so breaking yours on purpose toughens you up. That last part is Claude's call.
+  - Earned by clearing the third floor with no Panes on anybody (`RELW.bareAt`). Never dealt to a squad that's all in glass.
+- **Windows in the Deluge** (Jarred: "Deluge windows are good"). Four small lit windows in the tower's outer walls, each its own colour, 3 glass each (`DELUGE.win`). It's the only glass a Deluge pays.
+  - Anything that marks the stone breaks one. It only comes home if you get out of the top.
+  - They're kept away from anywhere you'd stand on the way up, but every one can be seen and shot from a ledge.
+  - This is the separate class of small window from the riff notes. Ordinary windows still pay nothing.
+- **Test fix:** `ascent.py` failed now and then because somebody lost a point of health landing. It allows for that now.
+
+**Checked:** the whole suite and 60 climbs. The bots skip the Deluge, so the windows have their own tests in `deluge.py`. **No person has played any of it.** The third, the four windows and the 3 glass are guesses.
+
+---
+
 ## 2026-12-27 · Claude · Gargoyle's Tooth takes a real fall (live)
 
 - Jarred: "should require a much higher fall. Say...a 25HP fall." The fall now has to cost 25 HP or more (`RELW.toothFall`), about 480 px. It used to be any fall that cost 1 HP or more, about 195 px.
