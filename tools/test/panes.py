@@ -130,6 +130,12 @@ with G(w=1280, h=720, hash='') as g:
     say(r == ['lit', 1, 1, True], 'mending costs what the Pane cost', r)
     r = js("$('#gtPick').hidden=true;newGame('hot',7,Object.assign(mkCfg('hot',[0,1]),{mode:'hot',map:'open'}));let i=0;while(S.phase!=='aim'&&i++<4000)simStep([0,0,0,0,[]]);return [troopers.some(t=>t.pane),pnOn(),hasAmmo(WP.mortar)]")
     say(r == [False, False, True], 'Skirmish has none of it', r)
+    # ---- the whole painting, over the Great Window: Escape puts the painting away, not the Reliquary (27 Dec)
+    g.ev("(()=>{quitToTitle();const o=relRec();o.met=1;o.win=['diver'];relSave(o);relShow()})()"); g.p.wait_for_timeout(700)
+    g.p.click('.gwall button[data-id=diver]'); up = g.ev("!!$('#winBig')")
+    if not up: g.p.click('.gwall button[data-id=diver]'); up = g.ev("!!$('#winBig')")
+    g.p.keyboard.press('Escape'); a = g.ev("[!!$('#winBig'),$('#relM').hidden].join()"); g.p.keyboard.press('Escape'); b = g.ev("$('#relM').hidden")
+    say([up, a, b] == [True, 'false,false', True], 'tap somebody for their whole painting. Escape closes it first, then the Reliquary', [up, a, b])
     say(not g.err, 'no errors', g.err[:4])
 if out:
     for w, h, ph in ((1280, 720, False), (412, 860, True)):

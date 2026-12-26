@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · The portraits sit in the game's world; tap one for the whole painting (live)
+
+- Jarred: "a bit weirdly sharp on mobile in comparison to the surrounding world", then "they're so good looking I don't want to sacrifice them". Both.
+- Small portraits everywhere (the Window, the Glazier's cards, results) are drawn at one pixel to one CSS pixel (`glzGrid`), so a phone's extra sharpness isn't used up on them. Tried coarser: the faces go.
+- Whoever you pick on the Great Window shows larger beside their name. Tap them again and the whole painting fills the screen (`winBig`). Only people you've bought. Files are `assets/glass/whole/`, loaded when asked for.
+- Looks only, still GV 220.
+
+---
+
 ## 2026-12-27 · Claude · All fourteen portraits are in (live)
 
 - ChatGPT's window suite, sent by Jarred, replaces every stand-in: the Great Window, the Glazier's bench, the results screen, and the unlit drawings made from the same art. Looks only, still GV 220.

@@ -37,3 +37,9 @@
   #gtPick.hasb #gtBuild .bb::before{content:'Your build';display:block;font:400 26px/1 var(--gs);color:#f4efe2;margin:2px 0 10px}
   #gtPick.hasb #gtBuild .bguns,#gtPick.hasb #gtBuild .brow{display:grid;grid-template-columns:minmax(0,1fr)}
 }
+/* their painting: beside the words on the wall's page, and whole when you tap it */
+.gwt .gwp{display:block;width:118px;padding:0;margin:0 0 16px;border:0;background:none;cursor:zoom-in;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--pc) 45%,transparent))}.gwt .gwp:focus-visible{outline:2px solid #ffc23f;outline-offset:4px}
+@media (max-width:759px){#winL .gwt.has{display:grid;grid-template-columns:42px minmax(0,1fr);grid-auto-rows:auto;align-content:start;column-gap:14px}.gwt.has>*{grid-column:2}.gwt.has .gwp{grid-column:1;grid-row:1/6;width:42px;margin:0}}
+@media (max-height:480px){.gwt .gwp{width:34px;float:left;margin:0 12px 0 0}}
+#winBig{position:fixed;inset:0;z-index:9999;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:12px;padding:max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));border:0;background:rgba(2,3,6,.93);cursor:zoom-out;animation:winIn .22s steps(5) both}
+#winBig img{min-height:0;height:100%;max-width:100%;aspect-ratio:370/1012;object-fit:contain;filter:drop-shadow(0 0 46px color-mix(in srgb,var(--pc) 45%,transparent))}#winBig b{font:400 34px/1 var(--gs);color:#f4efe2}@keyframes winIn{from{opacity:0}}@media (prefers-reduced-motion:reduce){#winBig{animation:none}}

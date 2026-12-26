@@ -142,7 +142,7 @@ function flowFacWin(i,open,w,h){const col=TEAM[i].col,c=v2Win({kind:'faction',id
 /* ---- 5. keyboard ---- arrows or WASD move between buttons by where they are on screen; the pointer and the keys share one highlight */
 function flowTop(){const L=[...document.querySelectorAll('.modal')].filter(m=>m.id!=='ov'&&!m.hidden&&m.getClientRects().length);return L.pop()||(!$('#end').hidden?$('#end'):null)}
 const flowBtns=m=>[...m.querySelectorAll('button,a[href],select,input[type=range],summary')].filter(b=>!b.disabled&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
-addEventListener('keydown',e=>{const m=flowTop();if(!m||m.id==='arsenal'||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement,typing=a&&(/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='range'||a.isContentEditable);if(typing&&e.code!=='Escape')return;
+addEventListener('keydown',e=>{const m=flowTop();if(!m||$('#winBig')||m.id==='arsenal'||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement,typing=a&&(/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='range'||a.isContentEditable);if(typing&&e.code!=='Escape')return;
   if(m.querySelector('.kslot.on'))return;// waiting for a key to bind
   const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]}[e.code];
   if(e.code==='Escape'){const b=m.id==='gtPick'&&FLOW.back?$('#gtBackB'):null;if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}return}

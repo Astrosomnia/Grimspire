@@ -30,5 +30,7 @@ if __name__ == '__main__':
         im = panel(k)
         for j, q in enumerate((im, lead(im))): sheet[j*CH:(j+1)*CH, i*CW:(i+1)*CW] = cv2.resize(np.dstack([q, M]), (CW, CH), interpolation=cv2.INTER_AREA)
     cv2.imwrite(str(OUT/NAME), sheet, [cv2.IMWRITE_WEBP_QUALITY, 82])
+    (OUT/'whole').mkdir(exist_ok=True)  # each painting whole, for a tap on the Great Window
+    for k in ORDER: cv2.imwrite(str(OUT/'whole'/f'{k}.webp'), np.dstack([panel(k), M]), [cv2.IMWRITE_WEBP_QUALITY, 88])
     a = sheet[...,3:]/255.; cv2.imwrite('/tmp/sheet.png', (sheet[...,:3]*a+np.array([90,140,90])*(1-a)).astype(np.uint8))
     if len(sys.argv) > 1: cv2.imwrite(str(OUT/'glazier.webp'), cv2.resize(cv2.imread(sys.argv[1]), (1100, 619), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 74])

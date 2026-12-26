@@ -1108,7 +1108,7 @@ body #gtPickL .cback canvas{width:88px;height:88px;image-rendering:pixelated;dis
 /* END V2CSS:curse */
 /* BEGIN V2CSS:glazier */
 /* the Glazier's bench and the Great Window (glazier.js) */
-.port{display:block;aspect-ratio:132/361;background:url(assets/glass/portraits-14b.webp) 0 100%/1400% 200% no-repeat;flex:none}
+.port>canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.port{display:block;aspect-ratio:132/361;background:url(assets/glass/portraits-14b.webp) 0 100%/1400% 200% no-repeat;flex:none}
 .purse{display:inline-flex;align-items:center;gap:6px;color:#e8f4ff}
 .purse i{width:13px;height:17px;background:var(--shard) 0 0/100% 100% no-repeat;image-rendering:pixelated}
 .purse b{font:700 15px/1 var(--rd)}
@@ -1256,6 +1256,12 @@ body #gtPick.glz #gtPickL>button.go{margin-top:12px;width:100%;position:sticky;b
   #gtPick.hasb #gtBuild .bb::before{content:'Your build';display:block;font:400 26px/1 var(--gs);color:#f4efe2;margin:2px 0 10px}
   #gtPick.hasb #gtBuild .bguns,#gtPick.hasb #gtBuild .brow{display:grid;grid-template-columns:minmax(0,1fr)}
 }
+/* their painting: beside the words on the wall's page, and whole when you tap it */
+.gwt .gwp{display:block;width:118px;padding:0;margin:0 0 16px;border:0;background:none;cursor:zoom-in;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--pc) 45%,transparent))}.gwt .gwp:focus-visible{outline:2px solid #ffc23f;outline-offset:4px}
+@media (max-width:759px){#winL .gwt.has{display:grid;grid-template-columns:42px minmax(0,1fr);grid-auto-rows:auto;align-content:start;column-gap:14px}.gwt.has>*{grid-column:2}.gwt.has .gwp{grid-column:1;grid-row:1/6;width:42px;margin:0}}
+@media (max-height:480px){.gwt .gwp{width:34px;float:left;margin:0 12px 0 0}}
+#winBig{position:fixed;inset:0;z-index:9999;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:12px;padding:max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));border:0;background:rgba(2,3,6,.93);cursor:zoom-out;animation:winIn .22s steps(5) both}
+#winBig img{min-height:0;height:100%;max-width:100%;aspect-ratio:370/1012;object-fit:contain;filter:drop-shadow(0 0 46px color-mix(in srgb,var(--pc) 45%,transparent))}#winBig b{font:400 34px/1 var(--gs);color:#f4efe2}@keyframes winIn{from{opacity:0}}@media (prefers-reduced-motion:reduce){#winBig{animation:none}}
 /* END V2CSS:window */
 /* BEGIN V2CSS:panes */
 /* the Pane button (panes.js): same iron chip as Consecrate */
@@ -11181,7 +11187,7 @@ function v2Front(){v2Skin();const ov=$('#ov'),menu=$('#ftMenu');
   menu.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&e.pointerType!=='touch')ftSel(b)});
   menu.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b)ftSel(b)});
   // Escape closes whatever is open over the title
-  addEventListener('keydown',e=>{if(e.code!=='Escape'||ov.hidden||S.phase!=='title')return;const m=[...document.querySelectorAll('.modal')].filter(q=>q.id!=='ov'&&!q.hidden).pop(),b=m&&[...m.querySelectorAll('button')].find(q=>/^(Close|Back|Cancel)$/.test(q.textContent.trim())&&q.offsetParent);if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}},true);
+  addEventListener('keydown',e=>{if(e.code!=='Escape'||$('#winBig')||ov.hidden||S.phase!=='title')return;const m=[...document.querySelectorAll('.modal')].filter(q=>q.id!=='ov'&&!q.hidden).pop(),b=m&&[...m.querySelectorAll('button')].find(q=>/^(Close|Back|Cancel)$/.test(q.textContent.trim())&&q.offsetParent);if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}},true);
   addEventListener('keydown',e=>{if(ov.hidden||ftModal()||S.phase!=='title')return;const L=ftItems();if(!L.length)return;FT.skip=true;let i=L.findIndex(b=>b.classList.contains('sel'));const c=e.code;
     if(c==='ArrowDown'||c==='ArrowUp'||c==='KeyS'||c==='KeyW'){e.preventDefault();e.stopPropagation();i=(i+(c==='ArrowDown'||c==='KeyS'?1:-1)+L.length)%L.length;L[i].focus({preventScroll:true})}
     else if((c==='Enter'||c==='Space')&&!(document.activeElement&&document.activeElement.closest('#ov button'))){e.preventDefault();(L[i]||L[0]).click()}},true);
@@ -12955,7 +12961,7 @@ function flowFacWin(i,open,w,h){const col=TEAM[i].col,c=v2Win({kind:'faction',id
 /* ---- 5. keyboard ---- arrows or WASD move between buttons by where they are on screen; the pointer and the keys share one highlight */
 function flowTop(){const L=[...document.querySelectorAll('.modal')].filter(m=>m.id!=='ov'&&!m.hidden&&m.getClientRects().length);return L.pop()||(!$('#end').hidden?$('#end'):null)}
 const flowBtns=m=>[...m.querySelectorAll('button,a[href],select,input[type=range],summary')].filter(b=>!b.disabled&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
-addEventListener('keydown',e=>{const m=flowTop();if(!m||m.id==='arsenal'||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement,typing=a&&(/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='range'||a.isContentEditable);if(typing&&e.code!=='Escape')return;
+addEventListener('keydown',e=>{const m=flowTop();if(!m||$('#winBig')||m.id==='arsenal'||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement,typing=a&&(/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='range'||a.isContentEditable);if(typing&&e.code!=='Escape')return;
   if(m.querySelector('.kslot.on'))return;// waiting for a key to bind
   const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]}[e.code];
   if(e.code==='Escape'){const b=m.id==='gtPick'&&FLOW.back?$('#gtBackB'):null;if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}return}
@@ -14788,7 +14794,15 @@ function glzFind(k){const o=relRec();o.panes=glzRec('panes').concat(k);if(!GT.te
 function glzBroke(team,cs){if(!pnOn()||team!==GT.me)return;const B=GT.broke||(GT.broke={}),U=GT.hue||(GT.hue={});for(const c of cs){const k=RC[c];B[k]=(B[k]||0)+1;if(k!=='opal')U[k]=1}}
 function glzPay(){if(!pnOn())return;const H=GT.heap||(GT.heap={});GT.paid=0;for(const k in GT.broke||{}){H[k]=(H[k]||0)+GT.broke[k];GT.paid+=GT.broke[k]}GT.glass=(GT.glass||0)+GT.paid;GT.broke={};for(const t of troopers)if(t.team===GT.me&&!t.alive&&GT.panes)delete GT.panes[t.name]}
 /* ---- pictures ---- one cell of the sheet, as an element that fits whatever box it's given */
-function glzPort(id,lit){const e=document.createElement('i');e.className='port'+(lit?' lit':'');e.style.backgroundPosition=`${GLZ_ART.indexOf(id)/(GLZ_ART.length-1)*100}% ${lit?0:100}%`;e.setAttribute('aria-hidden','true');return e}
+/* It's drawn on a grid of its own: one of its pixels to one CSS pixel, always a whole number of the screen's. A phone has two or three to spare and used them all, and the
+   glass came out finer than the wall it hung in (27 Dec, Jarred: "a bit weirdly sharp on mobile"). Coarser than this and the faces go. The whole painting is winBig (window.js) */
+const GLZ_IM=new Image();let GLZ_RO=null;
+function glzGrid(e){const w0=e.offsetWidth;if(!w0||!GLZ_IM.naturalWidth||e.closest('.gap'))return;const d=window.devicePixelRatio||1,w=Math.max(8,Math.round(w0*d/Math.max(1,Math.round(d)))),n=GLZ_ART.length,sw=GLZ_IM.naturalWidth/n,sh=GLZ_IM.naturalHeight/2,h=Math.round(w*sh/sw);let c=e.firstChild;if(c&&c.width===w)return;if(!c){c=document.createElement('canvas');e.append(c)}c.width=w;c.height=h;
+  // halved until it's close: one big step down would skip pixels and sparkle
+  let s=GLZ_IM,x=GLZ_ART.indexOf(e._id)*sw,y=e._lit?0:sh,W=sw,H=sh;while(W>w*2){const q=mk(Math.round(W/2),Math.round(H/2));q.getContext('2d').drawImage(s,x,y,W,H,0,0,q.width,q.height);s=q;x=y=0;W=q.width;H=q.height}
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,x,y,W,H,0,0,w,h);e.style.backgroundImage='none'}
+GLZ_IM.onload=()=>document.querySelectorAll('.port').forEach(e=>e._id&&glzGrid(e));
+function glzPort(id,lit){const e=document.createElement('i');e._id=id;e._lit=!!lit;if(!GLZ_IM.src)GLZ_IM.src='assets/glass/portraits-14b.webp';if(!GLZ_RO&&window.ResizeObserver)GLZ_RO=new ResizeObserver(L=>{for(const r of L)glzGrid(r.target)});if(GLZ_RO)GLZ_RO.observe(e);e.className='port'+(lit?' lit':'');e.style.backgroundPosition=`${GLZ_ART.indexOf(id)/(GLZ_ART.length-1)*100}% ${lit?0:100}%`;e.setAttribute('aria-hidden','true');return e}
 function glzEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 /* a deed met, mid-fight: he has the drawing now */
 function glzFound(id,by){const P=PANES[id],e=glzEl('div');e.id='relFound';e.className='pane';e.style.setProperty('--pc',V2.C[P.c]);e.append(glzPort(id,false));const d=glzEl('div');d.append(glzEl('b','',P.n),glzEl('span','',(by?FEATS[by].n:glzDeed(id))+(GT&&(GT.floor>=GT_STAGES||(GT.bench||[]).length>=GLZ.show)?'. The Glazier has the drawing.':'. The Glazier can cut this one now.')));e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;pnClink();sfx('assemble')}
@@ -14957,12 +14971,15 @@ function winScene(cv,L,W,H,ids){const k=2,w=Math.ceil(W/k),h=Math.ceil(H/k),g=cv
 function winShow(){const E=$('#winL'),ids=GLZ_ART,n=ids.filter(glzBought).length,keep=E.scrollTop;if(!WINSEL||!PANES[WINSEL])WINSEL=ids.find(glzBought)||ids[0];
   let wall=E.querySelector('.gwall'),t=E.querySelector('.gwt');if(!wall){wall=glzEl('div','gwall');t=glzEl('div','gwt');t.setAttribute('aria-live','polite');wall.append(glzEl('canvas'));E.replaceChildren(wall,t)}
   const W=wall.clientWidth,H=wall.clientHeight,L=winLay(W,H,ids.length);if(!L)return;const key=[W,H,GT&&GT.me||0,typeof SPR!=='undefined'&&SPR.ready?1:0,ids.map(id=>glzBought(id)?2:glzMet()&&glzDrawn(id)?1:0).join('')].join();
-  if(wall.dataset.k!==key){wall.dataset.k=key;const cv=wall.querySelector('canvas');cv.setAttribute('aria-hidden','true');winScene(cv,L,W,H,ids);wall.replaceChildren(cv,...ids.map((id,i)=>{const lit=glzBought(id),dr=glzMet()&&glzDrawn(id),b=glzEl('button',lit?'lit':dr?'drawn':'gap');b.type='button';b.dataset.id=id;b.setAttribute('aria-label',lit||dr?PANES[id].n:'Not found yet');b.style.cssText=`left:${L.at[i][0]}px;top:${L.at[i][1]}px;width:${L.w}px;--pc:${V2.C[PANES[id].c]}`;b.append(glzPort(id,lit));b.addEventListener('click',()=>{WINSEL=id;winShow()});return b}))}
+  if(wall.dataset.k!==key){wall.dataset.k=key;const cv=wall.querySelector('canvas');cv.setAttribute('aria-hidden','true');winScene(cv,L,W,H,ids);wall.replaceChildren(cv,...ids.map((id,i)=>{const lit=glzBought(id),dr=glzMet()&&glzDrawn(id),b=glzEl('button',lit?'lit':dr?'drawn':'gap');b.type='button';b.dataset.id=id;b.setAttribute('aria-label',lit||dr?PANES[id].n:'Not found yet');b.style.cssText=`left:${L.at[i][0]}px;top:${L.at[i][1]}px;width:${L.w}px;--pc:${V2.C[PANES[id].c]}`;b.append(glzPort(id,lit));b.addEventListener('click',()=>{if(WINSEL===id&&glzBought(id)){winBig(id);return}WINSEL=id;winShow()});return b}))}
   for(const b of wall.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.id===WINSEL));
-  const id=WINSEL,Q=PANES[id],lit=glzBought(id),dr=glzMet()&&glzDrawn(id),who=(relRec().who||{})[id];t.style.setProperty('--pc',V2.C[Q.c]);t.replaceChildren();
+  const id=WINSEL,Q=PANES[id],lit=glzBought(id),dr=glzMet()&&glzDrawn(id),who=(relRec().who||{})[id];t.style.setProperty('--pc',V2.C[Q.c]);t.replaceChildren();if(lit){const v=glzEl('button','gwp');v.type='button';v.setAttribute('aria-label','See all of '+Q.n);v.append(glzPort(id,true));v.addEventListener('click',()=>winBig(id));t.append(v)}t.classList.toggle('has',lit);
   if(dr||lit){t.append(glzEl('b','',Q.n),glzEl('u','',FEATS[Q.feat].n),glzEl('p','',Q.lit+'.'));if(lit&&who)t.append(glzEl('small','','First carried by '+who+'.'));if(!lit)t.append(glzEl('small','','The Glazier has the drawing. Buy it from him once and it stays here.'))}
   else t.append(glzEl('b','','Somebody\u2019s missing'),...(glzMet()?[glzEl('p','',glzDeed(id)+'.')]:[]));
   $('#relN').textContent=`${n} of ${ids.length}`;E.scrollTop=keep}
+// the painting itself, whole and as sharp as the screen allows. Any tap or key puts it back
+function winBig(id){const back=document.activeElement,m=glzEl('button','');m.type='button';m.id='winBig';m.setAttribute('aria-label',PANES[id].n+'. Close');m.style.setProperty('--pc',V2.C[PANES[id].c]);const im=new Image();im.alt='';im.src=`assets/glass/whole/${id}.webp`;const n=glzEl('b','',PANES[id].n);m.append(im,n);
+  const shut=e=>{if(e){e.preventDefault();e.stopImmediatePropagation()}removeEventListener('keydown',shut,true);m.remove();if(back&&back.isConnected)back.focus({preventScroll:true})};m.addEventListener('click',shut);addEventListener('keydown',shut,true);document.body.append(m);m.focus({preventScroll:true})}
 addEventListener('resize',()=>{if(!$('#relM').hidden&&!$('#winL').hidden)winShow()});
 // END V2:window
 // BEGIN V2:grip

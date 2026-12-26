@@ -451,7 +451,7 @@ function v2Front(){v2Skin();const ov=$('#ov'),menu=$('#ftMenu');
   menu.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&e.pointerType!=='touch')ftSel(b)});
   menu.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b)ftSel(b)});
   // Escape closes whatever is open over the title
-  addEventListener('keydown',e=>{if(e.code!=='Escape'||ov.hidden||S.phase!=='title')return;const m=[...document.querySelectorAll('.modal')].filter(q=>q.id!=='ov'&&!q.hidden).pop(),b=m&&[...m.querySelectorAll('button')].find(q=>/^(Close|Back|Cancel)$/.test(q.textContent.trim())&&q.offsetParent);if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}},true);
+  addEventListener('keydown',e=>{if(e.code!=='Escape'||$('#winBig')||ov.hidden||S.phase!=='title')return;const m=[...document.querySelectorAll('.modal')].filter(q=>q.id!=='ov'&&!q.hidden).pop(),b=m&&[...m.querySelectorAll('button')].find(q=>/^(Close|Back|Cancel)$/.test(q.textContent.trim())&&q.offsetParent);if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}},true);
   addEventListener('keydown',e=>{if(ov.hidden||ftModal()||S.phase!=='title')return;const L=ftItems();if(!L.length)return;FT.skip=true;let i=L.findIndex(b=>b.classList.contains('sel'));const c=e.code;
     if(c==='ArrowDown'||c==='ArrowUp'||c==='KeyS'||c==='KeyW'){e.preventDefault();e.stopPropagation();i=(i+(c==='ArrowDown'||c==='KeyS'?1:-1)+L.length)%L.length;L[i].focus({preventScroll:true})}
     else if((c==='Enter'||c==='Space')&&!(document.activeElement&&document.activeElement.closest('#ov button'))){e.preventDefault();(L[i]||L[0]).click()}},true);

@@ -30,7 +30,15 @@ function glzFind(k){const o=relRec();o.panes=glzRec('panes').concat(k);if(!GT.te
 function glzBroke(team,cs){if(!pnOn()||team!==GT.me)return;const B=GT.broke||(GT.broke={}),U=GT.hue||(GT.hue={});for(const c of cs){const k=RC[c];B[k]=(B[k]||0)+1;if(k!=='opal')U[k]=1}}
 function glzPay(){if(!pnOn())return;const H=GT.heap||(GT.heap={});GT.paid=0;for(const k in GT.broke||{}){H[k]=(H[k]||0)+GT.broke[k];GT.paid+=GT.broke[k]}GT.glass=(GT.glass||0)+GT.paid;GT.broke={};for(const t of troopers)if(t.team===GT.me&&!t.alive&&GT.panes)delete GT.panes[t.name]}
 /* ---- pictures ---- one cell of the sheet, as an element that fits whatever box it's given */
-function glzPort(id,lit){const e=document.createElement('i');e.className='port'+(lit?' lit':'');e.style.backgroundPosition=`${GLZ_ART.indexOf(id)/(GLZ_ART.length-1)*100}% ${lit?0:100}%`;e.setAttribute('aria-hidden','true');return e}
+/* It's drawn on a grid of its own: one of its pixels to one CSS pixel, always a whole number of the screen's. A phone has two or three to spare and used them all, and the
+   glass came out finer than the wall it hung in (27 Dec, Jarred: "a bit weirdly sharp on mobile"). Coarser than this and the faces go. The whole painting is winBig (window.js) */
+const GLZ_IM=new Image();let GLZ_RO=null;
+function glzGrid(e){const w0=e.offsetWidth;if(!w0||!GLZ_IM.naturalWidth||e.closest('.gap'))return;const d=window.devicePixelRatio||1,w=Math.max(8,Math.round(w0*d/Math.max(1,Math.round(d)))),n=GLZ_ART.length,sw=GLZ_IM.naturalWidth/n,sh=GLZ_IM.naturalHeight/2,h=Math.round(w*sh/sw);let c=e.firstChild;if(c&&c.width===w)return;if(!c){c=document.createElement('canvas');e.append(c)}c.width=w;c.height=h;
+  // halved until it's close: one big step down would skip pixels and sparkle
+  let s=GLZ_IM,x=GLZ_ART.indexOf(e._id)*sw,y=e._lit?0:sh,W=sw,H=sh;while(W>w*2){const q=mk(Math.round(W/2),Math.round(H/2));q.getContext('2d').drawImage(s,x,y,W,H,0,0,q.width,q.height);s=q;x=y=0;W=q.width;H=q.height}
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,x,y,W,H,0,0,w,h);e.style.backgroundImage='none'}
+GLZ_IM.onload=()=>document.querySelectorAll('.port').forEach(e=>e._id&&glzGrid(e));
+function glzPort(id,lit){const e=document.createElement('i');e._id=id;e._lit=!!lit;if(!GLZ_IM.src)GLZ_IM.src='assets/glass/portraits-14b.webp';if(!GLZ_RO&&window.ResizeObserver)GLZ_RO=new ResizeObserver(L=>{for(const r of L)glzGrid(r.target)});if(GLZ_RO)GLZ_RO.observe(e);e.className='port'+(lit?' lit':'');e.style.backgroundPosition=`${GLZ_ART.indexOf(id)/(GLZ_ART.length-1)*100}% ${lit?0:100}%`;e.setAttribute('aria-hidden','true');return e}
 function glzEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 /* a deed met, mid-fight: he has the drawing now */
 function glzFound(id,by){const P=PANES[id],e=glzEl('div');e.id='relFound';e.className='pane';e.style.setProperty('--pc',V2.C[P.c]);e.append(glzPort(id,false));const d=glzEl('div');d.append(glzEl('b','',P.n),glzEl('span','',(by?FEATS[by].n:glzDeed(id))+(GT&&(GT.floor>=GT_STAGES||(GT.bench||[]).length>=GLZ.show)?'. The Glazier has the drawing.':'. The Glazier can cut this one now.')));e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;pnClink();sfx('assemble')}
