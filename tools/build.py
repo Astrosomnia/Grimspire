@@ -76,7 +76,16 @@ if __name__ == "__main__":
     elif a[:1] == ["build"] and len(a) == 2:
         build(pathlib.Path(a[1]).read_text())
     elif a[:1] == ["debug"]:
-        build(from_index((ROOT / "index.html").read_text()))
+        page = (ROOT / "index.html").read_text()
+        if "data:image/png;base64," in page:  # art from a Forge release, or a new picture: squash it (tools/squash.py)
+            try:
+                import PIL  # noqa: F401
+                sys.path.insert(0, str(ROOT / "tools"))
+                import squash
+                page = squash.squash(page)
+            except ImportError:
+                print("Pillow isn't installed, so new pictures stay as PNG (pip install pillow)")
+        build(from_index(page))
     elif a[:1] == ["src"]:
         sys.stdout.write(from_index((ROOT / "index.html").read_text()))
     else:
