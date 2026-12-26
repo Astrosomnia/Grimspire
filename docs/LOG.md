@@ -6,11 +6,28 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-27 · Claude · Gargoyle's Tooth takes a real fall (branch `tooth-fall`, not live)
+## 2026-12-27 · Claude · Gargoyle's Tooth takes a real fall (live)
 
-- Jarred: "should require a much higher fall. Say...a 25HP fall." The deed is now *Walk away from a fall that costs 25 HP* (`RELW.toothFall`), about 480 px. It used to be any fall that cost 1 HP or more, about 195 px.
-- It also counted jetpack landings, which cost nothing. Only HP really lost counts now.
+- Jarred: "should require a much higher fall. Say...a 25HP fall." The fall now has to cost 25 HP or more (`RELW.toothFall`), about 480 px. It used to be any fall that cost 1 HP or more, about 195 px.
+- **The number stays out of the game** (Jarred: "Don't have the cost in the in-game description though! I like the discovery aspect"). It still reads "Walk away from a long fall".
+- It also counted jetpack landings, which cost nothing. Only HP really lost counts now, so a fall a white Pane takes doesn't count either.
 - Anybody who has already earned it keeps it. The Relic itself hasn't changed.
+
+---
+
+## 2026-12-27 · Claude · White Panes, and Traits that say so (GV 222, live)
+
+- **White Panes** (Jarred: "maybe white panes are always there. Smaller or something. I'll let you think about it"). A thin row under the people on the Glazier's bench, always there, 4 glass (`GLZ.clear`). It takes the next hit whole, then it's gone. Nobody in it, no Feat, no button.
+  - One each, worn as well as your own Pane, so there's always something to spend on.
+  - Hits under 8 don't break it (`PANEW.clear`), so burning doesn't waste one. That also means it doesn't stop the Bellwarden's gun, which does 2 a round. It stops damage, not the shove, and it can't stop drowning.
+  - Once you've met him, 4 glass is enough for him to open up. It was 8. Under that he still just looks at you.
+  - In a fight: a white marker beside their health and a chip of glass on the shoulder. It shatters and says "Blocked".
+  - New lines, Claude's: "It'll stop one. Just the one." and "Vael has one."
+- **Traits** (Jarred: "when your Trait pings, it should acknowledge it"). The first time yours fires on a floor, its name comes up big in your squad's colour, with a bell and a flash on whoever it happened to (`facPing`). All four: Last Stand, Subvert, The Deep Gives, Benediction. After that, only the small words over their head.
+- **Caught before it shipped:** any death in Skirmish crashed, because white Panes only exist on a climb. There's a test for it now.
+- **Fixed on the way:** the Glazier's page still fits a 768-high laptop with the extra row.
+
+**Checked:** the whole suite and 60 climbs, buying white Panes along the way. **No person has played it.** The price and the 8 are guesses.
 
 ---
 

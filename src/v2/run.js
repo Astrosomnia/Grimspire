@@ -15,7 +15,7 @@ const RELICS={
   censer:{n:'Censer Chain',s:'Your blasts leave the ground burning.',deed:'Kill three in one turn',k:'three',at:1},
   shard:{n:'Shard of the Rose',s:'Breaking the window no longer ends your turn.',deed:'Bring down the Bellwarden',k:'boss',at:1},
   coin:{n:'Ferryman\u2019s Coin',s:'The sump takes nothing from your squad for the first five seconds in it.',deed:'Swim ashore twice in one run',k:'ashore',at:2},
-  tooth:{n:'Gargoyle\u2019s Tooth',s:'No fall hurts your squad. Land beside a Risen and it takes 30.',deed:'Walk away from a fall that costs 25 HP',k:'fall',at:1},
+  tooth:{n:'Gargoyle\u2019s Tooth',s:'No fall hurts your squad. Land beside a Risen and it takes 30.',deed:'Walk away from a long fall',k:'fall',at:1},
   vane:{n:'Weathercock',s:'On your turns the wind always blows at the Risen.',deed:'Land three long shots in one run',k:'long',at:3},
   hourglass:{n:'Cracked Hourglass',s:'Kill on your turn and you get five more seconds to get clear.',deed:'Clear a floor inside four turns',k:'quick',at:1},
   rope:{n:'Bellringer\u2019s Rope',s:'Two Tolling Bells at the start of every floor.',deed:'Drop a chandelier on somebody',k:'chand',at:1},
@@ -41,8 +41,8 @@ function runWind(){if(!relHas('vane')||S.team!==GT.me||!S.active)return;const f=
 function runClear(){return relHas('hourglass')&&S.team===GT.me&&S.feat&&S.feat.n===S.turnN&&S.feat.k>0?RELW.clear:0}
 function runAshore(t){if(relOn()&&t.team===GT.me&&!S.esc)deed('ashore')}
 /* a long drop: true damage in, what they take out */
-// a landing that really cost HP: the deed for Gargoyle's Tooth. Jetpack landings cost nothing, so they never count
-function runFell(t,h){if(relOn()&&t.team===GT.me&&!S.esc&&h>=RELW.toothFall&&t.hp>h)deed('fall')}
+// a landing that really cost HP: the deed for Gargoyle's Tooth. Jetpack landings, and falls a Pane takes, cost nothing, so they never count
+function runFell(t,hp0){if(relOn()&&t.team===GT.me&&!S.esc&&t.alive&&t.hp>0&&hp0-t.hp>=RELW.toothFall)deed('fall')}
 function runFall(t,d){if(!relOn()||t.team!==GT.me||S.esc)return d;if(!relHas('tooth'))return d;for(const o of troopers)if(o.alive&&o.team===GT.foe&&!(o.gin<1)&&Math.abs(o.x-t.x)<26&&Math.abs(o.y-t.y)<22){hurt(o,RELW.tooth);shove(o,Math.sign(o.x-t.x||1)*180,-140)}parts.push({k:'ring',x:t.x,y:t.y-2,vx:0,vy:0,life:.35,max:.35,r:34,col:[226,190,120]});shake=Math.min(12,shake+4);return 0}
 function runDmg(t,d){const a=S.active;if(!relOn()||!a||a.team!==GT.me||t.team!==GT.foe||!GT.fl)return d;if(relHas('first')&&!GT.fl.first&&d>=4){GT.fl.first=1;d=Math.min(d+RELW.firstMax,Math.round(d*RELW.firstK));texts.push({x:t.x,y:t.y-62,txt:'First Blood',life:1.6,col:'#e6d3a0',small:true})}
   if(relHas('nail')){const n=troopers.filter(o=>o.team===GT.me&&!o.alive&&!o.bySin).length;if(n)d=Math.round(d*(1+RELW.nail*Math.min(3,n)))}return d}
