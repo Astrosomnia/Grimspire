@@ -91,6 +91,30 @@ Build a deliberately minimal **three-encounter, 10–15-minute test** with exist
 
 **Decision rule:** Protect what already works in PvP. Prefer experiments that multiply interesting interactions and replayability over making more content. Judge repeat play, not the first impressive spectacle. Record prototypes as tested or rejected before promoting any What If into canon.
 
+## Narrative voice and worldbuilding (26 Dec 2026)
+
+Working tonal guidance, not immutable rules or new lore canon. Use it to inform interstitials, character dialogue, event writing and world descriptions.
+
+**The writing is a counterpoint to the art direction.** The world is ornate, monumental, religious and grotesque. Its inhabitants needn't speak that way. To them, this is simply where they live.
+
+- **The extraordinary is ordinary.** Let inhabitants treat the strange as familiar.
+- **Describe the tangible.** Glass, rain, oil, blood, boots, bells. Let the reader supply the metaphysical weight.
+- **Understate the horror.** Terrible things described matter-of-factly can be more unsettling.
+- **Give people occupations, not archetypes.** The Glazier is a man who works with glass; his significance emerges through his work.
+- **Leave room for inference.** Not every mystery needs to announce itself. Avoid accidental mysteries that imply unintended mechanics or lore.
+- **Earn the poetry.** An occasional beautiful line carries more weight amid plain language.
+- **Keep it tight.** Short, observational, human prose; avoid overwrought gothic exposition. Keep mechanical instructions clear, even when the surrounding narrative is evocative. Where useful, give buttons diegetic labels (e.g. "Go below" rather than "Continue").
+
+Tonal reference from the Glazier encounter:
+
+> The Ark is quiet between floors.
+>
+> Rain on the hull. Nobody says much.
+>
+> He is always short of red. You have red.
+
+The aim is not to tell players that the world is sacred, tragic or mysterious, but to show people developing peculiar, deeply human ways of living with those things. The example is a reference for voice, not a requirement to repeat its cadence everywhere.
+
 ## Open questions
 - What the persistent currency is called and buys (gene-seed? relics? clone-vat upgrades?)
 - Who or what the Definitor is
