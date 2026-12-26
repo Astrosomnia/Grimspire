@@ -29,19 +29,19 @@ var PANEW={on:!/[#&]panes=off/.test(location.hash),order:['butcher','ghost','sai
   hand:150,// the most health the Red Hand can leave somebody on
   ferry:35,// health the Ferryman brings them back on
   wall:{x:24,len:.36}};
-/* c: its colour, and so what lights it. feat: the Feat named on the button. deed: how the Glazier gets the drawing (none: he has it from the start). dear: costs more */
+/* c: its colour, and so what lights it. feat: the Feat named on the button. deed: how the Glazier gets the drawing: f, that Feat, or any, whichever Feat of its colour; at, times in one climb. dear: costs more */
 var PANES={
-  butcher:{n:'The Butcher',c:'ruby',feat:'close',go:'Go again',lit:'Hit somebody up close, then go again',brk:'Break it to go again',now:'You hit. Move and strike again'},
+  butcher:{n:'The Butcher',c:'ruby',feat:'close',go:'Go again',lit:'Hit somebody up close, then go again',brk:'Break it to go again',now:'You hit. Move and strike again',deed:{any:1,at:1}},
   redhand:{n:'The Red Hand',c:'ruby',feat:'close',go:'Take it',lit:'Kill up close and take the health they had',brk:'Break it to take it',now:'Take the health they had',deed:{f:'close',at:2}},
-  martyr:{n:'The Martyr',c:'magenta',feat:'over',go:'Go off',lit:'A blast around you. It doesn\u2019t hurt you',brk:'Break it to go off'},
+  martyr:{n:'The Martyr',c:'magenta',feat:'over',go:'Go off',lit:'A blast around you. It doesn\u2019t hurt you',brk:'Break it to go off',deed:{any:1,at:1}},
   glutton:{n:'The Glutton',c:'magenta',feat:'over',go:'Swallow it',lit:'Swallow the next 40 damage before your next turn',brk:'Break it to swallow 40',deed:{f:'over',at:2}},
-  saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',brk:'Break it: kneel and keep your shot'},
-  ghost:{n:'The Ghost',c:'cobalt',feat:'long',go:'Vanish',lit:'The Risen can\u2019t find you until your next turn',brk:'Break it to vanish'},
+  saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',brk:'Break it: kneel and keep your shot',deed:{any:1,at:1}},
+  ghost:{n:'The Ghost',c:'cobalt',feat:'long',go:'Vanish',lit:'The Risen can\u2019t find you until your next turn',brk:'Break it to vanish',deed:{any:1,at:1}},
   mason:{n:'The Mason',c:'viridian',feat:'bank',go:'Raise it',lit:'Raise a wall in front of you',brk:'Break it to raise a wall',deed:{f:'bank',at:2}},
   escape:{n:'The Escape Artist',c:'viridian',feat:'bank',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:{f:'bank',at:5}},
-  diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath'},
+  diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath',deed:{any:1,at:1}},
   ferryman:{n:'The Ferryman',c:'cyan',feat:'drown',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:{f:'drown',at:4},dear:1},
-  anchor:{n:'The Anchor',c:'violet',feat:'fling',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor'},
+  anchor:{n:'The Anchor',c:'violet',feat:'fling',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:{any:1,at:1}},
   unresting:{n:'The Unrelenting',c:'amber',feat:'two',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:{f:'two',at:2},dear:1}};
 /* glass, glint, ember (dim), light */
 var PNC={ruby:['#f0100c','#ffb0a0','#5a1512',[255,50,40]],cobalt:['#1248ff','#b0ccff','#152a63',[60,110,255]],gold:['#ffcf1a','#fff6b8','#5c4d10',[255,205,60]],magenta:['#ff1690','#ffc0e4','#5e1240',[255,50,160]],

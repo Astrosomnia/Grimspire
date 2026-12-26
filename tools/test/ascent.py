@@ -254,7 +254,7 @@ def regression(pg):
         if(floor===4)break;
         check(__GTLIFT()==='done','extraction');pick();
         if(el('#gtPickH').textContent==='Sockets full')pick();
-        check(el('#gtPick').classList.contains('glz')&&el('#gtPickL').querySelectorAll('.gcard').length===4,'glazier');el('#gtPickL>button.go').click()
+        check(el('#gtPick').classList.contains('glz')&&el('#gtPickL').querySelectorAll('.gcard').length>0,'glazier');el('#gtPickL>button.go').click()
         check(el('#gtPickL').querySelectorAll('.gtroads .road').length===(floor===3?1:2),'routes');pick()
       }
       check(el('#eKick').textContent==='Ascent complete','victory');

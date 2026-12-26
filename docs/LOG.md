@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · Claude · The Glazier starts with nobody (GV 216, live)
+
+- **Jarred:** "Is starting with 6 available tipping the hand too much? I'd rather start with 0, but be able to pay for one or two. It makes the moment more instructive and feels more narratively logical."
+- The Great Window starts as twelve gaps. The first Feat you pull in a colour finds that colour's first person (red the Butcher, blue the Ghost, gold the Saint, pink the Martyr, pale blue the Diver, purple the Anchor); the other six deeds are as before. So what you did on floor one decides who's on the bench when you meet him: one or two people, all in colours you've lit, all affordable. If you found nobody, he has one lying about.
+- Until you've met him, nothing mentions him: no notice when you find somebody, and a gap in the Window only says "Somebody's missing".
+- Whoever you find later in a climb joins the bench, up to four. Anybody already bought stays bought.
+- **Checked:** `panes.py`, `ascent`, `climb` from a blank save. **No person has played it.**
+
+---
+
 ## 2026-12-26 · Claude · The Glazier, twelve Panes and the Great Window (GV 215, live)
 
 - **Jarred:** "Let's build the update, the additional Panes, and the first MVP of unlocking them", then "push it to main IF it makes sense" and "It doesn't have to be every Pane. Just what works ATM."

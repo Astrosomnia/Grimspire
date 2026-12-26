@@ -4,7 +4,7 @@ python3 tools/test/climb.py [runs] [true|false: Panes on]"""
 import sys,json;sys.path.insert(0,__file__.rsplit('/',1)[0])
 from gs import G
 with G(w=412,h=860,phone=True) as g:
-    g.frames(2);g.p.wait_for_timeout(500);g.ev("PANEW.on="+(sys.argv+["4","true"])[2 if len(sys.argv)>2 else -1]+";localStorage.clear();localStorage.setItem('gs2-run',JSON.stringify({panes:['redhand','glutton','mason','escape','ferryman','unresting']}))")
+    g.frames(2);g.p.wait_for_timeout(500);g.ev("PANEW.on="+(sys.argv+["4","true"])[2 if len(sys.argv)>2 else -1]+";localStorage.clear()")
     for run in range(int((sys.argv+['4'])[1])):
         r=json.loads(g.ev("""(()=>{gtStart(true);GT.test=false;GT.panes=null;GT.oath=null;gtTakeOath('pyre');gtFloor();S.ctl[GT.me]='c';const log=[];let i=0,ls=0,lt=-1,used={},L_,vis=0;
           const buff=()=>{for(const t of troopers)if(t.team===GT.me&&t.alive)t.hp=Math.max(t.hp,260)};let fl=0;for(;i<500000;i++){if(GT.floor!==fl&&S.phase!=='over'){fl=GT.floor;buff()}if(i%600===0&&S.phase!=='over')buff();if(S.phase==='over'){if(!$('#end').hidden)break;if(GT.lift){const t=GT.lift.then;GT.lift=null;t();continue}
