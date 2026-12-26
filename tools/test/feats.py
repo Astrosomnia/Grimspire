@@ -41,7 +41,7 @@ for w, h, ph in ((1280, 720, False), (390, 760, True)):
             if s[1] and (not v or v[-1] != s): v.append(s)  # it goes dark between squads
         say(v == [[r[0], 1], [r[0], 2], [r[1], 4]] and js('return !V2R.turn'), tag + "the other squad's window waits its turn", v)
         # a Miracle, or Consecrate, with glass still on its way
-        g.ev("S.feat=null;S.rose[S.team]=[7,7,7,7,7,7,7,7,7,7,7];roseFeat('two',0,0)"); run(14); g.ev("S.rose[S.team]=S.rose[S.team].slice(12);V2R.smash={team:S.team,t:0}"); run(200)
+        g.ev("S.feat=null;S.rose[S.team]=[7,7,7,7,7,7,7,7,7,7,7];roseFeat('two',0,0)"); run(14); g.ev("const cs=S.rose[S.team].slice(0,12);S.rose[S.team]=S.rose[S.team].slice(12);V2R.smash={team:S.team,t:0,cs}"); run(200)
         e = js(f"return [{SEEN}.filter(c=>c>=0).length,S.rose[S.team].length,V2R.feats.length,V2R.shards.length]"); say(e[0] == e[1] and e[2:] == [0, 0], tag + 'spending the window with glass in the air leaves nothing behind', e)
         g.ev("S.feat=null;S.rose[S.team]=[1,2,3,4];roseFeat('sin',0,0)"); run(120)
         e = js(f"return [{SEEN}.filter(c=>c>=0),S.rose[S.team],V2R.feats.length]"); say(e == [[1, 2], [1, 2], 0], tag + 'Fratricide takes two and goes', e)

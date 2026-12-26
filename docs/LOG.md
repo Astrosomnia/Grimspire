@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · Claude · The Rose breaks in its own colours (live)
+
+- **Jarred:** "when shattering the Rose for either, make sure only the actual colours fall, not a rainbow." A Miracle threw all nine colours at random and Consecrate always threw pink and white. Now each pane breaks where it hangs into pieces of its own glass: seven a pane for a Miracle (four on a phone), six for Consecrate. The mix on the way down is the mix that was in the window. Same when a curse or Fratricide takes panes. Looks only, GV stays 218.
+
+---
+
 ## 2026-12-26 · Claude · The way down: Jarred's words, over just the rain (live)
 
 - **Jarred** rewrote the first meeting as three short stanzas and wants it over the rain alone: his workshop no longer fades up behind the text, there or on later visits. The faint cloud that was there from the start stays.
