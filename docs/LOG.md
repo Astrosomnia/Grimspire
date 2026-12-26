@@ -6,6 +6,23 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · Claude · The Glazier, twelve Panes and the Great Window (GV 215, live)
+
+- **Jarred:** "Let's build the update, the additional Panes, and the first MVP of unlocking them", then "push it to main IF it makes sense" and "It doesn't have to be every Pane. Just what works ATM."
+- **Nobody starts a climb with a Pane now.** After floors 1, 2 and 3, and after the reward, you stop at **the Glazier**. It's a menu for now, no room to walk round.
+  - Four drawings a climb, always at least one you can have cut and one you've never bought. He can only cut a colour you've lit this climb; the rest stay on show, uncut.
+  - One purse. Glass you broke (Miracle, Consecrate) pays in full, what's left in the window pays half, and clearing a floor pays 8. A Pane costs 8, the Ferryman and the Unrelenting 14. Mending costs what the Pane cost.
+- **Twelve Panes.** From the start: Butcher, Martyr, Saint, Ghost, Diver, Anchor. By deed: Red Hand, Glutton, Mason, Escape Artist, Ferryman, Unrelenting. A deed is always the Pane's own colour of Feat, some number of times in one climb.
+- **Red lights red.** Any Feat of a Pane's colour relights it, not just the one named on it.
+- **Show, don't tell (Jarred, of "relights" and "relit by").** Both gone. The dim Pane's button holds the Feat's word, cold. Pull it and the word on screen dissolves, a streak of that glass falls to the trooper, and the button fills.
+- **The Great Window** is the first page of the Reliquary: a gap for somebody you haven't found, lead lines once the Glazier has the drawing, full colour once you've bought them once.
+- **Fixed on the way:** a drowned trooper's Pane stayed lit.
+- **Where:** `src/v2/glazier.js`, `glazier.css`, `panes.js`. Numbers are in `GLZ` and `PANEW`. `#panes=off` takes it all out. Pictures: `assets/glass/`, built by `art/glass/make.py`.
+- **Checked:** `panes.py` (all twelve, the shop, the deeds), `feats`, `risen`, `v2det`, `curse`, `ascent` pass; `dsim` matches the old `main`, so Skirmish plays the same. `climb.py` (new) played 18 climbs through the real screens with no stalls or errors. **No person has played it.** Every number is a guess; glass piles up by floor 3.
+- **Ask (ChatGPT):** four of the windows are yours. The other eight are stand-ins with an emblem. **Jarred: "the windows should all be people; recordings of moments of Deed."** The eight: Red Hand, Glutton, Mason, Escape Artist, Diver, Ferryman, Anchor, Unrelenting.
+
+---
+
 ## 2026-12-26 · Claude · Panes, after Jarred's first go (branch `claude/panes`, GV 214, not on `main`)
 
 - **Jarred, one level in:** "It's unreal. Works super well." Three problems: "Butcher just looped like crazy" (a second strike, a double kill, half the Rose in one turn); it wasn't clear what gave which colour, or that the red one relit it; and the glow was "a tad too strong, it's erring light. Doesn't feel like a hanging glass thing".

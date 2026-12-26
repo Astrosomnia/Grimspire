@@ -46,7 +46,7 @@ function roseLight(team,n,c,x,y,f){const R=S.rose[team],was=R.length;
   if(R.length>was)runPanes(team,R.length-was,x,y);
   if(was<RW.n&&R.length>=RW.n){V2R.pulse=1;if(!isCPU()){updWeapUI();voice('full',S.active)}}}
 function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id];if(f&&f.p>0&&pnMute(team))return;const F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;if(S.cfg&&S.cfg.gaunt&&GT){const T=GT.feats||(GT.feats={});T[id]=(T[id]||0)+1;if(team===GT.me){if(id==='long')deed('long');if(id==='chandelier')deed('chand')}}
-  const say=roseSay(f.n,f.p,f.c,team);roseLight(team,f.p,f.c,x,y,say);pnFeat(id,say)}
+  const say=roseSay(f.n,f.p,f.c,team);roseLight(team,f.p,f.c,x,y,say);pnFeat(id);glzFeat(id,team)}
 // puts a name on screen, and hands back what holds the glass it will turn into
 function roseSay(n,p,c,team){const f={n,p,c,team,t:0,sh:[]};V2R.feats.push(f);return f}
 /* other modules report what happened through here */
@@ -87,7 +87,7 @@ function amenLate(p,dt){if(p.am!==-2)return;p.amL-=dt;if(press.has('fire')){p.am
 
 /* ---- Consecrate: spend four panes on this turn's shot ---- */
 const consCan=()=>{const t=S.active;return!!(t&&t.alive&&S.phase==='aim'&&!S.fired&&!S.charging&&!consOn()&&roseOn(S.team)&&S.rose[S.team].length>=RW.cons.cost&&curW().id!=='miracle')};
-function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;R.splice(Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),RW.cons.cost);S.cons=S.turnN||1;voice('cons',t);V2R.brk.push({n:RW.cons.cost,team:S.team});V2R.key=null;
+function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;R.splice(Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),RW.cons.cost);glzBroke(S.team,RW.cons.cost);S.cons=S.turnN||1;voice('cons',t);V2R.brk.push({n:RW.cons.cost,team:S.team});V2R.key=null;
   flashes.push({x:t.x,y:t.y-14,r:60,c:[255,216,120],life:.45,max:.45,i:.8});for(let i=0;i<14;i++)parts.push({k:'mote',x:t.x+rnd(-9,9),y:t.y-rnd(2,30),vx:rnd(-14,14),vy:rnd(-60,-14),life:rnd(.5,1.1),max:1.1,col:i%2?'#ffd84a':'#fff6dc'});sfx('relbell');return true}
 const consOn=()=>!!S.cons&&S.cons===(S.turnN||1);
 function consDmg(t,d){const a=S.active;return consOn()&&a&&a!==t&&!HBY&&S.phase!=='event'&&!S.mir?Math.max(1,Math.round(d*RW.cons.dmg)):d}
@@ -98,7 +98,7 @@ function mirCap(t,d){const M=S.mir;if(!M||!(t.prior||t.warden))return d;const i=
 function roseCast(){const t=S.active,k=S.team;if(!t||t.air||!roseFull(k))return;const T=S.target;let x=T?clamp(T.x,8,W-8):t.x,y=t.y;
   if(k!==3){const near=troopers.filter(o=>o.alive&&foe(o.team,k)&&Math.abs(o.x-x)<30&&(!T||!T.y||T.y<30||Math.abs(o.y-T.y)<90)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
     y=k===1&&near?near.y-11:k===1&&T&&T.y>30?Math.min(T.y,sump-8):surf(x);if(k===2&&near)y=near.y;y=Math.min(y,sump-4)}
-  roseTally().mir=1;deed('smash');S.rose[k]=S.rose[k].slice(RW.n);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
+  roseTally().mir=1;deed('smash');glzBroke(k,RW.n);S.rose[k]=S.rose[k].slice(RW.n);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
   if(k===3){for(let i=(S.dead||[]).length-1;i>=0;i--){const o=troopers[S.dead[i]];if(o&&!o.alive&&o.team===k){S.mir.who=S.dead[i];break}}}
   S.lastAtk[k]=S.lastAtk[k]||'mortar';S.moved=true;S.weapon[k]=S.lastAtk[k];S.active.wpn=S.weapon[k];finish();V2R.smash={team:k,t:0};S.hitstop=.12;shake=Math.min(30,shake+12)}
 function mirImpact(x){for(let y=0;y<sump;y+=3)if(isSolid(x,y))return y;return sump}
@@ -208,7 +208,7 @@ function roseAt(i){const[x,y,w]=roseHudAt();if(i>=RW.n)return[x,y];const o=roseP
 function roseNames(dt){const V=V2R,top=flowTop();V.sp=0;if(S.paused||top&&top.id!=='end')return;const sp=V.sp=dt*(V.feats.length>5?1.6:1);
   let live=V.feats.filter(f=>f.el);if(live.length&&live.every(f=>f.gone)){V.fe.replaceChildren();V.feats=V.feats.filter(f=>!f.el);live=[]}
   const next=V.feats.find(f=>!f.el),last=live[live.length-1];
-  if(next&&live.length<FT_ROSE.max&&(!last||last.t>=FT_ROSE.gap)){const e=next.el=document.createElement('div');e.className='feat'+(next.p<0?' bad':'');e.style.setProperty('--fc',V2.C[RC[next.c]]);const b=document.createElement('b');b.textContent=next.n;e.append(b);if(next.re){const s=document.createElement('small');s.textContent='relights '+next.re;e.append(s);e.classList.add('re')}V.fe.append(e);if(next.p<0)roseNote(0,true);live.push(next)}
+  if(next&&live.length<FT_ROSE.max&&(!last||last.t>=FT_ROSE.gap)){const e=next.el=document.createElement('div');e.className='feat'+(next.p<0?' bad':'');e.style.setProperty('--fc',V2.C[RC[next.c]]);const b=document.createElement('b');b.textContent=next.n;e.append(b);V.fe.append(e);if(next.p<0)roseNote(0,true);live.push(next)}
   V.mq=Math.max(0,(V.mq||0)-sp);
   for(const f of live){f.t+=sp;if(f.gone)continue;
     if(f.m!==undefined){f.m+=sp;if(f.m>=f.end){f.gone=1;f.dust=null}continue}

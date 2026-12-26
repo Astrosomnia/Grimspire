@@ -468,8 +468,6 @@ body.rosing #bArs{opacity:.35}
 #feats{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 212px);z-index:6;pointer-events:none;display:grid;justify-items:center;gap:2px}
 .feat{display:flex;align-items:center;gap:7px;color:var(--fc);animation:featIn .5s steps(6)}
 .feat b{font:400 38px/1 var(--gs);text-shadow:0 2px 0 #05060a,2px 0 0 #05060a,-2px 0 0 #05060a,0 -2px 0 #05060a,0 4px 0 #05060a}
-/* this one also relit somebody's Pane */
-.feat.re{flex-direction:column;gap:0}.feat small{font:600 15px/1.2 var(--rd,'Chakra Petch',monospace);color:#e6e4de;text-shadow:0 1px 0 #05060a,1px 0 0 #05060a,-1px 0 0 #05060a,0 -1px 0 #05060a}
 .feat.bad{color:#9aa0ab}.feat.bad b{text-decoration:line-through;text-decoration-thickness:2px}
 .feat.fout{opacity:0;transition:opacity .4s}.feat.melt{visibility:hidden}
 @keyframes featIn{from{opacity:0}}
@@ -1073,6 +1071,61 @@ body #gtIntro ul{font-size:20px;line-height:1.35;max-width:46ch;text-wrap:balanc
 #cuTry{display:grid;grid-template-columns:1fr 1fr;gap:4px}#cuTry p{grid-column:1/-1;margin:4px 0 0;font:600 13px/1.3 var(--rd);color:#ff6a5e}
 #cuTry button{font:600 13px/1.2 var(--rd);color:#f4efe2;background:#1d0609;border:0;box-shadow:inset 0 0 0 2px #4a0711;padding:9px 8px;min-height:36px;cursor:pointer;text-align:left}#cuTry button:hover,#cuTry button:focus-visible{background:#3a0a12}
 /* END V2CSS:curse */
+/* BEGIN V2CSS:glazier */
+/* the Glazier's bench and the Great Window (glazier.js) */
+.port{display:block;aspect-ratio:132/361;background:url(assets/glass/portraits.webp) 0 100%/1200% 200% no-repeat;flex:none}
+.purse{display:inline-flex;align-items:center;gap:6px;color:#e8f4ff}
+.purse i{width:10px;height:14px;background:linear-gradient(135deg,#fff,#a9c4e6 45%,#5d7ba6);clip-path:polygon(38% 0,100% 22%,72% 100%,0 66%)}
+.purse b{font:700 15px/1 var(--rd)}
+#gtPick.glz .apanel{max-width:min(97vw,1120px)!important}
+#gtPick.glz .ahead{padding-bottom:4px}
+body #gtPick.glz #gtPickL{display:block!important}
+.glzB{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.gpic{position:relative;height:clamp(150px,24vh,220px);background:#07090f url(assets/glass/glazier.webp) 42% 28%/cover no-repeat;box-shadow:inset 0 0 0 2px #1b202b,inset 0 -50px 50px -20px #07090f,0 0 0 3px #04050a}
+.gsay{position:absolute;left:47%;bottom:14px;max-width:46%;margin:0;padding:8px 12px;background:#e6e4de;color:#07090f;font:700 14px/1.3 var(--rd);box-shadow:0 0 0 3px #04050a}
+.gsay::before{content:'';position:absolute;left:-9px;top:10px;border:5px solid transparent;border-right-color:#e6e4de;border-left:0}
+.gsay.in{animation:gsay .22s steps(3)}@keyframes gsay{from{opacity:0;transform:translateY(5px)}}
+.gbar{display:flex;justify-content:space-between;align-items:center;min-height:26px}
+.gbar .purse i{width:17px;height:23px}.gbar .purse b{font:400 34px/.9 var(--gs)}
+.hues{display:flex;gap:5px}.hues i{width:12px;height:20px;background:#141924;box-shadow:0 0 0 2px #04050a,inset 0 0 0 1px #2a303e}
+.hues i.on{background:linear-gradient(160deg,#fff8,transparent 40%),var(--pc);box-shadow:0 0 0 2px #04050a,0 0 8px color-mix(in srgb,var(--pc) 45%,transparent)}
+.gcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+body #gtPickL .gcard{display:flex;gap:12px;align-items:stretch;text-align:left;padding:10px;border:0;background:#0b0e16;box-shadow:inset 0 0 0 2px #1b202b,0 0 0 3px #04050a;color:#e6e4de;cursor:pointer;min-width:0}
+.gcard .port{width:84px;align-self:center}
+.gtx{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.gtx>b{font:400 27px/.95 var(--gs)}.gtx small{font:400 13px/1.35 var(--rd);color:#c3cad6}
+.gtx u,.gwt u{text-decoration:none;font:400 22px/1 var(--gs);color:var(--pc)}
+.gtx .purse{margin-top:auto}
+.gcard:not(.can) :is(.gtx>b,small,.purse){opacity:.5}.gcard.short .purse b{color:#ff8a7a}
+.gcard.can .port{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--pc) 40%,transparent))}
+body #gtPickL .gcard:is(:hover,:focus-visible):not(:disabled){box-shadow:inset 0 0 0 2px #59647a,0 0 0 3px #04050a;outline:none}
+body #gtPickL .gcard.gcard.sel:not(:disabled){box-shadow:inset 0 0 0 3px var(--pc),0 0 0 3px #04050a,0 0 26px color-mix(in srgb,var(--pc) 45%,transparent)}
+.gcard.sold>*{opacity:.22;filter:grayscale(1)}
+:is(.gcard,.gsqb).no{animation:gno .3s steps(6)}@keyframes gno{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
+.gsq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+body #gtPickL .gsqb{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;text-align:left;border:0;background:#080a11;box-shadow:inset 0 0 0 2px #151a25,0 0 0 3px #04050a;color:#e6e4de;cursor:default}
+.gsqb>i{flex:none;width:10px;height:20px;background:linear-gradient(var(--pc),var(--pc)) 0 0/5px 15px no-repeat,linear-gradient(var(--pc),var(--pc)) 5px 5px/5px 15px no-repeat}
+.gsqb.none>i{background:none;box-shadow:inset 0 0 0 1px #2a303e}.gsqb.dim>i{--pc:var(--pd)}.gsqb.lit>i{filter:drop-shadow(0 0 4px var(--pc))}.gsqb.broken>i{background:linear-gradient(#39404b,#39404b) 5px 15px/5px 5px no-repeat}
+.gsqb>span:not(.purse){min-width:0;flex:1}.gsqb b{display:block;font:700 14px/1.2 var(--rd)}.gsqb small{display:block;font:400 12px/1.25 var(--rd);color:#9aa0ab}
+body #gtPickL .gsqb:is(.ask,.broken){cursor:pointer}body #gtPickL .gsqb.ask{box-shadow:inset 0 0 0 2px var(--ac),0 0 0 3px #04050a;animation:gask .8s ease-in-out infinite alternate}@keyframes gask{to{background:color-mix(in srgb,var(--ac) 24%,#080a11)}}
+body #gtPickL .gsqb:focus-visible{outline:2px solid #ffc23f;outline-offset:1px}
+.gsqb.new>i{animation:paneWoke 1.1s steps(9)}
+body #gtPick.glz #gtPickL>button.go{margin-top:12px;width:100%;position:sticky;bottom:0;z-index:2}
+@media (min-width:900px) and (max-height:820px){.gpic{height:118px;background-position:42% 24%}#gtPick.glz .ahead h2{font-size:64px}#gtPick.glz .apanel{padding-top:8px!important}.gcard .port{width:72px}.glzB{gap:8px}}
+@media (max-width:899px){.gcards,.gsq{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media (max-width:599px){.gpic{height:128px;background-position:34% 30%}.gsay{left:45%;max-width:50%;bottom:10px;font-size:13px;padding:7px 10px}body #gtPickL .gcard{padding:8px;gap:8px}.gcard .port{width:48px;align-self:flex-start}.gtx{gap:4px}.gtx>b{font-size:21px}.gtx small{font-size:12px;line-height:1.3}.gtx u{font-size:18px}.gbar .purse b{font-size:28px}body #gtPickL .gsqb{min-height:44px;padding:5px 8px}.glzB{gap:8px}}
+@media (max-height:480px) and (min-width:600px){.gsq{scroll-margin-bottom:62px}body #gtPick.glz #gtPickL>button.go{font-size:24px;min-height:0;padding-block:3px 6px;margin-top:8px}.gpic{height:58px;background-position:42% 24%}.gsay{bottom:9px}#gtPick.glz .ahead h2{font-size:28px}#gtPick.glz .apanel{padding-top:2px!important}.glzB{gap:7px}.gcards,.gsq{grid-template-columns:repeat(4,minmax(0,1fr))}body #gtPickL .gcard{gap:8px;padding:7px}.gcard .port{width:42px;align-self:flex-start}.gtx>b{font-size:19px}.gtx small{font-size:11.5px;line-height:1.25}.gtx u{font-size:17px}.gtx{gap:3px}}
+#winL[hidden]{display:none}
+.gwin{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;padding:14px;background:#05070c;box-shadow:inset 0 0 0 3px #1b202b,inset 0 0 0 6px #04050a}
+.gwin button{padding:0;border:0;background:none;cursor:pointer;min-width:0}.gwin .port{width:100%}
+.gwin .gap .port{background-image:none;background:#0d121c;-webkit-mask:url(assets/glass/portraits.webp) 0 0/1200% 200% no-repeat;mask:url(assets/glass/portraits.webp) 0 0/1200% 200% no-repeat}
+.gwin .lit .port{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--pc) 45%,transparent))}
+.gwin button:is([aria-pressed=true],:focus-visible){outline:2px solid #ffc23f;outline-offset:1px}.gwin button:hover .port{filter:brightness(1.25)}
+.gwt{min-height:96px;padding:14px 4px 4px}.gwt b{display:block;font:400 32px/1 var(--gs);color:#e6e4de;margin-bottom:5px}.gwt p{margin:6px 0;font-size:15px;line-height:1.4;color:#c3c8d0}.gwt small{font-size:13px;color:#9aa0ab}
+@media (max-width:759px){.gwin{grid-template-columns:repeat(6,minmax(0,1fr));padding:12px 10px}}
+#relFound.pane{box-shadow:0 0 0 2px var(--pc),0 0 0 5px #07090f,0 0 44px color-mix(in srgb,var(--pc) 30%,transparent)}#relFound.pane b{color:#e6e4de}#relFound.pane .port{width:46px}
+@media (prefers-reduced-motion:reduce){.gsay.in,.gsqb.ask,.gsqb.new>i,:is(.gcard,.gsqb).no{animation:none}}
+/* END V2CSS:glazier */
 /* BEGIN V2CSS:panes */
 /* the Pane button (panes.js): same iron chip as Consecrate */
 #paneB{position:fixed;left:0;top:0;z-index:5;display:flex;align-items:center;gap:9px;min-height:44px;max-width:min(300px,calc(100vw - 20px));padding:1px 9px 1px 7px;border:6px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;color:#e6e4de;font:600 13px/1.25 var(--rd,'Chakra Petch',monospace);text-align:left;text-shadow:1px 1px 0 #04050a;cursor:default}
@@ -1094,8 +1147,13 @@ body #gtIntro ul{font-size:20px;line-height:1.35;max-width:46ch;text-wrap:balanc
 #paneB.pop{border-image-source:var(--v2-chipHi);box-shadow:0 0 0 2px #04050a,0 0 20px var(--pc);animation:panePop .9s ease-in-out infinite alternate}
 #paneB.pop small{color:#e6e4de}
 @keyframes panePop{from{box-shadow:0 0 0 2px #04050a,0 0 8px var(--pc)}to{box-shadow:0 0 0 2px #04050a,0 0 24px var(--pc)}}
-@media (prefers-reduced-motion:reduce){#paneB.pop{animation:none}}
-#paneB u{text-decoration:none;font-weight:700}
+@media (prefers-reduced-motion:reduce){#paneB.pop,#paneB.woke i{animation:none}}
+/* the word it's waiting for, cut like the Feat's name on screen and gone cold */
+#paneB u{display:block;text-decoration:none;font:400 23px/1 var(--gs);opacity:.62;margin-top:1px}
+/* it has just been lit: glass runs up it */
+#paneB.woke i{animation:paneWoke 1.1s steps(9)}
+#paneB.woke{border-image-source:var(--v2-chipHi);box-shadow:0 0 22px var(--pc)}
+@keyframes paneWoke{from{clip-path:inset(100% 0 0 0);filter:brightness(2.6) drop-shadow(0 0 9px var(--pc))}60%{clip-path:inset(0);filter:brightness(2.6) drop-shadow(0 0 9px var(--pc))}}
 /* END V2CSS:panes */
 /* BEGIN V2CSS:light */
 /* END V2CSS:light */
@@ -1417,7 +1475,8 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
 <div class="modal" id="relM" hidden>
   <div class="apanel" role="dialog" aria-labelledby="relH">
     <div class="ahead"><h2 id="relH">Reliquary</h2><span id="relN"></span><button id="relClose" type="button">Close</button></div>
-    <div class="reltabs" role="tablist"><button type="button" role="tab" id="relT0" aria-controls="relL">Relics</button><button type="button" role="tab" id="relT1" aria-controls="foeL">Enemies</button></div>
+    <div class="reltabs" role="tablist"><button type="button" role="tab" id="relT2" aria-controls="winL">Window</button><button type="button" role="tab" id="relT0" aria-controls="relL">Relics</button><button type="button" role="tab" id="relT1" aria-controls="foeL">Enemies</button></div>
+    <div id="winL" role="tabpanel" aria-labelledby="relT2"></div>
     <div id="relL" role="tabpanel" aria-labelledby="relT0"></div>
     <div id="foeL" role="tabpanel" aria-labelledby="relT1" hidden></div>
   </div>
@@ -4340,7 +4399,7 @@ function pickNext(team){const list=troopers.filter(t=>t.team===team);
     const gun=gtGunner(list);
     if(gun){S.ptr[team]=list.indexOf(gun);return gun}
   }
-  if(S.cfg&&S.cfg.gaunt&&GT&&team===GT.me)GT.resting=list[S.ptr[team]]||null;
+  if(S.cfg&&S.cfg.gaunt&&GT&&team===GT.me){GT.resting=list[S.ptr[team]]||null;const r=pnRest(list,S.ptr[team]);if(r)return r}
   for(let k=1;k<=list.length;k++){const i=(S.ptr[team]+k)%list.length;if(list[i].alive){S.ptr[team]=i;return list[i]}}return null}
 function aliveGroups(){return new Set(troopers.filter(t=>t.alive).map(t=>S.ally?S.ally[t.team]:t.team))}
 function winCheck(){if(NS.labTestOn||S.train||S.esc)return false;const g=aliveGroups();if(S.cfg&&S.cfg.gaunt&&GT){const L=gtL(),mine=g.has(S.ally[GT.me]);
@@ -4602,7 +4661,7 @@ function rungAbove(t){for(let y=t.y-26;y>t.y-58;y--)for(const dx of[-3,0,3])if(i
 function launchJump(t){t.vy=-255;t.vx=rungAbove(t)?0:t.face*140;t.air=true;t.jumped=true;t.y-=1;sfx('jump');sfx('jet');JUMPFX.set(t,time)}
 /* any big shove: knocks troopers off ropes, out of water, into a low skid or a short flight */
 function airborne(o){o.down=0;o.rope=null;o.wire=null;o.wet=false;o.skid=false;o.air=true;o.crouch=0;o.y-=1}
-function shove(o,vx,vy){if(!o.alive||o.warden)return;if(cuOn('slip',o.team)){vx*=CUW.slip[0];vy*=CUW.slip[1]}if(S.cfg&&S.cfg.gaunt){const k=gtWeight(o);vx*=k;vy*=k}
+function shove(o,vx,vy){if(!o.alive||o.warden||o.anc)return;if(cuOn('slip',o.team)){vx*=CUW.slip[0];vy*=CUW.slip[1]}if(S.cfg&&S.cfg.gaunt){const k=gtWeight(o);vx*=k;vy*=k}
   if(o.rope||o.haul){o.rope=null;o.haul=null;o.air=true}
   if(o.wet){o.vx+=vx*.4;if(vy<-120){o.wet=false;o.air=true;o.vy=vy*.6;o.y-=2}return}
   o.vx+=vx;o.vy+=vy;o.knocked=true;o.bounced=false;o.crouch=0;
@@ -4610,7 +4669,7 @@ function shove(o,vx,vy){if(!o.alive||o.warden)return;if(cuOn('slip',o.team)){vx*
   if(o.vy<-70){o.air=true;o.skid=false;o.y-=1}
   else if(Math.abs(o.vx)>28){o.skid=true;o.vy=0;if(Math.abs(o.vx)>150){o.down=Math.max(o.down||0,.7);o.downDir=Math.sign(o.vx)}}
   else{o.vx=0;o.vy=0}}
-function hurt(t,d,soft){if(d<=0||!t.alive)return;if(t.warden){t.wdHit=time;if(wardenPartHit(t,d))d=Math.max(1,Math.round(d*WARDEN.part.armour));if(t.wdRage)d=Math.round(d*WARDEN.rage.dmgK)}if(S.cfg&&S.cfg.gaunt){d=gtDmg(t,d);if(d<=0)return}d=consDmg(t,d);if(S.mir){d=mirCap(t,d);if(d<=0)return}if((NS.labTestOn||S.train==='free')&&t===troopers[0])return;/* (15 Dec, Jarred) building-lab god mode */const was=t.hp;t.hp=Math.max(0,t.hp-d);if(was>0&&!t.hp)facStand(t);HITFX.set(t,time);pnHurt(t);cuHurt(t,was-t.hp);statHurt(t,was-t.hp);roseHurt(t,was-t.hp,d);if(was>0&&t.hp===0){slowmo(1.4);statKill(t)}sfx('clank');
+function hurt(t,d,soft){if(d<=0||!t.alive)return;if(t.warden){t.wdHit=time;if(wardenPartHit(t,d))d=Math.max(1,Math.round(d*WARDEN.part.armour));if(t.wdRage)d=Math.round(d*WARDEN.rage.dmgK)}if(S.cfg&&S.cfg.gaunt){d=gtDmg(t,d);if(d<=0)return}d=consDmg(t,d);if(S.mir){d=mirCap(t,d);if(d<=0)return}if((NS.labTestOn||S.train==='free')&&t===troopers[0])return;/* (15 Dec, Jarred) building-lab god mode */d=pnSoak(t,d);if(d<=0)return;const was=t.hp;t.hp=Math.max(0,t.hp-d);if(was>0&&!t.hp)facStand(t);HITFX.set(t,time);pnHurt(t);cuHurt(t,was-t.hp);statHurt(t,was-t.hp);roseHurt(t,was-t.hp,d);if(was>0&&t.hp===0){slowmo(1.4);statKill(t)}sfx('clank');
   if(!soft&&!S.train&&!S.esc&&t===S.active&&(S.phase==='aim'||S.phase==='retreat')){if(S.phase==='aim')texts.push({x:t.x,y:t.y-58,txt:'Turn lost',life:1.6,col:BONE,small:true});S.phase='end';S.charging=false;S.jet=null;S.wait=0}const prev=texts.find(x=>x.who===t&&x.life>.85);if(prev){prev.dmg+=d;prev.txt='-'+prev.dmg;prev.life=1.5}else texts.push({x:t.x,y:t.y-38,txt:'-'+d,life:1.5,col:TEAM[t.team].col,who:t,dmg:d})}
 function deathCam(x,y,d=1.7){S.deathCam={x:clamp(x,20,W-20),y:Math.min(y,sump-10),t:d}}
 const SEWERS_ON=!/(^#|&)nosewers\b/.test(location.hash),SEWER_CHANCE=1,SEW_ROOF=60,DEATH_HOLD=3.2,DEATH_LINGER=1.2;// the hold counts down only once the grave is up (Jarred 12 Nov: the camera left before it rose) // a killed trooper keeps the camera through their last act and the grave rising (grave at 1.75 s)
@@ -7227,10 +7286,10 @@ function gtOver(w){statTurnEnd();cuClear();S.phase='over';const st=S.stats||{};G
   GT.inv={};for(const w of ARS)if(w.ammo>=0&&!GT_KIT[w.id]&&(S.ammo[GT.me][w.id]||0)>(w.id==='cutter'?CUTMIN:0))GT.inv[w.id]=S.ammo[GT.me][w.id];
   runOver(w===S.ally[GT.me]);if(w<0||w!==S.ally[GT.me]||!GT.roster.length){gtEnd(false);return}
   if(GT.floor>=GT_STAGES){deed('boss');facEarn(1);if(!GT.lost)facEarn(3);gtEnd(true);return}
-  const done=gtL(),extra=gtOathExtra()+(done.extra||0),note=gtOathNote(),ab=gtOath('abyss')?Math.min(GT_OATHW.abyss.picks,GT.abyssN||0):0;
+  glzPay();const done=gtL(),extra=gtOathExtra()+(done.extra||0),note=gtOathNote(),ab=gtOath('abyss')?Math.min(GT_OATHW.abyss.picks,GT.abyssN||0):0;
   const abyss=(i,then)=>{if(i>=ab)return then();const pick=[];for(let k=0;k<14&&pick.length<3;k++){const o=gtModOffer(pick.map(p=>p.id),0,1);if(o)pick.push(o)}
     if(!pick.length)return then();gtChoose('Oath of the Abyss',`${GT.abyssN} lost to the water · Forge pick ${i+1} of ${ab}`,pick,()=>abyss(i+1,then))};
-  gtLift(()=>abyss(0,()=>gtReward(done.reward,()=>gtRoutes(),extra,note)))}
+  gtLift(()=>abyss(0,()=>gtReward(done.reward,()=>glzShop(gtRoutes),extra,note)))}
 const gtAdd=(id,n)=>{GT.inv[id]=(GT.inv[id]||0)+n};
 
 /* ---- (20 Dec, Jarred + ChatGPT, see docs/ASCENT.md) mods, properties, events, doctrines ----
@@ -7776,7 +7835,7 @@ function gtEnd(won){setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#
     if(sub){const e=document.createElement('i');e.textContent=sub;d.append(e)}return d};
   $('#eHi').replaceChildren(cell('Run time',fmtDur(time-GT.t0)),cell('Floors cleared',(won?GT_STAGES:GT.floor-1)+' / '+GT_STAGES),cell('Risen downed',String(GT.kills)),cell('Crates opened',String(GT.found)),
     cell('Troopers left',GT.roster.length+' / 4',GT.lost?GT.lost+' fell':'none fell'),...(GT.picks.length?[cell('Picks',String(GT.picks.length),GT.picks.join(' · '))]:[]));
-  {const o=relRec(),L=[...(GT.newFac||[]).map(k=>TEAM[k].name+' will climb with you now'),...(GT.newRel||[]).map(k=>RELICS[k].n+' joins the Reliquary')];if(!L.length){const left=Object.values(RELICS).filter(r=>!r.open&&!(o.relics||[]).includes(r.id)&&r.deed),id=Object.keys(RELICS).find(k=>!relOpen(k));if(id)L.push('Still to earn: '+RELICS[id].n+'. '+RELICS[id].deed+'.')}
+  {const o=relRec(),L=[...(GT.newFac||[]).map(k=>TEAM[k].name+' will climb with you now'),...(GT.newRel||[]).map(k=>RELICS[k].n+' joins the Reliquary'),...(GT.newPane||[]).map(k=>'The Glazier can cut '+PANES[k].n)];if(!L.length){const left=Object.values(RELICS).filter(r=>!r.open&&!(o.relics||[]).includes(r.id)&&r.deed),id=Object.keys(RELICS).find(k=>!relOpen(k));if(id)L.push('Still to earn: '+RELICS[id].n+'. '+RELICS[id].deed+'.')}
     $('#eHi').append(cell((GT.newFac||[]).length+(GT.newRel||[]).length?'Earned':'Reliquary',Object.keys(RELICS).filter(relOpen).length+' / '+Object.keys(RELICS).length,L.join(' · ')))}
   $('#eTab').replaceChildren();$('#eAgain').textContent='Climb again';
   $('#ov').hidden=true;$('#pause').hidden=true;E.hidden=false;document.body.classList.add('intitle');closeArsenal();
@@ -9028,7 +9087,7 @@ function roseLight(team,n,c,x,y,f){const R=S.rose[team],was=R.length;
   if(R.length>was)runPanes(team,R.length-was,x,y);
   if(was<RW.n&&R.length>=RW.n){V2R.pulse=1;if(!isCPU()){updWeapUI();voice('full',S.active)}}}
 function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id];if(f&&f.p>0&&pnMute(team))return;const F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;if(S.cfg&&S.cfg.gaunt&&GT){const T=GT.feats||(GT.feats={});T[id]=(T[id]||0)+1;if(team===GT.me){if(id==='long')deed('long');if(id==='chandelier')deed('chand')}}
-  const say=roseSay(f.n,f.p,f.c,team);roseLight(team,f.p,f.c,x,y,say);pnFeat(id,say)}
+  const say=roseSay(f.n,f.p,f.c,team);roseLight(team,f.p,f.c,x,y,say);pnFeat(id);glzFeat(id,team)}
 // puts a name on screen, and hands back what holds the glass it will turn into
 function roseSay(n,p,c,team){const f={n,p,c,team,t:0,sh:[]};V2R.feats.push(f);return f}
 /* other modules report what happened through here */
@@ -9069,7 +9128,7 @@ function amenLate(p,dt){if(p.am!==-2)return;p.amL-=dt;if(press.has('fire')){p.am
 
 /* ---- Consecrate: spend four panes on this turn's shot ---- */
 const consCan=()=>{const t=S.active;return!!(t&&t.alive&&S.phase==='aim'&&!S.fired&&!S.charging&&!consOn()&&roseOn(S.team)&&S.rose[S.team].length>=RW.cons.cost&&curW().id!=='miracle')};
-function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;R.splice(Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),RW.cons.cost);S.cons=S.turnN||1;voice('cons',t);V2R.brk.push({n:RW.cons.cost,team:S.team});V2R.key=null;
+function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;R.splice(Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),RW.cons.cost);glzBroke(S.team,RW.cons.cost);S.cons=S.turnN||1;voice('cons',t);V2R.brk.push({n:RW.cons.cost,team:S.team});V2R.key=null;
   flashes.push({x:t.x,y:t.y-14,r:60,c:[255,216,120],life:.45,max:.45,i:.8});for(let i=0;i<14;i++)parts.push({k:'mote',x:t.x+rnd(-9,9),y:t.y-rnd(2,30),vx:rnd(-14,14),vy:rnd(-60,-14),life:rnd(.5,1.1),max:1.1,col:i%2?'#ffd84a':'#fff6dc'});sfx('relbell');return true}
 const consOn=()=>!!S.cons&&S.cons===(S.turnN||1);
 function consDmg(t,d){const a=S.active;return consOn()&&a&&a!==t&&!HBY&&S.phase!=='event'&&!S.mir?Math.max(1,Math.round(d*RW.cons.dmg)):d}
@@ -9080,7 +9139,7 @@ function mirCap(t,d){const M=S.mir;if(!M||!(t.prior||t.warden))return d;const i=
 function roseCast(){const t=S.active,k=S.team;if(!t||t.air||!roseFull(k))return;const T=S.target;let x=T?clamp(T.x,8,W-8):t.x,y=t.y;
   if(k!==3){const near=troopers.filter(o=>o.alive&&foe(o.team,k)&&Math.abs(o.x-x)<30&&(!T||!T.y||T.y<30||Math.abs(o.y-T.y)<90)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
     y=k===1&&near?near.y-11:k===1&&T&&T.y>30?Math.min(T.y,sump-8):surf(x);if(k===2&&near)y=near.y;y=Math.min(y,sump-4)}
-  roseTally().mir=1;deed('smash');S.rose[k]=S.rose[k].slice(RW.n);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
+  roseTally().mir=1;deed('smash');glzBroke(k,RW.n);S.rose[k]=S.rose[k].slice(RW.n);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
   if(k===3){for(let i=(S.dead||[]).length-1;i>=0;i--){const o=troopers[S.dead[i]];if(o&&!o.alive&&o.team===k){S.mir.who=S.dead[i];break}}}
   S.lastAtk[k]=S.lastAtk[k]||'mortar';S.moved=true;S.weapon[k]=S.lastAtk[k];S.active.wpn=S.weapon[k];finish();V2R.smash={team:k,t:0};S.hitstop=.12;shake=Math.min(30,shake+12)}
 function mirImpact(x){for(let y=0;y<sump;y+=3)if(isSolid(x,y))return y;return sump}
@@ -9190,7 +9249,7 @@ function roseAt(i){const[x,y,w]=roseHudAt();if(i>=RW.n)return[x,y];const o=roseP
 function roseNames(dt){const V=V2R,top=flowTop();V.sp=0;if(S.paused||top&&top.id!=='end')return;const sp=V.sp=dt*(V.feats.length>5?1.6:1);
   let live=V.feats.filter(f=>f.el);if(live.length&&live.every(f=>f.gone)){V.fe.replaceChildren();V.feats=V.feats.filter(f=>!f.el);live=[]}
   const next=V.feats.find(f=>!f.el),last=live[live.length-1];
-  if(next&&live.length<FT_ROSE.max&&(!last||last.t>=FT_ROSE.gap)){const e=next.el=document.createElement('div');e.className='feat'+(next.p<0?' bad':'');e.style.setProperty('--fc',V2.C[RC[next.c]]);const b=document.createElement('b');b.textContent=next.n;e.append(b);if(next.re){const s=document.createElement('small');s.textContent='relights '+next.re;e.append(s);e.classList.add('re')}V.fe.append(e);if(next.p<0)roseNote(0,true);live.push(next)}
+  if(next&&live.length<FT_ROSE.max&&(!last||last.t>=FT_ROSE.gap)){const e=next.el=document.createElement('div');e.className='feat'+(next.p<0?' bad':'');e.style.setProperty('--fc',V2.C[RC[next.c]]);const b=document.createElement('b');b.textContent=next.n;e.append(b);V.fe.append(e);if(next.p<0)roseNote(0,true);live.push(next)}
   V.mq=Math.max(0,(V.mq||0)-sp);
   for(const f of live){f.t+=sp;if(f.gone)continue;
     if(f.m!==undefined){f.m+=sp;if(f.m>=f.end){f.gone=1;f.dust=null}continue}
@@ -10963,13 +11022,13 @@ const relOpen=id=>!!RELICS[id].open||(relRec().relics||[]).includes(id)||(GT&&GT
 function relOffer(skip){const ids=Object.keys(RELICS).filter(r=>relOpen(r)&&!(GT.relics||[]).includes(r)&&!skip.includes('rel'+r));if(!ids.length||(GT.relics||[]).length>=RELW.max)return null;const r=ids[Math.floor(Math.random()*ids.length)],R=RELICS[r];
   return{id:'rel'+r,kind:'relic',relic:r,tag:'Relic',col:'#e6d3a0',name:R.n,sub:R.s,go:()=>{(GT.relics||(GT.relics=[])).push(r)}}}
 const relAny=()=>!!relOffer([]);
-function runEntry(){Object.assign(GT.entry,structuredClone({relics:GT.relics||[],forged:GT.forged||0,tally:GT.tally||{}}))}
+function runEntry(){Object.assign(GT.entry,structuredClone({relics:GT.relics||[],forged:GT.forged||0,tally:GT.tally||{},glass:GT.glass||0,hue:GT.hue||{},bench:GT.bench||null}))}
 /* Deeds: counts for this run; the first time one is met its Relic joins the pool, this run included */
 function deed(k,n=1){if(!relOn()||GT.test)return;const T=GT.tally||(GT.tally={});T[k]=(T[k]||0)+n;for(const id in RELICS){const R=RELICS[id];if(R.k!==k||T[k]<R.at||relOpen(id))continue;
     const o=relRec();o.relics=(o.relics||[]).concat(id);relSave(o);(GT.newRel||(GT.newRel=[])).push(id);RUNX.found.push(id)}}
 const RUNX={found:[],t:0,el:null};
 /* one call a frame, from roseFrame: shows a Relic you've just earned */
-function runFrame(dt){if(RUNX.el){RUNX.t-=dt;if(RUNX.t<=0){RUNX.el.remove();RUNX.el=null}return}if(!RUNX.found.length||S.phase==='title')return;const id=RUNX.found.shift(),R=RELICS[id],e=document.createElement('div');e.id='relFound';e.append(relIcon(id,3));const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.textContent=R.n;p.textContent=R.deed+'. It can turn up on the climb from now on.';d.append(b,p);e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;sfx('assemble')}
+function runFrame(dt){if(RUNX.el){RUNX.t-=dt;if(RUNX.t<=0){RUNX.el.remove();RUNX.el=null}return}if(!RUNX.found.length||S.phase==='title')return;const id=RUNX.found.shift();if(id.pane){glzFound(id.pane);return}const R=RELICS[id],e=document.createElement('div');e.id='relFound';e.append(relIcon(id,3));const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.textContent=R.n;p.textContent=R.deed+'. It can turn up on the climb from now on.';d.append(b,p);e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;sfx('assemble')}
 /* hooks */
 function runFloor(){GT.fl={forge:0,first:0,saved:0};if(relHas('halo')){const R=S.rose[GT.me],a=R.length;while(R.length<RELW.halo)R.push(8);if(R.length>a){const f=roseSay(RELICS.halo.n,R.length-a,8,GT.me);for(let i=a;i<R.length;i++)f.sh.push({c:8,i,team:GT.me,t:0,a:i,s:i%2?1:-1})}}if(relHas('rope')){const A=S.ammo[GT.me];A.bell=(A.bell||0)+RELW.ropes}/* straight into hand: what the squad carries has been dealt out by now */}
 function runWind(){if(!relHas('vane')||S.team!==GT.me||!S.active)return;const f=troopers.filter(o=>o.alive&&o.team===GT.foe&&!(o.gin<1)).sort((a,b)=>Math.abs(a.x-S.active.x)-Math.abs(b.x-S.active.x))[0];if(f)S.wind=Math.abs(S.wind)*(Math.sign(f.x-S.active.x)||1)}
@@ -10979,11 +11038,11 @@ function runAshore(t){if(relOn()&&t.team===GT.me&&!S.esc)deed('ashore')}
 function runFall(t,d){if(!relOn()||t.team!==GT.me||S.esc)return d;if(!relHas('tooth')){if(d>0&&t.hp>d)deed('fall');return d}for(const o of troopers)if(o.alive&&o.team===GT.foe&&!(o.gin<1)&&Math.abs(o.x-t.x)<26&&Math.abs(o.y-t.y)<22){hurt(o,RELW.tooth);shove(o,Math.sign(o.x-t.x||1)*180,-140)}parts.push({k:'ring',x:t.x,y:t.y-2,vx:0,vy:0,life:.35,max:.35,r:34,col:[226,190,120]});shake=Math.min(12,shake+4);return 0}
 function runDmg(t,d){const a=S.active;if(!relOn()||!a||a.team!==GT.me||t.team!==GT.foe||!GT.fl)return d;if(relHas('first')&&!GT.fl.first&&d>=4){GT.fl.first=1;d=Math.min(d+RELW.firstMax,Math.round(d*RELW.firstK));texts.push({x:t.x,y:t.y-62,txt:'First Blood',life:1.6,col:'#e6d3a0',small:true})}
   if(relHas('nail')){const n=troopers.filter(o=>o.team===GT.me&&!o.alive&&!o.bySin).length;if(n)d=Math.round(d*(1+RELW.nail*Math.min(3,n)))}return d}
-function runDrown(t){if(!relOn())return;facDrown(t);if(t.team===GT.me){deed('lost');return}foeDown(t);if(S.active&&S.active.team===GT.me)deed('drown');if(!relHas('bell')||!S.active||S.active.team!==GT.me)return;let n=0;
+function runDrown(t){if(!relOn())return;facDrown(t);if(t.team===GT.me){t.sunk=S.turnN+1;pnDeath(t);deed('lost');return}foeDown(t);if(S.active&&S.active.team===GT.me)deed('drown');if(!relHas('bell')||!S.active||S.active.team!==GT.me)return;let n=0;
   for(const o of troopers)if(o.alive&&o!==t&&o.team===GT.foe&&!o.warden&&!(o.gin<1)&&Math.hypot(o.x-t.x,o.y-t.y)<RELW.tollR){o.stag=true;n++}parts.push({k:'ring',x:t.x,y:Math.min(t.y,sump-6),vx:0,vy:0,life:.8,max:.8,r:RELW.tollR,col:[226,190,120]});if(n)texts.push({x:clamp(t.x,40,W-40),y:sump-62,txt:'The bell tolls',life:1.8,col:'#e6d3a0',small:true});sfx('relbell')}
 /* true if the Charter pulls them out: called before a drowning or a fall out of the world is final */
-function runSave(t){if(!relHas('charter')||!GT.fl||GT.fl.saved||t.team!==GT.me||t.hp<=0||S.esc)return false;let best=null,bd=1e9;for(let q=0;q<W;q+=12){for(const s of[-1,1]){const x=clamp(t.x+s*q,14,W-14),y=stands(x,60,sump-12|0).pop();if(y===undefined)continue;const d=Math.abs(x-t.x)+Math.abs(y-sump)*.4;if(d<bd){bd=d;best=[x,y]}}if(best&&q>bd)break}
-  if(!best)return false;GT.fl.saved=1;t.hp=RELW.charterHp;[t.x,t.y]=best;t.vx=t.vy=0;t.air=t.wet=t.skid=t.knocked=false;t.rope=t.haul=null;t.breath=0;bubbles(t.x,t.y,10);texts.push({x:t.x,y:t.y-44,txt:t.name+' crawls out',life:2.4,col:'#e6d3a0',small:true});sfx('splash');if(t===S.active&&S.phase==='aim')S.phase='end';return true}
+function runSave(t){const dv=pnDive(t);if(!dv&&(!relHas('charter')||!GT.fl||GT.fl.saved)||t.team!==GT.me||t.hp<=0||S.esc)return false;let best=null,bd=1e9;for(let q=0;q<W;q+=12){for(const s of[-1,1]){const x=clamp(t.x+s*q,14,W-14),y=stands(x,60,sump-12|0).pop();if(y===undefined)continue;const d=Math.abs(x-t.x)+Math.abs(y-sump)*.4;if(d<bd){bd=d;best=[x,y]}}if(best&&q>bd)break}
+  if(!best)return false;if(dv)t.dive=0;else{GT.fl.saved=1;t.hp=RELW.charterHp}[t.x,t.y]=best;t.vx=t.vy=0;t.air=t.wet=t.skid=t.knocked=false;t.rope=t.haul=null;t.breath=0;bubbles(t.x,t.y,10);texts.push({x:t.x,y:t.y-44,txt:t.name+' crawls out',life:2.4,col:'#e6d3a0',small:true});sfx('splash');if(t===S.active&&S.phase==='aim')S.phase='end';return true}
 function runBlast(x,y){if(!relHas('censer')||!S.active||S.active.team!==GT.me)return;for(let i=0;i<RELW.censer;i++)fires.push({x:x+rnd(-26,26),y:y-rnd(4,18),vy:-rnd(20,90),air:true,life:rnd(6,9),tick:rnd(0,.5)})}
 function runCrate(t){if(!relHas('tithe')||!t||t.team!==GT.me)return;RUNX.tithe=1;try{roseLight(GT.me,RELW.tithePanes,8,t.x,t.y-14,roseSay(RELICS.tithe.n,RELW.tithePanes,8,GT.me))}finally{RUNX.tithe=0}t.hp=Math.max(t.hp,Math.min(Math.max(100,t.gtMax||0),t.hp+RELW.titheHeal));texts.push({x:t.x,y:t.y-38,txt:'+'+RELW.titheHeal,life:1.5,col:'#a0ff46'})}
 /* a brilliant turn pays: the first turn in a run that lights five panes drops a Forge crate where it happened */
@@ -11016,13 +11075,13 @@ hood:R=>{for(let i=0;i<16;i++){const h=i<4?1+i:i<11?5+(i>>3):7+((i-11)>>1);R(10-
 function relIcon(id,k=2,dark){const key='rel'+id+(dark?'d':'');let c=V2.img[key];if(!c){c=V2.img[key]=RELFN[id]?v2art(20,20,RELFN[id]):v2px(RELPX[id],RELPAL);if(dark){const g=c.getContext('2d');g.globalCompositeOperation='source-in';g.fillStyle='#2f3a50';g.fillRect(0,0,c.width,c.height)}}
   const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);o.className='relico';o.style.width=c.width*k+'px';o.style.height=c.height*k+'px';return o}
 /* the Reliquary: every relic, and the deed that earns the ones you don't have */
-function relShow(tab){const foes=tab==='foes';$('#relM').hidden=false;$('#relT0').setAttribute('aria-selected',String(!foes));$('#relT1').setAttribute('aria-selected',String(foes));$('#relL').hidden=foes;$('#foeL').hidden=!foes;
-  {const o=foeRec(),b=$('#relT1');b.textContent='Enemies';if(!foes&&FOES.some(F=>o.foes[F.id]&&!o.foes[F.id].seen))b.append(document.createElement('i'))}$('#relM .apanel').scrollTop=0;if(foes)foeShow();else relList();if(!coarse)$(foes?'#relT1':'#relT0').focus({preventScroll:true})}
+function relShow(tab='win'){const foes=tab==='foes',win=tab==='win'&&PANEW.on;$('#relT2').hidden=!PANEW.on;$('#relT2').setAttribute('aria-selected',String(win));$('#winL').hidden=!win;$('#relM').hidden=false;$('#relT0').setAttribute('aria-selected',String(!foes&&!win));$('#relT1').setAttribute('aria-selected',String(foes));$('#relL').hidden=foes||win;$('#foeL').hidden=!foes;
+  {const o=foeRec(),b=$('#relT1');b.textContent='Enemies';if(!foes&&FOES.some(F=>o.foes[F.id]&&!o.foes[F.id].seen))b.append(document.createElement('i'))}$('#relM .apanel').scrollTop=0;if(win)winShow();else if(foes)foeShow();else relList();if(!coarse)$(win?'#relT2':foes?'#relT1':'#relT0').focus({preventScroll:true})}
 function relList(){const L=$('#relL');L.replaceChildren(...Object.keys(RELICS).map(id=>{const R=RELICS[id],open=relOpen(id),d=document.createElement('div');d.className='niche'+(open?'':' shut');d.append(relIcon(id,3,!open));const t=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');b.textContent=R.n;p.textContent=open?R.s:R.deed;t.append(b,p);d.append(t);return d}));
   const n=Object.keys(RELICS).filter(relOpen).length;$('#relN').textContent=`${n} of ${Object.keys(RELICS).length}`}
 const relOut=()=>{$('#relM').hidden=true;$('#pause').hidden=!S.paused;if(S.paused)$('#pResume').focus()};
 $('#relClose').addEventListener('click',relOut);$('#relM').addEventListener('click',e=>{if(e.target===$('#relM'))relOut()});
-$('#relT0').addEventListener('click',()=>relShow());$('#relT1').addEventListener('click',()=>relShow('foes'));
+$('#relT0').addEventListener('click',()=>relShow('rel'));$('#relT2').addEventListener('click',()=>relShow('win'));$('#relT1').addEventListener('click',()=>relShow('foes'));
 /* its plate on the title: a little gabled shrine with a light in it, and how much of it you've filled */
 {const b=document.getElementById('goRelics');if(b){b.hidden=false;b.addEventListener('click',()=>relShow());
   v2Var('relq',v2px(['.....gg.....','....gggg....','.....gg.....','....aaaa....','...abbbba...','..abbbbbba..','.abbbccbbba.','aaaaaaaaaaaa','.ab.wyyw.ba.','.ab.yyyy.ba.','.ab.yYYy.ba.','.ab.yYYy.ba.','.aaaaaaaaaa.','aabbbbbbbbaa'],{a:'#c8973d',b:'#7a5320',c:'#e23a5a',g:'#ffd98a',w:'#fff3cf',y:'#ffb84a',Y:'#fff0c0'}));}}
@@ -12578,7 +12637,7 @@ function facTurn(a){if(!a||!a.gtSub||!a.alive)return false;a.gtSub=0;const L=tro
 
 /* ---- 2. the screens ---- */
 const FLOW={back:null,all:/(^#|&)unlock\b/.test(location.hash),last:0,cv:null,bk:''};
-function flowScreen(on,back){const P=$('#gtPick');P.classList.toggle('scr',!!on);FLOW.back=back||null;const b=$('#gtBackB');b.hidden=!back;if(on)flowBack();P.scrollTop=0}
+function flowScreen(on,back){const P=$('#gtPick');P.classList.remove('glz');P.classList.toggle('scr',!!on);FLOW.back=back||null;const b=$('#gtBackB');b.hidden=!back;if(on)flowBack();P.scrollTop=0}
 $('#gtBackB').addEventListener('click',()=>{const f=FLOW.back;if(f)f()});
 function flowStart(){const t=S.phase==='title'&&!$('#ov').hidden&&!ftCalm();flowDive(1);clearTimeout(FLOW.to);FLOW.to=setTimeout(flowFactions,t?1050:0)}
 function flowOut(){$('#gtPick').hidden=true;flowDive(0);const b=$('#goAscent');if(b)b.focus({preventScroll:true})}
@@ -13421,20 +13480,24 @@ if(CU_HASH)setTimeout(()=>{const box=document.querySelector('#pause .pbtns');if(
   box.querySelector('#pResume').after(d)},0);
 // END V2:curse
 // BEGIN V2:panes
-/* ==== PANES (26 Dec, Jarred) ==== the 2.1 test, in the Ascent only
+/* ==== PANES (26 Dec, Jarred) ==== the Ascent only
    A Pane is a piece of coloured glass one trooper carries. It changes that trooper and nobody else.
      lit     ready. Every Pane starts lit
-     dim     spent. That trooper's own Feat relights it
-     broken  gone for the climb (later: until the Glazier fixes it)
+     dim     spent. Pull any Feat of the same colour with that trooper and it lights again: red glass lights a red Pane
+     broken  gone until the Glazier mends it (glazier.js)
    A dim Pane can be broken on purpose to use it one last time. Damage never breaks one: "You decide when something precious is worth destroying."
-   It belongs to one trooper and dies with them: no drops, no picking one up.
+   It belongs to one trooper and dies with them: no drops, no picking one up. Nobody starts a climb with one: they're bought from the Glazier.
    Nothing goes off by itself (Jarred, 26 Dec: "It should always be a choice. It can pop up to engage it, but it should be a triggered moment"). When a
-   Butcher or a Saint has their moment, the button (V) lights up and offers it. Leave it alone and the Pane stays as it was.
+   Pane has its moment, the button (V) lights up and offers it. Leave it alone and the Pane stays as it was.
    Light it one turn, use it the next (Jarred, 26 Dec, after his first go: "Butcher just looped like crazy"): a Pane spent this turn can't be relit until the
    next, and one relit this turn can't be used until the next. And the Butcher's second strike lights nothing in the Rose: it buys the kill, not the glass.
-   State: t.pane = { id, st, u: turn it was last used or relit } on the trooper, GT.panes[name] = { id, st } between floors, t.gh = the Risen can't see them,
-   S.pn = { hit: turn a melee hit landed, m: turn that's melee only }. Hooks in index.html are one-liners, all named pn*.
-   EVERY NUMBER IS IN PANEW. PANEW.on=false (or #panes=off in the address) takes the whole thing out. */
+   Show, don't tell (Jarred, 26 Dec, of "relights the Butcher"): the Feat's word on screen, the same word waiting on the dim Pane's button, one colour, and a
+   thread of glass running from one to the other. No sentence explains it.
+   State: t.pane = { id, st, u: turn it was last used or relit } on the trooper, GT.panes[name] = { id, st } between floors.
+   Until your next turn: t.gh unseen, t.arm damage left to swallow, t.anc can't be shoved, t.dive the sump gives them back, t.go2 won't sit out the next turn.
+   At the start of your turn: t.px/t.py where they stood, t.h0 the health each of the Risen had. t.sunk: the turn the sump took them.
+   S.pn = { hit: turn a melee hit landed, took: health the last melee kill had, m: turn that's melee only }. Hooks in index.html are one-liners, all named pn*.
+   EVERY NUMBER IS IN PANEW. PANEW.on=false (or #panes=off in the address) takes the whole thing out, the Glazier too. */
 var PANEW={on:!/[#&]panes=off/.test(location.hash),order:['butcher','ghost','saint','martyr'],
   again:12,// seconds the Butcher gets for the second strike
   offer:6,// seconds after a melee hit to decide on it
@@ -13443,44 +13506,72 @@ var PANEW={on:!/[#&]panes=off/.test(location.hash),order:['butcher','ghost','sai
   rose:false,// does the Butcher's second strike light the Rose?
   glow:{r:4,a:.42,light:26,i:.26},// a lit one: the halo round it (pixels, strength) and what it throws on the trooper. Glass, not a lamp
   sure:3,// seconds a first tap on Break stays live
-  fly:.85};
+  fly:1.05,
+  swallow:40,// the Glutton
+  hand:150,// the most health the Red Hand can leave somebody on
+  ferry:35,// health the Ferryman brings them back on
+  wall:{x:24,len:.36}};
+/* c: its colour, and so what lights it. feat: the Feat named on the button. deed: how the Glazier gets the drawing (none: he has it from the start). dear: costs more */
 var PANES={
-  butcher:{n:'The Butcher',c:'ruby',feat:'close',go:'Go again',lit:'Hit somebody up close, then go again',dim:'kill in melee',brk:'Break it to go again',now:'You hit. Move and strike again'},
-  ghost:{n:'The Ghost',c:'cobalt',feat:'long',go:'Vanish',lit:'The Risen can\u2019t find you until your next turn',dim:'hit from far away',brk:'Break it to vanish'},
-  saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',dim:'fire again at the top of the arc',brk:'Break it: kneel and keep your shot'},
-  martyr:{n:'The Martyr',c:'magenta',feat:'over',go:'Go off',lit:'A blast around you. It doesn\u2019t hurt you',dim:'kill with 35 damage to spare',brk:'Break it to go off'}};
+  butcher:{n:'The Butcher',c:'ruby',feat:'close',go:'Go again',lit:'Hit somebody up close, then go again',brk:'Break it to go again',now:'You hit. Move and strike again'},
+  redhand:{n:'The Red Hand',c:'ruby',feat:'close',go:'Take it',lit:'Kill up close and take the health they had',brk:'Break it to take it',now:'Take the health they had',deed:{f:'close',at:2}},
+  martyr:{n:'The Martyr',c:'magenta',feat:'over',go:'Go off',lit:'A blast around you. It doesn\u2019t hurt you',brk:'Break it to go off'},
+  glutton:{n:'The Glutton',c:'magenta',feat:'over',go:'Swallow it',lit:'Swallow the next 40 damage before your next turn',brk:'Break it to swallow 40',deed:{f:'over',at:2}},
+  saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',brk:'Break it: kneel and keep your shot'},
+  ghost:{n:'The Ghost',c:'cobalt',feat:'long',go:'Vanish',lit:'The Risen can\u2019t find you until your next turn',brk:'Break it to vanish'},
+  mason:{n:'The Mason',c:'viridian',feat:'bank',go:'Raise it',lit:'Raise a wall in front of you',brk:'Break it to raise a wall',deed:{f:'bank',at:2}},
+  escape:{n:'The Escape Artist',c:'viridian',feat:'bank',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:{f:'bank',at:5}},
+  diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath'},
+  ferryman:{n:'The Ferryman',c:'cyan',feat:'drown',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:{f:'drown',at:4},dear:1},
+  anchor:{n:'The Anchor',c:'violet',feat:'fling',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor'},
+  unresting:{n:'The Unrelenting',c:'amber',feat:'two',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:{f:'two',at:2},dear:1}};
 /* glass, glint, ember (dim), light */
-var PNC={ruby:['#f0100c','#ffb0a0','#5a1512',[255,50,40]],cobalt:['#1248ff','#b0ccff','#152a63',[60,110,255]],gold:['#ffb400','#fff0a0','#5c4410',[255,190,40]],magenta:['#ff1690','#ffc0e4','#5e1240',[255,50,160]]};
+var PNC={ruby:['#f0100c','#ffb0a0','#5a1512',[255,50,40]],cobalt:['#1248ff','#b0ccff','#152a63',[60,110,255]],gold:['#ffcf1a','#fff6b8','#5c4d10',[255,205,60]],magenta:['#ff1690','#ffc0e4','#5e1240',[255,50,160]],
+  viridian:['#14c878','#b4ffd8','#0f4a30',[50,220,140]],cyan:['#22e6f0','#d4ffff','#145058',[80,235,245]],violet:['#8a4cff','#dcc8ff','#33205e',[150,95,255]],amber:['#ff8a14','#ffdcae','#5e340e',[255,150,50]]};
 var PN={safe:null,show:new Map(),th:[],sure:0,key:''};// safe: who the blast going off can't touch. The rest is drawing
 const pnOn=()=>!!(PANEW.on&&S.cfg&&S.cfg.gaunt&&GT);
 const pnMine=t=>!!(pnOn()&&t&&t.pane&&t.team===GT.me);
 function pnSet(t,st){if(!t.pane)return;t.pane.st=st;if(GT.panes)GT.panes[t.name]={id:t.pane.id,st}}
-// a floor starts: whoever carried a Pane still does, in the state they left it. The first floor hands out the four
-function pnSetup(mine){PN.show.clear();PN.th=[];S.pn={hit:0,m:0};for(const t of mine){t.pane=null;t.gh=0}if(!pnOn())return;
-  const live=mine.filter(t=>!t.gone);if(!GT.panes){GT.panes={};live.forEach((t,i)=>{const id=PANEW.order[i];if(id)GT.panes[t.name]={id,st:'lit'}})}
+// a floor starts: whoever carried a Pane still does, in the state they left it. A test build (#test) hands out the first four
+function pnSetup(mine){PN.show.clear();PN.th=[];S.pn={hit:0,m:0};for(const t of mine){t.pane=null;pnClear(t);t.go2=0;t.sunk=0;t.px=t.x;t.py=t.y}if(!pnOn())return;
+  const live=mine.filter(t=>!t.gone);if(!GT.panes){GT.panes={};if(GT.test)live.forEach((t,i)=>{const id=PANEW.order[i];if(id)GT.panes[t.name]={id,st:'lit'}})}
   for(const t of live){const p=GT.panes[t.name];if(p)t.pane={id:p.id,st:p.st,u:-1}}}
-function pnTurn(){if(S.pn)S.pn={hit:0,m:0};if(pnOn()&&S.team===GT.me)for(const t of troopers)t.gh=0}
-function pnDeath(t){if(t.pane&&t.pane.st==='lit')pnSet(t,'dim');t.gh=0}
+function pnClear(t){t.gh=0;t.arm=0;t.anc=0;t.dive=0}
+function pnTurn(){if(S.pn)S.pn={hit:0,m:0};if(pnOn()&&S.team===GT.me)for(const t of troopers)if(t.team===GT.me){pnClear(t);t.px=t.x;t.py=t.y}else t.h0=t.hp}
+// the Unrelenting: whoever went last goes first again, and nobody has to sit out. Called as the next one is picked
+function pnRest(list,at){const t=list[at];if(!t||!t.go2)return null;t.go2=0;if(!pnOn()||!t.alive||t.hp<=0)return null;GT.resting=null;return t}
+// the Glutton: what's left of a hit
+function pnSoak(t,d){if(!(t.arm>0)||!pnOn())return d;const n=Math.min(t.arm,d);t.arm-=n;HITFX.set(t,time);texts.push({x:t.x,y:t.y-52,txt:'Swallowed '+n,life:1.5,col:V2.C.magenta,small:true});return d-n}
+// the Diver: called before a drowning counts
+const pnDive=t=>!!(t.dive&&pnOn()&&t.team===GT.me&&t.hp>0&&!S.esc);
+const pnSunk=()=>troopers.filter(o=>o.team===GT.me&&!o.alive&&o.sunk).sort((a,b)=>b.sunk-a.sunk)[0]||null;
+// somewhere to stand beside (x,y), or nothing
+function pnSpot(x0,y0,who){for(const q of[14,-14,22,-22,32,-32,44,-44]){const x=clamp(x0+q,8,W-8),y=stands(x,Math.max(1,y0-60),y0+60|0).filter(v=>v<sump-8&&bodyClear(x,v)&&!wAt(x,v-13)).sort((a,b)=>Math.abs(a-y0)-Math.abs(b-y0))[0];if(y!==undefined&&!troopers.some(z=>z.alive&&z!==who&&Math.abs(z.x-x)<9&&Math.abs(z.y-y)<20))return[x,y]}for(const q of[7,-7,0])if(bodyClear(x0+q,y0-1))return[x0+q,y0];return null}
+const pnBack=t=>t.px!==undefined&&Math.hypot(t.x-t.px,t.y-t.py)>24&&t.py<sump-8&&bodyClear(t.px,t.py-1)&&!troopers.some(z=>z.alive&&z!==t&&Math.abs(z.x-t.px)<8&&Math.abs(z.y-t.py)<18);
+const pnWall=t=>{const x=t.x+t.face*PANEW.wall.x;return!t.air&&x>12&&x<W-12&&!troopers.some(z=>z.alive&&Math.abs(z.x-x)<11&&Math.abs(z.y-t.y)<34)}
+function pnDeath(t){if(t.pane&&t.pane.st==='lit')pnSet(t,'dim');pnClear(t);t.go2=0}
 // can the Risen go for this one? If a Ghost is all that's left, they find them
 const pnSeen=t=>!t.gh||!troopers.some(o=>o.team===t.team&&o.alive&&o.hp>0&&!o.podded&&!o.gh);
 // spend it: lit goes dim, dim breaks. Only ever called from the button
 function pnSpend(t){const st=t.pane.st;pnSet(t,st==='lit'?'dim':'broken');t.pane.u=S.turnN;pnFx(t,st==='dim')}
-// how the carrier's Feat relights it
-function pnFeat(id,f){const t=S.active;if(!pnMine(t)||t.pane.st!=='dim'||t.pane.u===S.turnN||PANES[t.pane.id].feat!==id)return;pnSet(t,'lit');t.pane.u=S.turnN;if(f)f.re=PANES[t.pane.id].n;pnThread(t,id)}
+// any Feat of its own colour relights it, if its carrier pulled it
+function pnFeat(id){const t=S.active;if(!pnMine(t)||t.pane.st!=='dim'||t.pane.u===S.turnN||!(FEATS[id].p>0)||RC[FEATS[id].c]!==PANES[t.pane.id].c)return;pnSet(t,'lit');t.pane.u=S.turnN;pnThread(t,id)}
 // the Butcher is on his second strike: the Rose isn't looking
 const pnMute=team=>!!(!PANEW.rose&&pnOn()&&S.pn&&S.pn.m&&S.pn.m===S.turnN&&team===GT.me);
 // a melee hit on one of them
-function pnHurt(t){const a=S.active;if(S.pn&&pnMine(a)&&foe(a.team,t.team)&&S.phase!=='event'&&['melee','saw'].includes(curW().kind))S.pn.hit=S.turnN}
+function pnHurt(t){const a=S.active;if(S.pn&&pnMine(a)&&foe(a.team,t.team)&&S.phase!=='event'&&['melee','saw'].includes(curW().kind)){S.pn.hit=S.turnN;if(t.hp<=0&&!t.warden)S.pn.took=Math.max(S.pn.took||0,t.h0||0)}}
 // the Butcher landed one: time to decide whether to go again
 const pnHit=t=>!!(pnMine(t)&&t.pane.id==='butcher'&&t.pane.st!=='broken'&&t.pane.u!==S.turnN&&t.alive&&!t.wet&&S.pn&&S.pn.hit===S.turnN&&troopers.some(o=>o.alive&&o.hp>0&&o.team===GT.foe));
-const pnStay=s=>pnHit(S.active)?Math.max(s,PANEW.offer):s;
+const PNRET=['butcher','redhand','escape'];// offered once the shot's away: they get a few seconds to decide
+const pnStay=s=>S.active&&S.active.pane&&PNRET.includes(S.active.pane.id)&&pnCan()?Math.max(s,PANEW.offer):s;
 const pnLocked=(team,w)=>!!(pnOn()&&S.pn&&S.pn.m&&S.pn.m===S.turnN&&GT&&team===GT.me&&w.cat!=='Melee'&&w.cat!=='Tools');
 // the Saint: true if this kneel was asked to leave the shot
 function pnKneel(t){if(!PN.kneel)return false;PN.kneel=0;pnSpend(t);return true}
 /* what the button can do now: '' nothing, 'go' use a lit one, 'break' break a dim one */
 function pnCan(){const t=S.active;if(!pnMine(t)||!t.alive||t.hp<=0||S.esc||isCPU()||S.paused||S.ars||S.charging||S.cut||S.hook||S.jet&&!S.jet.parked||t.rope||t.haul||t.wet||t.pane.u===S.turnN)return'';
-  const id=t.pane.id,st=t.pane.st,aim=S.phase==='aim'&&!S.fired;if(st==='broken')return'';
-  if(id==='butcher'?S.phase!=='retreat'||!pnHit(t):id==='saint'?!gtKneelGrave():id==='ghost'?!(aim||S.phase==='retreat')||t.gh:!aim)return'';
+  const id=t.pane.id,st=t.pane.st,aim=S.phase==='aim'&&!S.fired,after=S.phase==='retreat',any=aim||after;if(st==='broken')return'';
+  if(!(id==='butcher'?after&&pnHit(t):id==='redhand'?after&&S.pn&&S.pn.hit===S.turnN&&S.pn.took>0&&t.hp<PANEW.hand:id==='saint'?gtKneelGrave():id==='ghost'?any&&!t.gh:id==='glutton'?any&&!t.arm:id==='anchor'?any&&!t.anc:id==='diver'?any&&!t.dive:
+    id==='unresting'?any&&!t.go2:id==='escape'?any&&!t.air&&pnBack(t):id==='mason'?any&&pnWall(t):id==='ferryman'?aim&&!t.air&&pnSunk()&&pnSpot(t.x,t.y,t):aim))return'';
   return st==='lit'?'go':'break'}
 function pnGo(brk){const c=pnCan();if(!c||(c==='break')!==!!brk)return;const t=S.active,id=t.pane.id;S.moved=true;
   if(id==='saint'){PN.kneel=1;gtKneel();PN.kneel=0;return}
@@ -13488,6 +13579,15 @@ function pnGo(brk){const c=pnCan();if(!c||(c==='break')!==!!brk)return;const t=S
   if(id==='butcher'){S.pn.m=S.turnN;S.phase='aim';S.fired=false;S.locked=false;S.second=false;S.mobile=false;S.stag=false;S.shots=gtShots(curW());S.timer=PANEW.again;S.armed=true;S.camSnap=true;S.camFree=false;updWeapUI();
     texts.push({x:t.x,y:t.y-58,txt:'Again',life:1.4,col:V2.C.ruby,small:true});return}
   if(id==='ghost'){t.gh=1;texts.push({x:t.x,y:t.y-58,txt:'Gone',life:1.6,col:V2.C.cobalt,small:true});for(let i=0;i<26;i++)parts.push({k:'mote',x:t.x+rnd(-8,8),y:t.y-rnd(0,30),vx:rnd(-16,16),vy:rnd(-46,-6),life:rnd(.5,1.2),max:1.2,col:i%3?'#6f9bff':'#dfe8ff'});return}
+  const say=(txt,k=PANES[id].c)=>texts.push({x:t.x,y:t.y-58,txt,life:1.6,col:V2.C[k],small:true}),mote=(x,y,n=22)=>{for(let i=0;i<n;i++)parts.push({k:'mote',x:x+rnd(-8,8),y:y-rnd(0,30),vx:rnd(-16,16),vy:rnd(-46,-6),life:rnd(.5,1.2),max:1.2,col:PNC[PANES[id].c][i%3?0:1]})};
+  if(id==='redhand'){const h=Math.min(PANEW.hand,t.hp+S.pn.took)-t.hp;t.hp+=h;S.pn.took=0;say('+'+h);mote(t.x,t.y);return}
+  if(id==='glutton'){t.arm=PANEW.swallow;say('Hungry');mote(t.x,t.y,14);return}
+  if(id==='anchor'){t.anc=1;say('Held fast');puff(t.x-6,t.y);puff(t.x+6,t.y);sfx('thud');return}
+  if(id==='diver'){t.dive=1;say('One breath');mote(t.x,t.y,14);return}
+  if(id==='unresting'){t.go2=1;say('Not done yet');mote(t.x,t.y,14);return}
+  if(id==='escape'){mote(t.x,t.y);[t.x,t.y]=[t.px,t.py];t.vx=t.vy=0;t.skid=t.knocked=false;t.fy=undefined;t.air=!isSolid(t.x,t.y+1);S.camSnap=true;S.camFree=false;mote(t.x,t.y);say('Gone');return}
+  if(id==='mason'){builds.push({x:t.x+t.face*PANEW.wall.x,y:t.y-15,rot:Math.PI/2,len:PANEW.wall.len,t:0});sfx('fab');return}
+  if(id==='ferryman'){const o=pnSunk(),p=pnSpot(t.x,t.y,t);if(!o||!p)return;Object.assign(o,{alive:true,kc:0,down:0,stag:false,skid:false,crouch:0,breath:0,gtRide:false,fy:undefined,hp:PANEW.ferry,x:p[0],y:p[1],vx:0,vy:0,air:false,wet:false,rope:null,haul:null,dissolve:0,rapt:0,knocked:false,blood:0,sunk:0,px:p[0],py:p[1],face:-t.face});splash(o.x,o.y);mote(o.x,o.y,30);flashes.push({x:o.x,y:o.y-16,r:70,c:PNC.cyan[3],life:.5,max:.5,i:.9});sfx('pickup');voice('back',o);return}
   // the Martyr: no crater, or they'd drop through the floor they're standing on
   const was=GT_SHOT,B=PANEW.blast;PN.safe=t;GT_SHOT={d:1,r:1,k:1,effs:[],split:0,hail:false,nocarve:true};try{explode(t.x,t.y-11,B.r,B.dmg,{col:PNC.magenta[3],ring:[255,190,225]})}finally{GT_SHOT=was;PN.safe=null}}
 
@@ -13502,25 +13602,27 @@ function pnFx(t,broke){const C=PNC[PANES[t.pane.id].c],x=t.x+t.face*PANEW.at.x,y
 /* the glass itself: six pixels between the neck and the pack, drawn in the trooper's own frame, so it leans and turns with them */
 const PNG=['x.','Hx','xx','.x'];
 function pnState(t){return PN.th.some(h=>h.t===t)?'dim':t.pane.st}
-function pnGlass(t){if(!t.pane||!pnOn()||t.risen)return;const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},C=PNC[PANES[t.pane.id].c],st=pnState(t),x0=PANEW.at.x-1,y0=-PANEW.at.top,I='#07090d'; const off=t===S.active&&PN.pop;
+const pnLive=t=>t.gh||t.arm>0||t.anc||t.dive||t.go2;// still working: the glass stays lit until it stops
+function pnGlass(t){if(!t.pane||!pnOn()||t.risen)return;const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},C=PNC[PANES[t.pane.id].c],st=pnState(t),x0=PANEW.at.x-1,y0=-PANEW.at.top,I='#07090d'; const off=t===S.active&&PN.pop,live=pnLive(t);
   ctx.save();ctx.shadowColor='transparent';R(x0+1,y0+4,1,5,I);
-  if(st==='broken'){R(x0+1,y0+3,1,1,'#39404b');ctx.restore();return}
-  const lit=st==='lit',on=lit||off;
+  if(st==='broken'&&!live){R(x0+1,y0+3,1,1,'#39404b');ctx.restore();return}
+  const lit=st==='lit'||live,on=lit||off;
   if(on){const cx=x0+1,cy=y0+2,r=off?8+Math.sin(time*9)*2:PANEW.glow.r,q=off?.9:PANEW.glow.a,g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,`rgba(${C[3]},${q})`);g.addColorStop(.35,`rgba(${C[3]},${q*.4})`);g.addColorStop(1,`rgba(${C[3]},0)`);ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2)}
   for(let j=0;j<4;j++)for(let i=0;i<2;i++){const k=PNG[j][i];if(k!=='.')R(x0+i,y0+j,1,1,on?(k==='H'?C[1]:C[0]):k==='H'?'#6d7480':C[2])}
   ctx.restore()}
-{const g=gatherLights;gatherLights=function(){const L=g();if(pnOn())for(const t of troopers)if(t.alive&&t.pane&&pnState(t)==='lit')L.push({x:t.x+t.face*PANEW.at.x,y:t.y-PANEW.at.top+2,r:PANEW.glow.light,c:PNC[PANES[t.pane.id].c][3],i:PANEW.glow.i*(t.gh?.4:1),h:.12});return L}}
+{const g=gatherLights;gatherLights=function(){const L=g();if(pnOn())for(const t of troopers)if(t.alive&&t.pane&&(pnState(t)==='lit'||pnLive(t)))L.push({x:t.x+t.face*PANEW.at.x,y:t.y-PANEW.at.top+2,r:PANEW.glow.light,c:PNC[PANES[t.pane.id].c][3],i:PANEW.glow.i*(t.gh?.4:1),h:.12});return L}}
 {const d=drawTrooper;drawTrooper=function(t){if(!t.gh||!t.alive)return d(t);const k=TRA;TRA=k*(.34+.06*Math.sin(time*2.6+t.x));ctx.save();ctx.globalAlpha*=TRA;try{d(t)}finally{ctx.restore();TRA=k}}}
-/* the relight: as the Feat's name comes apart into the Rose's glass, a thread of the same colour peels off to the trooper who did it. Clink. */
+/* the relight: as the Feat's name comes apart into the Rose's glass, a thread of the same colour peels off to the trooper who did it. Clink.
+   It has to be impossible to miss: nothing on screen says it in words */
 function pnThread(t,id){PN.th.push({t,id,n:FEATS[id].n,w:0,u:-1})}
 function pnThreads(dt){const o=PN.ov;if(!PN.th.length){if(!o.hidden)o.hidden=true;return}
   const k=2,w=Math.ceil(cw/k),h=Math.ceil(ch/k);if(o.width!==w||o.height!==h){o.width=w;o.height=h}o.hidden=false;const g=o.getContext('2d');g.clearRect(0,0,w,h);const sp=S.paused?0:dt;
   for(const T of PN.th){T.w+=sp;const f=V2R.feats.find(f=>f.n===T.n&&f.el&&!f.gone);
     if(T.u<0){if(f&&f.m!==undefined||T.w>4||T.w>.4&&!V2R.feats.some(f=>f.n===T.n&&!f.gone)){const r=f?f.el.firstChild.getBoundingClientRect():null;T.sx=r?r.left+r.width/2:cw/2;T.sy=r?r.top+r.height/2:ch*.3;T.u=0}else continue}
     T.u+=sp/PANEW.fly;const ex=(T.t.x+T.t.face*PANEW.at.x-cam.x)*scale,ey=(T.t.y-PANEW.at.top+2-cam.y)*scale,C=PNC[PANES[T.t.pane.id].c],mx=(T.sx+ex)/2+(ex<T.sx?-1:1)*-60,my=T.sy+(ey-T.sy)*.2;
-    if(T.u<1&&!reduce)for(let i=0;i<16;i++){const u=T.u-i*.018;if(u<0)continue;const e=u*u*(3-2*u),a=1-e,X=a*a*T.sx+2*a*e*mx+e*e*ex,Y=a*a*T.sy+2*a*e*my+e*e*ey,s=i<3?3:i<8?2:1;g.globalAlpha=1-i/17;g.fillStyle=i<2?C[1]:C[0];g.fillRect(Math.round(X/k-s/2),Math.round(Y/k-s/2),s,s)}
+    if(T.u<1&&!reduce)for(let i=0;i<30;i++){const u=T.u-i*.016;if(u<0)continue;const e=u*u*(3-2*u),a=1-e,X=a*a*T.sx+2*a*e*mx+e*e*ex,Y=a*a*T.sy+2*a*e*my+e*e*ey,s=i<2?5:i<6?4:i<13?3:i<21?2:1;g.globalAlpha=1-i/31;g.fillStyle=i<2?C[1]:C[0];g.fillRect(Math.round(X/k-s/2),Math.round(Y/k-s/2),s,s)}
     g.globalAlpha=1;
-    if(T.u>=1||reduce){T.done=1;if(T.t.alive){pnClink();const x=T.t.x+T.t.face*PANEW.at.x,y=T.t.y-PANEW.at.top+2;flashes.push({x,y,r:95,c:C[3],life:.5,max:.5,i:1.3});for(let i=0;i<9;i++)parts.push({k:'spark',x,y,vx:(RR()-.5)*90,vy:(RR()-.6)*90,life:.2+RR()*.3,max:.5,c:C[3]})}}}
+    if(T.u>=1||reduce){T.done=1;if(T.t.alive){pnClink();PN.woke=1.3;const x=T.t.x+T.t.face*PANEW.at.x,y=T.t.y-PANEW.at.top+2;flashes.push({x,y,r:64,c:C[3],life:.6,max:.6,i:.8});for(let i=0;i<18;i++)parts.push({k:'spark',x,y,vx:(RR()-.5)*90,vy:(RR()-.6)*90,life:.2+RR()*.3,max:.5,c:C[3]})}}}
   PN.th=PN.th.filter(T=>!T.done)}
 /* the button: whose Pane, what state it's in, and what it will do. The first tap on Break asks, the second does it */
 {const b=document.createElement('button');b.type='button';b.id='paneB';b.hidden=true;b.innerHTML='<i></i><span><b></b><small></small></span>';document.body.append(b);PN.b=b;
@@ -13529,16 +13631,16 @@ function pnThreads(dt){const o=PN.ov;if(!PN.th.length){if(!o.hidden)o.hidden=tru
   b.addEventListener('click',e=>{e.stopPropagation();go()});
   addEventListener('keydown',e=>{if(e.code!=='KeyV'||e.repeat||S.paused||S.phase==='title'||S.phase==='over'||KEYMAP.KeyV||flowTop()||!$('#arsenal').hidden||!$('#gtPick').hidden||!pnCan())return;e.preventDefault();go()})}
 function pnPlace(){const b=PN.b,t=$(coarse?'#bArs':'#dArs').getBoundingClientRect();if(b.hidden||!t.width)return;const w=b.offsetWidth,h=b.offsetHeight,c=V2R.cb,up=coarse&&!c.hidden?c.offsetHeight+4:0,x=coarse?Math.min(innerWidth-w-10,t.right-w):t.right+16,y=coarse?t.top-h-8-up:t.top+(t.height-h)/2-8;b.style.transform=`translate(${Math.round(Math.max(6,x))}px,${Math.round(y)}px)`}
-function pnFrame(dt){pnThreads(dt);const b=PN.b,t=S.active,show=pnMine(t)&&t.alive&&!S.esc&&!isCPU()&&localTurn()&&!S.paused&&!S.ars&&!rose&&!GT.lift&&['aim','resolve','retreat'].includes(S.phase);PN.sure=Math.max(0,PN.sure-dt);
+function pnFrame(dt){pnThreads(dt);const b=PN.b,t=S.active,show=pnMine(t)&&t.alive&&!S.esc&&!isCPU()&&localTurn()&&!S.paused&&!S.ars&&!rose&&!GT.lift&&['aim','resolve','retreat'].includes(S.phase);PN.sure=Math.max(0,PN.sure-dt);PN.woke=Math.max(0,(PN.woke||0)-dt);
   if(!show){if(!b.hidden)b.hidden=true;PN.key='';PN.sure=0;PN.pop=false;return}
   const P=PANES[t.pane.id],st=pnState(t),c=pnCan(),pop=!!(c&&P.now);if(c!=='break')PN.sure=0;if(pop&&!PN.pop){pnTone(1975.5,.5,.05);pnTone(2637,.6,.04,.09)}PN.pop=pop;
-  const R=FEATS[P.feat],used=t.pane.u===S.turnN,rl=st==='dim'&&PN.sure<=0&&!pop&&!t.gh,s=t.gh?'They can\u2019t find you':st==='broken'?'Broken':PN.sure>0?'Break it for good? '+(coarse?'Tap again':'[V] again'):pop?P.now:st==='lit'?(used?'Relit. Ready next turn':P.lit):P.dim,
-    a=c==='go'?P.go:c==='break'?(PN.sure>0?'':P.brk):'',key=[P.n,st,c,s,a,PN.sure>0,rl,innerWidth,innerHeight,time*2|0].join('|');if(key===PN.key)return;PN.key=key;
-  b.hidden=false;b.className=st+(c?' can':'')+(PN.sure>0?' sure':'')+(pop?' pop':'');b.setAttribute('aria-disabled',c?'false':'true');b.style.setProperty('--pc',PNC[P.c][0]);b.style.setProperty('--pd',PNC[P.c][2]);
-  b.querySelector('b').textContent=P.n+(st==='dim'?' \u00b7 dim':'');const q=b.querySelector('small');q.replaceChildren(s);if(rl){const u=document.createElement('u');u.textContent=R.n;u.style.color=V2.C[RC[R.c]];q.replaceChildren('Relit by ',u,': '+s)}if(a){const em=document.createElement('em');em.textContent=a+(coarse?'':'  [V]');q.append(em)}pnPlace()}
+  const R=FEATS[P.feat],rl=st==='dim'&&PN.sure<=0&&!pop,s=st==='broken'?'Broken':PN.sure>0?'Break it for good? '+(coarse?'Tap again':'[V] again'):pop?P.now:P.lit,
+    a=c==='go'?P.go:c==='break'?(PN.sure>0?'':P.brk):'',key=[P.n,st,c,s,a,PN.sure>0,rl,PN.woke>0,innerWidth,innerHeight,time*2|0].join('|');if(key===PN.key)return;PN.key=key;
+  b.hidden=false;b.className=st+(c?' can':'')+(PN.sure>0?' sure':'')+(pop?' pop':'')+(PN.woke>0?' woke':'');b.setAttribute('aria-disabled',c?'false':'true');b.style.setProperty('--pc',PNC[P.c][0]);b.style.setProperty('--pd',PNC[P.c][2]);
+  b.querySelector('b').textContent=P.n;const q=b.querySelector('small');q.replaceChildren(s);if(rl){const u=document.createElement('u');u.textContent=R.n;u.style.color=V2.C[P.c];q.replaceChildren(u)}if(a){const em=document.createElement('em');em.textContent=a+(coarse?'':'  [V]');q.append(em)}pnPlace()}
 {const r=roseFrame;roseFrame=function(dt){r(dt);pnFrame(dt)}}
-/* the pause menu's list of what lights the Glass gets the four Panes on top */
-{const g=glassList;glassList=function(){g();if(!pnOn())return;const L=$('#gmList'),rows=PANEW.order.map(id=>{const P=PANES[id],l=document.createElement('li'),i=document.createElement('i'),d=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small');i.style.background=PNC[P.c][0];b.textContent=P.n;s.textContent=P.lit+'. Relit by '+FEATS[P.feat].n+': '+P.dim+'. Dim, you can break it to use it once more';d.append(b,s);l.append(i,d,document.createElement('em'));return l});L.prepend(...rows)}}
+/* the pause menu's list of what lights the Glass gets whatever the squad is carrying on top */
+{const g=glassList;glassList=function(){g();if(!pnOn())return;const rows=troopers.filter(t=>t.team===GT.me&&t.alive&&t.pane).map(t=>{const P=PANES[t.pane.id],l=document.createElement('li'),i=document.createElement('i'),d=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small');i.style.background=PNC[P.c][t.pane.st==='lit'?0:2];b.textContent=P.n+', '+t.name;s.textContent=P.lit;d.append(b,s);l.append(i,d,document.createElement('em'));return l});$('#gmList').prepend(...rows)}}
 // END V2:panes
 
 
@@ -13673,7 +13775,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=214;// bump on every release that changes the sim
+const GV=215;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -14362,6 +14464,72 @@ window.GRIMSPIRE_ART_SIM=labSimKey;
   return r}}
 /* (20 Dec) the Bellwarden fires from its rotary's muzzle (or the pod ports, for rockets) */
 {const o1=origin;origin=function(t){return t.warden?wardenOrigin(t):o1(t)}}
+// BEGIN V2:glazier
+/* ==== THE GLAZIER (26 Dec, Jarred) ==== what the glass is for once a floor's over, and how Panes are found. The menu version: no room to walk round yet
+   After every floor but the last, and after its reward, you stop at his bench.
+     The purse  GT.glass. Glass you broke on purpose (a Miracle, Consecrate) pays in full, glass left in the window pays half, and clearing a floor pays a little
+     The bench  GT.bench: four drawings a climb, rolled the first time you see him, out of the ones he has. One is always one you've never bought, if there is one
+     Colour     GT.hue: he can only cut a colour you've lit this climb. The rest stay on show, uncut, so you know what to bring. Colours are never spent
+     Glass      two prices. Mending a broken Pane costs what that Pane costs
+   For good, in the browser with the run record: rec.panes = drawings earned by deed, rec.win = Panes you've bought at least once, whose Portraits stand in the
+   Great Window. A deed is always the Pane's own colour of Feat, some number of times in one climb.
+   Everything here happens between floors, so none of it is in the sim except glzFeat, glzBroke and glzPay's counting. EVERY NUMBER IS IN GLZ. */
+var GLZ={clear:8,left:.5,price:8,dear:14,show:4};
+const GLZN={ruby:'red',magenta:'pink',gold:'gold',cobalt:'blue',viridian:'green',cyan:'pale blue',violet:'purple',amber:'orange'};
+const GLZ_ART=['butcher','redhand','martyr','glutton','saint','ghost','mason','escape','diver','ferryman','anchor','unresting'];// left to right in assets/glass/portraits.webp: lit above, drawing below
+const GLZ_SAY={first:'You kept the pieces, I hope.',back:['Wipe your feet.','Still raining, then.','Mind the glass.','Let\u2019s see what you\u2019ve broken.'],who:'Who\u2019s carrying it?',sold:['Look after that one.','Don\u2019t drop it.','They waited a long time for that.'],mend:'I only just fixed that one.',full:'One each. They\u2019re heavier than they look.',
+  scrap:c=>'You\u2019ve brought me nothing with any colour in it. I\u2019ve a bit of '+c+' lying about.',hue:c=>'No '+c+' in here. Bring me some.',short:'That\u2019s not enough glass.',none:'Nobody left to carry it.'};
+const glzRec=k=>{const o=relRec();return Array.isArray(o[k])?o[k]:[]};
+const glzDrawn=id=>!PANES[id].deed||glzRec('panes').includes(id)||!!(GT&&(GT.newPane||[]).includes(id));
+const glzBought=id=>glzRec('win').includes(id);
+const glzCost=id=>PANES[id].dear?GLZ.dear:GLZ.price;
+const glzDeed=id=>{const D=PANES[id].deed;return FEATS[D.f].n+', '+(['','once','twice','three times','four times','five times'][D.at]||D.at+' times')+' in one climb'};
+/* ---- counted while you fight ---- */
+function glzFeat(id,team){if(!pnOn()||team!==GT.me)return;const f=FEATS[id];if(!(f.p>0))return;(GT.hue||(GT.hue={}))[RC[f.c]]=1;if(GT.test)return;const n=(GT.feats||{})[id]||0;
+  for(const k in PANES){const D=PANES[k].deed;if(!D||D.f!==id||n<D.at||glzDrawn(k))continue;const o=relRec();o.panes=glzRec('panes').concat(k);relSave(o);(GT.newPane||(GT.newPane=[])).push(k);RUNX.found.push({pane:k})}}
+function glzBroke(team,n){if(pnOn()&&team===GT.me)GT.broke=(GT.broke||0)+n}
+function glzPay(){if(!pnOn())return;const left=Math.min(RW.n,(S.rose&&S.rose[GT.me]||[]).length);GT.glass=(GT.glass||0)+GLZ.clear+(GT.broke||0)+Math.floor(left*GLZ.left);GT.broke=0;for(const t of troopers)if(t.team===GT.me&&!t.alive&&GT.panes)delete GT.panes[t.name]}
+/* ---- pictures ---- one cell of the sheet, as an element that fits whatever box it's given */
+function glzPort(id,lit){const e=document.createElement('i');e.className='port'+(lit?' lit':'');e.style.backgroundPosition=`${GLZ_ART.indexOf(id)/(GLZ_ART.length-1)*100}% ${lit?0:100}%`;e.setAttribute('aria-hidden','true');return e}
+function glzEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+/* a deed met, mid-fight: he has the drawing now */
+function glzFound(id){const P=PANES[id],e=glzEl('div');e.id='relFound';e.className='pane';e.style.setProperty('--pc',V2.C[P.c]);e.append(glzPort(id,false));const d=glzEl('div');d.append(glzEl('b','',P.n),glzEl('span','',glzDeed(id)+'. The Glazier can cut this one now.'));e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;pnClink();sfx('assemble')}
+/* ---- the bench ---- */
+function glzRoll(){const hue=GT.hue||{},all=Object.keys(PANES).filter(glzDrawn),mix=gtRoll(all,all.length),out=[],take=f=>{const k=mix.find(x=>!out.includes(x)&&f(x));if(k&&out.length<GLZ.show)out.push(k)};
+  const can=x=>hue[PANES[x].c],cheap=x=>!PANES[x].dear;
+  take(x=>can(x)&&cheap(x)&&!glzBought(x));take(x=>can(x)&&cheap(x));if(!out.some(x=>!glzBought(x)))take(x=>!glzBought(x));while(out.length<Math.min(GLZ.show,all.length))take(()=>true);
+  if(!out.some(can)){const s=out.find(cheap);if(s){GT.hue=hue;hue[PANES[s].c]=1;GT.scrap=PANES[s].c}}
+  return gtRoll(out,out.length).map(id=>({id,sold:0}))}
+function glzShop(then){if(!pnOn()||!GT.roster||!GT.roster.length){then();return}GT.panes=GT.panes||{};const fresh=!GT.bench;if(fresh)GT.bench=glzRoll();
+  const P=$('#gtPick'),L=$('#gtPickL'),one=a=>a[Math.random()*a.length|0],rec=relRec();let sel=null,shown=0,raf=0,say=GT.scrap&&fresh?GLZ_SAY.scrap(GLZN[GT.scrap]):rec.met?one(GLZ_SAY.back):GLZ_SAY.first;if(!rec.met&&!GT.test){rec.met=1;relSave(rec)}
+  $('#gtPickH').textContent='The Glazier';$('#gtPickTxt').hidden=true;P.classList.remove('crate');
+  const box=glzEl('div','glzB'),pic=glzEl('div','gpic'),bub=glzEl('p','gsay'),bar=glzEl('div','gbar'),purse=glzEl('span','purse'),hues=glzEl('span','hues'),cards=glzEl('div','gcards'),sq=glzEl('div','gsq'),go=glzEl('button','go','Climb');go.type='button';
+  bub.setAttribute('aria-live','polite');pic.append(bub);bar.append(purse,hues);box.append(pic,bar,cards,sq);L.replaceChildren(box,go);
+  const talk=t=>{say=t;bub.textContent=t;bub.classList.remove('in');void bub.offsetWidth;bub.classList.add('in')},no=b=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('clink')};
+  const buy=(id,name,cost,line)=>{GT.glass-=cost;GT.panes[name]={id,st:'lit'};if(!glzBought(id)&&!GT.test){const o=relRec();o.win=glzRec('win').concat(id);relSave(o)}pnClink();sfx('assemble');sel=null;talk(line);paint(name)};
+  const coins=()=>{purse.replaceChildren(glzEl('i'),glzEl('b','',String(Math.round(shown))));purse.setAttribute('aria-label',Math.round(shown)+' glass')};
+  const count=()=>{const d=GT.glass-shown;if(P.hidden||!box.isConnected)return;if(Math.abs(d)<.5||reduce){shown=GT.glass;coins();return}shown+=Math.sign(d)*Math.max(.35,Math.abs(d)*.09);coins();raf=requestAnimationFrame(count)};
+  const paint=(lit)=>{const f=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.k;cancelAnimationFrame(raf);count();
+    hues.replaceChildren(...Object.keys(GLZN).map(c=>{const e=glzEl('i',(GT.hue||{})[c]?'on':'');e.style.setProperty('--pc',V2.C[c]);return e}));hues.setAttribute('aria-label','Colours you\u2019ve lit: '+(Object.keys(GLZN).filter(c=>(GT.hue||{})[c]).map(c=>GLZN[c]).join(', ')||'none'));
+    cards.replaceChildren(...GT.bench.map(B=>{const id=B.id,Q=PANES[id],can=!!(GT.hue||{})[Q.c],cost=glzCost(id),b=glzEl('button','gcard'+(can?' can':'')+(B.sold?' sold':'')+(sel===id?' sel':'')+(can&&GT.glass<cost&&!B.sold?' short':''));b.type='button';b.dataset.k=id;b.style.setProperty('--pc',V2.C[Q.c]);b.setAttribute('aria-pressed',String(sel===id));
+      const d=glzEl('span','gtx');d.append(glzEl('b','',Q.n),glzEl('small','',Q.lit),glzEl('u','',FEATS[Q.feat].n));const pr=glzEl('span','purse');pr.append(glzEl('i'),glzEl('b','',String(cost)));if(!B.sold)d.append(pr);
+      b.append(glzPort(id,can),d);if(B.sold){b.disabled=true;return b}
+      b.addEventListener('click',()=>{if(!can){talk(GLZ_SAY.hue(GLZN[Q.c]));no(b);return}if(GT.glass<cost){talk(GLZ_SAY.short);no(b);return}if(!GT.roster.some(r=>glzFree(r.name))){talk(GLZ_SAY.full);no(b);return}sel=sel===id?null:id;if(sel){sq.scrollIntoView({block:'nearest'});talk(GLZ_SAY.who);pnTone(1975.5,.5,.05)}paint()});return b}));
+    sq.replaceChildren(...GT.roster.map(r=>{const p=GT.panes[r.name],Q=p&&PANES[p.id],free=glzFree(r.name),mend=p&&p.st==='broken',b=glzEl('button','gsqb'+(Q?' '+p.st:' none')+(sel&&free?' ask':'')+(lit===r.name?' new':''));b.type='button';b.dataset.k='t'+r.name;b.style.setProperty('--pc',Q?PNC[Q.c][0]:'#0000');b.style.setProperty('--pd',Q?PNC[Q.c][2]:'#0000');if(sel)b.style.setProperty('--ac',V2.C[PANES[sel].c]);
+      const d=glzEl('span');d.append(glzEl('b','',r.name));d.append(glzEl('small','',Q?Q.n:r.hp+' health'));b.append(glzEl('i'),d);if(mend&&!sel){const pr=glzEl('span','purse');pr.append(glzEl('i'),glzEl('b','',String(glzCost(p.id))));b.append(pr);b.setAttribute('aria-label','Mend '+Q.n+' for '+r.name+', '+glzCost(p.id)+' glass')}
+      b.addEventListener('click',()=>{if(sel){if(!free){talk(GLZ_SAY.full);no(b);return}const id=sel,B=GT.bench.find(x=>x.id===id);B.sold=1;buy(id,r.name,glzCost(id),one(GLZ_SAY.sold));return}
+        if(mend){const c=glzCost(p.id);if(GT.glass<c){talk(GLZ_SAY.short);no(b);return}buy(p.id,r.name,c,GLZ_SAY.mend)}else if(p)no(b)});return b}));
+    if(f){const n=[...box.querySelectorAll('button')].find(x=>x.dataset.k===f&&!x.disabled)||(sel&&sq.querySelector('.ask'));if(n&&!coarse)n.focus({preventScroll:true})}};
+  go.addEventListener('click',()=>{cancelAnimationFrame(raf);P.classList.remove('glz');P.hidden=true;then()});
+  P.hidden=false;flowScreen(1);P.classList.add('glz');talk(say);paint();if(!coarse){const f=cards.querySelector('.can:not(.short)')||go;f.focus({preventScroll:true})}}
+const glzFree=n=>!GT.panes[n]||GT.panes[n].st==='broken';
+/* ---- the Great Window: everybody you've found, everybody he has a drawing of, and the gaps ---- */
+let WINSEL=null;
+function winShow(){const L=$('#winL'),ids=GLZ_ART,n=ids.filter(glzBought).length;if(!WINSEL||!PANES[WINSEL])WINSEL=ids.find(glzBought)||ids[0];
+  const w=glzEl('div','gwin'),t=glzEl('div','gwt');w.append(...ids.map(id=>{const lit=glzBought(id),dr=glzDrawn(id),b=glzEl('button',lit?'lit':dr?'drawn':'gap');b.type='button';b.setAttribute('aria-label',dr||lit?PANES[id].n:'Not found yet');b.setAttribute('aria-pressed',String(WINSEL===id));b.style.setProperty('--pc',V2.C[PANES[id].c]);b.append(glzPort(id,lit));b.addEventListener('click',()=>{WINSEL=id;const y=$('#relM .apanel').scrollTop;winShow();$('#relM .apanel').scrollTop=y;const f=$('#winL .gwin').children[ids.indexOf(id)];if(f)f.focus({preventScroll:true})});return b}));
+  const id=WINSEL,Q=PANES[id],lit=glzBought(id),dr=glzDrawn(id);t.style.setProperty('--pc',V2.C[Q.c]);if(dr||lit){t.append(glzEl('b','',Q.n),glzEl('u','',FEATS[Q.feat].n),glzEl('p','',Q.lit+'.'));if(!lit)t.append(glzEl('small','','The Glazier has the drawing. Buy it from him once and it stays here.'))}else t.append(glzEl('b','','Somebody\u2019s missing'),glzEl('p','',glzDeed(id)+'.'));
+  L.replaceChildren(w,t);$('#relN').textContent=`${n} of ${ids.length}`}
+// END V2:glazier
 // BEGIN V2:grip
 /* ==== SHOTS LEAVE THE BARREL ==== (sim: payload numbers only, no pictures) Runs last, after the Forge's own version.
    The Bell, Breacher and Guillotine fire from the muzzle you can see; so do the Acolyte's long gun and the Prior's cannon. */

@@ -27,7 +27,7 @@ function facTurn(a){if(!a||!a.gtSub||!a.alive)return false;a.gtSub=0;const L=tro
 
 /* ---- 2. the screens ---- */
 const FLOW={back:null,all:/(^#|&)unlock\b/.test(location.hash),last:0,cv:null,bk:''};
-function flowScreen(on,back){const P=$('#gtPick');P.classList.toggle('scr',!!on);FLOW.back=back||null;const b=$('#gtBackB');b.hidden=!back;if(on)flowBack();P.scrollTop=0}
+function flowScreen(on,back){const P=$('#gtPick');P.classList.remove('glz');P.classList.toggle('scr',!!on);FLOW.back=back||null;const b=$('#gtBackB');b.hidden=!back;if(on)flowBack();P.scrollTop=0}
 $('#gtBackB').addEventListener('click',()=>{const f=FLOW.back;if(f)f()});
 function flowStart(){const t=S.phase==='title'&&!$('#ov').hidden&&!ftCalm();flowDive(1);clearTimeout(FLOW.to);FLOW.to=setTimeout(flowFactions,t?1050:0)}
 function flowOut(){$('#gtPick').hidden=true;flowDive(0);const b=$('#goAscent');if(b)b.focus({preventScroll:true})}
