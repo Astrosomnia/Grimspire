@@ -6,6 +6,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · Claude · Reliquary tabs hold still (live)
+
+- **Jarred:** the new-enemy square pushed *Enemies* onto two lines and made the tabs jump. It now floats in the tab's top corner. Drawing only, GV stays 216.
+
+---
+
 ## 2026-12-26 · Claude · The Glazier starts with nobody (GV 216, live)
 
 - **Jarred:** "Is starting with 6 available tipping the hand too much? I'd rather start with 0, but be able to pay for one or two. It makes the moment more instructive and feels more narratively logical."
