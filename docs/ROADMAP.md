@@ -20,6 +20,7 @@ The 4-floor roguelike slice (design in [`ASCENT.md`](ASCENT.md), factions in [`A
 3. **Art fixes (ChatGPT):** K08-style tracery in the card lancet glass; a Prior glyph that reads as a cracked ring.
 
 **Next builds**
+- **Meet the Glazier after the first failed climb,** back on the Ark, rather than after floor 1 (Jarred, 26 Dec). Fine as it is for now.
 - **Best climb, per faction,** inside the Ascent's own menu, once the Ascent is balanced (Jarred, 25 Dec). Runs are still recorded, but not by faction yet.
 4. **Feats pay Forge:** named shots (three down in one action, ricochet kill, double drowning) get a banner and, once a floor, a Forge crate.
 5. **Bellwarden rework:** part HP without the 15-a-hit cap, spawn on the template's top role, Shock cancels only its gun.

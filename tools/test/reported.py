@@ -74,5 +74,17 @@ with G(w=1100,h=640,game=GAME) as g:
     r=js(g,BT+"""S.ctl=S.ctl||{};S.ctl[S.team]='c';const X=Math.round(t.x),T=S.turnN;let i=0;for(let y=sump-90;y<H;y++)for(let x=X-60;x<=X+60;x++)solid[y*W+x]=Math.abs(x-X)<22&&y<sump+WADE-2?0:1;
       Object.assign(t,{x:X,y:sump+6,vx:0,vy:0});enterWater(t);const w=!!t.wet;while(S.phase==='aim'&&S.turnN===T&&i++<60*44)simStep([0,0,0,0,[]]);return JSON.stringify([w,i/60|0,t.hp>0])""")
     say(r[0] and r[1]<32,'A CPU swimmer with no way out still takes its turn',r)
+    # ---- ChatGPT's playtest of GV 216 (26 Dec)
+    ST="Object.assign(GT_DEV,{tpl:null,oath:'marksman',seed:3,fight:'%s'});gtStartTest('climb',2);{let i=0;while(S.phase!=='aim'&&i++<6000)simStep([0,0,0,0,[]])}$('#gtIntro').hidden=true;const flat=()=>{let b=[1e9,0];for(let x=120;x<W-220;x+=6){let a=1e9,c=-1e9;for(let i=-20;i<=110;i+=5){const s=surf(x+i);a=Math.min(a,s);c=Math.max(c,s)}if(c<sump-40&&c-a<b[0])b=[c-a,x]}return b[1]},put=(t,x)=>{t.x=x;t.y=surf(x);t.vx=t.vy=0;t.air=t.skid=t.wet=t.knocked=false;t.down=0},F=troopers.filter(o=>o.team===GT.foe&&o.alive),x=flat();"
+    for k,who in(('hunt','F.find(o=>o.prior)'),('boss','F.find(o=>o.boss)'),('purge','F[0]')):
+        for both in(0,1):
+            r=js(g,ST%k+"const t=S.active,v=%s,both=%d;if('%s'==='purge'){F.forEach(o=>{if(o!==v)o.alive=false});GT.pend=[]}"%(who,both,k)+"""
+              crates.length=0;put(t,x);put(v,x+80);v.hp=3;v.gin=1;t.face=1;t.aim=0;selectWeapon('rail');S.armed=true;S.timer=TURN_SECS;tryFire();if(both){v.hp=0;for(const o of troopers)if(o.team===GT.me)o.hp=0}
+              let i=0;while(S.phase!=='over'&&i++<4000)simStep([0,0,0,0,[]]);const won=GT.roster.length>0;$('#end').hidden=true;GT.lift=null;return JSON.stringify([i<1500,won])""")
+            say(r==[True,not both],k+(': everybody dies on the last shot, and it is still a loss' if both else ': the killing Lancet shot ends the fight with shots to spare'),r)
+    r=js(g,ST%'purge'+"""const[p,q]=F;F.slice(2).forEach(o=>o.alive=false);[p,q].forEach((o,i)=>{o.gk='peon';o.gin=1;o.hp=50;put(o,x+i*60)});const M_=troopers.filter(o=>o.team===GT.me),t=M_[0];M_.forEach((o,i)=>{o.alive=i===0});put(t,x+(x>W/2?-300:300));
+      S.phase='event';S.events=[];const M=gtNavBuild();gtNavFrom(M,true);const mk=(p,e)=>Object.assign({p,target:t,x0:p.x,y0:p.y,run:GT_RUSH.seconds,d0:300,dist:300,climb:null,wall:false},e);
+      S.ev={k:'rush',M,t:0,at:0,i:0,st:'move',focus:p,wave:[mk(p,{}),mk(q,{leap:{x0:q.x,y0:q.y,x1:q.x+40,y1:q.y,u:0,dur:.6}})]};t.hp=0;let e=0;for(let i=0;i<1200&&S.phase!=='over';i++)try{simStep([0,0,0,0,[]])}catch(_){e++}$('#end').hidden=true;return JSON.stringify([e,S.phase])""")
+    say(r==[0,'over'],'The last trooper dies mid-rush: no frozen picture, just the loss',r)
     print(g.err[:3]);bad+=bool(g.err)
 sys.exit(1 if bad else 0)

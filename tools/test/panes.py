@@ -5,7 +5,7 @@ from gs import G
 bad = 0; out = sys.argv[1] if len(sys.argv) > 1 else None
 def say(ok, what, got=''):
     global bad; bad += not ok; print('PASS' if ok else 'FAIL', what, '' if ok else json.dumps(got)[:500])
-START = "(()=>{Object.assign(GT_DEV,{tpl:null,oath:null,seed:3});gtStartTest('climb',2);let i=0;while(S.phase!=='aim'&&i++<6000)simStep([0,0,0,0,[]]);$('#gtIntro').hidden=true})()"
+START = "(()=>{Object.assign(GT_DEV,{tpl:null,oath:null,seed:3});gtStartTest('climb',2);let i=0;while(S.phase!=='aim'&&i++<6000)simStep([0,0,0,0,[]]);$('#gtIntro').hidden=true;gtWon=()=>false})()"# the stage below has no Prior on it, which would otherwise be a won Hunt
 # a clean stage: the carrier on flat ground with one Peon where we want it, everybody else well away
 HELP = r"""window.T={
  who:id=>troopers.find(t=>t.pane&&t.pane.id===id),
@@ -105,15 +105,15 @@ with G(w=1280, h=720, hash='') as g:
     say(r == [True, ['ruby'], ['butcher', 'redhand'], 0, 2], 'nobody starts with one, the Glazier starts with no drawings, and finding somebody stays quiet until you have met him', r)
     r = js("S.rose[GT.me]=[6,6,1,1,1];GT.glass=0;GT.broke=0;glzBroke(GT.me,12);glzPay();return GT.glass")
     say(r == 8+12+2, 'broken glass pays in full, what is left pays half', r)
-    r = js("const bad=[];for(const h of [{},{ruby:1}])for(let i=0;i<60;i++){localStorage.removeItem('gs2-run');GT.newPane=[];GT.feats={};GT.hue={};GT.bench=null;GT.scrap=0;GT.glass=11;if(h.ruby){S.feat=null;roseFeat('close',300,200,GT.me)}glzShop(()=>{});const n=GT.bench.length,ok=document.querySelectorAll('.gcard.can:not(.short)').length;if(n<1||n>2||ok!==n||h.ruby&&GT.bench[0].id!=='butcher')bad.push([h,GT.bench])}return bad")
+    r = js("const bad=[];for(const h of [{},{ruby:1}])for(let i=0;i<60;i++){localStorage.removeItem('gs2-run');GT.newPane=[];GT.feats={};GT.hue={};GT.bench=null;GT.scrap=0;GT.glass=11;if(h.ruby){S.feat=null;roseFeat('close',300,200,GT.me)}(glzBench(),glzOpen)(()=>{});const n=GT.bench.length,ok=document.querySelectorAll('.gcard.can:not(.short)').length;if(n<1||n>2||ok!==n||h.ruby&&GT.bench[0].id!=='butcher')bad.push([h,GT.bench])}return bad")
     say(r == [], 'the first time you meet him: one or two people, all of whom you can have', r)
-    r = js("GT.bench=[{id:'butcher',sold:1}];for(const f of ['long','drown','amen','over']){S.feat=null;roseFeat(f,300,200,GT.me)}glzShop(()=>{});return [GT.bench.length,GT.bench[0].sold,new Set(GT.bench.map(b=>b.id)).size]")
+    r = js("GT.bench=[{id:'butcher',sold:1}];for(const f of ['long','drown','amen','over']){S.feat=null;roseFeat(f,300,200,GT.me)}(glzBench(),glzOpen)(()=>{});return [GT.bench.length,GT.bench[0].sold,new Set(GT.bench.map(b=>b.id)).size]")
     say(r == [4, 1, 4], 'whoever you find later in the climb joins the bench', r)
     r = js("const o=relRec();o.panes=Object.keys(PANES);relSave(o);const bad=[];for(let i=0;i<300;i++){GT.hue=i%3?{ruby:1}:{};GT.scrap=0;const B=glzRoll(),ids=B.map(b=>b.id);if(new Set(ids).size!==4||!ids.some(x=>GT.hue[PANES[x].c]&&!PANES[x].dear)||!ids.every(glzDrawn)||!ids.some(x=>!glzBought(x)))bad.push(ids)}return bad.length")
     say(r == 0, 'four different drawings, all his, at least one he can cut and one you have never had', r)
-    r = js("GT.hue={ruby:1};GT.scrap=0;GT.glass=20;GT.bench=[{id:'butcher',sold:0},{id:'ghost',sold:0}];let done=0;glzShop(()=>{done=1});const C=()=>[...document.querySelectorAll('.gcard')],Q=()=>[...document.querySelectorAll('.gsqb')],n=GT.roster[0].name;C()[1].click();const a=[document.querySelector('.gsay').textContent,GT.glass];C()[0].click();Q()[0].click();const b=[GT.glass,GT.panes[n],relRec().win,C()[0].disabled];GT.panes[n].st='broken';$('.gsqb').click();const c=GT.panes[n].st;Q()[0].click();return [a,b,c,GT.glass]")
+    r = js("GT.hue={ruby:1};GT.scrap=0;GT.glass=20;GT.bench=[{id:'butcher',sold:0},{id:'ghost',sold:0}];let done=0;(glzBench(),glzOpen)(()=>{done=1});const C=()=>[...document.querySelectorAll('.gcard')],Q=()=>[...document.querySelectorAll('.gsqb')],n=GT.roster[0].name;C()[1].click();const a=[document.querySelector('.gsay').textContent,GT.glass];C()[0].click();Q()[0].click();const b=[GT.glass,GT.panes[n],relRec().win,C()[0].disabled];GT.panes[n].st='broken';$('.gsqb').click();const c=GT.panes[n].st;Q()[0].click();return [a,b,c,GT.glass]")
     say(r[0][1] == 20 and r[1][0] == 12 and r[1][2] == ['butcher'] and r[1][3], "no blue, no Ghost. Buying the Butcher costs 8 and puts him in the Window", r)
-    r = js("const n=GT.roster[0].name;GT.panes[n].st='broken';GT.glass=9;glzShop(()=>{window.__d=1});document.querySelectorAll('.gsqb')[0].click();const a=[GT.panes[n].st,GT.glass];$('#gtPickL>button.go').click();return a.concat([window.__d,$('#gtPick').hidden])")
+    r = js("const n=GT.roster[0].name;GT.panes[n].st='broken';GT.glass=9;(glzBench(),glzOpen)(()=>{window.__d=1});document.querySelectorAll('.gsqb')[0].click();const a=[GT.panes[n].st,GT.glass];$('#gtPickL>button.go').click();return a.concat([window.__d,$('#gtPick').hidden])")
     say(r == ['lit', 1, 1, True], 'mending costs what the Pane cost', r)
     r = js("$('#gtPick').hidden=true;newGame('hot',7,Object.assign(mkCfg('hot',[0,1]),{mode:'hot',map:'open'}));let i=0;while(S.phase!=='aim'&&i++<4000)simStep([0,0,0,0,[]]);return [troopers.some(t=>t.pane),pnOn(),hasAmmo(WP.mortar)]")
     say(r == [False, False, True], 'Skirmish has none of it', r)

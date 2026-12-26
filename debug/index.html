@@ -1105,22 +1105,23 @@ body #gtPickL .cback canvas{width:88px;height:88px;image-rendering:pixelated;dis
 /* the Glazier's bench and the Great Window (glazier.js) */
 .port{display:block;aspect-ratio:132/361;background:url(assets/glass/portraits.webp) 0 100%/1200% 200% no-repeat;flex:none}
 .purse{display:inline-flex;align-items:center;gap:6px;color:#e8f4ff}
-.purse i{width:10px;height:14px;background:linear-gradient(135deg,#fff,#a9c4e6 45%,#5d7ba6);clip-path:polygon(38% 0,100% 22%,72% 100%,0 66%)}
+.purse i{width:13px;height:17px;background:var(--shard) 0 0/100% 100% no-repeat;image-rendering:pixelated}
 .purse b{font:700 15px/1 var(--rd)}
-#gtPick.glz .apanel{max-width:min(97vw,1120px)!important}
+#gtPick.glz .apanel{max-width:min(97vw,1120px)!important}@media (min-width:900px){#gtPick.glz .apanel{width:min(97vw,1120px)!important;box-sizing:border-box}}
 #gtPick.glz .ahead{padding-bottom:4px}
 body #gtPick.glz #gtPickL{display:block!important}
 .glzB{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-.gpic{position:relative;height:clamp(150px,24vh,220px);background:#07090f url(assets/glass/glazier.webp) 42% 28%/cover no-repeat;box-shadow:inset 0 0 0 2px #1b202b,inset 0 -50px 50px -20px #07090f,0 0 0 3px #04050a}
+.gpic{position:relative;height:clamp(150px,24vh,220px);background:#07090f url(assets/glass/glazier.webp) 42% 28%/cover no-repeat;border:12px solid transparent;border-image:var(--v2-panel) 96 64 64 64/48px 32px 32px 32px/16px 0 0 0 stretch;background-clip:padding-box;margin-top:14px}
 .gsay{position:absolute;left:47%;bottom:14px;max-width:46%;margin:0;padding:8px 12px;background:#e6e4de;color:#07090f;font:700 14px/1.3 var(--rd);box-shadow:0 0 0 3px #04050a}
 .gsay::before{content:'';position:absolute;left:-9px;top:10px;border:5px solid transparent;border-right-color:#e6e4de;border-left:0}
 .gsay.in{animation:gsay .22s steps(3)}@keyframes gsay{from{opacity:0;transform:translateY(5px)}}
-.gbar{display:flex;justify-content:space-between;align-items:center;min-height:26px}
-.gbar .purse i{width:17px;height:23px}.gbar .purse b{font:400 34px/.9 var(--gs)}
-.hues{display:flex;gap:5px}.hues i{width:12px;height:20px;background:#141924;box-shadow:0 0 0 2px #04050a,inset 0 0 0 1px #2a303e}
-.hues i.on{background:linear-gradient(160deg,#fff8,transparent 40%),var(--pc);box-shadow:0 0 0 2px #04050a,0 0 8px color-mix(in srgb,var(--pc) 45%,transparent)}
+.gbar{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;padding:4px 8px;border:8px solid transparent;border-image:var(--v2-plate) 28 fill/14px stretch;image-rendering:pixelated}
+/* what you brought, in heaps */
+.gheaps{display:flex;flex-wrap:wrap;gap:6px 10px;min-width:0}.gheap{display:grid;justify-items:center;align-content:end;gap:4px;min-width:92px}.gheap canvas{width:116px;height:84px;margin:-16px -12px 0;image-rendering:pixelated;display:block}
+.gheap>span{display:grid;justify-items:center;gap:1px}.gheap b{font:400 20px/.9 var(--gs);color:var(--pc,#c3cad6);white-space:nowrap}
+.gtot{display:grid;justify-items:end;gap:6px;flex:none}.gtot .purse{gap:8px}.gtot .purse i{width:39px;height:51px}.gtot .purse b{font:400 58px/.8 var(--gs)}.gtot small{display:grid;text-align:right;font:400 13px/1.3 var(--rd);color:#a3abba}
 .gcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-body #gtPickL .gcard{display:flex;gap:12px;align-items:stretch;text-align:left;padding:10px;border:0;background:#0b0e16;box-shadow:inset 0 0 0 2px #1b202b,0 0 0 3px #04050a;color:#e6e4de;cursor:pointer;min-width:0}
+body #gtPickL .gcard{display:flex;gap:12px;align-items:stretch;text-align:left;padding:6px 8px;border:8px solid transparent;border-image:var(--v2-plate) 28 fill/14px stretch;image-rendering:pixelated;background:none;box-shadow:none;color:#e6e4de;cursor:pointer;min-width:0}.gcard .port{image-rendering:auto}
 @media (min-width:600px){.gcards[data-n='1']{grid-template-columns:minmax(0,280px)}.gcards[data-n='2']{grid-template-columns:repeat(2,minmax(0,280px))}.gcards[data-n='3']{grid-template-columns:repeat(3,minmax(0,280px))}.gcards{justify-content:center}}
 .gcard .port{width:84px;align-self:center}
 .gtx{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
@@ -1129,23 +1130,23 @@ body #gtPickL .gcard{display:flex;gap:12px;align-items:stretch;text-align:left;p
 .gtx .purse{margin-top:auto}
 .gcard:not(.can) :is(.gtx>b,small,.purse){opacity:.5}.gcard.short .purse b{color:#ff8a7a}
 .gcard.can .port{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--pc) 40%,transparent))}
-body #gtPickL .gcard:is(:hover,:focus-visible):not(:disabled){box-shadow:inset 0 0 0 2px #59647a,0 0 0 3px #04050a;outline:none}
-body #gtPickL .gcard.gcard.sel:not(:disabled){box-shadow:inset 0 0 0 3px var(--pc),0 0 0 3px #04050a,0 0 26px color-mix(in srgb,var(--pc) 45%,transparent)}
+body #gtPickL .gcard:is(:hover,:focus-visible):not(:disabled){border-image-source:var(--v2-plateHi);outline:none}
+body #gtPickL .gcard.gcard.sel:not(:disabled){box-shadow:0 0 0 2px var(--pc),0 0 26px color-mix(in srgb,var(--pc) 45%,transparent)}
 .gcard.sold>*{opacity:.22;filter:grayscale(1)}
 :is(.gcard,.gsqb).no{animation:gno .3s steps(6)}@keyframes gno{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
 .gsq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-body #gtPickL .gsqb{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;text-align:left;border:0;background:#080a11;box-shadow:inset 0 0 0 2px #151a25,0 0 0 3px #04050a;color:#e6e4de;cursor:default}
+body #gtPickL .gsqb{display:flex;align-items:center;gap:10px;min-height:56px;padding:2px 6px;text-align:left;border:8px solid transparent;border-image:var(--v2-plate) 28 fill/14px stretch;image-rendering:pixelated;background:none;box-shadow:none;color:#e6e4de;cursor:default}
 .gsqb>i{flex:none;width:10px;height:20px;background:linear-gradient(var(--pc),var(--pc)) 0 0/5px 15px no-repeat,linear-gradient(var(--pc),var(--pc)) 5px 5px/5px 15px no-repeat}
 .gsqb.none>i{background:none;box-shadow:inset 0 0 0 1px #2a303e}.gsqb.dim>i{--pc:var(--pd)}.gsqb.lit>i{filter:drop-shadow(0 0 4px var(--pc))}.gsqb.broken>i{background:linear-gradient(#39404b,#39404b) 5px 15px/5px 5px no-repeat}
 .gsqb>span:not(.purse){min-width:0;flex:1}.gsqb b{display:block;font:700 14px/1.2 var(--rd)}.gsqb small{display:block;font:400 12px/1.25 var(--rd);color:#9aa0ab}
-body #gtPickL .gsqb:is(.ask,.broken){cursor:pointer}body #gtPickL .gsqb.ask{box-shadow:inset 0 0 0 2px var(--ac),0 0 0 3px #04050a;animation:gask .8s ease-in-out infinite alternate}@keyframes gask{to{background:color-mix(in srgb,var(--ac) 24%,#080a11)}}
+body #gtPickL .gsqb:is(.ask,.may,.broken){cursor:pointer}body #gtPickL .gsqb.ask{box-shadow:0 0 0 2px var(--ac);animation:gask .8s ease-in-out infinite alternate}@keyframes gask{to{box-shadow:0 0 0 2px var(--ac),0 0 20px color-mix(in srgb,var(--ac) 55%,transparent)}}
 body #gtPickL .gsqb:focus-visible{outline:2px solid #ffc23f;outline-offset:1px}
 .gsqb.new>i{animation:paneWoke 1.1s steps(9)}
 body #gtPick.glz #gtPickL>button.go{margin-top:12px;width:100%;position:sticky;bottom:0;z-index:2}
 @media (min-width:900px) and (max-height:820px){.gpic{height:118px;background-position:42% 24%}#gtPick.glz .ahead h2{font-size:64px}#gtPick.glz .apanel{padding-top:8px!important}.gcard .port{width:72px}.glzB{gap:8px}}
 @media (max-width:899px){.gcards[data-n='4'],.gsq{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
-@media (max-width:599px){.gcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gcards[data-n='1']{grid-template-columns:minmax(0,1fr)}.gpic{height:128px;background-position:34% 30%}.gsay{left:45%;max-width:50%;bottom:10px;font-size:13px;padding:7px 10px}body #gtPickL .gcard{padding:8px;gap:8px}.gcard .port{width:48px;align-self:flex-start}.gtx{gap:4px}.gtx>b{font-size:21px}.gtx small{font-size:12px;line-height:1.3}.gtx u{font-size:18px}.gbar .purse b{font-size:28px}body #gtPickL .gsqb{min-height:44px;padding:5px 8px}.glzB{gap:8px}}
-@media (max-height:480px) and (min-width:600px){.gsq{scroll-margin-bottom:62px}body #gtPick.glz #gtPickL>button.go{font-size:24px;min-height:0;padding-block:3px 6px;margin-top:8px}.gpic{height:58px;background-position:42% 24%}.gsay{bottom:9px}#gtPick.glz .ahead h2{font-size:28px}#gtPick.glz .apanel{padding-top:2px!important}.glzB{gap:7px}.gcards[data-n='4'],.gsq{grid-template-columns:repeat(4,minmax(0,1fr))}body #gtPickL .gcard{gap:8px;padding:7px}.gcard .port{width:42px;align-self:flex-start}.gtx>b{font-size:19px}.gtx small{font-size:11.5px;line-height:1.25}.gtx u{font-size:17px}.gtx{gap:3px}}
+@media (max-width:599px){.gcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gcards[data-n='1']{grid-template-columns:minmax(0,1fr)}.gpic{height:140px;background-size:470px auto;background-position:-95px -32px}.gsay{left:45%;max-width:50%;bottom:10px;font-size:13px;padding:7px 10px}body #gtPickL .gcard{padding:8px;gap:8px}.gcard .port{width:48px;align-self:flex-start}.gtx{gap:4px}.gtx>b{font-size:21px}.gtx small{font-size:12px;line-height:1.3}.gtx u{font-size:18px}.gheap{min-width:58px;gap:2px}.gheap canvas{width:87px;height:63px;margin:-18px -14px 0}.gheap b{font-size:17px}.gheaps{gap:4px 6px}.gbar{flex-direction:column;align-items:stretch;gap:8px;padding:4px 4px 2px}.gheaps{justify-content:space-evenly}.gtot{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--v2-rule) left top/48px 8px repeat-x;padding-top:11px}.gtot small{display:flex;gap:10px;font-size:13px}.gtot .purse{gap:5px}.gtot .purse i{width:26px;height:34px}.gtot .purse b{font-size:42px}.gpic .gsay{bottom:18px;right:10px;left:auto;max-width:47%}.gpic .gsay::before{display:none}body #gtPickL .gsqb{min-height:44px;padding:5px 8px}.glzB{gap:8px}}
+@media (max-height:480px) and (min-width:600px){.gsq{scroll-margin-bottom:62px}body #gtPick.glz #gtPickL>button.go{font-size:24px;min-height:0;padding-block:3px 6px;margin-top:8px}.gheap{display:flex;align-items:center;min-width:0}.gheap canvas{width:58px;height:42px;margin:-10px -8px -2px}.gheap b{font-size:16px}.gheaps{gap:2px 8px}.gbar{padding:0 4px}.gtot small{display:none}.gtot .purse i{width:20px;height:26px}.gtot .purse b{font-size:32px}.gpic{margin-top:4px;height:58px;background-position:42% 24%}.gsay{bottom:9px}#gtPick.glz .ahead h2{font-size:28px}#gtPick.glz .apanel{padding-top:2px!important}.glzB{gap:7px}.gcards[data-n='4'],.gsq{grid-template-columns:repeat(4,minmax(0,1fr))}body #gtPickL .gcard{gap:8px;padding:7px}.gcard .port{width:42px;align-self:flex-start}.gtx>b{font-size:19px}.gtx small{font-size:11.5px;line-height:1.25}.gtx u{font-size:17px}.gtx{gap:3px}}
 #winL[hidden]{display:none}
 .gwin{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;padding:14px;background:#05070c;box-shadow:inset 0 0 0 3px #1b202b,inset 0 0 0 6px #04050a}
 .gwin button{padding:0;border:0;background:none;cursor:pointer;min-width:0}.gwin .port{width:100%}
@@ -1156,7 +1157,61 @@ body #gtPick.glz #gtPickL>button.go{margin-top:12px;width:100%;position:sticky;b
 @media (max-width:759px){.gwin{grid-template-columns:repeat(6,minmax(0,1fr));padding:12px 10px}}
 #relFound.pane{box-shadow:0 0 0 2px var(--pc),0 0 0 5px #07090f,0 0 44px color-mix(in srgb,var(--pc) 30%,transparent)}#relFound.pane b{color:#e6e4de}#relFound.pane .port{width:46px}
 @media (prefers-reduced-motion:reduce){.gsay.in,.gsqb.ask,.gsqb.new>i,:is(.gcard,.gsqb).no{animation:none}}
+
+/* wide: him on the left, what's for sale on the right, your glass and your squad across the bottom. All of it has to fit a 768 laptop with four on the bench */
+@media (min-width:900px) and (min-height:560px){#gtPick.glz .glzB{grid-template:"pic cards" minmax(0,1fr) "bar bar" auto "sq sq" auto/minmax(0,1.05fr) minmax(0,1fr);gap:10px 14px}#gtPick.glz .gpic{grid-area:pic;height:auto;min-height:270px;margin-top:0;background-position:47% 26%}.gsay{bottom:18px;font-size:15px}
+  #gtPick.glz .gbar{grid-area:bar}#gtPick.glz .gheaps{flex-wrap:nowrap;gap:6px 14px}#gtPick.glz .gsq{grid-area:sq}#gtPick.glz .gcards.gcards.gcards{grid-area:cards;grid-template-columns:repeat(2,minmax(0,1fr));align-content:stretch;margin-top:0}
+  #gtPick.glz .gcard .port{width:62px}#gtPick.glz .gcards:is([data-n='1'],[data-n='2']) .port{width:96px}#gtPick.glz .gcards[data-n='1'] .gcard{grid-column:1/3}#gtPick.glz .ahead h2{font-size:64px}#gtPick.glz .apanel{padding-top:6px!important}.gtot{grid-auto-flow:column;align-items:center;gap:14px}.gtot small{order:-1}}
+@media (min-width:900px) and (min-height:560px) and (max-height:820px){#gtPick.glz .gcard .port{width:52px}#gtPick.glz .ahead h2{font-size:54px}body #gtPick.glz #gtPickL>button.go{padding-block:3px 7px;margin-top:9px}}
+@media (min-width:900px) and (min-height:560px) and (max-height:730px){#gtPick.glz .gcard .port{width:40px}#gtPick.glz .gcards:is([data-n='1'],[data-n='2']) .port{width:78px}#gtPick.glz .glzB{gap:7px 12px}#gtPick.glz .ahead h2{font-size:43px}#gtPick.glz .gpic{min-height:220px}#gtPick.glz .gheap canvas{width:87px;height:63px}body #gtPick.glz #gtPickL>button.go{font-size:30px;padding-block:3px 6px;margin-top:8px}body #gtPickL .gsqb{min-height:44px}#gtPick.glz .gtx{gap:3px}}
+.gheaps.many .gheap{min-width:58px}.gheaps.many canvas{width:87px;height:63px;margin:-10px -12px 0}.gheaps.many b{font-size:18px}
+@media (max-width:599px){.gheaps.many .gheap{width:19%;min-width:0}.gheaps.many canvas{width:70px;height:50px;margin:-12px -8px 0}.gheaps.many b{font-size:15px;white-space:normal;text-align:center}.gheaps.many{gap:4px 1%}}
+@media (max-height:480px) and (min-width:600px){.gpic{border:0;box-shadow:inset 0 0 0 2px #1b202b,0 0 0 3px #04050a}.gheaps.many canvas{width:44px;height:32px;margin:-6px -6px -2px}.gheaps.many b{font-size:15px}}
 /* END V2CSS:glazier */
+/* BEGIN V2CSS:tale */
+/* the tale: a few lines over the clouds and the rain (tale.js) */
+#tale{z-index:9;background:#04050a;padding:24px;overflow:hidden auto;cursor:pointer;transition:opacity .55s}#tale[hidden]{display:none}
+#tale.out{opacity:0;pointer-events:none}
+#tale>:is(.tsky,.troom,canvas){position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#tale .tsky{inset:-12% -20%;width:140%;height:124%;background:url(assets/bg/clouds.webp) 30% 20%/cover no-repeat;filter:grayscale(1) brightness(.8);opacity:.3;animation:tsky 70s linear infinite alternate;transition:opacity 2.4s}
+@keyframes tsky{to{transform:translateX(9%)}}
+#tale .troom{background:url(assets/glass/glazier.webp) 45% 40%/cover no-repeat;opacity:0;transition:opacity 2.4s;-webkit-mask:radial-gradient(ellipse at 50% 46%,#000 20%,transparent 78%);mask:radial-gradient(ellipse at 50% 46%,#000 20%,transparent 78%)}
+#tale.lamp .troom{opacity:.24}#tale.lamp .tsky{opacity:.12}
+#tale canvas{image-rendering:pixelated}
+#tale .tbox{position:relative;display:grid;gap:clamp(26px,5vh,48px);justify-items:center;width:min(100%,680px);text-align:center}
+#taleL{display:grid;gap:clamp(16px,3vh,28px)}
+#taleL p{margin:0;font:400 clamp(19px,1.1vw + 13px,27px)/1.5 var(--rd);color:#e6e4de;opacity:0;transition:opacity 1.3s;text-wrap:balance;text-shadow:0 0 14px #04050a,0 0 4px #04050a}
+#taleL p.in{opacity:1}#taleL p.in.was{opacity:.5}#taleL b{font-weight:700}
+#tale .go{text-align:center;min-width:min(280px,80vw);opacity:0;visibility:hidden;transition:opacity .8s .9s}#tale.done .go{opacity:1;visibility:visible}#tale.one .go{display:none}
+@media (min-width:2000px) and (min-height:1250px){#tale .tbox{zoom:1.5}}
+@media (max-height:480px){#tale{padding:12px 24px}#taleL{gap:8px}#taleL p{font-size:16px;line-height:1.35}#tale .tbox{gap:10px;width:min(100%,760px)}#tale .go{font-size:24px;min-height:0;padding-block:3px 6px}}
+
+/* the end of a climb: who, then the Window, then the numbers */
+#relM{z-index:8}/* it opens from here too */
+#end:not(.climb) :is(#eTale,#eWho,#eWin,#eSee),#end [hidden]{display:none!important}
+#end.climb.art .eart.eart{height:clamp(170px,34vh,400px);margin-top:4px}
+#end.climb .ekick{margin-bottom:2px}#end.climb .result{margin:8px 0 0;font-weight:400;font-size:15px;color:#a3abba}
+#eTale{display:grid;gap:3px;margin:8px 0 18px;text-align:center}#eTale p{margin:0;font:600 clamp(16px,1.2vw + 8px,20px)/1.4 var(--rd);color:#e6e4de;text-wrap:balance}
+#end.climb.reveal :is(#eTale p,.ewho,.ewh,.ewn){animation:efade .9s calc(.7s + var(--i)*.16s) backwards}@keyframes efade{from{opacity:0}}
+#eWho{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+.ewho{display:flex;align-items:center;gap:10px;min-width:0;min-height:74px;padding:3px 6px;border:8px solid transparent;border-image:var(--v2-plate) 28 fill/14px stretch;image-rendering:pixelated;box-sizing:border-box}
+.ewho .port{width:25px;image-rendering:auto}.ewho.gone .port.lit{filter:saturate(.55) brightness(.75)}.ewho span{min-width:0;display:grid;gap:2px}
+.ewho b{font:400 25px/.95 var(--gs);color:#f4efe2}.ewho.gone b{color:#a3abba}.ewho small{font:400 13px/1.2 var(--rd);color:#a3abba}.ewho u{text-decoration:none;font:600 13px/1.2 var(--rd);color:var(--pc)}
+#eWin{width:100%;margin-top:12px}.ewh{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 6px}.ewh b{font:400 25px/1 var(--gs);color:#f4efe2}.ewh span,.ewn{font:400 14px/1.3 var(--rd);color:#a3abba}.ewn{margin:7px 2px 0;text-align:center;text-wrap:balance}
+#eWin .gwin{grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;padding:10px 12px;justify-items:center}#eWin .gwin>span{position:relative;width:100%;max-width:42px}#eWin .port{width:100%}
+#eWin .set{position:absolute;inset:0}#end.climb.reveal .set{animation:eset 1.5s calc(1.1s + var(--i)*.16s) cubic-bezier(.2,.8,.3,1) backwards}
+@keyframes eset{0%{opacity:0;transform:translateY(-34px) scale(1.5);filter:brightness(2.4) drop-shadow(0 0 22px var(--pc))}55%{opacity:1;transform:none;filter:brightness(2) drop-shadow(0 0 22px var(--pc))}}
+#end.climb .ehi{margin-top:12px}#end.climb .ehi div{padding-block:4px}#end.climb .ehi b{font-size:30px}
+#end.climb .btns .go{display:grid;align-content:center;justify-items:center}#end.climb .btns.three{max-width:760px;grid-template-columns:1.5fr 1fr 1fr}
+@media (max-width:700px){#end.climb.art .eart.eart{height:min(25vh,220px)}#eWho{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ewho{min-height:62px;padding:0 3px}.ewho .port{width:19px}.ewho b{font-size:22px}#eTale{margin:6px 0 12px}#eWin .gwin{padding:8px;gap:3px}#end.climb .btns.btns{position:sticky;bottom:-20px;z-index:3;gap:5px;margin-top:10px;padding:8px 0 max(6px,env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#04050a 12px)}#end.climb .btns.three{grid-template-columns:1.35fr .95fr 1.1fr}#end.climb .btns.three .go{font-size:21px;padding-inline:0;min-height:52px}#end.climb .ehi div{padding:4px 2px}#end.climb .ehi b{font-size:23px}#end.climb .ehi small{font-size:12px}#end.climb .ehi.ehi{grid-template-columns:repeat(4,minmax(0,1fr))}#end.climb.art .eart.eart{height:min(21vh,190px)}}
+@media (max-height:480px){#end.climb.art .eart.eart{height:24vh}}
+#eNote{margin:0;text-align:center;font:400 14px/1.35 var(--rd);color:#a3abba}#end:not(.climb) #eNote{display:none}
+@media (min-width:900px){#end.climb .card{max-width:1080px}#eMid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;width:100%;align-items:end}#end.climb #eWho{grid-template-columns:repeat(2,minmax(0,1fr))}#eWin{margin-top:0}#end.climb.art .eart.eart{height:clamp(170px,31vh,420px)}}
+@media (min-width:900px) and (max-height:820px){#end.climb.art .eart.eart{height:25vh}#end.climb .ekick{font-size:86px!important}#eTale{margin:6px 0 12px}#end.climb .btns{margin-top:10px}}
+@media (min-width:900px) and (max-height:700px){#end.climb.art .eart.eart{height:18vh;min-height:0}#end.climb .ekick{font-size:64px!important}#end.climb .ehi b{font-size:24px}#eTale{margin:4px 0 8px}#end.climb .ehi{margin-top:6px}}
+@media (min-width:2000px) and (min-height:1250px){#end.climb.art .eart.eart{height:19vh}}
+@media (prefers-reduced-motion:reduce){#tale .tsky,#end.climb.reveal :is(#eTale p,.ewho,.ewh,.ewn,.set){animation:none}#tale,#tale *{transition:none!important}}
+/* END V2CSS:tale */
 /* BEGIN V2CSS:panes */
 /* the Pane button (panes.js): same iron chip as Consecrate */
 #paneB{position:fixed;left:0;top:0;z-index:5;display:flex;align-items:center;gap:9px;min-height:44px;max-width:min(300px,calc(100vw - 20px));padding:1px 9px 1px 7px;border:6px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;color:#e6e4de;font:600 13px/1.25 var(--rd,'Chakra Petch',monospace);text-align:left;text-shadow:1px 1px 0 #04050a;cursor:default}
@@ -1234,6 +1289,8 @@ html.mono:not(.punched) #rose .rnode::before{content:'';position:absolute;left:3
 html.mono #rose .rptr{border-color:#e6e4de}
 /* the punched plates (punch.js) are iron already, and what's punched through them is the weapon's own colour: they only lose the blue */
 html.mono.punched .ag2 .tile[aria-pressed="true"]{border-color:#e6e4de}
+/* the road you've picked is a pale plate: what it pays has to go dark with it */
+html.mono #gtPickL .gtroads .road[aria-pressed="true"] small{color:#07090f!important}
 /* END V2CSS:mono */
 
 
@@ -1465,10 +1522,13 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
     <div class="eart" id="eArt" role="img" aria-label=""></div>
     <p class="ekick" id="eKick">Victory</p>
     <h2 class="result" id="eTitle"></h2>
+    <div id="eTale"></div><div id="eMid"><div id="eWho"></div><div id="eWin"></div></div>
     <div class="ehi" id="eHi"></div>
+    <p id="eNote"></p>
     <table class="etab" id="eTab"></table>
     <div class="btns">
       <button class="go" id="eAgain" type="button">Fight again</button>
+      <button class="go alt" id="eSee" type="button">The Window</button>
       <button class="go alt" id="eQuit" type="button">Back to title</button>
     </div>
   </div>
@@ -1524,6 +1584,12 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
   </div>
 </div>
 <!-- END V2HTML:run -->
+<!-- BEGIN V2HTML:tale -->
+<div class="modal" id="tale" role="dialog" aria-modal="true" hidden>
+  <div class="tsky" aria-hidden="true"></div><div class="troom" aria-hidden="true"></div><canvas id="taleR" aria-hidden="true"></canvas>
+  <div class="tbox"><div id="taleL" aria-live="polite"></div><button class="go" id="taleGo" type="button">Go below</button></div>
+</div>
+<!-- END V2HTML:tale -->
 
 
 <!-- BEGIN V2HTML:light -->
@@ -4455,6 +4521,12 @@ function winCheck(){if(NS.labTestOn||S.train||S.esc)return false;const g=aliveGr
     }
     if(mine&&L.type==='boss'&&!troopers.some(t=>t.boss&&t.alive)){gameOver(S.ally[GT.me]);return true}/* (20 Dec, Jarred) the Bellwarden down is the win; its escorts don't matter */
     if(GT.pend.length&&g.size===1&&mine){gtCallIn();return false}}if(g.size<=1){gameOver(g.size?[...g][0]:-1);return true}return false}
+/* (26 Dec, from ChatGPT's playtest) the floor is won and only the clock doesn't know it: no more spare Lancet shots into the sky.
+   Hunt, Purge and the Bellwarden. The last kill plays out, then the turn ends itself. A crate still on the field keeps the retreat, so you can go and get it */
+function gtWon(){if(!(S.cfg&&S.cfg.gaunt&&GT)||S.esc||S.train||S.prep||NS.labTestOn)return false;const L=gtL(),up=f=>troopers.some(t=>t.alive&&t.hp>0&&f(t));if(!L||!up(t=>t.team===GT.me))return false;
+  return L.type==='hunt'?!up(t=>t.prior):L.type==='boss'?!up(t=>t.boss):L.type==='purge'?!GT.pend.length&&!up(t=>t.team===GT.foe):false}
+function gtWonTick(){if(S.phase!=='aim'||S.ars||S.saw||S.mini||S.drone||S.pod||S.cherub||S.moth||S.hook||S.cut||S.jet&&!S.jet.parked||!settled()||S.deathCd>0||!gtWon())return;
+  S.shots=0;S.second=false;S.charging=false;S.charge=0;S.fired=S.locked=true;S.phase='resolve';updWeapUI()}
 function nextSide(f){const o=S.order,n=o.length,i=o.indexOf(f);for(let k=1;k<=n;k++){const g=o[(i+k+n)%n];if(troopers.some(t=>t.alive&&t.team===g))return g}return f}
 function nextTurn(){
   if(S.prep){gtIntro();return}
@@ -4521,7 +4593,7 @@ function gameOver(w){
   statTurnEnd();
   S.phase='over';setMusicMode('title');
   const win=w<0?[]:S.order.filter(f=>(S.ally?S.ally[f]:f)===w),pov=endPov(),mine=pov>=0&&S.order.includes(pov),won=mine&&win.includes(pov);
-  const E=$('#end'),col=win.length?TEAM[win[0]].col:BONE;E.style.setProperty('--ec',col);E.classList.toggle('lost',mine&&!won);
+  const E=$('#end'),col=win.length?TEAM[win[0]].col:BONE;E.classList.remove('climb');E.style.setProperty('--ec',col);E.classList.toggle('lost',mine&&!won);
   $('#eKick').textContent=!win.length?'Stalemate':mine?(won?'Victory':'Defeat'):'Victory';
   {const the=(n,cap)=>/^The /.test(n)?(cap?n:'t'+n.slice(1)):(cap?'The ':'the ')+n,nm=win.map(f=>TEAM[f].name);
     $('#eTitle').textContent=!win.length?'Nobody holds the spire. The sump takes everyone.':nm.length>1?`${the(nm[0],1)} and ${the(nm[1])} hold the spire.`:`${the(nm[0],1)} holds the spire.`}
@@ -4548,7 +4620,7 @@ function gameOver(w){
 }
 $('#eAgain').addEventListener('click',()=>{initAudio();if(S.mode==='online'){if(NET.code)BE.rematch(NET.code).catch(e=>alertMsg(e.message))}else if(S.cfg&&S.cfg.gaunt)flowAgain();else newGame(S.mode,undefined,S.cfg)});
 $('#eQuit').addEventListener('click',()=>quitToTitle());
-function quitToTitle(){cuClear();$('#gtPick').hidden=true;clearTimeout(gtPickTO);clearTimeout(FLOW.to);flowDive(0);/* (25 Dec) come back up out of the spire: leaving a climb used to land on a black title */$('#gtIntro').hidden=true;if(GT)GT.lift=null;$('#gtSquad').hidden=true;$('#gtKneel').hidden=true;gtKB='';document.querySelectorAll('.endEdge').forEach(e=>e.remove());$('#end').classList.remove('reveal');if(S.mode==='online')netLeave();S.phase='title';setMusicMode('title');S.paused=false;$('#pause').hidden=true;$('#end').hidden=true;$('#result').hidden=true;
+function quitToTitle(){cuClear();taleStop();$('#gtPick').hidden=true;clearTimeout(gtPickTO);clearTimeout(FLOW.to);flowDive(0);/* (25 Dec) come back up out of the spire: leaving a climb used to land on a black title */$('#gtIntro').hidden=true;if(GT)GT.lift=null;$('#gtSquad').hidden=true;$('#gtKneel').hidden=true;gtKB='';document.querySelectorAll('.endEdge').forEach(e=>e.remove());$('#end').classList.remove('reveal');if(S.mode==='online')netLeave();S.phase='title';setMusicMode('title');S.paused=false;$('#pause').hidden=true;$('#end').hidden=true;$('#result').hidden=true;
   $('#goRematch').hidden=true;$('#goCpu').firstChild.textContent='Skirmish';
   $('#ov').hidden=false;document.body.classList.add('intitle')}
 /* (23 Nov, Jarred) sudden death gets its own title card the first time the sump rises; the next turn's banner carries a
@@ -4795,7 +4867,7 @@ let corpses=[],zones=[],sentries=[];
 const FALLOUT={dmg:8,tick:3,turns:10},RAD=[150,255,60];
 const LAST=[['kneel',.3],['stagger',.25],['salute',.2],['martyr',.25]];
 const gtDeathDelay=t=>t.gk&&!t.boss?.28:2.9;
-function killTrooper(t){if(labSave(t))return;t.alive=false;pnDeath(t);t.rope=null;deathCam(t.x,t.y,t.gk&&!t.boss?.35:DEATH_LINGER);if(S.cfg&&S.cfg.gaunt&&GT)gtEmit('death',{t});cuDeath(t);
+function killTrooper(t){if(labSave(t))return;t.alive=false;if(S.cfg&&S.cfg.gaunt&&GT)t.fellN=GT.fellN=(GT.fellN||0)+1;pnDeath(t);t.rope=null;deathCam(t.x,t.y,t.gk&&!t.boss?.35:DEATH_LINGER);if(S.cfg&&S.cfg.gaunt&&GT)gtEmit('death',{t});cuDeath(t);
   /* (20 Dec, Jarred) the Risen leave no body and no grave: they come apart into motes (graves may get a rebirth use later) */
   if(t.gk||t.warden)foeDown(t);
   if(t.warden){wardenDown(t);return}
@@ -7131,7 +7203,7 @@ function gtPeonMove(a,dt){const p=a.p,R=GT_RUSH;p.moving=false;
     L.u=Math.min(1,L.u+dt/L.dur);[p.x,p.y]=gtLeapAt(L,L.u);p.anim+=dt*8;p.moving=true;if(L.u>=1){p.x=L.x1;p.y=L.y1;p.sq=.4;a.leap=null;p.gtClimb=p.gtLeap=0;puff(p.x,p.y);sfx('step')}return true}
   if(p.air)return p.alive;
   if(a.run<=0||gtPeonHeld(p))return false;
-  a.run-=dt;const t=a.target=a.target.alive&&a.target.hp>0?a.target:gtPrey(p);if(!t)return false;
+  a.run-=dt;const t=a.target=a.target&&a.target.alive&&a.target.hp>0?a.target:gtPrey(p);if(!t)return false;
   if(a.tuck&&risenTucked(a,t))return true;const spd=R.speed*(a.sp||1);
   if(gtInReach(p,t))return false;
   const M=S.ev.M,n=p.gtFrost?null:gtNavAt(M,p);
@@ -7335,7 +7407,7 @@ function gtArsBuild(root){if(!(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me))return;co
     const b=document.createElement('b');b.textContent=n+(t?' · '+t:'');b.style.cssText=`display:block;color:${c};letter-spacing:.06em`;const sp=document.createElement('span');sp.textContent=d;r.append(b,sp);ul.append(r)}
   sec.append(ul);root.append(sec)}
 function gtOver(w){statTurnEnd();cuClear();S.phase='over';const st=S.stats||{};GT.kills+=(st.kills||[])[GT.me]||0;
-  const dead=troopers.filter(t=>t.team===GT.me&&!t.alive).map(t=>t.name);GT.fallen.push(...dead);GT.lost+=dead.length;
+  const dead=troopers.filter(t=>t.team===GT.me&&!t.alive).sort((a,b)=>(a.fellN||0)-(b.fellN||0)).map(t=>t.name);GT.fell=(GT.fell||[]).concat(dead.map(n=>{const P=(GT.panes||{})[n];return{n,f:GT.floor,id:P?P.id:'',st:P?P.st:''}}));GT.fallen.push(...dead);GT.lost+=dead.length;
   GT.roster=troopers.filter(t=>t.team===GT.me&&t.alive).map(t=>({name:t.name,hp:t.hp}));if(typeof v2Over==='function')v2Over(dead,w>=0&&w===S.ally[GT.me]);
   GT.inv={};for(const w of ARS)if(w.ammo>=0&&!GT_KIT[w.id]&&(S.ammo[GT.me][w.id]||0)>(w.id==='cutter'?CUTMIN:0))GT.inv[w.id]=S.ammo[GT.me][w.id];
   runOver(w===S.ally[GT.me]);if(w<0||w!==S.ally[GT.me]||!GT.roster.length){gtEnd(false);return}
@@ -7887,13 +7959,11 @@ function gtEnd(won){setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#
   {const src=endArt(GT.me+(won?'-win':'-loss')),a=$('#eArt');a.classList.toggle('on',!!src);E.classList.toggle('art',!!src);a.style.backgroundImage=src?`url("${src}")`:''}
   const cell=(k,v,sub)=>{const d=document.createElement('div'),a=document.createElement('small'),b=document.createElement('b');a.textContent=k;b.textContent=v;d.append(a,b);
     if(sub){const e=document.createElement('i');e.textContent=sub;d.append(e)}return d};
-  $('#eHi').replaceChildren(cell('Run time',fmtDur(time-GT.t0)),cell('Floors cleared',(won?GT_STAGES:GT.floor-1)+' / '+GT_STAGES),cell('Risen downed',String(GT.kills)),cell('Crates opened',String(GT.found)),
-    cell('Troopers left',GT.roster.length+' / 4',GT.lost?GT.lost+' fell':'none fell'),...(GT.picks.length?[cell('Picks',String(GT.picks.length),GT.picks.join(' · '))]:[]));
-  {const o=relRec(),L=[...(GT.newFac||[]).map(k=>TEAM[k].name+' will climb with you now'),...(GT.newRel||[]).map(k=>RELICS[k].n+' joins the Reliquary'),...(glzMet()?GT.newPane||[]:[]).map(k=>'The Glazier can cut '+PANES[k].n)];if(!L.length){const left=Object.values(RELICS).filter(r=>!r.open&&!(o.relics||[]).includes(r.id)&&r.deed),id=Object.keys(RELICS).find(k=>!relOpen(k));if(id)L.push('Still to earn: '+RELICS[id].n+'. '+RELICS[id].deed+'.')}
-    $('#eHi').append(cell((GT.newFac||[]).length+(GT.newRel||[]).length?'Earned':'Reliquary',Object.keys(RELICS).filter(relOpen).length+' / '+Object.keys(RELICS).length,L.join(' · ')))}
+  {const N=(GT.newRel||[]).map(k=>RELICS[k].n),id=Object.keys(RELICS).find(k=>!relOpen(k));$('#eHi').replaceChildren(cell('Run time',fmtDur(time-GT.t0)),cell('Risen downed',String(GT.kills)),cell('Crates',String(GT.found)),cell('Relics',Object.keys(RELICS).filter(relOpen).length+' / '+Object.keys(RELICS).length));
+    $('#eNote').textContent=N.length?`New Relic${N.length>1?'s':''}: ${N.join(', ')}`:id?`Relic still to earn: ${RELICS[id].n}. ${RELICS[id].deed}.`:''}
   $('#eTab').replaceChildren();$('#eAgain').textContent='Climb again';
   $('#ov').hidden=true;$('#pause').hidden=true;E.hidden=false;document.body.classList.add('intitle');closeArsenal();
-  E.classList.remove('reveal');void E.offsetWidth;E.classList.add('reveal');$('#eAgain').focus()}
+  taleEnd(won);E.classList.remove('reveal');void E.offsetWidth;E.classList.add('reveal');$('#eAgain').focus({preventScroll:true});E.scrollTop=0}
 $('#tgAsc').addEventListener('click',()=>{initAudio();gtStart()});
 window.__GT=()=>GT;window.__GTX={rigSheet:(c,figs,layer)=>{const keep=ctx;ctx=c.getContext('2d');try{for(const f of figs){rigLoad(f.gk);rigDraw(f,f.gk,layer||'body')}}finally{ctx=keep}},rigReady:r=>!!(rigLoad(r)||{}).ready,get scale(){return scale},get cw(){return cw},get ch(){return ch},detonate,gtCrate,gtReward,mask:(x0,y0,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=x0+x,Y=y0+y,on=X>=0&&X<W&&Y>=0&&Y<H&&isSolid(X,Y),i=(y*w+x)*4;im.data[i]=on?200:20;im.data[i+1]=on?190:30;im.data[i+2]=on?170:60;im.data[i+3]=255}g.putImageData(im,0,0);for(const t of troopers)if(t.alive){g.fillStyle=t.team===GT.me?'#0f0':'#f33';g.fillRect(t.x-x0-3,t.y-y0-BH,6,BH)}return c.toDataURL()},gtShockAt,gtBurnTick,gtEffectAt,gtRuin,gtSolidN,gtShellPre,explode,get GT_SHOT(){return GT_SHOT},set GT_SHOT(v){GT_SHOT=v},roof:o=>{for(let dy=BH+2;dy<120;dy+=2)if(isSolid(o.x,o.y-dy))return dy;return 0},hurt,gtModOffer};window.__TPL=()=>{const T=NS.tpl;return T&&T.kind==="room"?{base:T.base,start:T.start,x:[T.x0,T.x1],R:T.rooms.map(r=>{const a=T.base-(r.f+1)*T.fh+T.sl,b=T.base-r.f*T.fh+2;return[r.f,Math.round(r.x0),Math.round(r.x1),tplStands(r.x0+8,r.x1-8,a,b,false).length]}),probe:(()=>{const o=[];for(let x=T.x0+30;x<T.x1;x+=60){let y=T.base-T.fh+T.sl;while(y<T.base+20&&!isSolid(x,y+1))y++;o.push([x,y,bodyClear(x,y)?1:0])}return o})()}:T};window.__GTF=()=>gtFloor();window.__GTRAIL=(x,y,dx,dy)=>gtRail(S.active,x,y,dx,dy);window.__GTD=GT_DOCS;window.__GTLIFT=()=>{try{gtLiftDraw(scale);return GT.lift?"running":"done"}catch(e){return e.message}};// for tools/test
 // the Warden's circle, a halo on the Warden, and the run line at the top
@@ -7935,7 +8005,7 @@ function drawGauntFx(){risenSkin();if(document.body.classList.contains('prep')!=
   if(GT.shimmer&&!GT.hush)for(const o of GT.pend){if(risenOmen(o,k))continue;const sx=(o.x-cam.x)*k,sy=(o.y-cam.y)*k,f=.5+.5*Math.sin(time*7+o.x);ctx.globalAlpha=.25+.25*f;ctx.fillStyle='#ffd76a';
     for(let i=0;i<7;i++){const yy=sy-((time*40+i*9)%(40*k));ctx.fillRect(sx+Math.sin(i*2.1+time*3)*7*k,yy,1.5*k,1.5*k)}
     ctx.strokeStyle='#ffd76a';ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.ellipse(sx,sy-14*k,9*k,16*k,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
-  const m=GT.mark;if(m){const sx=(m.x-cam.x)*k,sy=(m.y-cam.y)*k,r=m.r*k,p=.5+.5*Math.sin(time*5);
+  const m=gtBoss()&&GT.mark;if(m){const sx=(m.x-cam.x)*k,sy=(m.y-cam.y)*k,r=m.r*k,p=.5+.5*Math.sin(time*5);
     ctx.globalAlpha=.10+.08*p;ctx.fillStyle='#ff2b3d';ctx.beginPath();ctx.arc(sx,sy,r,0,Math.PI*2);ctx.fill();
     ctx.globalAlpha=.85;ctx.strokeStyle='#ff5a6a';ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.lineDashOffset=-time*20;ctx.beginPath();ctx.arc(sx,sy,r,0,Math.PI*2);ctx.stroke();
     ctx.globalAlpha=.25+.2*p;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx,0);ctx.lineTo(sx,sy-r);ctx.stroke();ctx.setLineDash([]);
@@ -8380,6 +8450,7 @@ function update(dt){
   for(const tr of troopers)if(!(S.esc&&tr.podded))updTrooper(tr,dt);bumpTroopers();statFlings();
   naveUpdate(dt);updFlood(dt);updProjs(dt);updEffects(dt);updWard(dt);updZones(dt);updSentries(dt);updSaw(dt);updMini(dt);updDrone(dt);updPod(dt);updHook(dt);updCherub(dt);updMoth(dt);updRapt(dt);updVotives(dt);updMiracle(dt);if(S.cfg&&S.cfg.gaunt&&GT)gtPullRun(dt);updCorpses(dt);updParts(dt);
   if(S.phase==='aim'&&S.second&&settled()){if(S.deathCd>0)S.deathCd-=dt;else{const d=troopers.find(x=>x.alive&&x.hp<=0&&x!==S.active);if(d){killTrooper(d);S.deathCd=gtDeathDelay(d)}}}
+  if(S.phase==='aim')gtWonTick();
   /* (19 Dec, Jarred) a beat on the hit: when whatever the camera was following (shell, moth, drone, cherub, hook, strike, pod) ends,
      the turn holds RESOLVE_BEAT seconds on where it ended before the retreat, so you see the hit land */
   if(S.phase==='resolve'){const h=S.hook,f=S.moth||S.drone||S.cherub||S.pod||(projs.length?projs[projs.length-1]:null)||(h?{x:(h.x+h.owner.x)/2,y:(h.y+h.owner.y)/2}:null)||(S.strike?{x:S.strike.x,y:S.strike.end||(S.active?S.active.y:H/2)}:null);
@@ -8390,7 +8461,7 @@ function update(dt){
       else{const d=troopers.find(x=>x.alive&&x.hp<=0);
         if(d){killTrooper(d);S.deathCd=gtDeathDelay(d)}
         else if(S.phase==='resolve'&&S.beat>0){S.beat-=dt}
-        else if(S.phase==='resolve'){S.bf=null;S.beat=0;if(NS.labTestOn&&S.active&&S.active.alive)labRearm();else if(!runAgain(S.active)&&!gtFollowThrough(S.active)){
+        else if(S.phase==='resolve'){S.bf=null;S.beat=0;if(NS.labTestOn&&S.active&&S.active.alive)labRearm();else if(gtWon()&&!crates.length){S.phase='end'}else if(!runAgain(S.active)&&!gtFollowThrough(S.active)){
           if(S.active&&S.active.alive){S.phase='retreat';S.retreat=S.active.gk?(S.active.warden?.05:.65):pnStay(3+(S.rb||0)+runClear())}
           else S.phase='end'
         }S.wait=0}
@@ -11100,7 +11171,7 @@ function deed(k,n=1){if(!relOn()||GT.test)return;const T=GT.tally||(GT.tally={})
     const o=relRec();o.relics=(o.relics||[]).concat(id);relSave(o);(GT.newRel||(GT.newRel=[])).push(id);RUNX.found.push(id)}}
 const RUNX={found:[],t:0,el:null};
 /* one call a frame, from roseFrame: shows a Relic you've just earned */
-function runFrame(dt){if(RUNX.el){RUNX.t-=dt;if(RUNX.t<=0){RUNX.el.remove();RUNX.el=null}return}if(!RUNX.found.length||S.phase==='title')return;const id=RUNX.found.shift();if(id.pane){glzFound(id.pane);return}const R=RELICS[id],e=document.createElement('div');e.id='relFound';e.append(relIcon(id,3));const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.textContent=R.n;p.textContent=R.deed+'. It can turn up on the climb from now on.';d.append(b,p);e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;sfx('assemble')}
+function runFrame(dt){if(RUNX.el){RUNX.t-=dt;if(RUNX.t<=0){RUNX.el.remove();RUNX.el=null}return}if(!RUNX.found.length||S.phase==='title')return;const id=RUNX.found.shift();if(id.pane){glzFound(id.pane,id.by);return}const R=RELICS[id],e=document.createElement('div');e.id='relFound';e.append(relIcon(id,3));const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.textContent=R.n;p.textContent=R.deed+'. It can turn up on the climb from now on.';d.append(b,p);e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;sfx('assemble')}
 /* hooks */
 function runFloor(){GT.fl={forge:0,first:0,saved:0};if(relHas('halo')){const R=S.rose[GT.me],a=R.length;while(R.length<RELW.halo)R.push(8);if(R.length>a){const f=roseSay(RELICS.halo.n,R.length-a,8,GT.me);for(let i=a;i<R.length;i++)f.sh.push({c:8,i,team:GT.me,t:0,a:i,s:i%2?1:-1})}}if(relHas('rope')){const A=S.ammo[GT.me];A.bell=(A.bell||0)+RELW.ropes}/* straight into hand: what the squad carries has been dealt out by now */}
 function runWind(){if(!relHas('vane')||S.team!==GT.me||!S.active)return;const f=troopers.filter(o=>o.alive&&o.team===GT.foe&&!(o.gin<1)).sort((a,b)=>Math.abs(a.x-S.active.x)-Math.abs(b.x-S.active.x))[0];if(f)S.wind=Math.abs(S.wind)*(Math.sign(f.x-S.active.x)||1)}
@@ -13635,7 +13706,7 @@ var PANES={
   escape:{n:'The Escape Artist',c:'viridian',feat:'bank',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:{f:'bank',at:5}},
   diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath',deed:{any:1,at:1}},
   ferryman:{n:'The Ferryman',c:'cyan',feat:'drown',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:{f:'drown',at:4},dear:1},
-  anchor:{n:'The Anchor',c:'violet',feat:'fling',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:{any:1,at:1}},
+  anchor:{n:'The Anchor',c:'violet',feat:'fling',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:{f:'fling',at:1,start:1}},
   unresting:{n:'The Unrelenting',c:'amber',feat:'two',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:{f:'two',at:2},dear:1}};
 /* glass, glint, ember (dim), light */
 var PNC={ruby:['#f0100c','#ffb0a0','#5a1512',[255,50,40]],cobalt:['#1248ff','#b0ccff','#152a63',[60,110,255]],gold:['#ffcf1a','#fff6b8','#5c4d10',[255,205,60]],magenta:['#ff1690','#ffc0e4','#5e1240',[255,50,160]],
@@ -13890,7 +13961,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=217;// bump on every release that changes the sim
+const GV=218;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -14601,61 +14672,143 @@ window.GRIMSPIRE_ART_SIM=labSimKey;
 var GLZ={clear:8,left:.5,price:8,dear:14,show:4,first:2};
 const GLZN={ruby:'red',magenta:'pink',gold:'gold',cobalt:'blue',viridian:'green',cyan:'pale blue',violet:'purple',amber:'orange'};
 const GLZ_ART=['butcher','redhand','martyr','glutton','saint','ghost','mason','escape','diver','ferryman','anchor','unresting'];// left to right in assets/glass/portraits.webp: lit above, drawing below
-const GLZ_SAY={first:'You kept the pieces, I hope.',back:['Wipe your feet.','Still raining, then.','Mind the glass.','Let\u2019s see what you\u2019ve broken.'],who:'Who\u2019s carrying it?',sold:['Look after that one.','Don\u2019t drop it.','They waited a long time for that.'],mend:'I only just fixed that one.',full:'One each. They\u2019re heavier than they look.',
-  scrap:c=>'You\u2019ve brought me nothing with any colour in it. I\u2019ve a bit of '+c+' lying about.',hue:c=>'No '+c+' in here. Bring me some.',short:'That\u2019s not enough glass.',none:'Nobody left to carry it.'};
+const GLZ_SAY={first:'Empty your pockets.',then:'There\u2019s enough here to finish somebody.',swap:p=>'One each. I\u2019ll have '+p+' back, then?',back:['Wipe your feet.','Still raining, then.','Mind the glass.','Let\u2019s see what you\u2019ve broken.'],who:'Who\u2019s carrying it?',sold:['Look after that one.','Don\u2019t drop it.','They waited a long time for that.'],mend:'I only just fixed that one.',full:'One each. They\u2019re heavier than they look.',
+  scrap:(c,had)=>(had?'Good '+had+', that. Nobody to put it in.':'You\u2019ve brought me nothing with any colour in it.')+' I\u2019ve a bit of '+c+' lying about.',hue:c=>'No '+c+' in here. Bring me some.',short:'That\u2019s not enough glass.',none:'Nobody left to carry it.'};
 const glzRec=k=>{const o=relRec();return Array.isArray(o[k])?o[k]:[]};
 const glzMet=()=>!!relRec().met;
 const glzDrawn=id=>glzBought(id)||glzRec('panes').includes(id)||!!(GT&&(GT.newPane||[]).includes(id));
 const glzBought=id=>glzRec('win').includes(id);
 const glzCost=id=>PANES[id].dear?GLZ.dear:GLZ.price;
-const glzDeed=id=>{const D=PANES[id].deed;return D.at<2?FEATS[D.f||PANES[id].feat].n:FEATS[D.f].n+', '+(['','once','twice','three times','four times','five times'][D.at]||D.at+' times')+' in one climb'};
+const glzDeed=id=>{const D=PANES[id].deed;return D.any?Object.values(FEATS).filter(f=>f.p>0&&RC[f.c]===PANES[id].c).map(f=>f.n).join(' or '):D.at<2?FEATS[D.f].n:FEATS[D.f].n+', '+(['','once','twice','three times','four times','five times'][D.at]||D.at+' times')+' in one climb'};
 /* ---- counted while you fight ---- */
 function glzFeat(id,team){if(!pnOn()||team!==GT.me)return;const f=FEATS[id];if(!(f.p>0))return;(GT.hue||(GT.hue={}))[RC[f.c]]=1;if(GT.test)return;const n=(GT.feats||{})[id]||0;
-  for(const k in PANES){const P=PANES[k],D=P.deed;if((D.any?P.c!==RC[f.c]:D.f!==id)||n<D.at||glzDrawn(k))continue;glzFind(k);if(glzMet())RUNX.found.push({pane:k})}}
+  for(const k in PANES){const P=PANES[k],D=P.deed;if((D.any?P.c!==RC[f.c]:D.f!==id)||n<D.at||glzDrawn(k))continue;glzFind(k);if(glzMet())RUNX.found.push({pane:k,by:D.any?id:''})}}
 function glzFind(k){const o=relRec();o.panes=glzRec('panes').concat(k);if(!GT.test)relSave(o);(GT.newPane||(GT.newPane=[])).push(k)}
 function glzBroke(team,n){if(pnOn()&&team===GT.me)GT.broke=(GT.broke||0)+n}
-function glzPay(){if(!pnOn())return;const left=Math.min(RW.n,(S.rose&&S.rose[GT.me]||[]).length);GT.glass=(GT.glass||0)+GLZ.clear+(GT.broke||0)+Math.floor(left*GLZ.left);GT.broke=0;for(const t of troopers)if(t.team===GT.me&&!t.alive&&GT.panes)delete GT.panes[t.name]}
+function glzPay(){if(!pnOn())return;const left=Math.min(RW.n,(S.rose&&S.rose[GT.me]||[]).length);{const win=(GT.broke||0)+Math.floor(left*GLZ.left);GT.paid=[GLZ.clear,win];GT.glass=(GT.glass||0)+GLZ.clear+win}GT.broke=0;for(const t of troopers)if(t.team===GT.me&&!t.alive&&GT.panes)delete GT.panes[t.name]}
 /* ---- pictures ---- one cell of the sheet, as an element that fits whatever box it's given */
 function glzPort(id,lit){const e=document.createElement('i');e.className='port'+(lit?' lit':'');e.style.backgroundPosition=`${GLZ_ART.indexOf(id)/(GLZ_ART.length-1)*100}% ${lit?0:100}%`;e.setAttribute('aria-hidden','true');return e}
 function glzEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 /* a deed met, mid-fight: he has the drawing now */
-function glzFound(id){const P=PANES[id],e=glzEl('div');e.id='relFound';e.className='pane';e.style.setProperty('--pc',V2.C[P.c]);e.append(glzPort(id,false));const d=glzEl('div');d.append(glzEl('b','',P.n),glzEl('span','',glzDeed(id)+'. The Glazier can cut this one now.'));e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;pnClink();sfx('assemble')}
+function glzFound(id,by){const P=PANES[id],e=glzEl('div');e.id='relFound';e.className='pane';e.style.setProperty('--pc',V2.C[P.c]);e.append(glzPort(id,false));const d=glzEl('div');d.append(glzEl('b','',P.n),glzEl('span','',(by?FEATS[by].n:glzDeed(id))+(GT&&(GT.floor>=GT_STAGES||(GT.bench||[]).length>=GLZ.show)?'. The Glazier has the drawing.':'. The Glazier can cut this one now.')));e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;pnClink();sfx('assemble')}
+/* ---- broken glass ---- small irregular pieces with a leaded edge, drawn a pixel at a time and blown up.
+   A heap per colour lit this climb, named by the Feats that lit it, and one of plain glass for the kills. One total between them (Jarred: colours are never spent):
+   the total is shared out by how much of each you lit, so they all shrink when you pay, and none of them runs out */
+const GLZ_CLEAR=['#7f97b8','#f4faff','#33425e'];
+function glzShard(g,x,y,r,rot,C,sd,poly){const v=k=>v2h(sd,k),n=poly?poly.length:4+(v(1)*2|0),P=poly||[];if(!poly)for(let i=0;i<n;i++){const a=rot+i/n*6.283+(v(10+i)-.5)*.7,q=r*(.72+v(20+i)*.42);P.push([Math.cos(a)*q*.78,Math.sin(a)*q*1.12])}
+  const inn=(u,w)=>{let c=false;for(let i=0,j=n-1;i<n;j=i++){const[a,b]=P[i],[d,e]=P[j];if(b>w!==e>w&&u<(d-a)*(w-b)/(e-b)+a)c=!c}return c},R=Math.ceil(r*1.3),cut=(v(3)-.5)*2;
+  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const on=inn(i+.1,j+.1);if(!on){if(inn(i+1.1,j+.1)||inn(i-.9,j+.1)||inn(i+.1,j+1.1)||inn(i+.1,j-.9)){g.fillStyle='#04050a';g.fillRect(x+i|0,y+j|0,1,1)}continue}
+    const top=!inn(i+.1,j-.9)||!inn(i-.9,j+.1),low=!inn(i+.1,j+1.1)||!inn(i+1.1,j+.1),f=i*cut+j;g.fillStyle=top?C[1]:low?C[2]:f<-r*.25?ftMix(C[0],C[1],.34):f>r*.4?ftMix(C[0],C[2],.45):C[0];g.fillRect(x+i|0,y+j|0,1,1)}}
+function glzShardUrl(){if(V2.shard)return;V2.shard=1;const c=mk(13,17),g=c.getContext('2d');glzShard(g,6,8,7,0,GLZ_CLEAR,5,[[1.4,-7.4],[5.2,-1.6],[1.8,7.6],[-2.2,3.4],[-5.4,1.2]]);document.documentElement.style.setProperty('--shard',`url(${c.toDataURL()})`)}
+const GLZ_MOST=26;
+// a heap: as many rows as it takes, widest at the bottom. Drawn back to front, so one more piece lands on top of what's there
+function glzHeap(cv,C,n,sd){const g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);if(n<1)return;n=Math.min(GLZ_MOST,Math.round(n*1.5)+1);let m=2;while(m*(m+1)/2<n)m++;const L=[];let k=0;
+  for(let r=0;r<m&&k<n;r++){const c=m-r,mid=(c-1)/2,o=[...Array(c).keys()].sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));for(const i of o){if(k>=n)break;const a=v2h(k,sd+31),b=v2h(k,sd+57);L.push([w/2+(i-mid)*7.6+(a-.5)*4,h-7-r*5.6+(b-.5)*2.4,5+a*2.2,(b-.5)*2.6+(r?0:1.2),k]);k++}}
+  for(const[x,y,r,a,q]of L.reverse())glzShard(g,Math.round(x),Math.round(y),r,a,C,q*7+sd*101)}
+function glzHeaps(){const F=GT.feats||{},H=[];for(const c in GLZN)if((GT.hue||{})[c]){const ids=Object.keys(FEATS).filter(id=>FEATS[id].p>0&&RC[FEATS[id].c]===c&&F[id]);H.push({k:c,c:PNC[c],w:Math.max(1,ids.reduce((a,id)=>a+F[id]*FEATS[id].p,0)),n:ids.length?ids.sort((a,b)=>F[b]-F[a]).slice(0,2).map(id=>FEATS[id].n):['His own']})}
+  H.push({k:'clear',c:GLZ_CLEAR,w:Math.max(2,Math.min(14,GT.kills||0)),n:['Kills']});
+  if(H.length>5)for(const h of H)h.n.length=1;
+  for(const h of H){const e=h.el=glzEl('span','gheap'),cv=h.cv=mk(58,42),t=glzEl('span');cv.setAttribute('aria-hidden','true');if(V2.C[h.k])e.style.setProperty('--pc',V2.C[h.k]);t.append(...h.n.map(n=>glzEl('b','',n)));e.append(cv,t)}return H}
+const glzHeapN=(H,h,n)=>Math.max(n>0||h.k!=='clear'&&GT.glass<1?1:0,Math.round(n*h.w/H.reduce((a,x)=>a+x.w,0)));
 /* ---- the bench ---- */
-function glzRoll(max=GLZ.show){const hue=GT.hue||(GT.hue={});if(!Object.keys(PANES).some(glzDrawn)){const k=gtRoll(Object.keys(PANES).filter(x=>PANES[x].deed.any),1)[0];glzFind(k)}const all=Object.keys(PANES).filter(glzDrawn),mix=gtRoll(all,all.length),out=[],take=f=>{const k=mix.find(x=>!out.includes(x)&&f(x));if(k&&out.length<max)out.push(k)};
+function glzRoll(max=GLZ.show){const hue=GT.hue||(GT.hue={});if(!Object.keys(PANES).some(glzDrawn)){const k=gtRoll(Object.keys(PANES).filter(x=>PANES[x].deed.any||PANES[x].deed.start),1)[0];glzFind(k)}const all=Object.keys(PANES).filter(glzDrawn),mix=gtRoll(all,all.length),out=[],take=f=>{const k=mix.find(x=>!out.includes(x)&&f(x));if(k&&out.length<max)out.push(k)};
   const can=x=>hue[PANES[x].c],cheap=x=>!PANES[x].dear;
   take(x=>can(x)&&cheap(x)&&!glzBought(x));take(x=>can(x)&&cheap(x));if(!out.some(x=>!glzBought(x)))take(x=>!glzBought(x));while(out.length<Math.min(max,all.length))take(()=>true);
-  if(!out.some(can)){const s=out.find(cheap);if(s){hue[PANES[s].c]=1;GT.scrap=PANES[s].c}}
+  if(!out.some(can)){const s=out.find(cheap);if(s){hue[PANES[s].c]=1;GT.scrapHad=Object.keys(hue).filter(c=>c!==PANES[s].c)[0]||'';GT.scrap=PANES[s].c}}
   return gtRoll(out,out.length).map(id=>({id,sold:0}))}
-function glzShop(then){if(!pnOn()||!GT.roster||!GT.roster.length){then();return}GT.panes=GT.panes||{};const fresh=!GT.bench;if(fresh)GT.bench=glzRoll(glzMet()?GLZ.show:GLZ.first);else for(const id of gtRoll(Object.keys(PANES).filter(x=>glzDrawn(x)&&!GT.bench.some(B=>B.id===x)),12))if(GT.bench.length<GLZ.show)GT.bench.push({id,sold:0});
-  const P=$('#gtPick'),L=$('#gtPickL'),one=a=>a[Math.random()*a.length|0],rec=relRec();let sel=null,shown=0,raf=0,say=GT.scrap&&fresh?GLZ_SAY.scrap(GLZN[GT.scrap]):rec.met?one(GLZ_SAY.back):GLZ_SAY.first;if(!rec.met&&!GT.test){rec.met=1;relSave(rec)}
-  $('#gtPickH').textContent='The Glazier';$('#gtPickTxt').hidden=true;P.classList.remove('crate');
-  const box=glzEl('div','glzB'),pic=glzEl('div','gpic'),bub=glzEl('p','gsay'),bar=glzEl('div','gbar'),purse=glzEl('span','purse'),hues=glzEl('span','hues'),cards=glzEl('div','gcards'),sq=glzEl('div','gsq'),go=glzEl('button','go','Climb');go.type='button';
-  bub.setAttribute('aria-live','polite');pic.append(bub);bar.append(purse,hues);box.append(pic,bar,cards,sq);L.replaceChildren(box,go);
+function glzShop(then){if(!glzBench()){then();return}taleGlazier(!glzMet(),()=>glzOpen(then))}
+function glzBench(){if(!pnOn()||!GT.roster||!GT.roster.length)return false;GT.panes=GT.panes||{};GT.benchNew=!GT.bench;if(GT.benchNew)GT.bench=glzRoll(glzMet()?GLZ.show:GLZ.first);else for(const id of gtRoll(Object.keys(PANES).filter(x=>glzDrawn(x)&&!GT.bench.some(B=>B.id===x)),12))if(GT.bench.length<GLZ.show)GT.bench.push({id,sold:0});return true}
+function glzOpen(then){
+  const P=$('#gtPick'),L=$('#gtPickL'),one=a=>a[Math.random()*a.length|0],rec=relRec();let sel=null,swap=null,shown=0,raf=0;const first=!rec.met,wait=ms=>setTimeout(()=>{if(first&&say===GLZ_SAY.first&&!P.hidden&&box.isConnected)talk(GT.scrap?GLZ_SAY.scrap(GLZN[GT.scrap],GLZN[GT.scrapHad]):GLZ_SAY.then)},ms);let say=GT.scrap&&GT.benchNew&&!first?GLZ_SAY.scrap(GLZN[GT.scrap],GLZN[GT.scrapHad]):rec.met?one(GLZ_SAY.back):GLZ_SAY.first;if(!rec.met&&!GT.test){rec.met=1;relSave(rec)}
+  glzShardUrl();$('#gtPickH').textContent='The Glazier';$('#gtPickTxt').hidden=true;P.classList.remove('crate');
+  const box=glzEl('div','glzB'),pic=glzEl('div','gpic'),bub=glzEl('p','gsay'),bar=glzEl('div','gbar'),tot=glzEl('div','gtot'),purse=glzEl('span','purse'),paid=glzEl('small'),hues=glzEl('div','gheaps'),cards=glzEl('div','gcards'),sq=glzEl('div','gsq'),go=glzEl('button','go','Back up');go.type='button';
+  bub.setAttribute('aria-live','polite');pic.append(bub);tot.append(purse,paid);if(GT.paid)paid.append(glzEl('span','',GT.paid[0]+' for the floor'),glzEl('span','',GT.paid[1]+' from the window'));bar.append(hues,tot);box.append(pic,bar,cards,sq);L.replaceChildren(box,go);
   const talk=t=>{say=t;bub.textContent=t;bub.classList.remove('in');void bub.offsetWidth;bub.classList.add('in')},no=b=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('clink')};
-  const buy=(id,name,cost,line)=>{GT.glass-=cost;GT.panes[name]={id,st:'lit'};if(!glzBought(id)&&!GT.test){const o=relRec();o.win=glzRec('win').concat(id);relSave(o)}pnClink();sfx('assemble');sel=null;talk(line);paint(name)};
+  const buy=(id,name,cost,line)=>{GT.glass-=cost;GT.panes[name]={id,st:'lit'};const now=!glzBought(id);(GT.cut||(GT.cut=[])).push({id,n:name,f:GT.floor,first:now});if(now&&!GT.test){const o=relRec();o.win=glzRec('win').concat(id);o.who=Object.assign({},o.who,{[id]:name});relSave(o)}pnClink();sfx('assemble');sel=null;talk(line);paint(name)};
   const coins=()=>{purse.replaceChildren(glzEl('i'),glzEl('b','',String(Math.round(shown))));purse.setAttribute('aria-label',Math.round(shown)+' glass')};
-  const count=()=>{const d=GT.glass-shown;if(P.hidden||!box.isConnected)return;if(Math.abs(d)<.5||reduce){shown=GT.glass;coins();return}shown+=Math.sign(d)*Math.max(.35,Math.abs(d)*.09);coins();raf=requestAnimationFrame(count)};
-  const paint=(lit)=>{const f=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.k;cancelAnimationFrame(raf);count();
-    hues.replaceChildren(...Object.keys(GLZN).map(c=>{const e=glzEl('i',(GT.hue||{})[c]?'on':'');e.style.setProperty('--pc',V2.C[c]);return e}));hues.setAttribute('aria-label','Colours you\u2019ve lit: '+(Object.keys(GLZN).filter(c=>(GT.hue||{})[c]).map(c=>GLZN[c]).join(', ')||'none'));
+  const count=()=>{const d=GT.glass-shown;if(P.hidden||!box.isConnected)return;if(Math.abs(d)<.5||reduce){shown=GT.glass;coins();heaps();return}shown+=Math.sign(d)*Math.max(.35,Math.abs(d)*.09);coins();heaps();raf=requestAnimationFrame(count)};
+  let heapK='';const H=glzHeaps(),heaps=()=>{const n=Math.round(shown),k=H.map(h=>glzHeapN(H,h,n)).join();if(k===heapK)return;const more=heapK&&n>+heaps.n;heaps.n=n;heapK=k;H.forEach((h,i)=>glzHeap(h.cv,h.c,+k.split(',')[i],i));if(more||!heaps.t||performance.now()-heaps.t>90){heaps.t=performance.now();sfx('clink')}};
+  const paint=(lit)=>{const f=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.k;cancelAnimationFrame(raf);if(!paint.on){paint.on=1;coins();setTimeout(()=>{if(box.isConnected)count()},reduce?0:650)}else count();
     cards.dataset.n=GT.bench.length;cards.replaceChildren(...GT.bench.map(B=>{const id=B.id,Q=PANES[id],can=!!(GT.hue||{})[Q.c],cost=glzCost(id),b=glzEl('button','gcard'+(can?' can':'')+(B.sold?' sold':'')+(sel===id?' sel':'')+(can&&GT.glass<cost&&!B.sold?' short':''));b.type='button';b.dataset.k=id;b.style.setProperty('--pc',V2.C[Q.c]);b.setAttribute('aria-pressed',String(sel===id));
       const d=glzEl('span','gtx');d.append(glzEl('b','',Q.n),glzEl('small','',Q.lit),glzEl('u','',FEATS[Q.feat].n));const pr=glzEl('span','purse');pr.append(glzEl('i'),glzEl('b','',String(cost)));if(!B.sold)d.append(pr);
       b.append(glzPort(id,can),d);if(B.sold){b.disabled=true;return b}
-      b.addEventListener('click',()=>{if(!can){talk(GLZ_SAY.hue(GLZN[Q.c]));no(b);return}if(GT.glass<cost){talk(GLZ_SAY.short);no(b);return}if(!GT.roster.some(r=>glzFree(r.name))){talk(GLZ_SAY.full);no(b);return}sel=sel===id?null:id;if(sel){sq.scrollIntoView({block:'nearest'});talk(GLZ_SAY.who);pnTone(1975.5,.5,.05)}paint()});return b}));
-    sq.replaceChildren(...GT.roster.map(r=>{const p=GT.panes[r.name],Q=p&&PANES[p.id],free=glzFree(r.name),mend=p&&p.st==='broken',b=glzEl('button','gsqb'+(Q?' '+p.st:' none')+(sel&&free?' ask':'')+(lit===r.name?' new':''));b.type='button';b.dataset.k='t'+r.name;b.style.setProperty('--pc',Q?PNC[Q.c][0]:'#0000');b.style.setProperty('--pd',Q?PNC[Q.c][2]:'#0000');if(sel)b.style.setProperty('--ac',V2.C[PANES[sel].c]);
+      b.addEventListener('click',()=>{if(!can){talk(GLZ_SAY.hue(GLZN[Q.c]));no(b);return}if(GT.glass<cost){talk(GLZ_SAY.short);no(b);return}swap=null;sel=sel===id?null:id;if(sel){sq.scrollIntoView({block:'nearest'});talk(GLZ_SAY.who);pnTone(1975.5,.5,.05)}paint()});return b}));
+    sq.replaceChildren(...GT.roster.map(r=>{const p=GT.panes[r.name],Q=p&&PANES[p.id],free=glzFree(r.name),mend=p&&p.st==='broken',b=glzEl('button','gsqb'+(Q?' '+p.st:' none')+(sel&&(free||swap===r.name)?' ask':sel?' may':'')+(lit===r.name?' new':''));b.type='button';b.dataset.k='t'+r.name;b.style.setProperty('--pc',Q?PNC[Q.c][0]:'#0000');b.style.setProperty('--pd',Q?PNC[Q.c][2]:'#0000');if(sel)b.style.setProperty('--ac',V2.C[PANES[sel].c]);
       const d=glzEl('span');d.append(glzEl('b','',r.name));d.append(glzEl('small','',Q?Q.n:r.hp+' health'));b.append(glzEl('i'),d);if(mend&&!sel){const pr=glzEl('span','purse');pr.append(glzEl('i'),glzEl('b','',String(glzCost(p.id))));b.append(pr);b.setAttribute('aria-label','Mend '+Q.n+' for '+r.name+', '+glzCost(p.id)+' glass')}
-      b.addEventListener('click',()=>{if(sel){if(!free){talk(GLZ_SAY.full);no(b);return}const id=sel,B=GT.bench.find(x=>x.id===id);B.sold=1;buy(id,r.name,glzCost(id),one(GLZ_SAY.sold));return}
+      b.addEventListener('click',()=>{if(sel){if(!free&&swap!==r.name){swap=r.name;talk(GLZ_SAY.swap(Q.n.replace(/^The /,'the ')));paint();return}if(!free){const o=GT.bench.find(x=>x.id===p.id);if(o)o.sold=0}swap=null;const id=sel,B=GT.bench.find(x=>x.id===id);B.sold=1;buy(id,r.name,glzCost(id),one(GLZ_SAY.sold));return}
         if(mend){const c=glzCost(p.id);if(GT.glass<c){talk(GLZ_SAY.short);no(b);return}buy(p.id,r.name,c,GLZ_SAY.mend)}else if(p)no(b)});return b}));
     if(f){const n=[...box.querySelectorAll('button')].find(x=>x.dataset.k===f&&!x.disabled)||(sel&&sq.querySelector('.ask'));if(n&&!coarse)n.focus({preventScroll:true})}};
   go.addEventListener('click',()=>{cancelAnimationFrame(raf);P.classList.remove('glz');P.hidden=true;then()});
-  P.hidden=false;flowScreen(1);P.classList.add('glz');talk(say);paint();flowDeal('.gcard');if(!coarse&&!FLOW.deal){const f=cards.querySelector('.can:not(.short)')||go;f.focus({preventScroll:true})}}
+  hues.replaceChildren(...H.map(h=>h.el));hues.classList.toggle('many',H.length>5);P.hidden=false;flowScreen(1);P.classList.add('glz');talk(say);paint();wait(2400);flowDeal('.gcard');if(!coarse&&!FLOW.deal){const f=cards.querySelector('.can:not(.short)')||go;f.focus({preventScroll:true})}}
 const glzFree=n=>!GT.panes[n]||GT.panes[n].st==='broken';
 /* ---- the Great Window: everybody you've found, everybody he has a drawing of, and the gaps ---- */
 let WINSEL=null;
 function winShow(){const L=$('#winL'),ids=GLZ_ART,n=ids.filter(glzBought).length;if(!WINSEL||!PANES[WINSEL])WINSEL=ids.find(glzBought)||ids[0];
-  const w=glzEl('div','gwin'),t=glzEl('div','gwt');w.append(...ids.map(id=>{const lit=glzBought(id),dr=glzDrawn(id),b=glzEl('button',lit?'lit':dr?'drawn':'gap');b.type='button';b.setAttribute('aria-label',dr||lit?PANES[id].n:'Not found yet');b.setAttribute('aria-pressed',String(WINSEL===id));b.style.setProperty('--pc',V2.C[PANES[id].c]);b.append(glzPort(id,lit));b.addEventListener('click',()=>{WINSEL=id;const y=$('#relM .apanel').scrollTop;winShow();$('#relM .apanel').scrollTop=y;const f=$('#winL .gwin').children[ids.indexOf(id)];if(f)f.focus({preventScroll:true})});return b}));
-  const id=WINSEL,Q=PANES[id],lit=glzBought(id),dr=glzDrawn(id);t.style.setProperty('--pc',V2.C[Q.c]);if(dr||lit){t.append(glzEl('b','',Q.n),glzEl('u','',FEATS[Q.feat].n),glzEl('p','',Q.lit+'.'));if(!lit)t.append(glzEl('small','','The Glazier has the drawing. Buy it from him once and it stays here.'))}else t.append(glzEl('b','','Somebody\u2019s missing'),...(glzMet()?[glzEl('p','',glzDeed(id)+'.')]:[]));
+  const w=glzEl('div','gwin'),t=glzEl('div','gwt');w.append(...ids.map(id=>{const lit=glzBought(id),dr=glzMet()&&glzDrawn(id),b=glzEl('button',lit?'lit':dr?'drawn':'gap');b.type='button';b.setAttribute('aria-label',dr||lit?PANES[id].n:'Not found yet');b.setAttribute('aria-pressed',String(WINSEL===id));b.style.setProperty('--pc',V2.C[PANES[id].c]);b.append(glzPort(id,lit));b.addEventListener('click',()=>{WINSEL=id;const y=$('#relM .apanel').scrollTop;winShow();$('#relM .apanel').scrollTop=y;const f=$('#winL .gwin').children[ids.indexOf(id)];if(f)f.focus({preventScroll:true})});return b}));
+  const id=WINSEL,Q=PANES[id],lit=glzBought(id),dr=glzMet()&&glzDrawn(id),who=(relRec().who||{})[id];t.style.setProperty('--pc',V2.C[Q.c]);if(dr||lit){t.append(glzEl('b','',Q.n),glzEl('u','',FEATS[Q.feat].n),glzEl('p','',Q.lit+'.'));if(lit&&who)t.append(glzEl('small','','First carried by '+who+'.'));if(!lit)t.append(glzEl('small','','The Glazier has the drawing. Buy it from him once and it stays here.'))}else t.append(glzEl('b','','Somebody\u2019s missing'),...(glzMet()?[glzEl('p','',glzDeed(id)+'.')]:[]));
   L.replaceChildren(w,t);$('#relN').textContent=`${n} of ${ids.length}`}
 // END V2:glazier
+// BEGIN V2:tale
+/* ==== THE TALE ==== (26 Dec, Jarred: "rather than this just popping up apropos of nothing... couple of lines that fade in, over a dark background")
+   A few lines over the clouds and the rain, then whatever comes next. Two uses:
+     tale()     going down to the Glazier. The first time it says what the glass is; after that it's one line about who came back
+     taleEnd()  the end of a climb, told by who fell, what they carried and who's in the Great Window for good
+   Looks and words only. EVERY LINE IS IN TALE; a word in {braces} is filled in, and a [colour] is said in its own glass. */
+const TALE={gap:2.3,one:2.6,fade:.55,guard:.25,
+  first:['The Ark is quiet between floors. Rain on the hull. {bunk}',
+    'The window lit up while you fought. You came back with as much of the glass as you could carry.',
+    'Below deck, an old man is putting people back together. One face at a time, out of broken glass.',
+    'He is always short of [hue]. You have [hue].'],
+  none:'He is always short of colour. So are you.',
+  odd:'You\u2019ve brought him [hue]. He has nobody in [hue].',
+  bunk:n=>n.length>1?`${taleAnd(n)} have left their bunks made.`:`Nobody has touched ${n[0]}\u2019s bunk.`,whole:'Nobody says much.',
+  alone:n=>`${n} has the whole Ark to themselves tonight.`,
+  last:'He\u2019s turned his bench around, so he can see the stairs.',
+  back:['The light below deck is still on.','Down to the Ark. He heard you on the ladder.','Rain on the hull. Somebody has kept the soup warm.','All of you came back. Nobody says so out loud.'],
+  go:'Go below'};
+const TL={to:[],raf:0,then:null,n:0,at:0};
+const taleAnd=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const taleThe=id=>PANES[id].n.replace(/^The /,'the ');
+const taleSay=(e,t,hue)=>{for(const p of t.split(/(\[hue\])/))if(p==='[hue]'){const b=glzEl('b','',GLZN[hue]);b.style.color=V2.C[hue];e.append(b)}else if(p)e.append(p);return e};
+function taleStop(){TL.to.forEach(clearTimeout);TL.to=[];cancelAnimationFrame(TL.raf);TL.then=null;const T=$('#tale');T.hidden=true;T.className='modal'}
+/* lines: text. o.hue: the colour [hue] stands for. o.room: which line his lamp comes up on. o.auto: seconds, then it moves on by itself; otherwise there's a button */
+function tale(lines,o,then){taleStop();const T=$('#tale'),L=$('#taleL'),go=$('#taleGo'),calm=ftCalm();TL.then=then;TL.n=0;TL.at=performance.now();T.classList.toggle('one',!!o.auto);T.setAttribute('aria-label','The Ark');
+  L.replaceChildren(...lines.map(t=>taleSay(glzEl('p'),t,o.hue)));go.textContent=TALE.go;T.hidden=false;T.scrollTop=0;taleRain();
+  const P=[...L.children],show=()=>{if(TL.n>=P.length)return;P.forEach((p,i)=>p.classList.toggle('was',i<TL.n&&TL.n<P.length));P[TL.n].classList.add('in');if(TL.n===o.room)T.classList.add('lamp');if(TL.n===o.clink)pnClink();TL.n++;if(TL.n===P.length){P.forEach(p=>p.classList.remove('was'));T.classList.add('done');if(!coarse&&!o.auto)go.focus({preventScroll:true});if(o.auto)TL.to.push(setTimeout(taleGo,o.auto*1000))}};
+  TL.all=()=>{TL.to.forEach(clearTimeout);TL.to=[];while(TL.n<P.length)show()};
+  if(calm)TL.all();else P.forEach((p,i)=>TL.to.push(setTimeout(show,(.5+i*TALE.gap)*1000)))}
+function taleGo(){const T=$('#tale'),f=TL.then;if(T.hidden||!f)return;TL.then=null;TL.to.forEach(clearTimeout);T.classList.add('out');f();TL.to=[setTimeout(taleStop,ftCalm()?0:TALE.fade*1000)]}
+// a tap brings up the rest; the next one goes. On the one-line version a tap just goes
+$('#tale').addEventListener('click',e=>{if(!TL.then)return;if(e.target.id==='taleGo'){taleGo();return}if(performance.now()-TL.at<TALE.guard*1000)return;TL.at=performance.now();if($('#tale').classList.contains('one'))taleGo();else if(TL.n<$('#taleL').children.length)TL.all()});
+addEventListener('keydown',e=>{const T=$('#tale');if(T.hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!/^(Enter|Space|Escape)$/.test(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(!TL.then)return;if(TL.n<$('#taleL').children.length&&!T.classList.contains('one'))TL.all();else taleGo()},true);
+/* rain: a few dozen slow streaks on a small canvas. Nothing here costs a weak machine anything */
+function taleRain(){const c=$('#taleR'),k=3,w=c.width=Math.ceil(innerWidth/k),h=c.height=Math.ceil(innerHeight/k),g=c.getContext('2d'),n=Math.min(90,w*h/1500|0),R=Array.from({length:n},()=>[Math.random()*w,Math.random()*h,.4+Math.random()*.6]);let last=0;
+  const draw=t=>{if($('#tale').hidden)return;const d=last?Math.min(.05,(t-last)/1000):0;last=t;g.clearRect(0,0,w,h);for(const r of R){r[1]+=d*h*(.7+r[2]*.9);r[0]-=d*h*.1;if(r[1]>h){r[1]=-14;r[0]=Math.random()*w*1.1}g.fillStyle=`rgba(190,205,228,${(.07+.13*r[2]).toFixed(2)})`;g.fillRect(r[0]|0,r[1]|0,1,Math.ceil(9*r[2]));g.fillRect((r[0]|0)-1,(r[1]|0)+Math.ceil(9*r[2]),1,Math.ceil(5*r[2]))}if(!ftCalm())TL.raf=requestAnimationFrame(draw)};TL.raf=requestAnimationFrame(draw)}
+/* what's said on the way down. seen: the names that came down last time */
+function taleGlazier(first,then){const now=GT.roster.map(r=>r.name),gone=(GT.fell||[]).filter(f=>f.f===GT.floor&&!now.includes(f.n)).map(f=>f.n),B=GT.bench.find(b=>(GT.hue||{})[PANES[b.id].c]&&!b.sold),pick=a=>a[Math.random()*a.length|0];
+  if(first){const L=TALE.first.map(t=>t.replace('{bunk}',gone.length?TALE.bunk(gone):TALE.whole));if(GT.scrap||!B)L[3]=GT.scrapHad?TALE.odd:TALE.none;tale(L,{hue:GT.scrapHad||B&&PANES[B.id].c,room:2,clink:1},then);return}
+  const all=now.length===4,line=now.length===1&&gone.length?TALE.alone(now[0]):gone.length?TALE.bunk(gone):GT.floor===GT_STAGES-1?TALE.last:pick(all?TALE.back:TALE.back.slice(0,3));tale([line],{auto:TALE.one,room:0},then)}
+
+/* ---- the end of a climb ---- */
+const TALEND={road:{purge:'Purge',hunt:'Hunt',tide:'Tide',siege:'Vigil',escape:'Deluge',boss:'the Bellwarden'},
+  last:(n,f)=>`${n} was the last of them${f.id?f.st==='broken'?`, with ${taleThe(f.id)} in pieces`:`, still carrying ${taleThe(f.id)}`:''}.`,
+  kept:a=>`The rest of ${taleAnd(a.map(taleThe))} ${a.length>1?'are':'is'} safe in the Window.`,lost:['Nobody came back.','The Ark waited a while.','The stairs are still there.'],
+  top:n=>n.length>3?'All four of them reached the top.':n.length>1?`${taleAnd(n)} reached the top.`:`${n[0]} reached the top alone.`,bell:'The bell has stopped. You can hear the rain again.'};
+function taleEnd(won){const E=$('#end'),met=glzMet()&&PANEW.on,cut=GT.cut||[],fresh=cut.filter(c=>c.first).map(c=>c.id),fell=GT.fell||[],up=GT.roster||[],last=fell[fell.length-1],calm=ftCalm();E.classList.add('climb');
+  $('#eKick').textContent=won?'The Bellwarden falls':'The squad fell';$('#eTitle').textContent=won?'':`Floor ${GT.floor} of ${GT_STAGES} \u00b7 ${TALEND.road[gtL().type]||''}`;$('#eTitle').hidden=won;
+  const T=won?[TALEND.bell,TALEND.top(up.map(r=>r.name))]:[last?TALEND.last(last.n,last):''];if(fresh.length)T.push(TALEND.kept(fresh));else if(!won)T.push(TALEND.lost[(relRec().runs||0)%TALEND.lost.length]);
+  for(const k of GT.newFac||[])T.push(`${/^The /.test(TEAM[k].name)?'':'The '}${TEAM[k].name} will climb with you now.`);
+  let i=0;const step=(e,by=1)=>{e.style.setProperty('--i',i);i+=by;return e};$('#eTale').replaceChildren(...T.filter(Boolean).map(t=>step(glzEl('p','',t),2)));
+  // the four of them, in the order they went
+  const who=(n,id,st,note,cls)=>{const d=step(glzEl('div','ewho '+cls)),t=glzEl('span');if(id)d.style.setProperty('--pc',V2.C[PANES[id].c]);if(id)d.append(glzPort(id,st!=='broken'));t.append(glzEl('b','',n),glzEl('small','',note));if(id)t.append(glzEl('u','',PANES[id].n));d.append(t);return d};
+  const by=fell.map(f=>who(f.n,f.id,f.st,f.f>=GT_STAGES?'Fell at the top':'Fell on floor '+f.f,'gone')),st=up.map(r=>{const P=(GT.panes||{})[r.name];return who(r.name,P&&P.id,P&&P.st,won?'Reached the top':'','up')});$('#eWho').replaceChildren(...st,...by);
+  // the Great Window: whoever was bought for the first time this climb goes into their place now
+  const W=$('#eWin');W.replaceChildren();W.hidden=!met;$('#eSee').hidden=!met;$('#end .btns').classList.toggle('three',met);
+  if(met){const n=GLZ_ART.filter(glzBought).length,h=glzEl('p','ewh'),w=glzEl('div','gwin'),draw=(GT.newPane||[]).filter(k=>!glzBought(k));h.append(glzEl('b','','The Great Window'),glzEl('span','',`${n} of ${GLZ_ART.length}`));
+    w.append(...GLZ_ART.map(id=>{const lit=glzBought(id),e=glzEl('span',lit?'lit':glzDrawn(id)?'drawn':'gap');e.style.setProperty('--pc',V2.C[PANES[id].c]);e.append(glzPort(id,lit&&!fresh.includes(id)));if(fresh.includes(id)){const p=glzPort(id,true);p.classList.add('set');step(e,2);e.classList.add('fresh');e.append(p)}return e}));W.append(step(h),w);
+    if(draw.length)W.append(step(glzEl('p','ewn',`The Glazier has ${draw.length>1?'drawings':'a drawing'} of ${taleAnd(draw.map(taleThe))} now.`)))}}
+$('#eSee').addEventListener('click',()=>{const id=(GT.cut||[]).map(c=>c.id).pop();if(id)WINSEL=id;relShow('win')});
+// END V2:tale
 // BEGIN V2:grip
 /* ==== SHOTS LEAVE THE BARREL ==== (sim: payload numbers only, no pictures) Runs last, after the Forge's own version.
    The Bell, Breacher and Guillotine fire from the muzzle you can see; so do the Acolyte's long gun and the Prior's cannon. */

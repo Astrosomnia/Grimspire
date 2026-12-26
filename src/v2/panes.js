@@ -41,7 +41,7 @@ var PANES={
   escape:{n:'The Escape Artist',c:'viridian',feat:'bank',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:{f:'bank',at:5}},
   diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath',deed:{any:1,at:1}},
   ferryman:{n:'The Ferryman',c:'cyan',feat:'drown',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:{f:'drown',at:4},dear:1},
-  anchor:{n:'The Anchor',c:'violet',feat:'fling',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:{any:1,at:1}},
+  anchor:{n:'The Anchor',c:'violet',feat:'fling',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:{f:'fling',at:1,start:1}},
   unresting:{n:'The Unrelenting',c:'amber',feat:'two',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:{f:'two',at:2},dear:1}};
 /* glass, glint, ember (dim), light */
 var PNC={ruby:['#f0100c','#ffb0a0','#5a1512',[255,50,40]],cobalt:['#1248ff','#b0ccff','#152a63',[60,110,255]],gold:['#ffcf1a','#fff6b8','#5c4d10',[255,205,60]],magenta:['#ff1690','#ffc0e4','#5e1240',[255,50,160]],

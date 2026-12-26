@@ -6,6 +6,25 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · Claude · Meeting the Glazier, results about people, and ChatGPT's playtest fixes (GV 218, live)
+
+**Jarred, of the first shop:** "rather than this just popping up apropos of nothing, let's do a bit of a text narrative... couple of lines that fade in, over a dark background image." And: "I had 21 shards, without knowing why or what they were."
+- **The way down (`src/v2/tale.js`).** The first time: four lines over clouds and rain, his lamp coming up behind them, then *Go below*. They say where the glass came from and what he does with it, name anybody who died on that floor, and end on the colour you brought. A tap brings up the rest of the lines. After that it's one line per visit about who came back, and it moves on by itself. Every line is in `TALE`.
+- **The bench.** Your glass is in heaps now: one per colour you've lit, named by the Feat that lit it, and plain glass for kills. Still one total: they shrink together when you pay and a colour never runs out. Beside the total: how much was for the floor and how much from the window. New shard, bigger picture, same plates and frame as the other screens. The empty colour slots are gone.
+- **One each, but he'll swap.** Pick somebody new for a trooper who already has a Pane and he offers to take the old one back. It goes back on the bench at full price.
+- **Results.** Who was last and what they carried, the four of them in the order they fell, then the Great Window with anybody new setting into place. Relics have their own count. The Window remembers who carried each person first (`rec.who`, from now on).
+
+**From ChatGPT's playtest of GV 216:**
+- **The killing shot ends the fight** on Hunt, Purge and the Bellwarden, spare Lancet shots or not. It used to wait out the clock: about 45 seconds. With a crate still on the field you keep the usual retreat. A mutual kill is still a loss.
+- **The rush freeze.** Real, but it froze the picture for about two seconds a Peon, it didn't strand the run. Fixed.
+- **The Anchor** is found by Sent flying only, not Slammed. First benches with it, CPU playing: 33 of 40 before, 17 of 40 now. About a quarter of squads now find nobody on floor one and he offers somebody of his own.
+- The reward on the road you've picked is readable. The Window doesn't mention the Glazier before you've met him. A deed names the Feat that earned it. On the last floor, or with a full bench, it says he has the drawing, not that he can cut it now.
+- **Not done:** skipping his bench when nobody can buy. The bot never breaks a Pane, so its squads were always full; swapping is the answer for now.
+- **Checked:** `climb` (8 climbs), `panes`, `ascent`, `reported` (seven new cases), `feats`, `risen`, `curse`, `deluge`, `store`, `review`, `v2det`, `det`. Six screen sizes, with one to four on the bench and up to all eight colours. **No person has played it.**
+- **Later (Jarred):** meet him after the first failed climb, back on the Ark.
+
+---
+
 ## 2026-12-26 · ChatGPT · Narrative voice guidance
 - Jarred endorsed the Glazier encounter's understated, human voice as a worldbuilding device. Added flexible tonal guidance and a Glazier reference to [`VISION.md`](VISION.md) ([commit](https://github.com/Astrosomnia/Grimspire/commit/886abf7805ef3ca09c8af2dc57f02c4d7f490749)).
 - Guidance, not immutable rules or new lore canon. No game code or dialogue changed.
