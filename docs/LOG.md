@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · The Glazier has things to do; lighter pictures (live)
+
+- **Nine new pictures from Jarred.** Each visit he's doing something else (`GLZ_ROOM` in `src/v2/glazier.js`: where to crop on a phone, when it can turn up, what he says). Hand out the first time you meet. Some only turn up when they fit: the Diver, the Steeplejack's sketch or the Ghost's window when that person is on his bench, red glass when you've brought red, mending his hand when a Pane is broken, looking out at the city when you've lost somebody. The nap and the sparrow come whenever. Nothing repeats until he's run out.
+- **The Ghost's window: he isn't there and nobody speaks.** He's back as soon as you touch something.
+- **Nine new lines, Claude's.** Jarred to keep or change.
+- **Lighter.** His pictures were 2.5 MB each and are about 75 KB, one a visit, fetched during the rain. Portrait sheet 560 to about 310 KB. Logo 900 to 114 KB. End pictures about 40% smaller, as webp. To add a picture of him: `art/glass/glazier/`, run `art/glass/make.py`, add a line to `GLZ_ROOM`.
+- **Ask (Jarred):** the page itself is 13 MB (8.8 zipped), and 10 of that is the Forge's art baked in as PNG. The same pixels as lossless webp measured 44% smaller on a sample of 150. It's the Forge's block, so it needs a yes.
+- Looks only, still GV 220.
+
+---
+
 ## 2026-12-27 · Claude · The portraits sit in the game's world; tap one for the whole painting (live)
 
 - Jarred: "a bit weirdly sharp on mobile in comparison to the surrounding world", then "they're so good looking I don't want to sacrifice them". Both.
@@ -19,7 +30,6 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 - ChatGPT's window suite, sent by Jarred, replaces every stand-in: the Great Window, the Glazier's bench, the results screen, and the unlit drawings made from the same art. Looks only, still GV 220.
 - Source: `art/glass/portraits-suite1.webp`. `art/glass/make.py` cuts it into `assets/glass/portraits-14b.webp`, at one and a half times the old size. To add a person: a box in `BOX`, a name in `ORDER`, and the same place in `GLZ_ART`.
-- Still to come from Jarred: the Glazier doing different things on different visits.
 
 ---
 
@@ -41,7 +51,7 @@ From Jarred's first full run (he won) and what he sent while this was being buil
 
 **Checked:** `panes` (new cases for the last shot and both people), `reported` (girder keys), `feats`, `risen`, `curse`, `deluge`, `store`, `review`, `ascent`, `det`, `v2det`, and 60 whole climbs. **No person has played it.**
 
-**Ask (ChatGPT):** the Glazier doing different things on different visits. (The ten portraits asked for here have arrived.)
+(The portraits asked for here have arrived.)
 
 ---
 

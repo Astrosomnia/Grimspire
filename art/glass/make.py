@@ -1,13 +1,13 @@
-"""Builds assets/glass/portraits-14b.webp (and glazier.webp) from ChatGPT's window suite, portraits-suite1.webp.
+"""Builds assets/glass/portraits-14c.webp, whole/ and glazier/ from ChatGPT's window suite, portraits-suite1.webp.
 Top row of the sheet is lit, bottom row is the Glazier's drawing: lead lines, no colour in it yet.
 A new person: add their box to BOX and their name to ORDER, which must match GLZ_ART in src/v2/glazier.js. Rename the output when the count or the art changes, so no
 browser keeps an old sheet.
-python3 art/glass/make.py [glazier.png]"""
+python3 art/glass/make.py"""
 import sys, pathlib
 import numpy as np, cv2
-D = pathlib.Path(__file__).parent; OUT = D.parent.parent/'assets/glass'; NAME = 'portraits-14b.webp'
+D = pathlib.Path(__file__).parent; OUT = D.parent.parent/'assets/glass'; NAME = 'portraits-14c.webp'
 src = cv2.imread(str(D/'portraits-suite1.webp'))
-W, H, CW, CH = 370, 1012, 198, 541
+W, H, CW, CH = 370, 1012, 132, 361
 A, B = (70, 1066), (1226, 2220)  # the two rows, top and bottom
 BOX = {'martyr': (80,444,A), 'glutton': (473,832,A), 'butcher': (859,1224,A), 'redhand': (1248,1614,A), 'unresting': (1637,2006,A), 'banner': (2032,2392,A), 'saint': (2421,2785,A),
        'anchor': (80,444,B), 'ghost': (477,826,B), 'steeplejack': (862,1222,B), 'diver': (1251,1615,B), 'ferryman': (1639,2006,B), 'mason': (2031,2395,B), 'escape': (2418,2785,B)}
@@ -31,6 +31,8 @@ if __name__ == '__main__':
         for j, q in enumerate((im, lead(im))): sheet[j*CH:(j+1)*CH, i*CW:(i+1)*CW] = cv2.resize(np.dstack([q, M]), (CW, CH), interpolation=cv2.INTER_AREA)
     cv2.imwrite(str(OUT/NAME), sheet, [cv2.IMWRITE_WEBP_QUALITY, 82])
     (OUT/'whole').mkdir(exist_ok=True)  # each painting whole, for a tap on the Great Window
-    for k in ORDER: cv2.imwrite(str(OUT/'whole'/f'{k}.webp'), np.dstack([panel(k), M]), [cv2.IMWRITE_WEBP_QUALITY, 88])
+    for k in ORDER: cv2.imwrite(str(OUT/'whole'/f'{k}.webp'), np.dstack([panel(k), M]), [cv2.IMWRITE_WEBP_QUALITY, 78])
     a = sheet[...,3:]/255.; cv2.imwrite('/tmp/sheet.png', (sheet[...,:3]*a+np.array([90,140,90])*(1-a)).astype(np.uint8))
-    if len(sys.argv) > 1: cv2.imwrite(str(OUT/'glazier.webp'), cv2.resize(cv2.imread(sys.argv[1]), (1100, 619), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 74])
+    # the Glazier's room: put a picture in art/glass/glazier/ and its name in GLZ_ROOM
+    (OUT/'glazier').mkdir(exist_ok=True)
+    for f in sorted((D/'glazier').glob('*.webp')): cv2.imwrite(str(OUT/'glazier'/f.name), cv2.resize(cv2.imread(str(f)), (1100, 619), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 66])
