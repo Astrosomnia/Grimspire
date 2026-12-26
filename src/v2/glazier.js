@@ -59,7 +59,7 @@ function glzShop(then){if(!pnOn()||!GT.roster||!GT.roster.length){then();return}
         if(mend){const c=glzCost(p.id);if(GT.glass<c){talk(GLZ_SAY.short);no(b);return}buy(p.id,r.name,c,GLZ_SAY.mend)}else if(p)no(b)});return b}));
     if(f){const n=[...box.querySelectorAll('button')].find(x=>x.dataset.k===f&&!x.disabled)||(sel&&sq.querySelector('.ask'));if(n&&!coarse)n.focus({preventScroll:true})}};
   go.addEventListener('click',()=>{cancelAnimationFrame(raf);P.classList.remove('glz');P.hidden=true;then()});
-  P.hidden=false;flowScreen(1);P.classList.add('glz');talk(say);paint();if(!coarse){const f=cards.querySelector('.can:not(.short)')||go;f.focus({preventScroll:true})}}
+  P.hidden=false;flowScreen(1);P.classList.add('glz');talk(say);paint();flowDeal('.gcard');if(!coarse&&!FLOW.deal){const f=cards.querySelector('.can:not(.short)')||go;f.focus({preventScroll:true})}}
 const glzFree=n=>!GT.panes[n]||GT.panes[n].st==='broken';
 /* ---- the Great Window: everybody you've found, everybody he has a drawing of, and the gaps ---- */
 let WINSEL=null;

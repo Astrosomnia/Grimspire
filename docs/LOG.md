@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-26 · Everything you're offered is dealt and turned over
+Jarred, of the rolling rewards: he wants it on "rewards, crates, Oaths. Any loading thing. BUT, I don't want it like a poker machine. No spinning... Maybe a flip over a card... 'this is what you got, *this time*'."
+- The reels are gone. `flowDeal`: cards slide in face down one after another (the back is the Rose with nothing lit), then turn over left to right. About 1.7 s for three; `DEAL` holds the times.
+- On floor rewards, crates, Oaths, the Abyss's Forge picks and what the Glazier has. Not on the squad screen, the road or "Sockets full": nothing there was drawn for you.
+- A tap or key turns them all over and never picks one, nor does a second tap within a quarter of a second. Going back to the same Oaths doesn't deal them again.
+Drawing only: GV stays 217.
+
 ## 2026-12-26 · What gave you that glass; rewards roll in; a small Pane tag
 Jarred: "I STILL don't see any info about what results in what colours. Chainblade gave me 3 gold, one white, and one red. None of them said what or why."
 - The names were there, but they came up inside the kill close-up, over the fight, with the saw still running, and were gone before the glass landed. White glass never said anything.

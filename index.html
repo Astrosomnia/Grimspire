@@ -1053,17 +1053,14 @@ body #gtIntro ul{font-size:20px;line-height:1.35;max-width:46ch;text-wrap:balanc
 #pause .go.ask{color:#ffb3ad;border-color:#a8343c}
 /* the road screen on a phone keeps one width, whatever the road you've picked has to say (25 Dec, Jarred: the buttons jumped) */
 @media (max-width:759px){#gtPick.scr:has(.gtwin) .apanel{width:min(100%,440px)!important;max-width:none!important;box-sizing:border-box;padding-left:8px!important;padding-right:8px!important}#gtPick.scr:has(.gtwin) .gtroads .road{flex:1 1 0;min-width:0}}
-/* the reward reels */
-.v2card.rolling .v2pic>canvas{visibility:hidden}
-.v2card.rolling .v2pic{position:relative;overflow:hidden}
-.v2card .reel{position:absolute;left:0;top:0;display:flex!important;flex-direction:column;will-change:transform}
-.v2card .reel canvas{flex:none;display:block}
-body #gtPickL .v2card.rolling :is(.gtn,.gtr,.gttop,.v2pic~span){visibility:hidden}
-.v2card.rolling{cursor:default}
-.v2card.landed .v2pic{animation:rollHit .34s steps(5)}
-body #gtPickL .v2card.landed :is(.gtn,.gtr,.gttop,.v2pic~span){animation:rollIn .3s steps(4)}
-@keyframes rollHit{from{filter:brightness(2.4);transform:translateY(5px)}}
-@keyframes rollIn{from{opacity:0}}
+/* cards dealt face down: the frame stays, the back is the window with nothing lit in it */
+.facedown{position:relative;cursor:default}
+body #gtPickL .gtopt.v2card.facedown.facedown{outline:none;border-image-source:var(--v2-plate)!important}
+body #gtPickL .facedown>:not(.cback){visibility:hidden!important}
+body #gtPickL .gtopt.v2card.facedown::after{visibility:hidden}
+body #gtPickL .facedown>.cback{position:absolute;grid-area:auto!important;inset:0;margin:0!important;display:grid;place-items:center;overflow:hidden;z-index:2;background:repeating-linear-gradient(45deg,#12151d 0 4px,#0c0e14 4px 12px);box-shadow:inset 0 0 0 2px #242a38,inset 0 0 0 6px #0a0c12,inset 0 0 0 8px #1b202b}
+body #gtPickL .cback canvas{width:88px;height:88px;image-rendering:pixelated;display:block}
+@media (min-width:760px) and (min-height:600px){body #gtPickL .v2card .cback canvas{width:132px;height:132px}}
 /* END V2CSS:flow */
 /* BEGIN V2CSS:curse */
 /* ---- cursed crates: the card, the bar over the crate, the label in the fight (src/v2/curse.js) ---- */
@@ -1408,7 +1405,7 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
 #gtIntro.out{opacity:0;transform:translate(-80%,-60%) scale(.6)}</style>
 <button id="gtKneel" type="button" hidden style="position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:30;font:600 12px 'Chakra Petch',monospace;letter-spacing:.12em;text-transform:uppercase;padding:9px 16px;background:rgba(6,8,12,.85);color:#fff2d8;border:1px solid currentColor;cursor:pointer"></button>
 <style>@keyframes gtIn{0%{transform:scale(.82);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:scale(1)}}@keyframes gtOpt{0%{transform:translateY(10px);opacity:0}100%{transform:none;opacity:1}}
-#gtPick.crate:not([hidden]) .apanel{animation:gtIn .32s cubic-bezier(.2,.9,.3,1.2) both}#gtPick.crate:not([hidden]) #gtPickL>button{animation:gtOpt .28s ease-out both}#gtPick.crate #gtPickL>button:nth-child(1){animation-delay:.14s}#gtPick.crate #gtPickL>button:nth-child(2){animation-delay:.22s}#gtPick.crate #gtPickL>button:nth-child(3){animation-delay:.30s}
+#gtPick.crate:not([hidden]) .apanel{animation:gtIn .32s cubic-bezier(.2,.9,.3,1.2) both}
 #gtPick.crate .apanel{border-color:var(--gc,#8fb3dc);box-shadow:0 0 30px color-mix(in srgb,var(--gc,#8fb3dc) 30%,transparent)}#gtPick.crate h2{color:var(--gc,#8fb3dc)}</style>
 <div class="modal" id="gtPick" hidden>
   <div class="apanel" style="max-width:420px" role="dialog" aria-labelledby="gtPickH">
@@ -7571,7 +7568,7 @@ function gtCard(head,txt,opts,col){S.paused=true;S.charging=false;const P=$('#gt
   $('#gtPickH').textContent=head;$('#gtPickTxt').textContent=txt;$('#gtPickTxt').hidden=!txt;
   const fb=/Infirmary/.test(head)?'med':/Wrath/.test(head)?'wrath':/Forge/.test(head)?'mod':'arms';
   $('#gtPickL').replaceChildren(...opts.map(o=>gtOptBtn(o,fb,()=>{const fin=()=>{P.hidden=true;S.paused=false;cuPicked();updWeapUI()};gtTake(o,fin)})));
-  P.hidden=false;P.scrollTop=0;const f=$('#gtPickL button');if(f)f.focus({preventScroll:true})}
+  P.hidden=false;P.scrollTop=0;const f=$('#gtPickL button');if(f)f.focus({preventScroll:true});flowDeal()}
 function gtCrate(c,t){if(S.esc&&c.esc){escCrate(c,t);return}if(cuCrate(c,t))return;GT.found++;runCrate(t);sparks(c.x,c.y-8,16);sfx('pickup');flashes.push({x:c.x,y:c.y-10,r:c.type==='heavy'?110:70,c:CRATE[c.type].rgb,life:.35,max:.35,i:.9});
   const say=(txt,col)=>{texts.push({x:t.x,y:t.y-50,txt,life:1.8,col:col||BONE,small:true})},give=(id,n)=>{S.ammo[GT.me][id]=(S.ammo[GT.me][id]||0)+n;say('+'+WP[id].name+(n>1?' ×'+n:''),CRATE[c.type].col)};
   if(c.type==='med'){const opts=[
@@ -7677,10 +7674,7 @@ function gtReward(kind,then,extra=0,note=''){const pick=[],R=GT_REWARDS[kind]||G
     for(const o of ro)if(!pick.some(p=>p.id==='a'+o.id))pick.push({id:'a'+o.id,tag:GT_WRATH.includes(o.id)?'Wrath':'Arms',col:GT_WRATH.includes(o.id)?CRATE.heavy.col:CRATE.arms.col,name:WP[o.id].name+(o.n>1?' ×'+o.n:''),sub:WP[o.id].desc||'',go:()=>gtAdd(o.id,o.n)})}
   if(kind==='rites'){const pool=GT_PICKS.filter(p=>(!p.ok||p.ok())&&['rites','ceramite','conscript','boots','blast'].includes(p.id));for(const p of gtRoll(pool,N))pick.push(Object.assign({tag:'Rites',col:GT_REWARDS.rites.col},p))}
   if(kind==='mod'||!pick.length)for(let k=0;k<14&&pick.length<N;k++){const o=gtModOffer(pick.map(p=>p.id),0,1);if(o)pick.push(o)}
-  gtChoose(`Floor ${GT.floor} cleared · ${R.name}`,(note?note+'\n':'')+GT.roster.map(r=>r.name+' '+r.hp).join('   '),pick,then);flowRoll(()=>rewardSpare(kind,pick))}
-// what else could have come up, for the reels to run through. Pictures only
-function rewardSpare(kind,pick){const has=pick.map(p=>p.id),L=[];if(kind==='relic'||kind==='doc'||pick[0]&&pick[0].mod)for(let i=0;i<7;i++){const ids=has.concat(L.map(o=>o.id)),o=kind==='relic'?relOffer(ids):kind==='doc'?gtDocOffer(ids):gtModOffer(ids,0,1);if(o)L.push(o)}
-  else if(kind==='arms')for(const[id]of gtRoll(GT_ARMS,7))L.push({id:'a'+id,name:WP[id].name,sub:''});else for(const p of gtRoll(GT_PICKS.filter(p=>['rites','ceramite','conscript','boots','blast'].includes(p.id)),5))L.push(Object.assign({tag:'Rites'},p));return L}
+  gtChoose(`Floor ${GT.floor} cleared · ${R.name}`,(note?note+'\n':'')+GT.roster.map(r=>r.name+' '+r.hp).join('   '),pick,then)}
 function gtRoutes(){const st=GT.floor+1;
   if(st>=GT_STAGES){const r=gtRoute(st,'boss',null);gtSpire(st,[{r,go:()=>{GT.plan[st-1]=r;GT.floor=st}}]);return}
   const types=gtRoll(['purge','hunt','tide','escape'],2),rws=gtRoll(Object.keys(GT_REWARDS).filter(k=>k!=='relic'||relAny()),2);
@@ -7885,7 +7879,7 @@ function gtChoose(head,txt,pick,then){
   $('#gtPickH').textContent=head;$('#gtPickTxt').hidden=!txt;$('#gtPickTxt').textContent=txt;
   $('#gtPickL').replaceChildren(...pick.map(p=>gtOptBtn(p,'mod',()=>{gtTake(p,()=>{$('#gtPick').hidden=true;then()})})));
   $('#gtPick').classList.remove('crate');
-  const P=$('#gtPick');P.hidden=false;flowScreen(1);const f=$('#gtPickL button');if(f)f.focus({preventScroll:true})}
+  const P=$('#gtPick');P.hidden=false;flowScreen(1);const f=$('#gtPickL button');if(f)f.focus({preventScroll:true});flowDeal(undefined,pick)}
 function gtEnd(won){setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#ff5a6a';E.style.setProperty('--ec',col);E.classList.toggle('lost',!won);
   $('#eKick').textContent=won?'Ascent complete':'The squad fell';
   $('#eTitle').textContent=won?'The Bellwarden is down. The way up is open.':`Lost on floor ${GT.floor} of ${GT_STAGES}.`;
@@ -12826,24 +12820,25 @@ addEventListener('keydown',e=>{const m=flowTop();if(!m||m.id==='arsenal'||e.ctrl
   if(best){best.focus();best.scrollIntoView({block:'nearest'})}},true);
 addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;document.body.classList.remove('kb');const b=e.target.closest&&e.target.closest('#gtPick button,#end .btns button,#pause button,#trainM button');if(b&&!b.disabled&&document.activeElement!==b)b.focus({preventScroll:true})});
 
-/* ---- a floor's reward is rolled for ---- (26 Dec, Jarred: "load in and reveal one at a time. Like they're being rolled")
-   The picks are already made. Each card's picture runs through what else could have come up and stops on its own, left to right; its name and words arrive with it.
-   A tap or a key lands them all, and never takes one by accident. Seconds. */
-const ROLL={first:.85,step:.6,n:7,more:5};
-function flowRoll(spare){const L=$('#gtPickL'),B=[...L.querySelectorAll('.gtopt.v2card')];if(FLOW.roll)FLOW.roll.end();if(!B.length||ftCalm()||!B[0].animate)return;
-  const pics=spare().map(o=>{const c=gtOptBtn(o,'mod',()=>{}).querySelector('.v2pic canvas');return c}).filter(Boolean);if(pics.length<4)pics.push(...B.map(b=>b.querySelector('.v2pic canvas')));// a small pool is only what's on the table
-  const copy=c=>{const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);o.style.width=c.style.width;o.style.height=c.style.height;return o};
-  const R=FLOW.roll={left:B.length,raf:0,end(){for(const r of rows)r.land()}};
-  const rows=B.map((b,i)=>{const pic=b.querySelector('.v2pic'),real=pic.querySelector('canvas'),n=ROLL.n+i*ROLL.more,s=document.createElement('span');s.className='reel';
-    s.append(copy(real));for(let k=0;k<n;k++)s.append(copy(pics[(k*3+i*2)%pics.length]));pic.append(s);b.classList.add('rolling');b.setAttribute('aria-busy','true');const h=real.getBoundingClientRect().height||real.height*2;
-    const A=s.animate([{transform:`translateY(${-n*h}px)`},{transform:`translateY(${h*.045}px)`,offset:.93},{transform:'none'}],{duration:(ROLL.first+i*ROLL.step)*1000,easing:'cubic-bezier(.2,.55,.35,1)',fill:'both'});
-    const r={b,s,h,at:n,done:0,land(){if(r.done)return;r.done=1;A.cancel();s.remove();b.classList.remove('rolling');b.classList.add('landed');b.removeAttribute('aria-busy');tone(150,58,.17,.26);noise(.05,1900,.1);if(b.classList.contains('r-legendary')){tone(659,659,.9,.05);tone(988,988,1.1,.04)}
-      if(--R.left<=0){cancelAnimationFrame(R.raf);if(FLOW.roll===R)FLOW.roll=null;if(b.isConnected&&!$('#gtPick').hidden)B[0].focus({preventScroll:true})}}};A.onfinish=()=>r.land();return r});
-  if(document.activeElement&&L.contains(document.activeElement))document.activeElement.blur();
-  // one click of the reel for each picture that goes by, from whichever card is next to stop
-  const tick=()=>{if(FLOW.roll!==R)return;if(!L.contains(B[0])||$('#gtPick').hidden){R.end();return}const r=rows.find(r=>!r.done);if(r){const y=new DOMMatrixReadOnly(getComputedStyle(r.s).transform).m42,k=Math.round(-y/r.h);if(k<r.at){r.at=k;tone(620,430,.025,.045)}}R.raf=requestAnimationFrame(tick)};R.raf=requestAnimationFrame(tick)}
-for(const k of['click','keydown'])$('#gtPick').addEventListener(k,e=>{if(!FLOW.roll||!e.isTrusted)return;e.preventDefault();e.stopPropagation();FLOW.roll.end()},true);
-addEventListener('keydown',e=>{if(!FLOW.roll||!e.isTrusted||!['Enter','Space','Escape'].includes(e.code))return;e.preventDefault();e.stopImmediatePropagation();FLOW.roll.end()},true);
+/* ---- what you got, this time ---- (26 Dec, Jarred: every reward, crate and Oath; "I don't want it like a poker machine. No spinning... Maybe a flip over a card")
+   Anything the climb offers you is dealt face down, one after another, and turned over left to right. A tap or a key turns them all at once, and never picks one:
+   the quarter second after counts as the same tap. Seconds. */
+const DEAL={in:.34,slide:.26,gap:.11,wait:.2,turn:.34,half:.13,calm:.25};
+function dealBack(b){const s=document.createElement('span'),c=document.createElement('canvas');s.className='cback';s.setAttribute('aria-hidden','true');c.width=c.height=44;rosePaint(c,[],null,false);s.append(c);b.append(s);return s}
+function flowDeal(sel='.gtopt.v2card',key){if(FLOW.deal)FLOW.deal.end();const L=$('#gtPickL'),B=[...L.querySelectorAll(sel)];if(!B.length||ftCalm()||!B[0].animate)return;
+  if(key){const S_=FLOW.dealt||(FLOW.dealt=new WeakSet());if(S_.has(key))return;S_.add(key)}// coming back to the same offer isn't a new one
+  const D=DEAL,in_=$('#gtPick').classList.contains('scr')?D.in:.08,t0=in_+D.slide+(B.length-1)*D.gap+D.wait;let left=B.length;if(L.contains(document.activeElement))document.activeElement.blur();
+  const R=FLOW.deal={B,end(){for(const r of rows)r.up()}},rows=B.map((b,i)=>{const back=dealBack(b),w=b.offsetWidth>b.offsetHeight*1.3?'scaleY':'scaleX',A=[],an=(k,o)=>{const a=b.animate(k,o);A.push(a);return a};b.classList.add('facedown');b.setAttribute('aria-busy','true');
+    an([{opacity:0,transform:'translateY(34px)'},{opacity:1,transform:'none'}],{duration:D.slide*1000,delay:(in_+i*D.gap)*1000,fill:'backwards',easing:'cubic-bezier(.2,.7,.3,1)'});
+    const show=()=>{back.remove();b.classList.remove('facedown');b.removeAttribute('aria-busy')};
+    const r={done:0,up(){if(r.done)return;r.done=1;for(const a of A)a.cancel();show();if(--left<=0){if(FLOW.deal===R)FLOW.deal=null;FLOW.dealAt=performance.now();if(b.isConnected&&!$('#gtPick').hidden&&!L.contains(document.activeElement)&&!(coarse&&sel==='.gcard')){const f=B.find(x=>!x.disabled&&x.matches(sel==='.gcard'?'.can:not(.short)':'*'))||B[0];f.focus({preventScroll:true})}}}};
+    an([{transform:'none'},{transform:w+'(0)'}],{duration:D.half*1000,delay:(t0+i*D.turn)*1000,fill:'forwards',easing:'ease-in'}).onfinish=()=>{if(r.done)return;show();noise(.05,1500,.07);tone(150,78,.12,.12);an([{transform:w+'(0)',filter:'brightness(1.9)'},{transform:'none',filter:'none'}],{duration:D.half*1300,fill:'both',easing:'ease-out'}).onfinish=()=>r.up()};return r});
+  setTimeout(()=>{if(FLOW.deal===R)R.end()},(t0+B.length*D.turn+1.5)*1000)}
+// true if this press was only for turning the cards over
+function dealTap(e){if(!e.isTrusted)return false;const R=FLOW.deal,up=!$('#gtPick').hidden;if(R){if(!up||!R.B[0].isConnected){R.end();return false}e.preventDefault();e.stopImmediatePropagation();R.end();return true}
+  if(up&&performance.now()-(FLOW.dealAt||-9e9)<DEAL.calm*1000){e.preventDefault();e.stopImmediatePropagation();return true}return false}
+$('#gtPick').addEventListener('click',dealTap,true);
+addEventListener('keydown',e=>{if(['Enter','Space','Escape','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(e.code))dealTap(e)},true);
 // END V2:flow
 // BEGIN V2:light
 /* ==== light, sky and weather ====
@@ -14651,7 +14646,7 @@ function glzShop(then){if(!pnOn()||!GT.roster||!GT.roster.length){then();return}
         if(mend){const c=glzCost(p.id);if(GT.glass<c){talk(GLZ_SAY.short);no(b);return}buy(p.id,r.name,c,GLZ_SAY.mend)}else if(p)no(b)});return b}));
     if(f){const n=[...box.querySelectorAll('button')].find(x=>x.dataset.k===f&&!x.disabled)||(sel&&sq.querySelector('.ask'));if(n&&!coarse)n.focus({preventScroll:true})}};
   go.addEventListener('click',()=>{cancelAnimationFrame(raf);P.classList.remove('glz');P.hidden=true;then()});
-  P.hidden=false;flowScreen(1);P.classList.add('glz');talk(say);paint();if(!coarse){const f=cards.querySelector('.can:not(.short)')||go;f.focus({preventScroll:true})}}
+  P.hidden=false;flowScreen(1);P.classList.add('glz');talk(say);paint();flowDeal('.gcard');if(!coarse&&!FLOW.deal){const f=cards.querySelector('.can:not(.short)')||go;f.focus({preventScroll:true})}}
 const glzFree=n=>!GT.panes[n]||GT.panes[n].st==='broken';
 /* ---- the Great Window: everybody you've found, everybody he has a drawing of, and the gaps ---- */
 let WINSEL=null;

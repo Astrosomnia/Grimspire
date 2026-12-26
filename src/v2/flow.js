@@ -139,21 +139,22 @@ addEventListener('keydown',e=>{const m=flowTop();if(!m||m.id==='arsenal'||e.ctrl
   if(best){best.focus();best.scrollIntoView({block:'nearest'})}},true);
 addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;document.body.classList.remove('kb');const b=e.target.closest&&e.target.closest('#gtPick button,#end .btns button,#pause button,#trainM button');if(b&&!b.disabled&&document.activeElement!==b)b.focus({preventScroll:true})});
 
-/* ---- a floor's reward is rolled for ---- (26 Dec, Jarred: "load in and reveal one at a time. Like they're being rolled")
-   The picks are already made. Each card's picture runs through what else could have come up and stops on its own, left to right; its name and words arrive with it.
-   A tap or a key lands them all, and never takes one by accident. Seconds. */
-const ROLL={first:.85,step:.6,n:7,more:5};
-function flowRoll(spare){const L=$('#gtPickL'),B=[...L.querySelectorAll('.gtopt.v2card')];if(FLOW.roll)FLOW.roll.end();if(!B.length||ftCalm()||!B[0].animate)return;
-  const pics=spare().map(o=>{const c=gtOptBtn(o,'mod',()=>{}).querySelector('.v2pic canvas');return c}).filter(Boolean);if(pics.length<4)pics.push(...B.map(b=>b.querySelector('.v2pic canvas')));// a small pool is only what's on the table
-  const copy=c=>{const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);o.style.width=c.style.width;o.style.height=c.style.height;return o};
-  const R=FLOW.roll={left:B.length,raf:0,end(){for(const r of rows)r.land()}};
-  const rows=B.map((b,i)=>{const pic=b.querySelector('.v2pic'),real=pic.querySelector('canvas'),n=ROLL.n+i*ROLL.more,s=document.createElement('span');s.className='reel';
-    s.append(copy(real));for(let k=0;k<n;k++)s.append(copy(pics[(k*3+i*2)%pics.length]));pic.append(s);b.classList.add('rolling');b.setAttribute('aria-busy','true');const h=real.getBoundingClientRect().height||real.height*2;
-    const A=s.animate([{transform:`translateY(${-n*h}px)`},{transform:`translateY(${h*.045}px)`,offset:.93},{transform:'none'}],{duration:(ROLL.first+i*ROLL.step)*1000,easing:'cubic-bezier(.2,.55,.35,1)',fill:'both'});
-    const r={b,s,h,at:n,done:0,land(){if(r.done)return;r.done=1;A.cancel();s.remove();b.classList.remove('rolling');b.classList.add('landed');b.removeAttribute('aria-busy');tone(150,58,.17,.26);noise(.05,1900,.1);if(b.classList.contains('r-legendary')){tone(659,659,.9,.05);tone(988,988,1.1,.04)}
-      if(--R.left<=0){cancelAnimationFrame(R.raf);if(FLOW.roll===R)FLOW.roll=null;if(b.isConnected&&!$('#gtPick').hidden)B[0].focus({preventScroll:true})}}};A.onfinish=()=>r.land();return r});
-  if(document.activeElement&&L.contains(document.activeElement))document.activeElement.blur();
-  // one click of the reel for each picture that goes by, from whichever card is next to stop
-  const tick=()=>{if(FLOW.roll!==R)return;if(!L.contains(B[0])||$('#gtPick').hidden){R.end();return}const r=rows.find(r=>!r.done);if(r){const y=new DOMMatrixReadOnly(getComputedStyle(r.s).transform).m42,k=Math.round(-y/r.h);if(k<r.at){r.at=k;tone(620,430,.025,.045)}}R.raf=requestAnimationFrame(tick)};R.raf=requestAnimationFrame(tick)}
-for(const k of['click','keydown'])$('#gtPick').addEventListener(k,e=>{if(!FLOW.roll||!e.isTrusted)return;e.preventDefault();e.stopPropagation();FLOW.roll.end()},true);
-addEventListener('keydown',e=>{if(!FLOW.roll||!e.isTrusted||!['Enter','Space','Escape'].includes(e.code))return;e.preventDefault();e.stopImmediatePropagation();FLOW.roll.end()},true);
+/* ---- what you got, this time ---- (26 Dec, Jarred: every reward, crate and Oath; "I don't want it like a poker machine. No spinning... Maybe a flip over a card")
+   Anything the climb offers you is dealt face down, one after another, and turned over left to right. A tap or a key turns them all at once, and never picks one:
+   the quarter second after counts as the same tap. Seconds. */
+const DEAL={in:.34,slide:.26,gap:.11,wait:.2,turn:.34,half:.13,calm:.25};
+function dealBack(b){const s=document.createElement('span'),c=document.createElement('canvas');s.className='cback';s.setAttribute('aria-hidden','true');c.width=c.height=44;rosePaint(c,[],null,false);s.append(c);b.append(s);return s}
+function flowDeal(sel='.gtopt.v2card',key){if(FLOW.deal)FLOW.deal.end();const L=$('#gtPickL'),B=[...L.querySelectorAll(sel)];if(!B.length||ftCalm()||!B[0].animate)return;
+  if(key){const S_=FLOW.dealt||(FLOW.dealt=new WeakSet());if(S_.has(key))return;S_.add(key)}// coming back to the same offer isn't a new one
+  const D=DEAL,in_=$('#gtPick').classList.contains('scr')?D.in:.08,t0=in_+D.slide+(B.length-1)*D.gap+D.wait;let left=B.length;if(L.contains(document.activeElement))document.activeElement.blur();
+  const R=FLOW.deal={B,end(){for(const r of rows)r.up()}},rows=B.map((b,i)=>{const back=dealBack(b),w=b.offsetWidth>b.offsetHeight*1.3?'scaleY':'scaleX',A=[],an=(k,o)=>{const a=b.animate(k,o);A.push(a);return a};b.classList.add('facedown');b.setAttribute('aria-busy','true');
+    an([{opacity:0,transform:'translateY(34px)'},{opacity:1,transform:'none'}],{duration:D.slide*1000,delay:(in_+i*D.gap)*1000,fill:'backwards',easing:'cubic-bezier(.2,.7,.3,1)'});
+    const show=()=>{back.remove();b.classList.remove('facedown');b.removeAttribute('aria-busy')};
+    const r={done:0,up(){if(r.done)return;r.done=1;for(const a of A)a.cancel();show();if(--left<=0){if(FLOW.deal===R)FLOW.deal=null;FLOW.dealAt=performance.now();if(b.isConnected&&!$('#gtPick').hidden&&!L.contains(document.activeElement)&&!(coarse&&sel==='.gcard')){const f=B.find(x=>!x.disabled&&x.matches(sel==='.gcard'?'.can:not(.short)':'*'))||B[0];f.focus({preventScroll:true})}}}};
+    an([{transform:'none'},{transform:w+'(0)'}],{duration:D.half*1000,delay:(t0+i*D.turn)*1000,fill:'forwards',easing:'ease-in'}).onfinish=()=>{if(r.done)return;show();noise(.05,1500,.07);tone(150,78,.12,.12);an([{transform:w+'(0)',filter:'brightness(1.9)'},{transform:'none',filter:'none'}],{duration:D.half*1300,fill:'both',easing:'ease-out'}).onfinish=()=>r.up()};return r});
+  setTimeout(()=>{if(FLOW.deal===R)R.end()},(t0+B.length*D.turn+1.5)*1000)}
+// true if this press was only for turning the cards over
+function dealTap(e){if(!e.isTrusted)return false;const R=FLOW.deal,up=!$('#gtPick').hidden;if(R){if(!up||!R.B[0].isConnected){R.end();return false}e.preventDefault();e.stopImmediatePropagation();R.end();return true}
+  if(up&&performance.now()-(FLOW.dealAt||-9e9)<DEAL.calm*1000){e.preventDefault();e.stopImmediatePropagation();return true}return false}
+$('#gtPick').addEventListener('click',dealTap,true);
+addEventListener('keydown',e=>{if(['Enter','Space','Escape','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(e.code))dealTap(e)},true);
