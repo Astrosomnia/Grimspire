@@ -30,6 +30,7 @@ var PANEW={on:!/[#&]panes=off/.test(location.hash),order:['butcher','ghost','sai
   hand:150,// the most health the Red Hand can leave somebody on
   ferry:35,// health the Ferryman brings them back on
   wall:{x:24,len:.36},
+  clear:8,// a white Pane: hits smaller than this don't break it (burning, scratches, one round of a burst)
   steeple:{v:1.3,g:.5,haul:2.4},// the Steeplejack's hook: how much faster it flies, how little it falls, how much faster it hauls. The line has no end
   banner:110};// how far the Banner Bearer reaches
 /* c: its colour, and so what lights it. feat: the Feat named on the button. deed: how the Glazier gets the drawing: f, that Feat, or any, whichever Feat of its colour; at, times in one climb. dear: costs more */
@@ -49,6 +50,12 @@ var PANES={
   banner:{n:'The Banner Bearer',c:'amber',feat:'two',go:'Raise the banner',lit:'Nobody near you can be thrown until your next turn',brk:'Break it to raise the banner',deed:{any:1,at:1}},
   unresting:{n:'The Unrelenting',c:'amber',feat:'two',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:{f:'two',at:2},dear:1}};
 /* glass, glint, ember (dim), light */
+/* White Panes (27 Dec, Jarred: "maybe white panes are always there. Smaller or something"). Clear glass with nobody in it, so it isn't in PANES: no Feat, no button,
+   nothing to learn. It takes one hit whole, then it's gone. Anybody can wear one as well as their own Pane, one at a time. t.clr on the trooper, GT.clear[name] between floors */
+var PNW=['#dfeaf6','#ffffff','#5d6b80',[225,238,255]];
+function pnWhite(t){t.clr=0;if(GT&&GT.clear)delete GT.clear[t.name]}
+function pnTake(t){pnWhite(t);const x=t.x,y=t.y-20;texts.push({x:t.x,y:t.y-52,txt:'Blocked',life:1.6,col:V2.C.opal,small:true});HITFX.set(t,time);flashes.push({x,y,r:95,c:PNW[3],life:.4,max:.4,i:1.1});sfx('glass',400);
+  for(let i=0;i<20;i++)parts.push({k:'spark',x:x+(RR()-.5)*8,y:y+(RR()-.5)*12,vx:(RR()-.5)*210,vy:-RR()*170-10,life:.35+RR()*.5,max:.85,c:i%3?PNW[3]:[255,255,255]})}
 var PNC={ruby:['#f0100c','#ffb0a0','#5a1512',[255,50,40]],cobalt:['#1248ff','#b0ccff','#152a63',[60,110,255]],gold:['#ffcf1a','#fff6b8','#5c4d10',[255,205,60]],magenta:['#ff1690','#ffc0e4','#5e1240',[255,50,160]],
   viridian:['#14c878','#b4ffd8','#0f4a30',[50,220,140]],cyan:['#22e6f0','#d4ffff','#145058',[80,235,245]],violet:['#8a4cff','#dcc8ff','#33205e',[150,95,255]],amber:['#ff8a14','#ffdcae','#5e340e',[255,150,50]]};
 var PN={safe:null,show:new Map(),th:[],sure:0,key:''};// safe: who the blast going off can't touch. The rest is drawing
@@ -56,9 +63,9 @@ const pnOn=()=>!!(PANEW.on&&S.cfg&&S.cfg.gaunt&&GT);
 const pnMine=t=>!!(pnOn()&&t&&t.pane&&t.team===GT.me);
 function pnSet(t,st){if(!t.pane)return;t.pane.st=st;if(GT.panes)GT.panes[t.name]={id:t.pane.id,st}}
 // a floor starts: whoever carried a Pane still does, in the state they left it. A test build (#test) hands out the first four
-function pnSetup(mine){PN.show.clear();PN.th=[];S.pn={hit:0,m:0};for(const t of mine){t.pane=null;pnClear(t);t.go2=0;t.sunk=0;t.px=t.x;t.py=t.y}if(!pnOn())return;
+function pnSetup(mine){PN.show.clear();PN.th=[];S.pn={hit:0,m:0};for(const t of mine){t.pane=null;pnClear(t);t.go2=0;t.clr=0;t.sunk=0;t.px=t.x;t.py=t.y}if(!pnOn())return;
   const live=mine.filter(t=>!t.gone);if(!GT.panes){GT.panes={};if(GT.test)live.forEach((t,i)=>{const id=PANEW.order[i];if(id)GT.panes[t.name]={id,st:'lit'}})}
-  for(const t of live){const p=GT.panes[t.name];if(p)t.pane={id:p.id,st:p.st,u:-1}}}
+  for(const t of live){if((GT.clear||{})[t.name])t.clr=1;const p=GT.panes[t.name];if(p)t.pane={id:p.id,st:p.st,u:-1}}}
 function pnClear(t){t.gh=0;t.arm=0;t.anc=0;t.dive=0;t.stj=0;t.ban=0}
 const pnNear=(b,o)=>Math.hypot(o.x-b.x,o.y-b.y)<=PANEW.banner;
 // somebody whose feet are staying where they are
@@ -67,7 +74,7 @@ function pnTurn(){if(S.pn)S.pn={hit:0,m:0};if(pnOn()&&S.team===GT.me)for(const t
 // the Unrelenting: whoever went last goes first again, and nobody has to sit out. Called as the next one is picked
 function pnRest(list,at){const t=list[at];if(!t||!t.go2)return null;t.go2=0;if(!pnOn()||!t.alive||t.hp<=0)return null;GT.resting=null;return t}
 // the Glutton: what's left of a hit
-function pnSoak(t,d){if(!(t.arm>0)||!pnOn())return d;const n=Math.min(t.arm,d);t.arm-=n;HITFX.set(t,time);texts.push({x:t.x,y:t.y-52,txt:'Swallowed '+n,life:1.5,col:V2.C.magenta,small:true});return d-n}
+function pnSoak(t,d){if(t.clr&&pnOn()&&d>=PANEW.clear&&!(t.arm>=d)){pnTake(t);return 0}if(!(t.arm>0)||!pnOn())return d;const n=Math.min(t.arm,d);t.arm-=n;HITFX.set(t,time);texts.push({x:t.x,y:t.y-52,txt:'Swallowed '+n,life:1.5,col:V2.C.magenta,small:true});return d-n}
 // the Diver: called before a drowning counts
 const pnDive=t=>!!(t.dive&&pnOn()&&t.team===GT.me&&t.hp>0&&!S.esc);
 const pnSunk=()=>troopers.filter(o=>o.team===GT.me&&!o.alive&&o.sunk).sort((a,b)=>b.sunk-a.sunk)[0]||null;
@@ -75,7 +82,7 @@ const pnSunk=()=>troopers.filter(o=>o.team===GT.me&&!o.alive&&o.sunk).sort((a,b)
 function pnSpot(x0,y0,who){for(const q of[14,-14,22,-22,32,-32,44,-44]){const x=clamp(x0+q,8,W-8),y=stands(x,Math.max(1,y0-60),y0+60|0).filter(v=>v<sump-8&&bodyClear(x,v)&&!wAt(x,v-13)).sort((a,b)=>Math.abs(a-y0)-Math.abs(b-y0))[0];if(y!==undefined&&!troopers.some(z=>z.alive&&z!==who&&Math.abs(z.x-x)<9&&Math.abs(z.y-y)<20))return[x,y]}for(const q of[7,-7,0])if(bodyClear(x0+q,y0-1))return[x0+q,y0];return null}
 const pnBack=t=>t.px!==undefined&&Math.hypot(t.x-t.px,t.y-t.py)>24&&t.py<sump-8&&bodyClear(t.px,t.py-1)&&!troopers.some(z=>z.alive&&z!==t&&Math.abs(z.x-t.px)<8&&Math.abs(z.y-t.py)<18);
 const pnWall=t=>{const x=t.x+t.face*PANEW.wall.x;return!t.air&&x>12&&x<W-12&&!troopers.some(z=>z.alive&&Math.abs(z.x-x)<11&&Math.abs(z.y-t.y)<34)}
-function pnDeath(t){if(t.pane&&t.pane.st==='lit')pnSet(t,'dim');pnClear(t);t.go2=0}
+function pnDeath(t){pnWhite(t);if(t.pane&&t.pane.st==='lit')pnSet(t,'dim');pnClear(t);t.go2=0}
 // can the Risen go for this one? If a Ghost is all that's left, they find them
 const pnSeen=t=>!t.gh||!troopers.some(o=>o.team===t.team&&o.alive&&o.hp>0&&!o.podded&&!o.gh);
 // spend it: lit goes dim, dim breaks. Only ever called from the button
@@ -131,6 +138,8 @@ function pnFx(t,broke){const C=PNC[PANES[t.pane.id].c],x=t.x+t.face*PANEW.at.x,y
 const PNG=['x.','Hx','xx','.x'];
 function pnState(t){return PN.th.some(h=>h.t===t)?'dim':t.pane.st}
 const pnLive=t=>t.gh||t.arm>0||t.anc||t.dive||t.go2||t.stj||t.ban;// still working: the glass stays lit until it stops
+// the white one: a chip of glass on the other shoulder, half the size
+function pnChip(t){if(!t.clr||!pnOn()||t.risen)return;const x=PANEW.at.x+6,y=-PANEW.at.top+5,R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(a,b,w,h)};ctx.save();ctx.shadowColor='transparent';const g=ctx.createRadialGradient(x+1,y+1,0,x+1,y+1,5);g.addColorStop(0,`rgba(${PNW[3]},.5)`);g.addColorStop(1,`rgba(${PNW[3]},0)`);ctx.fillStyle=g;ctx.fillRect(x-4,y-4,10,10);R(x,y,2,3,PNW[0]);R(x,y,1,1,PNW[1]);R(x+1,y+2,1,1,PNW[2]);ctx.restore()}
 function pnGlass(t){if(!t.pane||!pnOn()||t.risen)return;const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},C=PNC[PANES[t.pane.id].c],st=pnState(t),x0=PANEW.at.x-1,y0=-PANEW.at.top,I='#07090d'; const off=t===S.active&&PN.pop,live=pnLive(t);
   ctx.save();ctx.shadowColor='transparent';R(x0+1,y0+4,1,5,I);
   if(st==='broken'&&!live){R(x0+1,y0+3,1,1,'#39404b');ctx.restore();return}

@@ -20,7 +20,7 @@ The 5-floor roguelike slice (4 until 27 Dec) (design in [`ASCENT.md`](ASCENT.md)
 3. **Art fixes (ChatGPT):** K08-style tracery in the card lancet glass; a Prior glyph that reads as a cracked ring.
 
 **Next builds**
-- **White Panes** (Jarred asked, 27 Dec; nothing decided): clear glass with nobody in it that soaks one hit, then it's gone. Claude's pitch: the Glazier sells them for about 4 when you can't afford a person, so a poor floor still buys something.
+- **"Something something Paneless. What do we do with that?"** (Jarred, 27 Dec; nothing decided). Claude's pitch: a Relic called Paneless. Anyone without a Pane takes a third less damage. Sits next to the Glazier's pull to put one on everybody.
 - **Gunsmith, and glass in the Deluge** (Jarred, 27 Dec; nothing decided). Notes in the log for GV 220.
 - **Meet the Glazier after the first failed climb,** back on the Ark, rather than after floor 1 (Jarred, 26 Dec). Fine as it is for now.
 - **Best climb, per faction,** inside the Ascent's own menu, once the Ascent is balanced (Jarred, 25 Dec). Runs are still recorded, but not by faction yet.
