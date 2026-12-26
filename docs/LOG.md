@@ -13,17 +13,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 | Pane | Does | Relit by | How |
 |---|---|---|---|
-| Butcher (ruby) | A melee hit gives another move and melee strike, 12 s | Up close | Goes off by itself |
+| Butcher (ruby) | A melee hit offers another move and melee strike, 12 s | Up close | Button, for 6 s after the hit |
 | Ghost (cobalt) | The Risen can't pick them until your next turn. Stray damage still hurts. If they're the only one left, they're found | Long shot | Button, before or after the shot |
-| Saint (gold) | A kneel doesn't cost the shot | Amen | Goes off by itself |
+| Saint (gold) | A kneel doesn't cost the shot | Amen | Button, at a grave |
 | Martyr (magenta) | A blast around them, 38 damage, radius 44. Doesn't hurt them or dig | Overkill | Button, doesn't cost the shot |
 
 - **The button** sits by the weapon: whose Pane, its state, what it does. **V** on a keyboard. Breaking takes two presses.
-- Once a turn per Pane, or the Butcher would relight himself forever. A miss doesn't break the Butcher's. Dim stays dim between floors. Whoever you kneel for comes back with a dim Pane, not a broken one.
+- **Nothing goes off by itself (Jarred, same day, GV 213):** "It should always be a choice. It can pop up to engage it, but it should be a triggered moment." The first go fired the Butcher's and Saint's automatically. Now the button lights up and pulses when their moment comes, and ignoring it spends nothing. Watch whether that gets annoying.
+- Once a turn per Pane, or the Butcher would relight himself forever. Dim stays dim between floors. Whoever you kneel for comes back with a dim Pane, not a broken one.
 - **Ghost lasts one round,** not until they next act, or you could park them unseen and never pick them.
 - **Drawing:** six pixels between the neck and the pack, in the trooper's own frame. When a Feat's name turns to glass, a thread of it goes to the trooper, and it clinks.
 - **Not in yet:** the Glazier, the purse, any way to mend a broken Pane, replacements for new recruits.
-- **Where:** `src/v2/panes.js`, `panes.css`. Every number is in `PANEW`. `#panes=off` takes it out. GV 212.
+- **Where:** `src/v2/panes.js`, `panes.css`. Every number is in `PANEW`. `#panes=off` takes it out. GV 213.
 - **Checked:** `tools/test/panes.py` (new); `dsim` matches `main`; curse, feats, risen and v2det pass; sixteen machine-played floors and four button-mashed ones, no stalls. **No person has played it.** Every number is a first guess.
 - **What we want to know:** do you pick a trooper because of their colour, do you take a worse shot to relight one, and does breaking one hurt?
 

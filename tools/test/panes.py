@@ -12,7 +12,7 @@ HELP = r"""window.T={
  run(n,f){for(let i=0;i<n;i++)simStep(f||[0,0,0,0,[]])},
  flat(){let b=[1e9,0];for(let x=120;x<W-220;x+=6){let a=1e9,c=-1e9;for(let i=-20;i<=90;i+=5){const s=surf(x+i);a=Math.min(a,s);c=Math.max(c,s)}if(c<sump-40&&c-a<b[0])b=[c-a,x]}return b[1]},
  put(t,x){t.x=x;t.y=surf(x);t.vx=t.vy=0;t.air=t.skid=t.wet=t.knocked=false;t.down=0},
- stage(id,hp,dx){const t=T.who(id),x=T.flat();S.phase='aim';S.team=GT.me;S.active=t;S.fired=S.locked=S.moved=S.second=S.mobile=S.ars=S.charging=false;S.saw=S.burst=S.cut=S.jet=S.hook=null;S.stag=false;S.timer=40;S.armed=true;S.turnN+=2;S.feat=null;S.pn={arm:0,hit:0,m:0};S.cu&&(S.cu.a=[]);projs.length=0;crates.length=0;mines.length=0;
+ stage(id,hp,dx){const t=T.who(id),x=T.flat();S.phase='aim';S.team=GT.me;S.active=t;S.fired=S.locked=S.moved=S.second=S.mobile=S.ars=S.charging=false;S.saw=S.burst=S.cut=S.jet=S.hook=null;S.stag=false;S.timer=40;S.armed=true;S.turnN+=2;S.feat=null;S.pn={hit:0,m:0};S.cu&&(S.cu.a=[]);projs.length=0;crates.length=0;mines.length=0;
    const all=troopers.filter(o=>o.team===GT.foe&&o.gk==='peon');T.f=T.f&&troopers.includes(T.f[0])?T.f:all.slice(0,2);const f=T.f.concat(troopers.filter(o=>o.team===GT.foe&&!T.f.includes(o)));T.f.forEach(o=>Object.assign(o,{alive:true,kc:0,dissolve:0,rapt:0}));GT.pend=[];f.slice(2).forEach(o=>{o.alive=false});const[p,q]=f;q.hp=90;p.gin=q.gin=1;p.hp=hp;T.put(t,x);t.face=1;T.put(p,x+dx);T.put(q,x>W/2?60:W-60);
    troopers.filter(o=>o.team===GT.me&&o!==t).forEach((o,i)=>{o.alive=true;o.kc=0;o.hp=Math.max(o.hp,60);T.put(o,clamp(x+(x>W/2?-1:1)*(330+i*24),30,W-30))});t.alive=true;t.kc=0;t.hp=100;return p},
  st:id=>T.who(id)?T.who(id).pane.st:null,
@@ -24,16 +24,17 @@ with G(w=1280, h=720, hash='') as g:
     say(r == [['butcher', 'lit'], ['ghost', 'lit'], ['saint', 'lit'], ['martyr', 'lit']], 'four troopers, four Panes, all lit', r)
     say(js("return troopers.filter(t=>t.team!==GT.me).every(t=>!t.pane)"), 'the Risen carry none')
     # ---- Butcher
-    r = js("T.stage('butcher',90,14);S.weapon[S.team]='fist';tryFire();T.until(()=>S.phase==='aim'&&!S.fired||S.phase==='retreat');return [S.phase,S.fired,T.st('butcher'),hasAmmo(WP.fist),hasAmmo(WP.mortar),hasAmmo(WP.grapnel)]")
-    say(r == ['aim', False, 'dim', True, False, True], 'Butcher: a melee hit gives another melee strike, and the Pane goes dim', r)
-    r = js("S.weapon[S.team]='fist';const p=troopers.find(o=>o.alive&&o.team===GT.foe);T.put(p,S.active.x+14*S.active.face);p.hp=5;tryFire();T.until(()=>S.phase==='retreat'||S.phase==='end'||S.phase==='event');return [S.phase,T.st('butcher'),p.alive]")
-    say(r[1] == 'lit' and r[0] == 'retreat' and not r[2], 'Butcher: a second strike that kills relights it, and there is no third', r)
-    r = js("T.stage('butcher',90,14);pnSet(S.active,'dim');S.weapon[S.team]='fist';tryFire();T.until(()=>S.phase==='retreat'||S.phase==='aim'&&!S.fired);return [S.phase,T.st('butcher')]")
-    say(r == ['retreat', 'dim'], 'Butcher: dim, a hit is just a hit', r)
-    r = js("T.stage('butcher',90,14);pnSet(S.active,'dim');const c=pnCan();pnGo(1);const a=T.st('butcher');S.weapon[S.team]='fist';tryFire();T.until(()=>S.phase==='retreat'||S.phase==='aim'&&!S.fired);return [c,a,S.phase,T.st('butcher')]")
-    say(r == ['break', 'dim', 'aim', 'broken'], 'Butcher: broken on purpose, it only breaks when the hit lands', r)
-    r = js("T.stage('butcher',90,140);pnSet(S.active,'dim');pnGo(1);S.weapon[S.team]='fist';tryFire();T.until(()=>S.phase==='retreat'||S.phase==='aim'&&!S.fired);return [S.phase,T.st('butcher')]")
-    say(r == ['retreat', 'dim'], 'Butcher: miss, and the glass is still there', r)
+    FIST = "S.weapon[S.team]='fist';tryFire();T.until(()=>S.phase==='retreat'||S.phase==='event');"
+    r = js("T.stage('butcher',90,14);" + FIST + "const a=[S.phase,S.retreat>5,T.st('butcher'),pnCan()];pnGo(0);return a.concat([S.phase,S.fired,T.st('butcher'),hasAmmo(WP.fist),hasAmmo(WP.mortar),hasAmmo(WP.grapnel)])")
+    say(r == ['retreat', True, 'lit', 'go', 'aim', False, 'dim', True, False, True], 'Butcher: a melee hit only offers. Take it for another melee strike, and the Pane goes dim', r)
+    r = js("const p=T.f[0];T.put(p,S.active.x+14*S.active.face);p.hp=5;" + FIST + "return [S.phase,T.st('butcher'),p.alive,pnCan()]")
+    say(r == ['retreat', 'lit', False, ''], 'Butcher: a second strike that kills relights it, and there is no third', r)
+    r = js("T.stage('butcher',90,14);" + FIST + "T.until(()=>S.phase!=='retreat');return T.st('butcher')")
+    say(r == 'lit', 'Butcher: ignore the offer and nothing is spent', r)
+    r = js("T.stage('butcher',90,14);pnSet(S.active,'dim');" + FIST + "const c=pnCan();pnGo(0);const b=T.st('butcher');pnGo(1);return [c,b,T.st('butcher'),S.phase]")
+    say(r == ['break', 'dim', 'broken', 'aim'], 'Butcher: dim, it breaks only if you say so', r)
+    r = js("T.stage('butcher',90,140);" + FIST + "return [pnCan(),S.retreat<=3]")
+    say(r == ['', True], 'Butcher: miss, and there is no offer', r)
     # ---- Ghost
     r = js("T.stage('ghost',90,60);const f=troopers.find(o=>o.alive&&o.team===GT.foe),a=foesOf(f).includes(S.active),c=pnCan();pnGo(0);return [a,c,foesOf(f).includes(S.active),gtPrey(f)===S.active,T.st('ghost'),S.fired]")
     say(r == [True, 'go', False, False, 'dim', False], 'Ghost: vanish, and no Risen can pick them. It leaves the shot', r)
@@ -45,8 +46,10 @@ with G(w=1280, h=720, hash='') as g:
     say(r == ['lit', 1], 'Ghost: a long shot relights it', r)
     # ---- Saint
     GRAVE = "const t=S.active,d=T.who('martyr');d.alive=false;d.hp=0;pnDeath(d);graves.length=0;graves.push({x:t.x+4,y:t.y,team:GT.me,name:d.name,rise:1});"
-    r = js("T.stage('saint',90,200);" + GRAVE + "gtKneel();return [d.alive,d.pane.st,T.st('saint'),S.phase,S.fired]")
-    say(r == [True, 'dim', 'dim', 'aim', False], 'Saint: brings someone back and keeps the shot. Whoever came back has a dim Pane', r)
+    r = js("T.stage('saint',90,200);" + GRAVE + "const c=pnCan();pnGo(0);return [c,d.alive,d.pane.st,T.st('saint'),S.phase,S.fired]")
+    say(r == ['go', True, 'dim', 'dim', 'aim', False], 'Saint: brings someone back and keeps the shot. Whoever came back has a dim Pane', r)
+    r = js("pnSet(T.who('saint'),'lit');T.stage('saint',90,200);" + GRAVE + "gtKneel();return [d.alive,T.st('saint'),S.fired]")
+    say(r == [True, 'lit', True], 'Saint: an ordinary kneel leaves a lit Pane alone, and costs the turn', r)
     r = js("T.stage('saint',90,200);pnSet(S.active,'dim');" + GRAVE + "const c=pnCan();gtKneel();return [c,d.alive,T.st('saint'),S.fired]")
     say(r == ['break', True, 'dim', True], 'Saint: dim, an ordinary kneel still costs the turn', r)
     r = js("T.stage('saint',90,200);pnSet(S.active,'dim');" + GRAVE + "pnGo(1);return [d.alive,T.st('saint'),S.phase,S.fired]")
@@ -76,10 +79,11 @@ if out:
             cam = "S.camFree=false;S.camSnap=true;"
             g.ev("T.stage('martyr',90,18);" + cam); shot('1-lit')
             g.ev("pnGo(0)"); shot('2-blast', 4); shot('3-dim', 70)
-            g.p.click('#paneB') if False else g.ev("S.turnN+=1;S.pn={arm:0,hit:0,m:0}"); shot('4-break'); g.ev("PN.sure=3"); shot('5-sure', 3)
+            g.p.click('#paneB') if False else g.ev("S.turnN+=1;S.pn={hit:0,m:0}"); shot('4-break'); g.ev("PN.sure=3"); shot('5-sure', 3)
             g.ev("pnGo(1)"); shot('6-broken', 40)
             g.ev("T.stage('ghost',90,60);" + cam + "pnGo(0)"); shot('7-ghost', 30)
             g.ev("T.stage('saint',90,60);pnSet(S.active,'dim');" + cam); shot('8-saint-dim', 20)
             g.ev("roseFeat('amen',S.active.x+80,S.active.y-20)"); shot('9-amen', 30); shot('10-thread', 24); shot('11-relit', 26)
+            g.ev("T.stage('butcher',90,14);" + cam + "pnSet(S.active,'lit');S.weapon[S.team]='fist';tryFire();T.until(()=>S.phase==='retreat')"); shot('12-offer', 6)
             print('errors', g.err[:3])
 print('ALL GOOD' if not bad else f'{bad} FAILED'); sys.exit(bad > 0)
