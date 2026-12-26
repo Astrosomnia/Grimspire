@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · Gargoyle's Tooth takes a real fall (branch `tooth-fall`, not live)
+
+- Jarred: "should require a much higher fall. Say...a 25HP fall." The deed is now *Walk away from a fall that costs 25 HP* (`RELW.toothFall`), about 480 px. It used to be any fall that cost 1 HP or more, about 195 px.
+- It also counted jetpack landings, which cost nothing. Only HP really lost counts now.
+- Anybody who has already earned it keeps it. The Relic itself hasn't changed.
+
+---
+
 ## 2026-12-27 · Claude · Five floors (GV 221, live)
 
 - Jarred: "add one more level to Ascent (five total)". `GT_STAGES` is 5. Three floors between the first Purge and the Bellwarden, so one more reward and one more visit to the Glazier.

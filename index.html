@@ -5693,7 +5693,7 @@ function updTrooper(t,dt){
         // (16 Dec, Jarred) falls hurt by height and climb steeply: about 7 at 300 px, 16 at 400, 27 at 500, 40 at 600.
         // Thrown by an enemy blast it stays the old, gentler speed-based amount.
         {const old=v>480?Math.round((v-480)*.055):0,drop=t.y-(t.fy??t.y),self=drop>170?runFall(t,Math.round(4.5*Math.pow((drop-170)/100,1.5))):0;
-          if(!jetting&&!(t.gtRide&&gtDoc('ride'))){const h=t.knocked?old:Math.max(relHas('tooth')&&t.team===GT.me?0:old,self);if(h>0)hurt(t,h)}
+          if(!jetting&&!(t.gtRide&&gtDoc('ride'))){const h=t.knocked?old:Math.max(relHas('tooth')&&t.team===GT.me?0:old,self);if(h>0){runFell(t,h);hurt(t,h)}}
           if(S.cfg&&S.cfg.gaunt&&GT)gtEmit('land',{t,drop,v})}
         t.fy=undefined;
         t.sq=Math.min(.6,v/700);puff(t.x,t.y);
@@ -11212,7 +11212,7 @@ function v2WinW(){const w=innerWidth>=760?Math.min(440,(innerHeight-(innerHeight
    A Relic bends a rule for the rest of the run (three at most). Three are known from the start; a Deed puts each of the
    others in the pool for good. EVERY NUMBER IS IN RELW. State: GT.relics (ids, carried and restored with the run), GT.tally
    (this run's counts, for Deeds), GT.fl (this floor). What's unlocked lives in the browser with the run record. */
-const RELW={max:3,tollR:300,firstK:2,firstMax:50,lantern:60,psalter:1.75,halo:4,tithePanes:1,titheHeal:15,charterHp:15,nail:.25,censer:3,forge:5,coin:5,clear:5,tooth:30,ropes:2};
+const RELW={max:3,tollR:300,firstK:2,firstMax:50,lantern:60,psalter:1.75,halo:4,tithePanes:1,titheHeal:15,charterHp:15,nail:.25,censer:3,forge:5,coin:5,clear:5,tooth:30,toothFall:25,ropes:2};
 const RELICS={
   first:{n:'First Blood',s:'Your first hit on each floor does double, up to 50 more.',open:1},
   tithe:{n:'Tithe Box',s:'Every crate lights a pane and heals whoever opens it for 15.',open:1},
@@ -11225,7 +11225,7 @@ const RELICS={
   censer:{n:'Censer Chain',s:'Your blasts leave the ground burning.',deed:'Kill three in one turn',k:'three',at:1},
   shard:{n:'Shard of the Rose',s:'Breaking the window no longer ends your turn.',deed:'Bring down the Bellwarden',k:'boss',at:1},
   coin:{n:'Ferryman\u2019s Coin',s:'The sump takes nothing from your squad for the first five seconds in it.',deed:'Swim ashore twice in one run',k:'ashore',at:2},
-  tooth:{n:'Gargoyle\u2019s Tooth',s:'No fall hurts your squad. Land beside a Risen and it takes 30.',deed:'Walk away from a long fall',k:'fall',at:1},
+  tooth:{n:'Gargoyle\u2019s Tooth',s:'No fall hurts your squad. Land beside a Risen and it takes 30.',deed:'Walk away from a fall that costs 25 HP',k:'fall',at:1},
   vane:{n:'Weathercock',s:'On your turns the wind always blows at the Risen.',deed:'Land three long shots in one run',k:'long',at:3},
   hourglass:{n:'Cracked Hourglass',s:'Kill on your turn and you get five more seconds to get clear.',deed:'Clear a floor inside four turns',k:'quick',at:1},
   rope:{n:'Bellringer\u2019s Rope',s:'Two Tolling Bells at the start of every floor.',deed:'Drop a chandelier on somebody',k:'chand',at:1},
@@ -11251,7 +11251,9 @@ function runWind(){if(!relHas('vane')||S.team!==GT.me||!S.active)return;const f=
 function runClear(){return relHas('hourglass')&&S.team===GT.me&&S.feat&&S.feat.n===S.turnN&&S.feat.k>0?RELW.clear:0}
 function runAshore(t){if(relOn()&&t.team===GT.me&&!S.esc)deed('ashore')}
 /* a long drop: true damage in, what they take out */
-function runFall(t,d){if(!relOn()||t.team!==GT.me||S.esc)return d;if(!relHas('tooth')){if(d>0&&t.hp>d)deed('fall');return d}for(const o of troopers)if(o.alive&&o.team===GT.foe&&!(o.gin<1)&&Math.abs(o.x-t.x)<26&&Math.abs(o.y-t.y)<22){hurt(o,RELW.tooth);shove(o,Math.sign(o.x-t.x||1)*180,-140)}parts.push({k:'ring',x:t.x,y:t.y-2,vx:0,vy:0,life:.35,max:.35,r:34,col:[226,190,120]});shake=Math.min(12,shake+4);return 0}
+// a landing that really cost HP: the deed for Gargoyle's Tooth. Jetpack landings cost nothing, so they never count
+function runFell(t,h){if(relOn()&&t.team===GT.me&&!S.esc&&h>=RELW.toothFall&&t.hp>h)deed('fall')}
+function runFall(t,d){if(!relOn()||t.team!==GT.me||S.esc)return d;if(!relHas('tooth'))return d;for(const o of troopers)if(o.alive&&o.team===GT.foe&&!(o.gin<1)&&Math.abs(o.x-t.x)<26&&Math.abs(o.y-t.y)<22){hurt(o,RELW.tooth);shove(o,Math.sign(o.x-t.x||1)*180,-140)}parts.push({k:'ring',x:t.x,y:t.y-2,vx:0,vy:0,life:.35,max:.35,r:34,col:[226,190,120]});shake=Math.min(12,shake+4);return 0}
 function runDmg(t,d){const a=S.active;if(!relOn()||!a||a.team!==GT.me||t.team!==GT.foe||!GT.fl)return d;if(relHas('first')&&!GT.fl.first&&d>=4){GT.fl.first=1;d=Math.min(d+RELW.firstMax,Math.round(d*RELW.firstK));texts.push({x:t.x,y:t.y-62,txt:'First Blood',life:1.6,col:'#e6d3a0',small:true})}
   if(relHas('nail')){const n=troopers.filter(o=>o.team===GT.me&&!o.alive&&!o.bySin).length;if(n)d=Math.round(d*(1+RELW.nail*Math.min(3,n)))}return d}
 function runDrown(t){if(!relOn())return;facDrown(t);if(t.team===GT.me){t.sunk=S.turnN+1;pnDeath(t);deed('lost');return}foeDown(t);if(S.active&&S.active.team===GT.me)deed('drown');if(!relHas('bell')||!S.active||S.active.team!==GT.me)return;let n=0;
