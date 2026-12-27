@@ -6,21 +6,22 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-27 · Claude · Automatic picture on phones is less jumpy (branch claude/rooms, test build)
-
-- **Jarred:** "The auto graphics is a bit overzealous on mobile. It's defaulting to lowest always when it can probably do at least 4."
-- On a phone (`v2Pace`, `light.js`): a slow look now needs frames over 34 ms, under about 30 fps (was 21 ms; Jarred: "it should be anything under like 30 is slow"); it takes two slow looks in a row to drop a step, one step at a time (was up to three at once); a steady 30 with little spread counts as a capped screen and isn't punished; and Auto stops at the second step (q 4, 82% size) unless frames are over 40 ms. Numbers in `V2_PH`. Computers unchanged.
-- What phones had saved under the old rules is forgotten (`gs-gq2`), so they start again from the top.
-- **Checked** with made-up frame times: 60, 45, 35 fps and a capped 30 stay on top; 27 fps goes one step; 20 fps still goes all the way down.
-
----
-
 ## 2026-12-27 · Claude · The Prior walls himself in (branch claude/rooms, test build)
 
 - **Jarred:** "The Prior often shoots his own feet ... Okay let's give him walls and a Lancet."
 - He carries only the Lancet (`GT_FOES.prior.kit`). At the start of each of his turns, if one of your squad is within 450 px, a 96 px wall goes up beside him on that side (`priorWall` in `prior.js`, called from `beginTurn`): the Fabricator's girder stood on end, so you can blow through it or lob over it. Three a floor at most, never on anyone, never where a wall stands.
 - His Enemies page line says so.
 - **Checked** headless: walls go up in Hunt floors, the same seed with no input gives the same state hash on Hunt, Purge and Rivals.
+
+---
+
+## 2026-12-27 · Claude · Automatic picture on phones is less jumpy (live, GV 225)
+
+- **Jarred:** "The auto graphics is a bit overzealous on mobile. It's defaulting to lowest always when it can probably do at least 4." Then: "it should be anything under like 30 is slow", and "You can push that update; it's an important one."
+- On a phone (`v2Pace`, `light.js`): a slow look now needs frames over 34 ms, under about 30 fps (was 21 ms); it takes two slow looks in a row to drop a step, one step at a time (was up to three at once); a steady 30 with little spread counts as a capped screen; and Auto stops at the second step (q 4, 82% size) unless frames are over 40 ms. Numbers in `V2_PH`. Computers unchanged.
+- What phones had saved under the old rules is forgotten (`gs-gq2`), so they start again from the top.
+- Drawing only, so GV stays 225. The new Prior is still on claude/rooms, not here.
+- **Checked** with made-up frame times: 60, 45 and 35 fps and a capped 30 stay on top; 27 fps goes one step; 20 fps still goes all the way down.
 
 ---
 
