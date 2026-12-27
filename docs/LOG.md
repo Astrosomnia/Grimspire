@@ -6,6 +6,20 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · Rivals, two Oaths and three Relics (branch claude/rooms, not live, GV 225 there)
+
+- **Jarred:** "happy for you to move on the next batch! Keep them in the test link for now."
+- **Rivals** (`rivals.js`): a floor against another squad, the Skirmish machine opponent from the faction across from you, in its own colours. Kill all four; pays the usual reward and glass. On the roads from floor 2. Hooks through `gtRival()` in gtSetup, gtWon, pickNext, risenSkin, gtRoutes, GT_OBJ; `SPIREWIN` now exposes FIGHT and SYM so the window can draw it. Not yet: Panes for the rival squad.
+- **Oath of the Glass** (`vows.js`): Miracles take 8 panes (`roseNeed`), no Consecrate, two panes lit at the start of every floor.
+- **Oath of the Gunner:** only the Mortar, the Frag Charge, Tools and a Miracle (`gtGunLock` in ammoOf); both take a third mod (`gtSock`); no Lancet mods from the Forge; starts with the Guillotine on the Mortar. The Seraph ride's second shot uses the Mortar under it.
+- **Weeping Stone:** a Risen drowned on your turn sends an arms crate down by parachute onto the nearest dry footing. Deed: drown three in one turn.
+- **Holy Water:** curses that last a few turns end one turn sooner on your squad. Deed: be cursed three times in one run. The omens half waits for omens.
+- **Belfry Hook:** if the Grapnel's head hits a Risen before stone, it hauls them toward you. Never your squad, never the Bellwarden. Deed: throw the Grapnel ten times in one run.
+- Rooms: Clone Vat now 20 glass; the Confessional adds a Relic of three (Jarred: "12 for a trooper seems pretty dang good", "Give it up and get an Oath plus something").
+- **Checked** headless: Rivals played to the end five times (won and lost) and shows on about half the roads from floor 2; the window draws it. Glass: ready at 8, a Miracle spends 8, no Consecrate. Gunner: Lancet empty, three sockets, Guillotine fitted, no Lancet mods offered. Each Relic does its job, and the hook left the squad alone. A Purge floor gives the same hash as before. Rival AI turns aren't repeatable run to run, the same as two machines in Skirmish.
+
+---
+
 ## 2026-12-27 · Claude · Rooms between floors, first pass (branch claude/rooms, not live)
 
 - **Jarred** (2.4 design doc comment): "I see them as a room surrounded by black. Like an inset space. So it feels indoors. Can you build the initial ones, with setpieces too?"

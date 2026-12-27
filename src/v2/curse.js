@@ -100,7 +100,7 @@ function cuLand(e){const q=S.cu||(S.cu={a:[],used:[],fl:0}),t=troopers[e.w],o=tr
       put(t,o.x,o.y);put(o,p[0],p[1]);sfx('lance');S.camSnap=true;S.camFree=false}
     else if(e.id==='gift'){mines.push({x:t.x-t.face*4,y:t.y-3,vy:0,rest:false,arm:CUW.gift,armed:false,trig:-1,age:0});sfx('mineDrop');if(S.phase==='retreat')S.retreat=Math.max(S.retreat,5);else if(S.phase==='aim')S.timer=Math.max(S.timer,6)}
     return}
-  e.on=K.at?1:0;e.left=K.at==='floor'?(cuAsc()?99:CUW.mpTurns):K.t;e.fresh=e.on;if(e.id==='potato')e.d.h=e.w;
+  e.on=K.at?1:0;e.left=K.at==='floor'?(cuAsc()?99:CUW.mpTurns):K.t;if(cuAsc()&&e.tm===GT.me){deed('cursed');if(relHas('water')&&typeof K.t==='number'&&e.left>1)e.left--}e.fresh=e.on;if(e.id==='potato')e.d.h=e.w;
   q.a.push(e);cuGrav()}
 function cuGrav(){G=G0*(cuOn('moon')?CUW.moon:1)}
 function cuLift(e,quiet){const q=S.cu;if(!q)return;const i=q.a.indexOf(e);if(i<0)return;q.a.splice(i,1);

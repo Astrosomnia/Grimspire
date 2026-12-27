@@ -1927,7 +1927,7 @@ const foe=(a,b)=>S.ally?S.ally[a]!==S.ally[b]:a!==b;
 const windAcc=()=>Math.sign(S.wind)*WINDF[Math.min(10,Math.round(Math.abs(S.wind)*10))];
 const aimVec=t=>[Math.cos(t.aim)*t.face,Math.sin(t.aim)];
 const curW=()=>WP[S.weapon[S.team]];
-const ammoOf=(team,w)=>{if(cuLocked(team,w)||pnLocked(team,w))return 0;if(w.id==='miracle')return roseFull(team)?1:0;if(S.esc&&!ESC_KIT.has(w.id))return 0;const k=S.cfg&&S.cfg.gaunt&&gtKit(team);if(k)return k.includes(w.id)?Infinity:0;return w.ammo<0?Infinity:(S.ammo[team][w.id]||0)};
+const ammoOf=(team,w)=>{if(cuLocked(team,w)||pnLocked(team,w)||gtGunLock(team,w))return 0;if(w.id==='miracle')return roseFull(team)?1:0;if(S.esc&&!ESC_KIT.has(w.id))return 0;const k=S.cfg&&S.cfg.gaunt&&gtKit(team);if(k)return k.includes(w.id)?Infinity:0;return w.ammo<0?Infinity:(S.ammo[team][w.id]||0)};
 const hasAmmo=w=>ammoOf(S.team,w)>0||(w.kind==='votive'&&!!votiveOf(S.team));
 const votiveOf=team=>votives.find(v=>v.team===team);
 const useAmmo=w=>{if(w.ammo>=0)S.ammo[S.team][w.id]--};
@@ -4625,7 +4625,7 @@ function newGameInner(mode){
 /* squad order, skipping the dead. paid swaps preserve the order, free Ascent choices advance it */
 function pickNext(team){const list=troopers.filter(t=>t.team===team);
   // The squad pointer still names the last actor until we advance it. A fresh floor starts at -1.
-  if(S.cfg&&S.cfg.gaunt&&GT&&team===GT.foe){
+  if(S.cfg&&S.cfg.gaunt&&GT&&team===GT.foe&&!gtRival()){
     const gun=gtGunner(list);
     if(gun){S.ptr[team]=list.indexOf(gun);return gun}
   }
@@ -4646,7 +4646,7 @@ function winCheck(){if(NS.labTestOn||S.train||S.esc)return false;const g=aliveGr
 /* (26 Dec, from ChatGPT's playtest) the floor is won and only the clock doesn't know it: no more spare Lancet shots into the sky.
    Hunt, Purge and the Bellwarden. The last kill plays out, then the turn ends itself. A crate still on the field keeps the retreat, so you can go and get it */
 function gtWon(){if(!(S.cfg&&S.cfg.gaunt&&GT)||S.esc||S.train||S.prep||NS.labTestOn)return false;const L=gtL(),up=f=>troopers.some(t=>t.alive&&t.hp>0&&f(t));if(!L||!up(t=>t.team===GT.me))return false;
-  return L.type==='hunt'?!up(t=>t.prior):L.type==='boss'?!up(t=>t.boss):L.type==='purge'?!GT.pend.length&&!up(t=>t.team===GT.foe):false}
+  return L.type==='hunt'?!up(t=>t.prior):L.type==='boss'?!up(t=>t.boss):L.type==='purge'||L.type==='rivals'?!GT.pend.length&&!up(t=>t.team===GT.foe):false}
 function gtWonTick(){if(S.phase!=='aim'||S.ars||S.saw||S.mini||S.drone||S.pod||S.cherub||S.moth||S.hook||S.cut||S.jet&&!S.jet.parked||!settled()||S.deathCd>0||!gtWon())return;
   S.shots=0;S.second=false;S.charging=false;S.charge=0;S.fired=S.locked=true;S.phase='resolve';updWeapUI()}
 function nextSide(f){const o=S.order,n=o.length,i=o.indexOf(f);for(let k=1;k<=n;k++){const g=o[(i+k+n)%n];if(troopers.some(t=>t.alive&&t.team===g))return g}return f}
@@ -5109,7 +5109,7 @@ function launch(){
   const[ox,oy,dx,dy]=origin(t),sp=w.speed*Math.max(.08,S.charge)*(w.kind==='grapnel'&&t.stj?PANEW.steeple.v:1);
   if(w.kind==='votive'){useAmmo(w);t.lastPow[w.id]=S.charge;votives.push({x:ox,y:oy,vx:dx*sp,vy:dy*sp,team:t.team,ow:troopers.indexOf(t),on:-1,ox:0,oy:0,nx:0,ny:-1,stuck:false,trig:-1,age:0,turn:S.turnN});
     S.moved=true;S.charge=0;sfx('launch');finish();S.mobile=true;S.rb=2;return}
-  if(w.kind==='grapnel'){t.lastPow[w.id]=S.charge;{let[hx,hy]=hand(t);{const m=relicPoint(t,'w_grapnel',[22,8]);if(m&&!isSolid(m[0],m[1])&&segClear(hx,hy,m[0],m[1])){hx=m[0];hy=m[1]}}S.hook={far:t.stj?1:0,x:hx,y:hy,vx:dx*sp+(t.air?t.vx*.5:0),vy:dy*sp+(t.air?t.vy*.5:0),age:0,owner:t,pv:[],Lc:null,st:'fly'}}S.moved=true;S.charging=false;S.charge=0;sfx('rope');updWeapUI();return}
+  if(w.kind==='grapnel'){t.lastPow[w.id]=S.charge;{let[hx,hy]=hand(t);{const m=relicPoint(t,'w_grapnel',[22,8]);if(m&&!isSolid(m[0],m[1])&&segClear(hx,hy,m[0],m[1])){hx=m[0];hy=m[1]}}S.hook={far:t.stj?1:0,x:hx,y:hy,vx:dx*sp+(t.air?t.vx*.5:0),vy:dy*sp+(t.air?t.vy*.5:0),age:0,owner:t,pv:[],Lc:null,st:'fly'}}if(relOn()&&t.team===GT.me)deed('grapnel');S.moved=true;S.charging=false;S.charge=0;sfx('rope');updWeapUI();return}
   useAmmo(w);t.lastPow[w.id]=S.charge;if(w.ammo<0){S.lastAtk[S.team]=w.id;t.atk=w.id};
   projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false});if(S.cfg&&S.cfg.gaunt&&GT){const q=projs[projs.length-1];if(q.w.id==='mortar'&&gtMine(q.owner)){const m=gtGet('mortar','plumb');if(m)q.gtWind=gtVal('mortar',m)}guilArm(q);if(GT_MODS[q.w.id]&&gtMine(q.owner)){const m=gtGet(q.w.id,'seeker');if(m)q.gtSeek={turn:gtVal(q.w.id,m),t:null,done:false}}gtTwin(q);markAim(q)}amenArm(projs.filter(q=>q.owner===t).pop());if(consOn())for(const q of projs)if(q.owner===t)q.bl=1;S.moved=true;
   muzzle(ox,oy,TEAM[t.team].col);sfx('launch');S.charge=0;finish();if(w.kind==='grenade')S.mobile=true;
@@ -5551,6 +5551,7 @@ const hookLen=h=>h.far?1e6:GRAPNEL.len;// the Steeplejack's line has no end
 function hookFly(h,dt,ox,oy){h.vy=Math.min(h.vy+G*dt*(h.far?PANEW.steeple.g:1),900);const n=Math.max(1,Math.ceil(Math.hypot(h.vx,h.vy)*dt/1.5));
   for(let i=0;i<n;i++){const x0=h.x,y0=h.y,nx=h.x+h.vx*dt/n,ny=h.y+h.vy*dt/n;
     if(nx<2||nx>W-2||ny>sump)return'out';
+    {const o=vowHookAt(h.owner,nx,ny);if(o){h.x=nx;h.y=ny;h.prey=o;return'grab'}}
     if(isSolid(nx,ny)){
       // a wall: it scrapes along the face (up it, if it's still rising) and tips over the top when the face ends
       if(!isSolid(h.x,ny)&&isSolid(nx,h.y)){h.wall=Math.sign(h.vx)||h.wall||1;h.vx=0;if(h.vy>0)return'hit';continue}
@@ -5567,6 +5568,7 @@ function updHook(dt){const h=S.hook;if(!h)return;const t=h.owner;if(!t.alive||t.
   const[ox,oy]=hand(t);h.age+=dt;if(h.age>5){hookMiss(t);return}
   if(h.st==='fly'){const x0=h.x,y0=h.y,r=hookFly(h,dt,ox,oy);
     if(r==='out'){hookMiss(t);return}
+    if(r==='grab'){vowHaul(t,h.prey);return}
     if(r==='hit'){const nx=h.x+h.vx*dt,ny=h.y+h.vy*dt;
       // struck a wall just under its top: the prongs go over the lip
       if(isSolid(nx,h.y)&&!isSolid(h.x,ny)){const sx=Math.sign(h.vx)||1;for(let up=1;up<=GRAPNEL.lip;up++)if(!isSolid(nx+sx*2,h.y-up)&&!isSolid(h.x,h.y-up)){h.x=Math.round(nx+sx*2);h.y=Math.round(h.y-up);rewrap(h,ox,oy,x0,y0);hookCatch(t,h);return}}
@@ -6939,6 +6941,7 @@ const gtL=()=>GT.plan[GT.floor-1];
 const GT_WAVECAP=6;// waves top up to this many living Effigies
 const GT_OBJ=()=>{const L=gtL();if(L.type==='escape')return S.esc?escObj():'DELUGE';if(L.type==='siege')return vgObj();if(L.type==='hunt')return troopers.some(t=>t.prior&&t.alive)?'HUNT · THE PRIOR LIVES':'HUNT · THE PRIOR IS DOWN';
   if(L.type==='tide')return`TIDE · TURN ${Math.min(L.rounds,GT.myTurns)} OF ${L.rounds}`;if(L.type==='boss'){const b=gtBoss();return b?'BELLWARDEN · '+b.hp+' HP'+(b.wdRage?' · ENRAGED':''):'BELLWARDEN DOWN'}
+  if(L.type==='rivals')return 'RIVALS · '+troopers.filter(t=>t.alive&&t.team===GT.foe).length+' LEFT';
   return 'PURGE · '+troopers.filter(t=>t.alive&&t.gk).length+' LEFT'+(GT.pend.length?' + '+GT.pend.length+' INCOMING':'')};
 const GT_STRIKE=Object.assign({},WP.mortar,{id:'gtstrike',name:'The Toll',wind:false,r:54,dmg:40,knockK:.5});// (21 Dec review) half shove: it threw troopers from far outside its circle
 let GT=null,gtPickTO=0;
@@ -7164,7 +7167,7 @@ function gtSetup(){const me=GT.me,fo=GT.foe,L=gtL();
   if(GT.roster)mine.forEach((t,i)=>{const r=GT.roster[i];if(r){t.name=r.name;t.hp=r.hp}else t.gone=true});
   else GT.roster=mine.map(t=>({name:t.name,hp:100}));
   pnSetup(mine);
-  troopers=troopers.filter(t=>t.team!==fo&&!t.gone);
+  troopers=troopers.filter(t=>(t.team!==fo||L.type==='rivals')&&!t.gone);
   GT.pend=[];GT.shimmer=false;GT.myTurns=0;GT.ride=null;AI.wd=null;AI.sw=null;S.swapsLeft[fo]=0;
   if(NS.tpl&&NS.tpl.kind!=='shaft')tplSquad();
   GT.anchors=L.type!=='escape'&&!NS.tpl&&(!GT.test||GT_DEV.group)?gtAnchors(2):null;GT.ai=0;
@@ -7516,7 +7519,7 @@ const GT_BRIEF={guillo:v=>`Fire again mid-flight and it drops. A long fall adds 
 function gtFitted(id){if(!(S.cfg&&S.cfg.gaunt&&GT&&GT.mods&&S.team===GT.me))return[];const row=(st,m,own)=>{const M=GT_MODS[st][m.id],T=GT_TIERS[m.tier];return{n:M.name,c:m.tier?T.c:'#fff3d2',own,sub:(GT_BRIEF[m.id]||M.sub)(M.v[m.tier])}};
   return gtList(id).map(m=>row(id,m,1)).concat(gtFxOf(id).filter(([st])=>st!==id).map(([st,m])=>row(st,m,0)))}
 /* sockets on the plate: a starter shows both, empty or filled with a gem in the mod's rarity. Anything else shows a gem only if an effect reaches it */
-function gtGems(id){if(!(S.cfg&&S.cfg.gaunt&&GT&&GT.mods&&S.team===GT.me))return'';const F=gtFitted(id),own=F.filter(M=>M.own),n=GT_MODS[id]?GT_SOCKETS:0,out=own.map(M=>M.c);while(out.length<n)out.push('');for(const M of F)if(!M.own)out.push(M.c);
+function gtGems(id){if(!(S.cfg&&S.cfg.gaunt&&GT&&GT.mods&&S.team===GT.me))return'';const F=gtFitted(id),own=F.filter(M=>M.own),n=GT_MODS[id]?gtSock(id):0,out=own.map(M=>M.c);while(out.length<n)out.push('');for(const M of F)if(!M.own)out.push(M.c);
   return out.length?`<span class="gems${n?'':' lent'}" aria-hidden="true">${out.map(c=>c?`<s class="gem on" style="--g:${c}"></s>`:'<s class="gem"></s>').join('')}</span>`:''}
 /* the damage it really does with its own mods in */
 function gtDmgUp(w){if(!w.dmg||!['mortar','frag'].includes(w.id)||!gtFitted(w.id).length)return'';let d=1;for(const m of gtList(w.id))if(['heavy','packed','galvanic'].includes(m.id))d+=gtVal(w.id,m);return d>1?`${w.dmg} \u2192 ${Math.round(w.dmg*d)}`:''}
@@ -7555,7 +7558,7 @@ const gtAdd=(id,n)=>{GT.inv[id]=(GT.inv[id]||0)+n};
 let GT_SHOT=null;
 const GT_TIERS=[{n:'Common',c:'#d8d0bc'},{n:'Rare',c:'#5b8cff'},{n:'Epic',c:'#b06cff'},{n:'Legendary',c:'#ff963c'}];// (21 Dec) the card art's glass colours; Rare moved off Neon Choir cyan
 const GT_TIER_ODDS=[[60,30,9,1],[50,33,14,3],[40,36,19,5],[30,40,24,6]];// by floor you're heading to (%)
-const GT_SOCKETS=2;// (21 Dec, Jarred) two per starter: builds concentrate and "choose what goes" comes up
+const GT_SOCKETS=2,gtSock=st=>GT_SOCKETS+(GT&&GT.oath==='gunner'&&(st==='mortar'||st==='frag')?1:0);// (21 Dec, Jarred) two per starter: builds concentrate and "choose what goes" comes up
 // properties: what a weapon is. A new weapon tagged here joins every mod and doctrine that cares about the tag
 const WPROPS={mortar:['explosive','projectile','ballistic'],buster:['explosive','projectile','ballistic','heavy'],nuke:['explosive','projectile','ballistic','heavy'],
   gtbomb:['explosive','projectile'],frag:['explosive','thrown','timed'],gtshard:['explosive','thrown'],sun:['explosive','thrown','timed'],votive:['explosive','thrown','deployed'],
@@ -7656,7 +7659,7 @@ function gtRail(t,ox,oy,dx,dy){const h=gtGet('rail','hot'),pm=gtGet('rail','pier
       if(sx&&!sy)dy=-dy;else if(sy&&!sx)dx=-dx;else{dx=-dx;dy=-dy}x=r.x+dx*4;y=r.y+dy*4;len=Math.max(len,320);continue}
     break}}
 // mod offers: a mod for one of the three starters at a rolled rarity, or the next rarity of one you hold
-function gtModOffer(skip,minTier,ahead){const odds=GT_TIER_ODDS[Math.min(3,GT.floor-1+(ahead?1:0))];const all=[];for(const st in GT_MODS)for(const id in GT_MODS[st])if(!skip.includes(st+id)){
+function gtModOffer(skip,minTier,ahead){const odds=GT_TIER_ODDS[Math.min(3,GT.floor-1+(ahead?1:0))];const all=[];for(const st in GT_MODS)for(const id in GT_MODS[st])if(!skip.includes(st+id)&&!(GT.oath==='gunner'&&st==='rail')){
     const current=gtGet(st,id),v=GT_MODS[st][id].v;
     if(!current||v[current.tier]!==v[3])all.push([st,id])
   }
@@ -7665,7 +7668,7 @@ function gtModOffer(skip,minTier,ahead){const odds=GT_TIER_ODDS[Math.min(3,GT.fl
   let r=Math.random()*100,tier=0;for(let i=0;i<4;i++){if(r<odds[i]){tier=i;break}r-=odds[i]}tier=Math.max(tier,minTier||0);
   if(cur){tier=Math.max(tier,cur.tier+1);while(M.v[tier]===M.v[cur.tier])tier++}
   else while(tier>(minTier||0)&&M.v[tier]===M.v[tier-1])tier--;// (21 Dec review) Rare Twin was identical to Common
-  const out=!cur&&L.length>=GT_SOCKETS,sn=WP[st].name;
+  const out=!cur&&L.length>=gtSock(st),sn=WP[st].name;
   const combo=st==='mortar'&&((id==='frost'&&L.some(m=>m.id==='cluster'))||(id==='cluster'&&L.some(m=>m.id==='frost')))?' · HAILSTORM':'';
   const T=GT_TIERS[tier];
   return{id:st+id,mod:true,tier,col:T.c,rar:T,on:sn,name:M.name,tag:`${T.n} · ${sn}`,sub:(M.fx?M.sub(M.v[tier],sn):M.sub(M.v[tier]))+(cur?' · upgrade':out?' · sockets full · choose what goes':'')+combo,
@@ -7719,7 +7722,7 @@ function gtFollowThrough(t){
   if(!start.launched||start.turn!==S.turnN||!t.alive||t.wet||Math.hypot(t.x-start.x,t.y-start.y)<GT_DOCW.rideDistance||
      !troopers.some(o=>o.team===GT.foe&&o.alive))return false;
   // Use the second-shot state so the rider cannot switch or begin another launch.
-  S.phase='aim';S.weapon[S.team]='rail';S.shots=1;S.second=true;S.locked=false;S.mobile=false;
+  S.phase='aim';S.weapon[S.team]=gtGunLock(S.team,WP.rail)?'mortar':'rail';S.shots=1;S.second=true;S.locked=false;S.mobile=false;
   S.timer=GT_DOCW.rideTime;S.armed=true;S.camSnap=true;S.camFree=false;updWeapUI();
   banner('Blast Riding','One Lancet shot · '+GT_DOCW.rideTime+' seconds','#ffd76a');return true
 }
@@ -7876,7 +7879,7 @@ function gtReward(kind,then,extra=0,note=''){const pick=[],R=GT_REWARDS[kind]||G
   gtChoose(`Floor ${GT.floor} cleared · ${R.name}`,(note?note+'\n':'')+GT.roster.map(r=>r.name+' '+r.hp).join('   '),pick,then)}
 function gtRoutes(){const st=GT.floor+1;
   if(st>=GT_STAGES){const r=gtRoute(st,'boss',null);gtSpire(st,[{r,go:()=>{GT.plan[st-1]=r;GT.floor=st}}]);return}
-  /* never what you've just done, now there are three of these in a row (27 Dec) */const types=gtRoll(['purge','hunt','tide','escape'].filter(k=>k!==gtL().type),2),rws=gtRoll(Object.keys(GT_REWARDS).filter(k=>k!=='relic'||relAny()),2);
+  /* never what you've just done, now there are three of these in a row (27 Dec) */const types=gtRoll(['purge','hunt','tide','escape'].concat(st>=2&&GT_FIGHTS.rivals?['rivals']:[]).filter(k=>k!==gtL().type),2),rws=gtRoll(Object.keys(GT_REWARDS).filter(k=>k!=='relic'||relAny()),2);
   const seen=[],opts=types.map((ty,i)=>{const r=gtRoute(st,ty,rws[i],seen);seen.push(r.tpl);return{r,go:()=>{GT.plan[st-1]=r;GT.floor=st}}});
   gtSpire(st,opts)}
 // (21 Dec, Jarred) the way up is a stained-glass window: the floors you've won are lit medallions up a lancet, the
@@ -8022,7 +8025,7 @@ function drawSpireWindow(cv,st,t){textures();const c=cv.getContext('2d'),k=cv.wi
 function glowFrom(cv){const s=document.createElement('canvas'),w=Math.max(8,cv.width>>3),h=Math.max(8,cv.height>>3);s.width=w;s.height=h;const x=s.getContext('2d');
   x.imageSmoothingEnabled=true;x.drawImage(cv,0,0,w,h);const s2=document.createElement('canvas');s2.width=w>>1;s2.height=h>>1;s2.getContext('2d').drawImage(s,0,0,s2.width,s2.height);
   x.clearRect(0,0,w,h);x.drawImage(s2,0,0,w,h);return s}
-return{draw:drawSpireWindow,glow:glowFrom,tierY,LW,LH,PAD,CX};
+return{draw:drawSpireWindow,glow:glowFrom,tierY,LW,LH,PAD,CX,FIGHT,SYM};
 })();
 
 const GT_ROMAN=['I','II','III','IV','V'],GT_RNAME={siege:'Vigil',escape:'Deluge',purge:'Purge',hunt:'Hunt',tide:'Tide',boss:'The Bellwarden'};
@@ -9324,7 +9327,7 @@ const RISE={hp:80,heal:40,R:120,end:1.5};
 /* the weapon the full window becomes. Name, targeting and words follow whoever's turn it is */
 {const w={id:'miracle',cat:'Wrath',ammo:0,get name(){return MIR[S.team||0].name},get short(){return MIR[S.team||0].name},get kind(){return MIR[S.team||0].kind},get desc(){return MIR[S.team||0].desc}};
   ARS.push(w);WP.miracle=w}
-function roseFull(team){const R=S.rose&&S.rose[team];return!!R&&R.length>=12}
+function roseFull(team){const R=S.rose&&S.rose[team];return!!R&&R.length>=roseNeed(team)}
 const roseOn=team=>!!(S.rose&&S.rose[team]&&!S.train&&!S.esc&&!(S.cfg&&S.cfg.gaunt&&GT&&team!==GT.me));
 function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;HBY='';BNK=0;V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.view=null;V2R.turn=null;V2R.pop=[];V2R.held=0;if(V2R.fe)V2R.fe.replaceChildren();FXL.length=0;FXM.length=0}
 function roseCarry(){}// (24 Dec, Jarred) no glass goes forward between floors: worth spending, not hoarding
@@ -9339,7 +9342,7 @@ function roseLight(team,n,c,x,y,f){const R=S.rose[team],was=R.length;
   for(let i=0;i<n&&R.length<RW.cap;i++){const s={x,y,c,i:R.length,team,t:0,a:RR()*6.28,s:RR()<.5?-1:1};R.push(c);if(f)f.sh.push(s);else if(s.i<RW.n){s.t=q0-=.2;V2R.shards.push(s)}}
   if(R.length>was&&S.cfg&&S.cfg.gaunt&&GT&&team===GT.me){const F=GT.fresh&&GT.fresh.n===S.turnN?GT.fresh:(GT.fresh={n:S.turnN,k:0});F.k+=R.length-was}
   if(R.length>was)runPanes(team,R.length-was,x,y);
-  if(was<RW.n&&R.length>=RW.n){V2R.pulse=1;if(!isCPU()){updWeapUI();voice('full',S.active)}}}
+  if(was<roseNeed(team)&&R.length>=roseNeed(team)){V2R.pulse=1;if(!isCPU()){updWeapUI();voice('full',S.active)}}}
 function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id];if(f&&f.p>0&&pnMute(team))return;const F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;if(S.cfg&&S.cfg.gaunt&&GT){const T=GT.feats||(GT.feats={});T[id]=(T[id]||0)+1;if(team===GT.me){if(id==='long')deed('long');if(id==='chandelier')deed('chand')}}
   const say=roseSay(f.n,f.p,f.c,team);roseLight(team,f.p,f.c,x,y,say);pnFeat(id);glzFeat(id,team)}
 // puts a name on screen, and hands back what holds the glass it will turn into
@@ -9381,7 +9384,7 @@ function amenStep(p){if(p.am!==0)return;const q=amenIn(p);
 function amenLate(p,dt){if(p.am!==-2)return;p.amL-=dt;if(press.has('fire')){p.am=-1;V2R.amen={x:p.x,y:p.y,t:0,ok:0,late:1}}else if(p.amL<=0)p.am=-1}
 
 /* ---- Consecrate: spend four panes on this turn's shot ---- */
-const consCan=()=>{const t=S.active;return!!(t&&t.alive&&S.phase==='aim'&&!S.fired&&!S.charging&&!consOn()&&roseOn(S.team)&&S.rose[S.team].length>=RW.cons.cost&&curW().id!=='miracle')};
+const consCan=()=>{const t=S.active;return!!(t&&t.alive&&S.phase==='aim'&&!S.fired&&!S.charging&&!consOn()&&roseOn(S.team)&&S.rose[S.team].length>=RW.cons.cost&&curW().id!=='miracle'&&!(gtOath('glass')&&S.team===GT.me))};
 function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;const at=Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),cs=R.splice(at,RW.cons.cost);glzBroke(S.team,cs);if(S.cfg&&S.cfg.gaunt&&GT&&!GT.test&&!isCPU()&&!relRec().cons){const o=relRec();o.cons=1;relSave(o)}S.cons=S.turnN||1;voice('cons',t);V2R.brk.push({cs,at,team:S.team});V2R.key=null;
   flashes.push({x:t.x,y:t.y-14,r:60,c:[255,216,120],life:.45,max:.45,i:.8});for(let i=0;i<14;i++)parts.push({k:'mote',x:t.x+rnd(-9,9),y:t.y-rnd(2,30),vx:rnd(-14,14),vy:rnd(-60,-14),life:rnd(.5,1.1),max:1.1,col:i%2?'#ffd84a':'#fff6dc'});sfx('relbell');return true}
 const consOn=()=>!!S.cons&&S.cons===(S.turnN||1);
@@ -9393,7 +9396,7 @@ function mirCap(t,d){const M=S.mir;if(!M||!(t.prior||t.warden))return d;const i=
 function roseCast(){const t=S.active,k=S.team;if(!t||t.air||!roseFull(k))return;const T=S.target;let x=T?clamp(T.x,8,W-8):t.x,y=t.y;
   if(k!==3){const near=troopers.filter(o=>o.alive&&foe(o.team,k)&&Math.abs(o.x-x)<30&&(!T||!T.y||T.y<30||Math.abs(o.y-T.y)<90)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
     y=k===1&&near?near.y-11:k===1&&T&&T.y>30?Math.min(T.y,sump-8):surf(x);if(k===2&&near)y=near.y;y=Math.min(y,sump-4)}
-  roseTally().mir=1;deed('smash');const cs=S.rose[k].slice(0,RW.n);glzBroke(k,cs);S.rose[k]=S.rose[k].slice(RW.n);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
+  roseTally().mir=1;deed('smash');const need=roseNeed(k),cs=S.rose[k].slice(0,need);glzBroke(k,cs);S.rose[k]=S.rose[k].slice(need);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
   if(k===3){for(let i=(S.dead||[]).length-1;i>=0;i--){const o=troopers[S.dead[i]];if(o&&!o.alive&&o.team===k){S.mir.who=S.dead[i];break}}}
   S.lastAtk[k]=S.lastAtk[k]||'mortar';S.moved=true;S.weapon[k]=S.lastAtk[k];S.active.wpn=S.weapon[k];finish();V2R.smash={team:k,t:0,cs};S.hitstop=.12;shake=Math.min(30,shake+12)}
 function mirImpact(x){for(let y=0;y<sump;y+=3)if(isSolid(x,y))return y;return sump}
@@ -11304,7 +11307,7 @@ const RUNX={found:[],t:0,el:null};
 /* one call a frame, from roseFrame: shows a Relic you've just earned */
 function runFrame(dt){if(RUNX.el){RUNX.t-=dt;if(RUNX.t<=0){RUNX.el.remove();RUNX.el=null}return}if(!RUNX.found.length||S.phase==='title')return;const id=RUNX.found.shift();if(id.pane){glzFound(id.pane,id.by);return}const R=RELICS[id],e=document.createElement('div');e.id='relFound';e.append(relIcon(id,3));const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.textContent=R.n;p.textContent=R.deed+'. It can turn up on the climb from now on.';d.append(b,p);e.append(d);document.body.append(e);RUNX.el=e;RUNX.t=5.2;sfx('assemble')}
 /* hooks */
-function runFloor(){GT.fl={forge:0,first:0,saved:0,bare:!Object.keys(GT.panes||{}).length&&!Object.keys(GT.clear||{}).length};if(relHas('halo')){const R=S.rose[GT.me],a=R.length;while(R.length<RELW.halo)R.push(8);if(R.length>a){const f=roseSay(RELICS.halo.n,R.length-a,8,GT.me);for(let i=a;i<R.length;i++)f.sh.push({c:8,i,team:GT.me,t:0,a:i,s:i%2?1:-1})}}if(relHas('rope')){const A=S.ammo[GT.me];A.bell=(A.bell||0)+RELW.ropes}/* straight into hand: what the squad carries has been dealt out by now */}
+function runFloor(){GT.fl={forge:0,first:0,saved:0,bare:!Object.keys(GT.panes||{}).length&&!Object.keys(GT.clear||{}).length};if(relHas('halo')){const R=S.rose[GT.me],a=R.length;while(R.length<RELW.halo)R.push(8);if(R.length>a){const f=roseSay(RELICS.halo.n,R.length-a,8,GT.me);for(let i=a;i<R.length;i++)f.sh.push({c:8,i,team:GT.me,t:0,a:i,s:i%2?1:-1})}}if(gtOath('glass')){const R=S.rose[GT.me],a=R.length;for(let i=0;i<VOWW.glass.lit&&R.length<RW.cap;i++)R.push(8);if(R.length>a){const f=roseSay(GT_OATHS.glass.name,R.length-a,8,GT.me);for(let i=a;i<R.length;i++)f.sh.push({c:8,i,team:GT.me,t:0,a:i,s:i%2?1:-1})}}if(relHas('rope')){const A=S.ammo[GT.me];A.bell=(A.bell||0)+RELW.ropes}/* straight into hand: what the squad carries has been dealt out by now */}
 function runWind(){if(!relHas('vane')||S.team!==GT.me||!S.active)return;const f=troopers.filter(o=>o.alive&&o.team===GT.foe&&!(o.gin<1)).sort((a,b)=>Math.abs(a.x-S.active.x)-Math.abs(b.x-S.active.x))[0];if(f)S.wind=Math.abs(S.wind)*(Math.sign(f.x-S.active.x)||1)}
 function runClear(){return relHas('hourglass')&&S.team===GT.me&&S.feat&&S.feat.n===S.turnN&&S.feat.k>0?RELW.clear:0}
 function runAshore(t){if(relOn()&&t.team===GT.me&&!S.esc)deed('ashore')}
@@ -11314,7 +11317,7 @@ function runFell(t,hp0){if(relOn()&&t.team===GT.me&&!S.esc&&t.alive&&t.hp>0&&hp0
 function runFall(t,d){if(!relOn()||t.team!==GT.me||S.esc)return d;if(!relHas('tooth'))return d;for(const o of troopers)if(o.alive&&o.team===GT.foe&&!(o.gin<1)&&Math.abs(o.x-t.x)<26&&Math.abs(o.y-t.y)<22){hurt(o,RELW.tooth);shove(o,Math.sign(o.x-t.x||1)*180,-140)}parts.push({k:'ring',x:t.x,y:t.y-2,vx:0,vy:0,life:.35,max:.35,r:34,col:[226,190,120]});shake=Math.min(12,shake+4);return 0}
 function runDmg(t,d){const a=S.active;d=runBare(t,d);if(!relOn()||!a||a.team!==GT.me||t.team!==GT.foe||!GT.fl)return d;if(relHas('first')&&!GT.fl.first&&d>=4){GT.fl.first=1;d=Math.min(d+RELW.firstMax,Math.round(d*RELW.firstK));texts.push({x:t.x,y:t.y-62,txt:'First Blood',life:1.6,col:'#e6d3a0',small:true})}
   if(relHas('nail')){const n=troopers.filter(o=>o.team===GT.me&&!o.alive&&!o.bySin).length;if(n)d=Math.round(d*(1+RELW.nail*Math.min(3,n)))}return d}
-function runDrown(t){if(!relOn())return;facDrown(t);if(t.team===GT.me){t.sunk=S.turnN+1;pnDeath(t);deed('lost');return}foeDown(t);if(S.active&&S.active.team===GT.me)deed('drown');if(!relHas('bell')||!S.active||S.active.team!==GT.me)return;let n=0;
+function runDrown(t){if(!relOn())return;facDrown(t);if(t.team===GT.me){t.sunk=S.turnN+1;pnDeath(t);deed('lost');return}foeDown(t);if(S.active&&S.active.team===GT.me){deed('drown');vowDrown3()}vowStone(t);if(!relHas('bell')||!S.active||S.active.team!==GT.me)return;let n=0;
   for(const o of troopers)if(o.alive&&o!==t&&o.team===GT.foe&&!o.warden&&!(o.gin<1)&&Math.hypot(o.x-t.x,o.y-t.y)<RELW.tollR){o.stag=true;n++}parts.push({k:'ring',x:t.x,y:Math.min(t.y,sump-6),vx:0,vy:0,life:.8,max:.8,r:RELW.tollR,col:[226,190,120]});if(n)texts.push({x:clamp(t.x,40,W-40),y:sump-62,txt:'The bell tolls',life:1.8,col:'#e6d3a0',small:true});sfx('relbell')}
 /* true if the Charter pulls them out: called before a drowning or a fall out of the world is final */
 function runSave(t){const dv=pnDive(t);if(!dv&&(!relHas('charter')||!GT.fl||GT.fl.saved)||t.team!==GT.me||t.hp<=0||S.esc)return false;let best=null,bd=1e9;for(let q=0;q<W;q+=12){for(const s of[-1,1]){const x=clamp(t.x+s*q,14,W-14),y=stands(x,60,sump-12|0).pop();if(y===undefined)continue;const d=Math.abs(x-t.x)+Math.abs(y-sump)*.4;if(d<bd){bd=d;best=[x,y]}}if(best&&q>bd)break}
@@ -13103,7 +13106,7 @@ function flowBuild(on){const E=$('#gtBuild'),L=gtList;E.hidden=true;if(!GT||!GT.
   for(const n in GT.clear||{})if((GT.roster||troopers.filter(t=>t.alive&&t.team===GT.me)).some(r=>r.name===n))row.push(['White Pane, '+n,'Takes the next hit, then it\u2019s gone']);
   if(!row.length&&!Object.keys(GT_MODS).some(k=>L(k).length))return;
   const box=glzEl('div','bb'),guns=glzEl('div','bguns'),btn=glzEl('button','','Your build');btn.type='button';
-  for(const st in GT_MODS){const d=glzEl('div','bgun'+(on===st?' on':''));d.dataset.w=st;d.append(glzEl('b','',WP[st].name));for(let i=0;i<GT_SOCKETS;i++){const m=L(st)[i],q=glzEl('div','bmod'+(m?'':' no'));if(m){const M=GT_MODS[st][m.id],T=GT_TIERS[m.tier];q.style.setProperty('--g',m.tier?T.c:'#fff3d2');q.append(glzEl('b','',M.name+(m.tier?' \u00b7 '+T.n:'')),glzEl('small','',(GT_BRIEF[m.id]||M.sub)(M.v[m.tier])))}else q.append(glzEl('span','','Empty socket'));d.append(q)}guns.append(d)}
+  for(const st in GT_MODS){const d=glzEl('div','bgun'+(on===st?' on':''));d.dataset.w=st;d.append(glzEl('b','',WP[st].name));for(let i=0;i<gtSock(st);i++){const m=L(st)[i],q=glzEl('div','bmod'+(m?'':' no'));if(m){const M=GT_MODS[st][m.id],T=GT_TIERS[m.tier];q.style.setProperty('--g',m.tier?T.c:'#fff3d2');q.append(glzEl('b','',M.name+(m.tier?' \u00b7 '+T.n:'')),glzEl('small','',(GT_BRIEF[m.id]||M.sub)(M.v[m.tier])))}else q.append(glzEl('span','','Empty socket'));d.append(q)}guns.append(d)}
   box.append(guns);if(row.length){const b=glzEl('div','brow');for(const[n,s]of row){const q=glzEl('span');q.append(glzEl('b','',n),glzEl('small','',gtTxt(s)));b.append(q)}box.append(b)}
   if(FLOW.bo===undefined)FLOW.bo=false;const set=()=>{E.classList.toggle('open',FLOW.bo);btn.setAttribute('aria-expanded',String(!!FLOW.bo))};btn.addEventListener('click',()=>{FLOW.bo=!FLOW.bo;set();if(FLOW.bo)E.scrollIntoView({block:'nearest'})});set();E.replaceChildren(btn,box);E.hidden=false;$('#gtPick').classList.add('hasb')}
 // the weapon a Mod would go on is picked out while you're on its card
@@ -13650,7 +13653,7 @@ function cuLand(e){const q=S.cu||(S.cu={a:[],used:[],fl:0}),t=troopers[e.w],o=tr
       put(t,o.x,o.y);put(o,p[0],p[1]);sfx('lance');S.camSnap=true;S.camFree=false}
     else if(e.id==='gift'){mines.push({x:t.x-t.face*4,y:t.y-3,vy:0,rest:false,arm:CUW.gift,armed:false,trig:-1,age:0});sfx('mineDrop');if(S.phase==='retreat')S.retreat=Math.max(S.retreat,5);else if(S.phase==='aim')S.timer=Math.max(S.timer,6)}
     return}
-  e.on=K.at?1:0;e.left=K.at==='floor'?(cuAsc()?99:CUW.mpTurns):K.t;e.fresh=e.on;if(e.id==='potato')e.d.h=e.w;
+  e.on=K.at?1:0;e.left=K.at==='floor'?(cuAsc()?99:CUW.mpTurns):K.t;if(cuAsc()&&e.tm===GT.me){deed('cursed');if(relHas('water')&&typeof K.t==='number'&&e.left>1)e.left--}e.fresh=e.on;if(e.id==='potato')e.d.h=e.w;
   q.a.push(e);cuGrav()}
 function cuGrav(){G=G0*(cuOn('moon')?CUW.moon:1)}
 function cuLift(e,quiet){const q=S.cu;if(!q)return;const i=q.a.indexOf(e);if(i<0)return;q.a.splice(i,1);
@@ -14179,7 +14182,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=224;// bump on every release that changes the sim
+const GV=225;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -15265,6 +15268,54 @@ addEventListener('resize',()=>{if(!$('#relM').hidden&&!$('#winL').hidden)winShow
   const cx=t.x,cy=t.y-13,L=Math.hypot(m[0]-cx,m[1]-cy),[dx,dy]=aimVec(t);for(let d=4;d<=L;d+=1){const x=cx+(m[0]-cx)*d/L,y=cy+(m[1]-cy)*d/L;if(isSolid(x,y)||troopers.some(o=>o.alive&&o!==t&&Math.abs(o.x-x)<5.5+(o.bw||0)&&y>o.y-(o.bh||BH)&&y<o.y+1))return[cx+(m[0]-cx)*(d-1)/L,cy+(m[1]-cy)*(d-1)/L,dx,dy]}
   return[m[0],m[1],dx,dy]}}
 // END V2:grip
+// BEGIN V2:rivals
+/* ==== RIVALS (27 Dec, Jarred on the 2.4 doc: "Yes, of course. Immediate add. I don't think we need extra glass - just the regular amount")
+   A floor where the enemy is another squad climbing the same spire: the machine opponent from Skirmish, four troopers of the faction across from you
+   (GT.foe), in its own colours and with its own weapons. Kill all four. It pays like any floor: the reward you picked on the road, and glass only for
+   panes you broke. Offered on the roads from floor 2. Hooks in index.html: gtSetup keeps that squad instead of swapping it for Risen, gtWon,
+   pickNext (their own turn order, not the Risen gunner's), risenSkin (they keep their colours), gtRoutes and GT_OBJ, all through gtRival().
+   Not yet: Panes for them (the Pane rules are written for your squad only). */
+function gtRival(){return!!(S.cfg&&S.cfg.gaunt&&GT&&GT.plan&&GT.plan[GT.floor-1]&&GT.plan[GT.floor-1].type==='rivals')}
+GT_FIGHTS.rivals={type:'rivals',name:'Rivals',foes:()=>[],sub:'Rivals. Another squad on the same climb',how:['Kill the other squad. They fight like you do.']};
+SPIREWIN.FIGHT.rivals=[120,124,170];GT_RNAME.rivals='Rivals';
+SPIREWIN.SYM.rivals=(c,x,y,r)=>{for(const s of[-1,1]){c.beginPath();c.arc(x+s*r*.3,y-r*.3,r*.16,0,7);c.stroke();c.beginPath();c.moveTo(x+s*r*.3,y-r*.12);c.lineTo(x+s*r*.3,y+r*.35);c.moveTo(x+s*r*.3,y+r*.35);c.lineTo(x+s*r*.12,y+r*.66);c.moveTo(x+s*r*.3,y+r*.35);c.lineTo(x+s*r*.48,y+r*.66);c.moveTo(x+s*r*.3,y);c.lineTo(x-s*r*.08,y-r*.12);c.stroke()}};
+if(typeof TALEND!=='undefined'&&TALEND.road)TALEND.road.rivals='Rivals';
+// END V2:rivals
+// BEGIN V2:vows
+/* ==== TWO NEW OATHS (27 Dec, from the 2.4 doc. Jarred: Glass "Sick", Gunner "Love") ====
+   Glass   Miracles take VOWW.glass.mir panes, not twelve, but you can never Consecrate. Every floor starts with VOWW.glass.lit panes lit
+           (roseNeed in roseFull and roseCast, consCan, runFloor). The window still has twelve panes; the Miracle is ready once eight are lit
+   Gunner  only the Mortar and the Frag Charge (and Tools, and a Miracle): every other weapon reads empty (gtGunLock in ammoOf). Both take a
+           third mod (gtSock), the Forge stops offering Lancet mods, and you start with the Guillotine on the Mortar
+   Both are offered with the other Oaths when a climb starts, and in the Confessional. EVERY NUMBER IS IN VOWW. */
+var VOWW={glass:{mir:8,lit:2},gunner:{arms:['mortar','frag','miracle']}};
+GT_OATHS.glass={name:'Oath of the Glass',sub:'Miracles take eight panes, but you can never Consecrate. Every floor starts with two panes lit'};
+GT_OATHS.gunner={name:'Oath of the Gunner',sub:'Only the Mortar and the Frag Charge, and each takes a third mod. Start with the Guillotine on the Mortar'};
+GT_OATH_GIFT.gunner=['mortar','guillo'];
+function roseNeed(team){return S.cfg&&S.cfg.gaunt&&GT&&team===GT.me&&GT.oath==='glass'?VOWW.glass.mir:RW.n}
+function gtGunLock(team,w){return!!(S.cfg&&S.cfg.gaunt&&GT&&GT.oath==='gunner'&&team===GT.me&&w&&w.cat!=='Tools'&&!VOWW.gunner.arms.includes(w.id))}
+
+/* ==== THREE NEW RELICS (27 Dec, from the 2.4 doc. Jarred: Weeping Stone "Cool", Holy Water "Cool", Belfry Hook "a neat idea", if it can't grab the wrong people)
+   Weeping Stone  a Risen drowned on your turn sends an arms crate down by parachute onto the nearest dry footing (runDrown)
+   Holy Water     curses that last a few turns end one turn sooner on your squad (cuLand). The omens half waits for omens
+   Belfry Hook    the Grapnel's hook catches a Risen if its head hits one before anything else, and hauls it toward you. Never your own squad, never
+                  the Bellwarden. Stone first and it's the Grapnel as ever, so you aim past a Risen to swing, at it to grab (hookFly, updHook) */
+Object.assign(VOWW,{stone:{drop:140},hook:{vx:420,vy:-260,heavyK:.55}});
+RELICS.stone={n:'Weeping Stone',s:'Drown one of the Risen on your turn and an arms crate comes down near where it went under.',deed:'Drown three in one turn',k:'drown3',at:1};
+RELICS.water={n:'Holy Water',s:'Curses that last a few turns end one turn sooner on your squad.',deed:'Be cursed three times in one run',k:'cursed',at:3};
+RELICS.hook={n:'Belfry Hook',s:'Hit one of the Risen with the Grapnel\u2019s hook and it hauls them toward you. Hit stone first and it swings as usual.',deed:'Throw the Grapnel ten times in one run',k:'grapnel',at:10};
+RELPX.stone=['....................','.......kkkkkk.......','.....kkssssssk......','....kssssssssskk....','...ksssSsssssssk....','...kssSkkSsssssk....','..ksssSccSssssssk...','..kssssccssssssSk...','..ksssscssssssSSk...','..ksssscsssssSSSk...','..kssssssssssSSSk...','..ksssssssssSSSSk...','...kssssssSSSSSk....','...kSssssSSSSSSk....','....kSSSSSSSSSk.....','.....kkSSSSSkk......','.......kkkkk........','........c...........','........C...........','....................'];
+RELPX.water=['.........kk.........','........kwwk........','........kssk........','........kwwk........','.......kkwwkk.......','......kw....wk......','.....kw......wk.....','....kw........wk....','....kwcccccccCwk....','....kcccccccccCk....','....kcccwccccCCk....','....kccccccccCCk....','.....kcccccCCCk.....','......kkCCCCkk......','........kkkk........','....................','....................','....................','....................','....................'];
+RELPX.hook=['.........ss.........','.........ss.........','.........ss.........','........kllk........','........kwlk........','........kllk........','.........kl.........','.........kl.........','...kk....kl....kk...','..klk....kl....klk..','..kl.....kl.....lk..','..kl.....kl.....lk..','..klk...klk....klk..','...kllkkllkkkkllk...','....kllllllllllk....','......kkkkkkkk......','....................','....................','....................','....................'];
+// Weeping Stone: the nearest dry footing to where it went under, and a crate down onto it
+function vowStone(t){if(!relHas('stone')||t.team!==GT.foe||!S.active||S.active.team!==GT.me)return;const L=tplStands(30,W-30,40,sump-14,true);if(!L.length)return;let b=L[0];for(const p of L)if(Math.abs(p[0]-t.x)<Math.abs(b[0]-t.x))b=p;
+  crates.push({x:b[0],y:Math.max(20,b[1]-VOWW.stone.drop),vy:0,type:'arms',landed:false,para:true});texts.push({x:b[0],y:b[1]-60,txt:RELICS.stone.n,life:1.6,col:'#e6d3a0',small:true})}
+function vowDrown3(){if(!relOn()||!S.active||S.active.team!==GT.me)return;const F=GT.fl||(GT.fl={});if(F.dn!==S.turnN){F.dn=S.turnN;F.dc=0}if(++F.dc===3)deed('drown3')}
+// Belfry Hook: who the hook's head is in, if anyone
+function vowHookAt(owner,x,y){if(!relHas('hook')||!owner||owner.team!==GT.me)return null;for(const o of troopers)if(o.alive&&o.hp>0&&o.team===GT.foe&&!o.warden&&!o.boss&&!o.wet&&Math.abs(o.x-x)<8&&y>o.y-BH-2&&y<o.y+1)return o;return null}
+function vowHaul(t,o){S.hook=null;const k=gtWeight(o)>1?VOWW.hook.heavyK:1,s=Math.sign(t.x-o.x)||-o.face||1;o.vx=s*VOWW.hook.vx*k;o.vy=VOWW.hook.vy*k;o.air=true;o.skid=false;o.crouch=0;
+  sparks(o.x,o.y-14,8);texts.push({x:o.x,y:o.y-50,txt:'Hooked',life:1.3,col:'#e6d3a0',small:true});sfx('rope');S.camSnap=true}
+// END V2:vows
 requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
 window.__G={get W(){return W},get cam(){return cam},rp:(t,c,p)=>relicPoint(t,c,p),trainStart:k=>trainStart(k),get votives(){return votives},S,AID,get carvBoxes(){return carvBoxes},gameOver:w=>gameOver(w),NET,stateHash,dress:()=>({tags,scan:(c,x,y,r)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;const d=g.getImageData(x-r|0,y-r|0,2*r,2*r).data;let m=0,n=0;for(let j=0;j<2*r;j++)for(let i=0;i<2*r;i++){if((i-r)**2+(j-r)**2>(r-2)**2)continue;const a=d[(j*2*r+i)*4+3];if(a>m)m=a;if(a>40)n++}return [m,n]},px:(c,x,y)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;return [...g.getImageData(x|0,y|0,1,1).data]}}),simStep:f=>simStep(f),DROP,OW,MINI,kill:t=>killTrooper(t),get corpses(){return corpses},get graves(){return graves},AI,mines:()=>mines,blds:()=>genTerrain.blds||[],maskURL:()=>{const c=mk(W/2,H/2),x=c.getContext("2d");x.fillStyle="#123";x.fillRect(0,0,W/2,H/2);x.drawImage(back,0,0,W/2,H/2);x.drawImage(terr,0,0,W/2,H/2);x.fillStyle="rgba(60,120,255,.5)";x.fillRect(0,sump/2,W/2,H);return c.toDataURL()},bus:()=>bus(),camSet:(x,y)=>{cam.x=x;cam.y=y},scr:(x,y)=>[(x-cam.x)*scale,(y-cam.y)*scale],base:()=>baseScale,setSump:v=>{sump=v},dropSpot:a=>dropSpot(a||[]),spawnShell:(x,y)=>projs.push({w:WP.mortar,x,y,vx:0,vy:200,owner:null,age:1,fuse:0,rest:false}),MUS,get AC(){return AC},initAudio,setMusicMode,ammo:(tm,id)=>S.ammo[tm][id],surfY:surf,press:k=>{press.add(k);held.add(k)},release:k=>held.delete(k),dropRopeT:t=>dropRope(t),isSolid,explode,shove,switchTo,addFire,hurtT:(t,d)=>hurt(t,d),labFlush:()=>labFlush(),jumpT:t=>jump(t),get projs(){return projs},get troopers(){return troopers},get barrels(){return barrels},get crates(){return crates},get fires(){return fires},get puddles(){return puddles},sump:()=>sump,newGame,update,render,tryFire,launch,selectWeapon,WP,blowBarrel,sky,mkCfg,get order(){return S.order},testWall:(x,y0,y1)=>{for(let yy=y0;yy<y1;yy++)for(let xx=x;xx<x+4;xx++)solid[yy*W+xx]=1},testSet:(x,y,v)=>{solid[(y|0)*W+(x|0)]=v?1:0},testFlat:(x0,x1,y)=>{for(let yy=y-140;yy<y+30;yy++)for(let x=x0;x<x1;x++)solid[yy*W+x]=yy>=y?1:0},get sentries(){return sentries},get zones(){return zones},get texts(){return texts},testSolid:(x,y)=>isSolid(x,y),testClear:()=>{barrels=[];mines.length=0;fires=[];crates=[];zones=[]},testBox:(x0,y0,x1,y1,v)=>{for(let yy=y0|0;yy<y1;yy++)for(let xx=x0|0;xx<x1;xx++)solid[yy*W+xx]=v?1:0},cutChutes,nextTurn};
