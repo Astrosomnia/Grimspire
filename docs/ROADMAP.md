@@ -21,7 +21,7 @@ The 5-floor roguelike slice (4 until 27 Dec) (design in [`ASCENT.md`](ASCENT.md)
 
 **Next builds**
 - **Gunsmith** (Jarred, 27 Dec; nothing decided). Notes in the log for GV 220.
-- **Other rooms alternating with the Glazier** (Jarred, 27 Dec: the new prices will "change obviously" when that happens). Retune `GLZ` then.
+- **Other rooms alternating with the Glazier** (Jarred, 27 Dec: the new prices will "change obviously" when that happens). Retune `GLZ` then. First pass live in GV 225 (Glazier or a room, your pick).
 - **Meet the Glazier after the first failed climb,** back on the Ark, rather than after floor 1 (Jarred, 26 Dec). Fine as it is for now.
 - **Best climb, per faction,** inside the Ascent's own menu, once the Ascent is balanced (Jarred, 25 Dec). Runs are still recorded, but not by faction yet.
 4. **Feats pay Forge:** named shots (three down in one action, ricochet kill, double drowning) get a banner and, once a floor, a Forge crate.
@@ -87,6 +87,7 @@ Prototype in HTML/canvas to nail the loop, weapons and feel, then rebuild in **G
 - The roguelike prototype: now the Ascent, see its section above
 
 ## Done
+- **Rooms, Rivals, two Oaths and two Relics (27 Dec, GV 225):** two doors after each floor, the Glazier or a room (Blood Altar, Clone Vat, Confessional); Rivals on the roads from floor 2; the Oaths of the Glass and the Gunner; the Weeping Stone and the Belfry Hook. From the 2.4 design doc. See LOG.
 - **Sunday review fixes and Save and Continue (27 Dec, GV 224):** the Nave keeps its own water, no Saint for Halo Guard, the Great Window on short phones, the winning glass lands first, the Pane on the back, the phone Kneel chip moved; a climb saves at each floor and the Ascent button continues it. See LOG.
 - **Dearer glass, Paneless and windows in the Deluge (27 Dec, GV 223).** See LOG.
 - **The Rose says why (25 Dec, GV 211):** each feat's name turns into the glass it lights. See LOG.

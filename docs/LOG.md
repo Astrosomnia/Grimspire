@@ -6,9 +6,9 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-27 · Claude · Rivals, two Oaths and three Relics (branch claude/rooms, not live, GV 225 there)
+## 2026-12-27 · Claude · Rivals, two Oaths and two Relics (GV 225, live)
 
-- **Jarred:** "happy for you to move on the next batch! Keep them in the test link for now."
+- **Jarred:** "happy for you to move on the next batch! Keep them in the test link for now." Then, after trying the list: "Push it all!"
 - **Rivals** (`rivals.js`): a floor against another squad, the Skirmish machine opponent from the faction across from you, in its own colours. Kill all four; pays the usual reward and glass. On the roads from floor 2. Hooks through `gtRival()` in gtSetup, gtWon, pickNext, risenSkin, gtRoutes, GT_OBJ; `SPIREWIN` now exposes FIGHT and SYM so the window can draw it. Not yet: Panes for the rival squad.
 - **Oath of the Glass** (`vows.js`): Miracles take 8 panes (`roseNeed`), no Consecrate, two panes lit at the start of every floor.
 - **Oath of the Gunner:** only the Mortar, the Frag Charge, Tools and a Miracle (`gtGunLock` in ammoOf); both take a third mod (`gtSock`); no Lancet mods from the Forge; starts with the Guillotine on the Mortar. The Seraph ride's second shot uses the Mortar under it.
@@ -20,7 +20,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-27 · Claude · Rooms between floors, first pass (branch claude/rooms, not live)
+## 2026-12-27 · Claude · Rooms between floors, first pass (live with GV 225)
 
 - **Jarred** (2.4 design doc comment): "I see them as a room surrounded by black. Like an inset space. So it feels indoors. Can you build the initial ones, with setpieces too?"
 - **Two doors.** After a floor's reward you choose the Glazier or one room; the other stays shut. No fork until you've met the Glazier once. `roomFork` replaces `glzShop` in `gtOver`.
