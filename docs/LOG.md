@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · The Prior walls himself in (branch claude/rooms, test build)
+
+- **Jarred:** "The Prior often shoots his own feet ... Okay let's give him walls and a Lancet."
+- He carries only the Lancet (`GT_FOES.prior.kit`). At the start of each of his turns, if one of your squad is within 450 px, a 96 px wall goes up beside him on that side (`priorWall` in `prior.js`, called from `beginTurn`): the Fabricator's girder stood on end, so you can blow through it or lob over it. Three a floor at most, never on anyone, never where a wall stands.
+- His Enemies page line says so.
+- **Checked** headless: walls go up in Hunt floors, the same seed with no input gives the same state hash on Hunt, Purge and Rivals.
+
+---
+
 ## 2026-12-27 · Claude · Rivals, two Oaths and two Relics (GV 225, live)
 
 - **Jarred:** "happy for you to move on the next batch! Keep them in the test link for now." Then, after trying the list: "Push it all!"

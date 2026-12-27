@@ -10,7 +10,7 @@ const FOES=[
   {id:'pavise',is:'Hides behind a church door.',does:'The door stops most of what hits it from the front, and Peons walk behind it. Up close it shoves you off ledges.',beat:'Go over it, get behind it, or knock it off its feet. Three hard hits break the door.',hits:()=>RISEN.pavise.bash,pose:{d:0,up:1}},
   {id:'thurifer',is:'Runs at you with a lit censer.',does:'The censer bursts when it dies, or when it gets to you.',beat:'Kill it next to other Risen. The burst hurts them too.',hits:()=>RISEN.thurifer.dmg},
   {id:'pontifex',is:'Builds bridges.',does:'When the others can\u2019t get to you, it lays a girder so they can.',beat:'Shoot the girder out from under them, or kill it while they\u2019re still cut off.',hits:()=>RISEN.pontifex.hit},
-  {id:'prior',is:'Leads the Hunt.',does:'Shoots like an Acolyte. While he lives, more of them climb up every second turn.',beat:'Go straight for him. The floor ends when he dies.',gun:['cannon',{a:.1}]},
+  {id:'prior',is:'Leads the Hunt.',does:'Fires a Lancet, and puts up a wall between you and him when you get close. While he lives, more of them climb up every second turn.',beat:'Go straight for him. The floor ends when he dies.',gun:['cannon',{a:.1}]},
   {id:'warden',is:'Waits on the last floor.',does:'Stomps a few steps, then fires its rotary gun or a volley of rockets. A red circle shows where the Toll lands after your next turn.',beat:'Shoot off both rocket pods and the rotary. After that it leaps, so keep moving. The water kills it too.'}];
 const foeName=id=>(GT_FOES[id]||{}).name||id;
 // which fights it turns up in, straight from the floor lists

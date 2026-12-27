@@ -4673,7 +4673,7 @@ function beginTurn(){try{if(localTurn&&localTurn()&&!isCPU()){const n=(+localSto
   {const a=S.active;if(a&&a.wpn&&WP[a.wpn])S.weapon[S.team]=a.wpn;if(a&&!hasAmmo(curW())&&a.atk&&WP[a.atk])S.weapon[S.team]=a.atk}/* (21 Nov, Lyra) each trooper keeps the weapon they last held */
   if(!hasAmmo(curW())||WP[S.weapon[S.team]].kind==='jet'||WP[S.weapon[S.team]].kind==='rope'||WP[S.weapon[S.team]].kind==='grapnel')S.weapon[S.team]=(S.active&&S.active.atk&&WP[S.active.atk])?S.active.atk:S.lastAtk[S.team];
   else if(WP[S.weapon[S.team]].kind==='build')S.weapon[S.team]='mortar';/* (14 Nov, Jarred) a fabricator left in hand from last turn goes back to the mortar */
-  S.shots=gtShots(curW());S.wind=Math.round(rnd(-1,1)*10)/10;runWind();AI.stage=0;AI.t=0;AI.gen=null;AI.plan=null;AI.cover=null;AI.replanned=false;AI.noised=false;AI.err=null;AI.stuck=0;AI.roped=false;AI.swapLooked=false;AI.jetted=false;AI.sgen=null;AI.cuts=0;AI.wetN=0;AI.sw=null;AI.hold=0;cuReady();
+  S.shots=gtShots(curW());S.wind=Math.round(rnd(-1,1)*10)/10;runWind();AI.stage=0;AI.t=0;AI.gen=null;AI.plan=null;AI.cover=null;AI.replanned=false;AI.noised=false;AI.err=null;AI.stuck=0;AI.roped=false;AI.swapLooked=false;AI.jetted=false;AI.sgen=null;AI.cuts=0;AI.wetN=0;AI.sw=null;AI.hold=0;cuReady();priorWall();
   if(S.stag)texts.push({x:S.active.x,y:S.active.y-58,txt:'Staggered · no moving this turn',life:2.4,col:BONE,small:true});
   // Faction and trooper intro; active UI colour carries turn ownership.
   {const al=S.cfg&&S.cfg.teams?S.order.find(f=>f!==S.team&&S.ally[f]===S.ally[S.team]):undefined,with_=al!==undefined?' · with '+TEAM[al].name:'';
@@ -6911,7 +6911,7 @@ const WARDEN_HP=400;// (21 Dec) PR 16 had 340; back to 400 while Jarred plays th
 const GT_FOES={
   peon:{name:'Peon',hp:40,light:1.6,dmgK:.45},
   acolyte:{name:'Acolyte',hp:70,light:1.3,dmgK:.8,kit:['mortar','rail','frag']},
-  prior:{name:'The Prior',hp:150,light:1.1,dmgK:.9,kit:['mortar','rail','frag'],prior:true},
+  prior:{name:'The Prior',hp:150,light:1.1,dmgK:.9,kit:['rail'],prior:true},// (27 Dec, Jarred: "let's give him walls and a Lancet") he kept shelling his own feet. Walls: prior.js
   warden:{name:'The Bellwarden',hp:WARDEN_HP,heavy:.45,dmgK:1,kit:['mortar'],boss:true,warden:true}};
 /* (20 Dec, Jarred) four floors, four kinds of fight. purge: clear it. hunt: kill the Prior; waves keep coming while he lives.
    tide: the sump rises every round and waves keep coming; last `rounds` of your turns. boss: the Warden. */
@@ -11396,7 +11396,7 @@ const FOES=[
   {id:'pavise',is:'Hides behind a church door.',does:'The door stops most of what hits it from the front, and Peons walk behind it. Up close it shoves you off ledges.',beat:'Go over it, get behind it, or knock it off its feet. Three hard hits break the door.',hits:()=>RISEN.pavise.bash,pose:{d:0,up:1}},
   {id:'thurifer',is:'Runs at you with a lit censer.',does:'The censer bursts when it dies, or when it gets to you.',beat:'Kill it next to other Risen. The burst hurts them too.',hits:()=>RISEN.thurifer.dmg},
   {id:'pontifex',is:'Builds bridges.',does:'When the others can\u2019t get to you, it lays a girder so they can.',beat:'Shoot the girder out from under them, or kill it while they\u2019re still cut off.',hits:()=>RISEN.pontifex.hit},
-  {id:'prior',is:'Leads the Hunt.',does:'Shoots like an Acolyte. While he lives, more of them climb up every second turn.',beat:'Go straight for him. The floor ends when he dies.',gun:['cannon',{a:.1}]},
+  {id:'prior',is:'Leads the Hunt.',does:'Fires a Lancet, and puts up a wall between you and him when you get close. While he lives, more of them climb up every second turn.',beat:'Go straight for him. The floor ends when he dies.',gun:['cannon',{a:.1}]},
   {id:'warden',is:'Waits on the last floor.',does:'Stomps a few steps, then fires its rotary gun or a volley of rockets. A red circle shows where the Toll lands after your next turn.',beat:'Shoot off both rocket pods and the rotary. After that it leaps, so keep moving. The water kills it too.'}];
 const foeName=id=>(GT_FOES[id]||{}).name||id;
 // which fights it turns up in, straight from the floor lists
@@ -15314,6 +15314,21 @@ function vowHookAt(owner,x,y){if(!relHas('hook')||!owner||owner.team!==GT.me)ret
 function vowHaul(t,o){S.hook=null;const k=gtWeight(o)>1?VOWW.hook.heavyK:1,s=Math.sign(t.x-o.x)||-o.face||1;o.vx=s*VOWW.hook.vx*k;o.vy=VOWW.hook.vy*k;o.air=true;o.skid=false;o.crouch=0;
   sparks(o.x,o.y-14,8);texts.push({x:o.x,y:o.y-50,txt:'Hooked',life:1.3,col:'#e6d3a0',small:true});sfx('rope');S.camSnap=true}
 // END V2:vows
+// BEGIN V2:prior
+/* ==== THE PRIOR'S WALLS (27 Dec, Jarred: "The Prior often shoots his own feet ... Okay let's give him walls and a Lancet.")
+   He carries only the Lancet now (GT_FOES.prior.kit). At the start of each of his turns, if one of your squad is within PRIORW.near, a wall goes
+   up beside him on that side: a slab PRIORW.h tall, the Fabricator's girder stood on end (stampGirder), so it's stone you can blow through or lob
+   over. At most PRIORW.max a floor, never on top of anyone, never where a wall already stands. Called from beginTurn, so it's in the sim. */
+var PRIORW={near:450,gap:34,h:96,max:3};
+function priorWall(){const p=S.active;if(!p||!p.prior||!p.alive||p.hp<=0||p.air||p.wet||!(S.cfg&&S.cfg.gaunt&&GT))return;if((p.walls||0)>=PRIORW.max)return;
+  let t=null,d=PRIORW.near;for(const o of troopers)if(o.alive&&o.hp>0&&o.team===GT.me){const e=Math.hypot(o.x-p.x,(o.y-p.y)*1.3);if(e<d){d=e;t=o}}if(!t)return;
+  const s=Math.sign(t.x-p.x)||p.face||1,x=Math.round(p.x+s*PRIORW.gap),y=Math.round(p.y+4-PRIORW.h/2);if(x<8||x>W-8||y-PRIORW.h/2<4||p.y+4>sump-4)return;
+  for(const g of girders)if(Math.abs(g.x-x)<40&&Math.abs(g.y-y)<PRIORW.h)return;
+  for(const o of troopers)if(o.alive&&Math.abs(o.x-x)<14&&o.y>y-PRIORW.h/2&&o.y-BH<y+PRIORW.h/2)return;
+  stampGirder({x,y,rot:Math.PI/2,len:PRIORW.h/96});p.walls=(p.walls||0)+1;p.face=s;
+  for(let i=0;i<18;i++)parts.push({k:'mote',x:x+rnd(-6,6),y:y+PRIORW.h/2-rnd(0,PRIORW.h),vx:rnd(-30,30),vy:rnd(-50,-5),life:rnd(.4,.9),max:.9,col:i%3?'#8a8f99':'#ff5a6a'});
+  shake=Math.min(16,shake+4);sfx('fab');texts.push({x:p.x,y:p.y-62,txt:'The Prior walls himself in',life:1.6,col:'#ff8a96',small:true})}
+// END V2:prior
 requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
 window.__G={get W(){return W},get cam(){return cam},rp:(t,c,p)=>relicPoint(t,c,p),trainStart:k=>trainStart(k),get votives(){return votives},S,AID,get carvBoxes(){return carvBoxes},gameOver:w=>gameOver(w),NET,stateHash,dress:()=>({tags,scan:(c,x,y,r)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;const d=g.getImageData(x-r|0,y-r|0,2*r,2*r).data;let m=0,n=0;for(let j=0;j<2*r;j++)for(let i=0;i<2*r;i++){if((i-r)**2+(j-r)**2>(r-2)**2)continue;const a=d[(j*2*r+i)*4+3];if(a>m)m=a;if(a>40)n++}return [m,n]},px:(c,x,y)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;return [...g.getImageData(x|0,y|0,1,1).data]}}),simStep:f=>simStep(f),DROP,OW,MINI,kill:t=>killTrooper(t),get corpses(){return corpses},get graves(){return graves},AI,mines:()=>mines,blds:()=>genTerrain.blds||[],maskURL:()=>{const c=mk(W/2,H/2),x=c.getContext("2d");x.fillStyle="#123";x.fillRect(0,0,W/2,H/2);x.drawImage(back,0,0,W/2,H/2);x.drawImage(terr,0,0,W/2,H/2);x.fillStyle="rgba(60,120,255,.5)";x.fillRect(0,sump/2,W/2,H);return c.toDataURL()},bus:()=>bus(),camSet:(x,y)=>{cam.x=x;cam.y=y},scr:(x,y)=>[(x-cam.x)*scale,(y-cam.y)*scale],base:()=>baseScale,setSump:v=>{sump=v},dropSpot:a=>dropSpot(a||[]),spawnShell:(x,y)=>projs.push({w:WP.mortar,x,y,vx:0,vy:200,owner:null,age:1,fuse:0,rest:false}),MUS,get AC(){return AC},initAudio,setMusicMode,ammo:(tm,id)=>S.ammo[tm][id],surfY:surf,press:k=>{press.add(k);held.add(k)},release:k=>held.delete(k),dropRopeT:t=>dropRope(t),isSolid,explode,shove,switchTo,addFire,hurtT:(t,d)=>hurt(t,d),labFlush:()=>labFlush(),jumpT:t=>jump(t),get projs(){return projs},get troopers(){return troopers},get barrels(){return barrels},get crates(){return crates},get fires(){return fires},get puddles(){return puddles},sump:()=>sump,newGame,update,render,tryFire,launch,selectWeapon,WP,blowBarrel,sky,mkCfg,get order(){return S.order},testWall:(x,y0,y1)=>{for(let yy=y0;yy<y1;yy++)for(let xx=x;xx<x+4;xx++)solid[yy*W+xx]=1},testSet:(x,y,v)=>{solid[(y|0)*W+(x|0)]=v?1:0},testFlat:(x0,x1,y)=>{for(let yy=y-140;yy<y+30;yy++)for(let x=x0;x<x1;x++)solid[yy*W+x]=yy>=y?1:0},get sentries(){return sentries},get zones(){return zones},get texts(){return texts},testSolid:(x,y)=>isSolid(x,y),testClear:()=>{barrels=[];mines.length=0;fires=[];crates=[];zones=[]},testBox:(x0,y0,x1,y1,v)=>{for(let yy=y0|0;yy<y1;yy++)for(let xx=x0|0;xx<x1;xx++)solid[yy*W+xx]=v?1:0},cutChutes,nextTurn};
