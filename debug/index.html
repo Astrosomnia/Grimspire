@@ -7153,6 +7153,7 @@ function gtStart(test){const me=test?(FLOW.all?FLOW.last:0):facOpen(FLOW.last)?F
   if(test)return;
   flowStart()}
 function gtFloor(){
+  if(typeof mosJump==='function')mosJump();// #mosaic / #tessera (test build)
   WD.fall=[];
   const L=gtL(),cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});
   cfg.squad=4;GT.tpl=L.tpl;
@@ -15389,6 +15390,11 @@ function mosHow(r,st){if(!mosOk(r))return;if(st===MOSW.floor)r.how=(r.how||[]).c
 // the panels, on the body: a column of lit glass, darker once it's broken off
 function mosDraw(t){if(!t||!t.mos||!t.alive||t.podded)return;const b=t.big||1,n=t.mos.length;if(!n)return;const s=4*b,gap=1.2*b,h=n*s+(n-1)*gap,x=t.x-s/2+(t.face>0?-1:1)*1.5*b,y0=t.y-BH*b*.62-h/2;
   ctx.save();for(let i=0;i<n;i++){const C=PNC[t.mos[i]]||PNC.gold,y=y0+i*(s+gap);ctx.fillStyle='#07090f';ctx.fillRect(x-1,y-1,s+2,s+2);ctx.fillStyle=C[0];ctx.fillRect(x,y,s,s);ctx.fillStyle=C[1];ctx.fillRect(x,y,s*.45,s*.35)}ctx.restore()}
+/* #mosaic or #tessera in the address (test build, 27 Dec, Jarred: "Is there a way to direct test him?"): a new climb starts on the floor it's on,
+   as a Purge. #mosaic also hands the squad the 'kin' build (Slams, rides, bells) so its Feats are in reach. Off the sim: it only sets the plan */
+function mosJump(){const m=/(?:^#|&)(mosaic|tessera)\b/.exec(location.hash);if(!m||!GT||GT.test||GT.jumped||GT.floor!==1||GT.roster)return;GT.jumped=1;
+  const f=m[1]==='mosaic'?MOSW.floor:MOSW.tess[0];GT.floor=f;for(let i=1;i<f;i++)GT.plan[i]=GT.plan[i]||gtRoute(i+1,'purge','mod');GT.plan[f-1]=gtRoute(f,'purge','mod');
+  if(m[1]==='mosaic'){const B=GT_BUILDS.kin;GT.mods=JSON.parse(JSON.stringify(B.mods));for(const st of['mortar','frag','rail'])GT.mods[st]=GT.mods[st]||[];GT.docs=B.docs.slice();for(const id in B.inv)gtAdd(id,B.inv[id])}}
 // END V2:mosaic
 requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
