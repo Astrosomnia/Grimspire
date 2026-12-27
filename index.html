@@ -13446,7 +13446,7 @@ function v2Flash(L){const m=L.m;if(L.flashTest)return L.flashTest;if(!m.flash||L
    It looks at a second and a bit at a time, and drops more than one step if it's a long way off. If it gets to the bottom and nothing has changed at a steady 30 the
    screen is capped, not struggling, so it all goes back. What a machine ends up on is kept for three days. V2.quality pins it: the Picture slider in Pause. */
 var V2_DK={pc:[1.6,1.6,1.25,1,1,1,.8],phone:[1.6,1.6,1.6,1.6,1.3,1.1,1]};// (var: the first resize comes before this line)
-var V2_PH={ok:24,bad:40,floor:4};// phones: frame times (ms) that are fine, that are really struggling, and the lowest step Auto takes them to otherwise
+var V2_PH={ok:34,bad:40,floor:4};// phones: frame times (ms) that are fine, that are really struggling, and the lowest step Auto takes them to otherwise
 const V2_QMAX=6,V2_RK={pc:[1,.88,.76,.64,.52,.42,.33],phone:[1,1,1,1,.82,.66,.5]};
 const v2Kind=L=>L.phone?'phone':'pc';
 function v2Dpr(){const L=LIT.ok&&LIT.v2;return Math.min(L&&V2_DK&&V2_DK[L.phone?'phone':'pc'][L.q]||1.6,window.devicePixelRatio||1,1.6)}

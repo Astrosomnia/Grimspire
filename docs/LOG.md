@@ -9,9 +9,9 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 ## 2026-12-27 · Claude · Automatic picture on phones is less jumpy (branch claude/rooms, test build)
 
 - **Jarred:** "The auto graphics is a bit overzealous on mobile. It's defaulting to lowest always when it can probably do at least 4."
-- On a phone (`v2Pace`, `light.js`): a slow look now needs frames over 24 ms (was 21); it takes two slow looks in a row to drop a step, one step at a time (was up to three at once); a steady 30 with little spread counts as a capped screen and isn't punished; and Auto stops at the second step (q 4, 82% size) unless frames are over 40 ms. Numbers in `V2_PH`. Computers unchanged.
+- On a phone (`v2Pace`, `light.js`): a slow look now needs frames over 34 ms, under about 30 fps (was 21 ms; Jarred: "it should be anything under like 30 is slow"); it takes two slow looks in a row to drop a step, one step at a time (was up to three at once); a steady 30 with little spread counts as a capped screen and isn't punished; and Auto stops at the second step (q 4, 82% size) unless frames are over 40 ms. Numbers in `V2_PH`. Computers unchanged.
 - What phones had saved under the old rules is forgotten (`gs-gq2`), so they start again from the top.
-- **Checked** with made-up frame times: 60, 52 and 45 fps and a capped 30 stay on top; 35 fps goes one step; 20 fps still goes all the way down.
+- **Checked** with made-up frame times: 60, 45, 35 fps and a capped 30 stay on top; 27 fps goes one step; 20 fps still goes all the way down.
 
 ---
 
