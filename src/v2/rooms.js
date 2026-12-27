@@ -3,17 +3,18 @@
    After a floor's reward you get two doors: the Glazier, and one room. Go through one and the other stays shut, so a full purse is never a sure thing.
      Blood Altar  give one trooper's health to turn a face-down card: a Relic, a Forge mod, or nothing. ROOMW.altar.hp a card, ROOMW.altar.cards cards
      Clone Vat    only if you've lost somebody (and have room for them): glass grows them back on half health. Their Pane stayed with the dead
-     Confessional only with an Oath, and rarer: recant it, lose its rule and its starting gift, and take another of three
+     Confessional only with an Oath, and rarer: recant it, lose its rule and its starting gift, and take another of three. Then a Relic of your choice
+                  (one of three), or a Rare-or-better Forge pick when no Relic is left to give (27 Dec, Jarred: "Give it up and get an Oath plus something. Need to make it tempting")
    The very first time you meet the Glazier there's no fork, so his first visit stays as it is. Not built yet: blowing up the altar for a free card
    and an omen on the next floor (there are no omens yet).
    Each room is a painted pixel set piece in a lit chamber with black all round it, drawn on a 192 x 96 canvas in grey with one glow of its own.
    Everything here happens between floors, so none of it is in the sim. EVERY NUMBER IS IN ROOMW. #rooms in the address offers the fork even before you've met the Glazier,
    and logs which room it rolled. */
-var ROOMW={altar:{hp:20,cards:3,relic:.35,mod:.4,w:3},vat:{glass:12,hp:50,w:4},confess:{w:1},squad:4};
+var ROOMW={altar:{hp:20,cards:3,relic:.35,mod:.4,w:3},vat:{glass:20,hp:50,w:4},confess:{w:1},squad:4};
 const ROOMS={
   altar:{n:'Blood Altar',sub:'Give health to turn a card. A Relic, a Forge mod, or nothing',glow:'#ff3044',ok:()=>GT.roster.some(r=>r.hp>ROOMW.altar.hp)},
   vat:{n:'Clone Vat',sub:()=>`Grow back ${GT.fallen[0]}${GT.fallen.length>1?' or another of the fallen':''} for ${ROOMW.vat.glass} glass`,glow:'#86ff5c',ok:()=>GT.fallen.length>0&&GT.roster.length<ROOMW.squad},
-  confess:{n:'Confessional',sub:()=>`Recant the ${GT_OATHS[GT.oath].name} and take another`,glow:'#ffc23f',ok:()=>!!GT.oath&&!!GT_OATHS[GT.oath]}};
+  confess:{n:'Confessional',sub:()=>`Recant the ${GT_OATHS[GT.oath].name}. Swear another and take a Relic`,glow:'#ffc23f',ok:()=>!!GT.oath&&!!GT_OATHS[GT.oath]}};
 const ROOM_SAY={altar:'It wants blood. Twenty a card.',altarNone:'Nobody here can spare the blood.',vat:'Something still floats in there.',vatShort:'That\u2019s not enough glass.',vatFull:'There\u2019s no room for anyone else.',
   confess:'Say it, and it\u2019s gone.',confessDone:'Then swear something else.',nothing:'Nothing. It drinks anyway.'};
 const roomTxt=v=>typeof v==='function'?v():v;
@@ -88,9 +89,9 @@ const ROOM_IN={
       if(!list.children.length)list.append(glzEl('small','rhint','Nobody left in the water.'))};
     box.append(bar,list);sc.talk(ROOM_SAY.vat);draw()},
   confess:(box,sc,st,no,go,leave)=>{const O=GT_OATHS[GT.oath],cur=glzEl('div','rcards one'),b=glzEl('button','rcard');b.type='button';const d=glzEl('span');
-    d.append(glzEl('em','','Your Oath'),glzEl('b','',O.name),glzEl('small','',O.sub),glzEl('u','','Recant it'));b.append(d);cur.append(b);go.textContent='Keep it';
+    d.append(glzEl('em','','Your Oath'),glzEl('b','',O.name),glzEl('small','',O.sub),glzEl('u','','Recant it: another Oath and a Relic'));b.append(d);cur.append(b);go.textContent='Keep it';
     b.addEventListener('click',()=>{const old=GT.oath;roomUnswear(old);st.done=true;sc.draw();sfx('clink');const offer=gtRoll(Object.keys(GT_OATHS).filter(x=>x!==old),3).map(x=>({id:'oath'+x,name:GT_OATHS[x].name,sub:GT_OATHS[x].sub,go:()=>{gtTakeOath(x);GT.recant=(GT.recant||0)+1}}));
-      const P=$('#gtPick');P.classList.remove('rm');gtChoose('Swear another','You gave up the '+GT_OATHS[old].name+'.',offer,()=>{P.hidden=true;leave()})});
+      const P=$('#gtPick');P.classList.remove('rm');gtChoose('Swear another','You gave up the '+GT_OATHS[old].name+'.',offer,()=>roomGift(()=>{P.hidden=true;leave()}))});
     box.append(cur);sc.talk(ROOM_SAY.confess)}};
 // a card on the altar
 function roomAltarCard(){const C=ROOMW.altar,r=Math.random();
@@ -100,3 +101,8 @@ function roomAltarCard(){const C=ROOMW.altar,r=Math.random();
 // recanting: the rule goes now (GT.oath), and so does the starting gift, where it can be told apart from what you've earned since
 function roomUnswear(k){GT.oath=null;const g=GT_OATH_GIFT[k];if(g){const[s,id]=g,L=GT.mods[s]||[],i=L.findIndex(m=>m.id===id&&!m.tier);if(i>=0)L.splice(i,1)}
   if(k==='breach')GT.inv.buster=Math.max(0,(GT.inv.buster||0)-GT_OATHW.breach.start)}
+// the Confessional's bargain: a Relic of three, or a Rare-or-better Forge pick when there's no Relic left to give
+function roomGift(then){const pick=[];for(let k=0;k<14&&pick.length<3;k++){const o=relOffer(pick.map(p=>p.id));if(o)pick.push(o)}
+  if(pick.length){gtChoose('And for your trouble','Take one.',pick,then);return}
+  for(let k=0;k<14&&pick.length<3;k++){const o=gtModOffer(pick.map(p=>p.id),1,1);if(o)pick.push(o)}
+  if(pick.length)gtChoose('And for your trouble','Take one.',pick,then);else then()}

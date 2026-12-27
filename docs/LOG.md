@@ -11,8 +11,8 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 - **Jarred** (2.4 design doc comment): "I see them as a room surrounded by black. Like an inset space. So it feels indoors. Can you build the initial ones, with setpieces too?"
 - **Two doors.** After a floor's reward you choose the Glazier or one room; the other stays shut. No fork until you've met the Glazier once. `roomFork` replaces `glzShop` in `gtOver`.
 - **Blood Altar:** pick whose blood, 20 health a card, three face-down cards: a Relic (35%), a Forge mod (40%) or nothing.
-- **Clone Vat** (only if someone fell and the squad has room): 12 glass grows them back on 50 health. Their Pane stayed with the dead.
-- **Confessional** (only with an Oath, rarer): recant it. Its rule goes, and its starting gift where it's still a Common mod; then swear one of three others.
+- **Clone Vat** (only if someone fell and the squad has room): 20 glass grows them back on 50 health. Their Pane stayed with the dead.
+- **Confessional** (only with an Oath, rarer): recant it. Its rule goes, and its starting gift where it's still a Common mod; then swear one of three others and take a Relic of three (a Rare-or-better Forge pick if no Relic is left). Jarred: "Give it up and get an Oath plus something. Need to make it tempting." Vat raised from 12 to 20 glass ("12 for a trooper seems pretty dang good").
 - **Set pieces:** each room is pixel art on a 192 x 96 canvas, a lit stone chamber with black all round, in grey with one glow (altar red, vat green, candle amber). Flames, drips and bubbles move at about 9 fps.
 - **Not built:** blowing up the altar for a free card and an omen (no omens yet); walking into the room.
 - All numbers in `ROOMW` (`src/v2/rooms.js`). Out of the sim, so GV unchanged.
