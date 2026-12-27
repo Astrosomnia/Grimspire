@@ -6,6 +6,20 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · Rooms between floors, first pass (branch claude/rooms, not live)
+
+- **Jarred** (2.4 design doc comment): "I see them as a room surrounded by black. Like an inset space. So it feels indoors. Can you build the initial ones, with setpieces too?"
+- **Two doors.** After a floor's reward you choose the Glazier or one room; the other stays shut. No fork until you've met the Glazier once. `roomFork` replaces `glzShop` in `gtOver`.
+- **Blood Altar:** pick whose blood, 20 health a card, three face-down cards: a Relic (35%), a Forge mod (40%) or nothing.
+- **Clone Vat** (only if someone fell and the squad has room): 12 glass grows them back on 50 health. Their Pane stayed with the dead.
+- **Confessional** (only with an Oath, rarer): recant it. Its rule goes, and its starting gift where it's still a Common mod; then swear one of three others.
+- **Set pieces:** each room is pixel art on a 192 x 96 canvas, a lit stone chamber with black all round, in grey with one glow (altar red, vat green, candle amber). Flames, drips and bubbles move at about 9 fps.
+- **Not built:** blowing up the altar for a free card and an omen (no omens yet); walking into the room.
+- All numbers in `ROOMW` (`src/v2/rooms.js`). Out of the sim, so GV unchanged.
+- **Checked** headless: each room opens, spends what it should and gives what it says; recanting the Pyre removed its Pyre mod; a grown-back trooper spawns on the next floor on 50 health and is in the save.
+
+---
+
 ## 2026-12-27 · Claude · Fixes from the Sunday review, and Save and Continue (GV 224, live)
 
 - **Jarred:** fix review items 1–9, leaving out the white pane's "55 damage" and floor 4 being harder ("it should be"), and add Saving/Continue.
