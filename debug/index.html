@@ -5188,7 +5188,7 @@ function explode(x,y,r,dmg,o={}){
   // blast: full damage inside ~1.2r. Shockwave: shoves out to ~2.6r, with a sting of damage just past the blast edge
   const R=r*1.2,SW=r*3.1,STING=r*.6;let bigHits=0,bigTotal=0;
   for(const q of sentries){const d=Math.hypot(q.x-x,q.y-8-y);if(d<r*1.2)hurtSentry(q,Math.round(dmg*Math.min(1,(1-d/(r*1.2))*1.3)))}
-  gtExploding=1;for(const t of troopers){if(!t.alive||t.podded||t===PN.safe)continue;const cy=t.bh?clamp(y,t.y-t.bh,t.y-6):t.y-11,d=t.bw?Math.hypot(Math.max(0,Math.abs(t.x-x)-t.bw),cy-y):Math.hypot(t.x-x,cy-y);if(d>=SW)continue;const sk=risenBlast(t,x,y,d,R,dmg);/* 1, or less behind a Pavise's door */
+  gtExploding=1;for(const t of troopers){if(!t.alive||t.podded||t===PN.safe||priorOwn(t))continue;const cy=t.bh?clamp(y,t.y-t.bh,t.y-6):t.y-11,d=t.bw?Math.hypot(Math.max(0,Math.abs(t.x-x)-t.bw),cy-y):Math.hypot(t.x-x,cy-y);if(d>=SW)continue;const sk=risenBlast(t,x,y,d,R,dmg);/* 1, or less behind a Pavise's door */
     if(d<R){const h=Math.round(dmg*(1-.55*Math.pow(d/R,1.3))*sk);if(t.warden)t.wdHitAt=[x,y,R];hurt(t,h);if(h>=15){bigHits++;bigTotal+=h}}
     else if(d<R+STING)hurt(t,Math.max(1,Math.round(12*(1-(d-R)/STING)*sk)),true);
     const f=Math.pow(1-d/SW,1.1)*(sk<1?RISEN.pavise.brace:1),imp=(235+r*6.8)*f*(d<R?1:armourK(t))*(GT_SHOT?GT_SHOT.k:1)*(o.shove||1)*(S.cfg&&S.cfg.gaunt&&GT?gtRideK(t)*gtBlastImpulse(t):1);/* (20 Dec, Jarred) armoured troopers ride out splash; a direct blast still throws them */let a=Math.atan2(cy-y,t.x-x);
@@ -14189,7 +14189,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=225;// bump on every release that changes the sim
+const GV=226;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -15325,8 +15325,10 @@ function vowHaul(t,o){S.hook=null;const k=gtWeight(o)>1?VOWW.hook.heavyK:1,s=Mat
 /* ==== THE PRIOR'S WALLS (27 Dec, Jarred: "The Prior often shoots his own feet ... Okay let's give him walls and a Lancet.")
    He carries only the Lancet now (GT_FOES.prior.kit). At the start of each of his turns, if one of your squad is within PRIORW.near, a wall goes
    up beside him on that side: a slab PRIORW.h tall, the Fabricator's girder stood on end (stampGirder), so it's stone you can blow through or lob
-   over. At most PRIORW.max a floor, never on top of anyone, never where a wall already stands. Called from beginTurn, so it's in the sim. */
-var PRIORW={near:450,gap:34,h:96,max:3};
+   over. His own blasts on his own turn don't touch him (priorOwn, in explode). At most PRIORW.max a floor, never on top of anyone, never where a wall already stands. Called from beginTurn, so it's in the sim. */
+var PRIORW={near:450,gap:52,h:96,max:3};
+// his own blasts never touch him: the Lancet's slug ends in a small blast, and with a wall at his elbow it went off in his face (27 Dec, seen in runs)
+const priorOwn=t=>!!(t.prior&&t===S.active&&S.cfg&&S.cfg.gaunt);
 function priorWall(){const p=S.active;if(!p||!p.prior||!p.alive||p.hp<=0||p.air||p.wet||!(S.cfg&&S.cfg.gaunt&&GT))return;if((p.walls||0)>=PRIORW.max)return;
   let t=null,d=PRIORW.near;for(const o of troopers)if(o.alive&&o.hp>0&&o.team===GT.me){const e=Math.hypot(o.x-p.x,(o.y-p.y)*1.3);if(e<d){d=e;t=o}}if(!t)return;
   const s=Math.sign(t.x-p.x)||p.face||1,x=Math.round(p.x+s*PRIORW.gap),y=Math.round(p.y+4-PRIORW.h/2);if(x<8||x>W-8||y-PRIORW.h/2<4||p.y+4>sump-4)return;

@@ -1,8 +1,10 @@
 /* ==== THE PRIOR'S WALLS (27 Dec, Jarred: "The Prior often shoots his own feet ... Okay let's give him walls and a Lancet.")
    He carries only the Lancet now (GT_FOES.prior.kit). At the start of each of his turns, if one of your squad is within PRIORW.near, a wall goes
    up beside him on that side: a slab PRIORW.h tall, the Fabricator's girder stood on end (stampGirder), so it's stone you can blow through or lob
-   over. At most PRIORW.max a floor, never on top of anyone, never where a wall already stands. Called from beginTurn, so it's in the sim. */
-var PRIORW={near:450,gap:34,h:96,max:3};
+   over. His own blasts on his own turn don't touch him (priorOwn, in explode). At most PRIORW.max a floor, never on top of anyone, never where a wall already stands. Called from beginTurn, so it's in the sim. */
+var PRIORW={near:450,gap:52,h:96,max:3};
+// his own blasts never touch him: the Lancet's slug ends in a small blast, and with a wall at his elbow it went off in his face (27 Dec, seen in runs)
+const priorOwn=t=>!!(t.prior&&t===S.active&&S.cfg&&S.cfg.gaunt);
 function priorWall(){const p=S.active;if(!p||!p.prior||!p.alive||p.hp<=0||p.air||p.wet||!(S.cfg&&S.cfg.gaunt&&GT))return;if((p.walls||0)>=PRIORW.max)return;
   let t=null,d=PRIORW.near;for(const o of troopers)if(o.alive&&o.hp>0&&o.team===GT.me){const e=Math.hypot(o.x-p.x,(o.y-p.y)*1.3);if(e<d){d=e;t=o}}if(!t)return;
   const s=Math.sign(t.x-p.x)||p.face||1,x=Math.round(p.x+s*PRIORW.gap),y=Math.round(p.y+4-PRIORW.h/2);if(x<8||x>W-8||y-PRIORW.h/2<4||p.y+4>sump-4)return;

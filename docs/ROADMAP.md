@@ -87,6 +87,7 @@ Prototype in HTML/canvas to nail the loop, weapons and feel, then rebuild in **G
 - The roguelike prototype: now the Ascent, see its section above
 
 ## Done
+- **The Prior walls himself in (27 Dec, GV 226):** only the Lancet, a wall beside him when you get close; phones keep a better picture on Auto. See LOG.
 - **Rooms, Rivals, two Oaths and two Relics (27 Dec, GV 225):** two doors after each floor, the Glazier or a room (Blood Altar, Clone Vat, Confessional); Rivals on the roads from floor 2; the Oaths of the Glass and the Gunner; the Weeping Stone and the Belfry Hook. From the 2.4 design doc. See LOG.
 - **Sunday review fixes and Save and Continue (27 Dec, GV 224):** the Nave keeps its own water, no Saint for Halo Guard, the Great Window on short phones, the winning glass lands first, the Pane on the back, the phone Kneel chip moved; a climb saves at each floor and the Ascent button continues it. See LOG.
 - **Dearer glass, Paneless and windows in the Deluge (27 Dec, GV 223).** See LOG.

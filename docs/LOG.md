@@ -6,12 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-27 · Claude · The Prior walls himself in (branch claude/rooms, test build)
+## 2026-12-27 · Claude · The Prior walls himself in (GV 226, live)
 
 - **Jarred:** "The Prior often shoots his own feet ... Okay let's give him walls and a Lancet."
 - He carries only the Lancet (`GT_FOES.prior.kit`). At the start of each of his turns, if one of your squad is within 450 px, a 96 px wall goes up beside him on that side (`priorWall` in `prior.js`, called from `beginTurn`): the Fabricator's girder stood on end, so you can blow through it or lob over it. Three a floor at most, never on anyone, never where a wall stands.
-- His Enemies page line says so.
-- **Checked** headless: walls go up in Hunt floors, the same seed with no input gives the same state hash on Hunt, Purge and Rivals.
+- His own blasts on his own turn don't touch him (`priorOwn` in explode): the Lancet's slug ends in a small blast, and with a wall at his elbow it went off in his face. The wall now stands 52 px off (was 34).
+- His Enemies page line says so. Jarred: "If the Prior works, then yeah, happy to push."
+- **Checked** headless: in six Hunt runs he took 0 damage from himself (before the fix, up to 111 a floor); walls go up; the same seed with no input gives the same state hash on Hunt, Purge and Rivals; all five floors and four Skirmishes still finish. He may make Hunts harder now he no longer hurts himself.
 
 ---
 
