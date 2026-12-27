@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · Automatic picture on phones is less jumpy (live, GV 225)
+
+- **Jarred:** "The auto graphics is a bit overzealous on mobile. It's defaulting to lowest always when it can probably do at least 4." Then: "it should be anything under like 30 is slow", and "You can push that update; it's an important one."
+- On a phone (`v2Pace`, `light.js`): a slow look now needs frames over 34 ms, under about 30 fps (was 21 ms); it takes two slow looks in a row to drop a step, one step at a time (was up to three at once); a steady 30 with little spread counts as a capped screen; and Auto stops at the second step (q 4, 82% size) unless frames are over 40 ms. Numbers in `V2_PH`. Computers unchanged.
+- What phones had saved under the old rules is forgotten (`gs-gq2`), so they start again from the top.
+- Drawing only, so GV stays 225. The new Prior is still on claude/rooms, not here.
+- **Checked** with made-up frame times: 60, 45 and 35 fps and a capped 30 stay on top; 27 fps goes one step; 20 fps still goes all the way down.
+
+---
+
 ## 2026-12-27 · Claude · Rivals, two Oaths and two Relics (GV 225, live)
 
 - **Jarred:** "happy for you to move on the next batch! Keep them in the test link for now." Then, after trying the list: "Push it all!"
