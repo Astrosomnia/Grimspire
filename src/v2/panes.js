@@ -21,7 +21,7 @@ var PANEW={on:!/[#&]panes=off/.test(location.hash),order:['butcher','ghost','sai
   again:12,// seconds the Butcher gets for the second strike
   offer:6,// seconds after a melee hit to decide on it
   blast:{r:44,dmg:38},// the Martyr
-  at:{x:-3,top:30},// where the glass sits: pixels ahead of the feet, pixels up
+  at:{x:-3,top:21},// where the glass sits: pixels ahead of the feet, pixels up. 21 puts it on the back between the neck and the pack (27 Dec; 30 floated over the helmet)
   rose:false,// does the Butcher's second strike light the Rose?
   glow:{r:4,a:.42,light:26,i:.26},// a lit one: the halo round it (pixels, strength) and what it throws on the trooper. Glass, not a lamp
   sure:3,read:4,// seconds a first tap on Break stays live

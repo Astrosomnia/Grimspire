@@ -100,3 +100,18 @@ $('#relT0').addEventListener('click',()=>relShow('rel'));$('#relT2').addEventLis
 /* its plate on the title: a little gabled shrine with a light in it, and how much of it you've filled */
 {const b=document.getElementById('goRelics');if(b){b.hidden=false;b.addEventListener('click',()=>relShow());
   v2Var('relq',v2px(['.....gg.....','....gggg....','.....gg.....','....aaaa....','...abbbba...','..abbbbbba..','.abbbccbbba.','aaaaaaaaaaaa','.ab.wyyw.ba.','.ab.yyyy.ba.','.ab.yYYy.ba.','.ab.yYYy.ba.','.aaaaaaaaaa.','aabbbbbbbbaa'],{a:'#c8973d',b:'#7a5320',c:'#e23a5a',g:'#ffd98a',w:'#fff3cf',y:'#ffb84a',Y:'#fff0c0'}));}}
+/* ---- save and continue (27 Dec, Jarred: "add Saving/Continue") ----
+   A climb is saved as it stands at the start of each floor: GT as plain JSON (everything in it is data; the fight tables' functions are already
+   resolved into each route). Continue rebuilds that floor from its own seed, so a reload or a closed tab costs at most the floor you were on.
+   The title's Ascent button says so and carries on; Restart the run starts a new one. The end of a climb, "End the climb" and Restart clear it.
+   Never for test builds. Kept across GV changes, but anything that doesn't add up is thrown away rather than played */
+const CLIMB_KEY='gs2-climb',CLIMB_V=1;
+function climbSave(){if(!GT||GT.test)return;try{const o=JSON.parse(JSON.stringify(GT,(k,v)=>k==='entry'||k==='lift'||typeof v==='function'||v&&typeof v==='object'&&v.nodeType?undefined:v));o.runT=time-(GT.t0||0);
+  localStorage.setItem(CLIMB_KEY,JSON.stringify({v:CLIMB_V,gv:GV,at:Date.now(),gt:o}))}catch(e){}climbBtn()}
+function climbClear(){try{localStorage.removeItem(CLIMB_KEY)}catch(e){}climbBtn()}
+function climbGet(){try{const d=JSON.parse(localStorage.getItem(CLIMB_KEY)||'null'),g=d&&d.gt;if(!d||d.v!==CLIMB_V||!g||!(g.floor>=1&&g.floor<=GT_STAGES)||!Array.isArray(g.plan)||!g.plan[g.floor-1]||!GT_FIGHTS[g.plan[g.floor-1].type]||!TEAM[g.me]||(g.roster==null?g.floor!==1:!Array.isArray(g.roster)||!g.roster.length))return null;// floor 1 picks its squad as it starts
+  for(const k in g.panes||{})if(!PANES[g.panes[k].id])return null;return d}catch(e){return null}}
+function climbGo(){const d=climbGet();if(!d)return false;const g=d.gt;try{initAudio();clearTimeout(gtPickTO);GT=g;GT.t0=time-(g.runT||0);delete GT.runT;GT.test=false;GT.lift=null;
+  $('#trainM').hidden=true;$('#gtPick').hidden=true;$('#end').hidden=true;gtFloor();return true}catch(e){console.error('continue',e);climbClear();return false}}
+function climbBtn(){const s=document.querySelector('#goAscent span');if(!s)return;const d=climbGet();s.textContent=d?'Continue from floor '+d.gt.floor:'Five floors, one squad'}
+setTimeout(climbBtn,0);

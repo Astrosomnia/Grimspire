@@ -290,7 +290,8 @@ const NVSAINT=[{bg:['cobalt','night'],c:['ruby','violet','opal','amber'],edge:['
     {bg:['violet','night'],c:['viridian','cobalt','ruby'],edge:['cobalt','cyan'],signs:['flame','ship','sword'],rim:'gold'},{bg:['cobalt','night'],c:['viridian','ruby','cobalt'],edge:['cyan','amber'],signs:['eye','sun','skull']}],
   NVROSE=[{eye:['amber','ruby'],pet:['cobalt','ruby'],in:['cyan','amber'],dot:['amber','opal'],ring:['violet','cobalt'],gap:'night'},{eye:['opal','cyan'],pet:['ruby','violet','cobalt'],in:['amber','cyan','opal'],dot:['ruby','amber'],ring:['viridian','cobalt'],gap:'night'},
     {eye:['amber','violet'],pet:['cobalt','viridian'],in:['opal','amber'],dot:['opal','ruby'],ring:['ruby','violet'],gap:'night'}];
-function naveGen(){const R=hrand((Math.random()*2147483647)|0),mir=R()<.5,{T,r,Y0}=naveBones(R),w=r.w;
+function naveGen(){sump=H-40;// (27 Dec) a rock map rolled first may have moved the water: the Nave's floor sits on the usual sump
+  const R=hrand((Math.random()*2147483647)|0),mir=R()<.5,{T,r,Y0}=naveBones(R),w=r.w;
   if(mir){nvMirror(r);const f=a=>W-a,iv=q=>[f(q[1]),f(q[0]),...q.slice(2)];[T.L,T.R]=[f(T.R),f(T.L)];for(const k of['holes','gal','ledges','breach'])T[k]=T[k].map(iv);T.holes=T.holes.map(q=>[q[0],q[1],f(q[2]),q[3]]);T.rungs=T.rungs.map(([x,y,q])=>[f(x+q),y,q]);T.lad=(T.lad||[]).map(([x,a,b])=>[f(x+34),a,b]);
     T.start=iv(T.start);T.alt=iv(T.alt);if(T.beam)T.beam=iv(T.beam);T.mid=f(T.mid);if(T.pulpit)T.pulpit=f(T.pulpit);T.free=T.free.map(iv)}
   T.mir=mir;NS.tpl=T;nvEdges(r);for(const c of[hollow,gutsC,baCtx.canvas,back])c.getContext('2d').clearRect(0,0,W,H);

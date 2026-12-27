@@ -46,7 +46,7 @@ function flowFactions(){if(!GT)return;const o=relRec(),L=$('#gtPickL');$('#gtPic
   $('#gtPick').classList.remove('crate');$('#gtPick').hidden=false;flowScreen(1,flowOut);const f=L.children[facOpen(FLOW.last)?FLOW.last:0];if(f)f.focus({preventScroll:true})}
 function flowOath(){GT.oath=null;const offer=GT.offer||(GT.offer=gtOathOffer());gtChoose('Take an Oath','',offer,gtFloor);flowScreen(1,flowFactions)}
 /* a run ends: back through the front door, so nothing of the last battle is left running underneath */
-function flowAgain(){quitToTitle();gtStart()}
+function flowAgain(){climbClear();quitToTitle();gtStart()}
 
 /* the room behind the cards: a chapel at the foot of the Spire, painted once per size. Glass takes your squad's colour */
 function flowBack(){const w=innerWidth,h=innerHeight,k=Math.max(2,Math.round(h/300)),W=Math.ceil(w/k),H=Math.ceil(h/k),fac=GT?GT.me:0,fl=GT?GT.floor:1,road=!!document.querySelector('#gtPickL .gtwin'),key=[W,H,fac,fl,road].join();const cv=$('#gtBackCv');cv.style.width=W*k+'px';cv.style.height=H*k+'px';if(FLOW.bk===key)return;FLOW.bk=key;

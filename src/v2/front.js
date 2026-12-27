@@ -445,7 +445,7 @@ const ftItems=()=>[...document.querySelectorAll('#ftMenu button')].filter(b=>!b.
 function ftSel(b){for(const x of document.querySelectorAll('#ftMenu button'))x.classList.toggle('sel',x===b)}
 function ftModal(){return[...document.querySelectorAll('.modal')].some(m=>m.id!=='ov'&&!m.hidden)}
 function v2Front(){v2Skin();const ov=$('#ov'),menu=$('#ftMenu');
-  $('#goAscent').addEventListener('click',()=>$('#tgAsc').click());
+  $('#goAscent').addEventListener('click',()=>{if(climbGo())return;$('#tgAsc').click()});// (27 Dec) a saved climb carries on (run.js)
   ov.addEventListener('pointermove',e=>{FT.tx=e.pointerType==='touch'?0:e.clientX/innerWidth*2-1;ftTip(e.target.closest('button,a')?null:ftGraveAt(e.clientX,e.clientY))});
   ov.addEventListener('pointerdown',e=>{FT.skip=true;ftTip(e.target.closest('button,a')?null:ftGraveAt(e.clientX,e.clientY))});
   menu.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&e.pointerType!=='touch')ftSel(b)});

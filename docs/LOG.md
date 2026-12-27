@@ -6,6 +6,21 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-27 · Claude · Fixes from the Sunday review, and Save and Continue (GV 224, live)
+
+- **Jarred:** fix review items 1–9, leaving out the white pane's "55 damage" and floor 4 being harder ("it should be"), and add Saving/Continue.
+- **The Nave kept the last rock map's water.** A rock layout rolled first set `sump`, and `naveGen` never put it back, so about half of Naves were flooded and the squad often started on the vault roof. `naveGen` now starts with `sump=H-40` (`nave.js`). Changes the map, so **GV 224**. Checked: 24 Naves, all at 860, squads on the floor or the galleries.
+- **The Saint for Halo Guard.** Their Trait already keeps the shot after a kneel, so the Saint did nothing for them. He no longer offers it to them (`glzFor` in `glazier.js`). Other squads see it as before. Checked: 0 of 60 Halo Guard benches, 15 of 60 Ash Legion ones.
+- **The Great Window on short phones.** Under about 755 px tall it drew nothing. The wall now grows to fit and the page scrolls (`winShow`). Checked: a layout at every size from 300 to 1280 wide and 180 to 700 tall.
+- **The winning shot's glass** waits until it has reached the window, hangs a moment, then breaks. It used to break 0.9 s after the win, before it got there. Checked: lands at about 3.2 s, breaks about a second later. Paid as before.
+- **The Pane** sits on the back between the neck and the pack, drawn over the torso (`PANEW.at.top` 30 to 21). It used to float over the helmet.
+- **The Kneel chip** on narrow phones (under 600 px, touch): above the Aim lever on the left, "Kneel · Vael", so it no longer covers the weapon tile and Fuse. Desktop unchanged.
+- **The Glazier's Back up** covering the squad: already fixed this morning (Back up goes at the end).
+- **Save and Continue.** A climb saves as it stands at the start of each floor (`gs2-climb`, `climbSave` in `run.js`). The title's Ascent button then reads "Continue from floor 3" and carries on: the same floor from its own seed, with the same squad, Panes, glass, Relics and mods. Closing the tab mid-floor costs that floor; closing it between floors replays the floor just won. Winning or losing, "End the climb" and Restart the run clear it. Test builds never save. A save that doesn't add up (unknown Pane, missing route) is thrown away, not played.
+- **Checked** headless (Node with the real game script): the save and continue gave the same state hash in a fresh page and played on to the end of the floor; same seed twice gives the same hash on open ground and in the Nave; all five floors load and the climb ends on the Bellwarden; four CPU skirmishes finished. The Playwright suite wasn't run (no browser here). **No person has played it.**
+
+---
+
 ## 2026-12-27 · Claude · The Glazier's page says there's more (live)
 
 - Jarred: "it was NOT clear to me that I could scroll down on this screen. The button looks perfectly like it ends the frame." It was pinned to the bottom of the screen, over the White Pane, with the squad showing underneath it.

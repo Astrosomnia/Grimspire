@@ -87,6 +87,7 @@ Prototype in HTML/canvas to nail the loop, weapons and feel, then rebuild in **G
 - The roguelike prototype: now the Ascent, see its section above
 
 ## Done
+- **Sunday review fixes and Save and Continue (27 Dec, GV 224):** the Nave keeps its own water, no Saint for Halo Guard, the Great Window on short phones, the winning glass lands first, the Pane on the back, the phone Kneel chip moved; a climb saves at each floor and the Ascent button continues it. See LOG.
 - **Dearer glass, Paneless and windows in the Deluge (27 Dec, GV 223).** See LOG.
 - **The Rose says why (25 Dec, GV 211):** each feat's name turns into the glass it lights. See LOG.
 - **Cursed crates (25 Dec, GV 210):** 21 curses in the Ascent, Skirmish and online. See LOG.

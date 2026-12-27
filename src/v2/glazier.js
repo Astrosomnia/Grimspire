@@ -87,13 +87,15 @@ const glzHeapN=(h,n)=>Math.max(n>0&&h.k!=='opal'?1:0,Math.round(((GT.heap||{})[h
 // paying takes from the biggest heap each time, and leaves one of every colour for as long as it can
 function glzSpend(cost){GT.glass-=cost;const H=GT.heap||(GT.heap={});while(cost-->0){let b='',n=0;for(const k in H){const q=H[k]-(k==='opal'?0:1)+.001*(k==='opal');if(q>n){n=q;b=k}}if(!b)b=Object.keys(H).find(k=>H[k]>0);if(!b)break;H[b]--}}
 /* ---- the bench ---- */
-function glzRoll(max=GLZ.show){const hue=GT.hue||(GT.hue={});if(!Object.keys(PANES).some(glzDrawn)){const k=gtRoll(Object.keys(PANES).filter(x=>PANES[x].deed.any||PANES[x].deed.start),1)[0];glzFind(k)}const all=Object.keys(PANES).filter(glzDrawn),mix=gtRoll(all,all.length),out=[],take=f=>{const k=mix.find(x=>!out.includes(x)&&f(x));if(k&&out.length<max)out.push(k)};
+/* (27 Dec) the Saint keeps a kneeling trooper's shot, which Halo Guard's own Trait (Benediction) already does: he'd sell them nothing, so he doesn't offer it */
+const glzFor=id=>!(id==='saint'&&facIs(3));
+function glzRoll(max=GLZ.show){const hue=GT.hue||(GT.hue={});if(!Object.keys(PANES).some(x=>glzDrawn(x)&&glzFor(x))){const k=gtRoll(Object.keys(PANES).filter(x=>!glzDrawn(x)&&(PANES[x].deed.any||PANES[x].deed.start)&&glzFor(x)),1)[0];glzFind(k)}const all=Object.keys(PANES).filter(x=>glzDrawn(x)&&glzFor(x)),mix=gtRoll(all,all.length),out=[],take=f=>{const k=mix.find(x=>!out.includes(x)&&f(x));if(k&&out.length<max)out.push(k)};
   const can=x=>hue[PANES[x].c],cheap=x=>!PANES[x].dear;
   take(x=>can(x)&&cheap(x)&&!glzBought(x));take(x=>can(x)&&cheap(x));if(!out.some(x=>!glzBought(x)))take(x=>!glzBought(x));while(out.length<Math.min(max,all.length))take(()=>true);
   if(!out.some(can)){const s=out.find(cheap);if(s){hue[PANES[s].c]=1;GT.scrapHad=Object.keys(hue).filter(c=>c!==PANES[s].c)[0]||'';GT.scrap=PANES[s].c}}
   return gtRoll(out,out.length).map(id=>({id,sold:0}))}
 function glzShop(then){if(!pnOn()||!GT.roster||!GT.roster.length){then();return}if((GT.glass||0)<(glzMet()?GLZ.clear:GLZ.deal)){if(glzMet())taleEmpty(then);else then();return}if(!glzBench()){then();return}GT.room=glzRoom();new Image().src=glzRoomSrc(GT.room);taleGlazier(!glzMet(),()=>glzOpen(then))}
-function glzBench(){if(!pnOn()||!GT.roster||!GT.roster.length)return false;GT.panes=GT.panes||{};GT.benchNew=!GT.bench;if(GT.benchNew)GT.bench=glzRoll(glzMet()?GLZ.show:GLZ.first);else for(const id of gtRoll(Object.keys(PANES).filter(x=>glzDrawn(x)&&!GT.bench.some(B=>B.id===x)),12))if(GT.bench.length<GLZ.show)GT.bench.push({id,sold:0});glzDeal();return true}
+function glzBench(){if(!pnOn()||!GT.roster||!GT.roster.length)return false;GT.panes=GT.panes||{};GT.benchNew=!GT.bench;if(GT.benchNew)GT.bench=glzRoll(glzMet()?GLZ.show:GLZ.first);else for(const id of gtRoll(Object.keys(PANES).filter(x=>glzDrawn(x)&&glzFor(x)&&!GT.bench.some(B=>B.id===x)),12))if(GT.bench.length<GLZ.show)GT.bench.push({id,sold:0});glzDeal();return true}
 function glzOpen(then){
   const P=$('#gtPick'),L=$('#gtPickL'),one=a=>a[Math.random()*a.length|0],rec=relRec();let sel=null,swap=null,shown=0,raf=0;const first=!rec.met,wait=ms=>setTimeout(()=>{if(first&&say===GLZ_SAY.first&&!P.hidden&&box.isConnected)talk(GT.scrap?GLZ_SAY.scrap(GLZN[GT.scrap],GLZN[GT.scrapHad]):GLZ_SAY.then)},ms);let say=GT.scrap&&GT.benchNew&&!first?GLZ_SAY.scrap(GLZN[GT.scrap],GLZN[GT.scrapHad]):rec.met?one((GLZ_ROOM[GT.room]||GLZ_ROOM.home).say||['']):GLZ_SAY.first;if(GT.room==='out')say='';if(!rec.met&&!GT.test){rec.met=1;relSave(rec)}
   glzShardUrl();$('#gtPickH').textContent='The Glazier';$('#gtPickTxt').hidden=true;P.classList.remove('crate');
@@ -131,4 +133,8 @@ let WINSEL=null;
 /* the shot that wins the floor breaks what it lit (27 Dec, Jarred: "you hit the last living enemy, and get ~3 glass for it, but no way to spend it").
    Only that turn's glass: whatever you were saving is still lost. The panes hang for a second, then go */
 function glzLast(){const F=GT.fresh;GT.fresh=null;if(!pnOn()||!F||F.n!==S.turnN||!S.rose)return;const R=S.rose[GT.me],k=Math.min(F.k,R.length);if(!k)return;const cs=R.slice(-k),at=R.length-k;glzBroke(GT.me,cs);
-  setTimeout(()=>{if(S.phase!=='over'||S.rose[GT.me]!==R)return;R.splice(at,k);V2R.brk.push({cs,at,team:GT.me});pnClink()},900)}
+  /* (27 Dec) wait for that turn's names and glass to reach the window first (they can take a few seconds), then let them hang a moment and break.
+     It used to break 0.9 s after the win, before the glass got there. Paid already, above: this is only the picture, so a wall-clock wait is fine */
+  const t0=performance.now(),flying=()=>V2R.feats.some(f=>f.team===GT.me&&!f.gone)||V2R.shards.some(s=>s.team===GT.me&&!s.hit);let calm=0;
+  const go=()=>{if(S.phase!=='over'||S.rose[GT.me]!==R)return;if(flying()&&performance.now()-t0<9000){calm=0;setTimeout(go,100);return}if(calm<6){calm++;setTimeout(go,100);return}
+    R.splice(at,k);V2R.brk.push({cs,at,team:GT.me});pnClink()};setTimeout(go,300)}

@@ -708,6 +708,8 @@ button:focus-visible{outline:2px solid #ffe2a0;outline-offset:2px}
 #bFuse{min-height:36px!important}
 #dFuse small{margin-left:9px;font:600 11px/1 var(--rd);color:#8d95a4}
 #gtKneel{bottom:132px!important}
+/* (27 Dec) narrow phones: centred at 132 it sat on the weapon tile and the Fuse chip. Above the Aim lever on the left instead, short, never reaching the right-hand buttons */
+@media (pointer:coarse) and (max-width:599px){#gtKneel{left:max(14px,env(safe-area-inset-left,0px))!important;transform:none!important;bottom:calc(env(safe-area-inset-bottom,0px) + 222px)!important;padding:8px 10px!important;max-width:calc(100vw - 180px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 /* squad chips */
 body #gtSquad{top:calc(var(--tlh,110px) + 8px);gap:6px;max-width:calc(100vw - 32px)}
 body #gtSquad button{font:600 13px/1.1 var(--rd);letter-spacing:0;text-transform:none;color:#e6e4de;border:6px solid transparent;border-image:var(--v2-chip) 28 fill/14px stretch;background:none;image-rendering:pixelated;min-height:46px;min-width:80px;padding:2px 5px;box-shadow:none;text-align:center}
@@ -6387,7 +6389,7 @@ $('#pRestart').addEventListener('click',()=>sure($('#pRestart'),()=>{
   if(!S.cfg.gaunt){newGame(S.mode,undefined,S.cfg);return}
   // (24 Dec, Jarred) all or nothing: there's no second go at a floor, only a new run
   const t=GT.test;setPause(false);if(t){Object.assign(GT,structuredClone(GT.entry));gtFloor()}else flowAgain()
-}));$('#pQuit').addEventListener('click',()=>sure($('#pQuit'),quitToTitle));
+}));$('#pQuit').addEventListener('click',()=>sure($('#pQuit'),()=>{if(S.cfg&&S.cfg.gaunt&&GT&&!GT.test&&S.phase!=='over')climbClear();quitToTitle()}));
 {const vs=$('#vSfx'),vm=$('#vMus');vs.value=Math.round(VOL.sfx*100);vm.value=Math.round(VOL.mus*100);$('#oSfx').textContent=vs.value+'%';$('#oMus').textContent=vm.value+'%';
   vs.addEventListener('input',()=>{setSfxVol(vs.value/100);$('#oSfx').textContent=vs.value+'%';saveVol()});
   vs.addEventListener('change',()=>sfx('clink'));
@@ -7130,7 +7132,7 @@ function gtFloor(){
   L.seed??=GT.test?GT_DEV.seed+GT.floor:(RR()*2147483647)|0;
   const {mods,docs,fallen,perks,picks,inv,kills,lost,n,found,roster,cursed,panes,clear}=GT;
   GT.entry=structuredClone({mods,docs,fallen,perks,picks,inv,kills,lost,n,found,roster,cursed,panes,clear});
-  runEntry();GEN_TPL=GT.tpl==='open'?null:GT.tpl;
+  runEntry();climbSave();GEN_TPL=GT.tpl==='open'?null:GT.tpl;
   try{newGame('cpu',L.seed,cfg)}finally{GEN_TPL=null}
 }
 // runs inside newGameInner, before the first turn
@@ -7437,7 +7439,7 @@ function gtKneel(){const g=gtKneelGrave();if(!g)return;const t=troopers.find(t=>
   Object.assign(t,{alive:true,kc:0,down:0,stag:false,skid:false,crouch:0,breath:0,gtRide:false,fy:undefined,hp:Math.max(facIs(3)?TRAITW.bless:0,relHas('lantern')?RELW.lantern:GT_KNEEL.hp),x:g.x+(S.active.x<g.x?6:-6),y:g.y,vx:0,vy:0,air:false,wet:false,rope:null,dissolve:0,rapt:0,knocked:false,face:-S.active.face});
   for(let i=0;i<24;i++)parts.push({k:'mote',x:t.x+rnd(-8,8),y:t.y-rnd(0,30),vx:rnd(-10,10),vy:rnd(-50,-10),life:rnd(.6,1.3),max:1.3,col:i%2?TEAM[GT.me].col:'#fff2d8'});
   flashes.push({x:t.x,y:t.y-16,r:70,c:TEAM[GT.me].rgb,life:.5,max:.5,i:.9});sfx('pickup');S.moved=true;if(facIs(3))facPing(t);if(!facIs(3)&&!pnKneel(S.active)){S.fired=true;S.phase='end';S.jet=null}voice('back',t);deed('kneel')}
-let gtKB='';function gtKneelBtn(){const g=gtKneelGrave(),k=g&&localTurn()?g.name:'';if(k===gtKB)return;gtKB=k;const b=$('#gtKneel');b.hidden=!k;if(k){b.textContent='Kneel · bring back '+k+(coarse?'':'  [R]');b.style.color=TEAM[GT.me].col}}
+let gtKB='';function gtKneelBtn(){const g=gtKneelGrave(),k=g&&localTurn()?g.name:'';if(k===gtKB)return;gtKB=k;const b=$('#gtKneel');b.hidden=!k;if(k){b.textContent=coarse?'Kneel · '+k:'Kneel · bring back '+k+'  [R]';b.style.color=TEAM[GT.me].col}}
 $('#gtKneel').addEventListener('click',()=>{if(gtKneelGrave()&&localTurn())act('kneel',1)});
 function gtGraveGlow(k){for(const g of graves){if(g.team!==GT.me||!g.name)continue;const sx=(g.x-cam.x)*k,sy=(g.y-8-cam.y)*k,p=.5+.5*Math.sin(time*2.4+g.x);
   ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(sx,sy,1,sx,sy,44*k);gr.addColorStop(0,TEAM[GT.me].col+'cc');gr.addColorStop(1,TEAM[GT.me].col+'00');
@@ -8054,7 +8056,7 @@ function gtChoose(head,txt,pick,then){
   $('#gtPickL').replaceChildren(...pick.map(p=>gtOptBtn(p,'mod',()=>{gtTake(p,()=>{$('#gtPick').hidden=true;then()})})));
   $('#gtPick').classList.remove('crate');
   const P=$('#gtPick');P.hidden=false;flowScreen(1);const f=$('#gtPickL button');flowBuild();if(f)f.focus({preventScroll:true});flowDeal(undefined,pick)}
-function gtEnd(won){setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#ff5a6a';E.style.setProperty('--ec',col);E.classList.toggle('lost',!won);
+function gtEnd(won){climbClear();setMusicMode('title');const E=$('#end'),col=won?'#7ff6ff':'#ff5a6a';E.style.setProperty('--ec',col);E.classList.toggle('lost',!won);
   $('#eKick').textContent=won?'Ascent complete':'The squad fell';
   $('#eTitle').textContent=won?'The Bellwarden is down. The way up is open.':`Lost on floor ${GT.floor} of ${GT_STAGES}.`;
   {const src=endArt(GT.me+(won?'-win':'-loss')),a=$('#eArt');a.classList.toggle('on',!!src);E.classList.toggle('art',!!src);a.style.backgroundImage=src?`url("${src}")`:''}
@@ -8829,7 +8831,7 @@ function drawTrooper1(t,P){const LT=lightOn(t),off=Math.max(1,.75*scale*DPR),rb=
   const[an,af,bn,bf]=legPose(t),ext=(a,b)=>R.thH*Math.cos(a)+(R.shH-R.ov)*Math.cos(a-b),drop=(R.thH+R.shH-R.ov-Math.max(ext(an,bn),ext(af,bf)))*K;
   // (16 Dec, Jarred) hauled on the Grapnel: the body lies along the line, arms up holding it
   const hl=t.haul&&t.haul.pv&&t.haul.pv[0],hRot=hl?Math.atan2(hl.x-t.x,(t.y-18)-hl.y):0;
-  ctx.save();if(hl){ctx.translate(t.x,t.y-18);ctx.rotate(hRot);ctx.translate(0,18)}else{ctx.translate(t.x,t.y+bob-lay*3);ctx.rotate(P.tilt)}ctx.scale(t.face*P.sx*(1+sq*.22),1-sq*.3);ctx.translate(0,drop);if(t.pane&&t.alive)pnGlass(t);if(t.clr&&t.alive)pnChip(t);
+  ctx.save();if(hl){ctx.translate(t.x,t.y-18);ctx.rotate(hRot);ctx.translate(0,18)}else{ctx.translate(t.x,t.y+bob-lay*3);ctx.rotate(P.tilt)}ctx.scale(t.face*P.sx*(1+sq*.22),1-sq*.3);ctx.translate(0,drop);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   const LG=typeof labLegsOn==='function'&&labLegsOn();
   const leg=(a,b,off,far)=>{const sx=far?R.farX:0;ctx.save();ctx.translate(dx+(R.hip[0]+off)*K,dy+R.hip[1]*K);ctx.rotate(-a);if(LG){labLegDraw(t,b,far);ctx.restore();return}
@@ -8851,6 +8853,7 @@ function drawTrooper1(t,P){const LT=lightOn(t),off=Math.max(1,.75*scale*DPR),rb=
   if(LT.blast>.02){ctx.globalAlpha=TRA*(LT.blast);torso('lit');ctx.globalAlpha=TRA*(1)}
   ctx.save();ctx.shadowColor=col;ctx.shadowBlur=9;torso('emis');ctx.globalCompositeOperation='lighter';ctx.globalAlpha=TRA*(.35);ctx.shadowBlur=0;torso('emis');ctx.restore();
   ctx.restore();
+  if(t.pane&&t.alive)pnGlass(t);if(t.clr&&t.alive)pnChip(t);// (27 Dec) over the pack, after the torso: drawn before it, the glass sat clear of the body above the helmet
   if(act&&S.jet&&S.jet.fuel>0&&(key('fire')||axY()<-.3))jetFlame(1);else{const p=jumpKick(t);if(p)jetFlame(p)}
   if(posed||t.wet){ctx.restore();return}
   if(P.free&&!hl&&freeArm(P.U,P.F,false)){ctx.restore();return}
@@ -10385,7 +10388,8 @@ const NVSAINT=[{bg:['cobalt','night'],c:['ruby','violet','opal','amber'],edge:['
     {bg:['violet','night'],c:['viridian','cobalt','ruby'],edge:['cobalt','cyan'],signs:['flame','ship','sword'],rim:'gold'},{bg:['cobalt','night'],c:['viridian','ruby','cobalt'],edge:['cyan','amber'],signs:['eye','sun','skull']}],
   NVROSE=[{eye:['amber','ruby'],pet:['cobalt','ruby'],in:['cyan','amber'],dot:['amber','opal'],ring:['violet','cobalt'],gap:'night'},{eye:['opal','cyan'],pet:['ruby','violet','cobalt'],in:['amber','cyan','opal'],dot:['ruby','amber'],ring:['viridian','cobalt'],gap:'night'},
     {eye:['amber','violet'],pet:['cobalt','viridian'],in:['opal','amber'],dot:['opal','ruby'],ring:['ruby','violet'],gap:'night'}];
-function naveGen(){const R=hrand((Math.random()*2147483647)|0),mir=R()<.5,{T,r,Y0}=naveBones(R),w=r.w;
+function naveGen(){sump=H-40;// (27 Dec) a rock map rolled first may have moved the water: the Nave's floor sits on the usual sump
+  const R=hrand((Math.random()*2147483647)|0),mir=R()<.5,{T,r,Y0}=naveBones(R),w=r.w;
   if(mir){nvMirror(r);const f=a=>W-a,iv=q=>[f(q[1]),f(q[0]),...q.slice(2)];[T.L,T.R]=[f(T.R),f(T.L)];for(const k of['holes','gal','ledges','breach'])T[k]=T[k].map(iv);T.holes=T.holes.map(q=>[q[0],q[1],f(q[2]),q[3]]);T.rungs=T.rungs.map(([x,y,q])=>[f(x+q),y,q]);T.lad=(T.lad||[]).map(([x,a,b])=>[f(x+34),a,b]);
     T.start=iv(T.start);T.alt=iv(T.alt);if(T.beam)T.beam=iv(T.beam);T.mid=f(T.mid);if(T.pulpit)T.pulpit=f(T.pulpit);T.free=T.free.map(iv)}
   T.mir=mir;NS.tpl=T;nvEdges(r);for(const c of[hollow,gutsC,baCtx.canvas,back])c.getContext('2d').clearRect(0,0,W,H);
@@ -11214,7 +11218,7 @@ const ftItems=()=>[...document.querySelectorAll('#ftMenu button')].filter(b=>!b.
 function ftSel(b){for(const x of document.querySelectorAll('#ftMenu button'))x.classList.toggle('sel',x===b)}
 function ftModal(){return[...document.querySelectorAll('.modal')].some(m=>m.id!=='ov'&&!m.hidden)}
 function v2Front(){v2Skin();const ov=$('#ov'),menu=$('#ftMenu');
-  $('#goAscent').addEventListener('click',()=>$('#tgAsc').click());
+  $('#goAscent').addEventListener('click',()=>{if(climbGo())return;$('#tgAsc').click()});// (27 Dec) a saved climb carries on (run.js)
   ov.addEventListener('pointermove',e=>{FT.tx=e.pointerType==='touch'?0:e.clientX/innerWidth*2-1;ftTip(e.target.closest('button,a')?null:ftGraveAt(e.clientX,e.clientY))});
   ov.addEventListener('pointerdown',e=>{FT.skip=true;ftTip(e.target.closest('button,a')?null:ftGraveAt(e.clientX,e.clientY))});
   menu.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&e.pointerType!=='touch')ftSel(b)});
@@ -11336,6 +11340,21 @@ $('#relT0').addEventListener('click',()=>relShow('rel'));$('#relT2').addEventLis
 /* its plate on the title: a little gabled shrine with a light in it, and how much of it you've filled */
 {const b=document.getElementById('goRelics');if(b){b.hidden=false;b.addEventListener('click',()=>relShow());
   v2Var('relq',v2px(['.....gg.....','....gggg....','.....gg.....','....aaaa....','...abbbba...','..abbbbbba..','.abbbccbbba.','aaaaaaaaaaaa','.ab.wyyw.ba.','.ab.yyyy.ba.','.ab.yYYy.ba.','.ab.yYYy.ba.','.aaaaaaaaaa.','aabbbbbbbbaa'],{a:'#c8973d',b:'#7a5320',c:'#e23a5a',g:'#ffd98a',w:'#fff3cf',y:'#ffb84a',Y:'#fff0c0'}));}}
+/* ---- save and continue (27 Dec, Jarred: "add Saving/Continue") ----
+   A climb is saved as it stands at the start of each floor: GT as plain JSON (everything in it is data; the fight tables' functions are already
+   resolved into each route). Continue rebuilds that floor from its own seed, so a reload or a closed tab costs at most the floor you were on.
+   The title's Ascent button says so and carries on; Restart the run starts a new one. The end of a climb, "End the climb" and Restart clear it.
+   Never for test builds. Kept across GV changes, but anything that doesn't add up is thrown away rather than played */
+const CLIMB_KEY='gs2-climb',CLIMB_V=1;
+function climbSave(){if(!GT||GT.test)return;try{const o=JSON.parse(JSON.stringify(GT,(k,v)=>k==='entry'||k==='lift'||typeof v==='function'||v&&typeof v==='object'&&v.nodeType?undefined:v));o.runT=time-(GT.t0||0);
+  localStorage.setItem(CLIMB_KEY,JSON.stringify({v:CLIMB_V,gv:GV,at:Date.now(),gt:o}))}catch(e){}climbBtn()}
+function climbClear(){try{localStorage.removeItem(CLIMB_KEY)}catch(e){}climbBtn()}
+function climbGet(){try{const d=JSON.parse(localStorage.getItem(CLIMB_KEY)||'null'),g=d&&d.gt;if(!d||d.v!==CLIMB_V||!g||!(g.floor>=1&&g.floor<=GT_STAGES)||!Array.isArray(g.plan)||!g.plan[g.floor-1]||!GT_FIGHTS[g.plan[g.floor-1].type]||!TEAM[g.me]||(g.roster==null?g.floor!==1:!Array.isArray(g.roster)||!g.roster.length))return null;// floor 1 picks its squad as it starts
+  for(const k in g.panes||{})if(!PANES[g.panes[k].id])return null;return d}catch(e){return null}}
+function climbGo(){const d=climbGet();if(!d)return false;const g=d.gt;try{initAudio();clearTimeout(gtPickTO);GT=g;GT.t0=time-(g.runT||0);delete GT.runT;GT.test=false;GT.lift=null;
+  $('#trainM').hidden=true;$('#gtPick').hidden=true;$('#end').hidden=true;gtFloor();return true}catch(e){console.error('continue',e);climbClear();return false}}
+function climbBtn(){const s=document.querySelector('#goAscent span');if(!s)return;const d=climbGet();s.textContent=d?'Continue from floor '+d.gt.floor:'Five floors, one squad'}
+setTimeout(climbBtn,0);
 // END V2:run
 
 // BEGIN V2:foes
@@ -12925,7 +12944,7 @@ function flowFactions(){if(!GT)return;const o=relRec(),L=$('#gtPickL');$('#gtPic
   $('#gtPick').classList.remove('crate');$('#gtPick').hidden=false;flowScreen(1,flowOut);const f=L.children[facOpen(FLOW.last)?FLOW.last:0];if(f)f.focus({preventScroll:true})}
 function flowOath(){GT.oath=null;const offer=GT.offer||(GT.offer=gtOathOffer());gtChoose('Take an Oath','',offer,gtFloor);flowScreen(1,flowFactions)}
 /* a run ends: back through the front door, so nothing of the last battle is left running underneath */
-function flowAgain(){quitToTitle();gtStart()}
+function flowAgain(){climbClear();quitToTitle();gtStart()}
 
 /* the room behind the cards: a chapel at the foot of the Spire, painted once per size. Glass takes your squad's colour */
 function flowBack(){const w=innerWidth,h=innerHeight,k=Math.max(2,Math.round(h/300)),W=Math.ceil(w/k),H=Math.ceil(h/k),fac=GT?GT.me:0,fl=GT?GT.floor:1,road=!!document.querySelector('#gtPickL .gtwin'),key=[W,H,fac,fl,road].join();const cv=$('#gtBackCv');cv.style.width=W*k+'px';cv.style.height=H*k+'px';if(FLOW.bk===key)return;FLOW.bk=key;
@@ -13841,7 +13860,7 @@ var PANEW={on:!/[#&]panes=off/.test(location.hash),order:['butcher','ghost','sai
   again:12,// seconds the Butcher gets for the second strike
   offer:6,// seconds after a melee hit to decide on it
   blast:{r:44,dmg:38},// the Martyr
-  at:{x:-3,top:30},// where the glass sits: pixels ahead of the feet, pixels up
+  at:{x:-3,top:21},// where the glass sits: pixels ahead of the feet, pixels up. 21 puts it on the back between the neck and the pack (27 Dec; 30 floated over the helmet)
   rose:false,// does the Butcher's second strike light the Rose?
   glow:{r:4,a:.42,light:26,i:.26},// a lit one: the halo round it (pixels, strength) and what it throws on the trooper. Glass, not a lamp
   sure:3,read:4,// seconds a first tap on Break stays live
@@ -14137,7 +14156,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=223;// bump on every release that changes the sim
+const GV=224;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -14929,13 +14948,15 @@ const glzHeapN=(h,n)=>Math.max(n>0&&h.k!=='opal'?1:0,Math.round(((GT.heap||{})[h
 // paying takes from the biggest heap each time, and leaves one of every colour for as long as it can
 function glzSpend(cost){GT.glass-=cost;const H=GT.heap||(GT.heap={});while(cost-->0){let b='',n=0;for(const k in H){const q=H[k]-(k==='opal'?0:1)+.001*(k==='opal');if(q>n){n=q;b=k}}if(!b)b=Object.keys(H).find(k=>H[k]>0);if(!b)break;H[b]--}}
 /* ---- the bench ---- */
-function glzRoll(max=GLZ.show){const hue=GT.hue||(GT.hue={});if(!Object.keys(PANES).some(glzDrawn)){const k=gtRoll(Object.keys(PANES).filter(x=>PANES[x].deed.any||PANES[x].deed.start),1)[0];glzFind(k)}const all=Object.keys(PANES).filter(glzDrawn),mix=gtRoll(all,all.length),out=[],take=f=>{const k=mix.find(x=>!out.includes(x)&&f(x));if(k&&out.length<max)out.push(k)};
+/* (27 Dec) the Saint keeps a kneeling trooper's shot, which Halo Guard's own Trait (Benediction) already does: he'd sell them nothing, so he doesn't offer it */
+const glzFor=id=>!(id==='saint'&&facIs(3));
+function glzRoll(max=GLZ.show){const hue=GT.hue||(GT.hue={});if(!Object.keys(PANES).some(x=>glzDrawn(x)&&glzFor(x))){const k=gtRoll(Object.keys(PANES).filter(x=>!glzDrawn(x)&&(PANES[x].deed.any||PANES[x].deed.start)&&glzFor(x)),1)[0];glzFind(k)}const all=Object.keys(PANES).filter(x=>glzDrawn(x)&&glzFor(x)),mix=gtRoll(all,all.length),out=[],take=f=>{const k=mix.find(x=>!out.includes(x)&&f(x));if(k&&out.length<max)out.push(k)};
   const can=x=>hue[PANES[x].c],cheap=x=>!PANES[x].dear;
   take(x=>can(x)&&cheap(x)&&!glzBought(x));take(x=>can(x)&&cheap(x));if(!out.some(x=>!glzBought(x)))take(x=>!glzBought(x));while(out.length<Math.min(max,all.length))take(()=>true);
   if(!out.some(can)){const s=out.find(cheap);if(s){hue[PANES[s].c]=1;GT.scrapHad=Object.keys(hue).filter(c=>c!==PANES[s].c)[0]||'';GT.scrap=PANES[s].c}}
   return gtRoll(out,out.length).map(id=>({id,sold:0}))}
 function glzShop(then){if(!pnOn()||!GT.roster||!GT.roster.length){then();return}if((GT.glass||0)<(glzMet()?GLZ.clear:GLZ.deal)){if(glzMet())taleEmpty(then);else then();return}if(!glzBench()){then();return}GT.room=glzRoom();new Image().src=glzRoomSrc(GT.room);taleGlazier(!glzMet(),()=>glzOpen(then))}
-function glzBench(){if(!pnOn()||!GT.roster||!GT.roster.length)return false;GT.panes=GT.panes||{};GT.benchNew=!GT.bench;if(GT.benchNew)GT.bench=glzRoll(glzMet()?GLZ.show:GLZ.first);else for(const id of gtRoll(Object.keys(PANES).filter(x=>glzDrawn(x)&&!GT.bench.some(B=>B.id===x)),12))if(GT.bench.length<GLZ.show)GT.bench.push({id,sold:0});glzDeal();return true}
+function glzBench(){if(!pnOn()||!GT.roster||!GT.roster.length)return false;GT.panes=GT.panes||{};GT.benchNew=!GT.bench;if(GT.benchNew)GT.bench=glzRoll(glzMet()?GLZ.show:GLZ.first);else for(const id of gtRoll(Object.keys(PANES).filter(x=>glzDrawn(x)&&glzFor(x)&&!GT.bench.some(B=>B.id===x)),12))if(GT.bench.length<GLZ.show)GT.bench.push({id,sold:0});glzDeal();return true}
 function glzOpen(then){
   const P=$('#gtPick'),L=$('#gtPickL'),one=a=>a[Math.random()*a.length|0],rec=relRec();let sel=null,swap=null,shown=0,raf=0;const first=!rec.met,wait=ms=>setTimeout(()=>{if(first&&say===GLZ_SAY.first&&!P.hidden&&box.isConnected)talk(GT.scrap?GLZ_SAY.scrap(GLZN[GT.scrap],GLZN[GT.scrapHad]):GLZ_SAY.then)},ms);let say=GT.scrap&&GT.benchNew&&!first?GLZ_SAY.scrap(GLZN[GT.scrap],GLZN[GT.scrapHad]):rec.met?one((GLZ_ROOM[GT.room]||GLZ_ROOM.home).say||['']):GLZ_SAY.first;if(GT.room==='out')say='';if(!rec.met&&!GT.test){rec.met=1;relSave(rec)}
   glzShardUrl();$('#gtPickH').textContent='The Glazier';$('#gtPickTxt').hidden=true;P.classList.remove('crate');
@@ -14973,7 +14994,11 @@ let WINSEL=null;
 /* the shot that wins the floor breaks what it lit (27 Dec, Jarred: "you hit the last living enemy, and get ~3 glass for it, but no way to spend it").
    Only that turn's glass: whatever you were saving is still lost. The panes hang for a second, then go */
 function glzLast(){const F=GT.fresh;GT.fresh=null;if(!pnOn()||!F||F.n!==S.turnN||!S.rose)return;const R=S.rose[GT.me],k=Math.min(F.k,R.length);if(!k)return;const cs=R.slice(-k),at=R.length-k;glzBroke(GT.me,cs);
-  setTimeout(()=>{if(S.phase!=='over'||S.rose[GT.me]!==R)return;R.splice(at,k);V2R.brk.push({cs,at,team:GT.me});pnClink()},900)}
+  /* (27 Dec) wait for that turn's names and glass to reach the window first (they can take a few seconds), then let them hang a moment and break.
+     It used to break 0.9 s after the win, before the glass got there. Paid already, above: this is only the picture, so a wall-clock wait is fine */
+  const t0=performance.now(),flying=()=>V2R.feats.some(f=>f.team===GT.me&&!f.gone)||V2R.shards.some(s=>s.team===GT.me&&!s.hit);let calm=0;
+  const go=()=>{if(S.phase!=='over'||S.rose[GT.me]!==R)return;if(flying()&&performance.now()-t0<9000){calm=0;setTimeout(go,100);return}if(calm<6){calm++;setTimeout(go,100);return}
+    R.splice(at,k);V2R.brk.push({cs,at,team:GT.me});pnClink()};setTimeout(go,300)}
 // END V2:glazier
 // BEGIN V2:tale
 /* ==== THE TALE ==== (26 Dec, Jarred: "rather than this just popping up apropos of nothing... couple of lines that fade in, over a dark background")
@@ -15079,7 +15104,9 @@ function winScene(cv,L,W,H,ids){const k=2,w=Math.ceil(W/k),h=Math.ceil(H/k),g=cv
   for(let i=0;i<4;i++){g.fillStyle='rgba(4,5,10,.16)';const e=w*(.03+i*.035)|0;g.fillRect(0,0,e,h);g.fillRect(w-e,0,e,h)}}
 function winShow(){const E=$('#winL'),ids=GLZ_ART,n=ids.filter(glzBought).length,keep=E.scrollTop;if(!WINSEL||!PANES[WINSEL])WINSEL=ids.find(glzBought)||ids[0];
   let wall=E.querySelector('.gwall'),t=E.querySelector('.gwt');if(!wall){wall=glzEl('div','gwall');t=glzEl('div','gwt');t.setAttribute('aria-live','polite');wall.append(glzEl('canvas'));E.replaceChildren(wall,t)}
-  const W=wall.clientWidth,H=wall.clientHeight,L=winLay(W,H,ids.length);if(!L)return;const key=[W,H,GT&&GT.me||0,typeof SPR!=='undefined'&&SPR.ready?1:0,ids.map(id=>glzBought(id)?2:glzMet()&&glzDrawn(id)?1:0).join('')].join();
+  /* (27 Dec) a short screen (most phones in a browser) can't fit the window in the wall's height: make the wall as tall as it needs and let the page scroll, rather than draw nothing */
+  E.style.gridTemplateRows='';wall.style.height='';const W=wall.clientWidth;let H=wall.clientHeight,L=winLay(W,H,ids.length);
+  if(!L){for(let h=Math.max(H,240);h<=1600&&!L;h+=16){L=winLay(W,h,ids.length);if(L)H=h}if(!L)return;wall.style.height=H+'px';E.style.gridTemplateRows=innerWidth<760?H+'px auto':H+'px'}const key=[W,H,GT&&GT.me||0,typeof SPR!=='undefined'&&SPR.ready?1:0,ids.map(id=>glzBought(id)?2:glzMet()&&glzDrawn(id)?1:0).join('')].join();
   if(wall.dataset.k!==key){wall.dataset.k=key;const cv=wall.querySelector('canvas');cv.setAttribute('aria-hidden','true');winScene(cv,L,W,H,ids);wall.replaceChildren(cv,...ids.map((id,i)=>{const lit=glzBought(id),dr=glzMet()&&glzDrawn(id),b=glzEl('button',lit?'lit':dr?'drawn':'gap');b.type='button';b.dataset.id=id;b.setAttribute('aria-label',lit||dr?PANES[id].n:'Not found yet');b.style.cssText=`left:${L.at[i][0]}px;top:${L.at[i][1]}px;width:${L.w}px;--pc:${V2.C[PANES[id].c]}`;b.append(glzPort(id,lit));b.addEventListener('click',()=>{if(WINSEL===id&&glzBought(id)){winBig(id);return}WINSEL=id;winShow()});return b}))}
   for(const b of wall.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.id===WINSEL));
   const id=WINSEL,Q=PANES[id],lit=glzBought(id),dr=glzMet()&&glzDrawn(id),who=(relRec().who||{})[id];t.style.setProperty('--pc',V2.C[Q.c]);t.replaceChildren();if(lit){const v=glzEl('button','gwp');v.type='button';v.setAttribute('aria-label','See all of '+Q.n);v.append(glzPort(id,true));v.addEventListener('click',()=>winBig(id));t.append(v)}t.classList.toggle('has',lit);
