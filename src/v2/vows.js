@@ -11,17 +11,15 @@ GT_OATH_GIFT.gunner=['mortar','guillo'];
 function roseNeed(team){return S.cfg&&S.cfg.gaunt&&GT&&team===GT.me&&GT.oath==='glass'?VOWW.glass.mir:RW.n}
 function gtGunLock(team,w){return!!(S.cfg&&S.cfg.gaunt&&GT&&GT.oath==='gunner'&&team===GT.me&&w&&w.cat!=='Tools'&&!VOWW.gunner.arms.includes(w.id))}
 
-/* ==== THREE NEW RELICS (27 Dec, from the 2.4 doc. Jarred: Weeping Stone "Cool", Holy Water "Cool", Belfry Hook "a neat idea", if it can't grab the wrong people)
+/* ==== TWO NEW RELICS (27 Dec, from the 2.4 doc. Jarred: Weeping Stone "Cool", Belfry Hook "a neat idea", if it can't grab the wrong people).
+   Holy Water was built and cut the same day (Jarred: "Cut it then") until there are omens for it to pay into
    Weeping Stone  a Risen drowned on your turn sends an arms crate down by parachute onto the nearest dry footing (runDrown)
-   Holy Water     curses that last a few turns end one turn sooner on your squad (cuLand). The omens half waits for omens
    Belfry Hook    the Grapnel's hook catches a Risen if its head hits one before anything else, and hauls it toward you. Never your own squad, never
                   the Bellwarden. Stone first and it's the Grapnel as ever, so you aim past a Risen to swing, at it to grab (hookFly, updHook) */
 Object.assign(VOWW,{stone:{drop:140},hook:{vx:420,vy:-260,heavyK:.55}});
 RELICS.stone={n:'Weeping Stone',s:'Drown one of the Risen on your turn and an arms crate comes down near where it went under.',deed:'Drown three in one turn',k:'drown3',at:1};
-RELICS.water={n:'Holy Water',s:'Curses that last a few turns end one turn sooner on your squad.',deed:'Be cursed three times in one run',k:'cursed',at:3};
 RELICS.hook={n:'Belfry Hook',s:'Hit one of the Risen with the Grapnel\u2019s hook and it hauls them toward you. Hit stone first and it swings as usual.',deed:'Throw the Grapnel ten times in one run',k:'grapnel',at:10};
 RELPX.stone=['....................','.......kkkkkk.......','.....kkssssssk......','....kssssssssskk....','...ksssSsssssssk....','...kssSkkSsssssk....','..ksssSccSssssssk...','..kssssccssssssSk...','..ksssscssssssSSk...','..ksssscsssssSSSk...','..kssssssssssSSSk...','..ksssssssssSSSSk...','...kssssssSSSSSk....','...kSssssSSSSSSk....','....kSSSSSSSSSk.....','.....kkSSSSSkk......','.......kkkkk........','........c...........','........C...........','....................'];
-RELPX.water=['.........kk.........','........kwwk........','........kssk........','........kwwk........','.......kkwwkk.......','......kw....wk......','.....kw......wk.....','....kw........wk....','....kwcccccccCwk....','....kcccccccccCk....','....kcccwccccCCk....','....kccccccccCCk....','.....kcccccCCCk.....','......kkCCCCkk......','........kkkk........','....................','....................','....................','....................','....................'];
 RELPX.hook=['.........ss.........','.........ss.........','.........ss.........','........kllk........','........kwlk........','........kllk........','.........kl.........','.........kl.........','...kk....kl....kk...','..klk....kl....klk..','..kl.....kl.....lk..','..kl.....kl.....lk..','..klk...klk....klk..','...kllkkllkkkkllk...','....kllllllllllk....','......kkkkkkkk......','....................','....................','....................','....................'];
 // Weeping Stone: the nearest dry footing to where it went under, and a crate down onto it
 function vowStone(t){if(!relHas('stone')||t.team!==GT.foe||!S.active||S.active.team!==GT.me)return;const L=tplStands(30,W-30,40,sump-14,true);if(!L.length)return;let b=L[0];for(const p of L)if(Math.abs(p[0]-t.x)<Math.abs(b[0]-t.x))b=p;

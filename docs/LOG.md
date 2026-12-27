@@ -13,7 +13,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 - **Oath of the Glass** (`vows.js`): Miracles take 8 panes (`roseNeed`), no Consecrate, two panes lit at the start of every floor.
 - **Oath of the Gunner:** only the Mortar, the Frag Charge, Tools and a Miracle (`gtGunLock` in ammoOf); both take a third mod (`gtSock`); no Lancet mods from the Forge; starts with the Guillotine on the Mortar. The Seraph ride's second shot uses the Mortar under it.
 - **Weeping Stone:** a Risen drowned on your turn sends an arms crate down by parachute onto the nearest dry footing. Deed: drown three in one turn.
-- **Holy Water:** curses that last a few turns end one turn sooner on your squad. Deed: be cursed three times in one run. The omens half waits for omens.
+- **Holy Water:** built, then cut the same day (Jarred: "Cut it then"): one turn off a curse is barely felt, and omens don't exist yet.
 - **Belfry Hook:** if the Grapnel's head hits a Risen before stone, it hauls them toward you. Never your squad, never the Bellwarden. Deed: throw the Grapnel ten times in one run.
 - Rooms: Clone Vat now 20 glass; the Confessional adds a Relic of three (Jarred: "12 for a trooper seems pretty dang good", "Give it up and get an Oath plus something").
 - **Checked** headless: Rivals played to the end five times (won and lost) and shows on about half the roads from floor 2; the window draws it. Glass: ready at 8, a Miracle spends 8, no Consecrate. Gunner: Lancet empty, three sockets, Guillotine fitted, no Lancet mods offered. Each Relic does its job, and the hook left the squad alone. A Purge floor gives the same hash as before. Rival AI turns aren't repeatable run to run, the same as two machines in Skirmish.
