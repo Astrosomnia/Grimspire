@@ -15033,8 +15033,8 @@ function glzLast(){const F=GT.fresh;GT.fresh=null;if(!pnOn()||!F||F.n!==S.turnN|
    The very first time you meet the Glazier there's no fork, so his first visit stays as it is. Not built yet: blowing up the altar for a free card
    and an omen on the next floor (there are no omens yet).
    Each room is a painted pixel set piece in a lit chamber with black all round it, drawn on a 192 x 96 canvas in grey with one glow of its own.
-   Everything here happens between floors, so none of it is in the sim. EVERY NUMBER IS IN ROOMW. #rooms in the address offers a room every time
-   and lists which one in the console. */
+   Everything here happens between floors, so none of it is in the sim. EVERY NUMBER IS IN ROOMW. #rooms in the address offers the fork even before you've met the Glazier,
+   and logs which room it rolled. */
 var ROOMW={altar:{hp:20,cards:3,relic:.35,mod:.4,w:3},vat:{glass:12,hp:50,w:4},confess:{w:1},squad:4};
 const ROOMS={
   altar:{n:'Blood Altar',sub:'Give health to turn a card. A Relic, a Forge mod, or nothing',glow:'#ff3044',ok:()=>GT.roster.some(r=>r.hp>ROOMW.altar.hp)},
@@ -15043,7 +15043,7 @@ const ROOMS={
 const ROOM_SAY={altar:'It wants blood. Twenty a card.',altarNone:'Nobody here can spare the blood.',vat:'Something still floats in there.',vatShort:'That\u2019s not enough glass.',vatFull:'There\u2019s no room for anyone else.',
   confess:'Say it, and it\u2019s gone.',confessDone:'Then swear something else.',nothing:'Nothing. It drinks anyway.'};
 const roomTxt=v=>typeof v==='function'?v():v;
-function roomList(){if(!pnOn()||!GT||GT.test||!GT.roster||!GT.roster.length||!glzMet())return[];return Object.keys(ROOMS).filter(k=>ROOMS[k].ok())}
+function roomList(){if(!pnOn()||!GT||GT.test||!GT.roster||!GT.roster.length||!glzMet()&&!/rooms/.test(location.hash))return[];return Object.keys(ROOMS).filter(k=>ROOMS[k].ok())}
 function roomRoll(L){const not=L.length>1?L.filter(k=>k!==GT.roomLast):L,W=not.flatMap(k=>Array(ROOMW[k].w).fill(k));return W[Math.random()*W.length|0]}
 // the fork. Called with what comes after (the roads)
 function roomFork(then){$('#gtPick').classList.remove('rm');const L=roomList();if(!L.length){glzShop(then);return}const k=roomRoll(L),R=ROOMS[k];if(/rooms/.test(location.hash))console.log('room:',k,'of',L);
