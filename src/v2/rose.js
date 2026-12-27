@@ -52,10 +52,10 @@ function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team
 function roseSay(n,p,c,team){const o=p>0&&V2R.feats.find(f=>f.n===n&&f.c===c&&f.team===team&&f.p>0&&!f.gone&&f.m===undefined);if(o){o.p+=p;return o}/* the same thing twice is one name with more glass beside it */const f={n,p,c,team,t:0,sh:[]};V2R.feats.push(f);return f}
 /* other modules report what happened through here */
 function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(S.feat&&S.feat.n===S.turnN&&S.feat.mir))return;const t=o.t;
-  if(k==='slam'){if(t&&foe(a.team,t.team)&&o.v>=RW.slam)roseFeat('slam',t.x,t.y-12)}
-  else if(k==='fling'){if(t&&foe(a.team,t.team)&&o.d>=RW.fling)roseFeat('fling',t.x,t.y-12)}
+  if(k==='slam'){if(t&&foe(a.team,t.team)&&o.v>=RW.slam){roseFeat('slam',t.x,t.y-12);mosBreak(t,'violet')}}
+  else if(k==='fling'){if(t&&foe(a.team,t.team)&&o.d>=RW.fling){roseFeat('fling',t.x,t.y-12);mosBreak(t,'violet')}}
   else if(FEATS[k])roseFeat(k,o.x,o.y)}
-function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;const F=roseTally();F.d+=d;
+function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;mosHit(t,d,raw);const F=roseTally();F.d+=d;
   if(d>=10&&Math.hypot(t.x-a.x,t.y-a.y)>=RW.long&&!F.mir)roseFeat('long',t.x,t.y-14);
   if(AMK&&d>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}if(BNK&&d>=12)roseFeat('bank',t.x,t.y-14);
   if(!F.sol&&!F.mir&&F.d>=RW.solid&&!pnMute(a.team)){F.sol=1;roseLight(a.team,1,7,t.x,t.y-14,roseSay(RW.solid+' damage',1,7,a.team))}
