@@ -13447,19 +13447,25 @@ function v2Flash(L){const m=L.m;if(L.flashTest)return L.flashTest;if(!m.flash||L
    It looks at a second and a bit at a time, and drops more than one step if it's a long way off. If it gets to the bottom and nothing has changed at a steady 30 the
    screen is capped, not struggling, so it all goes back. What a machine ends up on is kept for three days. V2.quality pins it: the Picture slider in Pause. */
 var V2_DK={pc:[1.6,1.6,1.25,1,1,1,.8],phone:[1.6,1.6,1.6,1.6,1.3,1.1,1]};// (var: the first resize comes before this line)
+var V2_PH={ok:24,bad:40,floor:4};// phones: frame times (ms) that are fine, that are really struggling, and the lowest step Auto takes them to otherwise
 const V2_QMAX=6,V2_RK={pc:[1,.88,.76,.64,.52,.42,.33],phone:[1,1,1,1,.82,.66,.5]};
 const v2Kind=L=>L.phone?'phone':'pc';
 function v2Dpr(){const L=LIT.ok&&LIT.v2;return Math.min(L&&V2_DK&&V2_DK[L.phone?'phone':'pc'][L.q]||1.6,window.devicePixelRatio||1,1.6)}
 function v2Quality(L,q){q=Math.max(L.phone||!L.P?3:0,Math.min(V2_QMAX,q));L.q=q;L.lite=q>=3||!L.P;L.rk=V2_RK[v2Kind(L)][q]||1;L.rsz=v2Dpr()!==DPR;if(!L.lite&&L.liteRT){L.liteRT=false;L.rt=null;L.fresh=true;L.bandKey='';L.gw=0}}
 const v2Shape=()=>screen.width+'x'+screen.height;
-function v2Kept(q){try{if(q===undefined){const o=JSON.parse(localStorage.getItem('gs-gq')||'null');return o&&o.w===v2Shape()&&Date.now()-o.t<2592e5?o.q:null}localStorage.setItem('gs-gq',JSON.stringify({q,t:Date.now(),w:v2Shape()}))}catch(e){}return null}
+function v2Kept(q){try{if(q===undefined){const o=JSON.parse(localStorage.getItem('gs-gq2')||'null');return o&&o.w===v2Shape()&&Date.now()-o.t<2592e5?o.q:null}localStorage.setItem('gs-gq2',JSON.stringify({q,t:Date.now(),w:v2Shape()}))}catch(e){}return null}// gs-gq2 (27 Dec): what phones saved under the old, jumpier rules is forgotten
 function v2Pace(L){if(V2.quality!==undefined){const q=Math.max(L.phone||!L.P?3:0,V2.quality);if(L.q!==q)v2Quality(L,q);L.first=undefined;return}
   if(!L.kept){L.kept=1;const q=v2Kept();if(q===-1)L.held=true;else if(q!==null&&q>L.q&&liteForce()>=0)v2Quality(L,q)}
   const now=performance.now(),d=now-(L.now||now);L.now=now;if(L.held||d<=0||d>1500||document.hidden||S.phase==='title')return;
   const P=L.pace||(L.pace=[]);P.push(d);L.pt=(L.pt||0)+d;if(P.length<90&&!(L.pt>1300&&P.length>7))return;const s=P.slice().sort((a,b)=>a-b),mid=s[s.length>>1];P.length=0;L.pt=0;
   if(!L.warm){L.warm=1;return}// the first look is at a battle still being built
   if(L.first===undefined){L.first=mid;L.q0=L.q}
-  if(mid<=21||liteForce()<0)return;
+  if(mid<=(L.phone?V2_PH.ok:21)||liteForce()<0){L.slow=0;return}
+  /* (27 Dec, Jarred: "The auto graphics is a bit overzealous on mobile. It's defaulting to lowest always when it can probably do at least 4") on a phone:
+     a steady 30 is a capped screen (battery saver does it), not a struggling one, so it's left alone; it takes two slow looks in a row to give a step
+     away, one step at a time; and it stops at the second step unless the frame rate is really down (V2_PH.bad) */
+  if(L.phone){const lo=s[Math.floor(s.length*.2)],hi=s[Math.floor(s.length*.8)];if(Math.abs(mid-33.4)<2.5&&hi-lo<4){L.slow=0;return}
+    L.slow=(L.slow||0)+1;if(L.slow<2)return;L.slow=0;const top=mid>V2_PH.bad?V2_QMAX:V2_PH.floor;if(L.q<top){v2Quality(L,L.q+1);v2Kept(L.q)}return}
   if(L.q<V2_QMAX){v2Quality(L,L.q+(mid>70?3:mid>38?2:1));v2Kept(L.q);return}
   if(mid>L.first*.9&&Math.abs(mid-33.4)<2.5){v2Quality(L,L.q0);v2Kept(-1)}L.held=true}
 /* ---- the slider ---- Pause > Picture. Right is everything on; moving it pins it, Automatic hands it back */
