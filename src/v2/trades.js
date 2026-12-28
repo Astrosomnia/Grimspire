@@ -201,8 +201,9 @@ RZA.penitent=p=>{const S=MOI.stone,D=MOI.dark,La=MOI.lamp,Wm=MOI.warm,N=[D[1],D[
   // haunch, near leg
   leg(2,kN,tN,N);{const h=at(.05);rzPart(()=>{rzBlob(h[0]+2,h[1]+3,8,7.4,-.2,N);rzLine(h[0]-4,h[1]+5,h[0]+8,h[1]+6,D[1])})}
   arm(-2,hN,eN,N,1);
-  // a shoulder like a chapel: a pointed arch with a window in it
-  {const g=at(.84),x0=g[0]-2,y0=g[1]+2;rzPart(()=>{rzPoly([[x0-7,y0+6],[x0-7.6,y0-1],[x0-4,y0-6.6],[x0,y0-8.6],[x0+5,y0-6],[x0+7,y0],[x0+6,y0+6]],(x,y)=>y>y0+4?S[2]:y<y0-5?S[3]:x>x0+4?S[1]:x<x0-5?D[3]:S[1]);rzPoly([[x0-3,y0+4],[x0-3,y0-1],[x0,y0-5.6],[x0+3,y0-1],[x0+3,y0+4]],1);rzr(x0,y0-3,1,7,S[2]);rzr(x0-2,y0,5,1,S[2])})}
+  // the shoulder: three plates lapped one under the next, the top one catching the light (28 Dec, Jarred: no cross, no headstone)
+  {const g=at(.84),x0=g[0]-2,y0=g[1]+1;rzPart(()=>{for(let y=-8;y<=9;y++){const w=y<-1?8.2*Math.sqrt(Math.max(0,1-((y+1)/7.4)**2)):8.2-(y+1)*.3;for(let x=-Math.floor(w);x<=w;x++){const c=y-(1-(x/8.2)**2)*2.4;if(c>5.4)continue;const b=c<-1.6?0:c<1.9?1:2,e=c-[-9,-1.6,1.9][b];
+    rzp(x0+x,y0+y,b&&e<.9?D[0]:b&&e<1.9?S[2]:!b&&(y<-6||c<-6.6)?S[3]:!b&&y<-3.4?S[2]:x>4.6?S[0]:x<-6?D[3]:S[1])}}})}
   moMask(H[0],H[1],.86,fl)};
 
 /* ---- the Chorister ---- a robe with an organ for lungs. The mask never opens: the pipes do the singing. o: 0..3 how far the arms have opened, n: singing */

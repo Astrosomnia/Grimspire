@@ -5147,7 +5147,7 @@ function launch(){
     S.moved=true;S.charge=0;sfx('launch');finish();S.mobile=true;S.rb=2;return}
   if(w.kind==='grapnel'){t.lastPow[w.id]=S.charge;{let[hx,hy]=hand(t);{const m=relicPoint(t,'w_grapnel',[22,8]);if(m&&!isSolid(m[0],m[1])&&segClear(hx,hy,m[0],m[1])){hx=m[0];hy=m[1]}}S.hook={far:t.stj?1:0,x:hx,y:hy,vx:dx*sp+(t.air?t.vx*.5:0),vy:dy*sp+(t.air?t.vy*.5:0),age:0,owner:t,pv:[],Lc:null,st:'fly'}}if(relOn()&&t.team===GT.me)deed('grapnel');S.moved=true;S.charging=false;S.charge=0;sfx('rope');updWeapUI();return}
   useAmmo(w);t.lastPow[w.id]=S.charge;if(w.ammo<0){S.lastAtk[S.team]=w.id;t.atk=w.id};
-  projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false});if(S.cfg&&S.cfg.gaunt&&GT){const q=projs[projs.length-1];if(q.w.id==='mortar'&&gtMine(q.owner)){const m=gtGet('mortar','plumb');if(m)q.gtWind=gtVal('mortar',m)}guilArm(q);if(GT_MODS[q.w.id]&&gtMine(q.owner)){const m=gtGet(q.w.id,'seeker');if(m)q.gtSeek={turn:gtVal(q.w.id,m),t:null,done:false}}gtTwin(q);markAim(q)}amenArm(projs.filter(q=>q.owner===t).pop());if(consOn())for(const q of projs)if(q.owner===t)q.bl=1;S.moved=true;
+  projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false});if(S.cfg&&S.cfg.gaunt&&GT){const q=projs[projs.length-1];if(q.w.id==='mortar'&&gtMine(q.owner)){const m=gtGet('mortar','plumb');if(m)q.gtWind=gtVal('mortar',m);if(gtGet('mortar','galvanic'))q.gv=1}guilArm(q);if(GT_MODS[q.w.id]&&gtMine(q.owner)){const m=gtGet(q.w.id,'seeker');if(m)q.gtSeek={turn:gtVal(q.w.id,m),t:null,done:false}}gtTwin(q);markAim(q)}amenArm(projs.filter(q=>q.owner===t).pop());if(consOn())for(const q of projs)if(q.owner===t)q.bl=1;S.moved=true;
   muzzle(ox,oy,TEAM[t.team].col);sfx('launch');S.charge=0;finish();if(w.kind==='grenade')S.mobile=true;
 }
 function ray(t,ox,oy,dx,dy,len,ignore){let x=ox,y=oy;
@@ -5248,16 +5248,17 @@ function explode(x,y,r,dmg,o={}){
   for(const f of fires)if(Math.hypot(f.x-x,f.y-y)<r*1.2){f.vy=-rnd(60,160);f.air=true}
   if(y>sump-50)steam(x,sump,Math.round(r/3));
   for(const p of projs)if(p.w.kind==='grenade'){const d=Math.hypot(p.x-x,p.y-y);if(d<r*1.6){p.rest=false;const a=Math.atan2(p.y-y,p.x-x);p.vx+=Math.cos(a)*280;p.vy+=Math.sin(a)*280-90}}
-  const k=Math.min(r/40,2.2),col=o.col||FIRE;fxBoom(x,y,r,o);
-  parts.push({k:'ring',x,y,vx:0,vy:0,life:.32,max:.32,r:r*1.7,col:o.ring||[255,240,210]});
+  const VO=!!(GT_SHOT&&GT_SHOT.shock),n0=parts.length,k=Math.min(r/40,2.2),col=VO?VOLT.rgb:o.col||FIRE;if(VO)fxVolt(x,y,r);else fxBoom(x,y,r,o);
+  parts.push({k:'ring',x,y,vx:0,vy:0,life:.32,max:.32,r:r*1.7,col:VO?VOLT.rgb:o.ring||[255,240,210]});
   for(let i=0;i<Math.round(26*k+6);i++){const a=rnd(0,6.283),s=rnd(30,220)*k;parts.push({k:'fire',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.25,.7),max:.7,s:rnd(4,11)*k,hot:o.hot})}
   // less of it, gone sooner, and never the same twice: it rolls off to one side, stands up in a column, or hugs the ground
   {const way=rnd(0,3)|0,ba=rnd(-1,1);for(let i=0;i<Math.round(7*k+2);i++){const a=rnd(0,6.283),s=rnd(10,60);parts.push({k:'smoke',x:x+rnd(-r,r)*.35,y:y+rnd(-r,r)*.3,vx:Math.cos(a)*s+ba*(way===0?70:18),vy:way===1?-rnd(40,120):way===2?rnd(-22,2):Math.sin(a)*s-26,life:rnd(.6,1.7),max:2,s:rnd(3,9.5)*k,c:rnd(26,72)|0})}}
   for(let i=0;i<Math.round(16*k);i++)debris(x,y,Math.sqrt(k));
   for(let i=0;i<Math.round(14*k);i++){const a=rnd(0,6.283),s=rnd(80,300);parts.push({k:'ember',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:rnd(.5,1.4),max:1.4})}
+  if(VO)fxVoltWash(n0);
   if(parts.length>1300)parts.splice(0,parts.length-1300);
-  flashes.push({x,y,r:r*4.5,c:col,life:o.big?1.4:.6,max:o.big?1.4:.6,i:1.3});
-  shake=Math.min(o.big?40:26,shake+r*.45)*(reduce?.35:1);flash=Math.min(1,flash+r/50);boom={x,y,t:.9};sfx(o.am?'amPulse':o.big?'nuke':'boom',r);
+  flashes.push({x,y,r:r*(VO?2.6:4.5),c:col,life:o.big?1.4:VO?.3:.6,max:o.big?1.4:VO?.3:.6,i:VO?.7:1.3});/* lightning is only bright if what's round it isn't */
+  shake=Math.min(o.big?40:26,shake+r*.45)*(reduce?.35:1);flash=Math.min(1,flash+r/(VO?260:50));boom={x,y,t:.9};if(!VO)sfx(o.am?'amPulse':o.big?'nuke':'boom',r);
 }
 /* ---- wave 2 weapons ---- */
 function warpFx(x,y,col){for(let i=0;i<22;i++){const a=rnd(0,6.283),s=rnd(20,160);parts.push({k:'mote',x:x+rnd(-4,4),y:y+rnd(-14,14),vx:Math.cos(a)*s*.4,vy:Math.sin(a)*s-30,life:rnd(.4,.9),max:.9,col})}
@@ -5900,7 +5901,8 @@ function updProjs(dt){
       p.x=nx;p.y=ny}
     if(dead){projs.splice(i,1);continue}
     if(p.x<-300||p.x>W+300||p.y>sump+300){projs.splice(i,1);continue}
-    if(p.w.kind==='shell'){parts.push({k:'smoke',x:p.x,y:p.y,vx:rnd(-10,10),vy:rnd(-10,10),life:.55,max:.7,s:1.8,c:60});
+    if(p.gv){parts.push({k:'spark',x:p.x+rnd(-3,3),y:p.y+rnd(-3,3),vx:-p.vx*.08+rnd(-30,30),vy:-p.vy*.08+rnd(-30,30),life:rnd(.15,.4),max:.4,col:'#7cc4ff'})}
+    else if(p.w.kind==='shell'){parts.push({k:'smoke',x:p.x,y:p.y,vx:rnd(-10,10),vy:rnd(-10,10),life:.55,max:.7,s:1.8,c:60});
       parts.push({k:'fire',x:p.x,y:p.y,vx:-p.vx*.05,vy:-p.vy*.05,life:.18,max:.7,s:p.w.nuke?5:3})}
   }
 }
@@ -7100,7 +7102,7 @@ const gtFoeOf=o=>GT&&o&&o.team===GT.foe,gtBoss=()=>troopers.find(t=>t.boss&&t.al
 function gtKit(team){const a=S.active;return GT&&team===GT.foe&&a&&a.team===team&&a.kit||null}
 /* ==== (21 Dec, Jarred) Oaths, statuses, cave opening. EVERY NUMBER HERE IS FOR TUNING; docs/ASCENT.md "Tuning" lists them. ==== */
 const GT_STATUS={
-  burn:{turns:3,dmg:6},        // Burning: damage at the start of each enemy phase, for this many phases. Any flame a Risen touches sets it (gtIgnite, 28 Dec); Pyre's own burns hotter by rarity (GT_FX.fire.v)
+  burn:{turns:3,dmg:6},        // Burning: damage at the start of each enemy phase, for this many phases. Only Pyre sets it: its blast, and the flames it leaves (f.py). For a day any flame did, and the Flamer got a third more out of it for nothing (28 Dec, Jarred: "way OP"). Hotter by rarity (GT_FX.fire.v)
   shock:{arc:150,arcDmg:15}};  // Shocked: its next attack fizzles (Peons skip the rush). Galvanic arcs to one more Effigy within arc px
 const GT_OATHW={
   blade:{jet:2,fuel:1.5,retreat:5},        // +Seraph Packs a floor, pack fuel ×, extra retreat seconds after a melee kill (plus a Medicae drop)
@@ -7162,15 +7164,16 @@ function gtOathOn(ev,c){const t=c.t,o=GT.oath;if(!o||!t||t.team!==GT.foe)return;
 function gtJudge(){if(!gtOath('judgement'))return;if(GT.judgedOn===GT.floor)return;const c=troopers.filter(t=>t.alive&&t.team===GT.foe&&!t.boss&&!(t.gin<1));if(!c.length){GT.judged=null;return}
   const t=c[Math.floor(Math.random()*c.length)],w=['mortar','frag','rail','chain','fist'][Math.floor(Math.random()*5)];GT.judged={t,w};GT.judgedOn=GT.floor;texts.push({x:t.x,y:t.y-62,txt:'Judged · '+WP[w].name,life:2.6,col:'#e6d3a0',small:true})}
 // statuses
-// (28 Dec, Jarred: "do we have 'burning' as a status? It's not super clear when it's on, nor what it does") one status, whatever lit it: flames on the ground, the hose, Pyre
+// (28 Dec, Jarred: "do we have 'burning' as a status? It's not super clear when it's on, nor what it does") one status, with a word as it starts and a flame under them for each round left. Pyre's alone
 function gtIgnite(t,d=GT_STATUS.burn.dmg){if(!(S.cfg&&S.cfg.gaunt&&GT)||!t.alive||t.team!==GT.foe||t.warden&&d<=GT_STATUS.burn.dmg&&t.gtBurn>0)return;if(!(t.gtBurn>0)){t.gtBurnD=d;texts.push({x:t.x,y:t.y-(t.bh||BH)-30,txt:'Burning',life:1.5,col:'#ff9a4a',small:true})}
   t.gtBurnD=Math.max(t.gtBurnD||0,d);t.gtBurn=GT_STATUS.burn.turns}
 function gtBurnTick(){const a=S.active;S.active=null;try{for(const t of troopers)if(t.alive&&t.team===GT.foe&&t.gtBurn>0){
   const d=Math.round((t.gtBurnD||GT_STATUS.burn.dmg)*(gtOath('pyre')?GT_OATHW.pyre.burnK:1));hurt(t,d);t.gtBurn--;texts.push({x:t.x,y:t.y-50,txt:'Burning −'+d,life:1.4,col:'#ff9a4a',small:true});
   for(let i=0;i<6;i++)parts.push({k:'fire',x:t.x+rnd(-6,6),y:t.y-rnd(4,22),vx:rnd(-20,20),vy:rnd(-90,-30),life:rnd(.3,.6),max:.7,s:rnd(2,4)})}}finally{S.active=a}}
-function gtShockAt(x,y,R,d){const hit=[];for(const t of troopers)if(t.alive&&t.team===GT.foe&&!(t.gin<1)&&Math.hypot(t.x-x,t.y-12-y)<R){if(!t.gtShockImm)t.gtShock=1;hit.push(t)}
+function gtShocked(t){if(t.gtShockImm)return;if(!t.gtShock)texts.push({x:t.x,y:t.y-(t.bh||BH)-30,txt:'Shocked',life:1.5,col:'#a8d8ff',small:true});t.gtShock=1}
+function gtShockAt(x,y,R,d){const hit=[];for(const t of troopers)if(t.alive&&t.team===GT.foe&&!(t.gin<1)&&Math.hypot(t.x-x,t.y-12-y)<R){gtShocked(t);hit.push(t)}
   let best=null,bd=GT_STATUS.shock.arc;for(const t of troopers)if(t.alive&&t.team===GT.foe&&!hit.includes(t)&&!(t.gin<1)){const e=Math.hypot(t.x-x,t.y-12-y);if(e<bd){bd=e;best=t}}
-  if(best){if(!best.gtShockImm)best.gtShock=1;hurt(best,Math.round(GT_STATUS.shock.arcDmg*d));tracers.push({x0:x,y0:y,x1:best.x,y1:best.y-12,life:.45,max:.45,col:[170,220,255],w:2.2});sparks(best.x,best.y-12,8)}
+  if(best){gtShocked(best);hurt(best,Math.round(GT_STATUS.shock.arcDmg*d));tracers.push({x0:x,y0:y,x1:best.x,y1:best.y-12,life:.5,max:.5,col:[170,220,255],w:2.2,vo:1});sparks(best.x,best.y-12,8)}
   for(let i=0;i<16;i++)parts.push({k:'spark',x:x+rnd(-R,R)*.8,y:y-rnd(0,R*.7),vx:rnd(-80,80),vy:rnd(-80,20),life:rnd(.3,.6),max:.6,c:[180,225,255]})}
 // (21 Dec, Jarred) Effigies kept spawning in holes: turns wasted, and a chore to reach. Carve the hole open into an overhang:
 // a slanted cut from the Effigy up to the sky, on whichever side has less stone. Not in the Keep, whose rooms are meant to be shut.
@@ -7316,7 +7319,7 @@ function gtRushStart(){
   for(const p of troopers)if(p.alive&&risenRusher(p)){
     const target=gtPrey(p);
     if(p.stag||cuOn('stag')){p.stag=false;p.gtFrost=0;continue}
-    if(p.gtShock){p.gtShock=0;texts.push({x:p.x,y:p.y-50,txt:'Shocked',life:1.4,col:'#a8d8ff',small:true});continue}
+    if(p.gtShock){p.gtShock=0;voltOff(p);texts.push({x:p.x,y:p.y-50,txt:'It can\u2019t move',life:1.4,col:'#a8d8ff',small:true});continue}
     if(target)wave.push({p,target,x0:p.x,y0:p.y,run:GT_RUSH.seconds*(gtL().type==='siege'?VIGIL.rushK:1),d0:Math.hypot(target.x-p.x,target.y-p.y),dist:Math.hypot(target.x-p.x,target.y-p.y),climb:null,wall:false})
   }
   wave.sort((a,b)=>a.dist-b.dist);
@@ -7475,7 +7478,7 @@ function gtTurn(){pnTurn();
   if(S.team===GT.foe&&S.active&&S.active.warden&&!S.active.gtShock)S.active.gtShockImm=false;
   if(S.team===GT.foe)for(const o of troopers)if(o.gtMarkUsed)o.gtMark=o.gtMarkUsed=0;
   if(S.team===GT.foe&&facTurn(S.active))return;
-  if(S.team===GT.foe&&S.active&&S.active.gtShock){const a=S.active;a.gtShock=0;if(a.warden)a.gtShockImm=true;/* (21 Dec review) never twice running: one Galvanic shell a round stun-locked it */banner(a.name,'Shocked · the attack fizzles','#a8d8ff');sparks(a.x,a.y-14,12);S.phase='end';S.wait=.3;S.charging=false;return}
+  if(S.team===GT.foe&&S.active&&S.active.gtShock){const a=S.active;a.gtShock=0;if(a.warden)a.gtShockImm=true;/* (21 Dec review) never twice running: one Galvanic shell a round stun-locked it */banner(a.name,'Shocked · the attack fizzles','#a8d8ff');sparks(a.x,a.y-14,12);voltOff(a);S.phase='end';S.wait=.3;S.charging=false;return}
   if(S.team===GT.foe&&S.active&&S.active.warden&&GT.callEscort){const a=S.active;GT.callEscort=false;
     gtMakeFoe('acolyte',true);gtShimmer();
     banner(a.name,'Its escort is gone · it calls another','#ff6a5a');S.phase='end';S.wait=.6;S.charging=false;return}
@@ -7658,7 +7661,7 @@ function gtShellPre(p){if(!gtMine(p.owner))return null;const id=p.w.id,st=GT_MOD
   if(gtDoc('hang')&&p.w.kind!=='grenade'&&p.age>0)g.d*=1+Math.min(GT_DOCW.hangMax,p.age*GT_DOCW.hangPerS);
   return(g.effs.length||g.split||g.implode||g.d!==1||g.r!==1||g.k!==1)?g:null}
 function gtEffectAt(st,m,x,y,R,victim){const v=gtVal(st,m);
-  if(m.id==='fire'){for(let i=0;i<GT_FLAMES[m.tier];i++)fires.push({x:x+rnd(-R*.8,R*.8),y:y-rnd(4,16),vy:-rnd(40,150),air:true,life:rnd(9,13),tick:rnd(0,.5)});
+  if(m.id==='fire'){for(let i=0;i<GT_FLAMES[m.tier];i++)fires.push({x:x+rnd(-R*.8,R*.8),y:y-rnd(4,16),vy:-rnd(40,150),air:true,life:rnd(9,13),tick:rnd(0,.5),py:v});
     for(const t of troopers)if(t.alive&&t.team===GT.foe&&(t===victim||Math.hypot(t.x-x,t.y-12-y)<R*1.15))gtIgnite(t,v)}
   else if(m.id==='frost'){for(const t of troopers)if(t.alive&&t.team===GT.foe&&(t===victim||Math.hypot(t.x-x,t.y-12-y)<R*1.25*v)){t.gtFrost=Math.max(t.gtFrost||0,GT_FROSTN[m.tier]);t.gtChill=GT_CHILL.walk}
     for(let i=0;i<14;i++)parts.push({k:'spark',x:x+rnd(-R,R),y:y-rnd(0,R*.8),vx:rnd(-40,40),vy:rnd(-60,10),life:rnd(.4,.8),max:.8,c:[190,235,255]})}
@@ -8170,10 +8173,9 @@ function gtSquadUI(){$('#gtSquad').hidden=true;return;// (24 Dec, Jarred) the ch
 // (21 Dec) statuses and the judged mark, drawn on the Effigies
 function gtStatusFx(k){for(const t of troopers){if(!t.alive||t.team!==GT.foe||t.gin<1)continue;const sx=(t.x-cam.x)*k,sy=(t.y-cam.y)*k;
     if(t.gtBurn>0){/* rounds of it left, as flames under their feet: lit ones still to come */{const z=Math.max(1,Math.round(k*.8)),n=GT_STATUS.burn.turns,x0=Math.round(sx-(n*7-1)*z/2),y0=Math.round(sy+3*k);for(let i=0;i<n;i++){const on=i<t.gtBurn,X=x0+i*7*z,F=(c,a,b,w,h)=>{ctx.fillStyle=c;ctx.fillRect(X+a*z,y0+b*z,w*z,h*z)};F('#07090f',-1,1,7,7);F('#07090f',1,-1,3,3);F(on?'#ff6a1e':'#2a2f3a',0,3,5,4);F(on?'#ff6a1e':'#2a2f3a',1,1,2,3);F(on?'#ff6a1e':'#2a2f3a',2,0,1,2);if(on){F('#ffd27a',1,4,3,3);F('#fff6dc',2,5,1,2)}}}
-      ctx.globalCompositeOperation='lighter';for(let i=0;i<7;i++){const ph=time*7+i*1.7+t.x,fx=sx+Math.sin(ph)*5*k,fy=sy-(8+((time*30+i*9)%22))*k,a=.55-((time*30+i*9)%22)/44;
-        ctx.fillStyle=`rgba(255,${120+i*20},40,${a.toFixed(2)})`;ctx.beginPath();ctx.arc(fx,fy,(3-i*.4)*k,0,6.283);ctx.fill()}ctx.globalCompositeOperation='source-over'}
-    if(t.gtShock){ctx.strokeStyle='#bfe6ff';ctx.lineWidth=1.2;ctx.globalAlpha=.5+.5*Math.abs(Math.sin(time*13+t.x));ctx.beginPath();let x=sx-7*k,y=sy-26*k;ctx.moveTo(x,y);
-      for(let i=0;i<5;i++){x+=3.5*k;y+=(i%2?-5:5)*k*Math.sin(time*20+i);ctx.lineTo(x,y)}ctx.stroke();ctx.globalAlpha=1}
+      // and tongues of it going up them, in whole pixels
+      {const z=Math.max(1,Math.round(k*1.06)),T=time*1.7,w=(6+(t.bw||0)*.7)*k,h=(t.bh||BH)*k;for(let i=0;i<9;i++){const u=(T+i*.37)%1,n=Math.floor(T+i*.37),q=3-Math.floor(u*3),X=Math.round((sx+(v2h(i,n,71)-.5)*2*w)/z)*z,Y=Math.round((sy-(.08+v2h(i,n,72)*.45+u*.55)*h)/z)*z;for(const[c,g]of[['#e0480e',q+1],['#ff9a2e',q],['#ffe9a8',q-2]]){if(g<1)continue;ctx.fillStyle=c;ctx.fillRect(X-Math.floor(g/2)*z,Y-Math.floor(g/2)*z,g*z,g*z);ctx.fillRect(X-Math.floor(g/4)*z,Y-Math.floor(g/2)*z-z,Math.max(1,g>>1)*z,z)}}}}
+    if(t.gtShock)voltPip(sx+(t.gtBurn>0?16*k*.8:0),sy,k);
     if(t.gtMark){const h=(t.bh||BH)*k*.5,r=(15+Math.sin(time*4)*1.5)*k,y=sy-h;ctx.strokeStyle='#ffd76a';ctx.lineWidth=Math.max(1.5,1.6*k);ctx.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;ctx.moveTo(sx+Math.cos(a-.34)*r,y+Math.sin(a-.34)*r);ctx.arc(sx,y,r,a-.34,a+.34)}ctx.stroke()}
     if(GT.judged&&GT.judged.t===t){ctx.font='600 10px "Chakra Petch",monospace';ctx.textAlign='center';ctx.fillStyle='#e6d3a0';ctx.globalAlpha=.75+.25*Math.sin(time*3);
       ctx.fillText('JUDGED · '+WP[GT.judged.w].name.toUpperCase(),sx,sy-(t.bh||BH)*k-30);ctx.globalAlpha=1;ctx.textAlign='left'}}}
@@ -8275,7 +8277,7 @@ function slowmo(d){if(reduce&&S.mode!=='online')return;if(!S.slow||S.slow.t<d)S.
 function addFire(x,y){if(fires.length>130)return;if(fires.some(f=>Math.abs(f.x-x)<9&&Math.abs(f.y-y)<9)){const f=fires.find(f=>Math.abs(f.x-x)<9&&Math.abs(f.y-y)<9);f.life=Math.max(f.life,10);return}
   fires.push({x,y,vy:0,air:false,life:rnd(20,26),tick:rnd(0,.5)});
   tctx.globalCompositeOperation='source-atop';tctx.fillStyle='rgba(8,5,4,.35)';tctx.beginPath();tctx.arc(x,y+2,7,0,Math.PI*2);tctx.fill();tctx.globalCompositeOperation='source-over'}
-function burnTrooper(t,d){if(!t.alive)return;gtIgnite(t);if(time>(t.fcd||0)){const h=HBY;HBY=S.active&&foe(S.active.team,t.team)?h:'fire';try{hurt(t,d)}finally{HBY=h}t.fcd=time+.55}t.burn=Math.max(t.burn||0,1.3)}
+function burnTrooper(t,d,py){if(!t.alive)return;if(py)gtIgnite(t,py);if(time>(t.fcd||0)){const h=HBY;HBY=S.active&&foe(S.active.team,t.team)?h:'fire';try{hurt(t,d)}finally{HBY=h}t.fcd=time+.55}t.burn=Math.max(t.burn||0,1.3)}
 /* troopers who aren't being steered step out of fire on their own. Fire herds people, ledges included */
 function flee(t,dt){
   if(!t.alive||t.air||t.rope||t.skid||t.crouch>0)return;
@@ -8497,7 +8499,7 @@ function updWard(dt){
     if(Math.random()<.55)parts.push({k:'fire',x:f.x+rnd(-4,4),y:f.y-rnd(0,4),vx:rnd(-8,8),vy:rnd(-50,-20),life:rnd(.2,.45),max:.7,s:rnd(1.6,3.4)*Math.min(1,f.life/3+.3)});
     if(Math.random()<.04)parts.push({k:'ember',x:f.x,y:f.y-4,vx:rnd(-30,30),vy:rnd(-140,-60),life:rnd(.6,1.2),max:1.2});
     f.tick-=dt;if(f.tick<=0){f.tick=.5;if((f.bit||0)<MELT.groundMax&&Math.random()<MELT.groundP&&isSolid(f.x,f.y+2)){f.bit=(f.bit||0)+1;carve(f.x,f.y+2,MELT.groundR)}
-      for(const t of troopers)if(t.alive&&Math.abs(t.x-f.x)<10+(t.bw||0)&&f.y>t.y-(t.bh||BH)&&f.y<t.y+6)burnTrooper(t,3);
+      for(const t of troopers)if(t.alive&&Math.abs(t.x-f.x)<10+(t.bw||0)&&f.y>t.y-(t.bh||BH)&&f.y<t.y+6)burnTrooper(t,3,f.py);
       for(const b of barrels)if(b.alive&&Math.abs(b.x-f.x)<12&&Math.abs(b.y-f.y)<14)ignite(b)}}
   // burning troopers
   for(const t of troopers){if(!t.alive||!(t.burn>0))continue;t.burn-=dt;
@@ -8731,7 +8733,7 @@ function gatherLights(){
   for(const t of troopers)if(t.alive&&!risenLight(L,t))L.push({x:t.x+t.face*3,y:t.y-21,r:46,c:TEAM[t.team].rgb,i:.45,h:0});
   wardLights(L);tagLights(L);naveLights(L);colLights(L);dressLights(L);
   for(const m of mines){const hot=m.trig>=0;L.push({x:m.x,y:m.y-8,r:hot?90:40,c:hot||m.armed?[255,60,60]:[255,178,30],i:hot?.9:.5,h:hot?.08:0})}
-  for(const p of projs){if(p.w.kind==='shell')L.push({x:p.x,y:p.y,r:p.w.nuke?190:120,c:p.w.nuke?[255,90,60]:FIRE,i:.95,h:.14});
+  for(const p of projs){if(p.w.kind==='shell')L.push({x:p.x,y:p.y,r:p.w.nuke?190:120,c:p.gv?VOLT.rgb:p.w.nuke?[255,90,60]:FIRE,i:.95,h:.14});
     else if(p.w.id==='sun')L.push({x:p.x,y:p.y,r:p.imp!==undefined?40+110*p.imp/AM_COLLAPSE:150+Math.sin(time*12)*20,c:[180,170,255],i:.9,h:.12});
     else L.push({x:p.x,y:p.y,r:40,c:TEAM[p.owner.team].rgb,i:Math.sin(time*16)>0?.7:.2,h:0})}
   for(const f of flashes){const a=f.life/f.max;L.push({x:f.x,y:f.y,r:f.r,c:f.c,i:f.i*a,h:.22*a})}
@@ -8739,7 +8741,7 @@ function gatherLights(){
   if(S.rapt&&S.rapt.pts[S.rapt.i]&&!S.rapt.pts[S.rapt.i].done){const p=S.rapt.pts[S.rapt.i];L.push({x:p.x,y:p.y-30,r:70,c:[255,220,140],i:.7,h:.05})}
   if(S.strike){const s=S.strike;if(s.t<1)L.push({x:s.x,y:(s.end||surf(s.x)),r:60,c:[255,40,40],i:.5+.4*Math.sin(time*20),h:.05});
     else{const a=1-(s.t-1)/.8;for(let y=cam.y;y<(s.end||sump);y+=80)L.push({x:s.x,y,r:170,c:[170,220,255],i:a,h:.12*a})}}
-  mirLights(L);
+  mirLights(L);voltLights(L);
   if(S.cut&&S.active)L.push({x:S.active.x+S.cut.dx*14,y:S.active.y-12+S.cut.dy*14,r:110,c:[255,200,140],i:.9,h:.12});
   for(const t of troopers)if(t.alive&&t.rope){const r=t.rope;L.push({x:(r.x+t.x)/2,y:(r.y+t.y-18)/2,r:70,c:[63,243,255],i:.45+Math.random()*.15,h:.05});L.push({x:r.x,y:r.y,r:40,c:[63,243,255],i:.6,h:0})}
   if(S.jet&&S.active)L.push({x:S.active.x,y:S.active.y,r:90,c:FIRE,i:.6,h:.08});
@@ -9150,6 +9152,7 @@ function render(dt){if(LIT.v2&&LIT.v2.rsz){LIT.v2.rsz=false;resize()}if(S.phase=
     else if(p.w.nuke&&SPR.ready&&SPR.P.nuke){/* (20 Dec, Jarred) the Doomsday Shell flies as its own art out of the regular launcher, glowing */
       const pulse=.75+.25*Math.sin(time*16);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.shadowColor='#ff5a30';ctx.shadowBlur=22*pulse;prop('nuke',artW('nuke')/2,artH('nuke')/2,.75,true);ctx.shadowBlur=0;
       ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(0,0,0,0,0,16);g.addColorStop(0,`rgba(255,120,70,${.45*pulse})`);g.addColorStop(1,'rgba(255,60,30,0)');ctx.fillStyle=g;ctx.fillRect(-16,-16,32,32);ctx.restore()}
+    else if(p.gv)voltShell(p);
     else if(p.w.kind==='shell'){const c=p.w.nuke?'#ff6a3d':'#ffb21e';ctx.shadowColor=c;ctx.shadowBlur=18;ctx.fillStyle='#fff3cf';ctx.beginPath();ctx.arc(p.x,p.y,p.w.nuke?5:3.4,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}
     else if(SPR.ready&&(p.w.id==='frag'||(p.w.id==='sun'&&typeof labArt!=='undefined'&&labArt.has('sun')))){
       ctx.save();ctx.translate(p.x,p.y-1);ctx.rotate(p.rest?0:time*9);prop(p.w.id,artW(p.w.id)/2,artH(p.w.id)/2,1.5,true);ctx.restore();
@@ -9161,7 +9164,7 @@ function render(dt){if(LIT.v2&&LIT.v2.rsz){LIT.v2.rsz=false;resize()}if(S.phase=
       const c=TEAM[p.owner.team].col;if(!sun&&Math.sin(time*(14+(3-p.fuse)*10))>0){ctx.shadowColor=c;ctx.shadowBlur=10;ctx.fillStyle=c;ctx.fillRect(p.x-1,p.y-2,2,2);ctx.shadowBlur=0}
       ctx.font=`700 ${13*s}px "Chakra Petch",monospace`;ctx.textAlign='center';ctx.fillStyle=BONE;ctx.fillText(Math.max(1,Math.ceil(p.fuse)),p.x,p.y-12)}}
   ctx.lineCap='round';
-  for(const tr of tracers){if(tr.life>tr.max)continue;/* a later leg of a Ricochet waits its turn */ctx.globalAlpha=tr.life/tr.max;if(tr.sg){ctx.fillStyle=rgba(tr.col,1);const z=2+4*tr.life/tr.max;ctx.fillRect(tr.x0-z/2,tr.y0-z/2,z,z)}ctx.strokeStyle=rgba(tr.col,1);ctx.shadowColor=rgba(tr.col,1);ctx.shadowBlur=10;ctx.lineWidth=tr.w;
+  for(const tr of tracers){if(tr.life>tr.max)continue;/* a later leg of a Ricochet waits its turn */if(tr.vo){voltArc(tr);continue}ctx.globalAlpha=tr.life/tr.max;if(tr.sg){ctx.fillStyle=rgba(tr.col,1);const z=2+4*tr.life/tr.max;ctx.fillRect(tr.x0-z/2,tr.y0-z/2,z,z)}ctx.strokeStyle=rgba(tr.col,1);ctx.shadowColor=rgba(tr.col,1);ctx.shadowBlur=10;ctx.lineWidth=tr.w;
     ctx.beginPath();ctx.moveTo(tr.x0,tr.y0);ctx.lineTo(tr.x1,tr.y1);ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1}
   for(const b of beams){const a=b.life/b.max,fl=.7+Math.random()*.3;ctx.shadowColor='#ff2020';ctx.shadowBlur=20;
     ctx.strokeStyle=`rgba(255,40,40,${a*fl})`;ctx.lineWidth=6*a+1;ctx.beginPath();ctx.moveTo(b.x0,b.y0);ctx.lineTo(b.x1,b.y1);ctx.stroke();
@@ -9191,7 +9194,7 @@ function render(dt){if(LIT.v2&&LIT.v2.rsz){LIT.v2.rsz=false;resize()}if(S.phase=
     else if(p.k==='ember'){ctx.fillStyle=`rgba(255,178,30,${a})`;ctx.fillRect(p.x,p.y,1.8,1.8)}
     else if(p.k==='spark'||p.k==='mote'){ctx.fillStyle=p.col;ctx.globalAlpha=a;ctx.fillRect(p.x,p.y,p.k==='mote'?1.5:2,p.k==='mote'?1.5:2);ctx.globalAlpha=1}
     else if(p.k==='ring')fxRing(p,a)}
-  ctx.globalCompositeOperation='source-over';fxBooms();fxMuzzles();ctx.globalCompositeOperation='lighter';
+  ctx.globalCompositeOperation='source-over';fxBooms();voltDraw();fxMuzzles();ctx.globalCompositeOperation='lighter';
   // haze glow in the wet air
   if(!LITF)for(const L of lights){if(!L.h||L.i<=0)continue;const r=L.r*1.2,gr=ctx.createRadialGradient(L.x,L.y,0,L.x,L.y,r);gr.addColorStop(0,rgba(L.c,L.h*L.i));gr.addColorStop(1,rgba(L.c,0));ctx.fillStyle=gr;ctx.fillRect(L.x-r,L.y-r,r*2,r*2)}
   ctx.globalCompositeOperation='source-over';
@@ -14296,7 +14299,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=231;// bump on every release that changes the sim
+const GV=232;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -15985,8 +15988,9 @@ RZA.penitent=p=>{const S=MOI.stone,D=MOI.dark,La=MOI.lamp,Wm=MOI.warm,N=[D[1],D[
   // haunch, near leg
   leg(2,kN,tN,N);{const h=at(.05);rzPart(()=>{rzBlob(h[0]+2,h[1]+3,8,7.4,-.2,N);rzLine(h[0]-4,h[1]+5,h[0]+8,h[1]+6,D[1])})}
   arm(-2,hN,eN,N,1);
-  // a shoulder like a chapel: a pointed arch with a window in it
-  {const g=at(.84),x0=g[0]-2,y0=g[1]+2;rzPart(()=>{rzPoly([[x0-7,y0+6],[x0-7.6,y0-1],[x0-4,y0-6.6],[x0,y0-8.6],[x0+5,y0-6],[x0+7,y0],[x0+6,y0+6]],(x,y)=>y>y0+4?S[2]:y<y0-5?S[3]:x>x0+4?S[1]:x<x0-5?D[3]:S[1]);rzPoly([[x0-3,y0+4],[x0-3,y0-1],[x0,y0-5.6],[x0+3,y0-1],[x0+3,y0+4]],1);rzr(x0,y0-3,1,7,S[2]);rzr(x0-2,y0,5,1,S[2])})}
+  // the shoulder: three plates lapped one under the next, the top one catching the light (28 Dec, Jarred: no cross, no headstone)
+  {const g=at(.84),x0=g[0]-2,y0=g[1]+1;rzPart(()=>{for(let y=-8;y<=9;y++){const w=y<-1?8.2*Math.sqrt(Math.max(0,1-((y+1)/7.4)**2)):8.2-(y+1)*.3;for(let x=-Math.floor(w);x<=w;x++){const c=y-(1-(x/8.2)**2)*2.4;if(c>5.4)continue;const b=c<-1.6?0:c<1.9?1:2,e=c-[-9,-1.6,1.9][b];
+    rzp(x0+x,y0+y,b&&e<.9?D[0]:b&&e<1.9?S[2]:!b&&(y<-6||c<-6.6)?S[3]:!b&&y<-3.4?S[2]:x>4.6?S[0]:x<-6?D[3]:S[1])}}})}
   moMask(H[0],H[1],.86,fl)};
 
 /* ---- the Chorister ---- a robe with an organ for lungs. The mask never opens: the pipes do the singing. o: 0..3 how far the arms have opened, n: singing */
@@ -16015,6 +16019,64 @@ RZA.chorister=p=>{const S=MOI.stone,D=MOI.dark,C=MOI.cold,air=p.a==='air',fl=p.a
   rzPart(()=>{rzBlob(X-2,Y-4,6.4,6.6,-.2,[S[0],S[1],S[2],S[2]])});moMask(X+1,Y,.92,fl);rzPart(()=>{rzBlob(X-5.6,Y-3,2.4,2.6,0,[D[1],D[2],S[1],S[2]])});
   arm(sx-5,sy+5,hN,o>.4||air?-1:1,1)};
 // END V2:trades
+
+// BEGIN V2:volt
+/* ==== LIGHTNING ==== (28 Dec, Jarred: "we need to make the electrical explosion look like an electric explosion. The shell it fires should also be a different
+   colour. And let's make the shocked status look a little cooler too")
+   Galvanic Mortar shells, from the barrel to the last twitch. Drawing only, apart from the marks other code leaves:
+     p.gv      a shell in flight that's carrying it        GT_SHOT.shock   the blast going off is one (explode asks fxVoltWash to take the fire out of it)
+     tr.vo     a tracer that's an arc, not a bullet        t.gtShock       Shocked: its next attack fizzles
+   Everything is drawn in whole world pixels: a blue halo with a white thread down the middle, reshuffled about twenty times a second */
+const VOLT={col:'#1c5cf2',mid:'#4aa0ff',hot:'#ffffff',rgb:[48,120,255],list:[],hz:21};
+const voltTick=()=>Math.floor(time*(reduce?5:VOLT.hz));
+// a jagged line. amp: how far it strays. w: how thick the halo is. fk: how many side branches
+function voltBolt(x0,y0,x1,y1,sd,amp,w=3,fk=0,a=1){const L=Math.hypot(x1-x0,y1-y0);if(L<2)return;const n=Math.max(2,Math.ceil(L/6)),nx=-(y1-y0)/L,ny=(x1-x0)/L,P=[];
+  for(let i=0;i<=n;i++){const u=i/n,k=i&&i<n?(v2h(i*7+3,sd,5)-.5)*2*amp*(.55+.45*Math.sin(u*3.14))+(v2h(i>>2,sd,9)-.5)*1.5*amp*Math.sin(u*3.14):0;P.push([x0+(x1-x0)*u+nx*k,y0+(y1-y0)*u+ny*k])}
+  for(const[c,z,q]of[[VOLT.col,w,.8],[VOLT.mid,Math.max(1,w-1.4),.9],[VOLT.hot,Math.max(1,w-2),1]]){ctx.fillStyle=c;ctx.globalAlpha=a*q;for(let i=0;i<n;i++){const A=P[i],B=P[i+1],m=Math.max(1,Math.ceil(Math.max(Math.abs(B[0]-A[0]),Math.abs(B[1]-A[1])))),z1=c===VOLT.col?z:Math.max(1,z*(1-i/n*.5));for(let j=0;j<m;j++)ctx.fillRect(Math.round(A[0]+(B[0]-A[0])*j/m-z1/2),Math.round(A[1]+(B[1]-A[1])*j/m-z1/2),z1,z1)}}
+  for(let f=0;f<fk;f++){const i=1+Math.floor(v2h(f,sd,21)*(n-1)),A=P[i],q=Math.atan2(y1-y0,x1-x0)+(v2h(f,sd,22)<.5?-1:1)*(.5+v2h(f,sd,23)*.6),l=L*(.18+.22*v2h(f,sd,24));voltBolt(A[0],A[1],A[0]+Math.cos(q)*l,A[1]+Math.sin(q)*l,sd*3+f+1,amp*.6,Math.max(2,w-1),0,a*.85)}ctx.globalAlpha=1}
+// along the ground from (x,y): the lie of the stone out to R on one side
+function voltCreep(x,y,R,d){const P=[];let Y=y;for(let q=0;q<=R;q+=5){const X=x+d*q;let k=-14;while(k<=16&&!(isSolid(X,Y+k+1)&&!isSolid(X,Y+k)))k++;if(k>16)break;Y+=k;P.push([X,Y])}return P}
+/* ---- the blast ---- no fireball, no smoke: a white snap, then bolts thrown out of it that crawl off over the stone */
+function fxVolt(x,y,r){VOLT.list.push({x,y,r,t:0,d:reduce?.6:.95,sd:Math.floor(RR()*9999),g:[voltCreep(x,y-2,r*1.9,1),voltCreep(x,y-2,r*1.9,-1)]});if(VOLT.list.length>8)VOLT.list.shift();voltSfx('blast')}
+// called from explode with where its own dust began: takes back the flames, the smoke and the stone, and leaves sparks
+function fxVoltWash(n0){for(let i=parts.length-1;i>=n0;i--){const p=parts[i];if(p.k==='ember'){p.k='spark';p.col=i%3?'#7cc4ff':'#ffffff';p.life*=.7;p.max=Math.max(p.life,.5)}else if(p.k==='fire'||p.k==='smoke'||p.k==='debris')parts.splice(i,1)}}
+/* ---- drawn over the world ---- */
+function voltDraw(){const dt=FRAME_DT||.016,T=voltTick();
+  for(let i=VOLT.list.length-1;i>=0;i--){const e=VOLT.list[i];e.t+=S.hitstop>0?dt*.15:S.slow?dt*.45:dt;const u=e.t/e.d;if(u>=1){VOLT.list.splice(i,1);continue}const r=e.r;ctx.save();
+    // the snap: a hard white disc with a blue edge, gone in four frames
+    if(u<.16){const q=Math.round(r*(.75-u*2.4));for(const[c,z]of[[VOLT.col,q+4],[VOLT.mid,q+2],[VOLT.hot,q]]){ctx.fillStyle=c;for(let y=-z;y<=z;y+=2){const h=Math.round(Math.sqrt(Math.max(0,z*z-y*y)));ctx.fillRect(Math.round(e.x)-h,Math.round(e.y)+y,h*2,2)}}}
+    // bolts out of the middle, longest at first
+    if(u<.62){const n=Math.round(10*(1-u*.9)),R=r*(1.05+.6*Math.min(1,u*3));for(let k=0;k<n;k++){const s=e.sd+k*37+T*5;if(v2h(k,T+e.sd,3)<u*.7)continue;const a=(k+v2h(k,e.sd,1)*.8)/n*6.2832,l=R*(.6+.5*v2h(k,s,2));voltBolt(e.x,e.y,e.x+Math.cos(a)*l,e.y+Math.sin(a)*l*.92,s,r*.17,u<.3?4:3,u<.4?2:1,1-u*.6)}}
+    // a broken cage of it round the edge of the blast
+    if(u>.05&&u<.55){const R=r*(.7+.6*u*1.6),n=7;for(let k=0;k<n;k++){const s=e.sd+k*13+T*3;if(v2h(k,s,6)<.35)continue;const a=(k+T*.13)/n*6.2832,b=a+.7;voltBolt(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R*.95,e.x+Math.cos(b)*R,e.y+Math.sin(b)*R*.95,s,r*.1,2,0,.9-u)}}
+    // and what's left crawls away along the ground
+    if(u>.08)for(const G of e.g){const L=G.length;if(L<3)continue;const h=Math.min(L-1,Math.round(L*Math.min(1,u*2.2))),b=Math.max(0,Math.round(L*(u-.45)*1.5));for(let k=b;k<h;k+=3){if(v2h(k,T,8)<.2+u*.5)continue;const A=G[k],B=G[Math.min(L-1,k+3)];voltBolt(A[0],A[1]-1,B[0],B[1]-1,k*17+T*7,3.6,2,0,1-u*.7);if(v2h(k,T,11)>.72)voltBolt(A[0],A[1]-1,A[0]+(v2h(k,T,12)-.5)*10,A[1]-5-v2h(k,T,13)*r*.35,k+T,2.4,2,0,1-u)}}
+    ctx.restore()}
+  for(const t of troopers)if(t.alive&&t.gtShock&&!(t.gin<1)&&!t.podded)voltBody(t,T);
+  for(let i=VOLT_OFF.length-1;i>=0;i--){const q=VOLT_OFF[i],u=(time-q.t0)/.5;if(u<0||u>1){VOLT_OFF.splice(i,1);continue}for(let k=0;k<6;k++){if(v2h(k,T,31)<u)continue;const a=k/6*6.2832+v2h(k,T,32),l=(14+16*v2h(k,T,33))*(1-u*.4);voltBolt(q.x,q.y,q.x+Math.cos(a)*l,q.y+Math.sin(a)*l,k*7+T,4,3,1,1-u*.6)}}}
+/* ---- Shocked ---- it crawls over them in fits: a few arcs from one part of the body to another, one down to the ground, then nothing for a moment */
+function voltBody(t,T){const h=(risenOn(t)?RZTOP[rzKind(t)]||24:t.bh||BH)-3,w=6+(t.bw||0)*.8,sd=(t.x|0)*3+(t.gk?t.gk.length:1),beat=(time*1.15+v2h(sd,1))%1,hard=beat<.42;ctx.save();
+  const at=(k,q)=>[t.x+(v2h(k,q,41)-.5)*2*w,t.y-2-v2h(k,q,42)*h];
+  for(let k=0;k<(hard?3:1);k++){const q=sd+T+k*11;if(!hard&&v2h(k,q,43)<.55)continue;const A=at(k,q),B=at(k+5,q);voltBolt(A[0],A[1],B[0],B[1],q,4,hard?3:2,hard&&k<2?1:0,1)}
+  if(hard&&v2h(1,sd+T,44)>.45){const d=v2h(2,sd+T,45)<.5?-1:1,X=t.x+d*(w+5+v2h(3,sd+T,46)*9);let y=t.y-6,k=0;while(k<26&&!isSolid(X,y)){y++;k++}if(k<26)voltBolt(t.x+d*w*.6,t.y-h*.55,X,y,sd+T,4,2,1,1)}ctx.restore()}
+// what's left of an attack that never came
+const VOLT_OFF=[];function voltOff(t){VOLT_OFF.push({x:t.x,y:t.y-(t.bh||BH)*.55,t0:time});voltSfx('off')}
+// an arc from one body to the next
+function voltArc(tr){const a=tr.life/tr.max,T=voltTick();for(let k=0;k<(a>.5?3:2);k++)voltBolt(tr.x0,tr.y0,tr.x1,tr.y1,T*3+k*29,9+k*6,k?2:4,k?0:3,Math.min(1,a*1.6)*(k?.7:1))}
+// the shell: a white bead spitting sparks, with a thread of lightning behind it instead of fire
+function voltShell(p){const T=voltTick(),v=Math.hypot(p.vx,p.vy)||1,x=-p.vx/v,y=-p.vy/v,l=Math.min(30,v*.07);voltBolt(p.x,p.y,p.x+x*l,p.y+y*l,T,4,3,1,.9);for(let k=0;k<3;k++){const a=v2h(k,T,51)*6.2832,q=5+v2h(k,T,52)*5;voltBolt(p.x,p.y,p.x+Math.cos(a)*q,p.y+Math.sin(a)*q,T+k*9,2.4,2,0,1)}
+  const X=Math.round(p.x),Y=Math.round(p.y);for(const[c,q]of[[VOLT.col,5],[VOLT.mid,3],[VOLT.hot,2]]){ctx.fillStyle=c;ctx.fillRect(X-q,Y-q+1,q*2,q*2-2);ctx.fillRect(X-q+1,Y-q,q*2-2,q*2)}}
+/* ---- its light ---- */
+function voltLights(L){const T=voltTick();for(const e of VOLT.list){const u=e.t/e.d;L.push({x:e.x,y:e.y,r:e.r*2.6,c:VOLT.rgb,i:(1-u)*(.2+.4*v2h(T,e.sd,61)),h:.03*(1-u)})}
+  for(const t of troopers)if(t.alive&&t.gtShock&&!(t.gin<1)){const sd=(t.x|0)*3+(t.gk?t.gk.length:1),hard=(time*1.15+v2h(sd,1))%1<.42;L.push({x:t.x,y:t.y-14,r:62,c:VOLT.rgb,i:hard?.2+.3*v2h(T,sd,62):.08,h:.02})}}
+/* ---- the mark under their feet ---- the same place Burning puts its flames */
+const VOLT_PIP=['...xx','..xx.','.xxxx','..xx.','.xx..','.x...'];
+function voltPip(sx,sy,k){const z=Math.max(1,Math.round(k*.8)),x0=Math.round(sx-2.5*z),y0=Math.round(sy+3*k),on=(time*1.15)%1<.6;const F=(c,a,b,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x0+a*z,y0+b*z,w*z,h*z)};for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])VOLT_PIP.forEach((r,j)=>[...r].forEach((q,i)=>q==='x'&&F('#07090f',i+a,j+b,1,1)));VOLT_PIP.forEach((r,j)=>[...r].forEach((q,i)=>q==='x'&&F(on&&j<3?'#ffffff':'#7cc4ff',i,j,1,1)))}
+/* ---- sound ---- */
+const VOLT_SND={};function voltSfx(k){if(time-(VOLT_SND[k]??-9)<.12&&time>=(VOLT_SND[k]??-9))return;VOLT_SND[k]=time;
+  if(k==='blast'){noise(.05,5200,.7,'bandpass');noise(.5,2600,.34,'bandpass');tone(1900,90,.22,.22,'sawtooth');tone(120,46,.5,.4);for(let i=0;i<5;i++)setTimeout(()=>{noise(.03+.03*i%.05,3400+i*700,.22,'bandpass');tone(900+i*330,220,.05,.07,'square')},90+i*85)}
+  else{noise(.12,4200,.3,'bandpass');tone(1400,120,.14,.12,'sawtooth')}}
+// END V2:volt
 requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
 window.__G={get W(){return W},get cam(){return cam},rp:(t,c,p)=>relicPoint(t,c,p),trainStart:k=>trainStart(k),get votives(){return votives},S,AID,get carvBoxes(){return carvBoxes},gameOver:w=>gameOver(w),NET,stateHash,dress:()=>({tags,scan:(c,x,y,r)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;const d=g.getImageData(x-r|0,y-r|0,2*r,2*r).data;let m=0,n=0;for(let j=0;j<2*r;j++)for(let i=0;i<2*r;i++){if((i-r)**2+(j-r)**2>(r-2)**2)continue;const a=d[(j*2*r+i)*4+3];if(a>m)m=a;if(a>40)n++}return [m,n]},px:(c,x,y)=>{const g=c==="g"?gfx:c==="t"?tctx:c==="b"?bctx:mctx;return [...g.getImageData(x|0,y|0,1,1).data]}}),simStep:f=>simStep(f),DROP,OW,MINI,kill:t=>killTrooper(t),get corpses(){return corpses},get graves(){return graves},AI,mines:()=>mines,blds:()=>genTerrain.blds||[],maskURL:()=>{const c=mk(W/2,H/2),x=c.getContext("2d");x.fillStyle="#123";x.fillRect(0,0,W/2,H/2);x.drawImage(back,0,0,W/2,H/2);x.drawImage(terr,0,0,W/2,H/2);x.fillStyle="rgba(60,120,255,.5)";x.fillRect(0,sump/2,W/2,H);return c.toDataURL()},bus:()=>bus(),camSet:(x,y)=>{cam.x=x;cam.y=y},scr:(x,y)=>[(x-cam.x)*scale,(y-cam.y)*scale],base:()=>baseScale,setSump:v=>{sump=v},dropSpot:a=>dropSpot(a||[]),spawnShell:(x,y)=>projs.push({w:WP.mortar,x,y,vx:0,vy:200,owner:null,age:1,fuse:0,rest:false}),MUS,get AC(){return AC},initAudio,setMusicMode,ammo:(tm,id)=>S.ammo[tm][id],surfY:surf,press:k=>{press.add(k);held.add(k)},release:k=>held.delete(k),dropRopeT:t=>dropRope(t),isSolid,explode,shove,switchTo,addFire,hurtT:(t,d)=>hurt(t,d),labFlush:()=>labFlush(),jumpT:t=>jump(t),get projs(){return projs},get troopers(){return troopers},get barrels(){return barrels},get crates(){return crates},get fires(){return fires},get puddles(){return puddles},sump:()=>sump,newGame,update,render,tryFire,launch,selectWeapon,WP,blowBarrel,sky,mkCfg,get order(){return S.order},testWall:(x,y0,y1)=>{for(let yy=y0;yy<y1;yy++)for(let xx=x;xx<x+4;xx++)solid[yy*W+xx]=1},testSet:(x,y,v)=>{solid[(y|0)*W+(x|0)]=v?1:0},testFlat:(x0,x1,y)=>{for(let yy=y-140;yy<y+30;yy++)for(let x=x0;x<x1;x++)solid[yy*W+x]=yy>=y?1:0},get sentries(){return sentries},get zones(){return zones},get texts(){return texts},testSolid:(x,y)=>isSolid(x,y),testClear:()=>{barrels=[];mines.length=0;fires=[];crates=[];zones=[]},testBox:(x0,y0,x1,y1,v)=>{for(let yy=y0|0;yy<y1;yy++)for(let xx=x0|0;xx<x1;xx++)solid[yy*W+xx]=v?1:0},cutChutes,nextTurn};

@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-28 · Claude · Galvanic is lightning, Burning is Pyre's alone, no cross on the Penitent (branch claude/rooms, test build, GV 232 there)
+
+- **Jarred:** "make the electrical explosion look like an electric explosion", its shell a different colour, "the shocked status look a little cooler too". On Burning: "maybe it does make sense to only have Pyre set it. Otherwise the flamethrower is way OP." And no "cross headstone motif" on the Penitent.
+- **Lightning** (new module `src/v2/volt.js`, drawing only): the shell is a blue bead trailing a bolt (`p.gv`). The blast is a white snap, then forked bolts that crawl off over the stone, with no fire, smoke or rubble (`fxVoltWash`). The scene's flash is much smaller than a fire blast's, because a big one hid the bolts. The arc to the next one is a real bolt (`tr.vo`). It has its own sounds.
+- **Shocked:** arcs crawl over the body in fits and earth themselves in the ground, with blue light and a bolt under its feet where Burning has its flames. The word shows as it lands, and there's a burst when the attack fizzles. Slower and dimmer with reduced motion on.
+- **Burning:** only Pyre sets it now, by its blast or the flames it leaves (`f.py`). For a day any flame did. Measured on Risen who don't move: the Flamer does 50 to one and 146 to three in the turn; Burning added 16 and 56 more over the next rounds. With the Oath of the Pyre the first lick would also have given the rest of the hose +40%.
+- **Also:** Burning's soft orange discs are pixel flames now. The Penitent's shoulder is three plain lapped plates.
+- **Checked:** dec28 (Burning rewritten, a Galvanic check added), trades, risen, ascent, feats, panes, v2det, netplay and two automated climbs pass. Not checked: a phone's frame rate during the blast, or the new sounds by ear.
+- **Open, for Jarred:** the order the Glazier draws people in. Today every colour's second person needs more Feats than the first, which reads as a better one. Only the Ferryman and the Unrelenting are, and they already cost more glass. Suggestion: at three Feats of a colour you pick which of its two people he draws, and three more gets the other.
+
+---
+
 ## 2026-12-28 · Claude · The Penitent crawls, the Chorister sings them stronger, and the older Risen redrawn (branch claude/rooms, test build, GV 231 there)
 
 - **Jarred**, after the first build of the three: the Penitent isn't a human shield, "that seems annoying"; shots should bounce off it unless they come straight down, and it crawls at you and lunges. "Chorister I prefer healing to rushing ... an aura that grows outwards?" The older ones "could use a refine". Mosaic and Tessera colours "clear and bright". Past lives in the Enemies pages. The Penitent's spine should run along its back.
