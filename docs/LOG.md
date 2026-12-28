@@ -13,7 +13,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 - **Why the 23 Dec redesign read as cartoony:** helms half as big again as the concept's, toy proportions, pale flat plates. This one keeps the concept's proportions and dark steel.
 - **Try it:** `python3 art/experiments/trooper-redesign/legion-v2/inject.py out.html` writes a copy of the game wearing it, and a trooper with `old` set keeps the current look, to stand them side by side.
 - **Seen in that copy:** standing, aiming, walking, jumping and thrown, no gaps. Not checked: getting up, dying, the Grapnel, every weapon, phones. The blades stand about 3 px above the current helm; the hit area is unchanged.
-- **Waiting on Jarred:** whether it goes in the test build, and the other three after it.
+- **Jarred, after seeing it:** "I think sans spikes and much shorter plates. But let me come back to that." Parked until he does.
 
 ---
 
