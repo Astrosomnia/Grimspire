@@ -60,18 +60,19 @@ function mosJump(){const m=/(?:^#|&)(mosaic|tessera)\b/.exec(location.hash);if(!
    Neither carries a gun: on its turn it lifts a hand along its aim, and the shot leaves the palm (MOSHAND, read by grip.js). */
 const MOSHAND={mosaic:[26,-55,42],tessera:[9,-43,33]};// shoulder x, y and reach in art px, facing right
 const MOI={};{const add=(k,L)=>{MOI[k]=L.map((_,i)=>RZQ.pal.length+i);RZQ.pal.push(...L)};
-  add('stone',['#2b2d35','#565a64','#90939b','#cfcfcf']);add('dark',['#14161c','#2a2d36','#494d58','#747984']);add('mask',['#77757a','#aaa6a5','#d6d1cb','#f7f2ea']);RZQ.lit=RZQ.pal.length;// from here on nothing dims them
+  add('stone',['#2b2d35','#565a64','#90939b','#cfcfcf']);add('dark',['#14161c','#2a2d36','#494d58','#747984']);add('mask',['#77757a','#aaa6a5','#d6d1cb','#f7f2ea']);add('oak',['#25211d','#453e36','#6a6055','#8d8374']);add('linen',['#33323a','#5d5b63','#8a878a','#bcb8b4']);RZQ.lit=RZQ.pal.length;// from here on nothing dims them
   add('eye',['#ffffff']);
   // each colour: dead glass, lead, deep, bright, hot
-  // (the grade only lets a pixel keep its colour if it's bright and nearly pure, then burns it brighter: so pure, not pale)
-  add('cobalt',['#0a1690','#08148e','#0818d0','#1244f0','#3a78ff']);add('viridian',['#067a3c','#007c38','#00b84e','#0cd26c','#5cf0a4']);add('violet',['#460a92','#42088e','#6406ce','#8420f0','#b474ff']);
-  add('ruby',['#8c060c','#8e060a','#cc060c','#ee1c1a','#ff6250']);add('gold',['#8a4a02','#8e4600','#cc6600','#f29004','#ffc83c'])}
-RZQ.big.mosaic={W:146,H:116,OX:62,OY:110};RZQ.big.tessera={W:124,H:100,OX:54,OY:92};
+  // The grade keeps a pixel's colour only if its strongest channel is over about .8, then multiplies everything by 1.6. So: that channel at .8 or more, the
+  // others low, and nothing in between (28 Dec, Jarred: "clear and bright". The old lead was a dark blue or red that fell under the bar and came out as grit)
+  add('cobalt',['#0a1690','#08148e','#0016cc','#1446e6','#5488ff']);add('viridian',['#067a3c','#007c38','#00cc2c','#10d84e','#74f094']);add('violet',['#460a92','#42088e','#4c08d0','#6a20e8','#8c5cff']);
+  add('ruby',['#8c060c','#8e060a','#cc0408','#e81612','#ff5a48']);add('gold',['#8a4a02','#8e4600','#d86c00','#f08c00','#ffb43c'])}
+RZQ.big.mosaic={W:146,H:122,OX:62,OY:110,low:9};RZQ.big.tessera={W:124,H:100,OX:54,OY:92};
 // a limb in vertebrae
 function moBone(ax,ay,ra,bx,by,rb,M,n){const dx=bx-ax,dy=by-ay;rzLimb(ax,ay,ra-1.4,bx,by,rb-1.4,[1,1,1,M[0]]);for(let i=0;i<n;i++){const u=(i+.2)/n,v=(i+.8)/n,r=ra+(rb-ra)*(i+.5)/n;rzLimb(ax+dx*u,ay+dy*u,r,ax+dx*v,ay+dy*v,r-.3,M,1)}}
-// glass in lead: what shade is this pixel of a pane?
-function moPane(x,y,L,rim,cs=6){const gi=Math.floor(x/cs),gj=Math.floor(y/cs);let a=99,b=99,h=0,sx=0,sy=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const I=gi+i,J=gj+j,X=(I+.5+(v2h(I*7+3,J*13+5)-.5)*.75)*cs,Y=(J+.5+(v2h(J*11+1,I*5+9)-.5)*.75)*cs,d=Math.hypot(x-X,y-Y);if(d<a){b=a;a=d;h=v2h(I+31,J+17);sx=X;sy=Y}else if(d<b)b=d}
-  if(rim<1||b-a<1)return L[1];const up=(x-sx)*.5+(y-sy);return h>.62?(up<-.6?L[4]:L[3]):h>.2?(up<-1?L[3]:L[2]):L[2]}
+// glass in lead: what shade is this pixel of a pane? Big panes, black lead one pixel wide, each pane one flat tone with the light caught along its top
+function moPane(x,y,L,rim,cs=6,lead=0){const gi=Math.floor(x/cs),gj=Math.floor(y/cs);let a=99,b=99,h=0,sx=0,sy=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const I=gi+i,J=gj+j,X=(I+.5+(v2h(I*7+3,J*13+5)-.5)*.6)*cs,Y=(J+.5+(v2h(J*11+1,I*5+9)-.5)*.6)*cs,d=Math.hypot(x-X,y-Y);if(d<a){b=a;a=d;h=v2h(I+31,J+17);sx=X;sy=Y}else if(d<b)b=d}
+  if(b-a<(lead||.62))return 1;const up=(x-sx)*.4+(y-sy);return up<-cs*.24?(h>.35?L[4]:L[3]):h>.42?L[3]:L[2]}
 // the state of the glass: one entry a panel, its colour and whether it still stands
 const mosGlass=t=>(t.mos0||t.mos).map(c=>c+(t.mos.includes(c)?'':'-')).join();
 function moWindow(cx,cy,R,m){const P=m.split(','),n=P.length,whole=P.filter(c=>c.slice(-1)!=='-').length,D=MOI.dark,S=MOI.stone,A=6.28319/n;
@@ -82,7 +83,7 @@ function moWindow(cx,cy,R,m){const P=m.split(','),n=P.length,whole=P.filter(c=>c
   if(!whole)rzPart(()=>{rzBlob(cx+.5,cy-1,5.4,6.2,0,[34,34,35,36]);rzBlob(cx,cy-2,2.2,2.6,0,[36,36,36,37])});
   rzPart(()=>{for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const[k,e,d]=sec(x,y);if(d>R+.4)continue;const c=P[k],off=c.slice(-1)==='-',L=MOI[off?c.slice(0,-1):c];
       if(e<1.7){if(!off||!P[(k+1)%n].endsWith('-')||whole)rzp(cx+x,cy+y,e<.9?S[1]:S[0]);else if(d>R-5)rzp(cx+x,cy+y,S[0]);continue}
-      const rim=Math.min(R-d,e-1.7);if(!off){rzp(cx+x,cy+y,moPane(x+40,y+40,L,rim));continue}
+      const rim=Math.min(R-d,e-1.7);if(!off){rzp(cx+x,cy+y,moPane(x+40,y+40,L,rim,10,.5));continue}
       const j=Math.floor((Math.atan2(y,x)+4)*3.2),h=v2h(j,k+3)*4.6;if(R-d<h)rzp(cx+x,cy+y,R-d<h-1.4?L[0]:L[1])}},0);
   if(whole)rzPart(()=>{rzBlob(cx,cy,3.6,3.6,0,S);rzp(cx-1,cy-2,MOI.mask[2])})}
 // an empty hand on the stone, fingers spread
@@ -145,9 +146,9 @@ RZA.tessera=p=>{const w=p.f!=null,run=p.a==='run',c=w?Math.cos(p.f):0,s=w?Math.s
   // the shard
   {const off=p.m.slice(-1)==='-',C=MOI[off?p.m.slice(0,-1):p.m],gx=2+L*.75,gy=-35+by,W0=8.4,H0=12.6;
     rzPart(()=>{for(let y=-14;y<=14;y++)for(let x=-10;x<=10;x++){const e=1-Math.abs(x)/W0-Math.abs(y+(y<0?0:0))/H0*(y<0?1.12:1);if(e<-.08)continue;const rim=e*6;
-      if(!off)rzp(gx+x,gy+y,moPane(x+27,y+88,C,rim,5.2));else{const h=v2h(Math.floor((Math.atan2(y,x)+4)*2.4),5)*3.2;rzp(gx+x,gy+y,rim<h?(rim<h-1.1?C[0]:C[1]):y%4===0?S[2]:1)}}},1);
+      if(!off)rzp(gx+x,gy+y,rim<.55?C[2]:Math.abs(x)/3.1+Math.abs(y+1.5)/5<1?C[4]:y<-1.5?(x<0?C[4]:C[3]):x<0?C[3]:C[2]);else{const h=v2h(Math.floor((Math.atan2(y,x)+4)*2.4),5)*3.2;rzp(gx+x,gy+y,rim<h?(rim<h-1.1?C[0]:C[1]):y%4===0?S[2]:1)}}},1);
     if(off)rzPart(()=>{rzBlob(gx,gy-1,3.2,3.8,0,[34,34,35,36]);rzBlob(gx,gy-1.6,1.4,1.8,0,[36,36,36,37])});
-    else rzPart(()=>{rzLine(gx,gy-11,gx,gy+11,C[1]);rzp(gx+1,gy-2,C[4]);rzp(gx+1,gy-3,C[4]);rzp(gx+2,gy-2,C[4])},0)}
+    else rzPart(()=>{rzp(gx-1,gy-4,MOI.eye[0]);rzp(gx-1,gy-3,MOI.eye[0]);rzp(gx-2,gy-3,MOI.eye[0])},0)}
   // near arm and its bare shoulder
   {const k=arm(sx-9,sy+1,hN,hN[0]<0?1:-1,M);claw(k,M);rzPart(()=>rzBlob(sx-8,sy,4.8,4.2,-.3,[M[0],M[1],M[2],M[3]]))}
   // neck, skull, mask

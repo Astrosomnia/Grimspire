@@ -6,6 +6,22 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-28 · Claude · The Penitent crawls, the Chorister sings them stronger, and the older Risen redrawn (branch claude/rooms, test build, GV 231 there)
+
+- **Jarred**, after the first build of the three: the Penitent isn't a human shield, "that seems annoying"; shots should bounce off it unless they come straight down, and it crawls at you and lunges. "Chorister I prefer healing to rushing ... an aura that grows outwards?" The older ones "could use a refine". Mosaic and Tessera colours "clear and bright". Past lives in the Enemies pages. The Penitent's spine should run along its back.
+- **Penitent** (`TRADE.penitent`): 60 HP. A shell falling less than about 51 degrees glances off its back, keeps 72% of its speed and lands wherever that sends it (it counts as Off the wall). Bullets and beams glance too, for 60%, and hit whoever is in the way, either side. A blast that isn't above it does 40%. Piercing goes through; thrown or floored, it has no back to hide behind. It crawls about 70% as far as a Delver runs, then rears up and leaps up to 80 px for 18. First seen on floor 3 (Purge, Hunt).
+- **Chorister** (`TRADE.chorister`): a ring of light, always on show. As your turn ends everyone inside gains 12 HP, then the ring grows (90 px, +60 a turn, 480 at most). Floor it and the ring starts again.
+  - **It heals past full, by 20 at most.** Plain healing did nothing: one hit usually kills, so over ten fights it mended about 6 HP each. Past full it gives about 41, and a Delver outlives a Mortar shell. The extra shows as pale notches on the health tag.
+- **Redrawn** (risen.js), as what they were: the Acolyte a lamplighter (ladder, oil can, the pole is its gun, and its arms now hang from its shoulders: the old shoulder plate hid the upper arm, which is why they read upside down), the Pavise a doorkeeper (keys, a greyer door), the Thurifer an incense-bearer. `RZGUNY` moved, so Acolyte shots leave 2.6 px higher.
+- **The Penitent's back is one curve** and its vertebrae and ribs are both hung off it, so the spine is on its back in every pose.
+- **Glass:** the dark lead between panes fell just under the brightness the grade needs to keep a colour, and came out as grit. Now black lead, fewer and bigger panes, and the Tessera's shard is cut in flat faces. Colours are picked for how they come out: strongest channel .8 or more, the others low.
+- **Enemies pages:** each has a line on who it used to be (`was`), shown once you've downed one. They hint; none says what changed them.
+- **Checked:** trades (rewritten for these rules), dec28, risen, ascent, feats, panes, v2det and netplay pass; dsim repeats. Four automated climbs ran clean on the final rules: two died on floor 2, two on floor 3. The machine playing floor 2 alone won 3 of 14 with the Chorister and 5 of 14 with a Delver in its place, too few to call.
+- **Not checked:** no person has played these rules. Phones: only the Enemies pages.
+- **Open:** Peons. Jarred: they still exist, "the weakest average guys ... aides to the church". The Delver has their old rules, so they need new ones.
+
+---
+
 ## 2026-12-28 · Claude · One mask for all the Risen; the Delver, the Penitent and the Chorister (branch claude/rooms, test build, GV 230 there)
 
 - **Jarred**, with ChatGPT's three concepts and a pixel sheet: "Can you put the mask on everyone, unify this idea, and see if we can make this happen?" The idea is in the project as `claude/the-risen.md`.

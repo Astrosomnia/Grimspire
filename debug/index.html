@@ -900,6 +900,7 @@ body #bFire.amen{background:var(--v2-fireOn) 0 0/100% 100% no-repeat!important;c
 .foefig{justify-self:center}
 .foex h4{margin:0 0 3px;font:600 13px/1.2 var(--rd);color:#98a1b2}
 .foex p{margin:0 0 12px;font:400 15px/1.45 var(--rd);color:#e6e4de;text-wrap:pretty;max-width:56ch}
+.foex p.foewas{margin:0 0 16px;font:400 17px/1.45 var(--rd);color:#cdc4b2;max-width:44ch}
 .foex dl{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 0;padding-top:12px;border-top:2px solid #1b202b}
 .foex dt{font:400 13px/1.2 var(--rd);color:#98a1b2}.foex dd{margin:2px 0 0;font:600 15px/1.2 var(--rd);color:#f4efe2}
 @media (max-width:640px){.reltabs button{flex:1;min-width:0;padding-inline:4px}.foex{grid-template-columns:minmax(0,1fr);padding:4px 16px 16px;gap:12px}.foe b{font-size:25px}.foe>button{padding-right:12px}.foex dl{gap:10px 22px}}
@@ -5890,7 +5891,7 @@ function updProjs(dt){
     for(let k=0;k<n;k++){const nx=p.x+p.vx*dt/n,ny=p.y+p.vy*dt/n;
       if(ny>=sump&&nx>=0&&nx<=W){p.x=nx;p.y=sump;fizzle(p);cuMiss(p,CUH);dead=true;break}
       if(p.ghost>p.age){p.x=nx;p.y=ny;continue}/* a shell on its way back comes over the walls, not through whoever's nearest */
-      if(cuBounce(p,nx,ny))break;
+      if(cuBounce(p,nx,ny)||S.cfg&&S.cfg.gaunt&&trBounce(p,nx,ny))break;
       if(p.w.kind==='shell'){if(p.w.bore&&solidP(nx,ny)&&!hitTrooper(nx,ny,p)&&!barrelAt(nx,ny)){p.x=nx;p.y=ny;p.vx=p.vy=0;p.bore={d:0,air:false};sfx('clink');shake=Math.min(10,shake+3);break}
         if(solidP(nx,ny)||hitTrooper(nx,ny,p)||barrelAt(nx,ny)){p.x=nx;p.y=ny;detonate(p);dead=true;break}}
       else if(p.w.kind==='grenade'&&gBounce(p,nx,ny)){p.gtSeek=null;break}
@@ -7183,7 +7184,7 @@ function gtOpenCut(o){const hx=o.x,hy=o.y-BH-2,L=380,ray=(a)=>{const dx=Math.sin
   let bi=-1;for(let i=0;i<angs.length;i++)if(Math.abs(angs[i])<=.62&&(bi<0||hits[i]<hits[bi]))bi=i;
   const a=angs[bi],dx=Math.sin(a),dy=-Math.cos(a);carve(hx,hy-6,24,false,true);
   for(let d=12;d<L;d+=14){const x=hx+dx*d,y=hy+dy*d;if(y<8||x<0||x>W)break;let ahead=0;for(let e=d;e<L;e+=6)if(isSolid(hx+dx*e,hy+dy*e))ahead++;if(!ahead)break;carve(x,y,Math.min(56,26+d*.14),false,true)}}
-function gtDmg(t,d){if(TRAT)return d;/* already counted, on whoever it was meant for (trades.js) */const a=S.active;d=mosDmg(t,runDmg(t,gtDocDmg(t,d)));if(GT&&GT.oath)d=gtOathDmg(t,d);if(GT_SHOT&&GT_SHOT.hail&&t.gtFrost&&t.team===GT.foe)d=Math.round(d*GT_MODW.hail);d=trAtone(t,d);if(d<=0)return 0;if(GT&&a&&a.dmgK&&a.team===GT.foe&&t.team===GT.me)return Math.max(1,Math.round(d*a.dmgK));return d}
+function gtDmg(t,d){const a=S.active;d=mosDmg(t,runDmg(t,gtDocDmg(t,d)));if(GT&&GT.oath)d=gtOathDmg(t,d);if(GT_SHOT&&GT_SHOT.hail&&t.gtFrost&&t.team===GT.foe)d=Math.round(d*GT_MODW.hail);if(GT&&a&&a.dmgK&&a.team===GT.foe&&t.team===GT.me)return Math.max(1,Math.round(d*a.dmgK));return d}
 function gtWeight(o){if(!GT)return 1;if(o.light)return o.light;if(o.heavy)return o.heavy;if(o.team===GT.me&&GT.perks.includes('boots'))return GT_W.boots;return 1}
 function gtBlessed(){const a=S.active;return!!(GT&&a&&a.team===GT.me&&GT.perks.includes('blast'))}
 function gtStart(test){const me=test?(FLOW.all?FLOW.last:0):facOpen(FLOW.last)?FLOW.last:0;clearTimeout(gtPickTO);
@@ -7320,9 +7321,9 @@ function gtRushStart(){
   }
   wave.sort((a,b)=>a.dist-b.dist);
   if(!wave.length)return;
-  risenRush(wave);trRush(wave);const M=gtNavBuild();gtNavFrom(M,true);
+  risenRush(wave);const M=gtNavBuild();gtNavFrom(M,true);
   S.ev={k:'rush',M,t:0,wave,focus:wave[0].p,st:'move',i:0,at:0};
-  if(!risenSpan(M,wave))banner(trPace()>1?'The hymn':'The rush',risenRushLine(wave),'#ff786a')
+  if(!risenSpan(M,wave))banner('The rush',risenRushLine(wave),'#ff786a')
 }
 const gtPeonHeld=p=>!p.alive||p.hp<=0||p.air||p.wet||p.skid||p.down>0;
 // the lowest ledge it can scramble up to from here, or null: straight up a clear column, then a step across
@@ -7356,6 +7357,8 @@ function gtNavFrom(M,climb){for(const n of M.N){n.d=1e9;n.nx=null}const c=GTN.c,
 function gtNavAt(M,p){let best=null,bd=1e9;const i=Math.round(p.x/GTN.c);for(let k=-1;k<=1;k++)for(const n of M.col[i+k]||[]){if(n.d>=1e9)continue;const d=Math.abs(n.x-p.x)+Math.abs(n.y-p.y)*1.5;if(Math.abs(n.y-p.y)<13&&d<bd){bd=d;best=n}}return best}
 // dry ground within reach below the next step
 function gtDropOk(x,y){const d=dropDepth(x,y);return d<=GT_RUSH.drop&&y+d<sump-14}
+// near enough for its own attack? Most of them step in and claw; the Penitent leaps (trades.js)
+const gtStrikes=(p,t)=>p.gk==='penitent'?trCan(p,t):gtInReach(p,t,GT_RUSH.lunge);
 function gtInReach(p,t,extra=0){return t&&t.alive&&t.hp>0&&Math.abs(t.x-p.x)<GT_RUSH.reach+extra&&Math.abs(t.y-p.y)<21&&meleeClear(p,t)}
 function gtStep(a,dt,speed,through){const p=a.p,nx=p.x+p.face*3,bx=p.x;
   if(!isSolid(nx,p.y)&&dropDepth(nx,p.y)>8&&!gtDropOk(nx,p.y)){a.edge=true;return false}
@@ -7374,8 +7377,8 @@ function gtPeonMove(a,dt){const p=a.p,R=GT_RUSH;p.moving=false;
   if(p.air)return p.alive;
   if(a.run<=0||gtPeonHeld(p))return false;
   a.run-=dt;const t=a.target=a.target&&a.target.alive&&a.target.hp>0?a.target:gtPrey(p);if(!t)return false;
-  if(a.tuck&&risenTucked(a,t))return true;const spd=R.speed*(a.sp||1);
-  if(gtInReach(p,t))return false;
+  if(a.tuck&&risenTucked(a,t))return true;const spd=R.speed*(a.sp||1)*trLurch(p);
+  if(gtInReach(p,t)||p.gk==='penitent'&&Math.abs(t.x-p.x)<TRADE.penitent.lunge*.8&&trCan(p,t))return false;
   const M=S.ev.M,n=p.gtFrost?null:gtNavAt(M,p);
   if(n&&n.d>0&&n.nx){// follow the route
     const b=n.nx,far=n.d>.9;a.nav=true;p.gtRound=0;
@@ -7404,7 +7407,7 @@ function gtPeonClaw(a){const p=a.p,moved=Math.hypot(p.x-a.x0,p.y-a.y0),t=gtPrey(
   // no way down to somebody underneath: through the floor, if there's dry ground to land on
   if(!a.nav&&t.y>p.y+34&&Math.abs(t.x-p.x)<150&&!gtInReach(p,t,GT_RUSH.lunge)){let y=p.y+2,k=0;while(k<34&&isSolid(p.x,y)){y++;k++}let d=0;while(d<170&&!isSolid(p.x,y+d))d++;
     if(k<34&&d<170&&y+d<sump-14){const n0=GT.solid0?gtSolidN():0;for(let q=6;q<k+12;q+=9)carve(p.x,p.y+q,GT_RUSH.claw);if(GT.solid0)GT.solid0-=n0-gtSolidN();for(let q=0;q<8;q++)debris(p.x,p.y+4,.6);sfx('clank');shake=Math.min(10,shake+3);p.gtClaw=time;texts.push({x:p.x,y:p.y-46,txt:p.name+' claws through the floor',life:1.6,col:'#ff786a',small:true});p.gtStuck=0;return true}}
-  if(gtInReach(p,t,GT_RUSH.lunge)||moved>=16&&nearer>8){p.gtStuck=0;return false}
+  if(gtStrikes(p,t)||moved>=16&&nearer>8){p.gtStuck=0;return false}
   if(!a.wall||a.nav)return false;// a gap or the water holds it, not stone
   p.gtStuck=(p.gtStuck||0)+1;if(p.gtStuck<GT_RUSH.stuck)return false;
   p.gtStuck=0;p.face=Math.sign(t.x-p.x)||p.face;const n0=GT.solid0?gtSolidN():0,up=t.y<p.y-10;
@@ -7423,7 +7426,7 @@ function gtRush(e,dt){
     e.st='next';e.at=0;return}
   if(e.st==='next'){// whoever is left and can reach someone, one at a time
     if(troopers.some(t=>t.alive&&t.hp<=0)&&gtEventDeath())return;// a kill plays out before the next one strikes
-    let a=null;for(;e.i<e.wave.length&&!a;e.i++){const q=e.wave[e.i];if(gtPeonHeld(q.p))continue;const list=troopers.filter(t=>t.team===GT.me&&pnSeen(t)&&gtInReach(q.p,t,GT_RUSH.lunge)).sort((m,n)=>Math.abs(m.x-q.p.x)-Math.abs(n.x-q.p.x));if(list[0]){q.target=list[0];a=q}}
+    let a=null;for(;e.i<e.wave.length&&!a;e.i++){const q=e.wave[e.i];if(gtPeonHeld(q.p))continue;const list=troopers.filter(t=>t.team===GT.me&&pnSeen(t)&&gtStrikes(q.p,t)).sort((m,n)=>Math.abs(m.x-q.p.x)-Math.abs(n.x-q.p.x));if(list[0]){q.target=list[0];a=q}}
     if(!a){// nobody to claw: a gun in reach will do
       for(const w of e.wave){const p=w.p;if(gtPeonHeld(p)||w.hit||w.gun)continue;const q=sentries.find(q=>q.team===GT.me&&q.hp>0&&Math.abs(q.x-p.x)<30&&Math.abs(q.y-p.y)<24);if(!q)continue;w.gun=true;p.face=Math.sign(q.x-p.x)||p.face;p.gtClaw=time;hurtSentry(q,VIGIL.gun.claw);sfx('clank');
         texts.push({x:p.x,y:p.y-46,txt:p.name+' tears at the Sentinel',life:1.3,col:'#ff786a',small:true});e.focus=p;e.cur=null;e.vic=null;e.st='hold';e.at=0;return}
@@ -7434,13 +7437,14 @@ function gtRush(e,dt){
   if(e.n>2)e.at+=dt*.4;// the first three play out in full; after that they come quicker
   if(e.st==='wind'){
     if(gtPeonHeld(p)||!t.alive){p.gtWind=0;e.st='next';return}
-    p.face=Math.sign(t.x-p.x)||p.face;
+    p.face=Math.sign(t.x-p.x)||p.face;if(p.gk==='penitent'){if(e.at>=TRADE.penitent.wind){p.gtWind=0;trLeap(e,a,p,t)}return}
     if(!gtInReach(p,t)&&e.go>0){const bx=p.x;gtStep(a,dt,GT_RUSH.speed,true);e.go-=Math.abs(p.x-bx)+dt*70;return}
     if(e.at<GT_RUSH.wind)return;
     p.gtWind=0;p.gtClaw=time;if(p.gk!=='peon'){risenStrike(e,a,p,t);return}
     if(gtInReach(p,t)){a.hit=true;hurt(t,gtL().type==='siege'?VIGIL.claw:GT_RUSH.damage);shove(t,p.face*GT_RUSH.push,-65);sparks(t.x,t.y-11,9);sfx('clank');shake=Math.min(9,shake+3);
       texts.push({x:p.x,y:p.y-46,txt:GT_FOES.peon.name,life:1.1,col:'#ff786a',small:true});e.vic=t}else e.vic=null;
     e.st='hold';e.at=0;return}
+  if(e.st==='fly'){trFly(e,a,p,t,dt);return}
   // hold on the hit until whoever was struck has landed
   if(e.at<GT_RUSH.beat)return;
   if(e.at<GT_RUSH.settle&&e.vic&&e.vic.alive&&(e.vic.air||e.vic.skid))return;
@@ -7450,7 +7454,7 @@ function gtEvents(ev){const toFoe=nextSide(S.team)===GT.foe||!troopers.some(t=>t
   if(GT.shimmer&&GT.pend.length&&toFoe)gtCallIn();
   if(S.team===GT.me&&nextSide(S.team)===GT.foe){gtBurnTick();if(naveHigh().length)ev.push('vault');
     if(GT.mark&&gtBoss())ev.push('toll');
-    if(troopers.some(t=>t.alive&&risenRusher(t)))ev.push('rush')
+    trHymn(ev);if(troopers.some(t=>t.alive&&risenRusher(t)))ev.push('rush')
   }
   if(troopers.some(t=>t.alive&&t.team===GT.foe&&t.gin<1))ev.unshift('gtin')}
 function gtToll(){const m=GT.mark;GT.mark=null;const b=gtBoss();
@@ -8323,7 +8327,7 @@ function dropSpot(avoid){if(naveOn())return naveDrop(avoid);const clear=(c,y)=>{
   for(let i=0;i<60&&n<CRATE_PICKS;i++){const c=rnd(140,W-140),y=surf(c);if(y>80&&y<sump-70&&!isSolid(c,y-30)&&!avoid.some(a=>Math.abs(a-c)<160)){n++;const d=clear(c,y);if(d>=CRATE_CLEAR)return c;if(d>bd){bd=d;best=c}}}return best}
 function startEvent(k){
   if(k==='cuboom'){cuBoom();return}
-  if(k==='rush'){gtRushStart();return}
+  if(k==='rush'){gtRushStart();return}if(k==='hymn'){trHymnGo();return}
   if(k==='toll'){gtToll();return}if(k==='vault'){naveVault();return}
   if(k==='gtin'){S.ev={k:'gtin',cur:null};return}
   if(k==='rise'){S.ev={k,t:0,from:sump,to:nextFlood()??sump-13*S.order.length};
@@ -8343,7 +8347,7 @@ function updFlood(dt){const f=S.flood;if(!f)return;f.t+=dt;const u=Math.min(1,f.
 function runEvent(dt){
   const e=S.ev;
   if(e.k==='cuboom'){e.t+=dt;if(e.t>.6&&settled())S.ev=null;return}
-  if(e.k==='rush'){gtRush(e,dt);return}
+  if(e.k==='rush'){gtRush(e,dt);return}if(e.k==='hymn'){trHymnStep(e,dt);return}
   if(e.k==='toll'){if(!projs.length&&settled())S.ev=null;return}if(e.k==='vault'){naveVaultStep(e,dt);return}
   if(e.k==='gtin'){gtPhaseRun(e,dt);return}
   if(e.k==='rise'){e.t+=dt;sump=e.from+(e.to-e.from)*Math.min(1,e.t/1.8);if(e.t>1.8&&settled())S.ev=null}
@@ -8676,6 +8680,7 @@ function updCamera(dt){
   else if(S.punch&&punchZ>.04){fx=S.punch.x;fy=S.punch.y;snap=true;fast=true}
   else if(S.rapt&&S.rapt.pts[S.rapt.i]){const p=S.rapt.pts[S.rapt.i];fx=p.x;fy=p.y-30;snap=true;fast=true}
   else if(S.ev&&S.ev.k==='rush'&&S.ev.focus){const e=S.ev,p=e.focus,o=e.st==='move'||e.st==='next'?null:e.cur&&e.cur.target;fx=o&&o.alive?(p.x+o.x)/2:p.x;fy=(o&&o.alive?(p.y+o.y)/2:p.y)-30;fast=true;snap=true}
+  else if(S.ev&&S.ev.k==='hymn'&&S.ev.f){fx=S.ev.f.x;fy=S.ev.f.y-30;snap=true;fast=true}
   else if(S.ev&&S.ev.k==='gtin'&&S.ev.cur){fx=S.ev.cur.x;fy=S.ev.cur.y-30;snap=true;fast=true}
   else if(S.deathCam){fx=S.deathCam.x;fy=S.deathCam.y-16;snap=true;fast=true}
   else if(S.train!=='tac'&&(()=>{if(flung&&!(flung.alive&&(flung.air||flung.skid)))flung=null;if(!flung){let b=null,bv=0;for(const t of troopers)if(flingWorthy(t)){const v=Math.hypot(t.vx,t.vy);if(v>bv){bv=v;b=t}}flung=b}return!!flung})()){fx=flung.x+clamp(flung.vx*.28,-200,200);fy=flung.y-14+clamp(flung.vy*.18,-120,120);fast=true;snap=true}
@@ -9750,7 +9755,7 @@ GT_FIGHTS.tide.waves={every:2,foes:[['peon','acolyte'],['thurifer','acolyte']]};
 GT_FIGHTS.boss.foes=()=>['warden','peon','pavise','acolyte'];
 const GT_CENSER=Object.assign({},WP.frag,{id:'gtcenser',name:'Censer',r:RISEN.thurifer.r,dmg:RISEN.thurifer.dmg});
 
-function risenRusher(o){return o.gk==='peon'||o.gk==='pavise'||o.gk==='thurifer'||o.gk==='pontifex'}
+function risenRusher(o){return o.gk==='peon'||o.gk==='pavise'||o.gk==='thurifer'||o.gk==='pontifex'||o.gk==='penitent'}
 // a wave list can hold several waves, taken in turn
 function risenWave(L){const F=L.waves.foes;return Array.isArray(F[0])?F[Math.max(0,Math.floor(GT.myTurns/L.waves.every)-1)%F.length]:F}
 
@@ -9758,17 +9763,17 @@ function risenWave(L){const F=L.waves.foes;return Array.isArray(F[0])?F[Math.max
    It covers the front while the bearer has their feet under them. Thrown, floored, climbing, swimming or Staggered, it covers nothing. */
 function risenDoor(t){return t.gk==='pavise'&&t.sh<RISEN.pavise.hits&&t.alive&&!t.air&&!t.knocked&&!t.skid&&!(t.down>0)&&!t.wet&&!t.stag&&!t.gtClimb&&!t.rapt}
 // does the door stop something travelling this way?
-function risenGuard(t,dx,dy){return risenDoor(t)&&dx*t.face<0&&Math.abs(dy)<=Math.abs(dx)*1.2}
+function risenGuard(t,dx,dy){if(t.gk==='penitent')return trHard(t)&&!trSteep(dx,dy);return risenDoor(t)&&dx*t.face<0&&Math.abs(dy)<=Math.abs(dx)*1.2}
 // a blast in front of the door: the share that gets round it. Above, behind or under their feet: all of it
-function risenBlast(t,x,y,d,R,dmg){if(t.gk!=='pavise'||!risenDoor(t))return 1;const ex=(x-t.x)*t.face,up=t.y-12-y;if(ex<2||up>ex*1.1+6)return 1;
+function risenBlast(t,x,y,d,R,dmg){if(t.gk==='penitent')return trBlast(t,x,y);if(t.gk!=='pavise'||!risenDoor(t))return 1;const ex=(x-t.x)*t.face,up=t.y-12-y;if(ex<2||up>ex*1.1+6)return 1;
   if(d<R&&dmg*(1-.55*Math.pow(d/R,1.3))>=RISEN.pavise.hard)risenCrack(t);return RISEN.pavise.front}
 // a slug, pellet or beam on the door. One volley can crack it once
-function risenClang(r,dx,dy,d){const t=r.shield;if(!(time-t.shT<.6)){t.shA=0;t.shC=0}t.shT=time;t.shA+=d;sparks(r.x,r.y,d>15?9:2);risenSfx('door');shake=Math.min(8,shake+(d>15?2.5:.4));
+function risenClang(r,dx,dy,d){const t=r.shield;if(t.gk==='penitent'){trGlance(r,dx,dy,d);return}if(!(time-t.shT<.6)){t.shA=0;t.shC=0}t.shT=time;t.shA+=d;sparks(r.x,r.y,d>15?9:2);risenSfx('door');shake=Math.min(8,shake+(d>15?2.5:.4));
   // a tiny shove, never off an edge
   for(let i=0,s=Math.sign(dx);i<(d>15?3:1);i++){const nx=t.x+s;if(isSolid(nx+s*3,t.y-10)||isSolid(nx,t.y)||!isSolid(nx+s*4,t.y+1))break;t.x=nx}
   if(t.shA>=RISEN.pavise.hard&&!t.shC){t.shC=1;risenCrack(t)}}
 function risenCrack(t){t.sh++;const x=t.x+t.face*10,y=t.y-16,gone=t.sh>=RISEN.pavise.hits;
-  for(let i=0;i<(gone?22:7);i++)parts.push({k:'debris',x:x+rnd(-4,4),y:y+rnd(-14,12),vx:t.face*rnd(-40,gone?190:110),vy:rnd(-190,-20),life:rnd(.6,1.4),max:1.4,s:rnd(1.4,gone?4:2.6),col:i%3?'#6a4a34':'#a88058'});
+  for(let i=0;i<(gone?22:7);i++)parts.push({k:'debris',x:x+rnd(-4,4),y:y+rnd(-14,12),vx:t.face*rnd(-40,gone?190:110),vy:rnd(-190,-20),life:rnd(.6,1.4),max:1.4,s:rnd(1.4,gone?4:2.6),col:i%3?'#4a423a':'#8f8577'});
   risenSfx(gone?'splinter':'crack');if(!gone)return;shake=Math.min(16,shake+7);texts.push({x:t.x,y:t.y-52,txt:'Door broken',life:1.6,col:BONE,small:true});
   if(typeof roseEvent==='function')roseEvent('shieldbreak',{x,y})}
 
@@ -9848,7 +9853,7 @@ function risenSfx(k){const gap={door:.1,crack:.1}[k]||.05;if(time-(RISEN_SND[k]?
 /* ==== 4. pixel puppets ====
    Each of them is drawn in code on the art grid (PX world px to the art pixel), one pose at a time: flat tones, heavy inner seams,
    an ink outline. A pose is painted once into a small canvas the first time it's needed and kept; nothing is rotated or resampled after. */
-const RZQ={W:112,H:100,OX:50,OY:88,big:{},lit:1e9,/* big: a wider canvas for a wider body. lit: colours from here on in the ramps aren't dimmed (mosaic.js adds both) */
+const RZQ={W:112,H:100,OX:50,OY:88,low:0,big:{},lit:1e9,/* big: a wider canvas for a wider body. lit: colours from here on in the ramps aren't dimmed (mosaic.js adds both) */
   // material ramps, dark to light. The lit renderer multiplies these by the light, so they're kept pale; anything bright AND saturated burns
   pal:['','#0a0c12',/*2 steel*/'#29333d','#4c5c69','#8297a1','#bccdd0',/*6 flesh*/'#3e4b4d','#71868a','#a6b9b6','#d6dfd6',/*10 oxblood*/'#2e151b','#5b2a2f','#874b46','#a87468',
     /*14 vestment*/'#48414d','#7b727f','#b1a4a4','#dccfc7',/*18 wood*/'#33231b','#614534','#8f6d50','#bb9c7a',/*22 iron*/'#151a22','#323c48','#5f6d7a','#93a2ac',
@@ -9895,106 +9900,128 @@ RZA.pontifex=p=>{TRLAMP=0;RZA.peon(p);TRLAMP=1;const w=p.f!=null,s=w?Math.sin(p.
   rzPart(()=>{for(const u of[-8,6]){const a=at(u,-1);rzr(a[0],a[1],3,11,20);rzr(a[0],a[1],1,11,18)}for(const u of[-22,-13,14,23]){const a=at(u,3);rzr(a[0],a[1],2,2,33)}},0);
   const q=at(26,8),sw=Math.round(Math.sin((p.f||0)+p.b)*2);rzPart(()=>{rzChain(q[0],q[1],q[0]+sw,q[1]+6,0);rzr(q[0]+sw-2,q[1]+7,5,6,22);rzr(q[0]+sw-1,q[1]+8,3,4,35);rzp(q[0]+sw,q[1]+9,37)})};
 
-// Acolyte: upright, narrow, a tall hood bent back at the tip. The long gun is a separate pose laid over this (RZA.gun)
-RZA.acolyte=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-Math.abs(s)*1.4:p.b*.6,air=p.a==='air',fl=p.a==='flinch',ln=fl?-3:w?1.5:0;
-  let fN=w?[1+c*10,-Math.max(0,-s)*5]:[4,0],fF=w?[-2-c*10,-Math.max(0,s)*5]:[-6,0];if(air){fN=p.i%2?[8,-5]:[2,-1];fF=p.i%2?[-9,-2]:[-6,-7]}
-  rzLeg(-3,-23+by,fF[0],fF[1],11,11,3,RZM.steel,RZM.iron,1);
-  // the back of the coat
-  rzPart(()=>rzPoly([[-7,-29+by],[2,-28+by],[1-c*2,-8],[-3-c*2,-4+c],[-6-c*3,-9],[-11-c*3,-4]],(x,y)=>x<-6?38:39));
-  rzLeg(2,-23+by,fN[0],fN[1],11,11,3.4,RZM.steel,RZM.iron,0);
-  // the front skirts, split and rotten at the hem
-  rzPart(()=>rzPoly([[-5,-30+by],[7,-30+by],[9+c*2,-13],[7+c*2,-9],[5+c,-13],[3+c*2,-7],[0,-12],[-2+c,-8],[-5,-13]],(x,y)=>x>5?41:x>1?40:39));
-  // cuirass, belt, a cross-strap of shot
-  rzPart(()=>rzPoly([[-7+ln,-43+by],[6+ln,-44+by],[9+ln*.6,-37+by],[7,-28+by],[-5,-28+by],[-8+ln*.5,-35+by]],(x,y)=>x>5?5:x>1?4:x>-4?3:2));
-  rzPart(()=>{rzr(-5,-30+by,13,2,33);rzr(2,-31+by,3,4,31);for(let i=0;i<5;i++)rzr(-4+i*2.4+ln*.5,-41+i*2+by,2,2,i%2?33:30)},0);
-  // the cowl: peaked hard forward, its tail hanging behind to the waist
-  const X=2+ln,Y=-49+by,q=Math.sin(p.b*1.2+(p.f||0))*1.4;
-  rzPart(()=>rzPoly([[X-5,Y-6],[X-10,Y-2],[X-12+q*.3,Y+8],[X-15+q,Y+19],[X-12+q,Y+24],[X-9+q*.6,Y+16],[X-6,Y+7]],(x,y)=>x<X-10?38:39));
-  rzPart(()=>rzPoly([[X-8,Y+9],[X-9,Y],[X-7,Y-7],[X-1,Y-11],[X+6,Y-8],[X+11,Y-1],[X+8,Y+3],[X+7,Y+9]],(x,y)=>{const u=x-X-(Y-y)*.15;return y<Y-8+Math.abs(x-X)*.5&&u>-5?41:u>4?41:u>-3?40:39}));
-  rzPart(()=>{rzPoly([[X-1,Y-5],[X+8,Y-4],[X+9,Y+4],[X+6,Y+9],[X,Y+9],[X-2,Y+2]],1);rzWeed(X-7,Y+4,13,p.b+(p.f||0),2)},0);moMask(X+4,Y+2,.74,fl);
-  rzPart(()=>rzPoly([[X-6,Y-7],[X-1,Y-11],[X+6,Y-8],[X+11,Y-2],[X+7,Y-4],[X+2,Y-5],[X-3,Y-2]],(x,y)=>y<Y-7?41:x>X+4?41:40));
-  if(air){const g=p.i*1.57;rzArm(3,-39,12+Math.cos(g)*8,-48+Math.sin(g)*9,11,12,1,3,[2,2,3,3]);rzArm(-3,-39,-12+Math.sin(g)*8,-46+Math.cos(g)*9,11,12,-1,3.6,RZM.steel)}
-  // a breathing hose from under it to the pack
-  rzPart(()=>{for(let i=0;i<7;i++){const u=i/6;rzr(X+4-u*11,Y+8+Math.sin(u*3.14)*5,2,2,i%2?24:23)}},0)};
-// a long gun held in both hands, swung in steps: aim a in radians, down is +
-const RZGUNY=-33;// the height it's held at; shots leave the end of it (grip.js)
-RZA.gun=p=>{const C=Math.cos(p.a),Z=Math.sin(p.a),at=(u,v)=>[1+C*u-Z*v,RZGUNY+Z*u+C*v];
-  const bar=(u0,v0,u1,v1,r0,r1,M)=>{const a=at(u0,v0),b=at(u1,v1);rzLimb(a[0],a[1],r0,b[0],b[1],r1,M,1)};
-  const hf=at(20,2),hn=at(8,3.5),sh=[1,-38];
-  {const k=rzIK(sh[0]+3,sh[1],hf[0],hf[1],12,13,1);rzPart(()=>rzLimb(sh[0]+3,sh[1],3,k[0],k[1],2.6,[2,2,3,3]));rzPart(()=>rzLimb(k[0],k[1],2.6,hf[0],hf[1],2.2,[2,2,3,3]))}
-  rzPart(()=>{bar(-8,2.4,3,.6,3,2,RZM.wood);bar(3,0,15,0,2.6,2.4,RZM.iron)});
-  rzPart(()=>{bar(14,-.4,40,-.4,1.7,1.7,RZM.iron);bar(39,-.4,43,-.4,2.4,3,RZM.rust)});
-  rzPart(()=>{const a=at(44,-.4),b=at(46,-.4);rzLimb(a[0],a[1],1.5,b[0],b[1],1,[35,35,36,37],1);const m=at(26,2),n=at(27,2);rzLine(m[0],m[1],m[0]-1,m[1]+7,26,2);rzLine(n[0]+1,n[1],n[0]+1,n[1]+4,27);const g=at(12,-3);rzr(g[0]-1,g[1],3,2,35)},0);
-  rzPart(()=>{rzBlob(hf[0],hf[1],2.6,2.6,0,RZM.flesh)});
-  {const k=rzIK(sh[0]-2,sh[1]+1,hn[0],hn[1],10,10,1);rzPart(()=>rzLimb(sh[0]-2,sh[1]+1,3.6,k[0],k[1],3,RZM.steel));rzPart(()=>rzLimb(k[0],k[1],3,hn[0],hn[1],2.6,RZM.steel));rzPart(()=>rzBlob(hn[0],hn[1],2.8,2.8,0,RZM.flesh))}
-  // pauldron, with the lamp
-  rzPart(()=>{rzBlob(-3,-40,6,5,.2,RZM.steel);rzLine(-8,-38,2,-37,2)});rzPart(()=>{rzr(-5,-44,4,4,22);rzr(-4,-43,3,2,35);rzp(-3,-43,37)})};
+// Acolyte: the lamplighter. A long coat, a cowl, a short ladder on its back and an oil can at its hip. The pole is a separate pose laid over this (RZA.gun), arms and all
+// (28 Dec, Jarred: "a refine ... the Acolyte's arms still read as upside down". The shoulder plate hid the whole upper arm, so the forearm seemed to come out of the waist)
+function rzShin(hx,hy,X,Y,l1,l2,r,M,n=2){const k=rzIK(hx,hy,X,Y-4,l1,l2,-1);rzPart(()=>moBone(hx,hy,r+.8,k[0],k[1],r,M,n));rzPart(()=>moBone(k[0],k[1],r,k[2],k[3],r-.7,M,n+1));rzPart(()=>rzBlob(k[0]+.5,k[1],r+.2,r+.2,0,M));
+  rzPart(()=>rzPoly([[X-3.4,Y],[X-3.6,Y-4.6],[X+.8,Y-5.4],[X+5.6,Y-2.6],[X+7.4,Y]],(x,y)=>y<Y-3?M[3]:y<Y-1?M[2]:M[1]));return k}
+RZA.acolyte=p=>{const S=MOI.stone,D=MOI.dark,La=MOI.lamp,N=[D[1],D[2],S[1],S[2]],F=[D[0],D[1],D[2],D[3]],w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-Math.abs(s)*1.4:p.b*.6,air=p.a==='air',fl=p.a==='flinch',haul=p.a==='haul',ln=fl?-3:w?1.5:0,z=Math.sin(p.b*1.2+(p.f||0))*1.6,X=6+ln,Y=-51+by-(fl?2:0);
+  let fN=w?[1+c*10,-Math.max(0,-s)*5]:[6,0],fF=w?[-2-c*10,-Math.max(0,s)*5]:[-7,0];if(air){fN=p.i%2?[8,-5]:[2,-1];fF=p.i%2?[-9,-2]:[-6,-7]}
+  // the ladder: two rails and the rungs between, slung across its back
+  {const a=[-19+ln,-20+by],b=[-12+ln*1.4,-66+by],n=[6.4,1],at=(u,k)=>[a[0]+(b[0]-a[0])*u+n[0]*k,a[1]+(b[1]-a[1])*u+n[1]*k];rzPart(()=>{for(let i=0;i<9;i++){const q=at(.06+i*.112,0),r=at(.06+i*.112,1);rzLine(q[0],q[1],r[0],r[1],S[1])}for(const k of[0,1]){const q=at(0,k),r=at(1,k);rzLine(q[0],q[1],r[0],r[1],k?S[2]:S[3]);rzLine(q[0]+1,q[1],r[0]+1,r[1],S[0])}})}
+  rzShin(-3,-24+by,fF[0],fF[1],11,11,2.7,F);
+  // the back of the coat, open at the vent
+  rzPart(()=>rzPoly([[-8+ln,-42+by],[1,-40+by],[1-c*2,-9],[-2-c*2,-4],[-5-c*2+z*.3,-10],[-9-c*3+z*.5,-3],[-13-c*3+z,-8],[-11,-24+by]],(x,y)=>x<-8?D[1]:x<-4?D[2]:D[1]));
+  rzShin(2,-24+by,fN[0],fN[1],11,11,3,N);
+  // the front of it, buttoned to the belt, the hem in rags
+  rzPart(()=>rzPoly([[-6,-31+by],[8,-31+by],[10+c*2,-14],[8+c*2,-8],[5.5+c*1.5,-13],[3+c*1.6,-6],[0,-12],[-3+c,-6],[-6-c,-13]],(x,y)=>x>6?S[1]:x>2?S[0]:x>1?D[0]:x>-3?D[3]:D[2]));
+  rzPart(()=>rzPoly([[-8+ln,-42+by],[-4+ln,-45+by],[5+ln,-45+by],[9+ln*.7,-40+by],[8,-29+by],[-6,-29+by],[-9+ln*.5,-35+by]],(x,y)=>x>6+ln*.6?S[1]:x>1+ln*.6?S[0]:x>-3?D[3]:D[2]));
+  rzPart(()=>{rzr(-7,-31+by,16,2,D[0]);rzr(2,-32+by,3,4,S[2]);rzp(3,-31+by,D[0]);for(let i=0;i<4;i++)rzp(4+ln*.6,-42+by+i*3,S[3])},0);
+  // the can, with its spout
+  rzPart(()=>{rzPoly([[-13,-23+by],[-13,-29+by],[-11,-31+by],[-7,-31+by],[-5,-29+by],[-5,-23+by]],(x,y)=>x>-7?S[1]:x>-10?S[2]:S[1]);rzLine(-12,-30+by,-16,-34+by,S[2]);rzr(-13,-26+by,8,1,S[0])});
+  // strap over the shoulder
+  rzPart(()=>{for(let i=0;i<14;i++)rzr(-7+i*1.05+ln*.8,-43+i*.9+by,2,1,i%4?D[1]:S[2])},0);
+  if(air||haul){const g=p.i*1.57;if(haul){rzArm(4,-41,14,-56-p.b*5,10,10,1,2.6,F);rzArm(-3,-41,12,-48+p.b*5,10,10,1,3,N)}else{rzArm(4,-41,14+Math.cos(g)*8,-50+Math.sin(g)*9,11,12,1,2.6,F);rzArm(-4,-41,-13+Math.sin(g)*8,-48+Math.cos(g)*9,11,12,-1,3,N)}}
+  // the cowl: up over the mask, its point fallen down behind
+  rzPart(()=>rzPoly([[X-6,Y-8],[X-11,Y-5],[X-14,Y+3],[X-17+z*.5,Y+12],[X-14+z*.4,Y+13],[X-10,Y+7],[X-5,Y+4]],(x,y)=>y<Y?D[3]:D[2]));
+  rzPart(()=>rzPoly([[X-9,Y+10],[X-10,Y],[X-8,Y-8],[X-2,Y-12.6],[X+4,Y-12],[X+8,Y-7],[X+8,Y+4],[X+5,Y+11]],(x,y)=>{const u=x-X;return y<Y-8+Math.abs(u+1)*.3&&u>-6?S[1]:u<-6?D[2]:u<-2?D[3]:D[1]}));
+  moMask(X+1.6,Y+1,.84,fl);
+  rzPart(()=>rzPoly([[X-8,Y-5],[X-5,Y-10],[X-1,Y-12.6],[X+4,Y-12],[X+8,Y-8],[X+9,Y-4],[X+5,Y-8.4],[X,Y-9],[X-4,Y-6],[X-5,Y+2],[X-7,Y+8],[X-9,Y+4]],(x,y)=>y<Y-9?S[2]:x>X+5?S[1]:x<X-5?D[3]:S[1]));
+  // a collar of the coat, turned up under it
+  rzPart(()=>rzPoly([[X-10,Y+8],[X-6,Y+6],[X-2,Y+11],[X-4,Y+13],[X-10,Y+12]],(x,y)=>y<Y+9?S[1]:S[0]))};
+// the pole, held like a rifle: near hand at the grip with its elbow hanging, far hand out under the barrel. Swung in steps: aim a in radians, down is +
+const RZGUNY=-38;// the height it's held at; shots leave the end of it (grip.js)
+RZA.gun=p=>{const S=MOI.stone,D=MOI.dark,O=MOI.oak,N=[D[2],S[1],S[2],S[3]],F=[D[0],D[1],D[2],D[3]],C=Math.cos(p.a),Z=Math.sin(p.a),at=(u,v)=>[1+C*u-Z*v,RZGUNY+Z*u+C*v],bar=(u0,v0,u1,v1,r0,r1,M)=>{const a=at(u0,v0),b=at(u1,v1);rzLimb(a[0],a[1],r0,b[0],b[1],r1,M,1)};
+  const hf=at(24,3),hn=at(9,4),B=[S[1],S[2],S[3],MOI.mask[3]];
+  // far arm first: it goes under the barrel
+  {const k=rzIK(6,-40,hf[0],hf[1],12,13,1);rzPart(()=>moBone(6,-40,3,k[0],k[1],2.5,F,2));rzPart(()=>moBone(k[0],k[1],2.5,hf[0],hf[1],2,F,2))}
+  // the pole: a stock of black wood, then one straight tube with three collars on it
+  rzPart(()=>{const P=[[-8,-.4],[-8,5],[-3,4.2],[4,2.6],[13,1.8],[13,-1.8],[1,-1.8]].map(q=>at(...q));rzPoly(P,(x,y)=>{const v=(y-RZGUNY)*C-(x-1)*Z;return v<-.4?O[3]:v<1.6?O[2]:O[1]})});
+  rzPart(()=>{const a=at(12,-.8),b=at(42,-.8),c=at(12,.6),d=at(42,.6);rzLine(c[0],c[1],d[0],d[1],S[0]);rzLine(a[0],a[1],b[0],b[1],S[3]);const e=at(12,1.4),f=at(26,1.4);rzLine(e[0],e[1],f[0],f[1],D[3])});
+  rzPart(()=>{for(const u of[13,27,37]){const a=at(u,-2.2),b=at(u,2);rzLine(a[0],a[1],b[0],b[1],S[2],2)}},0);
+  // the end of it: the hook for the gas tap, and the wick in its cage
+  rzPart(()=>{const a=at(38,-2),b=at(40,-6),c=at(44,-7),d=at(46,-5);rzLine(a[0],a[1],b[0],b[1],S[2]);rzLine(b[0],b[1],c[0],c[1],S[3]);rzLine(c[0],c[1],d[0],d[1],S[3])});
+  rzPart(()=>{const a=at(43.6,-.2),b=at(48,-.6);rzLimb(a[0],a[1],2.3,b[0],b[1],1.2,[35,36,37,37],1)});rzPart(()=>{for(const v of[-2.6,2.2]){const a=at(41,v),b=at(46,v*.9);rzLine(a[0],a[1],b[0],b[1],S[1])}},0);
+  // far hand: fingers up round the barrel
+  rzPart(()=>{for(const o of[-1.8,0,1.8]){const a=at(24+o,3.4),b=at(24.4+o,-1.2);rzLimb(a[0],a[1],1.2,b[0],b[1],.8,[D[2],D[3],S[1],S[2]],1)}});
+  // near arm: down from the shoulder to an elbow that hangs, and up again to the grip
+  {const k=rzIK(-4,-40,hn[0],hn[1],11.5,12.5,1);rzPart(()=>moBone(-4,-40,3.6,k[0],k[1],3,N,3));rzPart(()=>moBone(k[0],k[1],3,hn[0]-1,hn[1]+.6,2.2,N,3));rzPart(()=>rzBlob(k[0],k[1]+.4,3,3,0,N))}
+  rzPart(()=>{for(const o of[-1.6,0,1.6]){const a=at(8.4+o,1.4),b=at(9.6+o,5);rzLimb(a[0],a[1],1.2,b[0],b[1],.9,B,1)}});
+  // a cap on the point of the shoulder, small enough to leave the arm showing
+  rzPart(()=>rzPoly([[-9,-40],[-8,-44],[-4,-46],[0,-44.6],[1,-41],[-1,-38.6],[-7,-38]],(x,y)=>y<-43?S[3]:x>-2?S[2]:x>-6?S[1]:S[0]))};
 
-// Pavise: a drowned knight in a bucket helm behind a church door. d = cracks (3: no door), up = the door is held square
-RZA.pavise=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-Math.abs(s)*1.2:p.b*.5,air=p.a==='air',fl=p.a==='flinch',wind=p.a==='wind',bash=p.a==='bash',haul=p.a==='haul',D=p.d<3,ln=(w?2:0)+(wind?-5:0)+(bash?7:0)-(fl?3:0);
-  let fN=w?[0+c*7,-Math.max(0,-s)*4]:[3,0],fF=w?[-6-c*7,-Math.max(0,s)*4]:[-11,0];if(wind){fN=[2,0];fF=[-15,0]}if(bash){fN=[12,0];fF=[-13,0]}if(air){const q=p.i*1.57;fN=[4+Math.cos(q)*6,-4];fF=[-10+Math.sin(q)*6,-3]}
-  const hx=-6+ln*.5,hy=-22+by,sx=-5+ln,sy=-42+by;
-  // weed and rag down the back
-  rzPart(()=>rzPoly([[sx-9,sy-1],[sx+2,sy-3],[hx+3,hy+4],[hx-3-c*2,hy+15],[hx-6-c*2,hy+10],[hx-10-c*3,hy+17],[hx-11,hy+4]],(x,y)=>(x+y*.3|0)%7<2?10:x<sx-5?10:11));
-  // the far arm braces the door
-  if(!D||!p.up){const h=air?[sx+14,sy-8]:[sx+15,sy+18+(bash?-14:0)],k=rzIK(sx+4,sy+4,h[0],h[1],12,12,1);rzPart(()=>{rzLimb(sx+4,sy+4,4,k[0],k[1],3.6,[2,2,3,3]);rzLimb(k[0],k[1],3.6,k[2],k[3],3.4,[2,2,3,3])});rzPart(()=>rzBlob(k[2],k[3],4,4,0,[2,3,4,4]))}
-  rzLeg(hx-3,hy,fF[0],fF[1],11,11,4.4,RZM.steel,RZM.iron,1);rzLeg(hx+3,hy,fN[0],fN[1],11,11,4.8,RZM.steel,RZM.iron,0);
-  // mail skirt, breast and back
-  rzPart(()=>{rzPoly([[hx-8,hy-4],[hx+9,hy-4],[hx+10,hy+7],[hx+4,hy+5],[hx+1,hy+8],[hx-5,hy+5],[hx-9,hy+8]],(x,y)=>(x+y)%4===0?2:x>hx+3?4:3)});
-  rzPart(()=>{rzLimb(hx,hy-3,8.6,sx,sy+4,10.5,RZM.steel,1)});
-  rzPart(()=>{rzr(hx-8,hy-5,17,3,33);rzr(hx-1,hy-6,4,5,30);rzBarn(sx-8,sy+8);rzBarn(sx-10,sy+4);rzWeed(sx-9,sy+9,14,p.b+(p.f||0),2)},0);
-  // the great helm: a flat-topped bucket, a cross of light in it
-  const X=sx+1+(wind?-1:0)+(bash?2:0),Y=sy-13;
-  rzPart(()=>{rzPoly([[X-7,Y+9],[X-7,Y-6],[X-5,Y-8],[X+6,Y-8],[X+8,Y-5],[X+8,Y+7],[X+3,Y+10]],(x,y)=>x>X+5?5:x>X?4:x>X-4?3:2)});
-  rzPart(()=>{rzr(X-6,Y-8,13,2,5);rzr(X-7,Y+4,6,1,2);rzr(X-6,Y+7,4,2,30);rzp(X-4,Y-4,2);rzp(X-4,Y+1,2);rzPoly([[X-2,Y-6],[X+8,Y-6],[X+9,Y+4],[X+5,Y+11],[X,Y+9],[X-3,Y+2]],1)},0);moMask(X+4,Y+1,.86,fl);
-  rzPart(()=>{rzr(X-6,Y-9,14,3,4);rzr(X-6,Y-9,14,1,5);rzp(X-4,Y-8,31);rzp(X+5,Y-8,31)});
+// Pavise: the doorkeeper. Bent under its own shoulders, keys at its belt, and the door it was told to hold. d = cracks (3: no door), up = the door is held square
+RZA.pavise=p=>{const S=MOI.stone,D=MOI.dark,N=[D[1],D[2],S[1],S[2]],F=[D[0],D[1],D[2],D[3]],w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-Math.abs(s)*1.2:p.b*.5,air=p.a==='air',fl=p.a==='flinch',wind=p.a==='wind',bash=p.a==='bash',Do=p.d<3,ln=(w?2:0)+(wind?-5:0)+(bash?7:0)-(fl?3:0),z=Math.sin(p.b*1.2+(p.f||0))*1.4;
+  let fN=w?[0+c*7,-Math.max(0,-s)*4]:[1,0],fF=w?[-9-c*7,-Math.max(0,s)*4]:[-16,0];if(wind){fN=[0,0];fF=[-18,0]}if(bash){fN=[10,0];fF=[-16,0]}if(air){const q=p.i*1.57;fN=[2+Math.cos(q)*6,-4];fF=[-12+Math.sin(q)*6,-3]}
+  const hx=-10+ln*.5,hy=-21+by,sx=-9+ln,sy=-42+by,X=sx+7+(wind?-1:0)+(bash?2:0),Y=sy-9+(fl?-2:0);
+  // rag down its back
+  rzPart(()=>rzPoly([[sx-13,sy+4],[sx-3,sy+2],[hx,hy+4],[hx-5-c*2+z*.4,hy+15],[hx-8-c*2,hy+9],[hx-12-c*3+z,hy+17],[hx-13,hy+3]],(x,y)=>x<sx-9?D[0]:D[1]));
+  // the far arm, reaching round to the back of the door
+  if(!Do||!p.up){const h=air?[sx+18,sy-6]:[sx+19,sy+19+(bash?-14:0)],k=rzIK(sx+6,sy+5,h[0],h[1],13,13,1);rzPart(()=>moBone(sx+6,sy+5,4.4,k[0],k[1],3.8,F,2));rzPart(()=>moBone(k[0],k[1],3.8,k[2],k[3],3.4,F,2));rzPart(()=>rzBlob(k[2],k[3],4.2,4,0,F))}
+  const leg=(x,f,M)=>{const k=rzIK(x,hy,f[0],f[1]-5,11.5,11,-1);rzPart(()=>moBone(x,hy,6,k[0],k[1],5,M,2));rzPart(()=>moBone(k[0],k[1],5,k[2],k[3],4.2,M,2));rzPart(()=>{rzBlob(k[0]+1,k[1],5,4.6,0,M);rzp(k[0]+2,k[1]-1,M[3])});rzPart(()=>rzPoly([[f[0]-5,f[1]],[f[0]-5,f[1]-6],[f[0]+2,f[1]-7],[f[0]+8,f[1]-4],[f[0]+10,f[1]]],(a,b)=>b<f[1]-5?M[3]:b<f[1]-2?M[2]:M[1]))};
+  leg(hx-3,fF,F);leg(hx+4,fN,N);
+  // an apron of leather, split
+  rzPart(()=>rzPoly([[hx-8,hy-5],[hx+10,hy-5],[hx+12+c,hy+9],[hx+6+c,hy+13],[hx+3,hy+8],[hx-1-c,hy+13],[hx-8-c,hy+10]],(x,y)=>x>hx+7?S[0]:x>hx+3?D[3]:x>hx-3?D[2]:D[1]));
+  // the trunk: plates lapped one over the next, up into the hump
+  rzPart(()=>{rzLimb(hx,hy-3,9.6,sx,sy+6,12.6,[D[1],D[2],S[0],S[1]],1);for(let i=0;i<3;i++)for(let x=-12;x<=12;x++){const y=hy-7-i*6+Math.abs(x)*.22;rzp(hx+x+ln*.12*i,y,D[0]);rzp(hx+x+ln*.12*i,y+1,x>-4?S[1]:S[0])}});
+  rzPart(()=>{rzBlob(sx-4,sy-1,15,11,-.12,[D[1],D[2],S[0],S[1]]);for(const o of[-9,-3,3])for(let a=-1.5;a<.9;a+=.07)rzp(sx-4+o+Math.sin(a)*4,sy-1-Math.cos(a)*(11-Math.abs(o+3)*.35)+a*3.4,D[1])});
+  // the ring of keys
+  rzPart(()=>{rzr(hx-9,hy-7,20,3,D[0]);rzr(hx+1,hy-8,4,5,S[2]);rzp(hx+2,hy-6,D[0])},0);
+  rzPart(()=>{const kx=hx-6,ky=hy+1;for(let a=0;a<6.28;a+=.22)rzp(kx+Math.cos(a)*4.2,ky+Math.sin(a)*4.2,a>3?S[2]:S[3]);for(const[a,n]of[[-3,8],[0,10],[3,7]]){const x=kx+a+z*.5;rzLine(kx+a*.8,ky+4,x,ky+4+n,S[2]);rzr(x,ky+2+n,3,1,S[3]);rzr(x,ky+4+n,2,1,S[3])}});
+  // the head hangs forward out of the hump, under an iron collar
+  rzPart(()=>rzLimb(sx+2,sy+1,5,X-4,Y+2,4.6,D));rzPart(()=>{rzBlob(X-4,Y-2,8,9.6,.15,D);for(let a=2.3;a<4.4;a+=.08)rzp(X-4+Math.cos(a)*7,Y-2+Math.sin(a)*8,S[0])});
+  moMask(X,Y,.98,fl);
+  rzPart(()=>{rzPoly([[sx-6,sy+4],[sx-4,sy-4],[X-7,Y+3],[X-3,Y+9],[X+3,Y+13],[X+4,Y+17],[sx+4,sy+8]],(x,y)=>y<sy-1?S[1]:x>X-1?S[1]:S[0]);rzp(X,Y+14,S[3]);rzp(X-5,Y+9,S[3])});
   // near arm: behind the door when it's up, a fist when there isn't one
-  const lift=D?(wind?-3:bash?-5:w?-3:0):0,dx=(p.up?11:9)+ln+(bash?9:0)+(wind?-2:0),sh=p.up?(wind?-.14:bash?.2:w?.05:0):(air?-.55:.42),dy=p.up?by*.4+lift:(air?-10:3);
-  if(D){// the door stands dx ahead, sheared by sh
-    const q=[dx-10+sh*24,-24+dy],k=rzIK(sx-4,sy+5,q[0],q[1],12,12,1);rzPart(()=>rzLimb(sx-4,sy+5,4.8,k[0],k[1],4.2,RZM.steel));rzPart(()=>rzLimb(k[0],k[1],4.2,q[0]+2,q[1],3.8,RZM.steel));
-    rzPart(()=>rzDoor(dx+(air?-6:0),dy,sh,p.d,p.b+(p.f||0)));rzPart(()=>rzBlob(dx-13+sh*26,-26+dy,3.2,4,0,RZM.iron))}
-  else{const h=wind?[sx-9,sy-12]:bash?[sx+25,sy+6]:air?[sx-10,sy-14]:[sx+9-c*5,sy+23],k=rzIK(sx-3,sy+4,h[0],h[1],13,13,wind||air?-1:1);rzPart(()=>rzLimb(sx-3,sy+4,5,k[0],k[1],4.4,RZM.steel));rzPart(()=>rzLimb(k[0],k[1],4.4,k[2],k[3],4,RZM.steel));rzPart(()=>rzBlob(k[2],k[3],5,4.6,0,RZM.iron));
-    rzPart(()=>{rzr(k[2]-3,k[3]-9,3,8,20);rzr(k[2]-3,k[3]-9,1,8,18);rzp(k[2]-1,k[3]-10,21)},0)}// a splinter of it still strapped on
-  rzPart(()=>{rzBlob(sx-4,sy+2,7.5,6.5,.15,RZM.steel);rzLine(sx-10,sy+4,sx+2,sy+5,2);rzr(sx-6,sy-2,2,2,5)});rzPart(()=>{rzBarn(sx-7,sy-3)},0)};
+  const lift=Do?(wind?-3:bash?-5:w?-3:0):0,dx=(p.up?13:10)+ln+(bash?9:0)+(wind?-2:0),sh=p.up?(wind?-.14:bash?.2:w?.05:0):(air?-.55:.42),dy=p.up?by*.4+lift:(air?-10:3);
+  const arm=(h,l,e)=>{const k=rzIK(sx-6,sy+6,h[0],h[1],l,l,e);rzPart(()=>moBone(sx-6,sy+6,5.6,k[0],k[1],4.8,N,2));rzPart(()=>moBone(k[0],k[1],4.8,k[2],k[3],4,N,3));rzPart(()=>rzBlob(k[0],k[1],4.8,4.4,0,N));return k};
+  if(Do){const q=[dx-11+sh*24,-22+dy];arm(q,13,1);rzPart(()=>rzDoor(dx+(air?-6:0),dy,sh,p.d,p.b+(p.f||0)));
+    rzPart(()=>{for(const o of[-3,-1,1,3])rzLimb(dx-15+sh*24,-23+dy+o*1.5,1.6,dx-10+sh*24,-23.4+dy+o*1.6,1.3,[S[0],S[1],S[2],S[3]],1)})}
+  else{const h=wind?[sx-9,sy-12]:bash?[sx+27,sy+6]:air?[sx-10,sy-14]:[sx+9-c*5,sy+25],k=arm(h,14,wind||air?-1:1);rzPart(()=>rzBlob(k[2],k[3],5.4,5,0,[S[0],S[1],S[2],S[3]]));
+    rzPart(()=>{const O=MOI.oak;rzr(k[2]-3,k[3]-10,3,9,O[2]);rzr(k[2]-3,k[3]-10,1,9,O[0]);rzp(k[2]-1,k[3]-11,O[3])},0)}// a splinter of it still strapped on
+  // the shoulder: a bracket of iron, bolted
+  rzPart(()=>{rzPoly([[sx-14,sy+9],[sx-14,sy+2],[sx-10,sy-3],[sx-3,sy-4],[sx+2,sy+1],[sx+2,sy+8],[sx-6,sy+11]],(x,y)=>y<sy-1?S[3]:y>sy+7?D[3]:x>sx-2?S[1]:x<sx-11?S[0]:S[1]);rzp(sx-11,sy+2,S[3]);rzp(sx-1,sy+3,S[3]);rzp(sx-6,sy+7,D[0]);rzLine(sx-12,sy+6,sx,sy+6,S[0])})};
 // a pointed church door, 23 wide and 57 tall, foot at (x,y): planks, straps, a barred squint with the light coming through
-function rzDoor(X,Y,sh,d,sway){const HH=57,hw=y=>{const t=HH+y;if(t>=17)return 11.5;const R=17.8;return Math.max(0,Math.sqrt(Math.max(0,R*R-(17-t)*(17-t)))-(R-11.5))};
+function rzDoor(X,Y,sh,d,sway){const O=MOI.oak,S=MOI.stone,DK=MOI.dark,HH=57,hw=y=>{const t=HH+y;if(t>=17)return 11.5;const R=17.8;return Math.max(0,Math.sqrt(Math.max(0,R*R-(17-t)*(17-t)))-(R-11.5))};
   const chunk=(u,v)=>d>=2&&v<-30+(u<4?(4-u)*2.6:0)+((u*7|0)%3)*1.4&&u>-1+((v*3|0)%2)&&v<-28;// what the second hit takes off
   for(let v=-HH;v<=0;v++){const h=hw(v),o=Math.round(-v*sh);if(h<=0)continue;for(let u=-Math.ceil(h)-3;u<=h;u++){const x=X+u+o,y=Y+v;if(chunk(u,v))continue;
-      if(u<-h){if(u>=-h-3)rzp(x,y,v%9===0?1:18);continue}// its thickness
-      const rim=u<-h+2||u>h-2||v<-HH+3&&0,pl=Math.floor((u+12)/6),j=(u+12)%6===0;let c=j?18:[20,19,20,21][pl&3];if(!j&&(u+12)%6===1)c=Math.min(21,c+1);if(v>-7)c=j?18:19;if(v>-3)c=27;if(rim)c=u>0?24:23;rzp(x,y,c)}}
+      if(u<-h){if(u>=-h-3)rzp(x,y,v%9===0?1:O[0]);continue}// its thickness
+      const rim=u<-h+2||u>h-2,pl=Math.floor((u+12)/6),j=(u+12)%6===0,g=v2h(pl*5+1,Math.floor(v/7)+40);let c=j?1:[O[2],O[1],O[2],O[3]][pl&3];if(!j&&(u+12)%6===1)c=O[3];else if(!j&&g>.7&&(u+12)%6===3)c=O[1];if(v>-7&&!j)c=O[1];if(v>-3)c=DK[2];if(rim)c=u>0?S[2]:S[1];rzp(x,y,c)}}
   const at=(u,v)=>[X+u+Math.round(-v*sh),Y+v],put=(u,v,W,H,c)=>{for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(!chunk(u+i,v+j)){const a=at(u+i,v+j);rzp(a[0],a[1],c)}};
-  for(const v of[-40,-14]){put(-11,v-1,23,1,1);put(-11,v,23,1,25);put(-11,v+1,23,2,23);put(-11,v+3,23,1,1);for(const u of[-9,-3,3,8])put(u,v,2,2,31)}
-  put(-4,-33,9,10,1);put(-3,-32,7,8,34);put(-3,-30,7,3,35);put(-1,-29,3,2,37);for(const u of[-3,0,3])put(u,-32,1,8,1);// the squint
-  put(-1,-20,4,1,25);put(-2,-19,1,3,24);put(3,-19,1,3,23);put(-1,-16,4,1,23);
-  const B=(u,v)=>{const a=at(u,v);rzBarn(a[0],a[1])};B(-10,-6);B(-7,-4);B(5,-5);B(7,-8);if(d<2)B(6,-46);
-  {const a=at(-9,-41);rzWeed(a[0],a[1],16,sway,2);if(d<2){const b=at(4,-50);rzWeed(b[0],b[1],10,1+sway,2)}}
+  for(const v of[-41,-13]){put(-11,v-1,23,1,1);put(-11,v,23,1,S[3]);put(-11,v+1,23,2,S[1]);put(-11,v+3,23,1,1);for(const u of[-8,-2,4,9])put(u,v,1,2,S[3])}
+  for(const[u,v,q]of[[-6,-45,1],[6,-45,-1],[-6,-8,1],[6,-8,-1]]){put(u,v,1,3,S[2]);put(u+q,v-1,2,1,S[2])}// the hinges, curled
+  put(-5,-34,11,12,1);put(-4,-33,9,10,S[1]);put(-3,-32,7,8,34);put(-3,-30,7,4,35);put(-1,-29,3,2,37);for(const u of[-3,0,3])put(u,-32,1,8,1);put(-3,-28,7,1,1);// the squint
+  put(-1,-20,5,1,S[3]);put(-2,-19,1,4,S[2]);put(3,-19,1,4,S[1]);put(-1,-15,4,1,S[2]);put(0,-21,2,2,S[3]);// the ring
   // cracks run only where there's still wood
-  const crack=(a,b)=>{const n=Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])));for(let i=0;i<=n;i++){const x=Math.round(a[0]+(b[0]-a[0])*i/n),y=Math.round(a[1]+(b[1]-a[1])*i/n),o=(y+RZQ.OY)*RZQ.W+x+RZQ.OX;if(RZL[o]){RZL[o]=1;if(RZL[o+1])RZL[o+1]=1;if(RZL[o-1])RZL[o-1]=21}}};
+  const crack=(a,b)=>{const n=Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])));for(let i=0;i<=n;i++){const x=Math.round(a[0]+(b[0]-a[0])*i/n),y=Math.round(a[1]+(b[1]-a[1])*i/n),o=(y+RZQ.OY)*RZQ.W+x+RZQ.OX;if(RZL[o]){RZL[o]=1;if(RZL[o+1])RZL[o+1]=1;if(RZL[o-1])RZL[o-1]=O[3]}}};
   if(d>=1){const Z=[[9,-47],[3,-41],[6,-36],[-2,-24],[1,-20],[-6,-9]];for(let i=0;i+1<Z.length;i++){const a=at(...Z[i]),b=at(...Z[i+1]);crack(a,b)}}
   if(d>=2){const Z=[[-10,-30],[-4,-25],[-7,-19],[3,-11],[1,-6],[7,-1]];for(let i=0;i+1<Z.length;i++){const a=at(...Z[i]),b=at(...Z[i+1]);crack(a,b)}}}
 
-// Thurifer: a starved figure under a wide ragged cope, head bowed in a deep hood, one bare arm out on the chain. The censer is drawn live (risenCenserAt)
-const RZHAND={thurifer:p=>{const w=p.f!=null,by=w?-Math.abs(Math.sin(p.f))*2:p.b*.7;return p.a==='air'?[10,-56]:p.a==='flinch'?[8,-48]:p.a==='run'?[9,-61+by]:[18+(w?2:0),-41+by]}};
-RZA.thurifer=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-Math.abs(s)*2:p.b*.7,run=p.a==='run',air=p.a==='air',fl=p.a==='flinch',L=run?6:w?2:0,k=(run?6:w?2:0)+(air?3:0);
-  let fN=w?[2+c*12,-Math.max(0,-s)*7]:[4,0],fF=w?[-4-c*12,-Math.max(0,s)*7]:[-5,0];if(air){fN=p.i%2?[9,-6]:[3,-2];fF=p.i%2?[-9,-3]:[-8,-9]}
-  const hx=-1,hy=-19+by,sx=L-(fl?4:0),sy=-37+by,q=Math.sin((p.f||0)*1+p.b)*1.5;
-  rzLeg(hx-2,hy,fF[0],fF[1],9,9.5,2.4,RZM.flesh,[6,6,7,7],1);
+// Thurifer: the incense-bearer. All bone under a wide ragged cope, bowed, one arm out on the chain. The censer is drawn live (risenCenserAt)
+const RZHAND={thurifer:p=>{const w=p.f!=null,by=w?-Math.abs(Math.sin(p.f))*2:p.b*.7;return p.a==='air'?[10,-56]:p.a==='flinch'?[8,-48]:p.a==='run'?[9,-63+by]:[20+(w?2:0),-42+by]}};
+RZA.thurifer=p=>{const S=MOI.stone,D=MOI.dark,Li=MOI.linen,N=[D[1],D[2],S[1],S[2]],F=[D[0],D[1],D[2],D[3]],w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-Math.abs(s)*2:p.b*.7,run=p.a==='run',air=p.a==='air',fl=p.a==='flinch',L=run?6:w?2:0,k=(run?7:w?2:0)+(air?3:0);
+  let fN=w?[2+c*12,-Math.max(0,-s)*7]:[5,0],fF=w?[-4-c*12,-Math.max(0,s)*7]:[-6,0];if(air){fN=p.i%2?[9,-6]:[3,-2];fF=p.i%2?[-9,-3]:[-8,-9]}
+  const hx=-1,hy=-20+by,sx=L-(fl?4:0),sy=-39+by,q=Math.sin((p.f||0)*1+p.b)*1.6;
+  rzShin(hx-2,hy,fF[0],fF[1],9.5,9.5,2.1,F);
   // the lining and the far fall of the cope
-  rzPart(()=>rzPoly([[sx-2,sy-2],[sx+8,sy+4],[sx+10,sy+18],[sx+5,sy+24],[sx-2,sy+21],[sx-9-k,sy+26],[sx-13-k,sy+17]],(x,y)=>x>sx+3?11:10));
-  rzLeg(hx+2,hy,fN[0],fN[1],9,9.5,2.8,[6,6,7,8],[6,6,7,8],0);
-  // a gown under it, to the shins
-  rzPart(()=>rzPoly([[sx-6,sy+6],[sx+7,sy+4],[hx+9+c*3,hy+6],[hx+9+c*4,-6-Math.max(0,s)*3],[hx+5+c*3,-9],[hx+2+c,-5],[hx-2-c*2,-8],[hx-5-c*4,-5-Math.max(0,-s)*3],[hx-8-c*3,-9],[hx-8,hy]],(x,y)=>x>hx+6?13:x>hx+1?12:x>hx-4?11:10));
-  // the cope: a bell of rotten linen, open at the front, a dark orphrey down its edge
-  rzPart(()=>rzPoly([[sx-5,sy-5],[sx+4,sy-5],[sx+6,sy+2],[sx+3-q*.3,sy+13],[sx+2-q,sy+24],[sx-1-q,sy+20],[sx-4-k*.5-q,sy+28],[sx-8-k*.8-q,sy+22],[sx-12-k*1.4-q,sy+29],[sx-16-k*1.7-q,sy+21],[sx-13-k,sy+8],[sx-9,sy-2]],(x,y)=>{const u=x-sx+(y-sy)*(.12+k*.035);return u>3.4?11:u>1.4?13:u>-3?17:u>-8?16:u>-9.5?14:u>-13?15:14}));
-  rzPart(()=>{rzWeed(sx-9-k*.5,sy+6,12,p.b+(p.f||0),2);rzr(sx-4,sy-5,8,2,33);rzr(sx+1,sy-5,3,4,31)},0);
-  // the hood, bowed: a peak over two coals, no face
-  const X=sx+4+(run?2:0),Y=sy-9+(fl?-3:0)+(run?1:0);
-  rzPart(()=>rzPoly([[X-8,Y+7],[X-10,Y],[X-7,Y-7],[X-1,Y-10],[X+4,Y-8],[X+8,Y-2],[X+8,Y+3],[X+4,Y+8],[X-1,Y+9]],(x,y)=>{const u=x-X+(y-Y)*.2;return y<Y-5&&u>-5?17:u>3?17:u>-4?16:u>-7?15:14}));
-  rzPart(()=>rzPoly([[X-1,Y-5],[X+6,Y-4],[X+8,Y+3],[X+6,Y+9],[X+1,Y+9],[X-3,Y+3]],1),0);moMask(X+2.6,Y+2.4,.74,fl);
-  rzPart(()=>rzPoly([[X-7,Y-6],[X-1,Y-10],[X+4,Y-8],[X+8,Y-2],[X+5,Y-4],[X,Y-5],[X-4,Y-1]],(x,y)=>x>X?17:16));
-  // the arm on the chain, bare to the shoulder, all bone and rope
-  const h=RZHAND.thurifer(p),e=rzIK(sx+3,sy+1,h[0],h[1],run?14:10,run?14:10,run?-1:1);rzPart(()=>{rzLimb(sx+3,sy+1,3,e[0],e[1],2.5,RZM.flesh);rzLimb(e[0],e[1],2.5,e[2],e[3],2,RZM.flesh)});rzPart(()=>rzBlob(e[2],e[3],3,3,0,RZM.flesh));
-  rzPart(()=>rzPoly([[sx-4,sy-3],[sx+3,sy-4],[sx+4+(e[0]-sx)*.45,sy-1+(e[1]-sy)*.5],[sx+4+(e[0]-sx)*.35,sy+6+(e[1]-sy)*.4],[sx+1,sy+9],[sx-3,sy+5]],(x,y)=>y<sy+1?17:16))};
+  rzPart(()=>rzPoly([[sx-2,sy-2],[sx+8,sy+3],[sx+11,sy+15],[sx+8,sy+24],[sx+5,sy+18],[sx,sy+25],[sx-9-k,sy+28],[sx-14-k,sy+17]],(x,y)=>x>sx+7?S[0]:D[1]));
+  // ribs, bare at the front where it hangs open, and the spine under them
+  rzPart(()=>{rzLimb(hx,hy,3.4,sx+1,sy+4,6,[D[0],D[1],D[2],D[3]],1);for(let i=0;i<4;i++){const y=sy+4+i*3.6,x=sx+1-(sx+1-hx)*(i/5);for(let a=0;a<=6-i*.7;a++)rzp(x+a,y+a*a*.09,a>3?S[2]:S[1])}});
+  rzShin(hx+2,hy,fN[0],fN[1],9.5,9.5,2.5,N);
+  // a cloth about its hips
+  rzPart(()=>rzPoly([[hx-7,hy-3],[hx+7,hy-4],[hx+9+c*3,-9-Math.max(0,s)*3],[hx+6+c*2,-13],[hx+3+c,-7],[hx-1-c,-12],[hx-4-c*3,-6],[hx-8-c*2,-12]],(x,y)=>x>hx+5?S[0]:x>hx+1?D[3]:x>hx-3?D[2]:D[1]));
+  rzPart(()=>{rzr(hx-6,hy-4,13,2,S[2]);rzLine(hx+4,hy-2,hx+5+c,hy+9,S[2]);rzr(hx+4+c,hy+9,3,3,S[3])},0);
+  // the cope: a bell of rotten linen, its edge banded, its hem in ribbons
+  rzPart(()=>rzPoly([[sx-6,sy-4],[sx+3,sy-5],[sx+6,sy+1],[sx+3-q*.3,sy+12],[sx+2-q,sy+25],[sx-1-q,sy+19],[sx-4-k*.5-q,sy+30],[sx-7-k*.7-q,sy+22],[sx-10-k*1.1-q,sy+32],[sx-13-k*1.4-q,sy+23],[sx-18-k*1.8-q*1.4,sy+29],[sx-17-k*1.4-q,sy+17],[sx-13-k*.6,sy+6],[sx-10,sy-2]],(x,y)=>{const u=x-sx+(y-sy)*(.12+k*.035),f=(u+20+(y-sy)*.05)%5;return u>3.6?D[2]:u>1.2?((Math.round(y)+60)%5===0?D[1]:S[1]):f<1&&y>sy+5?Li[0]:u>-3?Li[3]:u>-8?Li[2]:u>-13?Li[1]:Li[0]}));
+  // the hood, bowed: a peak of the same cloth
+  const X=sx+6+(run?2:0),Y=sy-9+(fl?-3:0)+(run?1:0);
+  rzPart(()=>rzPoly([[X-10,Y+9],[X-13,Y+2],[X-12,Y-5],[X-7,Y-10.6],[X,Y-12.4],[X+5,Y-10],[X+7,Y-3],[X+6,Y+6],[X+1,Y+11],[X-5,Y+11]],(x,y)=>{const u=x-X+(y-Y)*.2;return y<Y-7&&u>-7?Li[3]:u>-3?D[1]:u>-7?Li[2]:u>-10?Li[1]:Li[0]}));
+  moMask(X+1,Y+1.4,.84,fl);
+  rzPart(()=>rzPoly([[X-8,Y-7],[X-4,Y-11.6],[X,Y-12.4],[X+5,Y-10],[X+8,Y-5],[X+4,Y-8.4],[X-1,Y-9],[X-5,Y-5],[X-6,Y+3],[X-8,Y+9],[X-10,Y+3]],(x,y)=>x>X+2?Li[3]:y<Y-7?Li[3]:Li[2]));
+  // the arm on the chain, bone to the shoulder
+  const h=RZHAND.thurifer(p),l=run?14:11.5,e=rzIK(sx+2,sy+2,h[0],h[1],l,l,run?-1:1);rzPart(()=>moBone(sx+2,sy+2,2.7,e[0],e[1],2.2,N,3));rzPart(()=>moBone(e[0],e[1],2.2,e[2],e[3],1.8,N,3));rzPart(()=>rzBlob(e[0],e[1],2.4,2.4,0,N));
+  rzPart(()=>{for(const o of[-1.6,0,1.6])rzLimb(e[2]-1.4,e[3]+o,1.3,e[2]+1.8,e[3]+o*.9,1,[S[1],S[2],S[3],MOI.mask[3]],1)});
+  // the cope falls over the top of it
+  rzPart(()=>rzPoly([[sx-6,sy-2],[sx,sy-5],[sx+4,sy-3],[sx+3+(e[0]-sx)*.5,sy+(e[1]-sy)*.5-2],[sx+4+(e[0]-sx)*.36,sy+7+(e[1]-sy)*.4],[sx+1,sy+11],[sx-3,sy+7]],(x,y)=>y<sy?Li[3]:x>sx+3?Li[2]:x>sx-2?Li[3]:Li[2]))};
 
 // Prior: a third again as tall, robed to the ground, a broken iron ring standing behind the skull. The hand-cannon is laid over (RZA.cannon)
 RZA.prior=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-Math.abs(s)*1.4:p.b*.7,air=p.a==='air',fl=p.a==='flinch',ln=fl?-4:w?1.5:0,sx=ln,sy=-52+by,X=sx+2,Y=-64+by,q=w?c*2:p.b*.8;
@@ -10029,8 +10056,8 @@ RZA.cannon=p=>{const C=Math.cos(p.a),Z=Math.sin(p.a),at=(u,v)=>[4+C*u-Z*v,-36+Z*
 
 /* ---- baking ---- a finished pose becomes: the body with its outline, and the outline's lit edges as masks for the rim light */
 const RZF=new Map();
-function rzBake(kind,p){const q=RZQ.big[kind];if(!q)return rzBake1(kind,p);const k={W:RZQ.W,H:RZQ.H,OX:RZQ.OX,OY:RZQ.OY};Object.assign(RZQ,q);try{return rzBake1(kind,p)}finally{Object.assign(RZQ,k)}}
-function rzBake1(kind,p){const W=RZQ.W,H=RZQ.H;if(!RZRGB)rzPal();RZB=new Uint8Array(W*H);RZA[kind](p);const B=RZB,o=new Uint8Array(W*H);RZL=RZB=null;B.fill(0,(RZQ.OY+1)*W);// nothing below the soles
+function rzBake(kind,p){const q=RZQ.big[kind];if(!q)return rzBake1(kind,p);const k={W:RZQ.W,H:RZQ.H,OX:RZQ.OX,OY:RZQ.OY,low:0};Object.assign(RZQ,q);try{return rzBake1(kind,p)}finally{Object.assign(RZQ,k)}}
+function rzBake1(kind,p){const W=RZQ.W,H=RZQ.H;if(!RZRGB)rzPal();RZB=new Uint8Array(W*H);RZA[kind](p);const B=RZB,o=new Uint8Array(W*H);RZL=RZB=null;B.fill(0,(RZQ.OY+1+(RZQ.low||0))*W);// nothing below the soles, unless a hand has to reach down for the ground (low)
 
   let x0=W,y0=H,x1=0,y1=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!B[i]&&(B[i-1]||B[i+1]||B[i-W]||B[i+W]))o[i]=1;if(B[i]||o[i]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
   const w=x1-x0+1,h=y1-y0+1,out=()=>{const c=mk(w,h),g=c.getContext('2d');return{c,g,d:g.createImageData(w,h)}},b=out(),l=out(),r=out(),set=(L,x,y,c,a=255)=>{const j=((y-y0)*w+x-x0)*4;L.d.data[j]=c[0];L.d.data[j+1]=c[1];L.d.data[j+2]=c[2];L.d.data[j+3]=a},WH=[255,255,255];
@@ -10048,7 +10075,7 @@ function rzFrame(kind,p){const k=kind+JSON.stringify(p);let f=RZF.get(k);if(!f)R
 /* ==== 5. drawing ==== */
 const RZV=new WeakMap(),RZT=new Map();let RZG=[],RZGLOW=null;
 function risenOn(t){return !S.train&&!!t.risen&&!t.warden&&!!RZA[t.gk]}
-const RZTOP={pontifex:29,peon:23,acolyte:31,pavise:36,thurifer:33,prior:46,mosaic:43,tessera:34,penitent:25,chorister:47};// how tall each one looks, in world px, for the tags
+const RZTOP={pontifex:29,peon:23,acolyte:31,pavise:36,thurifer:33,prior:46,mosaic:43,tessera:34,penitent:23,chorister:47};// how tall each one looks, in world px, for the tags
 function rzGlow(){if(RZGLOW)return RZGLOW;const c=RZGLOW=mk(33,33),g=c.getContext('2d'),q=g.createRadialGradient(16.5,16.5,0,16.5,16.5,16);q.addColorStop(0,'rgba(255,120,50,.42)');q.addColorStop(.3,'rgba(255,92,30,.15)');q.addColorStop(1,'rgba(255,70,20,0)');g.fillStyle=q;g.fillRect(0,0,33,33);return c}
 // a rim mask in the colour of the light that catches it (colours are rounded so few are ever needed)
 function rzTint(m,c){const q=c.map(v=>Math.min(255,(v>>5<<5)+24)),k=q.join();let M=RZT.get(m);if(!M){if(RZT.size>700)RZT.clear();RZT.set(m,M=new Map())}let o=M.get(k);if(!o){o=mk(m.width,m.height);const g=o.getContext('2d');g.drawImage(m,0,0);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${k})`;g.fillRect(0,0,o.width,o.height);M.set(k,o)}return o}
@@ -10073,7 +10100,7 @@ function rzPose(t,v){const K=t.gk,Z=rzKind(t),b=Math.round(Math.sin(time*1.7+v.p
   else if(since>=0&&since<.33&&K!=='thurifer'){P.b=0;P.a=K==='pavise'?'bash':'claw';if(K==='peon'||K==='pontifex')P.i=Math.min(2,Math.floor(since/.11))}
   else if(hit!==undefined&&time-hit>=0&&time-hit<.2){P.b=0;P.a='flinch'}
   else if(t.moving){P.b=0;P.f=Math.round((((t.anim||0)%6.2832)+6.2832)%6.2832/.7854)%8*.7854;if(rush&&K!=='pavise')P.a='run'}
-  if(Z!==K)moPose(t,v,P);else if(risenStill(t))trPose(t,v,P);
+  if(Z!==K)moPose(t,v,P);else if(risenStill(t)||K==='penitent')trPose(t,v,P);
   let over=null;if(gun&&!(P.a==='air')){const act=t===S.active,to=act?clamp(t.aim??0,-1.5,1.45):.12,k=1-Math.exp(-(FRAME_DT||.016)*(act?30:5));v.aim+=(to-v.aim)*k;over=[gun,{a:Math.round(v.aim*10)/10}]}
   return[Z,P,over]}
 function rzPut(f,x,y,LT,blast,face){ctx.drawImage(f.b,x+f.x,y+f.y);
@@ -10150,9 +10177,9 @@ const RZSIGN={penitent:['...x.x...','.x.....x.','x.......x','...xxx...','.xxxxxx
   tessera:['....x....','...xxx...','..xx.xx..','.xx...xx.','xxx.x.xxx','.xx...xx.','..xx.xx..','...xxx...','....x....'],
   prior:['..xxx.x..','.x.....x.','x......xx','x.......x','x.......x','x.......x','x.......x','.x.....x.','..xxxxx..']};
 const RZGL={};function rzGlyph(k){if(RZGL[k])return RZGL[k];const R=RZSIGN[k],c=mk(11,11),g=c.getContext('2d'),a=v2px(R,{x:'#07090f'}),b=v2px(R,{x:RISEN.col});for(const[x,y]of[[0,1],[2,1],[1,0],[1,2]])g.drawImage(a,x,y);g.drawImage(b,1,1);return RZGL[k]=c}
-function risenTag(t,s){if(!risenOn(t)||t.prior)return false;const n=Math.max(1,Math.ceil((t.gtMax||t.hp)/10)),pw=(coarse?1.9:3)*s,gp=(coarse?.7:1)*s,w=n*(pw+gp)-gp,g=(coarse?8.5:11)*s,h=(coarse?4.5:6)*s,W0=g+2.5*s+w,x=t.x-W0/2,y=t.y-RZTOP[rzKind(t)]-(coarse?1:4)-g;
+function risenTag(t,s){if(!risenOn(t)||t.prior)return false;const n0=Math.max(1,Math.ceil((t.gtMax||t.hp)/10)),n=Math.max(n0,Math.ceil(t.hp/10)),pw=(coarse?1.9:3)*s,gp=(coarse?.7:1)*s,w=n*(pw+gp)-gp,g=(coarse?8.5:11)*s,h=(coarse?4.5:6)*s,W0=g+2.5*s+w,x=t.x-W0/2,y=t.y-RZTOP[rzKind(t)]-(coarse?1:4)-g;
   ctx.fillStyle='rgba(5,7,11,.8)';ctx.fillRect(x-1.5*s,y-1*s,W0+3*s,g+2*s);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(rzGlyph(rzKind(t)),x-.5*s,y-.5*s,g+1*s,g+1*s);ctx.imageSmoothingEnabled=sm;
-  for(let i=0;i<n;i++){const u=clamp(t.hp/10-i,0,1),X=x+g+2.5*s+i*(pw+gp);ctx.fillStyle='rgba(120,60,44,.55)';ctx.fillRect(X,y+(g-h)/2,pw,h);if(u>0){ctx.fillStyle=RISEN.col;ctx.fillRect(X,y+(g-h)/2+h*(1-u),pw,h*u)}}
+  for(let i=0;i<n;i++){const u=clamp(t.hp/10-i,0,1),X=x+g+2.5*s+i*(pw+gp);ctx.fillStyle='rgba(120,60,44,.55)';ctx.fillRect(X,y+(g-h)/2,pw,h);if(u>0){ctx.fillStyle=i<n0?RISEN.col:'#eef1ff';/* sung past full (trades.js) */ctx.fillRect(X,y+(g-h)/2+h*(1-u),pw,h*u)}}
   return true}
 // END V2:risen
 
@@ -11444,21 +11471,24 @@ setTimeout(climbBtn,0);
    the Reliquary, "that way we can have shitloads of enemy types eventually")
    To add an enemy: one line in FOES. Health, damage and which fights it turns up in are read from the game itself, so they can't go stale.
      is     half a sentence, always on show      does   what it does     beat   how you deal with it
+     was    who it used to be, and it's on show once you've downed one. Hint, don't explain: never say what changed them, or that they're like us
+            (28 Dec, Jarred: "should we allude to their role and past lives? Good opportunity to put some flavour in")
      name, hp, where   only for the two that aren't in the floor lists
+     at     where its face is in the picture, 0 to 1 each way, if that isn't at the top
      hits   what one hit takes (leave it out if there isn't one number)   pose   how it stands   gun   the overlay in its hands
    You see an enemy here once you've met it in a run. What's been met lives in the run record (v2Run().foes), in this browser. */
 const FOES=[
-  {id:'peon',is:'Comes in packs and claws whoever it reaches.',does:'Runs, climbs and drops to get to you, and digs through whatever it can\u2019t climb. It can\u2019t shoot.',beat:'It\u2019s light, so any blast will throw it. Throw it in the water.',hits:()=>GT_RUSH.damage,pose:{a:'run',f:.7854}},
-  {id:'acolyte',is:'The gunner.',does:'Stands back and shoots: Mortar, Lancet or Frag. Only one of them fires each turn.',beat:'Kill it first. The others have to reach you.',gun:['gun',{a:-.2}]},
-  {id:'pavise',is:'Hides behind a church door.',does:'The door stops most of what hits it from the front, and Delvers walk behind it. Up close it shoves you off ledges.',beat:'Go over it, get behind it, or knock it off its feet. Three hard hits break the door.',hits:()=>RISEN.pavise.bash,pose:{d:0,up:1}},
-  {id:'thurifer',is:'Runs at you with a lit censer.',does:'The censer bursts when it dies, or when it gets to you.',beat:'Kill it next to other Risen. The burst hurts them too.',hits:()=>RISEN.thurifer.dmg},
-  {id:'pontifex',is:'Builds bridges.',does:'When the others can\u2019t get to you, it lays a girder so they can.',beat:'Shoot the girder out from under them, or kill it while they\u2019re still cut off.',hits:()=>RISEN.pontifex.hit},
-  {id:'chorister',is:'Sings for the others.',does:'It never attacks. While it sings, the rush goes further, wherever they are.',beat:'Kill it, or knock it off its feet and the hymn stops until you\u2019ve had another turn.',pose:{n:1,o:3}},
-  {id:'penitent',is:'Takes the blame.',does:'It never attacks. While it prays, whatever hurts a Risen near it hurts it instead.',beat:'Knock it over and it loses its place until you\u2019ve had another turn. Or hit the whole crowd: it takes all of it. It can\u2019t save anyone from the water.',pose:{s:9}},
-  {id:'prior',is:'Leads the Hunt.',does:'Fires a Lancet, and puts up a wall between you and him when you get close. While he lives, more of them climb up every second turn.',beat:'Go straight for him. The floor ends when he dies.',gun:['cannon',{a:.1}]},
-  {id:'tessera',name:'Tessera',where:'Floors 2 and 3',is:'Wears one shard of coloured glass.',does:'Shoots from its open hand. While the shard is whole, every hit on it does half.',beat:'Break the shard with the Feat of its colour. Blue is a Long shot, green goes Off the wall, purple is a blow that would throw anyone else, red is melee and gold is an Amen shell.',pose:{m:'cobalt'}},
-  {id:'mosaic',name:'The Mosaic',where:'Floor 4',is:'A rose window that walks.',does:'Shoots from its open hand, and it\u2019s very hard to move. While any glass is left in its chest, hits barely mark it.',beat:'Each pane breaks only to the Feat of its colour. Once the window is empty it can be hurt like anyone else. Down it and every starter takes one more mod.',pose:{m:'cobalt,gold,violet,ruby'}},
-  {id:'warden',is:'Waits on the last floor.',does:'Stomps a few steps, then fires its rotary gun or a volley of rockets. A red circle shows where the Toll lands after your next turn.',beat:'Shoot off both rocket pods and the rotary. After that it leaps, so keep moving. The water kills it too.'}];
+  {id:'peon',was:'Dug the drains and the crypts. The city always wanted another street, and something to put under it.',is:'Comes in packs and claws whoever it reaches.',does:'Runs, climbs and drops to get to you, and digs through whatever it can\u2019t climb. It can\u2019t shoot.',beat:'It\u2019s light, so any blast will throw it. Throw it in the water.',hits:()=>GT_RUSH.damage,pose:{a:'run',f:.7854}},
+  {id:'acolyte',was:'Lit the lamps at dusk and put them out at dawn. It still carries the pole.',is:'The gunner.',does:'Stands back and shoots: Mortar, Lancet or Frag. Only one of them fires each turn.',beat:'Kill it first. The others have to reach you.',gun:['gun',{a:-.2}]},
+  {id:'pavise',was:'Kept the door of a church. The church has gone. Nobody has said anything about the door.',is:'Hides behind a church door.',does:'The door stops most of what hits it from the front, and Delvers walk behind it. Up close it shoves you off ledges.',beat:'Go over it, get behind it, or knock it off its feet. Three hard hits break the door.',hits:()=>RISEN.pavise.bash,pose:{d:0,up:1}},
+  {id:'thurifer',was:'Walked in front of the coffins with the incense, so the street would smell of something else.',is:'Runs at you with a lit censer.',does:'The censer bursts when it dies, or when it gets to you.',beat:'Kill it next to other Risen. The burst hurts them too.',hits:()=>RISEN.thurifer.dmg},
+  {id:'pontifex',was:'Every bridge in the city was carried out there on somebody\u2019s back.',is:'Builds bridges.',does:'When the others can\u2019t get to you, it lays a girder so they can.',beat:'Shoot the girder out from under them, or kill it while they\u2019re still cut off.',hits:()=>RISEN.pontifex.hit},
+  {id:'chorister',was:'Some choirs sang for centuries without stopping. Nobody in them needed to breathe.',is:'Sings the others stronger.',does:'It never attacks. When your turn ends, every Risen inside its ring gains health, even past full. Then the ring grows.',beat:'Kill it early. Or knock it off its feet: the hymn stops until you\u2019ve had another turn, and the ring starts small again.',pose:{n:1,o:3}},
+  {id:'penitent',was:'If you could afford it, you could have somebody else be sorry for you. This one is still working through the list.',is:'Crawls at you.',does:'Shots glance off its back and keep going. A blast beside it does less than half. Once it\u2019s close it rears up and leaps.',beat:'Shoot high, so the shell comes down on its spine. Mind where the others go: a shot off its back can hit anybody, on either side.',hits:()=>TRADE.penitent.dmg,pose:{s:9},at:[.68,.52]},
+  {id:'prior',was:'For most of them it was a sentence, or a debt. He asked.',is:'Leads the Hunt.',does:'Fires a Lancet, and puts up a wall between you and him when you get close. While he lives, more of them climb up every second turn.',beat:'Go straight for him. The floor ends when he dies.',gun:['cannon',{a:.1}]},
+  {id:'tessera',was:'Carried glass from the workshops to the churches, one pane at a time. This one never got there.',name:'Tessera',where:'Floors 2 and 3',is:'Wears one shard of coloured glass.',does:'Shoots from its open hand. While the shard is whole, every hit on it does half.',beat:'Break the shard with the Feat of its colour. Blue is a Long shot, green goes Off the wall, purple is a blow that would throw anyone else, red is melee and gold is an Amen shell.',pose:{m:'cobalt'}},
+  {id:'mosaic',was:'Carried a whole window through the streets, for the people who were too ill to come and see it.',name:'The Mosaic',where:'Floor 4',is:'A rose window that walks.',does:'Shoots from its open hand, and it\u2019s very hard to move. While any glass is left in its chest, hits barely mark it.',beat:'Each pane breaks only to the Feat of its colour. Once the window is empty it can be hurt like anyone else. Down it and every starter takes one more mod.',pose:{m:'cobalt,gold,violet,ruby'}},
+  {id:'warden',was:'Rang the city up in the morning and home again at night.',is:'Waits on the last floor.',does:'Stomps a few steps, then fires its rotary gun or a volley of rockets. A red circle shows where the Toll lands after your next turn.',beat:'Shoot off both rocket pods and the rotary. After that it leaps, so keep moving. The water kills it too.'}];
 const foeName=id=>(GT_FOES[id]||FOES.find(f=>f.id===id)||{}).name||id;
 // which fights it turns up in, straight from the floor lists
 function foeWhere(id){const Q=FOES.find(f=>f.id===id);if(Q&&Q.where)return Q.where;const out=[];for(const k of['purge','hunt','tide','boss']){const F=GT_FIGHTS[k];if(!F)continue;let on=!!(F.waves&&F.waves.foes.flat().includes(id));for(let s=1;s<=GT_STAGES;s++)on=on||F.foes(s).includes(id);if(on)out.push(k==='boss'?'the last floor':F.name)}const s=out.join(', ');return s&&s[0].toUpperCase()+s.slice(1)}
@@ -11480,7 +11510,7 @@ function foeFig(id){if(FOEPIC[id])return FOEPIC[id];const F=FOES.find(f=>f.id===
   g.putImageData(d,0,0);const o=mk(x1-x0+1,y1-y0+1);o.getContext('2d').drawImage(c,-x0,-y0);return FOEPIC[id]=o}
 function foePic(id,crop,dark){const f=foeFig(id);if(!f)return document.createElement('span');const w=crop?44:f.width,h=crop?30:f.height,c=mk(w,h),g=c.getContext('2d');
   // the crop is head and shoulders: centred on whatever's at the top
-  let X=0,Y=0;if(crop){const q=f.getContext('2d').getImageData(0,0,f.width,Math.min(f.height,26)).data;let s=0,n=0;for(let i=3;i<q.length;i+=4)if(q[i]){s+=(i>>2)%f.width;n++}X=Math.round(w/2-s/Math.max(1,n));Y=3}
+  let X=0,Y=0;if(crop){const q=f.getContext('2d').getImageData(0,0,f.width,Math.min(f.height,26)).data;let s=0,n=0;for(let i=3;i<q.length;i+=4)if(q[i]){s+=(i>>2)%f.width;n++}X=Math.round(w/2-s/Math.max(1,n));Y=3;const F=FOES.find(q=>q.id===id);if(F.at){X=Math.round(w/2-f.width*F.at[0]);Y=Math.round(h/2-f.height*F.at[1])}}
   g.drawImage(f,X,Y);if(dark){g.globalCompositeOperation='source-in';g.fillStyle='#232b3a';g.fillRect(0,0,w,h)}
   c.className=crop?'foeface':'foefig';c.style.width=w*2+'px';c.style.height=h*2+'px';return c}
 /* ---- the tab ---- one row each; press one and it opens where it stands */
@@ -11490,6 +11520,7 @@ function foeShow(){const o=foeRec(),L=$('#foeL');let open=null;
     if(!r.seen){const q=document.createElement('i');q.textContent='New';b.append(q)}
     b.setAttribute('aria-expanded','false');b.addEventListener('click',()=>{const was=open===d;if(open){open.classList.remove('open');open.firstChild.setAttribute('aria-expanded','false');open.lastChild.remove();open=null}if(was)return;
       open=d;d.classList.add('open');b.setAttribute('aria-expanded','true');const x=document.createElement('div');x.className='foex';const y=document.createElement('div'),dl=document.createElement('dl');
+      if(r.n&&F.was){const w=document.createElement('p');w.className='foewas';w.textContent=F.was;y.append(w)}
       for(const[h,v]of[['What it does',F.does],['How to beat it',F.beat]]){const a=document.createElement('h4'),p=document.createElement('p');a.textContent=h;p.textContent=v;y.append(a,p)}
       for(const[h,v]of[['Health',F.id==='mosaic'?MOSW.hp:(GT_FOES[F.id]||{}).hp],['A hit takes',F.hits&&F.hits()],['Found in',foeWhere(F.id)],['You\u2019ve downed',r.n||0]]){if(v==null||v==='')continue;const q=document.createElement('div'),a=document.createElement('dt'),e=document.createElement('dd');a.textContent=h;e.textContent=v;q.append(a,e);dl.append(q)}
       y.append(dl);x.append(foePic(F.id),y);d.append(x);d.scrollIntoView({block:'nearest'});
@@ -14265,7 +14296,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=230;// bump on every release that changes the sim
+const GV=231;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -15651,18 +15682,19 @@ function mosJump(){const m=/(?:^#|&)(mosaic|tessera)\b/.exec(location.hash);if(!
    Neither carries a gun: on its turn it lifts a hand along its aim, and the shot leaves the palm (MOSHAND, read by grip.js). */
 const MOSHAND={mosaic:[26,-55,42],tessera:[9,-43,33]};// shoulder x, y and reach in art px, facing right
 const MOI={};{const add=(k,L)=>{MOI[k]=L.map((_,i)=>RZQ.pal.length+i);RZQ.pal.push(...L)};
-  add('stone',['#2b2d35','#565a64','#90939b','#cfcfcf']);add('dark',['#14161c','#2a2d36','#494d58','#747984']);add('mask',['#77757a','#aaa6a5','#d6d1cb','#f7f2ea']);RZQ.lit=RZQ.pal.length;// from here on nothing dims them
+  add('stone',['#2b2d35','#565a64','#90939b','#cfcfcf']);add('dark',['#14161c','#2a2d36','#494d58','#747984']);add('mask',['#77757a','#aaa6a5','#d6d1cb','#f7f2ea']);add('oak',['#25211d','#453e36','#6a6055','#8d8374']);add('linen',['#33323a','#5d5b63','#8a878a','#bcb8b4']);RZQ.lit=RZQ.pal.length;// from here on nothing dims them
   add('eye',['#ffffff']);
   // each colour: dead glass, lead, deep, bright, hot
-  // (the grade only lets a pixel keep its colour if it's bright and nearly pure, then burns it brighter: so pure, not pale)
-  add('cobalt',['#0a1690','#08148e','#0818d0','#1244f0','#3a78ff']);add('viridian',['#067a3c','#007c38','#00b84e','#0cd26c','#5cf0a4']);add('violet',['#460a92','#42088e','#6406ce','#8420f0','#b474ff']);
-  add('ruby',['#8c060c','#8e060a','#cc060c','#ee1c1a','#ff6250']);add('gold',['#8a4a02','#8e4600','#cc6600','#f29004','#ffc83c'])}
-RZQ.big.mosaic={W:146,H:116,OX:62,OY:110};RZQ.big.tessera={W:124,H:100,OX:54,OY:92};
+  // The grade keeps a pixel's colour only if its strongest channel is over about .8, then multiplies everything by 1.6. So: that channel at .8 or more, the
+  // others low, and nothing in between (28 Dec, Jarred: "clear and bright". The old lead was a dark blue or red that fell under the bar and came out as grit)
+  add('cobalt',['#0a1690','#08148e','#0016cc','#1446e6','#5488ff']);add('viridian',['#067a3c','#007c38','#00cc2c','#10d84e','#74f094']);add('violet',['#460a92','#42088e','#4c08d0','#6a20e8','#8c5cff']);
+  add('ruby',['#8c060c','#8e060a','#cc0408','#e81612','#ff5a48']);add('gold',['#8a4a02','#8e4600','#d86c00','#f08c00','#ffb43c'])}
+RZQ.big.mosaic={W:146,H:122,OX:62,OY:110,low:9};RZQ.big.tessera={W:124,H:100,OX:54,OY:92};
 // a limb in vertebrae
 function moBone(ax,ay,ra,bx,by,rb,M,n){const dx=bx-ax,dy=by-ay;rzLimb(ax,ay,ra-1.4,bx,by,rb-1.4,[1,1,1,M[0]]);for(let i=0;i<n;i++){const u=(i+.2)/n,v=(i+.8)/n,r=ra+(rb-ra)*(i+.5)/n;rzLimb(ax+dx*u,ay+dy*u,r,ax+dx*v,ay+dy*v,r-.3,M,1)}}
-// glass in lead: what shade is this pixel of a pane?
-function moPane(x,y,L,rim,cs=6){const gi=Math.floor(x/cs),gj=Math.floor(y/cs);let a=99,b=99,h=0,sx=0,sy=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const I=gi+i,J=gj+j,X=(I+.5+(v2h(I*7+3,J*13+5)-.5)*.75)*cs,Y=(J+.5+(v2h(J*11+1,I*5+9)-.5)*.75)*cs,d=Math.hypot(x-X,y-Y);if(d<a){b=a;a=d;h=v2h(I+31,J+17);sx=X;sy=Y}else if(d<b)b=d}
-  if(rim<1||b-a<1)return L[1];const up=(x-sx)*.5+(y-sy);return h>.62?(up<-.6?L[4]:L[3]):h>.2?(up<-1?L[3]:L[2]):L[2]}
+// glass in lead: what shade is this pixel of a pane? Big panes, black lead one pixel wide, each pane one flat tone with the light caught along its top
+function moPane(x,y,L,rim,cs=6,lead=0){const gi=Math.floor(x/cs),gj=Math.floor(y/cs);let a=99,b=99,h=0,sx=0,sy=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const I=gi+i,J=gj+j,X=(I+.5+(v2h(I*7+3,J*13+5)-.5)*.6)*cs,Y=(J+.5+(v2h(J*11+1,I*5+9)-.5)*.6)*cs,d=Math.hypot(x-X,y-Y);if(d<a){b=a;a=d;h=v2h(I+31,J+17);sx=X;sy=Y}else if(d<b)b=d}
+  if(b-a<(lead||.62))return 1;const up=(x-sx)*.4+(y-sy);return up<-cs*.24?(h>.35?L[4]:L[3]):h>.42?L[3]:L[2]}
 // the state of the glass: one entry a panel, its colour and whether it still stands
 const mosGlass=t=>(t.mos0||t.mos).map(c=>c+(t.mos.includes(c)?'':'-')).join();
 function moWindow(cx,cy,R,m){const P=m.split(','),n=P.length,whole=P.filter(c=>c.slice(-1)!=='-').length,D=MOI.dark,S=MOI.stone,A=6.28319/n;
@@ -15673,7 +15705,7 @@ function moWindow(cx,cy,R,m){const P=m.split(','),n=P.length,whole=P.filter(c=>c
   if(!whole)rzPart(()=>{rzBlob(cx+.5,cy-1,5.4,6.2,0,[34,34,35,36]);rzBlob(cx,cy-2,2.2,2.6,0,[36,36,36,37])});
   rzPart(()=>{for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const[k,e,d]=sec(x,y);if(d>R+.4)continue;const c=P[k],off=c.slice(-1)==='-',L=MOI[off?c.slice(0,-1):c];
       if(e<1.7){if(!off||!P[(k+1)%n].endsWith('-')||whole)rzp(cx+x,cy+y,e<.9?S[1]:S[0]);else if(d>R-5)rzp(cx+x,cy+y,S[0]);continue}
-      const rim=Math.min(R-d,e-1.7);if(!off){rzp(cx+x,cy+y,moPane(x+40,y+40,L,rim));continue}
+      const rim=Math.min(R-d,e-1.7);if(!off){rzp(cx+x,cy+y,moPane(x+40,y+40,L,rim,10,.5));continue}
       const j=Math.floor((Math.atan2(y,x)+4)*3.2),h=v2h(j,k+3)*4.6;if(R-d<h)rzp(cx+x,cy+y,R-d<h-1.4?L[0]:L[1])}},0);
   if(whole)rzPart(()=>{rzBlob(cx,cy,3.6,3.6,0,S);rzp(cx-1,cy-2,MOI.mask[2])})}
 // an empty hand on the stone, fingers spread
@@ -15736,9 +15768,9 @@ RZA.tessera=p=>{const w=p.f!=null,run=p.a==='run',c=w?Math.cos(p.f):0,s=w?Math.s
   // the shard
   {const off=p.m.slice(-1)==='-',C=MOI[off?p.m.slice(0,-1):p.m],gx=2+L*.75,gy=-35+by,W0=8.4,H0=12.6;
     rzPart(()=>{for(let y=-14;y<=14;y++)for(let x=-10;x<=10;x++){const e=1-Math.abs(x)/W0-Math.abs(y+(y<0?0:0))/H0*(y<0?1.12:1);if(e<-.08)continue;const rim=e*6;
-      if(!off)rzp(gx+x,gy+y,moPane(x+27,y+88,C,rim,5.2));else{const h=v2h(Math.floor((Math.atan2(y,x)+4)*2.4),5)*3.2;rzp(gx+x,gy+y,rim<h?(rim<h-1.1?C[0]:C[1]):y%4===0?S[2]:1)}}},1);
+      if(!off)rzp(gx+x,gy+y,rim<.55?C[2]:Math.abs(x)/3.1+Math.abs(y+1.5)/5<1?C[4]:y<-1.5?(x<0?C[4]:C[3]):x<0?C[3]:C[2]);else{const h=v2h(Math.floor((Math.atan2(y,x)+4)*2.4),5)*3.2;rzp(gx+x,gy+y,rim<h?(rim<h-1.1?C[0]:C[1]):y%4===0?S[2]:1)}}},1);
     if(off)rzPart(()=>{rzBlob(gx,gy-1,3.2,3.8,0,[34,34,35,36]);rzBlob(gx,gy-1.6,1.4,1.8,0,[36,36,36,37])});
-    else rzPart(()=>{rzLine(gx,gy-11,gx,gy+11,C[1]);rzp(gx+1,gy-2,C[4]);rzp(gx+1,gy-3,C[4]);rzp(gx+2,gy-2,C[4])},0)}
+    else rzPart(()=>{rzp(gx-1,gy-4,MOI.eye[0]);rzp(gx-1,gy-3,MOI.eye[0]);rzp(gx-2,gy-3,MOI.eye[0])},0)}
   // near arm and its bare shoulder
   {const k=arm(sx-9,sy+1,hN,hN[0]<0?1:-1,M);claw(k,M);rzPart(()=>rzBlob(sx-8,sy,4.8,4.2,-.3,[M[0],M[1],M[2],M[3]]))}
   // neck, skull, mask
@@ -15752,79 +15784,127 @@ function moPose(t,v,P){P.m=mosGlass(t);const act=t===S.active&&t.gk==='acolyte'&
 // BEGIN V2:trades
 /* ==== THEIR TRADES ==== (28 Dec, Jarred: the Risen were servants, and "you could continue to serve after death". claude/the-risen.md)
    Nobody down here has a weapon. They have a job, and you're in the way of it.
-     Delver     the Peon, by its right name: id 'peon', same numbers and the same rush. It digs. Cut off for good, it digs its way back
-     Penitent   takes the blame. While it prays, whatever hurts a Risen near it hurts it instead
-     Chorister  sets the pace. While it sings, the rush goes further, for all of them, wherever they are
-   The last two never attack and never take a turn. Knock either off its feet and it loses its place until you've had another turn.
-   When nobody else is left to pray for or sing to, they stop, and the floor is yours.
-   Hooks: gtDmg (trAtone), shove (trKnock), gtGunner, aiUpdate, beginTurn (risenStill), winCheck and gtWon (trRest), setup (trPlace), risenRush (trPace). Looks are further down */
-var TRADE={knock:80,              // a shove this hard breaks what they're doing
-  penitent:{hp:90,light:.55,reach:125}, // how far its prayer covers, px
-  chorister:{hp:45,light:1,pace:1.35}}; // how much longer a rush lasts while it sings
+     Delver     took over the Peon's rules, so its id is still 'peon': same numbers, same rush. Cut off for good, it digs its way back
+     Penitent   crawls at you on its hands and knees and leaps when it's near. Shots glance off its back unless they come down on it
+     Chorister  gives health to whoever is inside its ring as your turn ends, past full if it can, and then the ring grows. It never attacks
+   (first build had the Penitent taking other Risen's damage and the Chorister lengthening the rush. Jarred: "that seems annoying", "I prefer healing")
+   Hooks: risen.js (risenGuard, risenClang, risenBlast: what glances), updProjs (trBounce), the rush (gtStrikes, trLurch, trLeap, trFly), gtEvents (trHymn),
+   the event list (trHymnGo, trHymnStep), shove (trKnock), gtGunner, aiUpdate, beginTurn (risenStill), winCheck and gtWon (trRest), setup (trPlace). Looks are further down */
+var TRADE={
+  penitent:{hp:60,light:.55,
+    sp:.62,run:1.15,   // against a Delver's
+    steep:1.25,        // a shot has to be falling at least this much faster than it travels (about 51 degrees) to bite
+    keep:.72,times:3,  // speed a shell keeps off its back, and how often one shell can glance
+    glance:.6,len:420, // share of a bullet's damage after a glance, and how far it still flies
+    side:.4,           // share of a blast that isn't above it
+    lunge:80,wind:.62, // how far it can leap (px), and how long it rears up first
+    dmg:18,push:150,lift:-115},
+  chorister:{hp:45,light:1,
+    heal:12,over:20,   // health to each of them, each turn, and how far past full it can take them. It has to go past full: one of your hits usually kills, so
+                       // there's hardly ever anybody hurt to mend (measured 28 Dec: 6 HP in a whole fight). Past full, a Delver outlives a Mortar shell
+    r0:90,grow:60,max:480, // the ring: how wide it starts, what it gains a turn, and where it stops (px)
+    knock:80}};        // a shove this hard breaks the hymn, and the ring starts again
 GT_FOES.peon.name='Delver';
-Object.assign(GT_FOES,{penitent:{name:'Penitent',hp:TRADE.penitent.hp,light:TRADE.penitent.light,dmgK:.45,more:{bh:23,bw:13}},
-  chorister:{name:'Chorister',hp:TRADE.chorister.hp,light:TRADE.chorister.light,dmgK:.45,more:{bh:36,bw:1}}});
-/* who turns up now. One new trade at a time: the Chorister on floor 2, the Penitent from floor 3. On floor 4 the Mosaic is enough to be going on with.
-   On the Hunt the Penitent kneels for the Prior, who can afford one */
+Object.assign(GT_FOES,{penitent:{name:'Penitent',hp:TRADE.penitent.hp,light:TRADE.penitent.light,dmgK:.45,more:{bh:20,bw:8}},
+  chorister:{name:'Chorister',hp:TRADE.chorister.hp,light:TRADE.chorister.light,dmgK:.45,more:{bh:36,bw:1,trR:TRADE.chorister.r0}}});
+Object.assign(RISEN,{penitent:TRADE.penitent});// the rush reads sp and run from here
+/* who turns up now. One new trade at a time: the Chorister on floor 2, the Penitent from floor 3. On floor 4 the Mosaic is enough to be going on with */
 {const P=GT_FIGHTS.purge.foes,H=GT_FIGHTS.hunt.foes,T=GT_FIGHTS.tide.foes;
   GT_FIGHTS.purge.foes=st=>st===2?['peon','acolyte','pavise','chorister','peon','pontifex']:st===3?['acolyte','penitent','acolyte','peon','pontifex','thurifer']:P(st);
   GT_FIGHTS.hunt.foes=st=>st===3?['prior','peon','acolyte','penitent']:H(st);
   GT_FIGHTS.tide.foes=st=>st===3?['pontifex','acolyte','chorister','thurifer']:T(st)}
-function risenStill(o){return o.gk==='penitent'||o.gk==='chorister'}
-// at its work? One blast is one moment: a Penitent caught in it still takes everything that blast did
-function trOn(p){if(!p.alive||p.hp<=0||p.gin<1)return false;if(p.trT===time)return true;return!(p.air||p.knocked||p.skid||p.down>0||p.wet||p.stag||p.rapt||GT&&GT.myTurns<=p.trOff)}
-function trKnock(p,v){if(!GT||v<TRADE.knock||!p.alive||p.trT===time)return;const on=trOn(p);p.trT=on?time:undefined;p.trOff=GT.myTurns+1;if(on)texts.push({x:p.x,y:p.y-(p.gk==='chorister'?62:40),txt:p.gk==='chorister'?'The hymn stops':'It loses its place',life:1.7,col:BONE,small:true})}
+function risenStill(o){return o.gk==='chorister'}
 /* ---- the Penitent ---- */
-let TRAT=false;const TRFX=[];
-// who is praying for this one, if anyone. Not for glass that's still whole: that has rules of its own (mosaic.js)
-function trFor(t){if(!GT||!t.risen||t.team!==GT.foe||t.mos&&t.mos.length||t.warden||t.gk==='penitent')return null;let b=null,bd=TRADE.penitent.reach;for(const p of troopers)if(p.gk==='penitent'&&trOn(p)){const q=Math.hypot(p.x-t.x,p.y-t.y);if(q<bd){bd=q;b=p}}return b}
-function trAtone(t,d){if(TRAT||!(d>0))return d;const b=trFor(t);if(!b)return d;const k=Math.min(d,b.hp);TRAT=true;try{hurt(b,k,true)}finally{TRAT=false}
-  TRFX.push({x:t.x,y:t.y-14,p:b,t0:time});if(TRFX.length>12)TRFX.shift();trSfx('atone');return d-k}
+// down on its hands and knees? Thrown, floored, swimming or halfway up a wall, there's no back to glance off
+function trHard(t){return t.gk==='penitent'&&t.alive&&!(t.gin<1)&&!t.air&&!t.knocked&&!t.skid&&!(t.down>0)&&!t.wet&&!t.stag&&!t.gtClimb&&!t.rapt}
+const trSteep=(dx,dy)=>dy>Math.abs(dx)*TRADE.penitent.steep;
+// which way its back faces, where something touched it: half an egg, flat side down
+function trNorm(t,x,y){const a=(t.bw||0)+8,b=(t.bh||BH)+2,nx=(x-t.x)/(a*a),ny=Math.min((y-t.y-1)/(b*b),-.004),l=Math.hypot(nx,ny)||1;return[nx/l,ny/l]}
+function trGlint(t,x,y){sparks(x,y,8);trSfx('glance');shake=Math.min(8,shake+1);t.glA=time;if(!(time-t.glT<.8)){t.glT=time;const first=GT&&!GT.trSaid;if(first)GT.trSaid=1;texts.push({x:t.x,y:t.y-40,txt:first?'It glances off. Shoot high':'Glances off',life:first?2.4:1.3,col:BONE,small:true})}}
+// a shell off its back: it goes wherever that sends it, and it counts as Off the wall
+function trBounce(p,nx,ny){if(p.w.kind!=='shell'||p.w.nuke||p.w.toll||p.gl||(p.rc||0)>=TRADE.penitent.times||trSteep(p.vx,p.vy))return false;
+  const o=troopers.find(t=>t!==p.owner&&trHard(t)&&Math.abs(t.x-nx)<6+(t.bw||0)&&ny>t.y-(t.bh||BH)&&ny<t.y+1);if(!o)return false;
+  const[a,b]=trNorm(o,nx,ny),d=p.vx*a+p.vy*b,k=TRADE.penitent.keep;if(d<0){p.vx-=2*d*a;p.vy-=2*d*b}p.vx*=k;p.vy*=k;p.rc=(p.rc||0)+1;p.bw=1;p.gtSeek=null;p.x=nx;p.y=ny;
+  for(let i=0;i<44&&Math.abs(o.x-p.x)<6+(o.bw||0)&&p.y>o.y-(o.bh||BH)&&p.y<o.y+1&&!isSolid(p.x+a,p.y+b);i++){p.x+=a;p.y+=b}trGlint(o,nx,ny);return true}
+// a bullet or a beam off its back: on it goes, and it isn't fussy who it hits
+function trGlance(r,dx,dy,d){const t=r.shield,[a,b]=trNorm(t,r.x,r.y),k=dx*a+dy*b,ex=k<0?dx-2*k*a:dx,ey=k<0?dy-2*k*b:dy,Q=TRADE.penitent,q=ray(t,r.x+a*3,r.y+b*3,ex,ey,Q.len);trGlint(t,r.x,r.y);
+  tracers.push({x0:r.x,y0:r.y,x1:q.x,y1:q.y,life:.3,max:.3,col:[255,222,160],w:1.3});if(q.barrel)ignite(q.barrel);if(q.solid||q.shield)sparks(q.x,q.y,4);
+  if(q.victim){const was=BNK;BNK=1;try{hurt(q.victim,Math.max(1,Math.round(d*Q.glance)))}finally{BNK=was}knock(q.victim,ex,ey,40);sparks(q.x,q.y,5)}}
+// how much of a blast gets to it: all of one above its back, less of one beside it
+function trBlast(t,x,y){return trHard(t)&&!(y<t.y-(t.bh||BH)*.55&&Math.abs(x-t.x)<(t.bw||0)+10)?TRADE.penitent.side:1}
+// it doesn't walk, it shuffles: a pull, a stop, a pull
+const trLurch=p=>p.gk!=='penitent'?1:S.ev&&(S.ev.t%.52)<.34?1.42:.12;
+// the leap at somebody: where it lands and how high it goes, or null if there's something in the way
+function trArc(p,t){const L=TRADE.penitent.lunge,dx=t.x-p.x,dy=t.y-p.y;if(Math.abs(dx)>L||dy<-46||dy>70)return null;const s=Math.sign(dx)||p.face,x1=Math.abs(dx)<14?p.x:Math.round(t.x-s*12),ys=stands(x1,t.y-26,t.y+30).sort((a,b)=>Math.abs(a-t.y)-Math.abs(b-t.y)),y1=ys.length?ys[0]:t.y,h=9+Math.abs(dx)*.15+Math.max(0,-dy)*.25;
+  for(let i=1;i<10;i++){const u=i/10,x=p.x+(x1-p.x)*u,y=p.y+(y1-p.y)*u-h*4*u*(1-u);if(isSolid(x,y-7)||isSolid(x,y-15))return null}return{x0:p.x,y0:p.y,x1,y1,h,u:0,dur:.17+Math.hypot(x1-p.x,y1-p.y)/420}}
+function trCan(p,t){return!!t&&t.alive&&t.hp>0&&!!trArc(p,t)}
+function trLeap(e,a,p,t){const L=trArc(p,t);if(!L){e.st='next';return}a.fly=L;p.trFly=1;p.face=Math.sign(t.x-p.x)||p.face;e.st='fly';trSfx('leap');puff(p.x,p.y);for(let i=0;i<5;i++)debris(p.x,p.y-1,.5)}
+function trFly(e,a,p,t,dt){const L=a.fly,Q=TRADE.penitent;if(!p.alive||p.hp<=0){p.trFly=0;e.st='next';return}
+  L.u=Math.min(1,L.u+dt/L.dur);p.x=L.x0+(L.x1-L.x0)*L.u;p.y=L.y0+(L.y1-L.y0)*L.u-L.h*4*L.u*(1-L.u);if(L.u<1)return;
+  p.x=L.x1;p.y=L.y1;p.trFly=0;p.gtClaw=time;p.sq=.4;if(!isSolid(p.x,p.y+1))p.air=true;puff(p.x,p.y);e.vic=null;
+  if(t.alive&&Math.abs(t.x-p.x)<GT_RUSH.reach+6&&Math.abs(t.y-p.y)<30){a.hit=true;e.vic=t;hurt(t,Q.dmg);shove(t,p.face*Q.push,Q.lift);sparks(t.x,t.y-11,10);sfx('clank');shake=Math.min(12,shake+6);texts.push({x:p.x,y:p.y-46,txt:GT_FOES.penitent.name,life:1.1,col:'#ff786a',small:true})}
+  e.st='hold';e.at=0}
 /* ---- the Chorister ---- */
-function trPace(){return troopers.some(p=>p.gk==='chorister'&&p.team===GT.foe&&trOn(p))?TRADE.chorister.pace:1}
-function trRush(wave){const k=trPace();if(k<=1)return;for(const a of wave)a.run*=k;trSfx('hymn')}
-/* ---- nobody left to work for ---- */
+// singing? Off its feet, or in the water, it isn't, and it needs another of your turns to find its place again
+function trOn(p){return p.gk==='chorister'&&p.alive&&p.hp>0&&!(p.gin<1)&&!p.air&&!p.knocked&&!p.skid&&!(p.down>0)&&!p.wet&&!p.stag&&!p.rapt&&!(GT&&GT.myTurns<=p.trOff)}
+function trKnock(p,v){if(!GT||v<TRADE.chorister.knock||!p.alive)return;const on=trOn(p);p.trOff=GT.myTurns+1;p.trR=TRADE.chorister.r0;if(on)texts.push({x:p.x,y:p.y-62,txt:'The hymn stops',life:1.7,col:BONE,small:true})}
+const trFull=t=>Math.max(t.gtMax||0,(GT_FOES[t.gk]||{}).hp||0),trRoom=t=>Math.max(0,trFull(t)+TRADE.chorister.over-t.hp);
+const trIn=(c,t)=>t!==c&&t.alive&&t.hp>0&&t.team===c.team&&t.gk&&!risenStill(t)&&!(t.gin<1)&&!t.wet&&Math.hypot(t.x-c.x,t.y-c.y)<=c.trR;
+const trSingers=()=>troopers.filter(t=>t.team===GT.foe&&trOn(t));
+const trGrow=c=>{c.trR=Math.min(TRADE.chorister.max,c.trR+TRADE.chorister.grow)};
+// as your turn ends. If nobody in the ring needs it, the ring just grows and nothing holds up the game
+function trHymn(ev){const L=trSingers();if(!L.length)return;if(L.some(c=>troopers.some(t=>trIn(c,t)&&trRoom(t)>0)))ev.push('hymn');else L.forEach(trGrow)}
+function trHymnGo(){const L=trSingers();S.ev={k:'hymn',t:0,f:L[0]||null};if(L.length){banner('The hymn','It gives them strength','#dfe4f2');trSfx('hymn')}}
+function trHymnStep(e,dt){e.t+=dt;if(!e.f){S.ev=null;return}
+  if(e.t>=.6&&!e.did){e.did=1;for(const c of trSingers()){for(const t of troopers)if(trIn(c,t)){const h=Math.min(TRADE.chorister.heal,trRoom(t));if(h<=0)continue;t.hp+=h;t.trH=time;texts.push({x:t.x,y:t.y-38,txt:'+'+h,life:1.5,col:'#a0ff46'})}trGrow(c)}}
+  if(e.t>=1.5)S.ev=null}
+/* ---- nobody left to sing to ---- */
 function trRest(){if(!(S.cfg&&S.cfg.gaunt&&GT)||S.esc||GT.pend.length||gtL().type!=='purge')return;const L=troopers.filter(t=>t.alive&&t.team===GT.foe);if(!L.length||!L.every(risenStill))return;
-  for(const t of L){t.alive=false;t.hp=0;t.moving=false;TRREST.push({K:t.gk,x:t.x,y:t.y,f:t.face,t0:time,turn:S.turnN});texts.push({x:t.x,y:t.y-(t.gk==='chorister'?62:42),txt:t.gk==='chorister'?'Nobody left to sing to':'Nobody left to pray for',life:2.6,col:BONE,small:true})}}
-/* ---- where they stand ---- the Penitent among the others, on ground long enough to lie along; the Chorister wherever its pipes clear the ceiling */
+  for(const t of L){t.alive=false;t.hp=0;t.moving=false;TRREST.push({K:t.gk,x:t.x,y:t.y,f:t.face,t0:time,turn:S.turnN});texts.push({x:t.x,y:t.y-62,txt:'Nobody left to sing to',life:2.6,col:BONE,small:true})}}
+/* ---- where they start ---- the Penitent out in front of whoever shoots, on your side of them; the Chorister in among the rest, wherever its pipes clear the ceiling */
 function trFits(x,y,w,h){x=Math.round(x);y=Math.round(y);for(let d=-w;d<=w;d+=8){let k=-5;while(k<=5&&!(isSolid(x+d,y+1+k)&&!isSolid(x+d,y+k)))k++;if(k>5)return false}
   for(let d=-w+3;d<=w-3;d+=6)for(let k=8;k<h;k+=4)if(isSolid(x+d,y-k))return false;return true}
-function trPlace(){for(const o of troopers.filter(t=>t.alive&&risenStill(t))){const T=troopers.filter(t=>t!==o&&t.alive),pen=o.gk==='penitent',w=pen?22:8,h=pen?28:48;
-    // the Penitent kneels by the Prior, if there is one; then by a gunner, who'll stay near it; then by whoever has the most company.
-    // Room to lie down if it can, a tight squeeze if that's the only way to be near them, and on to the next of them if there's neither
-    let G=[o];if(pen){const F=T.filter(t=>t.team===o.team&&!risenStill(t)&&!t.mos),c=f=>(f.prior?99:risenRusher(f)?0:20)+F.filter(q=>Math.hypot(q.x-f.x,q.y-f.y)<TRADE.penitent.reach).length;if(F.length)G=F.map(f=>[c(f),f]).sort((a,b)=>b[0]-a[0]).map(q=>q[1])}
-    let b=null,bd=1e9;const near=(g,z)=>{for(let x=50;x<W-50;x+=4)for(let y=40;y<sump-16;y++){if(!isSolid(x,y+1)||isSolid(x,y))continue;const d=Math.hypot(x-g.x,(y-g.y)*1.3)+(pen&&Math.abs(x-g.x)<30?30-Math.abs(x-g.x):0);
-      if(d>=bd||!bodyClear(x,y)||wAt(x,y-12)||!trFits(x,y,z,h)||T.some(t=>t.team===o.team?Math.abs(t.x-x)<(pen?26:13)&&Math.abs(t.y-y)<30:Math.hypot(t.x-x,t.y-y)<130))continue;bd=d;b=[x,y]}};
-    for(const g of G){for(const z of pen?[w,13]:[w]){const k=b,d=bd;bd=1e9;near(g,z);if(bd<TRADE.penitent.reach*.85)break;if(k&&d<=bd){b=k;bd=d}}if(!pen||bd<TRADE.penitent.reach*.85)break}
-    if(b){o.x=b[0];o.y=b[1];gtOpenUp(o)}const me=T.find(t=>t.team===GT.me);if(me)o.face=me.x<o.x?-1:1}}
+function trPlace(){const pen=o=>o.gk==='penitent';for(const o of troopers.filter(t=>t.alive&&(risenStill(t)||pen(t)))){const T=troopers.filter(t=>t!==o&&t.alive),me=T.find(t=>t.team===GT.me),P=pen(o),w=P?14:8,h=P?24:48;
+    // near the Prior, if there is one; then by a gunner; then by whoever has the most company
+    const F=T.filter(t=>t.team===o.team&&!risenStill(t)&&!pen(t)),c=f=>(f.prior?99:risenRusher(f)?0:20)+F.filter(q=>Math.hypot(q.x-f.x,q.y-f.y)<TRADE.chorister.r0).length,g=F.map(f=>[c(f),f]).sort((a,b)=>b[0]-a[0]).map(q=>q[1])[0]||o;
+    const s=me?Math.sign(me.x-g.x)||1:1,gx=g.x+s*(P?46:-18);let b=null,bd=1e9;
+    for(let x=50;x<W-50;x+=4)for(let y=40;y<sump-16;y++){if(!isSolid(x,y+1)||isSolid(x,y))continue;const d=Math.hypot(x-gx,(y-g.y)*1.3)+(Math.abs(x-g.x)<20?20-Math.abs(x-g.x):0);
+      if(d>=bd||!bodyClear(x,y)||wAt(x,y-12)||!trFits(x,y,w,h)||T.some(t=>t.team===o.team?Math.abs(t.x-x)<(P?22:13)&&Math.abs(t.y-y)<30:Math.hypot(t.x-x,t.y-y)<(P?170:130)))continue;bd=d;b=[x,y]}
+    if(b){o.x=b[0];o.y=b[1];gtOpenUp(o)}if(me)o.face=me.x<o.x?-1:1}}
 /* ---- sound ---- */
 const TR_SND={};
-function trSfx(k){if(time-(TR_SND[k]??-9)<(k==='hymn'?1:.12)&&time>=(TR_SND[k]??-9))return;TR_SND[k]=time;
-  if(k==='atone'){tone(1318,1300,.5,.05,'sine');tone(659,650,.7,.05,'triangle')}
+function trSfx(k){const gap={hymn:1,glance:.05}[k]||.12;if(time-(TR_SND[k]??-9)<gap&&time>=(TR_SND[k]??-9))return;TR_SND[k]=time;
+  if(k==='glance'){tone(1980,1500,.32,.1,'triangle');tone(3010,2700,.18,.05,'sine');noise(.05,5200,.18,'bandpass')}
+  else if(k==='leap'){noise(.28,900,.35,'bandpass');tone(190,70,.3,.16,'sawtooth')}
   else{for(const[f,v]of[[73.4,.16],[146.8,.12],[220,.09],[293.7,.07],[349.2,.05]]){tone(f,f*.998,2.6,v,'triangle');tone(f*1.004,f*1.002,2.6,v*.5,'sawtooth')}noise(1.2,900,.03,'bandpass')}}
 /* ---- which pose, over what risen.js gives ---- */
-function trPose(t,v,P){if(t.gk==='penitent'){P.s=Math.max(0,Math.ceil(t.hp/10));if(!P.a&&!trOn(t))P.up=1;return}
-  if(t.gk==='chorister'){const on=trOn(t),want=on&&S.ev&&S.ev.k==='rush'?1:0,dt=FRAME_DT||.016;v.op=clamp((v.op||0)+(want?dt*4:-dt*2.4),0,1);if(on)P.n=1;const o=Math.round(v.op*3);if(o&&!P.a)P.o=o}}
-/* ---- drawn over the world ---- the blame going from one to the other; the hymn leaving the pipes; and the ones who've stopped, who stay where they stopped */
+const PNFOOT=(t,x)=>{x=Math.round(t.x+t.face*x*PX);for(let k=-6;k<=6;k++)if(isSolid(x,t.y+1+k)&&!isSolid(x,t.y+k))return Math.round(k/PX/4)*4;return 0};
+function trPose(t,v,P){if(t.gk==='penitent'){P.s=clamp(Math.ceil(t.hp/trFull(t)*9),0,9);if(t.trFly){P.a='fly';P.b=0;delete P.f;delete P.i}else if(P.a==='claw')delete P.i;else if(P.a==='run')delete P.a;
+    if(!P.a&&!t.air){const l=PNFOOT(t,-18),r=PNFOOT(t,28);if(l)P.l=clamp(l,-8,8);if(r)P.r=clamp(r,-8,8)}return}
+  if(t.gk==='chorister'){const on=trOn(t),want=on&&S.ev&&S.ev.k==='hymn'?1:0,dt=FRAME_DT||.016;v.op=clamp((v.op||0)+(want?dt*4:-dt*2.4),0,1);if(on)P.n=1;const o=Math.round(v.op*3);if(o&&!P.a)P.o=o}}
+/* ---- drawn over the world ---- the Chorister's ring, who's in it, and the ones who've stopped, who stay where they stopped */
 let TRREST=[];
+// the ring: notches of cold light, close enough together to read as a line. It's always on show, because it's the rule: whoever's inside is stronger when your turn ends
+function trRing(x,y,r,a,z,sp,ph){const n=Math.max(12,Math.round(6.2832*r/sp));ctx.globalAlpha=a;for(let i=0;i<n;i++){const q=(i+ph)/n*6.2832,X=x+Math.cos(q)*r,Y=y+Math.sin(q)*r;if(Y<sump+2)ctx.fillRect(X-z/2,Y-z/2,z,z)}}
 function trDraw(){if(TRREST.length&&(TRREST[0].turn>S.turnN||!GT))TRREST=[];const sm=ctx.imageSmoothingEnabled;
   for(const r of TRREST){const f=rzFrame(r.K,{b:0});ctx.save();ctx.translate(r.x,r.y+1);ctx.scale(r.f*PX,PX);ctx.imageSmoothingEnabled=scale*DPR*PX<.95;ctx.drawImage(f.b,f.x,f.y);ctx.restore()}
-  for(let i=TRFX.length-1;i>=0;i--){const q=TRFX[i],u=(time-q.t0)/.6;if(u<0||u>1){TRFX.splice(i,1);continue}const x1=q.p.x,y1=q.p.y-20,mx=(q.x+x1)/2,my=Math.min(q.y,y1)-26;ctx.save();ctx.globalCompositeOperation='lighter';
-    for(let k=0;k<11;k++){const w=clamp(u*1.5-k*.045,0,1);if(w<=0||w>=1)continue;const a=1-w,X=a*a*q.x+2*a*w*mx+w*w*x1,Y=a*a*q.y+2*a*w*my+w*w*y1,z=k?1.2:2;ctx.globalAlpha=(1-k/11)*.95;ctx.fillStyle=k<3?'#fff3cf':'#ffb52e';ctx.fillRect(X-z/2,Y-z/2,z,z)}ctx.restore()}
-  // a spark leaves each one it's praying for, now and then, and goes to it: that's how you can tell who's covered
-  if(GT&&troopers.some(p=>p.gk==='penitent'&&p.alive))for(const t of troopers){if(!t.alive||t.gin<1||!t.risen)continue;const b=trFor(t);if(!b)continue;const u=(time*.42+v2h(t.x|0,7))%1.5;if(u>=1)continue;const a=1-u,x1=b.x,y1=b.y-20,mx=(t.x+x1)/2,my=Math.min(t.y-18,y1)-14;ctx.save();ctx.globalCompositeOperation='lighter';
-    for(let k=0;k<4;k++){const w=Math.max(0,u-k*.035),q=1-w,X=q*q*t.x+2*q*w*mx+w*w*x1,Y=q*q*(t.y-18)+2*q*w*my+w*w*y1;ctx.globalAlpha=Math.sin(u*3.14)*(.75-k*.18);ctx.fillStyle='#ffc45a';ctx.fillRect(X-.6,Y-.6,1.2,1.2)}ctx.restore()}
-  if(GT)for(const t of troopers)if(t.gk==='chorister'&&t.alive&&t.gin>=1&&trOn(t)){const loud=S.ev&&S.ev.k==='rush'?1:.32;ctx.save();ctx.strokeStyle='#e8eaf4';ctx.lineWidth=1;const x=t.x-t.face*7,y=t.y-43;
-      for(let i=0;i<3;i++){const u=(time*(.5+loud*.45)+i/3)%1,r=5+u*(loud>.5?46:20);ctx.globalAlpha=(1-u)*.42*loud;ctx.beginPath();ctx.arc(x,y,r,-2.5,-.64);ctx.stroke()}ctx.restore()}
+  if(GT)for(const t of troopers){if(t.gk!=='chorister'||t.gin<1)continue;const v=rzState(t),on=trOn(t),dt=FRAME_DT||.016,to=on?t.trR:0;v.rr=v.rr===undefined?to:v.rr+(to-v.rr)*(1-Math.exp(-dt*(on?3:9)));if(v.rr<6)continue;
+    const x=t.x,y=t.y-14,ev=S.ev&&S.ev.k==='hymn'?S.ev:null;ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='#dfe6ff';
+    trRing(x,y,v.rr,ev?.95:.6,ev?2.2:1.5,ev?4.4:6,time*1.4);trRing(x,y,v.rr-5,ev?.4:.17,1.2,12,-time*2);
+    // the hymn going out: three rings from the pipes to the edge
+    for(let i=0;i<3;i++){const u=ev?ev.t/.75-i*.2:(time*.16+i/3)%1;if(u<=0||u>=1)continue;trRing(x,y-10*(1-u),v.rr*u,(1-u)*(ev?.75:.13),ev?1.8:1.2,ev?5:9,i*.5)}
+    // whoever's inside with room for more: light climbing off them
+    if(on)for(const o of troopers){if(!trIn(t,o)||!trRoom(o)&&!(time-o.trH<1.2))continue;const hot=time-o.trH<1.2;for(let k=0;k<(hot?9:4);k++){const u=(time*(hot?1.1:.55)+v2h(k,o.x|0))%1,X=o.x+(v2h(k+7,3)-.5)*18,Y=o.y-2-u*30;ctx.globalAlpha=Math.sin(u*3.14)*(hot?.95:.6);ctx.fillRect(X-.6,Y-1.6,1.2,3.2);if(hot)ctx.fillRect(X-1.6,Y-.6,3.2,1.2)}}
+    ctx.restore()}
   ctx.imageSmoothingEnabled=sm}
 function trLight(L,t){const n=trOn(t);if(t.gk==='peon'){L.push({x:t.x+t.face*9,y:t.y-15,r:40,c:[255,186,80],i:.2+Math.sin(time*2.3+t.x)*.02,h:.04});return true}
-  if(t.gk==='penitent'){L.push({x:t.x-t.face*4,y:t.y-20,r:n?74:44,c:[255,190,96],i:(n?.1+.026*Math.ceil(t.hp/10):.1)+Math.sin(time*1.4+t.x)*.02,h:.05});return true}
-  if(t.gk==='chorister'){const l=n&&S.ev&&S.ev.k==='rush';L.push({x:t.x-t.face*7,y:t.y-42,r:l?96:56,c:[214,222,255],i:n?(l?.42:.2)+Math.sin(time*(l?7:2))*.03:.04,h:.04});return true}return false}
+  if(t.gk==='penitent'){const k=Math.min(1,t.hp/trFull(t)),g=time-t.glA<.25?.25:0;L.push({x:t.x-t.face*2,y:t.y-17,r:66,c:[255,190,96],i:.08+.2*k+g+Math.sin(time*1.4+t.x)*.02,h:.05});return true}
+  if(t.gk==='chorister'){const l=n&&S.ev&&S.ev.k==='hymn';L.push({x:t.x-t.face*7,y:t.y-42,r:l?120:56,c:[214,222,255],i:n?(l?.5:.2)+Math.sin(time*(l?7:2))*.03:.04,h:.04});return true}return false}
 
 /* ==== THEIR TRADES: how they look ==== (28 Dec, from Jarred's three concepts: Delver, Penitent, Chorister)
    Same grid and same tools as the rest of the Risen (risen.js, and the bones and the mask from mosaic.js). Grey, but for the light each one works by. */
-{const add=(k,L)=>{MOI[k]=L.map((_,i)=>RZQ.pal.length+i);RZQ.pal.push(...L)};add('lamp',['#7a4204','#e08a10','#ffb52e','#fffbe8']);add('cold',['#6a6d78','#aeb2c0','#e6e8f2','#ffffff'])}
-RZQ.big.peon=RZQ.big.pontifex={W:124,H:100,OX:52,OY:88};RZQ.big.penitent={W:138,H:84,OX:66,OY:76};RZQ.big.chorister={W:126,H:112,OX:60,OY:104};
+{const add=(k,L)=>{MOI[k]=L.map((_,i)=>RZQ.pal.length+i);RZQ.pal.push(...L)};add('lamp',['#7a4204','#e08a10','#ffb52e','#fffbe8']);add('cold',['#6a6d78','#aeb2c0','#e6e8f2','#ffffff']);add('warm',['#2a1d0c','#4a3110','#7a4f14','#b87a1c'])}// warm: stone with a lamp on it
+RZQ.big.peon=RZQ.big.pontifex={W:124,H:100,OX:52,OY:88};RZQ.big.penitent={W:128,H:106,OX:62,OY:94,low:9};RZQ.big.chorister={W:126,H:112,OX:60,OY:104};
 // a cable: from a to b, sagging through c
 function trCable(ax,ay,cx,cy,bx,by,w=1){let x=ax,y=ay;for(let i=1;i<=12;i++){const u=i/12,v=1-u,X=v*v*ax+2*v*u*cx+u*u*bx,Y=v*v*ay+2*v*u*cy+u*u*by;rzLimb(x,y,w,X,Y,w,[MOI.dark[1],MOI.dark[2],MOI.dark[3],MOI.stone[2]],1);x=X;y=Y}}
 /* ---- the Delver ---- a digger bent under its own arms: three iron blades to a hand, a caged lamp strapped over the mask. The Peon's rules, so the id stays 'peon' */
@@ -15868,28 +15948,46 @@ RZA.peon=p=>{const S=MOI.stone,D=MOI.dark,F=[D[0],D[1],D[2],D[3]],N=[D[1],D[2],S
   if(up)rzPart(()=>rzChain(kN[0]+(kN[2]-kN[0])*.7-1,kN[1]+(kN[3]-kN[1])*.7+3,kN[2]-6,kN[3]+20,0),0);
   if(cl===0||cl===1)rzPart(()=>{for(const o of[0,4,8]){const r=33-o;for(let a=(cl?-.55:-1.15);a<(cl?.45:-.2);a+=.03)rzp(-2+Math.cos(a)*r,-24+Math.sin(a)*r,o===4?36:31)}},0)};
 
-/* ---- the Penitent ---- on its knees with its face to the stone, a lamp in every joint of its back.
-   s: how many of the nine still burn. up: knocked out of its prayer, pushed up on straight arms */
-RZA.penitent=p=>{const S=MOI.stone,D=MOI.dark,La=MOI.lamp,air=p.a==='air',fl=p.a==='flinch',up=p.up||air||fl?1:0,by=p.b*.7,N=[D[1],D[2],S[1],S[2]],F=[D[0],D[1],D[2],D[3]],q=air?p.i*1.57:0,sx=9-(up?2:0)-(fl?3:0),sy=(up?-29:-19)+by,hx=-25,hy=-17+by*.5;
-  // feet and shins flat behind, then the thigh folded over them
-  const boot=(x,y,M)=>rzPart(()=>rzPoly([[x-9,y-1],[x-7,y-6],[x,y-6],[x+4,y-4],[x+4,y]],(a,b)=>b<y-4?M[3]:b<y-2?M[2]:M[1]));
-  boot(-39,air?-3+Math.sin(q)*3:0,F);rzPart(()=>moBone(-20,-3,3.4,-38,-3,2.8,F,3));
-  // the far arm
-  {const h=up?[25+(air?Math.sin(q)*4:0),-4]:[41,-3],k=rzIK(sx+6,sy+2,h[0],h[1],17,19,-1);rzPart(()=>moBone(sx+6,sy+2,3.8,k[0],k[1],3.4,F,2));rzPart(()=>moBone(k[0],k[1],3.4,k[2]-2,k[3],2.6,F,3));rzPart(()=>{for(const o of[0,1,2,3])rzLimb(h[0]-1,h[1]+o*.3,1.4,h[0]+7+o*.7-Math.abs(o-1.5),h[1]+1.6-o*.9,.8,F,1)})}
-  boot(-37,air?-4-Math.sin(q)*3:0,N);rzPart(()=>moBone(-14,-3.4,4,-37,-3.4,3,N,4));
-  // the back, one long arch, banded like ribs
-  const top=x=>{const u=(x-hx+4)/(sx-hx+10);return (hy-10)*(1-u)+(sy-9)*u-Math.sin(clamp(u,0,1)*3.1416)*(up?9:12)};
-  rzPart(()=>{for(let x=hx-7;x<=sx+8;x++){const t=Math.round(top(x)),e=Math.min(x-hx+7,sx+8-x),b=Math.min(-4,(hy+4)*(1-(x-hx)/(sx-hx))+(sy+6)*(x-hx)/(sx-hx)+Math.min(0,e-3));for(let y=t+(e<2?3-e:0);y<=b;y++){const v=(y-t)/Math.max(1,b-t),r=(Math.hypot(x+7,(y-2)*1.05)%5.4);rzp(x,y,r<1.1?D[0]:v<.16?S[2]:v<.42?S[1]:v<.7?D[3]:D[2])}}});
-  // haunch
-  rzPart(()=>{rzBlob(hx+1,hy+2,9.6,9,-.2,N);rzLine(hx-7,hy+5,hx+8,hy+7,D[1])});rzPart(()=>moBone(hx+3,hy+3,5.6,-12,-5,4.6,N,2));rzPart(()=>rzBlob(-12,-5,5,4.6,0,N));
-  // nine lamps down the spine: each goes out with ten of its health
-  for(let i=0;i<9;i++){const x=hx-3+(sx+4-hx)*i/8*1.02,y=top(x)-1.6,on=i<p.s;rzPart(()=>{const m=on?(up?[La[0],La[1],La[1],La[2]]:[La[1],La[2],La[3],La[3]]):[D[1],D[2],S[0],S[1]];rzr(x-2,y-2,4,1,m[2]);rzr(x-1,y-1,3,2,on&&!up?37:m[3]);rzr(x-2,y+1,4,1,m[1]);rzp(x-2,y-1,m[1]);rzp(x+2,y-1,m[1])})}
-  // cables, then the mask, chin to the floor
-  const X=up?sx+14:sx+17,Y=up?sy-2:-12.4+by*.4;rzPart(()=>{trCable(sx+1,sy-8,sx+9,sy-(up?17:15),X-1,Y-8,1.1);trCable(sx+3,sy-5,sx+6,sy-(up?12:10),X-3,Y-7,1.1)});rzPart(()=>rzLimb(sx+2,sy,4,X-3,Y-3,3.4,D));
-  // near arm: a shoulder like a chapel, and the hand laid flat
-  {const h=up?[18+(air?Math.cos(q)*4:0),-4]:[38,-2.6],k=up?rzIK(sx,sy+4,h[0],h[1],16,18,1):[17,-4,38,-2.6];rzPart(()=>rzLimb(sx+2,sy+6,4.4,k[0],k[1],3.8,N,1));rzPart(()=>moBone(k[0],k[1],3.8,k[2]-2,k[3],2.6,N,3));rzPart(()=>{for(const o of[0,1,2,3])rzLimb(h[0]-2,h[1]+o*.3,1.6,h[0]+7+o*.8-Math.abs(o-1.5),h[1]+2-o,.9,[S[1],S[2],S[3],S[3]],1)});
-    rzPart(()=>{const cx=sx-1,cy=sy+4;rzPoly([[cx-8,cy+8],[cx-9,cy],[cx-5,cy-7],[cx+1,cy-10],[cx+7,cy-6],[cx+9,cy+1],[cx+7,cy+8]],(x,y)=>y>cy+5?S[2]:y<cy-6?S[3]:x>cx+5?S[1]:x<cx-6?D[3]:S[1]);rzPoly([[cx-4,cy+5],[cx-4,cy-1],[cx,cy-7],[cx+4,cy-1],[cx+4,cy+5]],1);rzr(cx,cy-3,1,8,S[2]);rzr(cx-3,cy,7,1,S[2]);rzp(cx-1,cy-3,S[1]);rzp(cx+1,cy-3,S[1])})}
-  moMask(X,Y,.86,fl)};
+/* ---- the Penitent ---- on its hands and knees with its face near the stone, and its own spine alight along its back.
+   The back is one curve from tailbone (A) to neck (C). The vertebrae and the ribs both hang off that curve, so whatever it's doing, the spine is on its back.
+   s: how many of the nine still burn. l, r: how far down the knees and the hands have to reach for the ground */
+const PNB=(A,B,C,u)=>{const v=1-u;return[v*v*A[0]+2*v*u*B[0]+u*u*C[0],v*v*A[1]+2*v*u*B[1]+u*u*C[1]]},PND=(A,B,C,u)=>{const x=(1-u)*(B[0]-A[0])+u*(C[0]-B[0]),y=(1-u)*(B[1]-A[1])+u*(C[1]-B[1]),l=Math.hypot(x,y)||1;return[x/l,y/l]};
+const PNR=u=>u<.22?8.4+u*4:u<.5?9.3-(u-.22)*4:u<.8?8.2+(u-.5)*8:10.6-(u-.8)*16;// how thick it is: hips, waist, ribs, and in at the neck
+RZA.penitent=p=>{const S=MOI.stone,D=MOI.dark,La=MOI.lamp,Wm=MOI.warm,N=[D[1],D[2],S[1],S[2]],F=[D[0],D[1],D[2],D[3]],w=p.f!=null,air=p.a==='air',fl=p.a==='flinch',wind=p.a==='wind',cl=p.a==='claw'?1:0,fly=p.a==='fly',haul=p.a==='haul',q=air?p.i*1.57:0,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,l=p.l||0,r=p.r||0,by=w?Math.abs(s)*1.6:p.b*.7;
+  // where the bones are: hips, the top of the arch, the neck, the mask, hands and knees
+  let A=[-19,-13+l*.5],B=[-5,-41+(l+r)*.3+by],C=[17,-16+r*.6+by*.5],H=[24,-9.5+r*.8+by*.4],hN=[33,r],hF=[29,r],kN=[-8,l],kF=[-13,l],tN=[-29,l],tF=[-33,l],eN=1,eF=1;
+  if(w){A=[-18+c*1.5,-15+l*.5+s*1.2];B=[-5,-43+(l+r)*.3+by];C=[16+c*1.5,-20+r*.6-s*1.6];H=[25+c*2,-15+r*.8-s*2];hN=[25+c*9,r-Math.max(0,-s)*6];hF=[24-c*9,r-Math.max(0,s)*6];kN=[-10-c*6,l-Math.max(0,s)*2.4];kF=[-13+c*6,l-Math.max(0,-s)*2.4];tN=[kN[0]-19,l-Math.max(0,s)*4];tF=[kF[0]-19,l-Math.max(0,-s)*4]}
+  if(wind){A=[-15,-13];B=[-24,-42];C=[3,-47];H=[13,-51];hN=[-3,-66];hF=[17,-64];eN=-1;eF=1;kN=[-3,0];kF=[-11,0];tN=[-23,0];tF=[-30,0]}
+  if(fly){A=[-19,-25];B=[-1,-45];C=[18,-27];H=[28,-26];hN=[43,-31];hF=[40,-20];kN=[-30,-17];kF=[-27,-11];tN=[-47,-22];tF=[-45,-12]}
+  if(cl){A=[-17,-16];B=[-3,-44];C=[19,-21];H=[29,-19];hN=[39,-9];hF=[34,-2];kN=[-9,0];kF=[-18,-1];tN=[-28,0];tF=[-36,-1]}
+  if(air){A=[-15+Math.sin(q)*2,-17];B=[-3+Math.cos(q)*3,-47];C=[17,-25+Math.sin(q)*3];H=[26,-20+Math.cos(q)*3];hN=[30+Math.cos(q)*7,-8+Math.sin(q)*9];hF=[33+Math.sin(q)*6,-33+Math.cos(q)*8];kN=[-7+Math.sin(q)*5,-5];kF=[-20,-6+Math.cos(q)*4];tN=[-20+Math.sin(q)*6,2-Math.abs(Math.cos(q))*8];tF=[-36,-12+Math.sin(q)*7]}
+  if(fl){B=[-7,-45];C=[14,-24];H=[20,-24]}
+  if(haul){A=[-9,-14];B=[-19,-38];C=[3,-45];H=[11,-48];hN=[15,-58+p.b*8];hF=[16,-46-p.b*8];kN=[8,-14-p.b*4];kF=[7,-20+p.b*4];tN=[-1,-1-p.b*3];tF=[-2,-6+p.b*3]}
+  const at=u=>PNB(A,B,C,u),dr=u=>PND(A,B,C,u);
+  const leg=(o,k,t,M)=>{const h=at(.07);rzPart(()=>moBone(k[0]+1,k[1]-4,3.6,t[0],t[1]-3.2,2.8,M,4));rzPart(()=>rzPoly([[t[0]-7,t[1]-.2],[t[0]-6,t[1]-5.6],[t[0]+1,t[1]-6],[t[0]+4,t[1]-3],[t[0]+4,t[1]-.2]],(x,y)=>y<t[1]-4?M[3]:y<t[1]-2?M[2]:M[1]));rzPart(()=>moBone(h[0]+o,h[1]+2,6,k[0]+1,k[1]-5,4.4,M,2));rzPart(()=>rzBlob(k[0]+1.4,k[1]-4.4,4.4,4.2,0,M))};
+  // an arm: the upper half in plate, the forearm two bars with a pierced lancet between them, and long fingers laid flat (or spread, off the ground)
+  const arm=(o,h,e,M,near)=>{const g=at(.86),up=wind||fly||air||haul,k=rzIK(g[0]+o,g[1]+3,h[0]-(up?0:3),h[1]-(up?0:4),15,16,e);rzPart(()=>moBone(g[0]+o,g[1]+3,near?5:4.2,k[0],k[1],3.8,M,2));
+    rzPart(()=>{const u=k[2]-k[0],v=k[3]-k[1],n=Math.hypot(u,v)||1;rzLimb(k[0],k[1],4.2,k[2],k[3],3,M,1);if(near&&n>8)rzLine(k[0]+u*.24,k[1]+v*.24,k[0]+u*.74,k[1]+v*.74,1,Math.abs(u)>Math.abs(v)?2:2)});rzPart(()=>rzBlob(k[0],k[1],4,3.8,0,M));
+    const a=up?Math.atan2(k[3]-k[1],k[2]-k[0]):.1,B4=near?[S[1],S[2],S[3],MOI.mask[3]]:[D[1],D[2],D[3],S[1]];rzPart(()=>{for(const z of[-1.5,-.5,.5,1.5]){const t=a+z*(up?.36:.13),m=[k[2]+Math.cos(t)*4.6,k[3]+Math.sin(t)*4.6-(up?0:Math.abs(z)*.4)];if(up){rzLimb(k[2],k[3],1.7,m[0],m[1],1.4,B4,1);rzLimb(m[0],m[1],1.4,m[0]+Math.cos(t+.5)*5.4,m[1]+Math.sin(t+.5)*5.4,.6,B4,1)}else{rzLimb(k[2],k[3]+1,1.8,k[2]+5+z,h[1]-2.6+z*.4,1.5,B4,1);rzLimb(k[2]+5+z,h[1]-2.6+z*.4,1.4,k[2]+10+z*.9,h[1]-1,.8,B4,1)}}rzBlob(k[2],k[3],3,2.8,0,M)})};
+  leg(-3,kF,tF,F);arm(4,hF,eF,F,0);
+  // the trunk: ribs run round it from each joint of the spine, and where a lamp still burns the plates nearest it are lit
+  const P=[];for(let i=0;i<=48;i++){const u=i/48,a=at(u),d=dr(u);P.push([u,a[0],a[1],d[0],d[1],PNR(u)*(wind||fly?.94:1)])}
+  const V=[];for(let i=0;i<9;i++)V.push(.05+i*.108);
+  rzPart(()=>{let x0=99,x1=-99,y0=99,y1=-99;for(const a of P){x0=Math.min(x0,a[1]-a[5]);x1=Math.max(x1,a[1]+a[5]);y0=Math.min(y0,a[2]-a[5]);y1=Math.max(y1,a[2]+a[5])}
+    for(let y=Math.floor(y0);y<=y1;y++)for(let x=Math.floor(x0);x<=x1;x++){let b=null,bd=9;for(const a of P){const d=Math.hypot(x-a[1],y-a[2])/a[5];if(d<bd){bd=d;b=a}}if(bd>1)continue;
+      const k=((x-b[1])*b[4]-(y-b[2])*b[3])/b[5],u=b[0]+(1-k)*.05,j=(u-.05)/.108,fr=j-Math.floor(j+.5),i=Math.round(j);// k: 1 along the spine, -1 along the belly. The ribs lean back as they go down
+      const lit=i>=0&&i<p.s&&k>.42&&!(p.d&&air),rib=Math.abs(fr)>.38&&k<.8;rzp(x,y,rib?D[0]:lit?Wm[k>.86?3:k>.66?2:1]:k>.62?S[1]:k>.12?(Math.abs(fr)<.16?S[1]:S[0]):k>-.45?D[2]:D[1])}});
+  // cables from the skull into the neck, under the mask
+  {const n=at(.95),m=at(.86);rzPart(()=>{trCable(n[0]-1,n[1]-5,(n[0]+H[0])/2+1,Math.min(n[1],H[1])-11,H[0]-2,H[1]-7,1.1);trCable(m[0]+2,m[1]-6,(m[0]+H[0])/2+3,Math.min(m[1],H[1])-12,H[0],H[1]-8,1.1)});rzPart(()=>rzLimb(n[0],n[1],4.6,H[0]-3,H[1]-3,3.6,D))}
+  // the spine: nine vertebrae, each seated in the back and flared at the tip, square to the curve wherever it bends
+  V.forEach((u,i)=>{const a=at(u),d=dr(u),n=[d[1],-d[0]],R=PNR(u)*(wind||fly?.94:1),o=(t,h)=>[a[0]+d[0]*t+n[0]*(R+h),a[1]+d[1]*t+n[1]*(R+h)],on=i<p.s,z=i===0||i===8?.8:1;
+    rzPart(()=>{rzPoly([o(-2*z,-3.4),o(2*z,-3.4),o(1.6*z,-1),o(3*z,2.1),o(-3*z,2.1),o(-1.6*z,-1)],(x,y)=>{const h=(x-a[0])*n[0]+(y-a[1])*n[1]-R,t=(x-a[0])*d[0]+(y-a[1])*d[1];return on?(h>.2?(Math.abs(t)<2.2?37:La[3]):h>-1.6?La[2]:La[1]):(h>.6?S[3]:h>-1.6?S[2]:S[0])})},0)});
+  // haunch, near leg
+  leg(2,kN,tN,N);{const h=at(.05);rzPart(()=>{rzBlob(h[0]+2,h[1]+3,8,7.4,-.2,N);rzLine(h[0]-4,h[1]+5,h[0]+8,h[1]+6,D[1])})}
+  arm(-2,hN,eN,N,1);
+  // a shoulder like a chapel: a pointed arch with a window in it
+  {const g=at(.84),x0=g[0]-2,y0=g[1]+2;rzPart(()=>{rzPoly([[x0-7,y0+6],[x0-7.6,y0-1],[x0-4,y0-6.6],[x0,y0-8.6],[x0+5,y0-6],[x0+7,y0],[x0+6,y0+6]],(x,y)=>y>y0+4?S[2]:y<y0-5?S[3]:x>x0+4?S[1]:x<x0-5?D[3]:S[1]);rzPoly([[x0-3,y0+4],[x0-3,y0-1],[x0,y0-5.6],[x0+3,y0-1],[x0+3,y0+4]],1);rzr(x0,y0-3,1,7,S[2]);rzr(x0-2,y0,5,1,S[2])})}
+  moMask(H[0],H[1],.86,fl)};
 
 /* ---- the Chorister ---- a robe with an organ for lungs. The mask never opens: the pipes do the singing. o: 0..3 how far the arms have opened, n: singing */
 RZA.chorister=p=>{const S=MOI.stone,D=MOI.dark,C=MOI.cold,air=p.a==='air',fl=p.a==='flinch',w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-Math.abs(s)*1.4:p.b*.8,ln=fl?-4:w?1.5:0,o=(p.o||0)/3,q=air?p.i*1.57:0,N=[D[1],D[2],S[1],S[2]],F=[D[0],D[1],D[2],D[3]],sx=ln,sy=-47+by,z=Math.sin(p.b*1.5+(p.f||0))*2;
