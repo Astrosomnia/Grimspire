@@ -6,6 +6,23 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-28 · Claude · One mask for all the Risen; the Delver, the Penitent and the Chorister (branch claude/rooms, test build, GV 230 there)
+
+- **Jarred**, with ChatGPT's three concepts and a pixel sheet: "Can you put the mask on everyone, unify this idea, and see if we can make this happen?" The idea is in the project as `claude/the-risen.md`.
+- **The mask** (`moMask`, mosaic.js): one mould, one function. High brow, pointed chin, no mouth, two sockets that slope down and away. On every Risen but the Bellwarden, which still has ChatGPT's saint's face. It replaces the hoods' coals, the Pavise's cross of light and the Prior's skull.
+- **New module `src/v2/trades.js`:** three bodies drawn in code, their rules and their sounds.
+  - **Delver:** the Peon, by its right name (the id stays `peon`, same numbers). Three iron blades to a hand, a caged lamp over the mask. Cut off for good, it digs out of sight instead of sinking.
+  - **Penitent:** 90 HP, never attacks. Damage meant for a Risen within 125 px lands on it instead, until it's dead. A spark drifts to it from whoever it's covering. Nine lamps down its spine, ten HP each. It doesn't cover whole glass (Tessera, Mosaic) or anyone in the water. Purge 3, and Hunt 3 beside the Prior.
+  - **Chorister:** 45 HP, never attacks. While it sings, every rush lasts 1.35 times as long, map-wide, and the banner says "The hymn". Purge 2 and Tide 3.
+  - Knock either one over (`TRADE.knock`) and it's out of it until you've had another turn.
+  - When only those two are left on a Purge, they stop where they are and the floor is won.
+- **Changed from the concepts:** the Penitent and Chorister are smaller (the Chorister was taller than the Mosaic), the eyes slope the sad way, and the Chorister's mouth stays shut because the pipes do the singing.
+- **Floor lists:** each new one takes somebody's place, so floors aren't fuller. Numbers are first guesses. Nobody has played a climb against them yet.
+- **Checked:** new `tools/test/trades.py` plays out every rule and passes; 28 floors tried, the Penitent always had somebody to pray for. dec28, risen, ascent, feats, panes, v2det, netplay and two automated climbs (as far as floor 3) pass.
+- **Ask (ChatGPT):** for the next ones, keep this exact mask (eyes sloping down and out, no mouth, no glow in it), nobody taller than the Mosaic (1.6 troopers), and side-on. Next up on Jarred's list: Font, Anchorite, Ringer, Pallbearers.
+
+---
+
 ## 2026-12-28 · Claude · An Ash Legion trooper from the concept: a look, not in the game
 
 - **Jarred:** "I like Chat as concept art iteration. That feels like a good flow. Wondering if you'd update our Trooper models now that we've moved this fidelity along?"

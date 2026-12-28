@@ -61,7 +61,7 @@ function risenForm(){for(const v of troopers.filter(t=>t.gk==='pavise')){let k=0
 const RZSINK={after:3,near:1.1,far:3.4};
 function risenSink(e,a){const p=a.p;if(!p.alive||p.hp<=0||p.air||p.wet||p.gtFrost)return;const n=gtNavAt(e.M,p);if(n||gtInReach(p,a.target,GT_RUSH.lunge)){p.gtLost=0;return}
   if((p.gtLost=(p.gtLost||0)+1)<RZSINK.after)return;const L=e.M.N.filter(n=>n.d>RZSINK.near&&n.d<RZSINK.far&&n.y<sump-20&&Math.abs(n.x-W/2)<W/2-30&&!troopers.some(o=>o.alive&&Math.abs(o.x-n.x)<(o.team===GT.me?90:16)&&Math.abs(o.y-n.y)<30));if(!L.length)return;
-  const q=L[Math.floor(Math.random()*L.length)];risenGhost(p);risenSfx('fall');texts.push({x:p.x,y:p.y-46,txt:p.name+' sinks out of sight',life:1.8,col:'#ff786a',small:true});
+  const q=L[Math.floor(Math.random()*L.length)];const dig=p.gk==='peon'&&!p.mos;risenGhost(p,dig);if(dig)for(let i=0;i<16;i++)debris(p.x,p.y-4,.8);risenSfx(dig?'splinter':'fall');texts.push({x:p.x,y:p.y-46,txt:p.name+(dig?' digs out of sight':' sinks out of sight'),life:1.8,col:'#ff786a',small:true});
   p.gtLost=0;p.x=q.x;p.y=q.y;p.vx=p.vy=0;p.gin=0;p.sx=undefined;const t=gtPrey(p);if(t)p.face=Math.sign(t.x-p.x)||p.face}
 /* the Pontifex: when somebody in the rush has no way to you, it throws a girder across the gap, or up the face that's in the way.
    One a rush. The bridge is an ordinary girder: walk it, shoot it out from under them */
@@ -169,44 +169,9 @@ const rzBarn=(x,y)=>{rzr(x,y,3,2,30);rzp(x,y,31);rzp(x+1,y,22);rzp(x+2,y+1,29)};
 
 /* ---- the five of them ---- pose p: {f:gait phase or null, b:breath -1..1, a:what they're doing} */
 const RZA={};
-// Peon: a hunched, drowned labourer under a shell of barnacled plate. All back, arms and hooks; the head hangs below the shoulders
-RZA.peon=p=>{const w=p.f!=null,run=p.a==='run',c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=(w?-Math.abs(s)*1.6:p.b*.8),L=run?4:w?2:0,wind=p.a==='wind',cl=p.a==='claw'?p.i:-1,air=p.a==='air',fl=p.a==='flinch',haul=p.a==='haul',up=p.a==='climb',
-    grip=(q,a,b,out)=>{q=((p.i/8+q)%1+1)%1;return q<.62?[0,a+(b-a)*q/.62]:[-out*Math.sin((q-.62)/.38*3.1416),b+(a-b)*(q-.62)/.38]},gN=up&&grip(0,-51,-30,5),gF=up&&grip(.5,-52,-31,4),kn=up&&grip(.5,-11,1,3),kf=up&&grip(0,-10,1,3);// (26 Dec) up a face: each hand and foot holds its place on the stone while the body goes past it, then lets go and reaches
-  const hx=up?-4:-6,hy=(up?-16+Math.sin(p.i*1.5708):-17)+by,sx=up?1:5+L+(wind?-6:0)+(cl>=0?4:0)-(fl?5:0),sy=up?-33-Math.sin(p.i*1.5708):-31+by+(wind?-5:0)+(cl>=0?cl:0)+(run?2:0);
-  let fN=w?[1+c*10,-Math.max(0,-s)*6]:[4,0],fF=w?[-5-c*10,-Math.max(0,s)*6]:[-9,0];if(air){const q=p.i*1.57;fN=[4+Math.cos(q)*7,-3+Math.sin(q)*5];fF=[-8+Math.sin(q)*6,-2+Math.cos(q)*5]}if(cl>=0){fN=[9,0];fF=[-12,0]}if(wind){fN=[3,0];fF=[-12,0]}
-  let hN=[14+(p.b||0),-6],hF=[9-(p.b||0),-8];if(run){hN=[21+c*-5,-15+s*4];hF=[22+c*5,-22-s*4]}else if(w){hN=[12-c*8,-7-Math.abs(s)*2];hF=[8+c*8,-8]}
-  if(wind){hN=[-9,-47];hF=[3,-51]}if(cl===0){hN=[24,-41];hF=[27,-33]}if(cl===1){hN=[29,-22];hF=[27,-15]}if(cl===2){hN=[20,-7];hF=[17,-9]}
-  if(air){const q=p.i*1.57;hN=[12+Math.cos(q)*11,-36+Math.sin(q)*13];hF=[2+Math.cos(q+2)*14,-38+Math.sin(q+2)*10]}if(fl){hN=[17,-24];hF=[12,-34]}if(haul){hN=[17,-2];hF=[-14,-2]}
-  if(up){hN=[13+gN[0],gN[1]];hF=[14+gF[0],gF[1]];fN=[4+kn[0],kn[1]];fF=[3+kf[0],kf[1]]}
-  const claw=(x,y,dx,dy,far)=>rzPart(()=>{const n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,B=far?30:31;rzBlob(x,y,3.2,3,0,far?[6,6,7,7]:RZM.flesh);for(const o of[-2.6,0,2.6]){const ax=x-uy*o+ux*2,ay=y+ux*o+uy*2,bx=ax+ux*5,cy=ay+uy*5;rzLine(ax,ay,bx,cy,B,2);rzLine(bx,cy,bx+ux*2+uy*2.4*(p.a==='claw'?1:-1)*0+ux,cy+uy*2+1.6,B)}});
-  const dirOf=(k,h)=>[h[0]-k[0],h[1]-k[1]];
-  // far side
-  const kF=rzArm(sx+3,sy+2,hF[0],hF[1],14,14,1,4,[6,6,7,7]);claw(kF[2],kF[3],...(haul?[-.6,1]:up?[1,.35]:wind?[-.5,-1]:run?[1,.1]:cl===0?[1,-.2]:cl>=0?[.7,1]:[.35,1]),1);
-  rzLeg(hx-2,hy+1,fF[0],fF[1],9,9,3.4,RZM.flesh,[22,22,23,23],1);
-  // rags off the hip
-  rzPart(()=>rzPoly([[hx-6,hy-2],[hx+7,hy-1],[hx+6-c,hy+9],[hx+2,hy+6],[hx-1-c*2,hy+12],[hx-4,hy+7],[hx-8-c*2,hy+10]],(x,y)=>x>hx+2?11:y>hy+5?10:12));
-  rzLeg(hx+2,hy+1,fN[0],fN[1],9,9,3.8,RZM.flesh,RZM.iron,0);
-  // the trunk, bent double
-  rzPart(()=>{rzLimb(hx,hy-1,7,sx,sy+2,8.6,RZM.flesh,1);for(let i=0;i<3;i++)rzLine(sx+1-i*3.4,sy+6+i*2.2,sx+5-i*3.4,sy+10+i*1.6,6)});
-  // the shell on its back: three plates, riveted, crusted
-  rzPart(()=>{rzPoly([[hx-8,hy+1],[hx-9,hy-7],[hx-4,sy-3],[sx-6,sy-9],[sx+4,sy-8],[sx+6,sy-3],[sx-3,sy+1],[hx+1,hy-7],[hx-2,hy+1]],(x,y)=>{const u=(x-hx)*.55-(y-hy);return u>19?5:u>11?4:u>3?3:2})});
-  rzPart(()=>{rzLine(hx-8,hy-7,hx-1,hy-9,1);rzLine(sx-12,sy-3,sx-6,sy+2,1)},0);
-  rzPart(()=>{for(const[u,v]of[[-9,-12],[-3,-17],[4,-19]]){const X=hx+u+(v<-15?(sx-5)*.9:0),Y=v<-15?sy+v+8:hy+v+3;rzPoly([[X-2.6,Y+4],[X-1,Y-4],[X+2.8,Y+3]],(x,y)=>x<X?30:31)}});
-  rzPart(()=>{rzBarn(hx-7,hy-5);rzBarn(sx-8,sy-4);rzWeed(hx-8,hy-3,11,p.b+(p.f||0),2);rzWeed(sx-11,sy+1,9,1+p.b+(p.f||0),2)},0);
-  // the head, slung low and forward
-  const X=sx+(up?7:9)+(wind?-1:0)+(fl?-3:0),Y=sy+(up?-6:4)+(wind?-5:0)+(p.b||0)*.5-(fl?5:0),open=wind||cl>=0||run||air?3:1;
-  rzPart(()=>{rzLimb(sx+2,sy,4.2,X-2,Y,3.6,RZM.flesh);rzBlob(X,Y+1,4.8,4.6,.3,RZM.flesh);rzPoly([[X-2,Y+3],[X+5,Y+3],[X+5,Y+6+open],[X+2,Y+8+open],[X-2,Y+6+open]],(x,y)=>x>X+2?8:7);rzr(X,Y+4,6,open+1,1);for(const i of[1,3,5])rzp(X+i,Y+4,31);for(const i of[0,2,4])rzp(X+i,Y+4+open,31)});
-  rzPart(()=>{rzPoly([[X-7,Y+1],[X-6,Y-4],[X-2,Y-8],[X+3,Y-7],[X+6,Y-3],[X+9,Y+1],[X+3,Y+2]],(x,y)=>y<Y-5?5:x>X+3?4:x>X-3?33:32);rzLine(X-7,Y+1,X+9,Y+1,2);rzp(X-1,Y-3,2);rzr(X+1,Y-6,1,4,3)});
-  rzPart(()=>{rzr(X+1,Y+1,6,3,1);rzr(X+2,Y+1,2,2,35);rzr(X+5,Y+1,2,2,35);rzp(X+6,Y+1,37);rzp(X+3,Y+1,36)},0);
-  // near arm over everything, a broken shackle on the wrist
-  const kN=rzArm(sx-1,sy+1,hN[0],hN[1],14,15,1,4.8,RZM.flesh);claw(kN[2],kN[3],...(haul?[.6,1]:up?[1,.35]:wind?[-.8,-1]:run?[1,.25]:cl===0?[1,-.4]:cl===1?[1,.7]:cl===2?[.2,1]:fl?[1,-.6]:air?dirOf(kN,hN):[.45,1]),0);
-  rzPart(()=>{const ux=kN[2]-kN[0],uy=kN[3]-kN[1],n=Math.hypot(ux,uy)||1,q=[kN[0]+ux*.72,kN[1]+uy*.72];rzLimb(q[0]-uy/n*3.4,q[1]+ux/n*3.4,1.2,q[0]+uy/n*3.4,q[1]-ux/n*3.4,1.2,RZM.iron)});
-  if(up)rzPart(()=>rzChain(kN[0]+(kN[2]-kN[0])*.7-1,kN[1]+(kN[3]-kN[1])*.7+3,kN[2]-6,kN[3]+20,0),0);
-  if(!air&&!haul&&!wind&&!up)rzPart(()=>rzChain(kN[0]+(kN[2]-kN[0])*.7-2,kN[1]+(kN[3]-kN[1])*.7+3,kN[2]-6-c*3,Math.min(-1,kN[3]+7),0),0);
-  if(cl===0||cl===1)rzPart(()=>{for(const o of[0,4,8]){const r=31-o;for(let a=(cl?-.55:-1.15);a<(cl?.45:-.2);a+=.03)rzp(-2+Math.cos(a)*r,-24+Math.sin(a)*r,o===4?36:31)}},0)};
-
+// the Peon's body is the Delver's, in trades.js
 // Pontifex: a Peon's bones under a yoke, an iron girder roped across its back as long as it is tall, a lamp swinging off the end
-RZA.pontifex=p=>{RZA.peon(p);const w=p.f!=null,s=w?Math.sin(p.f):0,run=p.a==='run',cl=p.a==='claw'||p.a==='wind',by=(w?-Math.abs(s)*1.6:p.b*.8),sy=-40+by+(run?2:0)-(cl?3:0),tl=(run?-.1:.12)+(p.a==='flinch'?.2:0)+(p.a==='air'?.35:0),X=-3,at=(u,v)=>[X+u,sy+v-u*tl];
+RZA.pontifex=p=>{TRLAMP=0;RZA.peon(p);TRLAMP=1;const w=p.f!=null,s=w?Math.sin(p.f):0,run=p.a==='run',cl=p.a==='claw'||p.a==='wind',by=(w?-Math.abs(s)*1.6:p.b*.8),sy=-40+by+(run?2:0)-(cl?3:0),tl=(run?-.1:.12)+(p.a==='flinch'?.2:0)+(p.a==='air'?.35:0),X=-3,at=(u,v)=>[X+u,sy+v-u*tl];
   rzPart(()=>{for(let u=-27;u<=27;u++){const a=at(u,0);for(let v=0;v<8;v++){const c=v===0?25:v===1?24:v===6?23:v===7?22:((u+60)%9<2||Math.abs(((u+60)%9)-5.5)<Math.abs(v-3.5)*.9+.6?23:1);rzp(a[0],a[1]+v,c)}}});
   rzPart(()=>{for(const u of[-8,6]){const a=at(u,-1);rzr(a[0],a[1],3,11,20);rzr(a[0],a[1],1,11,18)}for(const u of[-22,-13,14,23]){const a=at(u,3);rzr(a[0],a[1],2,2,33)}},0);
   const q=at(26,8),sw=Math.round(Math.sin((p.f||0)+p.b)*2);rzPart(()=>{rzChain(q[0],q[1],q[0]+sw,q[1]+6,0);rzr(q[0]+sw-2,q[1]+7,5,6,22);rzr(q[0]+sw-1,q[1]+8,3,4,35);rzp(q[0]+sw,q[1]+9,37)})};
@@ -227,7 +192,8 @@ RZA.acolyte=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-
   const X=2+ln,Y=-49+by,q=Math.sin(p.b*1.2+(p.f||0))*1.4;
   rzPart(()=>rzPoly([[X-5,Y-6],[X-10,Y-2],[X-12+q*.3,Y+8],[X-15+q,Y+19],[X-12+q,Y+24],[X-9+q*.6,Y+16],[X-6,Y+7]],(x,y)=>x<X-10?38:39));
   rzPart(()=>rzPoly([[X-8,Y+9],[X-9,Y],[X-7,Y-7],[X-1,Y-11],[X+6,Y-8],[X+11,Y-1],[X+8,Y+3],[X+7,Y+9]],(x,y)=>{const u=x-X-(Y-y)*.15;return y<Y-8+Math.abs(x-X)*.5&&u>-5?41:u>4?41:u>-3?40:39}));
-  rzPart(()=>{rzPoly([[X+1,Y-3],[X+8,Y-1],[X+7,Y+8],[X+2,Y+9],[X-1,Y+3]],1);rzr(X+2,Y,6,3,34);rzr(X+3,Y,5,2,35);rzr(X+5,Y,3,2,37);rzWeed(X-7,Y+4,13,p.b+(p.f||0),2)},0);
+  rzPart(()=>{rzPoly([[X-1,Y-5],[X+8,Y-4],[X+9,Y+4],[X+6,Y+9],[X,Y+9],[X-2,Y+2]],1);rzWeed(X-7,Y+4,13,p.b+(p.f||0),2)},0);moMask(X+4,Y+2,.74,fl);
+  rzPart(()=>rzPoly([[X-6,Y-7],[X-1,Y-11],[X+6,Y-8],[X+11,Y-2],[X+7,Y-4],[X+2,Y-5],[X-3,Y-2]],(x,y)=>y<Y-7?41:x>X+4?41:40));
   if(air){const g=p.i*1.57;rzArm(3,-39,12+Math.cos(g)*8,-48+Math.sin(g)*9,11,12,1,3,[2,2,3,3]);rzArm(-3,-39,-12+Math.sin(g)*8,-46+Math.cos(g)*9,11,12,-1,3.6,RZM.steel)}
   // a breathing hose from under it to the pack
   rzPart(()=>{for(let i=0;i<7;i++){const u=i/6;rzr(X+4-u*11,Y+8+Math.sin(u*3.14)*5,2,2,i%2?24:23)}},0)};
@@ -261,7 +227,8 @@ RZA.pavise=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-M
   // the great helm: a flat-topped bucket, a cross of light in it
   const X=sx+1+(wind?-1:0)+(bash?2:0),Y=sy-13;
   rzPart(()=>{rzPoly([[X-7,Y+9],[X-7,Y-6],[X-5,Y-8],[X+6,Y-8],[X+8,Y-5],[X+8,Y+7],[X+3,Y+10]],(x,y)=>x>X+5?5:x>X?4:x>X-4?3:2)});
-  rzPart(()=>{rzr(X-6,Y-8,13,2,5);rzr(X-7,Y+4,15,1,2);rzr(X+1,Y-2,8,3,1);rzr(X+4,Y-6,3,12,1);rzr(X+2,Y-1,7,1,35);rzr(X+5,Y-4,1,8,35);rzr(X+4,Y-1,3,1,37);rzr(X-6,Y+7,4,2,30);rzp(X-3,Y-5,2);rzp(X-3,Y+1,2)},0);
+  rzPart(()=>{rzr(X-6,Y-8,13,2,5);rzr(X-7,Y+4,6,1,2);rzr(X-6,Y+7,4,2,30);rzp(X-4,Y-4,2);rzp(X-4,Y+1,2);rzPoly([[X-2,Y-6],[X+8,Y-6],[X+9,Y+4],[X+5,Y+11],[X,Y+9],[X-3,Y+2]],1)},0);moMask(X+4,Y+1,.86,fl);
+  rzPart(()=>{rzr(X-6,Y-9,14,3,4);rzr(X-6,Y-9,14,1,5);rzp(X-4,Y-8,31);rzp(X+5,Y-8,31)});
   // near arm: behind the door when it's up, a fist when there isn't one
   const lift=D?(wind?-3:bash?-5:w?-3:0):0,dx=(p.up?11:9)+ln+(bash?9:0)+(wind?-2:0),sh=p.up?(wind?-.14:bash?.2:w?.05:0):(air?-.55:.42),dy=p.up?by*.4+lift:(air?-10:3);
   if(D){// the door stands dx ahead, sheared by sh
@@ -304,7 +271,8 @@ RZA.thurifer=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?
   // the hood, bowed: a peak over two coals, no face
   const X=sx+4+(run?2:0),Y=sy-9+(fl?-3:0)+(run?1:0);
   rzPart(()=>rzPoly([[X-8,Y+7],[X-10,Y],[X-7,Y-7],[X-1,Y-10],[X+4,Y-8],[X+8,Y-2],[X+8,Y+3],[X+4,Y+8],[X-1,Y+9]],(x,y)=>{const u=x-X+(y-Y)*.2;return y<Y-5&&u>-5?17:u>3?17:u>-4?16:u>-7?15:14}));
-  rzPart(()=>{rzPoly([[X+1,Y-3],[X+7,Y-2],[X+8,Y+3],[X+5,Y+8],[X+1,Y+7],[X-1,Y+2]],1);rzr(X+2,Y,2,2,35);rzr(X+5,Y,3,2,35);rzp(X+3,Y,37);rzp(X+6,Y,37);rzp(X+7,Y,37);rzr(X+3,Y+7,1,4,7);rzr(X+5,Y+7,1,3,7)},0);
+  rzPart(()=>rzPoly([[X-1,Y-5],[X+6,Y-4],[X+8,Y+3],[X+6,Y+9],[X+1,Y+9],[X-3,Y+3]],1),0);moMask(X+2.6,Y+2.4,.74,fl);
+  rzPart(()=>rzPoly([[X-7,Y-6],[X-1,Y-10],[X+4,Y-8],[X+8,Y-2],[X+5,Y-4],[X,Y-5],[X-4,Y-1]],(x,y)=>x>X?17:16));
   // the arm on the chain, bare to the shoulder, all bone and rope
   const h=RZHAND.thurifer(p),e=rzIK(sx+3,sy+1,h[0],h[1],run?14:10,run?14:10,run?-1:1);rzPart(()=>{rzLimb(sx+3,sy+1,3,e[0],e[1],2.5,RZM.flesh);rzLimb(e[0],e[1],2.5,e[2],e[3],2,RZM.flesh)});rzPart(()=>rzBlob(e[2],e[3],3,3,0,RZM.flesh));
   rzPart(()=>rzPoly([[sx-4,sy-3],[sx+3,sy-4],[sx+4+(e[0]-sx)*.45,sy-1+(e[1]-sy)*.5],[sx+4+(e[0]-sx)*.35,sy+6+(e[1]-sy)*.4],[sx+1,sy+9],[sx-3,sy+5]],(x,y)=>y<sy+1?17:16))};
@@ -328,10 +296,10 @@ RZA.prior=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,by=w?-Ma
   // the mantle: a great crusted collar
   rzPart(()=>{rzPoly([[sx-6,sy-6],[sx+7,sy-6],[sx+14,sy+1],[sx+16,sy+9],[sx+10,sy+7],[sx+7,sy+12],[sx+2,sy+8],[sx-4,sy+13],[sx-8,sy+8],[sx-14,sy+12],[sx-16,sy+3],[sx-12,sy-3]],(x,y)=>{const u=x-sx;return y<sy-1&&u>-6?17:u>7?17:u>-2?16:u>-9?15:14})});
   rzPart(()=>{for(const[a,b]of[[-12,1],[-9,4],[-13,5],[10,2],[12,5]])rzBarn(sx+a,sy+b);rzWeed(sx-13,sy+8,17,p.b+(p.f||0),2);rzWeed(sx-8,sy+9,11,1+p.b+(p.f||0),2)},0);
-  // a skull under a drowned cowl
+  // the mask, under a drowned cowl
   rzPart(()=>rzPoly([[X-9,Y+9],[X-9,Y-3],[X-5,Y-9],[X+2,Y-10],[X+8,Y-5],[X+8,Y+1],[X+3,Y+9]],(x,y)=>x>X+4?13:x>X-3?12:11));
-  rzPart(()=>{rzPoly([[X-2,Y-4],[X+3,Y-6],[X+8,Y-3],[X+9,Y+2],[X+7,Y+4],[X+7,Y+8],[X+1,Y+8],[X-1,Y+3]],(x,y)=>x>X+5?31:30)});
-  rzPart(()=>{rzr(X+1,Y-1,3,3,1);rzr(X+6,Y-1,3,3,1);rzr(X+2,Y,2,2,35);rzr(X+7,Y,2,2,35);rzp(X+2,Y,37);rzp(X+7,Y,37);rzp(X+5,Y+3,1);rzr(X+2,Y+6,6,1,1);for(const i of[3,5,7])rzp(X+i,Y+7,1)},0);
+  moMask(X+2.6,Y+1,.96,fl);
+  rzPart(()=>rzPoly([[X-9,Y-3],[X-5,Y-9],[X+2,Y-11],[X+8,Y-7],[X+9,Y-2],[X+6,Y-6],[X+1,Y-7],[X-4,Y-4],[X-6,Y+2]],(x,y)=>x>X+3?13:12));
   if(air){const g=p.i*1.57;rzArm(6,-45,18+Math.cos(g)*7,-56+Math.sin(g)*9,13,13,1,4,[10,10,11,12]);rzArm(-4,-45,-17+Math.sin(g)*7,-54+Math.cos(g)*9,13,13,-1,5,RZM.ox)}};
 RZA.cannon=p=>{const C=Math.cos(p.a),Z=Math.sin(p.a),at=(u,v)=>[4+C*u-Z*v,-36+Z*u+C*v],bar=(u0,v0,u1,v1,r0,r1,M)=>{const a=at(u0,v0),b=at(u1,v1);rzLimb(a[0],a[1],r0,b[0],b[1],r1,M,1)},hf=at(20,3),hn=at(9,4.5);
   {const k=rzIK(6,-45,hf[0],hf[1],12,13,-1);rzPart(()=>{rzLimb(6,-45,3.4,k[0],k[1],3.2,[10,10,11,12]);rzLimb(k[0],k[1],3.2,hf[0],hf[1],2.4,[10,10,11,12])})}
@@ -361,7 +329,7 @@ function rzFrame(kind,p){const k=kind+JSON.stringify(p);let f=RZF.get(k);if(!f)R
 /* ==== 5. drawing ==== */
 const RZV=new WeakMap(),RZT=new Map();let RZG=[],RZGLOW=null;
 function risenOn(t){return !S.train&&!!t.risen&&!t.warden&&!!RZA[t.gk]}
-const RZTOP={pontifex:29,peon:23,acolyte:31,pavise:36,thurifer:33,prior:46,mosaic:43,tessera:34};// how tall each one looks, in world px, for the tags
+const RZTOP={pontifex:29,peon:23,acolyte:31,pavise:36,thurifer:33,prior:46,mosaic:43,tessera:34,penitent:25,chorister:47};// how tall each one looks, in world px, for the tags
 function rzGlow(){if(RZGLOW)return RZGLOW;const c=RZGLOW=mk(33,33),g=c.getContext('2d'),q=g.createRadialGradient(16.5,16.5,0,16.5,16.5,16);q.addColorStop(0,'rgba(255,120,50,.42)');q.addColorStop(.3,'rgba(255,92,30,.15)');q.addColorStop(1,'rgba(255,70,20,0)');g.fillStyle=q;g.fillRect(0,0,33,33);return c}
 // a rim mask in the colour of the light that catches it (colours are rounded so few are ever needed)
 function rzTint(m,c){const q=c.map(v=>Math.min(255,(v>>5<<5)+24)),k=q.join();let M=RZT.get(m);if(!M){if(RZT.size>700)RZT.clear();RZT.set(m,M=new Map())}let o=M.get(k);if(!o){o=mk(m.width,m.height);const g=o.getContext('2d');g.drawImage(m,0,0);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${k})`;g.fillRect(0,0,o.width,o.height);M.set(k,o)}return o}
@@ -386,7 +354,7 @@ function rzPose(t,v){const K=t.gk,Z=rzKind(t),b=Math.round(Math.sin(time*1.7+v.p
   else if(since>=0&&since<.33&&K!=='thurifer'){P.b=0;P.a=K==='pavise'?'bash':'claw';if(K==='peon'||K==='pontifex')P.i=Math.min(2,Math.floor(since/.11))}
   else if(hit!==undefined&&time-hit>=0&&time-hit<.2){P.b=0;P.a='flinch'}
   else if(t.moving){P.b=0;P.f=Math.round((((t.anim||0)%6.2832)+6.2832)%6.2832/.7854)%8*.7854;if(rush&&K!=='pavise')P.a='run'}
-  if(Z!==K)moPose(t,v,P);
+  if(Z!==K)moPose(t,v,P);else if(risenStill(t))trPose(t,v,P);
   let over=null;if(gun&&!(P.a==='air')){const act=t===S.active,to=act?clamp(t.aim??0,-1.5,1.45):.12,k=1-Math.exp(-(FRAME_DT||.016)*(act?30:5));v.aim+=(to-v.aim)*k;over=[gun,{a:Math.round(v.aim*10)/10}]}
   return[Z,P,over]}
 function rzPut(f,x,y,LT,blast,face){ctx.drawImage(f.b,x+f.x,y+f.y);
@@ -424,8 +392,8 @@ function risenDraw(t){const v=rzState(t),k=scale*DPR*PX;let rise=1;
   if(thu&&!S.paused&&RR()<(FRAME_DT||.016)*9)parts.push({k:'ember',x:t.x+t.face*thu[2]*PX,y:t.y+thu[3]*PX,vx:(RR()-.5)*26,vy:-20-RR()*40,life:.4+RR()*.5,max:.9});
   if(rise<1)v.up=time}
 /* the dead go back to water: they fold and sink where they stood, and a black pool closes over them */
-function risenGhost(t){if(!risenOn(t))return;RZG.push({K:rzKind(t),m:t.mos?mosGlass(t):0,x:t.x,y:t.y,f:t.face,t0:time,d:t.sh||0,air:!!(t.air||t.wet)});if(RZG.length>14)RZG.shift()}
-function risenFallen(){if(!RZG.length)return;RZG=RZG.filter(g=>time>=g.t0&&time-g.t0<1.5);for(const g of RZG){const u=(time-g.t0)/.5,P={b:0,a:'flinch'};if(g.K==='pavise'){P.d=g.d;P.up=0}if(g.m)P.m=g.m;
+function risenGhost(t,dig){if(!risenOn(t))return;RZG.push({K:rzKind(t),dig,m:t.mos?mosGlass(t):0,x:t.x,y:t.y,f:t.face,t0:time,d:t.sh||0,air:!!(t.air||t.wet)});if(RZG.length>14)RZG.shift()}
+function risenFallen(){if(!RZG.length)return;RZG=RZG.filter(g=>time>=g.t0&&time-g.t0<1.5);for(const g of RZG){const u=(time-g.t0)/(g.dig?.95:.5),P={b:0,a:'flinch'};if(g.K==='pavise'){P.d=g.d;P.up=0}if(g.m)P.m=g.m;if(g.dig){P.a='dig';P.i=Math.floor(u*7)%2}if(g.K==='penitent')P.s=0;
     ctx.save();ctx.translate(g.x,g.y+1);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=scale*DPR*PX<.95;ctx.scale(g.f*PX,PX);
     if(u<1){const f=rzFrame(g.K,P),dy=Math.round(u*u*-f.y);ctx.save();ctx.beginPath();ctx.rect(-80,-140,160,140);ctx.clip();if(g.air)ctx.globalAlpha=1-u;ctx.translate(Math.round(Math.sin(u*22)*1.5),0);ctx.drawImage(f.b,f.x,f.y+dy);rzGlows(f,0,dy,1-u);ctx.restore()}
     if(!g.air){const w=Math.round(Math.sin(Math.min(1,(time-g.t0)/1.5)*3.1416)*17);ctx.fillStyle='#0a1016';ctx.fillRect(-w,-1,w*2,2);ctx.fillRect(-w+3,-2,w*2-6,1);ctx.fillStyle='#4f7f8c';ctx.fillRect(-w+4,-2,Math.max(0,w-3),1)}
@@ -435,6 +403,7 @@ function risenCenserDraw(p){ctx.save();ctx.translate(p.x,p.y);ctx.scale(PX,PX);c
 function risenLight(L,t){if(!risenOn(t))return false;if(t.gin<=0)return true;const s=Math.sin(time*2.1+t.x)*.05;
   if(t.gk==='thurifer'){const v=rzState(t),h=RZHAND.thurifer({b:0});L.push({x:t.x+t.face*(h[0]+Math.sin(v.ca)*19)*PX,y:t.y+(h[1]+6+Math.cos(v.ca)*19)*PX,r:84,c:[255,128,48],i:.36+s,h:.05})}
   else if(mosLight(L,t));
+  else if(!t.mos&&trLight(L,t));
   else if(t.gk==='prior')L.push({x:t.x,y:t.y-36,r:60,c:RISEN.rgb,i:.2+s,h:.04});
   else L.push({x:t.x+t.face*6,y:t.y-(t.gk==='peon'?14:20),r:32,c:RISEN.rgb,i:.11+s*.5,h:0});
   return true}
@@ -451,7 +420,9 @@ function risenOmen(o,k){if(!risenOn(o))return false;const z=PX*k,wet=risenWetAt(
   ctx.globalAlpha=.75+.25*f;const g=rzGlyph(rzKind(o)),q=Math.max(1,1.6/z);ctx.scale(q,q);ctx.imageSmoothingEnabled=false;ctx.drawImage(g,-6,-30/q-6);ctx.restore();return true}
 
 /* ==== 6. tags ==== rank and file: a sign and their HP in tens. The Prior, the Bellwarden and your own squad keep their names */
-const RZSIGN={peon:['x..x..x..','xx.xx.xx.','.x..x..x.','.xx.xx.xx','..x..x..x','..x..x..x','.xxxxxxx.','.xxxxxx..','..xxxx...'],
+const RZSIGN={penitent:['...x.x...','.x.....x.','x.......x','...xxx...','.xxxxxx..','xxxxxxxxx','xx....xxx','.........','.........'],
+  chorister:['......xx.','...xx.xx.','...xx.xx.','xx.xx.xx.','xx.xx.xx.','xx.xx.xx.','xx.xx.xx.','xxxxxxxx.','.xxxxxx..'],
+  peon:['x..x..x..','xx.xx.xx.','.x..x..x.','.xx.xx.xx','..x..x..x','..x..x..x','.xxxxxxx.','.xxxxxx..','..xxxx...'],
   acolyte:['.........','.........','xx......x','xxxxxxxxx','xxxxxxxxx','.xx.x....','.xx......','xx.......','.........'],
   pavise:['...xxx...','..xxxxx..','.xxxxxxx.','.xx.x.xx.','.xx.x.xx.','.xxxxxxx.','.xxxxxxx.','.xxxxxxx.','.xxxxxxx.'],
   pontifex:['.........','x.......x','xx.....xx','xxxxxxxxx','.xxxxxxx.','.x.x.x.x.','.x.x.x.x.','xx.x.x.xx','.........'],

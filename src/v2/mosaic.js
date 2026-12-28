@@ -91,12 +91,14 @@ function moPalm(x,y,gy,r,sp,M){rzPart(()=>{for(const o of[-2,-1,0,1,2]){const kx
 function moCast(x,y,a,len,r,M){const at=(u,v)=>[x+Math.cos(a)*u-Math.sin(a)*v,y+Math.sin(a)*u+Math.cos(a)*v];
   rzPart(()=>{for(const q of[-1.05,-.55,.5,1]){const k=[x+Math.cos(a+q)*len*.6,y+Math.sin(a+q)*len*.6],e=at(len*(.95+.1*Math.abs(q)),Math.sin(q)*len*.62);rzLimb(x,y,r*.6,k[0],k[1],r*.55,M,1);rzLimb(k[0],k[1],r*.55,e[0],e[1],r*.34,M)}});
   rzPart(()=>rzBlob(x,y,r,r,0,M));rzPart(()=>{const p=at(len*.62,0);rzBlob(p[0],p[1],2.6,2.6,0,[35,35,36,37]);rzp(p[0],p[1],37);rzp(p[0]+1,p[1],37)},0)}
-// the mask: long, pale, sorry for itself
-function moMask(X,Y,k,fl){const M=MOI.mask;rzPart(()=>rzPoly([[-6,-6],[-4,-10],[0,-11.5],[4,-10.5],[6.4,-7],[6.6,-1],[5.4,4],[3.6,9],[1,11],[-2,9.5],[-3.8,4.5],[-6.2,1]].map(q=>[X+q[0]*k,Y+q[1]*k]),(x,y)=>{const u=(x-X)/k,v=(y-Y)/k;return v>4.5&&u<.6?M[1]:u<-4||u<-2.4&&v>2?M[0]:v<-6&&u>-2?M[3]:u>4.4&&v>-3?M[1]:v>7?M[1]:M[2]}));
+/* THE MASK ---- one face for every one of them (28 Dec, Jarred: "Can you put the mask on everyone, unify this idea"). A death mask off one mould:
+   a high bare brow, a pointed chin, no mouth, two sockets set low that slope down and away. k is its size: .72 on an Acolyte, 1.1 on the Mosaic */
+function moMask(X,Y,k,fl){const M=MOI.mask;rzPart(()=>rzPoly([[-6.4,-4],[-5.6,-8.4],[-2.8,-11.4],[1.4,-12],[5,-10.4],[7,-6.6],[7,-1],[5.8,4],[4,8.6],[2,12.6],[0,10],[-3,5.4],[-5.6,1]].map(q=>[X+q[0]*k,Y+q[1]*k]),(x,y)=>{const u=(x-X)/k,v=(y-Y)/k;return u<-4.4||v>3&&u<-1.4?M[0]:v>5&&u<1?M[1]:u>5.2&&v>-6?M[1]:v<-7&&u>-3&&u<4?M[3]:u>-1&&u<2.4&&v<0?M[3]:M[2]}));
   rzPart(()=>{X=Math.round(X);Y=Math.round(Y);
-    // two black sockets that slope down and out from the nose, a point of white low in each
-    const E=k>1?['..xx','.xxx','xxWx','xxx.','x...']:['..x','.xx','xWx','xx.'],e=(x,o)=>E.forEach((r,j)=>[...r].forEach((q,i)=>{if(q!=='.')rzp(x+o*(r.length-1-i),Y-2+j,q==='W'&&!fl?MOI.eye[0]:1)}));
-    e(X-(k>1?2:1),-1);e(X+(k>1?2:2),1);rzp(X+1,Y+Math.round(3.6*k),M[0]);rzp(X,Y+Math.round(4.4*k),M[0]);rzr(X,Y+Math.round(7*k),Math.max(2,Math.round(2.6*k)),1,M[0])},0)}
+    const E=k>1?['...x','.xxx','xxxx','xxWx','xxx.','x...']:k>.84?['..xx','.xxx','xWx.','xx..']:['.xx','xWx','xx.'],w=E[0].length,y0=Y+Math.round((k>1?-.4:0)),e=(x,o)=>E.forEach((r,j)=>[...r].forEach((q,i)=>{if(q!=='.')rzp(x+o*(w-1-i),y0+j,q==='W'&&!fl?MOI.eye[0]:1)}));
+    e(X-1,-1);e(X+(k>1?3:2),1);
+    // the seam down its brow, and where it has cracked
+    for(let v=-11;v<-4;v+=1/k)rzp(X+.6*k,Y+v*k,M[1]);if(k>.8)for(const[a,b]of[[3,-9],[3.6,-7.6],[3,-6.2],[4,-5]])rzp(X+a*k,Y+b*k,M[0])},0)}
 const moMix=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
 /* pose p, over what risen.js gives: m the glass, u 0..3 how far the hand is up, g its angle, k kicked by a shot, l and r how far down each hand has to reach for the ground */
 RZA.mosaic=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,air=p.a==='air',fl=p.a==='flinch',S=MOI.stone,D=MOI.dark,by=w?-Math.abs(s)*1.6:p.b*.8,ln=(w?1:0)-(fl?3:0),q=air?p.i*1.57:0;
@@ -122,7 +124,7 @@ RZA.mosaic=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,air=p.a
   // the neck, folded into a cowl, and the mask hung on the front of it
   const X=9+ln*1.4,Y=-67+by*1.2+(fl?-2:0);// bowed over the glass
   rzPart(()=>{rzBlob(X-7,Y+1,13,12.5,.1,D);rzBlob(X,Y-.5,10.6,14,0,D);for(const o of[0,3.4,6.8])for(let a=2.1;a<4.3;a+=.05)rzp(X-4+Math.cos(a)*(9+o*.4)-o*.2,Y+1+Math.sin(a)*(11-o),D[0])});
-  moMask(X+1,Y+1,1.14,fl)};
+  moMask(X+1,Y+1,1.1,fl)};
 RZA.tessera=p=>{const w=p.f!=null,run=p.a==='run',c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,air=p.a==='air',fl=p.a==='flinch',wind=p.a==='wind',cl=p.a==='claw'?p.i:-1,up=p.a==='climb',haul=p.a==='haul',S=MOI.dark,M=[MOI.dark[1],MOI.dark[2],MOI.stone[1],MOI.stone[2]],far=[MOI.dark[0],MOI.dark[1],MOI.dark[2],MOI.dark[3]],q=air?p.i*1.57:0,
     by=w?-Math.abs(s)*1.8:p.b*.8,L=(run?6:w?2:0)-(fl?5:0)-(wind?5:0)+(cl>=0?5:0),hx=-3,hy=-24+by,sx=1+L,sy=-46+by;
   let fN=w?[-9+c*10,-Math.max(0,-s)*6]:[-15,0],fF=w?[4-c*10,-Math.max(0,s)*6]:[8,0];if(air){fN=[-13+Math.cos(q)*6,-4+Math.sin(q)*4];fF=[10+Math.sin(q)*6,-3+Math.cos(q)*4]}
