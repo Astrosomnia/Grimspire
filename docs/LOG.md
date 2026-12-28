@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-28 · Claude · An Ash Legion trooper from the concept: a look, not in the game
+
+- **Jarred:** "I like Chat as concept art iteration. That feels like a good flow. Wondering if you'd update our Trooper models now that we've moved this fidelity along?"
+- **One trooper, as a test:** the Ash Legion from `docs/img/trooper-parts/concepts-target.png`, measured off the picture and redrawn at the game's own pixel size on the live joints (`art/experiments/trooper-redesign/legion-v2/`). Slimmer helm with three swept blades, lapped plates, one cape in two big folds, the pack set lower so the head stands clear.
+- **Why the 23 Dec redesign read as cartoony:** helms half as big again as the concept's, toy proportions, pale flat plates. This one keeps the concept's proportions and dark steel.
+- **Try it:** `python3 art/experiments/trooper-redesign/legion-v2/inject.py out.html` writes a copy of the game wearing it, and a trooper with `old` set keeps the current look, to stand them side by side.
+- **Seen in that copy:** standing, aiming, walking, jumping and thrown, no gaps. Not checked: getting up, dying, the Grapnel, every weapon, phones. The blades stand about 3 px above the current helm; the hit area is unchanged.
+- **Waiting on Jarred:** whether it goes in the test build, and the other three after it.
+
+---
+
 ## 2026-12-28 · Claude · The Mosaic and the Tessera, drawn (branch claude/rooms, test build, GV 229 there)
 
 - **Jarred**, with ChatGPT's concept: "Reckon you can get somewhere like this (amend what you think needs amending). IMO mosaic is maybe a bit big."
