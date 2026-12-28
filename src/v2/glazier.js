@@ -46,7 +46,7 @@ const glzCost=(id,full)=>PANES[id].dear?GLZ.dear:!full&&GT.deal===id?GLZ.deal:GL
 function glzDeal(){const L=GT.bench.filter(b=>!b.sold&&!PANES[b.id].dear),C=L.filter(b=>(GT.hue||{})[PANES[b.id].c]),k=gtRoll(C.length?C:L,1)[0];GT.deal=k?k.id:''}
 /* (28 Dec, Jarred: "How the Glazier gets his initial drawings isn't entirely clear... make it clearer how and why and when and what") One rule: everybody has one deed. Do it, and
    he can draw them. Where it says so: under each heap at his bench, on the gaps in the Great Window, and on the 'Window drafted' note */
-const glzCount=id=>{const o=relRec();return((o.did||{})[PANES[id].feat]|0)||(PANES[id].deed>1?Math.min(2,(o.draft||{})[PANES[id].c]|0):0)};// draft: the old count by colour, so nobody loses what they'd done
+const glzCount=id=>{const o=relRec(),D=o.did||{},f=PANES[id].feat;return(D[f]|0)||(f==='steep'?Math.min(2,D.blind|0):0)||(PANES[id].deed>1?Math.min(2,(o.draft||{})[PANES[id].c]|0):0)};// draft: the old count by colour, so nobody loses what they'd done
 const glzNames=c=>Object.values(FEATS).filter(f=>f.p>0&&RC[f.c]===c).map(f=>f.n).join(' or ');
 const glzDeed=id=>FEATS[PANES[id].feat].n+(PANES[id].deed>1?', '+(['','','twice','three times'][PANES[id].deed]||PANES[id].deed+' times'):'');
 // who he's nearest to drawing in a colour, if you've started on anybody

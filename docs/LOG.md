@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-29 · Claude · Straight down replaces Over the wall, and 55 damage waits its turn (branch claude/rooms, test build, GV 234 there)
+
+- **Jarred:** Over the wall is "still too standard. It's basically what the aim of the game is." It was: half of all kills that weren't drownings, with 84% of enemies out of sight as you fire. Then, on the replacement: "Okay sure, let's do that."
+- **Straight down** (`FEATS.steep`, `roseSteep`, green, the Mason's everyday deed): kill with the shell you fired, landing within about 15 degrees of plumb (`RW.steep` 3.73). Not for what splits off it, nor for the Breacher and Guillotine, which turn themselves nose-down. Machine play gets one about 0.3 times a floor without trying, the same as Long shot and Baptised. Anything counted towards Over the wall carries over, up to two.
+- **Green glass** on a Tessera or the Mosaic breaks to a hit of 12+ from a shell like that. `roseSight` is gone.
+- **55 damage is paid once the turn has settled** (`roseSolid`). It was meant to be instead of a kill (28 Dec), but it was paid on the hit, so somebody blown into the sump paid as a solid turn first and a kill after.
+- **Do Feats stack too much?** (Jarred: "is it right that you should get Long Drop, 55dmg, Sent Flying and Baptized all from one? Should we max them, or reward the juicy stuff?") Measured, not changed: 48 machine-played floors, 375 turns, 149 of them paid any glass. 96 of those paid 1 or 2; 18 paid 5 or more, nearly all of them on more than one kill. One enemy in 186 was a Long shot, Sent flying and Baptised together. Slammed came with 47 of 156 kills.
+- **Checked:** dec28 (new cases), panes, trades, risen, ascent, feats, v2det and netplay pass; the bench and Great Window looked at on a phone. **Not checked:** how a person's turns pay, as the machine isn't playing for glass.
+
+---
+
 ## 2026-12-29 · Claude · One deed, one person: the Glazier's drawings, and Over the wall (branch claude/rooms, test build, GV 233 there)
 
 - **Jarred:** a second Pane that always follows the first "implies it's the better one"; picking one at the bench is "a weird double interaction", since the Feat is what unlocks it. "Deed per person makes sense, as long as they're clear and the same deeds we have. Eventually it'd be good to get a window for every deed, and then we have a really nice closed loop." And: "I don't LOVE off the wall, if there's a better one, we could change it. It's too random to get."

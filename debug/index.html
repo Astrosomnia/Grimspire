@@ -5068,7 +5068,7 @@ function switchTo(o,cpu){if(!canSwitch(cpu))return;const list=troopers.filter(x=
   if(curW().kind==='target'||curW().kind==='build')selectWeapon(S.weapon[S.team]);
   if(S.stag)texts.push({x:o.x,y:o.y-70,txt:'Staggered · no moving this turn',life:2.2,col:BONE,small:true});
   texts.push({x:o.x,y:o.y-56,txt:o.name+' takes point',life:1.3,col:TEAM[o.team].col,small:true});sfx('switch')}
-function finish(){roseSight();S.fired=true;S.locked=true;S.phase='resolve';S.charging=false;updWeapUI()}
+function finish(){S.fired=true;S.locked=true;S.phase='resolve';S.charging=false;updWeapUI()}
 /* (21 Dec, Jarred) tools never take your turn: use one, then do something else. Every mode. Back to your last weapon after */
 function toolFree(){S.charging=false;S.target=null;S.moved=true;selectWeapon(S.lastAtk[S.team]||'mortar');updWeapUI()}
 function origin(t){const[dx,dy]=aimVec(t);return[t.x+dx*13,t.y-12+dy*13,dx,dy]}
@@ -5147,7 +5147,7 @@ function launch(){
     S.moved=true;S.charge=0;sfx('launch');finish();S.mobile=true;S.rb=2;return}
   if(w.kind==='grapnel'){t.lastPow[w.id]=S.charge;{let[hx,hy]=hand(t);{const m=relicPoint(t,'w_grapnel',[22,8]);if(m&&!isSolid(m[0],m[1])&&segClear(hx,hy,m[0],m[1])){hx=m[0];hy=m[1]}}S.hook={far:t.stj?1:0,x:hx,y:hy,vx:dx*sp+(t.air?t.vx*.5:0),vy:dy*sp+(t.air?t.vy*.5:0),age:0,owner:t,pv:[],Lc:null,st:'fly'}}if(relOn()&&t.team===GT.me)deed('grapnel');S.moved=true;S.charging=false;S.charge=0;sfx('rope');updWeapUI();return}
   useAmmo(w);t.lastPow[w.id]=S.charge;if(w.ammo<0){S.lastAtk[S.team]=w.id;t.atk=w.id};
-  projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false});if(S.cfg&&S.cfg.gaunt&&GT){const q=projs[projs.length-1];if(q.w.id==='mortar'&&gtMine(q.owner)){const m=gtGet('mortar','plumb');if(m)q.gtWind=gtVal('mortar',m);if(gtGet('mortar','galvanic'))q.gv=1}guilArm(q);if(GT_MODS[q.w.id]&&gtMine(q.owner)){const m=gtGet(q.w.id,'seeker');if(m)q.gtSeek={turn:gtVal(q.w.id,m),t:null,done:false}}gtTwin(q);markAim(q)}amenArm(projs.filter(q=>q.owner===t).pop());if(consOn())for(const q of projs)if(q.owner===t)q.bl=1;S.moved=true;
+  projs.push({w,x:ox,y:oy,vx:dx*sp,vy:dy*sp,owner:t,age:0,fuse:w.kind==='grenade'?S.fuse:0,rest:false,shot:1});if(S.cfg&&S.cfg.gaunt&&GT){const q=projs[projs.length-1];if(q.w.id==='mortar'&&gtMine(q.owner)){const m=gtGet('mortar','plumb');if(m)q.gtWind=gtVal('mortar',m);if(gtGet('mortar','galvanic'))q.gv=1}guilArm(q);if(GT_MODS[q.w.id]&&gtMine(q.owner)){const m=gtGet(q.w.id,'seeker');if(m)q.gtSeek={turn:gtVal(q.w.id,m),t:null,done:false}}gtTwin(q);markAim(q)}amenArm(projs.filter(q=>q.owner===t).pop());if(consOn())for(const q of projs)if(q.owner===t)q.bl=1;S.moved=true;
   muzzle(ox,oy,TEAM[t.team].col);sfx('launch');S.charge=0;finish();if(w.kind==='grenade')S.mobile=true;
 }
 function ray(t,ox,oy,dx,dy,len,ignore){let x=ox,y=oy;
@@ -5840,7 +5840,7 @@ function amCollapse(p){sfx('amSuck');for(let i=0;i<46;i++){const a=rnd(0,6.283),
     parts.push({k:'mote',x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,vx:-Math.cos(a)*s,vy:-Math.sin(a)*s,life:AM_COLLAPSE*rnd(.8,1),max:AM_COLLAPSE,col:Math.random()<.5?'#cfe9ff':'#9b7bff'})}}
 function fizzle(p){const big=p.w.nuke||p.w.id==='sun';splash(p.x,sump);bubbles(p.x,sump,big?20:10);steam(p.x,sump,big?24:8);sfx('gloomp');
   flashes.push({x:p.x,y:sump,r:big?160:80,c:p.w.id==='sun'?[150,220,255]:[255,170,90],life:.35,max:.35,i:.6})}
-function detonate(p){if(p.w.id==='gtcenser'){risenCenser(p);return}if(S.cfg&&S.cfg.gaunt&&GT&&gtVortexFor(p))return;const w=p.w,cuN=CUH;AMK=p.bl?1:0;GT_SHOT=S.cfg&&S.cfg.gaunt&&GT?gtShellPre(p):null;if(!GT_SHOT&&w.knockK)GT_SHOT={d:1,r:1,k:w.knockK,effs:[],split:0,hail:false};/* (20 Dec) Bellwarden rockets shove less */try{
+function detonate(p){if(p.w.id==='gtcenser'){risenCenser(p);return}if(S.cfg&&S.cfg.gaunt&&GT&&gtVortexFor(p))return;const w=p.w,cuN=CUH;AMK=p.bl?1:0;PLM=roseSteep(p)?1:0;GT_SHOT=S.cfg&&S.cfg.gaunt&&GT?gtShellPre(p):null;if(!GT_SHOT&&w.knockK)GT_SHOT={d:1,r:1,k:w.knockK,effs:[],split:0,hail:false};/* (20 Dec) Bellwarden rockets shove less */try{
   if(w.id==='mortar'&&gtMine(p.owner)&&p.owner===S.active&&gtDoc('ride')&&S.phase==='resolve'){
     GT.ride={x:p.owner.x,y:p.owner.y,turn:S.turnN}
   }
@@ -5852,7 +5852,7 @@ function detonate(p){if(p.w.id==='gtcenser'){risenCenser(p);return}if(S.cfg&&S.c
   else if(w.id==='sun'){explode(p.x,p.y,w.r,w.dmg,{col:[170,150,255],ring:[220,210,255],hot:true,v:[p.vx,p.vy],am:true});AMX=AM_FLASH}
   else if(w.toll)toll(p.x,p.y,w,p.owner);
   else if(p.gl)guilHit(p);
-  else explode(p.x,p.y,w.r,w.dmg,{v:[p.vx,p.vy]})}finally{const g=GT_SHOT;GT_SHOT=null;if(g)gtShellPost(p,g);AMK=0;if(relOn()&&p.owner&&p.owner.team===GT.me)runBlast(p.x,p.y);cuMiss(p,cuN)}}
+  else explode(p.x,p.y,w.r,w.dmg,{v:[p.vx,p.vy]})}finally{const g=GT_SHOT;GT_SHOT=null;PLM=0;if(g)gtShellPost(p,g);AMK=0;if(relOn()&&p.owner&&p.owner.team===GT.me)runBlast(p.x,p.y);cuMiss(p,cuN)}}
 /* (21 Nov, Lyra) troopers block each other, so lobbed grenades bounce off them too: off the top with a roll away, off the side back out */
 function gBounce(p,nx,ny,quiet){const o=troopers.find(t=>t.alive&&!(t===p.owner&&p.age<.3)&&Math.abs(t.x-nx)<6+(t.bw||0)&&ny>t.y-(t.bh||BH)&&ny<t.y+1);if(!o)return false;
   if(p.y<=o.y-BH+1){p.vy=-Math.abs(p.vy)*.35;p.vx=p.vx*.6+(Math.sign(p.x-o.x)||1)*30}
@@ -8645,7 +8645,7 @@ function update(dt){
       else{const d=troopers.find(x=>x.alive&&x.hp<=0);
         if(d){killTrooper(d);S.deathCd=gtDeathDelay(d)}
         else if(S.phase==='resolve'&&S.beat>0){S.beat-=dt}
-        else if(S.phase==='resolve'){S.bf=null;S.beat=0;if(NS.labTestOn&&S.active&&S.active.alive)labRearm();else if(gtWon()&&!crates.length){S.phase='end'}else if(!runAgain(S.active)&&!gtFollowThrough(S.active)){
+        else if(S.phase==='resolve'){S.bf=null;S.beat=0;if(NS.labTestOn&&S.active&&S.active.alive)labRearm();else if(gtWon()&&!crates.length){S.phase='end'}else if(!runAgain(S.active)&&!gtFollowThrough(S.active)){roseSolid();
           if(S.active&&S.active.alive){S.phase='retreat';S.retreat=S.active.gk?(S.active.warden?.05:.65):pnStay(3+(S.rb||0)+runClear())}
           else S.phase='end'
         }S.wait=0}
@@ -9369,6 +9369,7 @@ const RW={n:12,solid:55,// damage in one turn that lights a plain pane (27 Dec, 
   sin:3,// Fratricide: two panes each, for at most this many a turn
   long:560,// px ACROSS, not down (28 Dec, Jarred: a grenade dropped from a height isn't a long shot)
   own:['lance','rapture','moth','cherub','pod'],// these find their own way there, so they never count as one
+  steep:3.73,// Straight down: falling this many times faster than it travels, about 15 degrees off plumb
   fling:300,slam:360,over:35};
 ICONS.miracle='<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 9V2.5M12 15v6.5M9 12H2.5M15 12h6.5M9.9 9.9 5.3 5.3M14.1 9.9l4.6-4.6M9.9 14.1l-4.6 4.6M14.1 14.1l4.6 4.6"/></g>';
 const RC=['cyan','amber','cobalt','viridian','violet','magenta','ruby','opal','gold'];
@@ -9376,9 +9377,9 @@ const RC=['cyan','amber','cobalt','viridian','violet','magenta','ruby','opal','g
 /* Sixteen good ones, two to a colour, and each belongs to one person in the Great Window (PANES.feat in panes.js): (28 Dec, Jarred) "a window for every deed, and then we
    have a really nice closed loop". Two still have nobody: Sent flying (violet) and Last one standing (gold). Orange had five of the sixteen, so four moved: Clear the pews to
    pale blue, Bring it down to blue, Shieldbreaker to green, Chain reaction to pink.
-   Over the wall replaced Off the wall the same day ("It's too random to get"): somebody no straight line from you could reach when the shot left (roseSight) */
+   Off the wall went the same day ("It's too random to get"), and so did Over the wall, which was half of all kills. Straight down (29 Dec) is roseSteep */
 const FEATS={drown:{n:'Baptised',p:1,c:0,max:3},two:{n:'Two at once',p:2,c:1},three:{n:'Three at once',p:2,c:1},many:{n:'Clear the pews',p:2,c:0},
-  long:{n:'Long shot',p:1,c:2},blind:{n:'Over the wall',p:1,c:3},slam:{n:'Slammed',p:1,c:4,max:2},fling:{n:'Sent flying',p:1,c:4},
+  long:{n:'Long shot',p:1,c:2},steep:{n:'Straight down',p:1,c:3},slam:{n:'Slammed',p:1,c:4,max:2},fling:{n:'Sent flying',p:1,c:4},
   close:{n:'Up close',p:1,c:6,max:2},over:{n:'Overkill',p:1,c:5},paid:{n:'Paid back',p:2,c:6,max:2},last:{n:'Last one standing',p:1,c:8,max:3},
   amen:{n:'Amen',p:1,c:8},chandelier:{n:'Bring it down',p:2,c:2},shieldbreak:{n:'Shieldbreaker',p:1,c:3,max:2},censer:{n:'Chain reaction',p:1,c:5,max:3},
   sin:{n:'Fratricide',p:-2,c:5,max:RW.sin}};
@@ -9396,9 +9397,10 @@ const RISE={hp:80,heal:40,R:120,end:1.5};
   ARS.push(w);WP.miracle=w}
 function roseFull(team){const R=S.rose&&S.rose[team];return!!R&&R.length>=roseNeed(team)}
 const roseOn=team=>!!(S.rose&&S.rose[team]&&!S.train&&!S.esc&&!(S.cfg&&S.cfg.gaunt&&GT&&team!==GT.me));
-function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;HBY='';S.sight=null;V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.view=null;V2R.turn=null;V2R.pop=[];V2R.held=0;if(V2R.fe)V2R.fe.replaceChildren();FXL.length=0;FXM.length=0}
+function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;PLM=0;HBY='';V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.view=null;V2R.turn=null;V2R.pop=[];V2R.held=0;if(V2R.fe)V2R.fe.replaceChildren();FXL.length=0;FXM.length=0}
 function roseCarry(){}// (24 Dec, Jarred) no glass goes forward between floors: worth spending, not hoarding
 let HBY='';// what is doing the hurting when it isn't somebody's shot: 'fire', 'mine'
+let PLM=0;// set while a shell that came straight down is going off
 let AMK=0;// set while a consecrated shell is going off, so the damage it does knows where it came from
 const V2R={shards:[],feats:[],brk:[],pop:[],view:null,turn:null,held:0,flash:0,cv:null,ov:null,pulse:0};
 function roseTally(){if(!S.feat||S.feat.n!==S.turnN)S.feat={n:S.turnN,k:0,d:0,sol:0,g:{}};return S.feat}
@@ -9421,21 +9423,26 @@ function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(
   else if(k==='fling'){if(t&&foe(a.team,t.team)&&o.d>=RW.fling){roseFeat('fling',t.x,t.y-12);mosBreak(t,'violet')}}
   else if(FEATS[k])roseFeat(k,o.x,o.y)}
 // who nobody could have shot straight at: stone in the way of their feet, their middle and their head. Taken as the shot leaves (finish), before it changes anything
-function roseSight(){const a=S.active;if(!a||!S.rose)return;const x0=a.x,y0=a.y-13,l=[];troopers.forEach((t,i)=>{if(!t.alive||!foe(a.team,t.team))return;const h=t.bh||BH;for(const o of[4,h*.55,h-4]){const dx=t.x-x0,dy=t.y-o-y0,n=Math.ceil(Math.hypot(dx,dy)/3);let k=1;while(k<n&&!isSolid(Math.round(x0+dx*k/n),Math.round(y0+dy*k/n)))k++;if(k>=n)return}l.push(i)});S.sight={n:S.turnN,l}}
-const roseBlind=t=>!!(S.sight&&S.sight.n===S.turnN&&!RW.own.includes(curW().id)&&S.sight.l.includes(troopers.indexOf(t)));
+/* Straight down (29 Dec, Jarred, of Over the wall: "still too standard. It's basically what the aim of the game is"): the shell you fired yourself, landing within about
+   15 degrees of plumb. Not what splits off it or rains after it, and not the two that turn themselves nose-down (Breacher, Guillotine) */
+const roseSteep=p=>!!(p.shot&&p.w.kind==='shell'&&!p.w.bore&&!p.gl&&!p.gd&&p.vy>Math.abs(p.vx)*RW.steep);
 const roseFar=(a,t)=>Math.abs(t.x-a.x)>=RW.long&&!RW.own.includes(curW().id);
 function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;mosHit(t,d,raw);const F=roseTally();F.d+=d;
   if(d>=10&&roseFar(a,t)&&!F.mir)roseFeat('long',t.x,t.y-14);
   if(AMK&&d>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}
-  /* (28 Dec, Jarred: 8 glass from one Mortar was "exciting, but probably a little generous") a turn that kills is paid for the kills instead */if(!F.sol&&!F.mir&&F.d>=RW.solid&&!F.k&&!troopers.some(o=>o.alive&&o.hp<=0&&foe(a.team,o.team))&&!pnMute(a.team)){F.sol=1;roseLight(a.team,1,7,t.x,t.y-14,roseSay(RW.solid+' damage',1,7,a.team))}
+F.sx=t.x;F.sy=t.y-14;
+  if(t.hp===0&&PLM&&!F.mir)roseFeat('steep',t.x,t.y-14);
   if(t.hp===0&&raw-d>=RW.over&&!F.mir)roseFeat('over',t.x,t.y-14)}
+/* (28 Dec, Jarred: 8 glass from one Mortar was "exciting, but probably a little generous") a turn that kills is paid for the kills instead. (29 Dec) Paid once everything's
+   settled: paid on the hit, somebody blown into the sump was a solid turn first and a kill after */
+function roseSolid(){const a=S.active;if(!a||!S.rose||!roseOn(a.team)||pnMute(a.team))return;const F=roseTally();if(F.sol||F.mir||F.k||F.d<RW.solid)return;F.sol=1;roseLight(a.team,1,7,F.sx,F.sy,roseSay(RW.solid+' damage',1,7,a.team))}
 function roseKill(t,aby){try{roseKill2(t,aby)}finally{voiceKill(t,aby)}}
 function roseKill2(t,aby){if(S.dead){const i=troopers.indexOf(t);S.dead=S.dead.filter(q=>q!==i);if(!aby)S.dead.push(i)}/* the sump keeps its own: no Miracle brings back the drowned */const a=S.active;if(!a||!S.rose||a===t||S.phase==='event')return;
   if(!foe(a.team,t.team)){if(a.team===t.team&&!HBY&&!(S.feat&&S.feat.n===S.turnN&&S.feat.mir)){t.bySin=1;if(roseOn(a.team)&&S.rose[a.team].length)roseFeat('sin',t.x,t.y-14)}return}
   a.blood=(a.blood||0)|1<<t.team;if(!roseOn(a.team))return;const F=roseTally(),x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12);F.k++;
   if(F.mir)return;// a Miracle doesn't pay for the next one
   if(!pnMute(a.team))roseLight(a.team,1,7,x,y,roseSay('Kill',1,7,a.team));
-  if(aby)roseFeat('drown',x,y);else if(roseBlind(t))roseFeat('blind',x,y);if(F.k===2)roseFeat('two',x,y);else if(F.k===3){roseFeat('three',x,y);deed('three')}else if(F.k>=4)roseFeat('many',x,y);
+  if(aby)roseFeat('drown',x,y);if(F.k===2)roseFeat('two',x,y);else if(F.k===3){roseFeat('three',x,y);deed('three')}else if(F.k>=4)roseFeat('many',x,y);
   if(F.k>=3)V2R.impact=.085;
   if(t.blood&&troopers.some(o=>o.team!==t.team&&!foe(o.team,a.team)&&t.blood>>o.team&1))roseFeat('paid',x,y);
   if(['melee','saw'].includes(curW().kind)&&S.team===a.team&&!aby){roseFeat('close',x,y);if(curW().kind==='saw'&&!t.warden){clawMoment((a.x+t.x)/2,t.y-14,TEAM[a.team].rgb);for(let i=0;i<14;i++)debris(t.x,t.y-14)}}
@@ -9720,7 +9727,7 @@ let MAWC=null;function mawDraw(x,y,a){const Z=1.5,N=150,c=MAWC||(MAWC=mk(N,N)),g
     D[j*N+i]=k}
   g.putImageData(im,0,0);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x-h*Z),Math.round(y-h*Z),N*Z,N*Z);ctx.imageSmoothingEnabled=sm}
 /* ---- the list in the pause menu ---- written from FEATS and RW, so the numbers can't go stale */
-const FEATHOW={drown:'One of them drowns',two:'Your second kill of the turn',three:'Your third kill of the turn',many:'Your fourth kill of the turn',long:'Hit somebody from most of a screen across',blind:'Kill somebody you couldn\u2019t see when you fired',
+const FEATHOW={drown:'One of them drowns',two:'Your second kill of the turn',three:'Your third kill of the turn',many:'Your fourth kill of the turn',long:'Hit somebody from most of a screen across',steep:'Kill with a shell that comes straight down on them',
   slam:'Throw somebody hard into stone',fling:'Throw somebody a long way',close:'Kill with a melee weapon',over:`Do ${RW.over} more damage than it took`,paid:'Kill whoever killed one of yours',last:'Kill with your last trooper',
   amen:'Press fire again at the top of the shell\u2019s arc, then hit',chandelier:'Drop a chandelier on somebody',shieldbreak:'Break a Pavise\u2019s door',censer:'One Thurifer\u2019s blast catches another of them',sin:'Kill one of your own'};
 function glassList(){const row=(col,n,how,p,max)=>{const l=document.createElement('li'),i=document.createElement('i'),d=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small'),e=document.createElement('em');
@@ -11496,7 +11503,7 @@ const FOES=[
   {id:'chorister',was:'Some choirs sang for centuries without stopping. Nobody in them needed to breathe.',is:'Sings the others stronger.',does:'It never attacks. When your turn ends, every Risen inside its ring gains health, even past full. Then the ring grows.',beat:'Kill it early. Or knock it off its feet: the hymn stops until you\u2019ve had another turn, and the ring starts small again.',pose:{n:1,o:3}},
   {id:'penitent',was:'If you could afford it, you could have somebody else be sorry for you. This one is still working through the list.',is:'Crawls at you.',does:'Shots glance off its back and keep going. A blast beside it does less than half. Once it\u2019s close it rears up and leaps.',beat:'Shoot high, so the shell comes down on its spine. Mind where the others go: a shot off its back can hit anybody, on either side.',hits:()=>TRADE.penitent.dmg,pose:{s:9},at:[.68,.52]},
   {id:'prior',was:'For most of them it was a sentence, or a debt. He asked.',is:'Leads the Hunt.',does:'Fires a Lancet, and puts up a wall between you and him when you get close. While he lives, more of them climb up every second turn.',beat:'Go straight for him. The floor ends when he dies.',gun:['cannon',{a:.1}]},
-  {id:'tessera',was:'Carried glass from the workshops to the churches, one pane at a time. This one never got there.',name:'Tessera',where:'Floors 2 and 3',is:'Wears one shard of coloured glass.',does:'Shoots from its open hand. While the shard is whole, every hit on it does half.',beat:'Break the shard with the Feat of its colour. Blue is a Long shot, green is a shell from where you can\u2019t see it, purple is a blow that would throw anyone else, red is melee and gold is an Amen shell.',pose:{m:'cobalt'}},
+  {id:'tessera',was:'Carried glass from the workshops to the churches, one pane at a time. This one never got there.',name:'Tessera',where:'Floors 2 and 3',is:'Wears one shard of coloured glass.',does:'Shoots from its open hand. While the shard is whole, every hit on it does half.',beat:'Break the shard with the Feat of its colour. Blue is a Long shot, green is a shell from straight above, purple is a blow that would throw anyone else, red is melee and gold is an Amen shell.',pose:{m:'cobalt'}},
   {id:'mosaic',was:'Carried a whole window through the streets, for the people who were too ill to come and see it.',name:'The Mosaic',where:'Floor 4',is:'A rose window that walks.',does:'Shoots from its open hand, and it\u2019s very hard to move. While any glass is left in its chest, hits barely mark it.',beat:'Each pane breaks only to the Feat of its colour. Once the window is empty it can be hurt like anyone else. Down it and every starter takes one more mod.',pose:{m:'cobalt,gold,violet,ruby'}},
   {id:'warden',was:'Rang the city up in the morning and home again at night.',is:'Waits on the last floor.',does:'Stomps a few steps, then fires its rotary gun or a volley of rockets. A red circle shows where the Toll lands after your next turn.',beat:'Shoot off both rocket pods and the rotary. After that it leaps, so keep moving. The water kills it too.'}];
 const foeName=id=>(GT_FOES[id]||FOES.find(f=>f.id===id)||{}).name||id;
@@ -14035,7 +14042,7 @@ var PANES={
   saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',brk:'Break it: kneel and keep your shot',deed:3},
   ghost:{n:'The Ghost',c:'cobalt',feat:'long',go:'Vanish',lit:'The Risen can\u2019t find you until your next turn',brk:'Break it to vanish',deed:3},
   steeplejack:{n:'The Steeplejack',c:'cobalt',feat:'chandelier',go:'Climb',lit:'Your next Grapnel reaches anywhere',brk:'Break it: a Grapnel that reaches anywhere',deed:1},
-  mason:{n:'The Mason',c:'viridian',feat:'blind',go:'Raise it',lit:'Raise a wall in front of you',brk:'Break it to raise a wall',deed:3},
+  mason:{n:'The Mason',c:'viridian',feat:'steep',go:'Raise it',lit:'Raise a wall in front of you',brk:'Break it to raise a wall',deed:3},
   escape:{n:'The Escape Artist',c:'viridian',feat:'shieldbreak',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:1},
   diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath',deed:3},
   ferryman:{n:'The Ferryman',c:'cyan',feat:'many',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:1,dear:1},
@@ -14310,7 +14317,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=233;// bump on every release that changes the sim
+const GV=234;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -15061,7 +15068,7 @@ const glzCost=(id,full)=>PANES[id].dear?GLZ.dear:!full&&GT.deal===id?GLZ.deal:GL
 function glzDeal(){const L=GT.bench.filter(b=>!b.sold&&!PANES[b.id].dear),C=L.filter(b=>(GT.hue||{})[PANES[b.id].c]),k=gtRoll(C.length?C:L,1)[0];GT.deal=k?k.id:''}
 /* (28 Dec, Jarred: "How the Glazier gets his initial drawings isn't entirely clear... make it clearer how and why and when and what") One rule: everybody has one deed. Do it, and
    he can draw them. Where it says so: under each heap at his bench, on the gaps in the Great Window, and on the 'Window drafted' note */
-const glzCount=id=>{const o=relRec();return((o.did||{})[PANES[id].feat]|0)||(PANES[id].deed>1?Math.min(2,(o.draft||{})[PANES[id].c]|0):0)};// draft: the old count by colour, so nobody loses what they'd done
+const glzCount=id=>{const o=relRec(),D=o.did||{},f=PANES[id].feat;return(D[f]|0)||(f==='steep'?Math.min(2,D.blind|0):0)||(PANES[id].deed>1?Math.min(2,(o.draft||{})[PANES[id].c]|0):0)};// draft: the old count by colour, so nobody loses what they'd done
 const glzNames=c=>Object.values(FEATS).filter(f=>f.p>0&&RC[f.c]===c).map(f=>f.n).join(' or ');
 const glzDeed=id=>FEATS[PANES[id].feat].n+(PANES[id].deed>1?', '+(['','','twice','three times'][PANES[id].deed]||PANES[id].deed+' times'):'');
 // who he's nearest to drawing in a colour, if you've started on anybody
@@ -15639,13 +15646,13 @@ function omenPay(){const L=gtL();if(!L||!L.omen||!pnOn())return;const B=GT.broke
             pane in your Rose. While any panel stands, hits do MOSW.chip of their damage. Down it and every starter takes one more mod for the rest
             of the climb (gtSock)
    Tessera  floors 2 and 3: one of the Risen carries a single panel, and takes MOSW.half of every hit until its Feat breaks it
-   Only Feats you can do to one body: blue the Long shot, green Over the wall (a hit is enough here), purple a blow hard enough to throw anyone else (MOSW.push), red a melee hit, gold an Amen shell.
+   Only Feats you can do to one body: blue the Long shot, green a shell straight down (a hit is enough here), purple a blow hard enough to throw anyone else (MOSW.push), red a melee hit, gold an Amen shell.
    Kill counts (Two at once and the rest) never roll, since you can't kill a panel. The road says it's there. In the sim except the drawing.
    Hooks: gtDmg (mosDmg), roseHurt and roseEvent (mosHit, mosBreak), gtSetup (mosSetup), drawRisen (mosDraw), rzPose (moPose), planGen (mosFits), gtOver (mosPay),
    gtRoutes (mosHow), gtSock. EVERY NUMBER IS IN MOSW. */
 var MOSW={n:3,nMany:4,hp:240,h:42,w:8,chip:.15,half:.5,floor:4,tess:[2,3],
   hold:.22,holdT:.45,bare:.8,push:330};// (28 Dec, Jarred: "should Mosaic/Tess not be able to be knocked?") how far a throw carries them while a panel stands (Mosaic, Tessera) and the Mosaic once it's bare, as a share of a Peon-weight 1. h and w: how tall it stands and how much wider than anyone else a hit finds it (px). push: a blow this hard (px/s, before that) is a Slam in all but the flying, and breaks purple
-const MOS_FEAT={cobalt:'a Long shot',viridian:'a shell Over the wall',violet:'a blow that would send anyone else flying',ruby:'a melee hit',gold:'an Amen shell'},MOS_C=Object.keys(MOS_FEAT);
+const MOS_FEAT={cobalt:'a Long shot',viridian:'a shell from straight above',violet:'a blow that would send anyone else flying',ruby:'a melee hit',gold:'an Amen shell'},MOS_C=Object.keys(MOS_FEAT);
 function mosRoll(n){const lit=MOS_C.filter(c=>(GT.hue||{})[c]),rest=MOS_C.filter(c=>!lit.includes(c)),out=[];
   const take=L=>{while(L.length&&out.length<n){const i=Math.floor(Math.random()*L.length);out.push(L.splice(i,1)[0])}};take(lit.slice());take(rest.slice());return out}
 function mosOk(L){return!!L&&['purge','hunt','tide'].includes(L.type)}
@@ -15664,7 +15671,7 @@ function mosPlace(o){if(mosFits(o.x,o.y))return;let b=null,bd=1e9;const T=troope
 function mosDmg(t,d){return t&&t.mos&&t.mos.length&&d>0?Math.max(1,Math.round(d*(t.mosaic?MOSW.chip:MOSW.half))):d}
 // what this hit was, for the panels
 function mosHit(t,d,raw){if(!t||!t.mos||!t.mos.length)return;const a=S.active;if(!a||a.team!==GT.me)return;
-  if(raw>=10&&roseFar(a,t))mosBreak(t,'cobalt');if(AMK&&raw>=8)mosBreak(t,'gold');if(raw>=12&&roseBlind(t))mosBreak(t,'viridian');
+  if(raw>=10&&roseFar(a,t))mosBreak(t,'cobalt');if(AMK&&raw>=8)mosBreak(t,'gold');if(raw>=12&&PLM)mosBreak(t,'viridian');
   if(['melee','saw'].includes(curW().kind)&&S.team===a.team)mosBreak(t,'ruby')}
 // a blow that would have thrown anybody else. Called from shove, and for the two melee weapons that set the throw themselves
 function mosPush(t,v){const a=S.active;if(t.mos&&t.mos.length&&v>=MOSW.push&&a&&GT&&a.team===GT.me&&t.team===GT.foe&&S.phase!=='event')mosBreak(t,'violet')}

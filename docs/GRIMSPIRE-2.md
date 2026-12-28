@@ -101,7 +101,7 @@ Works in every mode with turns: Skirmish, Pass and play, Online, the Ascent. Eac
 |---|---|---|---|
 | Baptised | They drown | 1 | 3 |
 | Two at once / Three at once / Clear the pews | Second, third, fourth kill of the turn | 3 / 2 / 3 | 1 each |
-| Over the wall | Kill somebody you couldn't see when you fired (28 Dec, replaced Off the wall) | 1 | 1 |
+| Straight down | Kill with a shell you fired, landing within about 15 degrees of plumb (29 Dec, replaced Over the wall) | 1 | 1 |
 | Paid back | Kill someone who has killed one of yours | 2 | 2 |
 | Long shot | A hit from 620 px or more | 1 | 1 |
 | Slammed | Thrown into stone at 360 px/s or more | 1 | 2 |
@@ -120,7 +120,7 @@ Works in every mode with turns: Skirmish, Pass and play, Online, the Ascent. Eac
 | Red | Up close: the Butcher | Paid back: the Red Hand |
 | Orange | Two at once: the Banner Bearer | Three at once: the Unrelenting |
 | Blue | Long shot: the Ghost | Bring it down: the Steeplejack |
-| Green | Over the wall: the Mason | Shieldbreaker: the Escape Artist |
+| Green | Straight down: the Mason | Shieldbreaker: the Escape Artist |
 | Pale blue | Baptised: the Diver | Clear the pews: the Ferryman |
 | Pink | Overkill: the Glutton | Chain reaction: the Martyr |
 | Purple | Slammed: the Anchor | Sent flying: **nobody yet** |
