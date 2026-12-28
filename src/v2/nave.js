@@ -445,7 +445,7 @@ function naveCut(c){if(c.st)return;c.st=1;c.vy=0;sfx('clank')}
 function naveBusy(){return!!(S.nave&&S.nave.ch.some(c=>c.st===1))}
 function nvSegNear(x0,y0,x1,y1,c){// does a straight shot cross the corona or its chain?
   const dx=x1-x0,dy=y1-y0;for(const[bx0,by0,bx1,by1]of[c.lamp?[c.x-24,c.y-72,c.x+24,c.y+6]:[c.x-23,c.y-9,c.x+23,c.y+7],[c.x-2.5,c.ay,c.x+2.5,c.y]]){let a=0,b=1,ok=true;for(const[p,d,lo,hi]of[[x0,dx,bx0,bx1],[y0,dy,by0,by1]]){if(d===0){if(p<lo||p>hi)ok=false}else{let t0=(lo-p)/d,t1=(hi-p)/d;if(t0>t1){const q=t0;t0=t1;t1=q}a=Math.max(a,t0);b=Math.min(b,t1)}}if(ok&&a<=b)return true}return false}
-function naveUpdate(dt){if(!S.nave)return;naveSync();const D=NVC.drop;
+function naveUpdate(dt){if(!S.nave)return;naveSync();{const a=S.active;if(a&&a.vw!==S.turnN&&(S.phase==='aim'||S.phase==='retreat')&&naveHigh().includes(a)){a.vw=S.turnN;texts.push({x:a.x,y:a.y-58,txt:'The vault is cracking',life:2.6,col:'#e6d3a0',small:true});for(let i=0;i<6;i++)debris(a.x+rnd(-16,16),a.y+2);sfx('clank')}}const D=NVC.drop;
   for(const c of S.nave.ch){
     if(c.st===0){if(!isSolid(c.x,c.ay-3)&&!isSolid(c.x-3,c.ay-3)&&!isSolid(c.x+3,c.ay-3)){naveCut(c);continue}
       for(const p of projs)if(p._px!==undefined&&p.x>c.x-70&&p.x<c.x+70&&nvSegNear(p._px,p._py,p.x,p.y,c)){naveCut(c);sparks(p.x,p.y,8);break}
@@ -475,6 +475,12 @@ function naveRole(o){const r=Math.random();if(o.warden)return'boss';if(o.boss||o
 // supplies come down through the holes in the vault, wherever there's dry stone under one
 function naveDrop(avoid){const ok=[];for(let x=NS.tpl.L+12;x<NS.tpl.R-12;x+=4){const y=surf(x);if(y>NVC.spring+20&&y<sump-30&&surf(x-6)>NVC.spring+20&&surf(x+6)>NVC.spring+20&&!isSolid(x,y-30)&&!avoid.some(a=>Math.abs(a-x)<34))ok.push([x,y])}
   if(!ok.length)return null;let best=null,bd=-1;for(let i=0;i<8;i++){const[x,y]=ok[Math.floor(Math.random()*ok.length)];let d=1e9;for(const t of troopers)if(t.alive)d=Math.min(d,Math.hypot(t.x-x,t.y-y));if(d>bd){bd=d;best=x}if(d>=CRATE_CLEAR)break}return best}
+/* (28 Dec, Jarred: "The Nave level totally fucks enemies up if you fly up to the top") the top of the vault is out of reach of everything that claws. So it isn't
+   somewhere to stay: stand on it and it cracks, and as your turn ends it drops you through. One shot from up there, then you're in among them. The Ascent only */
+const naveHigh=()=>naveOn()&&S.cfg&&S.cfg.gaunt&&GT?troopers.filter(t=>t.team===GT.me&&t.alive&&t.hp>0&&!t.podded&&t.y<NVC.spring+10&&!t.air&&isSolid(t.x,t.y+2)):[];
+function naveVault(){const L=naveHigh();S.ev={k:'vault',t:0,i:L.map(t=>troopers.indexOf(t))};for(const t of L){for(let i=0;i<12;i++)debris(t.x+rnd(-20,20),t.y+2);puff(t.x-10,t.y);puff(t.x+10,t.y)}if(L.length){sfx('clank');shake=Math.min(12,shake+6)}}
+function naveVaultStep(e,dt){e.t+=dt;if(!e.go){if(e.t<.7)return;e.go=1;for(const i of e.i){const t=troopers[i];if(!t||!t.alive)continue;let gap=0;for(let y=t.y;y<NVC.spring+120&&gap<40;y+=10){if(isSolid(t.x,y+4)||isSolid(t.x-8,y+4)||isSolid(t.x+8,y+4)){carve(t.x,y+6,19,true,true);gap=0}else gap+=10}for(let q=0;q<16;q++)debris(t.x+rnd(-16,16),t.y+rnd(0,40));t.air=true;t.fy=undefined}sfx('gloomp');shake=Math.min(18,shake+9);return}
+  if(e.t<1.1||troopers.some(t=>t.alive&&(t.air||t.skid))&&e.t<6||!settled())return;S.ev=null}
 // something falling from the sky starts under the vault instead, if the vault is still there
 function naveSky(x,y){if(!naveOn())return y;let v=0;while(v<NVC.spring+30&&!isSolid(x,v))v++;if(v>=NVC.spring+30)return y;while(v<NVC.spring+40&&isSolid(x,v))v++;return v+4}
 

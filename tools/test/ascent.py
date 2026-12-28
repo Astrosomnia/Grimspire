@@ -242,13 +242,14 @@ def regression(pg):
       el('#gtPickL').replaceChildren();a.gtStart()}""")
     pg.wait_for_selector('#gtPickL .faccard', state='attached')
     pg.evaluate("""()=>{
+      const T_=setTimeout;window.setTimeout=(q,ms,...x)=>ms===420?(q(),0):T_(q,ms,...x);/* the doors take a moment to open */const fork=()=>{const d=document.querySelector('.rdoor');if(d)d.click()};
       window.gt=__GT();pick();check(el('#gtPickL').children.length===3,'oaths '+el('#gtPickL').children.length);pick();check(!!gt.oath,'oath taken');
       window.__GTLIFTA=5;
       for(let floor=1;floor<=a.GT_STAGES;floor++){
         // the roads are random: dig in and start a Vigil, or step straight out of the top of a Deluge
         if(s.prep){for(let i=0;i<3;i++)f();check(g.troopers.some(t=>t.hp===67)||floor>2,'carry into a Vigil');a.vgStart()}
         if(s.esc){gt.glass=20;check(g.troopers.some(t=>t.hp===67)||floor>2,'carry into a Deluge');f([],2,0);const E=s.esc;for(let y=a.tpl.top-1,x=60;x<500;x+=8)if(a.bodyClear(x,y)&&a.isSolid(x,y+1)){Object.assign(s.active,{x,y,vx:0,vy:0,air:false,wet:false});break}
-          let n=0;while(s.phase!=='over'&&++n<400)f();check(gt.roster.length===4,'out of the Deluge');check(__GTLIFT()==='done','extraction');pick();if(el('#gtPickH').textContent==='Sockets full')pick();el('#taleGo').click();el('#gtPickL>button.go').click();pick();continue}
+          let n=0;while(s.phase!=='over'&&++n<400)f();check(gt.roster.length===4,'out of the Deluge');check(__GTLIFT()==='done','extraction');pick();if(el('#gtPickH').textContent==='Sockets full')pick();fork();el('#taleGo').click();el('#gtPickL>button.go').click();pick();continue}
         until(()=>s.phase==='aim');check(gt.floor===floor&&s.team===gt.me,'floor '+floor);
         if(floor===1){s.active.hp=67;s.ammo[gt.me].las=3}
         if(floor===2)check(g.troopers.some(t=>t.hp===67)&&s.ammo[gt.me].las===3,'carry');
@@ -257,7 +258,7 @@ def regression(pg):
         if(floor===a.GT_STAGES)break;
         check(__GTLIFT()==='done','extraction');pick();
         if(el('#gtPickH').textContent==='Sockets full')pick();
-        check(!el('#tale').hidden,'the way down');el('#taleGo').click();
+        fork();check(!el('#tale').hidden,'the way down');el('#taleGo').click();
         check(el('#gtPick').classList.contains('glz')&&(el('#gtPickL').querySelectorAll('.gcard').length>0||!!el('#gtPickL .shut')),'glazier');el('#gtPickL>button.go').click()
         check(el('#gtPickL').querySelectorAll('.gtroads .road').length===(floor===a.GT_STAGES-1?1:2),'routes');pick()
       }

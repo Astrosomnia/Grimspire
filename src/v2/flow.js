@@ -78,7 +78,7 @@ const flowInk=(m,c)=>ftTint(m,c);
 // put a one-colour mark down with a hard edge round it
 function flowMark(g,m,x,y,col,edge){if(edge){const k=ftTint(m,edge);for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])g.drawImage(k,x+a,y+b)}g.drawImage(ftTint(m,col),x,y)}
 const flowGlyph=(o,s)=>ftMask(ftG(o.id)||ftG(o.kind)||ftG('mod'),s);
-function flowPic(o,w,h){return({doc:flowPage,mod:flowAnvil,arms:flowCrate,wrath:flowCrate,rites:flowCloth,med:flowCloth}[o.kind]||v2Win)(o,w,h)}
+function flowPic(o,w,h){return({doc:flowPage,mod:flowAnvil,arms:flowCrate,wrath:flowCrate,rites:flowCloth,med:flowCloth,relic:o.relic?flowRelic:null}[o.kind]||v2Win)(o,w,h)}
 // a Doctrine: a leaf out of a book, one painted square and a few lines of hand
 function flowPage(o,w,h){const c=mk(w,h),g=c.getContext('2d'),big=w>70,col=FT_IDC[o.id]||FT_KC.doc,R=(k,x,y,W=1,H=1)=>ftR(g,k,x,y,W,H),rnd=ftRnd(7+(o.id||'x').length*31+(o.id||'x').charCodeAt(0));const x0=big?6:2,x1=w-(big?6:2),y0=big?4:1,y1=h-(big?4:1);
   for(let y=y0;y<y1;y++){const a=v2h(y>>1,3)*2|0,b=v2h(y>>1,9)*2|0;R('#04050a',x0-1+a,y,x1-x0+2-a-b);R('#c3ad80',x0+a,y,x1-x0-a-b);R('#dfcea4',x0+a,y,2);R('#8f7a52',x1-b-2,y,2)}
@@ -177,13 +177,16 @@ $('#gtPick').addEventListener('click',dealTap,true);
 addEventListener('keydown',e=>{if(['Enter','Space','Escape','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(e.code))dealTap(e)},true);
 
 /* ---- your build ---- (27 Dec, Jarred: "a way to see my build. I want to know I'm choosing well") under any choice in a climb. Open or shut, it stays how you left it */
-function flowBuild(on){const E=$('#gtBuild'),L=gtList;E.hidden=true;if(!GT||!GT.mods)return;const row=[];if(GT.oath)row.push([GT_OATHS[GT.oath].name,GT_OATHS[GT.oath].sub]);for(const d of GT.docs||[])row.push([GT_DOCS[d].name,GT_DOCS[d].sub]);for(const k of GT.relics||[])row.push([RELICS[k].n,RELICS[k].s]);
+function flowBuild(on){const E=$('#gtBuild'),L=gtList;E.hidden=true;if(!GT||!GT.mods)return;const row=[];if(GT.oath)row.push([GT_OATHS[GT.oath].name,GT_OATHS[GT.oath].sub]);for(const d of GT.docs||[])row.push([GT_DOCS[d].name,GT_DOCS[d].sub]);
   for(const n in GT.panes||{})if((GT.roster||troopers.filter(t=>t.alive&&t.team===GT.me)).some(r=>r.name===n))row.push([PANES[GT.panes[n].id].n+', '+n,PANES[GT.panes[n].id].lit]);
   for(const n in GT.clear||{})if((GT.roster||troopers.filter(t=>t.alive&&t.team===GT.me)).some(r=>r.name===n))row.push(['White Pane, '+n,'Takes the next hit, then it\u2019s gone']);
-  if(!row.length&&!Object.keys(GT_MODS).some(k=>L(k).length))return;
+  const rels=(GT.relics||[]).filter(k=>RELICS[k]);if(!rels.length&&!row.length&&!Object.keys(GT_MODS).some(k=>L(k).length))return;
   const box=glzEl('div','bb'),guns=glzEl('div','bguns'),btn=glzEl('button','','Your build');btn.type='button';
   for(const st in GT_MODS){const d=glzEl('div','bgun'+(on===st?' on':''));d.dataset.w=st;d.append(glzEl('b','',WP[st].name));for(let i=0;i<gtSock(st);i++){const m=L(st)[i],q=glzEl('div','bmod'+(m?'':' no'));if(m){const M=GT_MODS[st][m.id],T=GT_TIERS[m.tier];q.style.setProperty('--g',m.tier?T.c:'#fff3d2');q.append(glzEl('b','',M.name+(m.tier?' \u00b7 '+T.n:'')),glzEl('small','',(GT_BRIEF[m.id]||M.sub)(M.v[m.tier])))}else q.append(glzEl('span','','Empty socket'));d.append(q)}guns.append(d)}
-  box.append(guns);if(row.length){const b=glzEl('div','brow');for(const[n,s]of row){const q=glzEl('span');q.append(glzEl('b','',n),glzEl('small','',gtTxt(s)));b.append(q)}box.append(b)}
+  box.append(guns);
+  /* (28 Dec, Jarred: "let's have relics with a little relic icon... Rather than cluttering the list") the things themselves in a row; the one you're on says what it does */
+  if(rels.length){const r=glzEl('div','brel'),say=glzEl('p','brs');say.setAttribute('aria-live','polite');const on=k=>{if(FLOW.rel===k&&say.textContent&&on.tap){FLOW.rel='';say.textContent='';}else{FLOW.rel=k;say.replaceChildren(glzEl('b','',RELICS[k].n),' '+gtTxt(RELICS[k].s))}on.tap=0;for(const e of r.children)e.setAttribute('aria-pressed',String(e.dataset.k===FLOW.rel))};
+    for(const k of rels){const b=glzEl('button');b.type='button';b.dataset.k=k;b.setAttribute('aria-label',RELICS[k].n);b.setAttribute('aria-pressed','false');b.append(relIcon(k,2));b.addEventListener('click',()=>{on.tap=coarse?1:0;on(k)});b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){on.tap=0;on(k)}});b.addEventListener('focus',()=>{if(!coarse)on(k)});r.append(b)}box.append(r,say);{const k=rels.includes(FLOW.rel)?FLOW.rel:rels[0];FLOW.rel='';on(k)}}if(row.length){const b=glzEl('div','brow');for(const[n,s]of row){const q=glzEl('span');q.append(glzEl('b','',n),glzEl('small','',gtTxt(s)));b.append(q)}box.append(b)}
   if(FLOW.bo===undefined)FLOW.bo=false;const set=()=>{E.classList.toggle('open',FLOW.bo);btn.setAttribute('aria-expanded',String(!!FLOW.bo))};btn.addEventListener('click',()=>{FLOW.bo=!FLOW.bo;set();if(FLOW.bo)E.scrollIntoView({block:'nearest'})});set();E.replaceChildren(btn,box);E.hidden=false;$('#gtPick').classList.add('hasb')}
 // the weapon a Mod would go on is picked out while you're on its card
 $('#gtPickL').addEventListener('focusin',e=>{const b=e.target.closest('.gtopt'),w=b&&b.dataset.on;for(const d of $('#gtBuild').querySelectorAll('.bgun'))d.classList.toggle('on',!!w&&d.dataset.w===w)});

@@ -33,22 +33,22 @@ var PANEW={on:!/[#&]panes=off/.test(location.hash),order:['butcher','ghost','sai
   clear:8,// a white Pane: hits smaller than this don't break it (burning, scratches, one round of a burst)
   steeple:{v:1.3,g:.5,haul:2.4},// the Steeplejack's hook: how much faster it flies, how little it falls, how much faster it hauls. The line has no end
   banner:110};// how far the Banner Bearer reaches
-/* c: its colour, and so what lights it. feat: the Feat named on the button. deed: how the Glazier gets the drawing: f, that Feat, or any, whichever Feat of its colour; at, times in one climb. dear: costs more */
+/* c: its colour, and so what lights it. feat: the Feat named on the button. deed: how many Feats of its colour before the Glazier has the drawing, counted for good, over every climb. dear: costs more */
 var PANES={
-  butcher:{n:'The Butcher',c:'ruby',feat:'close',go:'Go again',lit:'Hit somebody up close, then go again',brk:'Break it to go again',now:'You hit. Move and strike again',deed:{any:1,at:1}},
-  redhand:{n:'The Red Hand',c:'ruby',feat:'close',go:'Take it',lit:'Kill up close and take the health they had',brk:'Break it to take it',now:'Take the health they had',deed:{f:'close',at:2}},
-  martyr:{n:'The Martyr',c:'magenta',feat:'over',go:'Go off',lit:'A blast around you. It doesn\u2019t hurt you',brk:'Break it to go off',deed:{any:1,at:1}},
-  glutton:{n:'The Glutton',c:'magenta',feat:'over',go:'Swallow it',lit:'Swallow the next 40 damage before your next turn',brk:'Break it to swallow 40',deed:{f:'over',at:2}},
-  saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',brk:'Break it: kneel and keep your shot',deed:{any:1,at:1}},
-  ghost:{n:'The Ghost',c:'cobalt',feat:'long',go:'Vanish',lit:'The Risen can\u2019t find you until your next turn',brk:'Break it to vanish',deed:{any:1,at:1}},
-  steeplejack:{n:'The Steeplejack',c:'cobalt',feat:'long',go:'Climb',lit:'Your next Grapnel reaches anywhere',brk:'Break it: a Grapnel that reaches anywhere',deed:{f:'long',at:2}},
-  mason:{n:'The Mason',c:'viridian',feat:'bank',go:'Raise it',lit:'Raise a wall in front of you',brk:'Break it to raise a wall',deed:{f:'bank',at:2}},
-  escape:{n:'The Escape Artist',c:'viridian',feat:'bank',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:{f:'bank',at:5}},
-  diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath',deed:{any:1,at:1}},
-  ferryman:{n:'The Ferryman',c:'cyan',feat:'drown',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:{f:'drown',at:4},dear:1},
-  anchor:{n:'The Anchor',c:'violet',feat:'fling',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:{f:'fling',at:1,start:1}},
-  banner:{n:'The Banner Bearer',c:'amber',feat:'two',go:'Raise the banner',lit:'Nobody near you can be thrown until your next turn',brk:'Break it to raise the banner',deed:{any:1,at:1}},
-  unresting:{n:'The Unrelenting',c:'amber',feat:'two',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:{f:'two',at:2},dear:1}};
+  butcher:{n:'The Butcher',c:'ruby',feat:'close',go:'Go again',lit:'Hit somebody up close, then go again',brk:'Break it to go again',now:'You hit. Move and strike again',deed:3},
+  redhand:{n:'The Red Hand',c:'ruby',feat:'close',go:'Take it',lit:'Kill up close and take the health they had',brk:'Break it to take it',now:'Take the health they had',deed:7},
+  martyr:{n:'The Martyr',c:'magenta',feat:'over',go:'Go off',lit:'A blast around you. It doesn\u2019t hurt you',brk:'Break it to go off',deed:3},
+  glutton:{n:'The Glutton',c:'magenta',feat:'over',go:'Swallow it',lit:'Swallow the next 40 damage before your next turn',brk:'Break it to swallow 40',deed:7},
+  saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',brk:'Break it: kneel and keep your shot',deed:3},
+  ghost:{n:'The Ghost',c:'cobalt',feat:'long',go:'Vanish',lit:'The Risen can\u2019t find you until your next turn',brk:'Break it to vanish',deed:3},
+  steeplejack:{n:'The Steeplejack',c:'cobalt',feat:'long',go:'Climb',lit:'Your next Grapnel reaches anywhere',brk:'Break it: a Grapnel that reaches anywhere',deed:7},
+  mason:{n:'The Mason',c:'viridian',feat:'bank',go:'Raise it',lit:'Raise a wall in front of you',brk:'Break it to raise a wall',deed:3},
+  escape:{n:'The Escape Artist',c:'viridian',feat:'bank',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:7},
+  diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath',deed:3},
+  ferryman:{n:'The Ferryman',c:'cyan',feat:'drown',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:9,dear:1},
+  anchor:{n:'The Anchor',c:'violet',feat:'fling',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:5},
+  banner:{n:'The Banner Bearer',c:'amber',feat:'two',go:'Raise the banner',lit:'Nobody near you can be thrown until your next turn',brk:'Break it to raise the banner',deed:3},
+  unresting:{n:'The Unrelenting',c:'amber',feat:'two',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:9,dear:1}};
 /* glass, glint, ember (dim), light */
 /* White Panes (27 Dec, Jarred: "maybe white panes are always there. Smaller or something"). Clear glass with nobody in it, so it isn't in PANES: no Feat, no button,
    nothing to learn. It takes one hit whole, then it's gone. Anybody can wear one as well as their own Pane, one at a time. t.clr on the trooper, GT.clear[name] between floors */

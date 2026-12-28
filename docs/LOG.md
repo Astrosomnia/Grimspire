@@ -6,6 +6,33 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-28 · Claude · Jarred's playthrough notes, and the ten balance changes (branch claude/rooms, test build, GV 228 there)
+
+- **Jarred:** a list of notes from the Mosaic + Rooms test build, and "I agree with all your 1-10 notes" on the tier list review. Not on `main`: this branch only.
+- **Rooms, doors, plinths** (`roomart.js`, new): a small lit pixel-art engine. Each picture is built out of stone, wood and iron that knows which way it faces, then lit by lamps, so flames move the shadows. The Blood Altar, Clone Vat and Confessional are redrawn at 384 x 176. The fork is two real doors that swing ajar. Relics on cards stand on a plinth in a niche, not in a window.
+- **The sky's jump cut, fixed at its cause.** `monoMoodTick` told the shaders the picture was in colour for the whole of Sudden Death's fade, so the moonlight snapped (worst under floor 4's blood moon). The sky's average colour jumped 4.2 in one frame; now nothing is above the ordinary flicker. The fade is also slower (`BLEEDT` 11 s), waits while the camera's on the rising water, and the phone sky fades between two finished pictures rather than repainting ten times (`lite.js`).
+- **The Mosaic was being thrown further, not less:** `heavy` over 1 means light in `gtWeight`. While a panel stands it now moves 22% as far (Tessera 45%, bare Mosaic 80%), and purple breaks to a blow of `MOSW.push` or more instead of needing the flight.
+- **Burning is one status now.** Any flame a Risen touches, the hose, or Pyre sets it: damage at the start of each of their turns, three turns. Marked by a word as it starts and flames under their feet, one per turn left. Never on your own squad.
+- **Glass:** Two at once 3 to 2, Clear the pews 3 to 2, and the 55-damage pane isn't paid on a turn with a kill. Panes 13 to 16 always waited behind the window for the next one; now a "+2" says so. Past 16 they break and pay nothing.
+- **Long shot** is 560 px across (was 620 in any direction), so drops don't count, nor do the Lance, Rapture, Moth, Cherub or Godfall.
+- **Acolytes** wobble more (`GT_WOBBLE`): over 88 shots each on floor 2, 45% hurt somebody before and 31% now.
+- **The Glazier's drawings:** one rule. Three Feats of a colour and he draws the first person in it, more for the next (`PANES[].deed`). Counted for good (`rec.draft`), shown under the heaps, on the Great Window's gaps, and on the "Window drafted" note.
+- **The Nave's roof** cracks under anybody standing on it and drops them through as their turn ends (`naveVault`). Ascent only.
+- **Also:** altar 35 HP; kneeling leaves the usual 3 seconds; Relic and window notes wait while anything covers them, with a tab saying what they are; Forge crates arrive with a shockwave, a column of light and a pulse; omens in red; Relics as icons in Your build; the white Pane has a real picture; recanting with full sockets asks what goes, and a mod you already hold goes up a rarity (it used to go over the socket limit).
+- **Balance 1 to 10:** Undertow keeps the shell's direction, and reach grows by rarity (62, 77, 96, 110 px); Belfry Hook's weights the right way round; the Gunner gets no Arms or Wrath crates or rewards, no Rope, no Butcher or Red Hand; Pyre's card says Burning, 6, 8, 10, 13 by rarity; Frost lasts two rounds from Epic; Implosion up to 25% bigger; Shrapnel +4 a shard and Cluster +5 a bomblet on whoever the main blast hits; Galvanic 5, 15, 25, 40%; Rabble kills Thurifers too; Abyss one pick; Undertaker +6.
+- "And its kind" is gone from the cards: they name the weapons.
+- **Checked:** `tools/test/dec28.py` (new) plays out each of these. panes, feats, ascent, floors, risen, reported, review, v2det, netplay and whole climbs pass. curse.py's Moonfall jump fails here and on the old build alike. Balance numbers are from tests, not from climbs.
+- **Waiting on Jarred:** found weapons still take only Pyre, Frost and Undertow, so they fall behind as starters get modded. Suggestion: found weapons gain damage by floor.
+
+**Ask (ChatGPT): first art pass on the Mosaic and the Tessera.** Placeholder now: an Acolyte with coloured squares on its back.
+- **Mosaic:** floor 4's miniboss. About 1.3x an Acolyte (roughly 42 px tall in the world; draw at the Risen puppets' scale, same layers and joints as the Acolyte in `ASCENT_ART.effigies`). One of the Risen armoured in broken church window. Carries a gun.
+- It wears **three or four panels**, in any of blue, green, purple, red and gold. Panels need to be **separate pieces**, each with whole and broken states, in clear glass so the game can colour them. They have to read at phone size: big, on the chest, shoulders and back, not trim.
+- **Bare state:** all panels gone, lead frame and body left. It should look suddenly killable.
+- World in grey, glass the only colour, glowing faintly.
+- **Tessera:** an ordinary Acolyte or Peon with **one** panel, strapped on like a shield or breastplate. Same two states.
+
+---
+
 ## 2026-12-27 · Claude · Omens, the Mosaic and the Tessera (branch claude/rooms, test build, GV 227 there)
 
 - **Jarred:** "happy to move to Omens, and Mosaic(s)."

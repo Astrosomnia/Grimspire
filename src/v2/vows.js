@@ -23,9 +23,9 @@ RELPX.stone=['....................','.......kkkkkk.......','.....kkssssssk......
 RELPX.hook=['.........ss.........','.........ss.........','.........ss.........','........kllk........','........kwlk........','........kllk........','.........kl.........','.........kl.........','...kk....kl....kk...','..klk....kl....klk..','..kl.....kl.....lk..','..kl.....kl.....lk..','..klk...klk....klk..','...kllkkllkkkkllk...','....kllllllllllk....','......kkkkkkkk......','....................','....................','....................','....................'];
 // Weeping Stone: the nearest dry footing to where it went under, and a crate down onto it
 function vowStone(t){if(!relHas('stone')||t.team!==GT.foe||!S.active||S.active.team!==GT.me)return;const L=tplStands(30,W-30,40,sump-14,true);if(!L.length)return;let b=L[0];for(const p of L)if(Math.abs(p[0]-t.x)<Math.abs(b[0]-t.x))b=p;
-  crates.push({x:b[0],y:Math.max(20,b[1]-VOWW.stone.drop),vy:0,type:'arms',landed:false,para:true});texts.push({x:b[0],y:b[1]-60,txt:RELICS.stone.n,life:1.6,col:'#e6d3a0',small:true})}
+  crates.push({x:b[0],y:Math.max(20,b[1]-VOWW.stone.drop),vy:0,type:gtCrateFor('arms'),landed:false,para:true});texts.push({x:b[0],y:b[1]-60,txt:RELICS.stone.n,life:1.6,col:'#e6d3a0',small:true})}
 function vowDrown3(){if(!relOn()||!S.active||S.active.team!==GT.me)return;const F=GT.fl||(GT.fl={});if(F.dn!==S.turnN){F.dn=S.turnN;F.dc=0}if(++F.dc===3)deed('drown3')}
 // Belfry Hook: who the hook's head is in, if anyone
 function vowHookAt(owner,x,y){if(!relHas('hook')||!owner||owner.team!==GT.me)return null;for(const o of troopers)if(o.alive&&o.hp>0&&o.team===GT.foe&&!o.warden&&!o.boss&&!o.wet&&Math.abs(o.x-x)<8&&y>o.y-BH-2&&y<o.y+1)return o;return null}
-function vowHaul(t,o){S.hook=null;const k=gtWeight(o)>1?VOWW.hook.heavyK:1,s=Math.sign(t.x-o.x)||-o.face||1;o.vx=s*VOWW.hook.vx*k;o.vy=VOWW.hook.vy*k;o.air=true;o.skid=false;o.crouch=0;
+function vowHaul(t,o){S.hook=null;const k=gtWeight(o)<1?VOWW.hook.heavyK:1,s=Math.sign(t.x-o.x)||-o.face||1;o.vx=s*VOWW.hook.vx*k;o.vy=VOWW.hook.vy*k;o.air=true;o.skid=false;o.crouch=0;
   sparks(o.x,o.y-14,8);texts.push({x:o.x,y:o.y-50,txt:'Hooked',life:1.3,col:'#e6d3a0',small:true});sfx('rope');S.camSnap=true}

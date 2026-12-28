@@ -112,13 +112,14 @@ function monoMood(m,name){const o=JSON.parse(JSON.stringify(m)),g=v=>Array.isArr
   const S=MONO_SKIES[name];if(S){const n=v2Num(S);for(const k in n)if(k!=='tint'&&k!=='aurora')o[k]=n[k];if(S.aurora)o.aurora=(m.aurora||0)*S.aurora;o.tint=S.tint}
   // the searchlights, and the far city's coloured windows
   if(neonLevel()>=3){const c=v2Num({c:MONO_NEON.hue[name]||MONO_NEON.hue.vesper}).c;o.beams=Math.max(m.beams||0,MONO_NEON.beams[name]||0);o.beamC=c.map((v,i)=>v*MONO_NEON.beam*.8+o.light[i]*o.lightK*.12);if(o.cool)o.cool=o.cool.map((v,i)=>v*(1-MONO_NEON.win)+c[i]*1.6*MONO_NEON.win)}
-  o.road=o.road||null;const d=MONO.bleed;if(d>0){const q=v2Num(MONO_DEATH),L=(a,b)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*d):a+(b-a)*d;for(const k of['moonHi','moonLo','glow','glowK'])o[k]=L(o[k],q[k]);o.road=L(o.road||o.light,q.road)}
+  o.road=o.road||null;const d=MONO.bleed;if(d>0){const q=v2Num(MONO_DEATH),L=(a,b)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*d):a+(b-a)*d;for(const k of['moonHi','moonLo','glow','glowK'])o[k]=L(o[k],q[k]);/* (28 Dec) times lightK, as the sky draws it when there's no road colour: without it the moonlight jumped in one frame as Sudden Death began, worst under the blood moon */o.road=L(o.road||v2Mul(o.light,o.lightK),q.road)}
   return o}
-function monoFresh(L){L.fresh=true;L.bandKey='';L.gw=0;try{if(LITE.L===L)LITE.key=''}catch(e){}}
-function monoMoodTick(L){if(!L||!L.m)return L&&L.m;{const d=Math.round((typeof BLEED==='number'?BLEED:0)*24)/24;if(d!==MONO.bleed){MONO.bleed=d;L._mGrey=null}}const base=L.m===L._mGrey?L._mSrc:L.m;if(base!==L._mSrc){L._mSrc=base;L._mGrey=null}
-  if((L.P||L.PL)&&LIT.gl){const g=MONO.k>.5&&L._mGrey,k=(g?1:0)+'|'+(g&&g.road?g.road.join():'');if(L._mk!==k){L._mk=k;monoFresh(L);for(const p of[L.P&&L.P.sky,L.P&&L.P.back,L.PL&&L.PL.sky])if(p){LIT.gl.useProgram(p.p);v2U(p,'uMK',g?1:0);v2U(p,'uNk',neonLevel()>0?1:0);v2U(p,'uGl',g?(g.road||v2Mul(g.light,g.lightK)):[0,0,0])}}}
+function monoFresh(L){L.fresh=true;L.bandKey='';L.gw=0}
+function monoMoodTick(L){if(!L||!L.m)return L&&L.m;{const d=Math.round((typeof BLEED==='number'?BLEED:0)*400)/400;if(d!==MONO.bleed){MONO.bleed=d;L._mGrey=null}}const base=L.m===L._mGrey?L._mSrc:L.m;if(base!==L._mSrc){L._mSrc=base;L._mGrey=null}
+  // the grey first, then what the shaders are told about it (28 Dec). The other way round, the shaders spent the whole of Sudden Death's fade believing the picture was in colour: that was the jump cut
   if(MONO.k>.5){if(!L._mGrey){L._mGrey=monoMood(base,L.name);L._mk=''}if(L.m!==L._mGrey){L.m=L._mGrey;monoFresh(L)}}
   else if(L.m!==base){L.m=base;monoFresh(L)}
+  if((L.P||L.PL)&&LIT.gl){const g=MONO.k>.5&&L._mGrey,k=(g?1:0)+'|'+(g&&g.road?g.road.join():'');if(L._mk!==k){L._mk=k;monoFresh(L);for(const p of[L.P&&L.P.sky,L.P&&L.P.back,L.PL&&L.PL.sky])if(p){LIT.gl.useProgram(p.p);v2U(p,'uMK',g?1:0);v2U(p,'uNk',neonLevel()>0?1:0);v2U(p,'uGl',g?(g.road||v2Mul(g.light,g.lightK)):[0,0,0])}}}
   return L.m}
 
 /* ---- a squad's glow: the same hue, all the way up, so against grey even the Hollow's pale green reads as green ---- */

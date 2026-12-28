@@ -50,17 +50,30 @@ function liteMist(L,i,enc){const m=L.m,w=385,h=170,c=mk(w,h),g=c.getContext('2d'
   g.putImageData(im,0,0);return c}
 // the city upside down in the water: rows drop out and it fades
 function liteRefl(im,z,i){const n=Math.round(150/z),c=mk(im.width,n),g=c.getContext('2d');for(let y=0;y<n;y++){if(v2h(y,i,5)<.2)continue;g.globalAlpha=.62*Math.exp(-y*z/60);g.drawImage(im,0,im.height-17-Math.round(y/1.15),im.width,1,Math.round((v2h(y,i,6)-.5)*(1+y*.06)),y,im.width,1)}return c}
-function liteBuild(L,enc){const ready=!!window.GRIMSPIRE_ART_READY,w=Math.ceil(cw/3),h=Math.ceil(ch/3),key=[L.name,L.sd,L.side,ready,enc,w,h,BLEED.toFixed(1),L.m.tint?1:0].join();if(LITE.key===key)return;LITE.key=key;LITE.sky=liteSky(L,w,h,enc);LITE.bands=ready?[0,1,2].map(i=>liteBand(L,i,enc)):[];LITE.refl=LITE.bands.map((b,i)=>b&&liteRefl(b,V2_BANDS[i].z*PX,i));LITE.mist=[0,1,2].map(i=>liteMist(L,i,enc));LITE.water=[0,1,2].map(i=>liteWater(L,i,enc));LITE.sea=`rgb(${liteC(L.m.sea,enc)})`;LITE.road=`rgba(${liteC(v2Mul(L.m.light,L.m.lightK*.75),enc)},`;LITE.L_=L;LITE.n++}
+/* (28 Dec, Jarred: "The sky JUMP CUTS") it used to repaint the lot ten times on the way to red, each one a hitch and a visible step. Now there are two finished skies, the night
+   and Sudden Death, and one is faded over the other. The red one is painted a piece a frame during the round before it's needed */
+function liteMood(L,b){const m=b?L.over:L.base;if(MONO.k<=.5)return m;const q=MONO.bleed;MONO.bleed=b;try{return monoMood(m,L.name)}finally{MONO.bleed=q}}
+function litePart(L,enc,P,i){const w=Math.ceil(cw/3),h=Math.ceil(ch/3),ready=!!window.GRIMSPIRE_ART_READY,keep=L.m;L.m=P.m;try{
+  if(i===0)P.sky=liteSky(L,w,h,enc);else if(i<4){const b=ready?liteBand(L,i-1,enc):null;P.bands[i-1]=b;P.refl[i-1]=b&&liteRefl(b,V2_BANDS[i-1].z*PX,i-1)}
+  else{P.mist=[0,1,2].map(i=>liteMist(L,i,enc));P.water=[0,1,2].map(i=>liteWater(L,i,enc));P.sea=`rgb(${liteC(L.m.sea,enc)})`;P.road=`rgba(${liteC(v2Mul(L.m.light,L.m.lightK*.75),enc)},`}}finally{L.m=keep}P.i=i+1}
+const liteNew=(L,b)=>({m:liteMood(L,b),bands:[],refl:[],i:0});
+function liteBuild(L,enc){const key=[L.name,L.sd,L.side,!!window.GRIMSPIRE_ART_READY,enc,cw,ch,MONO.k>.5?1:0,neonLevel()].join();
+  if(LITE.key!==key){LITE.key=key;LITE.B=null;LITE.b=0;const A=LITE.A=liteNew(L,0);while(A.i<5)litePart(L,enc,A,A.i);LITE.sky=A.sky;LITE.L_=L;LITE.n++;if(BLEED>.5){const B=LITE.B=liteNew(L,1);while(B.i<5)litePart(L,enc,B,B.i);LITE.b=BLEED}}
+  if(BLEED>0||(S.rnd||0)>=SD_ROUND-1&&S.phase!=='title'){const B=LITE.B||(LITE.B=liteNew(L,1));if(B.i<5)litePart(L,enc,B,B.i)}
+  // never further than a hair from where it was, however the clock runs
+  if(LITE.B&&LITE.B.i>4&&LITE.b!==BLEED){const d=BLEED-LITE.b;LITE.b=Math.abs(d)<.012?BLEED:LITE.b+Math.sign(d)*.012;const q=Math.round(LITE.b*90);if(q!==LITE.bq){LITE.bq=q;LITE.n++}}}
 /* put it together for this camera, in css pixels times q */
-function liteDraw(g,q,camx,camy,live){const L=LITE.L_,hz=bandHz(),k=scale*q,w=cw*q,h=ch*q,port=ch>cw;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;
-  const hy=(hz-V2_BANDS[0].hor-camy)*k,off=clamp(Math.round((hy-h*(port?.46:.62))*.4),-h*.2,h*.2);if(live)g.clearRect(0,0,w,h);else g.drawImage(LITE.sky,0,off-h*.2,w,h*1.4);
+function liteDraw(g,q,camx,camy,live){const b=LITE.B&&LITE.B.i>4?LITE.b:0;if(b<.996)liteDraw1(g,q,camx,camy,live,LITE.A);if(b<.004)return;if(b>=.996){liteDraw1(g,q,camx,camy,live,LITE.B);return}
+  const c=LITE.mix||(LITE.mix=mk(2,2)),w=g.canvas.width,h=g.canvas.height;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const o=c.getContext('2d');liteDraw1(o,q,camx,camy,live,LITE.B);g.setTransform(1,0,0,1,0,0);g.globalAlpha=b;g.globalCompositeOperation='source-over';g.drawImage(c,0,0);g.globalAlpha=1}
+function liteDraw1(g,q,camx,camy,live,Y){const L=LITE.L_,M_=Y.m,hz=bandHz(),k=scale*q,w=cw*q,h=ch*q,port=ch>cw;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;
+  const hy=(hz-V2_BANDS[0].hor-camy)*k,off=clamp(Math.round((hy-h*(port?.46:.62))*.4),-h*.2,h*.2);if(live)g.clearRect(0,0,w,h);else g.drawImage(Y.sky,0,off-h*.2,w,h*1.4);
   const tile=(im,x,y,iw,ih)=>{x=Math.round(-((x%iw)+iw)%iw);for(;x<w;x+=Math.round(iw))g.drawImage(im,x,Math.round(y),Math.round(iw),Math.ceil(ih))};
-  V2_BANDS.forEach((B,i)=>{const im=LITE.bands[i],z=PX*B.z*k,y=(hz-B.hor-camy)*k,px=(camx+w/k/2)*B.par*k-w/2;/* from the middle of the view, like the full renderer */if(y>h+260*k)return;
+  V2_BANDS.forEach((B,i)=>{const im=Y.bands[i],z=PX*B.z*k,y=(hz-B.hor-camy)*k,px=(camx+w/k/2)*B.par*k-w/2;/* from the middle of the view, like the full renderer */if(y>h+260*k)return;
       if(im&&y>-10)tile(im,px,y-(B.rows-16)*z,im.width*z,im.height*z);
-      if(y<h){g.drawImage(LITE.water[i],0,Math.round(y-3*k),w,Math.ceil(64*k));g.fillStyle=LITE.sea;g.fillRect(0,Math.max(0,Math.round(y+61*k)-1),w,h);
-        const rf=LITE.refl[i];if(rf)tile(rf,px,y,rf.width*z,rf.height*z);
-        const mx=L.mx*w,ln=L.m.lane*(1-L.m.billow);if(ln>.02)for(let r=0;r<16;r++){const v=2+r*4,a=ln*Math.exp(-v/60);for(let j=0;j<4;j++){const e=v2h(r,j,i+50);if(e<.35)continue;const X=(v2h(r,j,i+60)-.5)*(.10+.012*r)*h;g.fillStyle=LITE.road+(a*e).toFixed(2)+')';g.fillRect(Math.round(mx+X),Math.round(y+v*k),Math.ceil((5+14*v2h(r,j,i+70))*k),Math.max(1,Math.round(1.6*k)))}}}
-      tile(LITE.mist[i],px+i*200*k,y-250*k,770*k,340*k)});}
+      if(y<h){g.drawImage(Y.water[i],0,Math.round(y-3*k),w,Math.ceil(64*k));g.fillStyle=Y.sea;g.fillRect(0,Math.max(0,Math.round(y+61*k)-1),w,h);
+        const rf=Y.refl[i];if(rf)tile(rf,px,y,rf.width*z,rf.height*z);
+        const mx=L.mx*w,ln=M_.lane*(1-M_.billow);if(ln>.02)for(let r=0;r<16;r++){const v=2+r*4,a=ln*Math.exp(-v/60);for(let j=0;j<4;j++){const e=v2h(r,j,i+50);if(e<.35)continue;const X=(v2h(r,j,i+60)-.5)*(.10+.012*r)*h;g.fillStyle=Y.road+(a*e).toFixed(2)+')';g.fillRect(Math.round(mx+X),Math.round(y+v*k),Math.ceil((5+14*v2h(r,j,i+70))*k),Math.max(1,Math.round(1.6*k)))}}}
+      tile(Y.mist[i],px+i*200*k,y-250*k,770*k,340*k)});}
 /* the live sky. The searchlights and whatever's flying go between it and the city */
 function liteFsComp(){const s=v2FsBack(),a=s.indexOf('void beams('),b=s.indexOf('void main()',a);return v2Glsl()+`
 uniform sampler2D uSky,uPic,uFx;uniform vec2 uRes,uCam;uniform float uScale,uFxOn;uniform vec4 uBeam[2];uniform vec3 uBmC;out vec4 o;

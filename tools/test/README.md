@@ -48,3 +48,4 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `panes.py [folder]`: the four Panes: lit, dim, broken, what relights them, and that they stay with their trooper between floors. A folder gets screenshots on both screens.
 - `climb.py [runs]`: whole climbs through the real screens, Glazier included. Skips the Deluge, which the machine can't play.
 - `floors.py`: the climb floor by floor. Every per-floor table is long enough, every floor loads, the Bellwarden is last, and winning there ends the climb.
+- `dec28.py [folder]`: Jarred's notes of 28 Dec and the ten balance changes, each played out. A folder gets two pictures.
