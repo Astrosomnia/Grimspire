@@ -4,13 +4,13 @@
             pane in your Rose. While any panel stands, hits do MOSW.chip of their damage. Down it and every starter takes one more mod for the rest
             of the climb (gtSock)
    Tessera  floors 2 and 3: one of the Risen carries a single panel, and takes MOSW.half of every hit until its Feat breaks it
-   Only Feats you can do to one body: blue the Long shot, green Off the wall, purple a blow hard enough to throw anyone else (MOSW.push), red a melee hit, gold an Amen shell.
+   Only Feats you can do to one body: blue the Long shot, green Over the wall (a hit is enough here), purple a blow hard enough to throw anyone else (MOSW.push), red a melee hit, gold an Amen shell.
    Kill counts (Two at once and the rest) never roll, since you can't kill a panel. The road says it's there. In the sim except the drawing.
    Hooks: gtDmg (mosDmg), roseHurt and roseEvent (mosHit, mosBreak), gtSetup (mosSetup), drawRisen (mosDraw), rzPose (moPose), planGen (mosFits), gtOver (mosPay),
    gtRoutes (mosHow), gtSock. EVERY NUMBER IS IN MOSW. */
 var MOSW={n:3,nMany:4,hp:240,h:42,w:8,chip:.15,half:.5,floor:4,tess:[2,3],
   hold:.22,holdT:.45,bare:.8,push:330};// (28 Dec, Jarred: "should Mosaic/Tess not be able to be knocked?") how far a throw carries them while a panel stands (Mosaic, Tessera) and the Mosaic once it's bare, as a share of a Peon-weight 1. h and w: how tall it stands and how much wider than anyone else a hit finds it (px). push: a blow this hard (px/s, before that) is a Slam in all but the flying, and breaks purple
-const MOS_FEAT={cobalt:'a Long shot',viridian:'a shell Off the wall',violet:'a blow that would send anyone else flying',ruby:'a melee hit',gold:'an Amen shell'},MOS_C=Object.keys(MOS_FEAT);
+const MOS_FEAT={cobalt:'a Long shot',viridian:'a shell Over the wall',violet:'a blow that would send anyone else flying',ruby:'a melee hit',gold:'an Amen shell'},MOS_C=Object.keys(MOS_FEAT);
 function mosRoll(n){const lit=MOS_C.filter(c=>(GT.hue||{})[c]),rest=MOS_C.filter(c=>!lit.includes(c)),out=[];
   const take=L=>{while(L.length&&out.length<n){const i=Math.floor(Math.random()*L.length);out.push(L.splice(i,1)[0])}};take(lit.slice());take(rest.slice());return out}
 function mosOk(L){return!!L&&['purge','hunt','tide'].includes(L.type)}
@@ -29,7 +29,7 @@ function mosPlace(o){if(mosFits(o.x,o.y))return;let b=null,bd=1e9;const T=troope
 function mosDmg(t,d){return t&&t.mos&&t.mos.length&&d>0?Math.max(1,Math.round(d*(t.mosaic?MOSW.chip:MOSW.half))):d}
 // what this hit was, for the panels
 function mosHit(t,d,raw){if(!t||!t.mos||!t.mos.length)return;const a=S.active;if(!a||a.team!==GT.me)return;
-  if(raw>=10&&roseFar(a,t))mosBreak(t,'cobalt');if(AMK&&raw>=8)mosBreak(t,'gold');if(BNK&&raw>=12)mosBreak(t,'viridian');
+  if(raw>=10&&roseFar(a,t))mosBreak(t,'cobalt');if(AMK&&raw>=8)mosBreak(t,'gold');if(raw>=12&&roseBlind(t))mosBreak(t,'viridian');
   if(['melee','saw'].includes(curW().kind)&&S.team===a.team)mosBreak(t,'ruby')}
 // a blow that would have thrown anybody else. Called from shove, and for the two melee weapons that set the throw themselves
 function mosPush(t,v){const a=S.active;if(t.mos&&t.mos.length&&v>=MOSW.push&&a&&GT&&a.team===GT.me&&t.team===GT.foe&&S.phase!=='event')mosBreak(t,'violet')}

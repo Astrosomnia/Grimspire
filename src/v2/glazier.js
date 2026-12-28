@@ -4,14 +4,14 @@
                 shatter"): the twelve panes of a Miracle, the four of a Consecrate, each in its own colour. Glass left hanging in the window pays nothing,
                 nor does clearing the floor. Too little to buy anything and there's no visit, only a line on the way past; the first meeting waits for it
      The bench  GT.bench: four drawings a climb, rolled the first time you see him, out of the ones he has. One is always one you've never bought, if there is one
-                He starts with none (Jarred, 26 Dec: "I'd rather start with 0, but be able to pay for one or two"). The third Feat you pull in a colour finds
-                somebody, so what you did on the first floor decides who's on the bench the first time you meet him: two at most. Fewer than four, and
+                He starts with none (Jarred, 26 Dec: "I'd rather start with 0, but be able to pay for one or two"). Each person has one deed (PANES.feat), and doing it
+                finds them, so what you did on the first floor decides who's on the bench the first time you meet him: two at most. Fewer than four, and
                 whoever you find later in the climb is added. Nothing on screen mentions any of it until you've met him
      Colour     GT.hue: he can only cut a colour you've broken this climb. The rest stay on show, uncut, so you know what to bring. Colours are never spent
      White      one is always there, for GLZ.clear, whatever colours you've brought and whoever's on the bench: one hit, then it's gone (panes.js)
      Glass      10, 18 for the strong ones, and each visit he'll let one of the ordinary ones go for 8 (GLZ.deal). It's meant to cost (27 Dec, Jarred: "Getting them should be cool, not a matter of course"). Mending is full price.
    For good, in the browser with the run record: rec.panes = drawings earned by deed, rec.win = Panes you've bought at least once, whose Portraits stand in the
-   Great Window. A deed is always the Pane's own colour of Feat, some number of times in one climb.
+   Great Window. rec.did = how often each Feat's been pulled, over every climb.
    Everything here happens between floors, so none of it is in the sim except glzFeat, glzBroke and glzPay's counting. EVERY NUMBER IS IN GLZ. */
 var GLZ={clear:6,deal:8,price:10,dear:18,show:4,first:2};
 const GLZN={ruby:'red',magenta:'pink',gold:'gold',cobalt:'blue',viridian:'green',cyan:'pale blue',violet:'purple',amber:'orange'};
@@ -44,17 +44,16 @@ const glzBought=id=>glzRec('win').includes(id);
 const glzCost=(id,full)=>PANES[id].dear?GLZ.dear:!full&&GT.deal===id?GLZ.deal:GLZ.price;
 // which one's cheap this visit: somebody he can cut, so the least you can meet him with always buys someone
 function glzDeal(){const L=GT.bench.filter(b=>!b.sold&&!PANES[b.id].dear),C=L.filter(b=>(GT.hue||{})[PANES[b.id].c]),k=gtRoll(C.length?C:L,1)[0];GT.deal=k?k.id:''}
-/* (28 Dec, Jarred: "How the Glazier gets his initial drawings isn't entirely clear... Might need to do each one 3 times? And make it clearer how and why and when and what") One rule now for
-   all of them: pull enough Feats of a colour and he draws the next person in that colour. Three for the first, more for the second. Counted for good (rec.draft), so no climb is wasted.
-   Where it says so: under each heap at his bench, on the gaps in the Great Window, and on the 'Window drafted' note */
-const glzCount=c=>((relRec().draft||{})[c]|0),glzNum=n=>['no','one','two','three','four','five','six','seven','eight','nine'][n]||String(n);
-const glzNames=c=>[...new Set(Object.values(FEATS).filter(f=>f.p>0&&RC[f.c]===c).map(f=>f.n))].join(' or ');
-const glzDeed=id=>{const P=PANES[id],n=glzNum(P.deed);return n[0].toUpperCase()+n.slice(1)+' '+GLZN[P.c]+' Feats: '+glzNames(P.c)};
-// who he'll draw next in a colour, if anybody's left
-const glzNext=c=>Object.keys(PANES).filter(k=>PANES[k].c===c&&!glzDrawn(k)&&glzFor(k)).sort((a,b)=>PANES[a].deed-PANES[b].deed)[0]||'';
+/* (28 Dec, Jarred: "How the Glazier gets his initial drawings isn't entirely clear... make it clearer how and why and when and what") One rule: everybody has one deed. Do it, and
+   he can draw them. Where it says so: under each heap at his bench, on the gaps in the Great Window, and on the 'Window drafted' note */
+const glzCount=id=>{const o=relRec();return((o.did||{})[PANES[id].feat]|0)||(PANES[id].deed>1?Math.min(2,(o.draft||{})[PANES[id].c]|0):0)};// draft: the old count by colour, so nobody loses what they'd done
+const glzNames=c=>Object.values(FEATS).filter(f=>f.p>0&&RC[f.c]===c).map(f=>f.n).join(' or ');
+const glzDeed=id=>FEATS[PANES[id].feat].n+(PANES[id].deed>1?', '+(['','','twice','three times'][PANES[id].deed]||PANES[id].deed+' times'):'');
+// who he's nearest to drawing in a colour, if you've started on anybody
+const glzNext=c=>Object.keys(PANES).filter(k=>PANES[k].c===c&&PANES[k].deed>1&&!glzDrawn(k)&&glzFor(k)&&glzCount(k))[0]||'';
 /* ---- counted while you fight ---- */
-function glzFeat(id,team){if(!pnOn()||team!==GT.me||GT.test)return;const f=FEATS[id];if(!(f.p>0))return;const c=RC[f.c],o=relRec(),D=o.draft&&typeof o.draft==='object'?o.draft:(o.draft={});D[c]=Math.min(99,(D[c]|0)+1);relSave(o);
-  for(const k in PANES)if(PANES[k].c===c&&D[c]>=PANES[k].deed&&!glzDrawn(k)&&glzFor(k)){glzFind(k);if(glzMet())RUNX.found.push({pane:k});break}}
+function glzFeat(id,team){if(!pnOn()||team!==GT.me||GT.test||!(FEATS[id].p>0))return;const k=Object.keys(PANES).find(x=>PANES[x].feat===id),n=k?glzCount(k)+1:0,o=relRec(),D=o.did&&typeof o.did==='object'?o.did:(o.did={});D[id]=Math.min(99,k?Math.max(n,(D[id]|0)+1):(D[id]|0)+1);relSave(o);
+  if(k&&D[id]>=PANES[k].deed&&!glzDrawn(k)&&glzFor(k)){glzFind(k);if(glzMet())RUNX.found.push({pane:k})}}
 function glzFind(k){const o=relRec();o.panes=glzRec('panes').concat(k);if(!GT.test)relSave(o);(GT.newPane||(GT.newPane=[])).push(k)}
 function glzBroke(team,cs){if(!pnOn()||team!==GT.me)return;const B=GT.broke||(GT.broke={}),U=GT.hue||(GT.hue={});for(const c of cs){const k=RC[c];B[k]=(B[k]||0)+1;if(k!=='opal')U[k]=1}}
 function glzPay(){if(!pnOn())return;const H=GT.heap||(GT.heap={});GT.paid=0;for(const k in GT.broke||{}){H[k]=(H[k]||0)+GT.broke[k];GT.paid+=GT.broke[k]}GT.glass=(GT.glass||0)+GT.paid;GT.broke={};for(const t of troopers)if(t.team===GT.me&&!t.alive){if(GT.panes)delete GT.panes[t.name];if(GT.clear)delete GT.clear[t.name]}}
@@ -70,7 +69,7 @@ GLZ_IM.onload=()=>document.querySelectorAll('.port').forEach(e=>e._id&&glzGrid(e
 function glzPort(id,lit){const e=document.createElement('i');e._id=id;e._lit=!!lit;if(!GLZ_IM.src)GLZ_IM.src='assets/glass/portraits-14c.webp';if(!GLZ_RO&&window.ResizeObserver)GLZ_RO=new ResizeObserver(L=>{for(const r of L)glzGrid(r.target)});if(GLZ_RO)GLZ_RO.observe(e);e.className='port'+(lit?' lit':'');e.style.backgroundPosition=`${GLZ_ART.indexOf(id)/(GLZ_ART.length-1)*100}% ${lit?0:100}%`;e.setAttribute('aria-hidden','true');return e}
 function glzEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 /* a deed met, mid-fight: he has the drawing now */
-function glzFound(id,by){const P=PANES[id],e=glzEl('div');e.id='relFound';e.className='pane';e.style.setProperty('--pc',V2.C[P.c]);e.append(glzPort(id,false));const d=glzEl('div');d.append(glzEl('b','',P.n),glzEl('span','',glzNum(P.deed)[0].toUpperCase()+glzNum(P.deed).slice(1)+' '+GLZN[P.c]+' Feats'+(GT&&(GT.floor>=GT_STAGES||(GT.bench||[]).length>=GLZ.show)?'. The Glazier has the drawing.':'. The Glazier can cut this one now.')));e.append(d);runTab(e,'Window drafted');document.body.append(e);RUNX.el=e;RUNX.t=6;pnClink();sfx('assemble')}
+function glzFound(id,by){const P=PANES[id],e=glzEl('div');e.id='relFound';e.className='pane';e.style.setProperty('--pc',V2.C[P.c]);e.append(glzPort(id,false));const d=glzEl('div');d.append(glzEl('b','',P.n),glzEl('span','',glzDeed(id)+(GT&&(GT.floor>=GT_STAGES||(GT.bench||[]).length>=GLZ.show)?'. The Glazier has the drawing.':'. The Glazier can cut this one now.')));e.append(d);runTab(e,'Window drafted');document.body.append(e);RUNX.el=e;RUNX.t=6;pnClink();sfx('assemble')}
 /* ---- broken glass ---- small irregular pieces with a leaded edge, drawn a pixel at a time and blown up.
    A heap per colour lit this climb, named by the Feats that lit it, and one of plain glass for the kills. One total between them (Jarred: colours are never spent):
    the total is shared out by how much of each you lit, so they all shrink when you pay, and none of them runs out */
@@ -88,7 +87,7 @@ function glzHeap(cv,C,n,sd){const g=cv.getContext('2d'),w=cv.width,h=cv.height;g
 function glzHeaps(){const F=GT.feats||{},H=[],own=GT.heap||{};for(const c in GLZN)if((GT.hue||{})[c]){const ids=Object.keys(FEATS).filter(id=>FEATS[id].p>0&&RC[FEATS[id].c]===c&&F[id]);H.push({k:c,c:PNC[c],n:ids.length&&own[c]?ids.sort((a,b)=>F[b]-F[a]).slice(0,2).map(id=>FEATS[id].n):['His own']})}
   if(own.opal)H.push({k:'opal',c:GLZ_CLEAR,n:['Kills']});
   if(H.length>5)for(const h of H)h.n.length=1;
-  for(const h of H){const e=h.el=glzEl('span','gheap'),cv=h.cv=mk(58,42),t=glzEl('span');cv.setAttribute('aria-hidden','true');if(V2.C[h.k]&&h.k!=='opal')e.style.setProperty('--pc',V2.C[h.k]);t.append(...h.n.map(n=>glzEl('b','',n)));{const k=h.k!=='opal'&&glzNext(h.k);if(k)t.append(glzEl('small','gnx',`Next drawing ${Math.min(PANES[k].deed,glzCount(h.k))} of ${PANES[k].deed}`))}e.append(cv,t)}return H}
+  for(const h of H){const e=h.el=glzEl('span','gheap'),cv=h.cv=mk(58,42),t=glzEl('span');cv.setAttribute('aria-hidden','true');if(V2.C[h.k]&&h.k!=='opal')e.style.setProperty('--pc',V2.C[h.k]);t.append(...h.n.map(n=>glzEl('b','',n)));{const k=h.k!=='opal'&&glzNext(h.k);if(k)t.append(glzEl('small','gnx',`${h.n.includes(FEATS[PANES[k].feat].n)?'Drawing':FEATS[PANES[k].feat].n} ${Math.min(PANES[k].deed,glzCount(k))} of ${PANES[k].deed}`))}e.append(cv,t)}return H}
 // n of the purse has been counted out so far. A colour he can cut always shows at least one piece
 const glzHeapN=(h,n)=>Math.max(n>0&&h.k!=='opal'?1:0,Math.round(((GT.heap||{})[h.k]||0)*(GT.glass>0?n/GT.glass:1)));
 // paying takes from the biggest heap each time, and leaves one of every colour for as long as it can
@@ -96,7 +95,7 @@ function glzSpend(cost){GT.glass-=cost;const H=GT.heap||(GT.heap={});while(cost-
 /* ---- the bench ---- */
 /* (27 Dec) the Saint keeps a kneeling trooper's shot, which Halo Guard's own Trait (Benediction) already does: he'd sell them nothing, so he doesn't offer it */
 const glzFor=id=>!(id==='saint'&&facIs(3))&&!((id==='butcher'||id==='redhand')&&GT&&GT.oath==='gunner');// (28 Dec) nor the two who fight up close to a Gunner, who can't
-function glzRoll(max=GLZ.show){const hue=GT.hue||(GT.hue={});if(!Object.keys(PANES).some(x=>glzDrawn(x)&&glzFor(x))){const k=gtRoll(Object.keys(PANES).filter(x=>!glzDrawn(x)&&PANES[x].deed<=5&&glzFor(x)),14).sort((a,b)=>glzCount(PANES[b].c)/PANES[b].deed-glzCount(PANES[a].c)/PANES[a].deed)[0];glzFind(k)}const all=Object.keys(PANES).filter(x=>glzDrawn(x)&&glzFor(x)),mix=gtRoll(all,all.length),out=[],take=f=>{const k=mix.find(x=>!out.includes(x)&&f(x));if(k&&out.length<max)out.push(k)};
+function glzRoll(max=GLZ.show){const hue=GT.hue||(GT.hue={});if(!Object.keys(PANES).some(x=>glzDrawn(x)&&glzFor(x))){const k=gtRoll(Object.keys(PANES).filter(x=>!glzDrawn(x)&&PANES[x].deed>1&&glzFor(x)),14).sort((a,b)=>glzCount(b)-glzCount(a))[0];glzFind(k)}const all=Object.keys(PANES).filter(x=>glzDrawn(x)&&glzFor(x)),mix=gtRoll(all,all.length),out=[],take=f=>{const k=mix.find(x=>!out.includes(x)&&f(x));if(k&&out.length<max)out.push(k)};
   const can=x=>hue[PANES[x].c],cheap=x=>!PANES[x].dear;
   take(x=>can(x)&&cheap(x)&&!glzBought(x));take(x=>can(x)&&cheap(x));if(!out.some(x=>!glzBought(x)))take(x=>!glzBought(x));while(out.length<Math.min(max,all.length))take(()=>true);
   if(!out.some(can)){const s=out.find(cheap);if(s){hue[PANES[s].c]=1;GT.scrapHad=Object.keys(hue).filter(c=>c!==PANES[s].c)[0]||'';GT.scrap=PANES[s].c}}
@@ -118,7 +117,7 @@ function glzOpen(then){
     {const all=GT.roster.every(r=>(GT.clear||{})[r.name]);wht.type='button';wht.dataset.k='clear';wht.className='gwht'+(sel==='clear'?' sel':'')+(all?' sold':GT.glass<GLZ.clear?' short':'');wht.disabled=all;wht.setAttribute('aria-pressed',String(sel==='clear'));const d=glzEl('span'),pr=glzEl('span','purse');d.append(glzEl('b','','White Pane'),glzEl('small','','For anybody, whatever colours you brought. It stops the next hit dead, then it\u2019s gone'));pr.append(glzEl('i'),glzEl('b','',String(GLZ.clear)));wht.replaceChildren(glzWhite(),d,pr);
       wht.onclick=()=>{if(GT.glass<GLZ.clear){talk(GLZ_SAY.short);no(wht);return}swap=null;sel=sel==='clear'?null:'clear';if(sel){sq.scrollIntoView({block:'nearest'});talk(GLZ_SAY.who);pnTone(1975.5,.5,.05)}paint()}}
     cards.dataset.n=GT.bench.length;cards.replaceChildren(...GT.bench.map(B=>{const id=B.id,Q=PANES[id],can=!!(GT.hue||{})[Q.c],cost=glzCost(id),b=glzEl('button','gcard'+(can?' can':'')+(B.sold?' sold':'')+(sel===id?' sel':'')+(can&&GT.glass<cost&&!B.sold?' short':''));b.type='button';b.dataset.k=id;b.style.setProperty('--pc',V2.C[Q.c]);b.setAttribute('aria-pressed',String(sel===id));
-      const d=glzEl('span','gtx');d.append(glzEl('b','',Q.n),glzEl('small','',Q.lit),glzEl('u','',FEATS[Q.feat].n));const pr=glzEl('span','purse');pr.append(glzEl('i'),glzEl('b','',String(cost)));if(cost<glzCost(id,1)){const was=glzEl('s','',String(glzCost(id,1)));was.setAttribute('aria-label','was '+glzCost(id,1));pr.append(was)}if(!B.sold)d.append(pr);
+      const d=glzEl('span','gtx');d.append(glzEl('b','',Q.n),glzEl('small','',Q.lit),glzEl('u','',glzNames(Q.c)));const pr=glzEl('span','purse');pr.append(glzEl('i'),glzEl('b','',String(cost)));if(cost<glzCost(id,1)){const was=glzEl('s','',String(glzCost(id,1)));was.setAttribute('aria-label','was '+glzCost(id,1));pr.append(was)}if(!B.sold)d.append(pr);
       b.append(glzPort(id,can),d);if(B.sold){b.disabled=true;return b}
       b.addEventListener('click',()=>{if(!can){talk(GLZ_SAY.hue(GLZN[Q.c]));no(b);return}if(GT.glass<cost){talk(GLZ_SAY.short);no(b);return}swap=null;sel=sel===id?null:id;if(sel){sq.scrollIntoView({block:'nearest'});talk(GLZ_SAY.who);pnTone(1975.5,.5,.05)}paint()});return b}),wht);
     sq.replaceChildren(...GT.roster.map(r=>{const p=GT.panes[r.name],Q=p&&PANES[p.id],cw=sel==='clear',wh=!!(GT.clear||{})[r.name],free=cw?!wh:glzFree(r.name),mend=p&&p.st==='broken',b=glzEl('button','gsqb'+(Q?' '+p.st:' none')+(sel&&(free||swap===r.name)?' ask':sel?' may':'')+(lit===r.name?' new':''));b.type='button';b.dataset.k='t'+r.name;b.style.setProperty('--pc',Q?PNC[Q.c][0]:'#0000');b.style.setProperty('--pd',Q?PNC[Q.c][2]:'#0000');if(sel)b.style.setProperty('--ac',cw?V2.C.opal:V2.C[PANES[sel].c]);

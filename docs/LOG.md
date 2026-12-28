@@ -6,6 +6,20 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-29 · Claude · One deed, one person: the Glazier's drawings, and Over the wall (branch claude/rooms, test build, GV 233 there)
+
+- **Jarred:** a second Pane that always follows the first "implies it's the better one"; picking one at the bench is "a weird double interaction", since the Feat is what unlocks it. "Deed per person makes sense, as long as they're clear and the same deeds we have. Eventually it'd be good to get a window for every deed, and then we have a really nice closed loop." And: "I don't LOVE off the wall, if there's a better one, we could change it. It's too random to get."
+- **Every person has one Feat, and nobody shares** (`PANES.feat`, `PANES.deed` in panes.js; table in `docs/GRIMSPIRE-2.md`). The everyday Feat of each colour takes three, over every climb; the rare one takes one. Everybody already drawn or bought stays, and part-done counts carry over (`rec.did`, was `rec.draft` by colour).
+- **Two Feats a colour.** There are sixteen good Feats, but orange had five and pale blue, green and pink one each. Four changed colour and nothing else: Clear the pews to pale blue, Bring it down to blue, Shieldbreaker to green, Chain reaction to pink. Same names, same rules, same glass.
+- **Two portraits short of the closed loop:** Sent flying (purple) and Last one standing (gold) have nobody. **Ask (ChatGPT, when Jarred's ready):** one purple, one gold, in the style of the fourteen.
+- **Over the wall replaces Off the wall:** kill somebody you couldn't see when you fired. It's measured as the shot leaves (`roseSight`): stone between the muzzle and their feet, middle and head. Self-guided weapons don't count, as with Long shot. It has to be a kill, because a hit alone would have come up about five times as often as Off the wall did. As a kill the machine gets one about as often as a Slammed. Green glass on a Tessera or the Mosaic breaks to a hit from out of sight. Shots glancing off a Penitent no longer earn a Feat.
+- **Where it says so:** Great Window gaps name the deed, how to do it and how far along you are; a heap at the bench reads "Drawing 1 of 3"; the "Window drafted" note names the deed; a dark Pane and the shop cards name both Feats that relight it.
+- **Not touched:** what any Pane does, or costs. Jarred has GPT's balance notes to go through first ("some that are clearly unbalanced and straight better versions").
+- **Checked:** dec28 and panes (rewritten for this), trades, risen, ascent, feats, v2det and netplay pass. Three automated climbs ran clean, to floors 5, 4 and 2, each carrying somebody's Pane by the end. The bench, the Great Window and the Pane button were looked at on a phone.
+- **Not checked:** whether three of one exact Feat is too slow for a person. The counts are one number each.
+
+---
+
 ## 2026-12-28 · Claude · Galvanic is lightning, Burning is Pyre's alone, no cross on the Penitent (branch claude/rooms, test build, GV 232 there)
 
 - **Jarred:** "make the electrical explosion look like an electric explosion", its shell a different colour, "the shocked status look a little cooler too". On Burning: "maybe it does make sense to only have Pyre set it. Otherwise the flamethrower is way OP." And no "cross headstone motif" on the Penitent.

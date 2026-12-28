@@ -41,7 +41,7 @@ function winShow(){const E=$('#winL'),ids=GLZ_ART,n=ids.filter(glzBought).length
   for(const b of wall.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.id===WINSEL));
   const id=WINSEL,Q=PANES[id],lit=glzBought(id),dr=glzMet()&&glzDrawn(id),who=(relRec().who||{})[id];t.style.setProperty('--pc',V2.C[Q.c]);t.replaceChildren();if(lit){const v=glzEl('button','gwp');v.type='button';v.setAttribute('aria-label','See all of '+Q.n);v.append(glzPort(id,true));v.addEventListener('click',()=>winBig(id));t.append(v)}t.classList.toggle('has',lit);
   if(dr||lit){t.append(glzEl('b','',Q.n),glzEl('u','',FEATS[Q.feat].n),glzEl('p','',Q.lit+'.'));if(lit&&who)t.append(glzEl('small','','First carried by '+who+'.'));if(!lit)t.append(glzEl('small','','The Glazier has the drawing. Buy it from him once and it stays here.'))}
-  else t.append(glzEl('b','','Somebody\u2019s missing'),...(glzMet()?[glzEl('p','',glzDeed(id)+'.'),glzEl('small','',`${Math.min(Q.deed,glzCount(Q.c))} of ${Q.deed} so far, over every climb.`)]:[]));
+  else t.append(glzEl('b','','Somebody\u2019s missing'),...(glzMet()?[glzEl('u','',glzDeed(id)),glzEl('p','',FEATHOW[Q.feat]+'.'),...(Q.deed>1?[glzEl('small','',`${Math.min(Q.deed,glzCount(id))} of ${Q.deed} so far, over every climb.`)]:[])]:[]));
   $('#relN').textContent=`${n} of ${ids.length}`;E.scrollTop=keep}
 // the painting itself, whole and as sharp as the screen allows. Any tap or key puts it back
 function winBig(id){const back=document.activeElement,m=glzEl('button','');m.type='button';m.id='winBig';m.setAttribute('aria-label',PANES[id].n+'. Close');m.style.setProperty('--pc',V2.C[PANES[id].c]);const im=new Image();im.alt='';im.src=`assets/glass/whole/${id}.webp`;const n=glzEl('b','',PANES[id].n);m.append(im,n);

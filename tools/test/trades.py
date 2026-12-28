@@ -43,7 +43,8 @@ with G(w=1280,h=760) as g:
             r=js("localStorage.clear();gtStart(true);GT.test=false;GT.floor=%d;GT.plan[%d]=gtRoute(%d,'%s','mod');gtFloor();const o=troopers.find(t=>risenStill(t)||t.gk==='penitent');if(!o)return null;const p=o.gk==='penitent';return[trFits(o.x,o.y,p?14:8,p?24:48),troopers.filter(t=>t.gk&&t!==o&&Math.hypot(t.x-o.x,t.y-o.y)<(p?170:90)).length,o.gk]"%(fl,fl-1,fl,k))
             if r:n+=1;ok+=r[0];near+=r[1]>0
         out[f'{k} {fl}']=[n,ok,near]
-    say(all(v[0]==6 and v[1]>=5 and v[2]>=5 for v in out.values()),'they turn up on their floors, with room, among the others',out);print('   ',out)
+    # company inside the first ring: 25 floors in 30 (29 Dec), so three in six is the least to expect
+    say(all(v[0]==6 and v[1]>=5 and v[2]>=3 for v in out.values()),'they turn up on their floors, with room, among the others',out);print('   ',out)
     # one face for all of them
     r=js("let n=0;const m=moMask;moMask=(...a)=>{n++;return m(...a)};const O={};for(const k of['peon','acolyte','pavise','thurifer','pontifex','prior','penitent','chorister','mosaic','tessera']){n=0;rzBake(k,{b:0,d:0,up:0,s:9,m:'cobalt,ruby,gold'.slice(0,k==='tessera'?6:99)});O[k]=n}moMask=m;return O");say(all(v==1 for v in r.values()),'one mask on every one of them',r)
     say(not g.err,'no page errors',g.err[:3])

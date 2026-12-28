@@ -33,22 +33,26 @@ var PANEW={on:!/[#&]panes=off/.test(location.hash),order:['butcher','ghost','sai
   clear:8,// a white Pane: hits smaller than this don't break it (burning, scratches, one round of a burst)
   steeple:{v:1.3,g:.5,haul:2.4},// the Steeplejack's hook: how much faster it flies, how little it falls, how much faster it hauls. The line has no end
   banner:110};// how far the Banner Bearer reaches
-/* c: its colour, and so what lights it. feat: the Feat named on the button. deed: how many Feats of its colour before the Glazier has the drawing, counted for good, over every climb. dear: costs more */
+/* c: its colour, and so what lights it: either Feat of that colour. feat: the deed they're known for, and nobody shares one. deed: how many times you do it before the
+   Glazier has the drawing, counted for good, over every climb. Three for the everyday ones, once for the ones that hardly come up (28 Dec: three or fewer in thirty
+   machine-played fights). dear: costs more
+   (28 Dec, Jarred: "Deed per person makes sense, as long as they're clear and the same deeds we have". Before, any Feat of a colour counted, three for its first person and
+   up to nine for its second, which made the second look like the better one) */
 var PANES={
   butcher:{n:'The Butcher',c:'ruby',feat:'close',go:'Go again',lit:'Hit somebody up close, then go again',brk:'Break it to go again',now:'You hit. Move and strike again',deed:3},
-  redhand:{n:'The Red Hand',c:'ruby',feat:'close',go:'Take it',lit:'Kill up close and take the health they had',brk:'Break it to take it',now:'Take the health they had',deed:7},
-  martyr:{n:'The Martyr',c:'magenta',feat:'over',go:'Go off',lit:'A blast around you. It doesn\u2019t hurt you',brk:'Break it to go off',deed:3},
-  glutton:{n:'The Glutton',c:'magenta',feat:'over',go:'Swallow it',lit:'Swallow the next 40 damage before your next turn',brk:'Break it to swallow 40',deed:7},
+  redhand:{n:'The Red Hand',c:'ruby',feat:'paid',go:'Take it',lit:'Kill up close and take the health they had',brk:'Break it to take it',now:'Take the health they had',deed:1},
+  martyr:{n:'The Martyr',c:'magenta',feat:'censer',go:'Go off',lit:'A blast around you. It doesn\u2019t hurt you',brk:'Break it to go off',deed:1},
+  glutton:{n:'The Glutton',c:'magenta',feat:'over',go:'Swallow it',lit:'Swallow the next 40 damage before your next turn',brk:'Break it to swallow 40',deed:3},
   saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',brk:'Break it: kneel and keep your shot',deed:3},
   ghost:{n:'The Ghost',c:'cobalt',feat:'long',go:'Vanish',lit:'The Risen can\u2019t find you until your next turn',brk:'Break it to vanish',deed:3},
-  steeplejack:{n:'The Steeplejack',c:'cobalt',feat:'long',go:'Climb',lit:'Your next Grapnel reaches anywhere',brk:'Break it: a Grapnel that reaches anywhere',deed:7},
-  mason:{n:'The Mason',c:'viridian',feat:'bank',go:'Raise it',lit:'Raise a wall in front of you',brk:'Break it to raise a wall',deed:3},
-  escape:{n:'The Escape Artist',c:'viridian',feat:'bank',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:7},
+  steeplejack:{n:'The Steeplejack',c:'cobalt',feat:'chandelier',go:'Climb',lit:'Your next Grapnel reaches anywhere',brk:'Break it: a Grapnel that reaches anywhere',deed:1},
+  mason:{n:'The Mason',c:'viridian',feat:'blind',go:'Raise it',lit:'Raise a wall in front of you',brk:'Break it to raise a wall',deed:3},
+  escape:{n:'The Escape Artist',c:'viridian',feat:'shieldbreak',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:1},
   diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath',deed:3},
-  ferryman:{n:'The Ferryman',c:'cyan',feat:'drown',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:9,dear:1},
-  anchor:{n:'The Anchor',c:'violet',feat:'fling',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:5},
+  ferryman:{n:'The Ferryman',c:'cyan',feat:'many',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:1,dear:1},
+  anchor:{n:'The Anchor',c:'violet',feat:'slam',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:3},
   banner:{n:'The Banner Bearer',c:'amber',feat:'two',go:'Raise the banner',lit:'Nobody near you can be thrown until your next turn',brk:'Break it to raise the banner',deed:3},
-  unresting:{n:'The Unrelenting',c:'amber',feat:'two',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:9,dear:1}};
+  unresting:{n:'The Unrelenting',c:'amber',feat:'three',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:1,dear:1}};
 /* glass, glint, ember (dim), light */
 /* White Panes (27 Dec, Jarred: "maybe white panes are always there. Smaller or something"). Clear glass with nobody in it, so it isn't in PANES: no Feat, no button,
    nothing to learn. It takes one hit whole, then it's gone. Anybody can wear one as well as their own Pane, one at a time. t.clr on the trooper, GT.clear[name] between floors */
@@ -175,7 +179,7 @@ function pnPlace(){const b=PN.b,t=$(coarse?'#bArs':'#dArs').getBoundingClientRec
 function pnFrame(dt){pnThreads(dt);const b=PN.b,t=S.active,show=pnMine(t)&&t.alive&&!S.esc&&!isCPU()&&localTurn()&&!S.paused&&!S.ars&&!rose&&!GT.lift&&['aim','resolve','retreat'].includes(S.phase);PN.sure=Math.max(0,PN.sure-dt);PN.woke=Math.max(0,(PN.woke||0)-dt);
   if(!show){if(!b.hidden)b.hidden=true;PN.key='';PN.sure=0;PN.pop=false;PN.open=0;PN.hov=false;return}
   const P=PANES[t.pane.id],st=pnState(t),c=pnCan(),pop=!!(c&&P.now);if(c!=='break')PN.sure=0;if(pop&&!PN.pop){pnTone(1975.5,.5,.05);pnTone(2637,.6,.04,.09)}PN.pop=pop;
-  const R=FEATS[P.feat],rl=st==='dim'&&PN.sure<=0&&!pop,s=st==='broken'?'Broken':PN.sure>0?'Break it for good? '+(coarse?'Tap again':'[V] again'):pop?P.now:P.lit,
+  const R={n:glzNames(P.c)},rl=st==='dim'&&PN.sure<=0&&!pop,s=st==='broken'?'Broken':PN.sure>0?'Break it for good? '+(coarse?'Tap again':'[V] again'):pop?P.now:P.lit,
     a=c==='go'?P.go:c==='break'?(PN.sure>0?'':P.brk):'',seen=GT.pnSeen||(GT.pnSeen={}),big=(PN.open=Math.max(0,(PN.open||0)-dt),seen[t.pane.id]||(seen[t.pane.id]=1,PN.open=PANEW.read+1.5),PN.sure>0||(PN.open>0||!!PN.hov)&&!(coarse&&!V2R.cb.hidden&&V2R.cb.classList.contains('say'))),key=[big,P.n,st,c,s,a,PN.sure>0,rl,PN.woke>0,innerWidth,innerHeight,$('#dFuse').hidden,V2R.cb.hidden,time*2|0].join('|');if(key===PN.key)return;PN.key=key;
   b.hidden=false;b.className=st+(big?'':' tag')+(c?' can':'')+(PN.sure>0?' sure':'')+(pop?' pop':'')+(PN.woke>0?' woke':'');b.setAttribute('aria-disabled',c?'false':'true');b.style.setProperty('--pc',PNC[P.c][0]);b.style.setProperty('--pd',PNC[P.c][2]);
   b.setAttribute('aria-label',[P.n,rl?R.n:s,a].join('. '));if(!big){const u=document.createElement('u'),q=b.querySelector('small');u.textContent=rl?R.n:st==='broken'?'Broken':P.go;if(rl)u.style.color=V2.C[P.c];b.querySelector('b').textContent='';q.replaceChildren(u);if(c==='go'&&!coarse){const e=document.createElement('em');e.textContent='[V]';q.append(e)}pnPlace();return}

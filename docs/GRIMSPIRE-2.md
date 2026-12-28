@@ -101,7 +101,7 @@ Works in every mode with turns: Skirmish, Pass and play, Online, the Ascent. Eac
 |---|---|---|---|
 | Baptised | They drown | 1 | 3 |
 | Two at once / Three at once / Clear the pews | Second, third, fourth kill of the turn | 3 / 2 / 3 | 1 each |
-| Off the wall | A grenade that bounced off a wall first | 1 | 1 |
+| Over the wall | Kill somebody you couldn't see when you fired (28 Dec, replaced Off the wall) | 1 | 1 |
 | Paid back | Kill someone who has killed one of yours | 2 | 2 |
 | Long shot | A hit from 620 px or more | 1 | 1 |
 | Slammed | Thrown into stone at 360 px/s or more | 1 | 2 |
@@ -112,6 +112,19 @@ Works in every mode with turns: Skirmish, Pass and play, Online, the Ascent. Eac
 | Amen | A consecrated shell that hits | 1 | 1 |
 | Bring it down, Shieldbreaker, Chain reaction | Chandelier, Pavise's shield, a censer that takes a friend | 2, 1, 1 | 1, 2, 3 |
 | Fratricide | Kill one of your own | -2 | 3 |
+
+**Two Feats a colour, one person a Feat** (28 Dec, Jarred: "a window for every deed, and then we have a really nice closed loop"). Do the deed and the Glazier can draw them; either Feat of the colour relights their Pane.
+
+| Colour | Three times | Once |
+|---|---|---|
+| Red | Up close: the Butcher | Paid back: the Red Hand |
+| Orange | Two at once: the Banner Bearer | Three at once: the Unrelenting |
+| Blue | Long shot: the Ghost | Bring it down: the Steeplejack |
+| Green | Over the wall: the Mason | Shieldbreaker: the Escape Artist |
+| Pale blue | Baptised: the Diver | Clear the pews: the Ferryman |
+| Pink | Overkill: the Glutton | Chain reaction: the Martyr |
+| Purple | Slammed: the Anchor | Sent flying: **nobody yet** |
+| Gold | Amen: the Saint | Last one standing: **nobody yet** |
 
 **Amen (`RW.amen`).** Press fire from 0.06 s before to 0.12 s after the top of the arc. It lights a pane if the shell hits, and does nothing else. One try a shell; missing costs nothing.
 

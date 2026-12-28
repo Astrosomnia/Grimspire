@@ -37,15 +37,15 @@ const trSteep=(dx,dy)=>dy>Math.abs(dx)*TRADE.penitent.steep;
 // which way its back faces, where something touched it: half an egg, flat side down
 function trNorm(t,x,y){const a=(t.bw||0)+8,b=(t.bh||BH)+2,nx=(x-t.x)/(a*a),ny=Math.min((y-t.y-1)/(b*b),-.004),l=Math.hypot(nx,ny)||1;return[nx/l,ny/l]}
 function trGlint(t,x,y){sparks(x,y,8);trSfx('glance');shake=Math.min(8,shake+1);t.glA=time;if(!(time-t.glT<.8)){t.glT=time;const first=GT&&!GT.trSaid;if(first)GT.trSaid=1;texts.push({x:t.x,y:t.y-40,txt:first?'It glances off. Shoot high':'Glances off',life:first?2.4:1.3,col:BONE,small:true})}}
-// a shell off its back: it goes wherever that sends it, and it counts as Off the wall
+// a shell off its back: it goes wherever that sends it
 function trBounce(p,nx,ny){if(p.w.kind!=='shell'||p.w.nuke||p.w.toll||p.gl||(p.rc||0)>=TRADE.penitent.times||trSteep(p.vx,p.vy))return false;
   const o=troopers.find(t=>t!==p.owner&&trHard(t)&&Math.abs(t.x-nx)<6+(t.bw||0)&&ny>t.y-(t.bh||BH)&&ny<t.y+1);if(!o)return false;
-  const[a,b]=trNorm(o,nx,ny),d=p.vx*a+p.vy*b,k=TRADE.penitent.keep;if(d<0){p.vx-=2*d*a;p.vy-=2*d*b}p.vx*=k;p.vy*=k;p.rc=(p.rc||0)+1;p.bw=1;p.gtSeek=null;p.x=nx;p.y=ny;
+  const[a,b]=trNorm(o,nx,ny),d=p.vx*a+p.vy*b,k=TRADE.penitent.keep;if(d<0){p.vx-=2*d*a;p.vy-=2*d*b}p.vx*=k;p.vy*=k;p.rc=(p.rc||0)+1;p.gtSeek=null;p.x=nx;p.y=ny;
   for(let i=0;i<44&&Math.abs(o.x-p.x)<6+(o.bw||0)&&p.y>o.y-(o.bh||BH)&&p.y<o.y+1&&!isSolid(p.x+a,p.y+b);i++){p.x+=a;p.y+=b}trGlint(o,nx,ny);return true}
 // a bullet or a beam off its back: on it goes, and it isn't fussy who it hits
 function trGlance(r,dx,dy,d){const t=r.shield,[a,b]=trNorm(t,r.x,r.y),k=dx*a+dy*b,ex=k<0?dx-2*k*a:dx,ey=k<0?dy-2*k*b:dy,Q=TRADE.penitent,q=ray(t,r.x+a*3,r.y+b*3,ex,ey,Q.len);trGlint(t,r.x,r.y);
   tracers.push({x0:r.x,y0:r.y,x1:q.x,y1:q.y,life:.3,max:.3,col:[255,222,160],w:1.3});if(q.barrel)ignite(q.barrel);if(q.solid||q.shield)sparks(q.x,q.y,4);
-  if(q.victim){const was=BNK;BNK=1;try{hurt(q.victim,Math.max(1,Math.round(d*Q.glance)))}finally{BNK=was}knock(q.victim,ex,ey,40);sparks(q.x,q.y,5)}}
+  if(q.victim){hurt(q.victim,Math.max(1,Math.round(d*Q.glance)));knock(q.victim,ex,ey,40);sparks(q.x,q.y,5)}}
 // how much of a blast gets to it: all of one above its back, less of one beside it
 function trBlast(t,x,y){return trHard(t)&&!(y<t.y-(t.bh||BH)*.55&&Math.abs(x-t.x)<(t.bw||0)+10)?TRADE.penitent.side:1}
 // it doesn't walk, it shuffles: a pull, a stop, a pull
