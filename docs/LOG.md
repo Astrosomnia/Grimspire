@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-29 · Claude · Purple glass breaks to somebody thrown into it (branch claude/rooms, test build, GV 236 there)
+
+- **Jarred:** "Mosaic shouldn't break unless the thing happens, otherwise we're ruining the logic." Breaking a panel with that Feat done to anybody on the floor: "Nah, that doesn't work either. I'm happy for it not to be kills, that's totally fine. Purple is the only clincher really."
+- **Purple on the Mosaic and the Tessera** now breaks to somebody being thrown into them, and nothing else. A hard blow on its own does nothing to it (`mosPush` and `MOSW.push` are gone). If it was one of the Risen that was thrown, it's a Bowled over as well. One of yours breaks the glass too, but earns no Feat, so a last-standing Mosaic can still be opened.
+- **Blue, gold, red and green are as they were:** Long shot, Amen, any melee hit, a shell from straight above.
+- **Thrown bodies hit the big ones where they're drawn** (`bumpTroopers` uses `bw` and `bh`; the boss is left as it was). Before, a body had to cross the middle nine pixels, so it could pass through the Mosaic's shoulder. This also applies to the Penitent, Prior, Pavise and Chorister.
+- **Bowled over needs them off their feet:** in the air or skidding. A nudge that only moved somebody a little used to count.
+- **Checked:** 24 machine-played floor 4s: purple broke on 8, without the machine trying. In the test arena a Mortar throws a Peon into the Mosaic from 30, 60 and 100 px away. The Tessera is slighter: 15 and 30 px worked; from 50 px on, that same shot missed it. dec28, panes, trades, risen, ascent, feats, v2det and netplay pass. **Not checked:** by hand.
+- **Test only:** the Galvanic check in dec28 counted random smoke and failed now and then; it counts fire and rubble instead.
+
+---
+
 ## 2026-12-29 · Claude · Bowled over replaces Slammed (branch claude/rooms, test build, GV 235 there)
 
 - **Jarred:** "Slammed is definitely the main one for sure. Not sure how to pivot that?", then "Yeah swapsies!"
