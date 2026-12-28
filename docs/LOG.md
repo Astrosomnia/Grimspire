@@ -6,6 +6,21 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-28 · Claude · The Mosaic and the Tessera, drawn (branch claude/rooms, test build, GV 229 there)
+
+- **Jarred**, with ChatGPT's concept: "Reckon you can get somewhere like this (amend what you think needs amending). IMO mosaic is maybe a bit big."
+- **Two new puppets** in `mosaic.js` (`RZA.mosaic`, `RZA.tessera`), painted in code like the rest of the Risen: walk, lift a hand to fire, flinch, get thrown, sink. No art files, so the Ask below for a first pass is answered.
+- **Smaller than the concept:** the Mosaic is about 1.6 troopers tall (42 px) with its arms drawn in. In the concept it's well over 2.
+- **The window is live.** Three or four panes in whatever colours it rolled. A broken one stays in the frame, dark with teeth of glass round the edge and ribs behind it (`mos0` remembers the full set). When the last one goes, the ember every Risen burns with is out in the open.
+- **No guns.** Both fire from an open palm; the shot leaves the hand (`MOSHAND`, read by `grip.js`).
+- **Hands find the ground:** standing still, each of the Mosaic's hands reaches down or up to what's under it.
+- **Sim changes:** the Mosaic's body is 42 tall and 8 wider each side, to match the drawing (`MOSW.h`, `MOSW.w`). It starts on ground with room for it (`mosPlace`, 24 of 24 floors tried) and prefers to end its walk on some (`planGen`).
+- **Colour under the grade:** the lit renderer only keeps a pixel's colour if it's bright and nearly pure, so the glass ramps are pure rather than dark. Anything new that glows needs the same.
+- **Enemies page** has an entry for each, with their own signs on the health tags.
+- **Checked:** dec28 (two new checks in it), risen, feats, panes, v2det, netplay and climbs pass. `ascent.py` was failing about half the time on this build and the last one: it didn't know how to clear a rival squad's floor. Fixed; one run in six still trips on getting out of a Deluge, as it did before.
+
+---
+
 ## 2026-12-28 · Claude · Jarred's playthrough notes, and the ten balance changes (branch claude/rooms, test build, GV 228 there)
 
 - **Jarred:** a list of notes from the Mosaic + Rooms test build, and "I agree with all your 1-10 notes" on the tier list review. Not on `main`: this branch only.

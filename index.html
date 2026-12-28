@@ -6092,7 +6092,7 @@ function* planGen(t,quick){
   if(hasAmmo(WP.lance))for(const e of foes){const acc=newAcc();for(const o of troopers)if(o.alive&&Math.abs(o.x-e.x)<22)hitEst(acc,o,t,25,0);
     estBlast(acc,e.x,Math.min(sump-8,surf(e.x)+30),52,55,t);consider({w:'lance',tx:e.x,s:scoreAcc(acc,true)},spots[0],0)}
   for(const P of spots){
-    t.x=P.x;t.y=P.y;const extra=crateVal(t,P)-spotRisk(P)-P.dist*.04-(D.expo?D.expo*exposure(P,foes):0)-(drowns(P,fl)?AIF.flood*D.floodK:0);
+    t.x=P.x;t.y=P.y;const extra=crateVal(t,P)-spotRisk(P)-P.dist*.04-(t.mosaic&&!mosFits(P.x,P.y)?40:0)-(D.expo?D.expo*exposure(P,foes):0)-(drowns(P,fl)?AIF.flood*D.floodK:0);
     // artillery: coarse sweep, then refine around the best
     const art=(id,speed,wind,r,dmg,heavy)=>{let b=null;const tryIt=(face,a,p)=>{const hit=simShell(t,face,a,p,speed,wind);if(!hit)return;const acc=newAcc();estBlast(acc,hit.x,hit.y,r,dmg,t);
         const sc=scoreAcc(acc,heavy);if(!b||sc>b.s)b={w:id,face,aim:a,power:p,s:sc,hx:hit.x,hy:hit.y};
@@ -7537,7 +7537,7 @@ function gtLiftDraw(k){const L=GT.lift;if(!L)return;const a=window.__GTLIFTA!=nu
   for(const ex of[-46,40]){ctx.beginPath();ctx.ellipse(ex,9,5,3+Math.sin(a*30)*1,0,0,Math.PI*2);ctx.fill()}ctx.restore()}
   if(a>A.arrive+A.beam+A.leave&&!L.fired){L.fired=true;const then=L.then;GT.lift=null;then()}}
 /* ---- (21 Dec, Jarred) a clear brief at the start of each floor, then it fades to the line top left */
-function gtIntro(){foeMeet(troopers.filter(t=>t.alive&&t.gk||t.warden).map(t=>t.warden?'warden':t.gk));const L=gtL(),R=L.reward&&GT_REWARDS[L.reward],el=$('#gtIntro');
+function gtIntro(){foeMeet(troopers.filter(t=>t.alive&&t.gk||t.warden).map(t=>t.warden?'warden':rzKind(t)));const L=gtL(),R=L.reward&&GT_REWARDS[L.reward],el=$('#gtIntro');
   $('#gtIntroH').textContent=L.name;$('#gtIntroT').textContent=`Floor ${GT.floor} of ${GT_STAGES}`+(gtTplN(L)?', '+gtTplN(L).replace(/^The/,'the').replace(/^Open/,'open'):'');
   $('#gtIntroL').replaceChildren(...L.how.map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
   $('#gtIntroR').textContent=R?'Reward: '+R.name:'The last floor';$('#gtIntroR').style.color=R?R.col:'#ff5a6a';
@@ -9832,7 +9832,7 @@ function risenRise(o){const wet=risenWetAt(o),u=o.gin;
   for(let i=0;i<2;i++)if(wet)parts.push({k:'splash',x:o.x+(RR()-.5)*26,y:o.y-RR()*16*u,vx:(RR()-.5)*120,vy:-60-RR()*150,life:.3+RR()*.4,max:.7});
     else parts.push({k:'debris',x:o.x+(RR()-.5)*20,y:o.y-1,vx:(RR()-.5)*130,vy:-50-RR()*150,life:.4+RR()*.6,max:1,s:1.2+RR()*2.2,col:RR()<.5?'#3a3d45':'#6d717b'});
   if(RR()<.5)parts.push({k:'smoke',x:o.x+(RR()-.5)*18,y:o.y-3,vx:(RR()-.5)*50,vy:-10-RR()*25,life:.5+RR()*.5,max:1,s:3+RR()*4,c:wet?46:88})}
-function risenUp(o){foeMeet([o.gk]);flashes.push({x:o.x,y:o.y-14,r:46,c:RISEN.rgb,life:.4,max:.4,i:.55});if(risenWetAt(o))splash(o.x,Math.min(o.y,sump));else puff(o.x,o.y);risenSfx('rise');shake=Math.min(8,shake+2.5);
+function risenUp(o){foeMeet([rzKind(o)]);flashes.push({x:o.x,y:o.y-14,r:46,c:RISEN.rgb,life:.4,max:.4,i:.55});if(risenWetAt(o))splash(o.x,Math.min(o.y,sump));else puff(o.x,o.y);risenSfx('rise');shake=Math.min(8,shake+2.5);
   if(o.gk==='pavise'){const t=gtPrey(o);if(t)o.face=Math.sign(t.x-o.x)||o.face}}
 
 /* ---- sound ---- */
@@ -9847,19 +9847,19 @@ function risenSfx(k){const gap={door:.1,crack:.1}[k]||.05;if(time-(RISEN_SND[k]?
 /* ==== 4. pixel puppets ====
    Each of them is drawn in code on the art grid (PX world px to the art pixel), one pose at a time: flat tones, heavy inner seams,
    an ink outline. A pose is painted once into a small canvas the first time it's needed and kept; nothing is rotated or resampled after. */
-const RZQ={W:112,H:100,OX:50,OY:88,
+const RZQ={W:112,H:100,OX:50,OY:88,big:{},lit:1e9,/* big: a wider canvas for a wider body. lit: colours from here on in the ramps aren't dimmed (mosaic.js adds both) */
   // material ramps, dark to light. The lit renderer multiplies these by the light, so they're kept pale; anything bright AND saturated burns
   pal:['','#0a0c12',/*2 steel*/'#29333d','#4c5c69','#8297a1','#bccdd0',/*6 flesh*/'#3e4b4d','#71868a','#a6b9b6','#d6dfd6',/*10 oxblood*/'#2e151b','#5b2a2f','#874b46','#a87468',
     /*14 vestment*/'#48414d','#7b727f','#b1a4a4','#dccfc7',/*18 wood*/'#33231b','#614534','#8f6d50','#bb9c7a',/*22 iron*/'#151a22','#323c48','#5f6d7a','#93a2ac',
     /*26 weed*/'#1b3226','#37593c','#628550',/*29 bone*/'#6b6657','#aaa28b','#e3dcc6',/*32 rust*/'#472d20','#7a4f37',/*34 ember*/'#b3300f','#ff6420','#ffae48','#fff0c0',/*38 sea cloth*/'#152428','#2b454b','#4a6b70','#7b9c9c']};
 const RZM={steel:[2,3,4,5],flesh:[6,7,8,9],ox:[10,11,12,13],vest:[14,15,16,17],wood:[18,19,20,21],iron:[22,23,24,25],weed:[26,27,28,28],bone:[29,30,31,31],rust:[32,33,33,33],emb:[34,35,36,37],sea:[38,39,40,41]};
 const RZK=1;// ink
-let RZL=null,RZB=null;// the layer being drawn, and the finished pose under it
-const rzp=(x,y,c)=>{x=Math.round(x)+RZQ.OX;y=Math.round(y)+RZQ.OY;if(x>=0&&y>=0&&x<RZQ.W&&y<RZQ.H)RZL[y*RZQ.W+x]=c};
+let RZL=null,RZB=null,RZ0=0,RZ1=0;// the layer being drawn, the finished pose under it, and the rows it has touched
+const rzp=(x,y,c)=>{x=Math.round(x)+RZQ.OX;y=Math.round(y)+RZQ.OY;if(x>=0&&y>=0&&x<RZQ.W&&y<RZQ.H){RZL[y*RZQ.W+x]=c;if(y<RZ0)RZ0=y;if(y>RZ1)RZ1=y}};
 const rzr=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)rzp(x+i,y+j,c)};
 // paint a part on its own layer, then set it down over the pose with an inked seam where it overlaps (seam 0: none)
-function rzPart(fn,seam=RZK){const W=RZQ.W,L=RZL=new Uint8Array(W*RZQ.H);fn();
-  for(let i=0;i<L.length;i++)if(L[i]){if(seam)for(const d of[1,-1,W,-W])if(!L[i+d]&&RZB[i+d]&&(RZB[i+d]<34||RZB[i+d]>37))RZB[i+d]=seam}for(let i=0;i<L.length;i++)if(L[i])RZB[i]=L[i]===255?0:L[i]}
+function rzPart(fn,seam=RZK){const W=RZQ.W,L=RZL=new Uint8Array(W*RZQ.H);RZ0=1e9;RZ1=-1;fn();const i0=RZ0*W,i1=(RZ1+1)*W;
+  for(let i=i0;i<i1;i++)if(L[i]){if(seam)for(const d of[1,-1,W,-W])if(!L[i+d]&&RZB[i+d]&&(RZB[i+d]<34||RZB[i+d]>37))RZB[i+d]=seam}for(let i=i0;i<i1;i++)if(L[i])RZB[i]=L[i]===255?0:L[i]}
 const rzTone=(t,M)=>t>.78?M[3]:t>.28?M[2]:t>-.36?M[1]:M[0];
 // a tapered limb in three planes, lit from above and a little ahead
 function rzLimb(ax,ay,ra,bx,by,rb,M,hi=0){const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1,r=Math.max(ra,rb)+1;
@@ -10060,7 +10060,8 @@ RZA.cannon=p=>{const C=Math.cos(p.a),Z=Math.sin(p.a),at=(u,v)=>[4+C*u-Z*v,-36+Z*
 
 /* ---- baking ---- a finished pose becomes: the body with its outline, and the outline's lit edges as masks for the rim light */
 const RZF=new Map();
-function rzBake(kind,p){const W=RZQ.W,H=RZQ.H;if(!RZRGB)rzPal();RZB=new Uint8Array(W*H);RZA[kind](p);const B=RZB,o=new Uint8Array(W*H);RZL=RZB=null;B.fill(0,(RZQ.OY+1)*W);// nothing below the soles
+function rzBake(kind,p){const q=RZQ.big[kind];if(!q)return rzBake1(kind,p);const k={W:RZQ.W,H:RZQ.H,OX:RZQ.OX,OY:RZQ.OY};Object.assign(RZQ,q);try{return rzBake1(kind,p)}finally{Object.assign(RZQ,k)}}
+function rzBake1(kind,p){const W=RZQ.W,H=RZQ.H;if(!RZRGB)rzPal();RZB=new Uint8Array(W*H);RZA[kind](p);const B=RZB,o=new Uint8Array(W*H);RZL=RZB=null;B.fill(0,(RZQ.OY+1)*W);// nothing below the soles
 
   let x0=W,y0=H,x1=0,y1=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!B[i]&&(B[i-1]||B[i+1]||B[i-W]||B[i+W]))o[i]=1;if(B[i]||o[i]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
   const w=x1-x0+1,h=y1-y0+1,out=()=>{const c=mk(w,h),g=c.getContext('2d');return{c,g,d:g.createImageData(w,h)}},b=out(),l=out(),r=out(),set=(L,x,y,c,a=255)=>{const j=((y-y0)*w+x-x0)*4;L.d.data[j]=c[0];L.d.data[j+1]=c[1];L.d.data[j+2]=c[2];L.d.data[j+3]=a},WH=[255,255,255];
@@ -10072,13 +10073,13 @@ function rzBake(kind,p){const W=RZQ.W,H=RZQ.H;if(!RZRGB)rzPal();RZB=new Uint8Arr
   return{g,b:b.c,l:l.c,r:r.c,x:x0-RZQ.OX,y:y0-RZQ.OY,w,h}}
 // their value under the game's light, in one place: the lit renderer lifts everything that stands near a lamp, so they start darker there
 const RZDIM={lit:.42,classic:.56};let RZRGB=null;
-function rzPal(){const k=LIT.ok?RZDIM.lit:RZDIM.classic;return RZRGB=RZQ.pal.map((c,i)=>{if(!c)return[0,0,0];const a=v2rgb(c);if(i<2||i>33&&i<38)return a;const m=(a[0]+a[1]+a[2])/3;return a.map(v=>clamp(Math.round((m+(v-m)*1.22)*k),0,255))})}
+function rzPal(){const k=LIT.ok?RZDIM.lit:RZDIM.classic;return RZRGB=RZQ.pal.map((c,i)=>{if(!c)return[0,0,0];const a=v2rgb(c);if(i<2||i>33&&i<38||i>=RZQ.lit)return a;const m=(a[0]+a[1]+a[2])/3;return a.map(v=>clamp(Math.round((m+(v-m)*1.22)*k),0,255))})}
 function rzFrame(kind,p){const k=kind+JSON.stringify(p);let f=RZF.get(k);if(!f)RZF.set(k,f=rzBake(kind,p));return f}
 
 /* ==== 5. drawing ==== */
 const RZV=new WeakMap(),RZT=new Map();let RZG=[],RZGLOW=null;
 function risenOn(t){return !S.train&&!!t.risen&&!t.warden&&!!RZA[t.gk]}
-const RZTOP={pontifex:29,peon:23,acolyte:31,pavise:36,thurifer:33,prior:46};// how tall each one looks, in world px, for the tags
+const RZTOP={pontifex:29,peon:23,acolyte:31,pavise:36,thurifer:33,prior:46,mosaic:43,tessera:34};// how tall each one looks, in world px, for the tags
 function rzGlow(){if(RZGLOW)return RZGLOW;const c=RZGLOW=mk(33,33),g=c.getContext('2d'),q=g.createRadialGradient(16.5,16.5,0,16.5,16.5,16);q.addColorStop(0,'rgba(255,120,50,.42)');q.addColorStop(.3,'rgba(255,92,30,.15)');q.addColorStop(1,'rgba(255,70,20,0)');g.fillStyle=q;g.fillRect(0,0,33,33);return c}
 // a rim mask in the colour of the light that catches it (colours are rounded so few are ever needed)
 function rzTint(m,c){const q=c.map(v=>Math.min(255,(v>>5<<5)+24)),k=q.join();let M=RZT.get(m);if(!M){if(RZT.size>700)RZT.clear();RZT.set(m,M=new Map())}let o=M.get(k);if(!o){o=mk(m.width,m.height);const g=o.getContext('2d');g.drawImage(m,0,0);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${k})`;g.fillRect(0,0,o.width,o.height);M.set(k,o)}return o}
@@ -10093,7 +10094,7 @@ function rzHook(t,v){const a=S.ev&&S.ev.wave&&S.ev.wave.find(a=>a.p===t),c=a&&a.
   const h=v.hl;if(!h)return;const g=(x,y,i)=>{x=Math.round(x);y=Math.round(y);ctx.fillStyle='#0a0c12';ctx.fillRect(x-1,y-1,i?3:2,3);ctx.fillStyle=i?'#93a2ac':'#5f6d7a';if(i)ctx.fillRect(x-1,y,2,1);else ctx.fillRect(x,y-1,1,2)};
   for(let y=h[2],i=0;y<h[3];y+=2,i++)g(h[0]+(y>t.y?Math.sin(time*7+y*.12)*Math.min(2,(y-t.y)*.08):0),y,i%2);const L=Math.abs(h[1]-h[0]);for(let k=0;k<=L+3;k+=2)g(h[0]+Math.sign(h[1]-h[0]||h[4])*k,h[2]-1,k%4)}
 // which pose they're in, and what's laid over it
-function rzPose(t,v){const K=t.gk,b=Math.round(Math.sin(time*1.7+v.ph)*2)/2,gun=K==='acolyte'?'gun':K==='prior'?'cannon':null,rush=S.ev&&S.ev.k==='rush',P={b};
+function rzPose(t,v){const K=t.gk,Z=rzKind(t),b=Math.round(Math.sin(time*1.7+v.ph)*2)/2,gun=Z!==K?null:K==='acolyte'?'gun':K==='prior'?'cannon':null,rush=S.ev&&S.ev.k==='rush',P={b};
   const hit=HITFX.get(t),since=t.gtClaw!==undefined?time-t.gtClaw:9,flung=(t.air||t.skid)&&t.knocked||t.down>0;
   if(K==='pavise'){P.d=t.sh||0;P.up=risenDoor(t)?1:0}
   if(flung||t.air||t.wet){P.b=0;P.a='air';P.i=t.down>0?0:Math.floor(time*(flung?9:4)+v.ph)%4}
@@ -10103,8 +10104,9 @@ function rzPose(t,v){const K=t.gk,b=Math.round(Math.sin(time*1.7+v.ph)*2)/2,gun=
   else if(since>=0&&since<.33&&K!=='thurifer'){P.b=0;P.a=K==='pavise'?'bash':'claw';if(K==='peon'||K==='pontifex')P.i=Math.min(2,Math.floor(since/.11))}
   else if(hit!==undefined&&time-hit>=0&&time-hit<.2){P.b=0;P.a='flinch'}
   else if(t.moving){P.b=0;P.f=Math.round((((t.anim||0)%6.2832)+6.2832)%6.2832/.7854)%8*.7854;if(rush&&K!=='pavise')P.a='run'}
+  if(Z!==K)moPose(t,v,P);
   let over=null;if(gun&&!(P.a==='air')){const act=t===S.active,to=act?clamp(t.aim??0,-1.5,1.45):.12,k=1-Math.exp(-(FRAME_DT||.016)*(act?30:5));v.aim+=(to-v.aim)*k;over=[gun,{a:Math.round(v.aim*10)/10}]}
-  return[K,P,over]}
+  return[Z,P,over]}
 function rzPut(f,x,y,LT,blast,face){ctx.drawImage(f.b,x+f.x,y+f.y);
   for(const i of[0,1]){const o=LT.rims[i];if(o.w<.03)continue;const m=(i===0)===(face>0)?f.l:f.r;ctx.globalAlpha=TRA*Math.min(.95,.12+o.w*.9);ctx.drawImage(rzTint(m,o.c),x+f.x,y+f.y);ctx.globalAlpha=TRA}
   if(blast>.03){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=TRA*Math.min(.45,blast*.6);ctx.drawImage(f.b,x+f.x,y+f.y);ctx.globalAlpha=TRA;ctx.globalCompositeOperation='source-over'}}
@@ -10123,10 +10125,10 @@ const RZRISE=.95;// seconds the hauling-up takes to look finished (they're solid
 function risenDraw(t){const v=rzState(t),k=scale*DPR*PX;let rise=1;
   if(t.gin<1&&v.r0===null)v.r0=time;if(v.r0!==null){rise=(time-v.r0)/RZRISE;if(rise>=1||rise<0){v.r0=null;rise=1}}
   const[K,P,over]=rzPose(t,v),A=animPose(t),LT=lightOn(t),hit=HITFX.get(t),fl=hit!==undefined&&time-hit>=0&&time-hit<.08?.55:0;
-  if(rise<1&&(K==='peon'||K==='pontifex')){P.b=0;P.a='haul';delete P.f}
+  if(rise<1&&(K==='peon'||K==='pontifex'||K==='tessera')){P.b=0;P.a='haul';delete P.f}
   const f=rzFrame(K,P),bob=t.wet?Math.sin(time*2.4+t.x)*1.2:0,sq=Math.max(t.sq||0,A.sq*.6);
   if(t.gtClimb&&!t.gtLeap&&P.a!=='air')rzHook(t,v);
-  ctx.save();ctx.translate(t.x,t.y+1+bob);if(A.tilt){ctx.translate(0,-10*Math.min(1,Math.abs(A.tilt)));ctx.rotate(A.tilt);ctx.translate(0,10*Math.min(1,Math.abs(A.tilt)))}ctx.scale(t.face*PX*A.sx*(1+sq*.16)*(t.big||1),PX*(1-sq*.22)*(t.big||1));
+  ctx.save();ctx.translate(t.x,t.y+1+bob);if(A.tilt){ctx.translate(0,-10*Math.min(1,Math.abs(A.tilt)));ctx.rotate(A.tilt);ctx.translate(0,10*Math.min(1,Math.abs(A.tilt)))}ctx.scale(t.face*PX*A.sx*(1+sq*.16),PX*(1-sq*.22));
   const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=k<.95;if(k<.95)ctx.imageSmoothingQuality='high';
   let dy=0;if(rise<1){const e=1-Math.pow(1-rise,2.2);dy=Math.round((1-e)*-f.y*(K==='peon'?.86:1));ctx.beginPath();ctx.rect(-80,-140,160,140);ctx.clip();ctx.translate(Math.round(Math.sin(time*46)*(1-rise)*1.4),0)}
   const bl=Math.max(LT.blast,fl),thu=K==='thurifer'?risenCenserAt(t,v,P):null,rec=over&&RECOIL.get(t),kick=rec!==undefined&&rec!==null&&time-rec>=0&&time-rec<.16?Math.round(5*(1-(time-rec)/.16)):0;
@@ -10140,8 +10142,8 @@ function risenDraw(t){const v=rzState(t),k=scale*DPR*PX;let rise=1;
   if(thu&&!S.paused&&RR()<(FRAME_DT||.016)*9)parts.push({k:'ember',x:t.x+t.face*thu[2]*PX,y:t.y+thu[3]*PX,vx:(RR()-.5)*26,vy:-20-RR()*40,life:.4+RR()*.5,max:.9});
   if(rise<1)v.up=time}
 /* the dead go back to water: they fold and sink where they stood, and a black pool closes over them */
-function risenGhost(t){if(!risenOn(t))return;RZG.push({K:t.gk,x:t.x,y:t.y,f:t.face,t0:time,d:t.sh||0,air:!!(t.air||t.wet)});if(RZG.length>14)RZG.shift()}
-function risenFallen(){if(!RZG.length)return;RZG=RZG.filter(g=>time>=g.t0&&time-g.t0<1.5);for(const g of RZG){const u=(time-g.t0)/.5,P={b:0,a:'flinch'};if(g.K==='pavise'){P.d=g.d;P.up=0}
+function risenGhost(t){if(!risenOn(t))return;RZG.push({K:rzKind(t),m:t.mos?mosGlass(t):0,x:t.x,y:t.y,f:t.face,t0:time,d:t.sh||0,air:!!(t.air||t.wet)});if(RZG.length>14)RZG.shift()}
+function risenFallen(){if(!RZG.length)return;RZG=RZG.filter(g=>time>=g.t0&&time-g.t0<1.5);for(const g of RZG){const u=(time-g.t0)/.5,P={b:0,a:'flinch'};if(g.K==='pavise'){P.d=g.d;P.up=0}if(g.m)P.m=g.m;
     ctx.save();ctx.translate(g.x,g.y+1);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=scale*DPR*PX<.95;ctx.scale(g.f*PX,PX);
     if(u<1){const f=rzFrame(g.K,P),dy=Math.round(u*u*-f.y);ctx.save();ctx.beginPath();ctx.rect(-80,-140,160,140);ctx.clip();if(g.air)ctx.globalAlpha=1-u;ctx.translate(Math.round(Math.sin(u*22)*1.5),0);ctx.drawImage(f.b,f.x,f.y+dy);rzGlows(f,0,dy,1-u);ctx.restore()}
     if(!g.air){const w=Math.round(Math.sin(Math.min(1,(time-g.t0)/1.5)*3.1416)*17);ctx.fillStyle='#0a1016';ctx.fillRect(-w,-1,w*2,2);ctx.fillRect(-w+3,-2,w*2-6,1);ctx.fillStyle='#4f7f8c';ctx.fillRect(-w+4,-2,Math.max(0,w-3),1)}
@@ -10150,6 +10152,7 @@ function risenCenserDraw(p){ctx.save();ctx.translate(p.x,p.y);ctx.scale(PX,PX);c
 // their light: a sick ember, never a faction's colour
 function risenLight(L,t){if(!risenOn(t))return false;if(t.gin<=0)return true;const s=Math.sin(time*2.1+t.x)*.05;
   if(t.gk==='thurifer'){const v=rzState(t),h=RZHAND.thurifer({b:0});L.push({x:t.x+t.face*(h[0]+Math.sin(v.ca)*19)*PX,y:t.y+(h[1]+6+Math.cos(v.ca)*19)*PX,r:84,c:[255,128,48],i:.36+s,h:.05})}
+  else if(mosLight(L,t));
   else if(t.gk==='prior')L.push({x:t.x,y:t.y-36,r:60,c:RISEN.rgb,i:.2+s,h:.04});
   else L.push({x:t.x+t.face*6,y:t.y-(t.gk==='peon'?14:20),r:32,c:RISEN.rgb,i:.11+s*.5,h:0});
   return true}
@@ -10163,7 +10166,7 @@ function risenOmen(o,k){if(!risenOn(o))return false;const z=PX*k,wet=risenWetAt(
     for(let i=0;i<6;i++){const u=(time*1.3+v2h(seed,i))%1;ctx.fillStyle='#9fc6cf';ctx.fillRect(Math.round((v2h(i,seed)-.5)*26),Math.round(-u*13),2,2)}}
   else{let x=-20,y=0;ctx.globalAlpha=1;for(let i=0;i<10;i++){const X=x+4,Y=-1-Math.round(v2h(seed,i)*4);ctx.fillStyle='#07090f';ctx.fillRect(x,Math.min(y,Y)-1,5,5);ctx.fillStyle=f>.4?'#ff6420':'#b3300f';ctx.fillRect(x,Math.round((y+Y)/2),4,2);x=X;y=Y}
     for(let i=0;i<6;i++){const u=(time*.9+v2h(seed,i+20))%1;ctx.fillStyle=i%2?'#6d717b':'#ff8a3c';ctx.globalAlpha=1-u;ctx.fillRect(Math.round((v2h(i,seed+3)-.5)*34),Math.round(-u*(i%2?9:26)),2,2)}}
-  ctx.globalAlpha=.75+.25*f;const g=rzGlyph(o.gk),q=Math.max(1,1.6/z);ctx.scale(q,q);ctx.imageSmoothingEnabled=false;ctx.drawImage(g,-6,-30/q-6);ctx.restore();return true}
+  ctx.globalAlpha=.75+.25*f;const g=rzGlyph(rzKind(o)),q=Math.max(1,1.6/z);ctx.scale(q,q);ctx.imageSmoothingEnabled=false;ctx.drawImage(g,-6,-30/q-6);ctx.restore();return true}
 
 /* ==== 6. tags ==== rank and file: a sign and their HP in tens. The Prior, the Bellwarden and your own squad keep their names */
 const RZSIGN={peon:['x..x..x..','xx.xx.xx.','.x..x..x.','.xx.xx.xx','..x..x..x','..x..x..x','.xxxxxxx.','.xxxxxx..','..xxxx...'],
@@ -10171,10 +10174,12 @@ const RZSIGN={peon:['x..x..x..','xx.xx.xx.','.x..x..x.','.xx.xx.xx','..x..x..x',
   pavise:['...xxx...','..xxxxx..','.xxxxxxx.','.xx.x.xx.','.xx.x.xx.','.xxxxxxx.','.xxxxxxx.','.xxxxxxx.','.xxxxxxx.'],
   pontifex:['.........','x.......x','xx.....xx','xxxxxxxxx','.xxxxxxx.','.x.x.x.x.','.x.x.x.x.','xx.x.x.xx','.........'],
   thurifer:['...x.....','....x....','...x.....','....x....','..xxxxx..','.xx.x.xx.','.x.x.x.x.','.xxxxxxx.','..xxxxx..'],
+  mosaic:['..xxxxx..','.x..x..x.','x...x...x','x...x...x','xxxxxxxxx','x...x...x','x...x...x','.x..x..x.','..xxxxx..'],
+  tessera:['....x....','...xxx...','..xx.xx..','.xx...xx.','xxx.x.xxx','.xx...xx.','..xx.xx..','...xxx...','....x....'],
   prior:['..xxx.x..','.x.....x.','x......xx','x.......x','x.......x','x.......x','x.......x','.x.....x.','..xxxxx..']};
 const RZGL={};function rzGlyph(k){if(RZGL[k])return RZGL[k];const R=RZSIGN[k],c=mk(11,11),g=c.getContext('2d'),a=v2px(R,{x:'#07090f'}),b=v2px(R,{x:RISEN.col});for(const[x,y]of[[0,1],[2,1],[1,0],[1,2]])g.drawImage(a,x,y);g.drawImage(b,1,1);return RZGL[k]=c}
-function risenTag(t,s){if(!risenOn(t)||t.prior)return false;const n=Math.max(1,Math.ceil((t.gtMax||t.hp)/10)),pw=(coarse?1.9:3)*s,gp=(coarse?.7:1)*s,w=n*(pw+gp)-gp,g=(coarse?8.5:11)*s,h=(coarse?4.5:6)*s,W0=g+2.5*s+w,x=t.x-W0/2,y=t.y-RZTOP[t.gk]-(coarse?1:4)-g;
-  ctx.fillStyle='rgba(5,7,11,.8)';ctx.fillRect(x-1.5*s,y-1*s,W0+3*s,g+2*s);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(rzGlyph(t.gk),x-.5*s,y-.5*s,g+1*s,g+1*s);ctx.imageSmoothingEnabled=sm;
+function risenTag(t,s){if(!risenOn(t)||t.prior)return false;const n=Math.max(1,Math.ceil((t.gtMax||t.hp)/10)),pw=(coarse?1.9:3)*s,gp=(coarse?.7:1)*s,w=n*(pw+gp)-gp,g=(coarse?8.5:11)*s,h=(coarse?4.5:6)*s,W0=g+2.5*s+w,x=t.x-W0/2,y=t.y-RZTOP[rzKind(t)]-(coarse?1:4)-g;
+  ctx.fillStyle='rgba(5,7,11,.8)';ctx.fillRect(x-1.5*s,y-1*s,W0+3*s,g+2*s);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(rzGlyph(rzKind(t)),x-.5*s,y-.5*s,g+1*s,g+1*s);ctx.imageSmoothingEnabled=sm;
   for(let i=0;i<n;i++){const u=clamp(t.hp/10-i,0,1),X=x+g+2.5*s+i*(pw+gp);ctx.fillStyle='rgba(120,60,44,.55)';ctx.fillRect(X,y+(g-h)/2,pw,h);if(u>0){ctx.fillStyle=RISEN.col;ctx.fillRect(X,y+(g-h)/2+h*(1-u),pw,h*u)}}
   return true}
 // END V2:risen
@@ -11467,6 +11472,7 @@ setTimeout(climbBtn,0);
    the Reliquary, "that way we can have shitloads of enemy types eventually")
    To add an enemy: one line in FOES. Health, damage and which fights it turns up in are read from the game itself, so they can't go stale.
      is     half a sentence, always on show      does   what it does     beat   how you deal with it
+     name, hp, where   only for the two that aren't in the floor lists
      hits   what one hit takes (leave it out if there isn't one number)   pose   how it stands   gun   the overlay in its hands
    You see an enemy here once you've met it in a run. What's been met lives in the run record (v2Run().foes), in this browser. */
 const FOES=[
@@ -11476,15 +11482,17 @@ const FOES=[
   {id:'thurifer',is:'Runs at you with a lit censer.',does:'The censer bursts when it dies, or when it gets to you.',beat:'Kill it next to other Risen. The burst hurts them too.',hits:()=>RISEN.thurifer.dmg},
   {id:'pontifex',is:'Builds bridges.',does:'When the others can\u2019t get to you, it lays a girder so they can.',beat:'Shoot the girder out from under them, or kill it while they\u2019re still cut off.',hits:()=>RISEN.pontifex.hit},
   {id:'prior',is:'Leads the Hunt.',does:'Fires a Lancet, and puts up a wall between you and him when you get close. While he lives, more of them climb up every second turn.',beat:'Go straight for him. The floor ends when he dies.',gun:['cannon',{a:.1}]},
+  {id:'tessera',name:'Tessera',where:'Floors 2 and 3',is:'Wears one shard of coloured glass.',does:'Shoots from its open hand. While the shard is whole, every hit on it does half.',beat:'Break the shard with the Feat of its colour. Blue is a Long shot, green goes Off the wall, purple is a blow that would throw anyone else, red is melee and gold is an Amen shell.',pose:{m:'cobalt'}},
+  {id:'mosaic',name:'The Mosaic',where:'Floor 4',is:'A rose window that walks.',does:'Shoots from its open hand, and it\u2019s very hard to move. While any glass is left in its chest, hits barely mark it.',beat:'Each pane breaks only to the Feat of its colour. Once the window is empty it can be hurt like anyone else. Down it and every starter takes one more mod.',pose:{m:'cobalt,gold,violet,ruby'}},
   {id:'warden',is:'Waits on the last floor.',does:'Stomps a few steps, then fires its rotary gun or a volley of rockets. A red circle shows where the Toll lands after your next turn.',beat:'Shoot off both rocket pods and the rotary. After that it leaps, so keep moving. The water kills it too.'}];
-const foeName=id=>(GT_FOES[id]||{}).name||id;
+const foeName=id=>(GT_FOES[id]||FOES.find(f=>f.id===id)||{}).name||id;
 // which fights it turns up in, straight from the floor lists
-function foeWhere(id){const out=[];for(const k of['purge','hunt','tide','boss']){const F=GT_FIGHTS[k];if(!F)continue;let on=!!(F.waves&&F.waves.foes.flat().includes(id));for(let s=1;s<=GT_STAGES;s++)on=on||F.foes(s).includes(id);if(on)out.push(k==='boss'?'the last floor':F.name)}const s=out.join(', ');return s&&s[0].toUpperCase()+s.slice(1)}
+function foeWhere(id){const Q=FOES.find(f=>f.id===id);if(Q&&Q.where)return Q.where;const out=[];for(const k of['purge','hunt','tide','boss']){const F=GT_FIGHTS[k];if(!F)continue;let on=!!(F.waves&&F.waves.foes.flat().includes(id));for(let s=1;s<=GT_STAGES;s++)on=on||F.foes(s).includes(id);if(on)out.push(k==='boss'?'the last floor':F.name)}const s=out.join(', ');return s&&s[0].toUpperCase()+s.slice(1)}
 /* ---- what you've met ---- */
 function foeRec(){const o=v2Run();if(!o.foes){o.foes={};// runs from before this existed: whoever stands on the floors you've already reached
     const add=(n,L)=>{if((o.best||0)>=n)for(const k of L)o.foes[k]={n:0,seen:1}};add(1,['peon','acolyte','thurifer']);add(2,['prior','pavise','pontifex']);add(GT_STAGES,['warden'])}return o}
 function foeMeet(ids){if(!GT||GT.test)return;const o=foeRec();let ch=0;for(const k of new Set(ids))if(FOES.some(f=>f.id===k)&&!o.foes[k]){o.foes[k]={n:0,seen:0};ch=1}if(ch)v2RunSave(o)}
-function foeDown(t){if(!GT||GT.test||!t.gk&&!t.warden)return;const k=t.warden?'warden':t.gk,o=foeRec(),r=o.foes[k]||(o.foes[k]={n:0,seen:0});r.n=(r.n||0)+1;v2RunSave(o)}
+function foeDown(t){if(!GT||GT.test||!t.gk&&!t.warden)return;const k=t.warden?'warden':rzKind(t),o=foeRec(),r=o.foes[k]||(o.foes[k]={n:0,seen:0});r.n=(r.n||0)+1;v2RunSave(o)}
 /* ---- their picture ---- the game's own puppets, one art pixel to one, lifted out of the dark they're drawn for */
 const FOEPIC={};
 function foeFig(id){if(FOEPIC[id])return FOEPIC[id];const F=FOES.find(f=>f.id===id),W0=150,H0=120,c=mk(W0,H0),g=c.getContext('2d',{willReadFrequently:true}),ox=70,oy=H0-4;let k=1;
@@ -11509,7 +11517,7 @@ function foeShow(){const o=foeRec(),L=$('#foeL');let open=null;
     b.setAttribute('aria-expanded','false');b.addEventListener('click',()=>{const was=open===d;if(open){open.classList.remove('open');open.firstChild.setAttribute('aria-expanded','false');open.lastChild.remove();open=null}if(was)return;
       open=d;d.classList.add('open');b.setAttribute('aria-expanded','true');const x=document.createElement('div');x.className='foex';const y=document.createElement('div'),dl=document.createElement('dl');
       for(const[h,v]of[['What it does',F.does],['How to beat it',F.beat]]){const a=document.createElement('h4'),p=document.createElement('p');a.textContent=h;p.textContent=v;y.append(a,p)}
-      for(const[h,v]of[['Health',(GT_FOES[F.id]||{}).hp],['A hit takes',F.hits&&F.hits()],['Found in',foeWhere(F.id)],['You\u2019ve downed',r.n||0]]){if(v==null||v==='')continue;const q=document.createElement('div'),a=document.createElement('dt'),e=document.createElement('dd');a.textContent=h;e.textContent=v;q.append(a,e);dl.append(q)}
+      for(const[h,v]of[['Health',F.id==='mosaic'?MOSW.hp:(GT_FOES[F.id]||{}).hp],['A hit takes',F.hits&&F.hits()],['Found in',foeWhere(F.id)],['You\u2019ve downed',r.n||0]]){if(v==null||v==='')continue;const q=document.createElement('div'),a=document.createElement('dt'),e=document.createElement('dd');a.textContent=h;e.textContent=v;q.append(a,e);dl.append(q)}
       y.append(dl);x.append(foePic(F.id),y);d.append(x);d.scrollIntoView({block:'nearest'});
       if(!r.seen){r.seen=1;const q=foeRec();if(q.foes[F.id]){q.foes[F.id].seen=1;v2RunSave(q)}const i=b.querySelector('i');if(i)i.remove()}});return d}));
   $('#relN').textContent=`${FOES.filter(F=>o.foes[F.id]).length} of ${FOES.length} met`}
@@ -14283,7 +14291,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=228;// bump on every release that changes the sim
+const GV=229;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -15515,11 +15523,12 @@ addEventListener('resize',()=>{if(!$('#relM').hidden&&!$('#winL').hidden)winShow
 // END V2:window
 // BEGIN V2:grip
 /* ==== SHOTS LEAVE THE BARREL ==== (sim: payload numbers only, no pictures) Runs last, after the Forge's own version.
-   The Bell, Breacher and Guillotine fire from the muzzle you can see; so do the Acolyte's long gun and the Prior's cannon. */
+   The Bell, Breacher and Guillotine fire from the muzzle you can see; so do the Acolyte's long gun, the Prior's cannon, and the Mosaic's and Tessera's open hands. */
 {const d=labDocs.get('w_bell');if(d)d.game_scale=.92;// it was bigger than the trooper's chest
  const o3=origin;origin=function(t){let m=null;
   if(t.kind===undefined&&!t.warden){const id=S.weapon&&S.weapon[t.team],G=V2GUN[id];
-    if(t.risen&&(t.gk==='acolyte'||t.gk==='prior')){const a=clamp(t.aim||0,-1.5,1.45),C=Math.cos(a),Z=Math.sin(a),[u,py]=t.gk==='acolyte'?[45,RZGUNY]:[36,-29];m=[t.x+t.face*(1+C*u)*PX,t.y+1+(py+Z*u)*PX]}
+    if(t.risen&&(t.mosaic||t.tess&&t.gk==='acolyte')){const a=clamp(t.aim||0,-1.5,1.45),h=MOSHAND[t.mosaic?'mosaic':'tessera'];m=[t.x+t.face*(h[0]+Math.cos(a)*h[2])*PX,t.y+1+(h[1]+Math.sin(a)*h[2])*PX]}// the open hand (mosaic.js)
+    else if(t.risen&&(t.gk==='acolyte'||t.gk==='prior')){const a=clamp(t.aim||0,-1.5,1.45),C=Math.cos(a),Z=Math.sin(a),[u,py]=t.gk==='acolyte'?[45,RZGUNY]:[36,-29];m=[t.x+t.face*(1+C*u)*PX,t.y+1+(py+Z*u)*PX]}
     else if(id==='bell')m=relicPoint(t,'w_bell',[41,9]);
     else if(G){const h=relicHandLocal();m=labAimWorldPoint(t,[h[0]+(G.muz[0]-G.grip[0])*PX*G.k,h[1]+(G.muz[1]-G.grip[1])*PX*G.k])}}
   if(!m)return o3(t);
@@ -15607,17 +15616,17 @@ function omenPay(){const L=gtL();if(!L||!L.omen||!pnOn())return;const B=GT.broke
 // END V2:omens
 // BEGIN V2:mosaic
 /* ==== THE MOSAIC AND THE TESSERA (27 Dec, from the 2.4 doc. Jarred: "Hell yeah, approved", "Thought: smaller ones with a single colour as well?")
-   Mosaic   floor 4's miniboss (Purge, Hunt or Tide): a big Risen (an Acolyte's body and gun, MOSW.big the size) armoured in MOSW.n coloured panels,
+   Mosaic   floor 4's miniboss (Purge, Hunt or Tide): a stooped stone giant (an Acolyte's shots, from its open hand) with a rose window for a chest, MOSW.n panels,
             rolled from the colours you've lit this climb first. Each panel breaks only to its colour's Feat landed on it, and breaking it lights that
             pane in your Rose. While any panel stands, hits do MOSW.chip of their damage. Down it and every starter takes one more mod for the rest
             of the climb (gtSock)
    Tessera  floors 2 and 3: one of the Risen carries a single panel, and takes MOSW.half of every hit until its Feat breaks it
    Only Feats you can do to one body: blue the Long shot, green Off the wall, purple a blow hard enough to throw anyone else (MOSW.push), red a melee hit, gold an Amen shell.
    Kill counts (Two at once and the rest) never roll, since you can't kill a panel. The road says it's there. In the sim except the drawing.
-   Hooks: gtDmg (mosDmg), roseHurt and roseEvent (mosHit, mosBreak), gtSetup (mosSetup), drawRisen (mosDraw), risenDraw (t.big), gtOver (mosPay),
+   Hooks: gtDmg (mosDmg), roseHurt and roseEvent (mosHit, mosBreak), gtSetup (mosSetup), drawRisen (mosDraw), rzPose (moPose), planGen (mosFits), gtOver (mosPay),
    gtRoutes (mosHow), gtSock. EVERY NUMBER IS IN MOSW. */
-var MOSW={n:3,nMany:4,hp:240,big:1.3,chip:.15,half:.5,floor:4,tess:[2,3],
-  hold:.22,holdT:.45,bare:.8,push:330};// (28 Dec, Jarred: "should Mosaic/Tess not be able to be knocked?") how far a throw carries them while a panel stands (Mosaic, Tessera) and the Mosaic once it's bare, as a share of a Peon-weight 1. push: a blow this hard (px/s, before that) is a Slam in all but the flying, and breaks purple
+var MOSW={n:3,nMany:4,hp:240,h:42,w:8,chip:.15,half:.5,floor:4,tess:[2,3],
+  hold:.22,holdT:.45,bare:.8,push:330};// (28 Dec, Jarred: "should Mosaic/Tess not be able to be knocked?") how far a throw carries them while a panel stands (Mosaic, Tessera) and the Mosaic once it's bare, as a share of a Peon-weight 1. h and w: how tall it stands and how much wider than anyone else a hit finds it (px). push: a blow this hard (px/s, before that) is a Slam in all but the flying, and breaks purple
 const MOS_FEAT={cobalt:'a Long shot',viridian:'a shell Off the wall',violet:'a blow that would send anyone else flying',ruby:'a melee hit',gold:'an Amen shell'},MOS_C=Object.keys(MOS_FEAT);
 function mosRoll(n){const lit=MOS_C.filter(c=>(GT.hue||{})[c]),rest=MOS_C.filter(c=>!lit.includes(c)),out=[];
   const take=L=>{while(L.length&&out.length<n){const i=Math.floor(Math.random()*L.length);out.push(L.splice(i,1)[0])}};take(lit.slice());take(rest.slice());return out}
@@ -15625,8 +15634,15 @@ function mosOk(L){return!!L&&['purge','hunt','tide'].includes(L.type)}
 function mosSetup(L){if(!mosOk(L)||!(S.cfg&&S.cfg.gaunt&&GT))return;const fo=GT.foe;
   if(GT.floor===MOSW.floor){const n0=troopers.length;gtMakeFoe('acolyte',false);const o=troopers.length>n0?troopers[troopers.length-1]:null;if(!o)return;
     const k=Object.keys(GT.hue||{}).filter(c=>MOS_C.includes(c)).length>=4?MOSW.nMany:MOSW.n;
-    Object.assign(o,{name:'The Mosaic',mosaic:true,mos:mosRoll(k),hp:MOSW.hp,gtMax:MOSW.hp,big:MOSW.big,bh:Math.round(BH*MOSW.big),bw:3,dmgK:.7,heavy:MOSW.hold,light:0});return}
-  if(MOSW.tess.includes(GT.floor)){const o=troopers.find(t=>t.team===fo&&t.alive&&t.gk==='acolyte')||troopers.find(t=>t.team===fo&&t.alive&&t.gk==='peon');if(o){o.mos=mosRoll(1);o.tess=true;o.wt0=[o.light,o.heavy];o.light=0;o.heavy=MOSW.holdT;o.name='Tessera'}}}
+    Object.assign(o,{name:'The Mosaic',mosaic:true,mos:mosRoll(k),hp:MOSW.hp,gtMax:MOSW.hp,bh:MOSW.h,bw:MOSW.w,dmgK:.7,heavy:MOSW.hold,light:0});o.mos0=o.mos.slice();mosPlace(o);return}
+  if(MOSW.tess.includes(GT.floor)){const o=troopers.find(t=>t.team===fo&&t.alive&&t.gk==='acolyte')||troopers.find(t=>t.team===fo&&t.alive&&t.gk==='peon');if(o){o.mos=mosRoll(1);o.mos0=o.mos.slice();o.tess=true;o.wt0=[o.light,o.heavy];o.light=0;o.heavy=MOSW.holdT;o.name='Tessera'}}}
+// room for the size of it: level enough under both hands, and nothing in the way of its head or shoulders
+function mosFits(x,y){x=Math.round(x);y=Math.round(y);for(const d of[-17,-9,0,9,17]){let k=-7;while(k<=7&&!(isSolid(x+d,y+1+k)&&!isSolid(x+d,y+k)))k++;if(k>7)return false}
+  for(const d of[-15,-8,0,8,15])for(let k=9;k<MOSW.h+4;k+=4)if(isSolid(x+d,y-k))return false;return true}
+// it starts on the nearest ground to its place that has that room
+function mosPlace(o){if(mosFits(o.x,o.y))return;let b=null,bd=1e9;const T=troopers.filter(t=>t!==o&&t.alive);
+  for(let x=50;x<W-50;x+=4)for(let y=60;y<sump-16;y++){if(!isSolid(x,y+1)||isSolid(x,y))continue;const d=Math.hypot(x-o.x,(y-o.y)*1.3);if(d>=bd||!bodyClear(x,y)||wAt(x,y-12)||!mosFits(x,y)||T.some(t=>Math.hypot(t.x-x,t.y-y)<(t.team===GT.me?120:22)))continue;bd=d;b=[x,y]}
+  if(!b)return;o.x=b[0];o.y=b[1];const me=T.find(t=>t.team===GT.me);if(me)o.face=me.x<o.x?-1:1;gtOpenUp(o)}
 function mosDmg(t,d){return t&&t.mos&&t.mos.length&&d>0?Math.max(1,Math.round(d*(t.mosaic?MOSW.chip:MOSW.half))):d}
 // what this hit was, for the panels
 function mosHit(t,d,raw){if(!t||!t.mos||!t.mos.length)return;const a=S.active;if(!a||a.team!==GT.me)return;
@@ -15634,21 +15650,128 @@ function mosHit(t,d,raw){if(!t||!t.mos||!t.mos.length)return;const a=S.active;if
   if(['melee','saw'].includes(curW().kind)&&S.team===a.team)mosBreak(t,'ruby')}
 // a blow that would have thrown anybody else. Called from shove, and for the two melee weapons that set the throw themselves
 function mosPush(t,v){const a=S.active;if(t.mos&&t.mos.length&&v>=MOSW.push&&a&&GT&&a.team===GT.me&&t.team===GT.foe&&S.phase!=='event')mosBreak(t,'violet')}
-function mosBreak(t,c){if(!t||!t.mos)return;const i=t.mos.indexOf(c);if(i<0)return;t.mos.splice(i,1);if(!t.mos.length){if(t.mosaic)t.heavy=MOSW.bare;else if(t.wt0)[t.light,t.heavy]=t.wt0}const a=S.active,ci=RC.indexOf(c),y=t.y-BH*(t.big||1)*.6;
+function mosBreak(t,c){if(!t||!t.mos)return;const i=t.mos.indexOf(c);if(i<0)return;t.mos.splice(i,1);if(!t.mos.length){if(t.mosaic)t.heavy=MOSW.bare;else if(t.wt0)[t.light,t.heavy]=t.wt0}const a=S.active,ci=RC.indexOf(c),y=t.y-(t.mosaic?23:19);
   if(a&&roseOn(a.team))roseLight(a.team,1,ci,t.x,y,roseSay(t.mosaic?'Panel broken':'Unglazed',1,ci,a.team));
   for(let k=0;k<14;k++)parts.push({k:'spark',x:t.x+rnd(-8,8),y:y+rnd(-10,10),vx:rnd(-140,140),vy:rnd(-160,20),life:rnd(.4,.8),max:.8,c:(PNC[c]||PNC.gold)[3]});
-  sfx('clink');shake=Math.min(16,shake+3);if(t.mosaic&&!t.mos.length)texts.push({x:t.x,y:t.y-BH*(t.big||1)-30,txt:'The Mosaic is bare',life:2,col:'#e6e4de',small:true})}
+  for(let k=0;k<9;k++)parts.push({k:'debris',x:t.x+rnd(-9,9),y:y+rnd(-9,9),vx:rnd(-90,90),vy:rnd(-150,-20),life:rnd(.6,1.3),max:1.3,s:rnd(1.2,2.8),col:(PNC[c]||PNC.gold)[k%3?0:1]});
+  sfx('clink');shake=Math.min(16,shake+3);if(t.mosaic&&!t.mos.length)texts.push({x:t.x,y:t.y-(t.bh||BH)-30,txt:'The Mosaic is bare',life:2,col:'#e6e4de',small:true})}
 function mosPay(){if(troopers.some(t=>t.mosaic&&!t.alive&&t.team===GT.foe))GT.mosWon=1}
 function mosHow(r,st){if(!mosOk(r))return;if(st===MOSW.floor)r.how=(r.how||[]).concat(['The Mosaic is here. Each coloured panel breaks only to the Feat of its colour. Down it and every starter takes one more mod.']);
   else if(MOSW.tess.includes(st))r.how=(r.how||[]).concat(['A Tessera is here: half of every hit, until its panel breaks to the Feat of its colour.'])}
-// the panels, on the body: a column of lit glass, darker once it's broken off
-function mosDraw(t){if(!t||!t.mos||!t.alive||t.podded)return;const b=t.big||1,n=t.mos.length;if(!n)return;const s=4*b,gap=1.2*b,h=n*s+(n-1)*gap,x=t.x-s/2+(t.face>0?-1:1)*1.5*b,y0=t.y-BH*b*.62-h/2;
-  ctx.save();for(let i=0;i<n;i++){const C=PNC[t.mos[i]]||PNC.gold,y=y0+i*(s+gap);ctx.fillStyle='#07090f';ctx.fillRect(x-1,y-1,s+2,s+2);ctx.fillStyle=C[0];ctx.fillRect(x,y,s,s);ctx.fillStyle=C[1];ctx.fillRect(x,y,s*.45,s*.35)}ctx.restore()}
+// the light the glass throws, over the figure and the air round it: one soft bloom to a panel, brighter for a beat when one goes
+const MOGLOW={};function moGlow(c){if(MOGLOW[c])return MOGLOW[c];const o=MOGLOW[c]=mk(33,33),g=o.getContext('2d'),q=g.createRadialGradient(16.5,16.5,0,16.5,16.5,16),C=(PNC[c]||PNC.gold)[3].join();q.addColorStop(0,`rgba(${C},.5)`);q.addColorStop(.35,`rgba(${C},.2)`);q.addColorStop(1,`rgba(${C},0)`);g.fillStyle=q;g.fillRect(0,0,33,33);return o}
+// where panel i sits, in world px from its feet
+const moAt=(t,i)=>{if(!t.mosaic)return[t.face*1.4,-19];const n=(t.mos0||t.mos).length,a=(i+.5)/n*6.28319-1.5708;return[t.face*Math.cos(a)*5.4,-22.8+Math.sin(a)*5.4]};
+function mosDraw(t){if(!t||!t.mos||!t.alive||t.podded||t.gin<1||t.down>0||(t.air&&t.knocked))return;const M=t.mos0||t.mos;ctx.save();ctx.globalCompositeOperation='lighter';
+  M.forEach((c,i)=>{if(!t.mos.includes(c))return;const[x,y]=moAt(t,i),r=(t.mosaic?13:15)+Math.sin(time*1.6+i*2+t.x)*.8;ctx.globalAlpha=.2+.06*Math.sin(time*1.6+i*2);ctx.drawImage(moGlow(c),t.x+x-r,t.y+1+y-r,r*2,r*2)});ctx.restore()}
+function mosLight(L,t){if(!t.mos)return false;const M=t.mos0||t.mos,n=t.mos.length;M.forEach((c,i)=>{if(!t.mos.includes(c))return;const[x,y]=moAt(t,i);L.push({x:t.x+x*2.2,y:t.y+y,r:t.mosaic?50:46,c:(PNC[c]||PNC.gold)[3],i:(t.mosaic?.12:.2)+Math.sin(time*1.6+i*2)*.03,h:.03})});
+  if(!n)L.push({x:t.x,y:t.y-(t.mosaic?23:19),r:52,c:RISEN.rgb,i:.3+Math.sin(time*5+t.x)*.06,h:.04});return true}
 /* #mosaic or #tessera in the address (test build, 27 Dec, Jarred: "Is there a way to direct test him?"): a new climb starts on the floor it's on,
    as a Purge. #mosaic also hands the squad the 'kin' build (Slams, rides, bells) so its Feats are in reach. Off the sim: it only sets the plan */
 function mosJump(){const m=/(?:^#|&)(mosaic|tessera)\b/.exec(location.hash);if(!m||!GT||GT.test||GT.jumped||GT.floor!==1||GT.roster)return;GT.jumped=1;
   const f=m[1]==='mosaic'?MOSW.floor:MOSW.tess[0];GT.floor=f;for(let i=1;i<f;i++)GT.plan[i]=GT.plan[i]||gtRoute(i+1,'purge','mod');GT.plan[f-1]=gtRoute(f,'purge','mod');
   if(m[1]==='mosaic'){const B=GT_BUILDS.kin;GT.mods=JSON.parse(JSON.stringify(B.mods));for(const st of['mortar','frag','rail'])GT.mods[st]=GT.mods[st]||[];GT.docs=B.docs.slice();for(const id in B.inv)gtAdd(id,B.inv[id])}}
+/* ==== HOW THEY LOOK ==== (28 Dec, from Jarred's concept: "Reckon you can get somewhere like this ... IMO mosaic is maybe a bit big")
+   Puppets like the rest of the Risen (risen.js), one art pixel to one. Grey stone and a sad mask; the only colour is the glass, and it's drawn from t.mos,
+   so a panel that breaks goes dark and jagged where it was. Under the last of it is the ember every Risen burns with, out in the open.
+   Neither carries a gun: on its turn it lifts a hand along its aim, and the shot leaves the palm (MOSHAND, read by grip.js). */
+const MOSHAND={mosaic:[26,-55,42],tessera:[9,-43,33]};// shoulder x, y and reach in art px, facing right
+const MOI={};{const add=(k,L)=>{MOI[k]=L.map((_,i)=>RZQ.pal.length+i);RZQ.pal.push(...L)};
+  add('stone',['#2b2d35','#565a64','#90939b','#cfcfcf']);add('dark',['#14161c','#2a2d36','#494d58','#747984']);add('mask',['#77757a','#aaa6a5','#d6d1cb','#f7f2ea']);RZQ.lit=RZQ.pal.length;// from here on nothing dims them
+  add('eye',['#ffffff']);
+  // each colour: dead glass, lead, deep, bright, hot
+  // (the grade only lets a pixel keep its colour if it's bright and nearly pure, then burns it brighter: so pure, not pale)
+  add('cobalt',['#0a1690','#08148e','#0818d0','#1244f0','#3a78ff']);add('viridian',['#067a3c','#007c38','#00b84e','#0cd26c','#5cf0a4']);add('violet',['#460a92','#42088e','#6406ce','#8420f0','#b474ff']);
+  add('ruby',['#8c060c','#8e060a','#cc060c','#ee1c1a','#ff6250']);add('gold',['#8a4a02','#8e4600','#cc6600','#f29004','#ffc83c'])}
+RZQ.big.mosaic={W:146,H:116,OX:62,OY:110};RZQ.big.tessera={W:124,H:100,OX:54,OY:92};
+// a limb in vertebrae
+function moBone(ax,ay,ra,bx,by,rb,M,n){const dx=bx-ax,dy=by-ay;rzLimb(ax,ay,ra-1.4,bx,by,rb-1.4,[1,1,1,M[0]]);for(let i=0;i<n;i++){const u=(i+.2)/n,v=(i+.8)/n,r=ra+(rb-ra)*(i+.5)/n;rzLimb(ax+dx*u,ay+dy*u,r,ax+dx*v,ay+dy*v,r-.3,M,1)}}
+// glass in lead: what shade is this pixel of a pane?
+function moPane(x,y,L,rim,cs=6){const gi=Math.floor(x/cs),gj=Math.floor(y/cs);let a=99,b=99,h=0,sx=0,sy=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const I=gi+i,J=gj+j,X=(I+.5+(v2h(I*7+3,J*13+5)-.5)*.75)*cs,Y=(J+.5+(v2h(J*11+1,I*5+9)-.5)*.75)*cs,d=Math.hypot(x-X,y-Y);if(d<a){b=a;a=d;h=v2h(I+31,J+17);sx=X;sy=Y}else if(d<b)b=d}
+  if(rim<1||b-a<1)return L[1];const up=(x-sx)*.5+(y-sy);return h>.62?(up<-.6?L[4]:L[3]):h>.2?(up<-1?L[3]:L[2]):L[2]}
+// the state of the glass: one entry a panel, its colour and whether it still stands
+const mosGlass=t=>(t.mos0||t.mos).map(c=>c+(t.mos.includes(c)?'':'-')).join();
+function moWindow(cx,cy,R,m){const P=m.split(','),n=P.length,whole=P.filter(c=>c.slice(-1)!=='-').length,D=MOI.dark,S=MOI.stone,A=6.28319/n;
+  const sec=(x,y)=>{let a=Math.atan2(y,x)+1.5708;a=((a%6.28319)+6.28319)%6.28319;const k=Math.floor(a/A)%n,q=a-k*A,d=Math.hypot(x,y),e=Math.min(q,A-q);return[k,e<1.5708?d*Math.sin(e):d,d]};
+  rzPart(()=>{for(let y=-R-5;y<=R+5;y++)for(let x=-R-5;x<=R+5;x++){const d=Math.hypot(x,y);if(d>R+4.4)continue;const t=(-x*.3-y*.9)/R;rzp(cx+x,cy+y,d>R+3.4?D[t>.2?3:1]:d>R+1?(t>.55?S[2]:t>-.1?S[1]:S[0]):1)}});
+  // what's behind the glass: a spine, ribs, and once there's no glass left the ember
+  rzPart(()=>{for(let k=-11;k<=9;k+=5)for(let x=-R+2;x<=R-2;x++){const y=k+x*x/R*.34,d=Math.hypot(x,y);if(d<R-1)rzp(cx+x,cy+y,Math.abs(x)<R*.55?S[1]:S[0]);if(d<R-2&&Math.abs(x)<R*.5)rzp(cx+x,cy+y+1,S[0])}for(let y=-R+2;y<=R-2;y++){rzp(cx-1,cy+y,S[1]);rzp(cx,cy+y,y%3?S[1]:S[0])}},0);
+  if(!whole)rzPart(()=>{rzBlob(cx+.5,cy-1,5.4,6.2,0,[34,34,35,36]);rzBlob(cx,cy-2,2.2,2.6,0,[36,36,36,37])});
+  rzPart(()=>{for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const[k,e,d]=sec(x,y);if(d>R+.4)continue;const c=P[k],off=c.slice(-1)==='-',L=MOI[off?c.slice(0,-1):c];
+      if(e<1.7){if(!off||!P[(k+1)%n].endsWith('-')||whole)rzp(cx+x,cy+y,e<.9?S[1]:S[0]);else if(d>R-5)rzp(cx+x,cy+y,S[0]);continue}
+      const rim=Math.min(R-d,e-1.7);if(!off){rzp(cx+x,cy+y,moPane(x+40,y+40,L,rim));continue}
+      const j=Math.floor((Math.atan2(y,x)+4)*3.2),h=v2h(j,k+3)*4.6;if(R-d<h)rzp(cx+x,cy+y,R-d<h-1.4?L[0]:L[1])}},0);
+  if(whole)rzPart(()=>{rzBlob(cx,cy,3.6,3.6,0,S);rzp(cx-1,cy-2,MOI.mask[2])})}
+// an empty hand on the stone, fingers spread
+function moPalm(x,y,gy,r,sp,M){rzPart(()=>{for(const o of[-2,-1,0,1,2]){const kx=x+o*sp*.8,ky=y+(gy-y)*.42-(2-Math.abs(o))*.5;rzLimb(x+o*1.1,y,r*.62,kx,ky,r*.62,M,1);rzLimb(kx,ky,r*.6,x+o*sp*1.18,gy-1,r*.4,M)}});rzPart(()=>rzBlob(x,y-1,r*1.15,r,0,M))}
+// a hand held out along an angle, lit in the palm
+function moCast(x,y,a,len,r,M){const at=(u,v)=>[x+Math.cos(a)*u-Math.sin(a)*v,y+Math.sin(a)*u+Math.cos(a)*v];
+  rzPart(()=>{for(const q of[-1.05,-.55,.5,1]){const k=[x+Math.cos(a+q)*len*.6,y+Math.sin(a+q)*len*.6],e=at(len*(.95+.1*Math.abs(q)),Math.sin(q)*len*.62);rzLimb(x,y,r*.6,k[0],k[1],r*.55,M,1);rzLimb(k[0],k[1],r*.55,e[0],e[1],r*.34,M)}});
+  rzPart(()=>rzBlob(x,y,r,r,0,M));rzPart(()=>{const p=at(len*.62,0);rzBlob(p[0],p[1],2.6,2.6,0,[35,35,36,37]);rzp(p[0],p[1],37);rzp(p[0]+1,p[1],37)},0)}
+// the mask: long, pale, sorry for itself
+function moMask(X,Y,k,fl){const M=MOI.mask;rzPart(()=>rzPoly([[-6,-6],[-4,-10],[0,-11.5],[4,-10.5],[6.4,-7],[6.6,-1],[5.4,4],[3.6,9],[1,11],[-2,9.5],[-3.8,4.5],[-6.2,1]].map(q=>[X+q[0]*k,Y+q[1]*k]),(x,y)=>{const u=(x-X)/k,v=(y-Y)/k;return v>4.5&&u<.6?M[1]:u<-4||u<-2.4&&v>2?M[0]:v<-6&&u>-2?M[3]:u>4.4&&v>-3?M[1]:v>7?M[1]:M[2]}));
+  rzPart(()=>{X=Math.round(X);Y=Math.round(Y);
+    // two black sockets that slope down and out from the nose, a point of white low in each
+    const E=k>1?['..xx','.xxx','xxWx','xxx.','x...']:['..x','.xx','xWx','xx.'],e=(x,o)=>E.forEach((r,j)=>[...r].forEach((q,i)=>{if(q!=='.')rzp(x+o*(r.length-1-i),Y-2+j,q==='W'&&!fl?MOI.eye[0]:1)}));
+    e(X-(k>1?2:1),-1);e(X+(k>1?2:2),1);rzp(X+1,Y+Math.round(3.6*k),M[0]);rzp(X,Y+Math.round(4.4*k),M[0]);rzr(X,Y+Math.round(7*k),Math.max(2,Math.round(2.6*k)),1,M[0])},0)}
+const moMix=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+/* pose p, over what risen.js gives: m the glass, u 0..3 how far the hand is up, g its angle, k kicked by a shot, l and r how far down each hand has to reach for the ground */
+RZA.mosaic=p=>{const w=p.f!=null,c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,air=p.a==='air',fl=p.a==='flinch',S=MOI.stone,D=MOI.dark,by=w?-Math.abs(s)*1.6:p.b*.8,ln=(w?1:0)-(fl?3:0),q=air?p.i*1.57:0;
+  const cx=ln,cy=-43+by,sh=[[-26+ln,-55+by],[MOSHAND.mosaic[0]+ln*.5,MOSHAND.mosaic[1]+by]];
+  const leg=(hx,ax,ay,M)=>{const k=rzIK(hx,-25+by,ax,ay-5,14,13.5,-1);rzPart(()=>moBone(hx,-25+by,5.8,k[0],k[1],4.8,M,2));rzPart(()=>moBone(k[0],k[1],4.6,k[2],k[3],3.8,M,3));rzPart(()=>rzBlob(k[0]+.6,k[1],4.8,5,0,M));
+    rzPart(()=>{rzPoly([[ax-5,ay],[ax-5,ay-5],[ax-1,ay-7],[ax+4,ay-5],[ax+10,ay-3],[ax+13,ay-1],[ax+13,ay]],(x,y)=>y<ay-4?M[3]:y<ay-2?M[2]:M[1]);rzr(ax+3,ay-3,1,3,1);rzr(ax+8,ay-2,1,2,1)})};
+  leg(-15+ln*.5,-21-c*5,air?-6-Math.sin(q)*4:-Math.max(0,s)*4,S);leg(13+ln*.5,7+c*5,air?-4+Math.sin(q)*4:-Math.max(0,-s)*4,S);
+  // the bulk behind the window, and what's left of its robe
+  rzPart(()=>{rzBlob(cx-1,cy+1,25,23,0,D);rzBlob(cx-7,cy-17,21,13,-.12,D);rzBlob(cx+12,cy-14,15,12,.2,D)});
+  rzPart(()=>{for(const[x,y,n]of[[-25,-36,15],[-21,-26,13],[-5,-19,6],[17,-21,6]]){const z=Math.sin(p.b*1.3+(p.f||0)+x)*.9;rzPoly([[cx+x,y+by],[cx+x+5,y+by],[cx+x+3+z,y+n+by],[cx+x+1+z,y+n+by]],D[1])}});
+  moWindow(cx,cy,17,p.m);
+  // arms: one always on the ground, one that lifts
+  const G=[[-34-c*7+ln*.4,-13+(p.l||0)-Math.max(0,-s)*6],[35+c*7+ln*.4,-13+(p.r||0)-Math.max(0,s)*6]];if(air){G[0]=[-38+Math.cos(q)*8,-50+Math.sin(q)*14];G[1]=[40+Math.sin(q)*7,-52+Math.cos(q)*14]}if(fl)G[1]=[36,-18];
+  const arm=(i,H,sd)=>{const k=rzIK(sh[i][0],sh[i][1],H[0],H[1],24,24,sd);rzPart(()=>moBone(sh[i][0],sh[i][1],5.6,k[0],k[1],4.6,S,4));rzPart(()=>moBone(k[0],k[1],4.6,k[2],k[3],3.8,S,4));return k};
+  {const k=arm(0,G[0],1);if(air)moCast(k[2],k[3],Math.atan2(k[3]-k[1],k[2]-k[0]),10,3.6,S);else moPalm(k[2],k[3],Math.min(0,(p.l||0)-Math.max(0,-s)*6),3.6,4.2,S)}
+  const u=(p.u||0)/3,a=p.g||0,rc=MOSHAND.mosaic[2]-7-(p.k?6:0),T=[sh[1][0]+Math.cos(a)*rc,sh[1][1]+Math.sin(a)*rc],H=moMix(G[1],T,u),k1=arm(1,H,p.u>1?1:-1);
+  if(u<.5&&!air)moPalm(k1[2],k1[3],u?k1[3]+12:Math.min(0,(p.r||0)-Math.max(0,s)*6),3.6,4.2,S);else moCast(k1[2],k1[3],air||u<1?Math.atan2(k1[3]-k1[1],k1[2]-k1[0]):a,11,3.8,S);
+  // shoulders like broken vaulting: a springing course at the foot, ribs up to a boss, dark between them. They lean out, so the window stays clear
+  const vault=(x,y,rx,ry,d,n)=>{const C=Math.cos(d*.4),Z=Math.sin(d*.4);rzPart(()=>{for(let j=-ry-8;j<=12;j++)for(let i=-rx-5;i<=rx+5;i++){const a=i*C+j*Z,b=-i*Z+j*C,e=(a/rx)**2+(b/ry)**2;if(b<=0?e>1:b>4.4||Math.abs(a)>rx+1.6-Math.max(0,b-2.4)*.8)continue;
+      const lt=-(i*.35)-j*.8;let v;if(b>0)v=b<1.5?S[3]:b<3?S[2]:S[0];else{const h=Math.max(.05,1-(b/ry)**2),g=a/(rx*Math.sqrt(h)),r=(((g+1)*n/2)%1+1)%1,B=-b/ry,rib=r<.24||r>.8||e>.8&&B>.3;
+        const arch=!rib&&B<.62-Math.abs(r-.52)*.7&&B>.1,sh=(i*-.4-j)/ry;v=arch?(r>.66?S[0]:1):rib?(sh>.75?S[3]:sh>.25?S[2]:S[1]):(sh>.8?S[2]:S[1])}rzp(x+i,y+j,v)}})};
+  vault(-26+ln,-57+by,15,16,-1,4);vault(27+ln,-57+by,12,13,1,3);
+  // the neck, folded into a cowl, and the mask hung on the front of it
+  const X=9+ln*1.4,Y=-67+by*1.2+(fl?-2:0);// bowed over the glass
+  rzPart(()=>{rzBlob(X-7,Y+1,13,12.5,.1,D);rzBlob(X,Y-.5,10.6,14,0,D);for(const o of[0,3.4,6.8])for(let a=2.1;a<4.3;a+=.05)rzp(X-4+Math.cos(a)*(9+o*.4)-o*.2,Y+1+Math.sin(a)*(11-o),D[0])});
+  moMask(X+1,Y+1,1.14,fl)};
+RZA.tessera=p=>{const w=p.f!=null,run=p.a==='run',c=w?Math.cos(p.f):0,s=w?Math.sin(p.f):0,air=p.a==='air',fl=p.a==='flinch',wind=p.a==='wind',cl=p.a==='claw'?p.i:-1,up=p.a==='climb',haul=p.a==='haul',S=MOI.dark,M=[MOI.dark[1],MOI.dark[2],MOI.stone[1],MOI.stone[2]],far=[MOI.dark[0],MOI.dark[1],MOI.dark[2],MOI.dark[3]],q=air?p.i*1.57:0,
+    by=w?-Math.abs(s)*1.8:p.b*.8,L=(run?6:w?2:0)-(fl?5:0)-(wind?5:0)+(cl>=0?5:0),hx=-3,hy=-24+by,sx=1+L,sy=-46+by;
+  let fN=w?[-9+c*10,-Math.max(0,-s)*6]:[-15,0],fF=w?[4-c*10,-Math.max(0,s)*6]:[8,0];if(air){fN=[-13+Math.cos(q)*6,-4+Math.sin(q)*4];fF=[10+Math.sin(q)*6,-3+Math.cos(q)*4]}
+  let hN=[-24+(p.b||0)*.6,-19],hF=[25-(p.b||0)*.6,-19];if(w){hN=[-20-c*9,-20-Math.abs(s)*2];hF=[22+c*8,-20]}if(run){hN=[14-c*8,-26+s*6];hF=[27+c*5,-30-s*5]}if(wind){hN=[-20,-62];hF=[-6,-68]}if(cl===0){hN=[22,-58];hF=[27,-50]}if(cl===1){hN=[31,-34];hF=[29,-26]}if(cl===2){hN=[24,-14];hF=[20,-12]}
+  if(air){hN=[-22+Math.cos(q)*8,-50+Math.sin(q)*12];hF=[24+Math.sin(q)*7,-54+Math.cos(q)*12]}if(fl){hN=[-16,-28];hF=[20,-46]}if(haul||up){const z=up?((p.i/8)%1)*14:0;hN=[15,-60+z];hF=[17,-48-z];if(haul){hN=[17,-3];hF=[-14,-3]}}
+  const leg=(x,F,Q)=>{const k=rzIK(x,hy,F[0],F[1]-4,13,13,-1);rzPart(()=>moBone(x,hy,3.8,k[0],k[1],2.8,Q,2));rzPart(()=>moBone(k[0],k[1],2.8,k[2],k[3],2.1,Q,3));rzPart(()=>rzBlob(k[0]+.4,k[1],2.8,2.8,0,Q));rzPart(()=>rzPoly([[F[0]-3,F[1]],[F[0]-3,F[1]-4],[F[0]+1,F[1]-5],[F[0]+7,F[1]-2],[F[0]+9,F[1]]],(x,y)=>y<F[1]-3?Q[3]:y<F[1]-1?Q[2]:Q[1]))};
+  const claw=(k,Q)=>{const a=Math.atan2(k[3]-k[1],k[2]-k[0])*.55+.55*(cl>=0||run?.6:1.1);rzPart(()=>{for(const o of[-.75,-.25,.25,.7]){const A=a+o,m=[k[2]+Math.cos(A)*5,k[3]+Math.sin(A)*5],B=A+(k[2]<0?-.5:.6);rzLimb(k[2],k[3],1.5,m[0],m[1],1.2,Q,1);rzLimb(m[0],m[1],1.1,m[0]+Math.cos(B)*5,m[1]+Math.sin(B)*5,.5,Q)}});rzPart(()=>rzBlob(k[2],k[3],2.4,2.4,0,Q))};
+  const arm=(x,y,H,sd,Q)=>{const k=rzIK(x,y,H[0],H[1],18,18,sd);rzPart(()=>moBone(x,y,3.2,k[0],k[1],2.3,Q,3));rzPart(()=>moBone(k[0],k[1],2.4,k[2],k[3],1.8,Q,3));return k};
+  // cables off the back of its skull
+  const X=13+L*1.2+(up?2:0),Y=-51+by*1.2+(fl?-3:0),z=Math.sin(p.b*1.4+(p.f||0))*1.6;
+  rzPart(()=>{for(const[x,y,mx,my,r]of[[-19,-3,-13,-17,1.3],[-21,7,-18,-9,1.2],[-13,-9,-10,-19,1.2],[-23,14,-20,1,1]]){let px=X-3,py=Y-6;for(let i=1;i<=10;i++){const u=i/10,v=1-u,nx=v*v*(X-3)+2*v*u*(X+mx-(run?5:0))+u*u*(X+x-(run?7:0)+z),ny=v*v*(Y-6)+2*v*u*(Y+my)+u*u*(Y+y+z*.6);rzLimb(px,py,r,nx,ny,r,[S[0],S[1],S[2],S[2]],1);px=nx;py=ny}}});
+  leg(hx+7,fF,far);
+  {const u=(p.u||0)/3,a=p.g||0,rc=MOSHAND.tessera[2]-7-(p.k?5:0),A=[MOSHAND.tessera[0]+L*.6,MOSHAND.tessera[1]+by];if(p.u){const H=moMix(hF,[A[0]+Math.cos(a)*rc,A[1]+Math.sin(a)*rc],u),k=arm(A[0],A[1],H,p.u>1?1:-1,M);moCast(k[2],k[3],u<1?Math.atan2(k[3]-k[1],k[2]-k[0]):a,9,2.6,M)}else claw(arm(A[0],A[1],hF,-1,far),far)}
+  leg(hx-4,fN,M);
+  // a starved trunk folded round the shard, with rags
+  rzPart(()=>{for(const[x,y,n]of[[-9,3,13],[-3,3,9],[5,2,11]])rzPoly([[hx+x,hy+y-5],[hx+x+5,hy+y-5],[hx+x+2-c*2+z*.4,hy+y+n],[hx+x+1-c*2+z*.4,hy+y+n]],S[1])});
+  rzPart(()=>{rzLimb(hx,hy-1,6,sx,sy+4,9.6,S,1);rzBlob(sx-3,sy,9.5,6.5,-.35,S);for(let i=0;i<4;i++)rzLine(hx-5+i*1.4+L*.2*i,hy-5-i*5,hx-1+i*1.4+L*.2*i,hy-4-i*5,S[0])});
+  // the shard
+  {const off=p.m.slice(-1)==='-',C=MOI[off?p.m.slice(0,-1):p.m],gx=2+L*.75,gy=-35+by,W0=8.4,H0=12.6;
+    rzPart(()=>{for(let y=-14;y<=14;y++)for(let x=-10;x<=10;x++){const e=1-Math.abs(x)/W0-Math.abs(y+(y<0?0:0))/H0*(y<0?1.12:1);if(e<-.08)continue;const rim=e*6;
+      if(!off)rzp(gx+x,gy+y,moPane(x+27,y+88,C,rim,5.2));else{const h=v2h(Math.floor((Math.atan2(y,x)+4)*2.4),5)*3.2;rzp(gx+x,gy+y,rim<h?(rim<h-1.1?C[0]:C[1]):y%4===0?S[2]:1)}}},1);
+    if(off)rzPart(()=>{rzBlob(gx,gy-1,3.2,3.8,0,[34,34,35,36]);rzBlob(gx,gy-1.6,1.4,1.8,0,[36,36,36,37])});
+    else rzPart(()=>{rzLine(gx,gy-11,gx,gy+11,C[1]);rzp(gx+1,gy-2,C[4]);rzp(gx+1,gy-3,C[4]);rzp(gx+2,gy-2,C[4])},0)}
+  // near arm and its bare shoulder
+  {const k=arm(sx-9,sy+1,hN,hN[0]<0?1:-1,M);claw(k,M);rzPart(()=>rzBlob(sx-8,sy,4.8,4.2,-.3,[M[0],M[1],M[2],M[3]]))}
+  // neck, skull, mask
+  rzPart(()=>{rzLimb(sx+3,sy+1,3.4,X-3,Y+2,3.2,S);rzBlob(X-3,Y-2,8,9,.25,S)});moMask(X+1.5,Y+1,.94,fl)};
+// what risen.js's pose doesn't know: the glass, the lifted hand, and where the ground is under each hand
+const rzKind=t=>t.mosaic?'mosaic':t.tess&&t.mos?'tessera':t.gk;
+function moPose(t,v,P){P.m=mosGlass(t);const act=t===S.active&&t.gk==='acolyte'&&S.phase!=='event',dt=FRAME_DT||.016;v.up3=clamp((v.up3||0)+(act?dt*5:-dt*4),0,1);if(P.a)return;const to=act?clamp(t.aim??0,-1.5,1.45):v.aim;v.aim+=(to-v.aim)*(1-Math.exp(-dt*30));
+  const u=Math.round(v.up3*3);if(u){P.b=0;P.u=u;P.g=Math.round(v.aim*(u===3?10:4))/(u===3?10:4);const r=RECOIL.get(t);if(u===3&&r!==undefined&&time-r>=0&&time-r<.16)P.k=1}
+  if(t.mosaic&&P.f==null){const at=x=>{x=Math.round(t.x+t.face*x*PX);for(let k=-6;k<=6;k++)if(isSolid(x,t.y+1+k)&&!isSolid(x,t.y+k))return Math.round(k/PX/3)*3;return isSolid(x,t.y-6)?-12:9};const l=at(-34),r=at(35);if(l)P.l=l;if(r&&u<2)P.r=r}}
 // END V2:mosaic
 requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);

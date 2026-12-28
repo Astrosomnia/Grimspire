@@ -2,6 +2,7 @@
    the Reliquary, "that way we can have shitloads of enemy types eventually")
    To add an enemy: one line in FOES. Health, damage and which fights it turns up in are read from the game itself, so they can't go stale.
      is     half a sentence, always on show      does   what it does     beat   how you deal with it
+     name, hp, where   only for the two that aren't in the floor lists
      hits   what one hit takes (leave it out if there isn't one number)   pose   how it stands   gun   the overlay in its hands
    You see an enemy here once you've met it in a run. What's been met lives in the run record (v2Run().foes), in this browser. */
 const FOES=[
@@ -11,15 +12,17 @@ const FOES=[
   {id:'thurifer',is:'Runs at you with a lit censer.',does:'The censer bursts when it dies, or when it gets to you.',beat:'Kill it next to other Risen. The burst hurts them too.',hits:()=>RISEN.thurifer.dmg},
   {id:'pontifex',is:'Builds bridges.',does:'When the others can\u2019t get to you, it lays a girder so they can.',beat:'Shoot the girder out from under them, or kill it while they\u2019re still cut off.',hits:()=>RISEN.pontifex.hit},
   {id:'prior',is:'Leads the Hunt.',does:'Fires a Lancet, and puts up a wall between you and him when you get close. While he lives, more of them climb up every second turn.',beat:'Go straight for him. The floor ends when he dies.',gun:['cannon',{a:.1}]},
+  {id:'tessera',name:'Tessera',where:'Floors 2 and 3',is:'Wears one shard of coloured glass.',does:'Shoots from its open hand. While the shard is whole, every hit on it does half.',beat:'Break the shard with the Feat of its colour. Blue is a Long shot, green goes Off the wall, purple is a blow that would throw anyone else, red is melee and gold is an Amen shell.',pose:{m:'cobalt'}},
+  {id:'mosaic',name:'The Mosaic',where:'Floor 4',is:'A rose window that walks.',does:'Shoots from its open hand, and it\u2019s very hard to move. While any glass is left in its chest, hits barely mark it.',beat:'Each pane breaks only to the Feat of its colour. Once the window is empty it can be hurt like anyone else. Down it and every starter takes one more mod.',pose:{m:'cobalt,gold,violet,ruby'}},
   {id:'warden',is:'Waits on the last floor.',does:'Stomps a few steps, then fires its rotary gun or a volley of rockets. A red circle shows where the Toll lands after your next turn.',beat:'Shoot off both rocket pods and the rotary. After that it leaps, so keep moving. The water kills it too.'}];
-const foeName=id=>(GT_FOES[id]||{}).name||id;
+const foeName=id=>(GT_FOES[id]||FOES.find(f=>f.id===id)||{}).name||id;
 // which fights it turns up in, straight from the floor lists
-function foeWhere(id){const out=[];for(const k of['purge','hunt','tide','boss']){const F=GT_FIGHTS[k];if(!F)continue;let on=!!(F.waves&&F.waves.foes.flat().includes(id));for(let s=1;s<=GT_STAGES;s++)on=on||F.foes(s).includes(id);if(on)out.push(k==='boss'?'the last floor':F.name)}const s=out.join(', ');return s&&s[0].toUpperCase()+s.slice(1)}
+function foeWhere(id){const Q=FOES.find(f=>f.id===id);if(Q&&Q.where)return Q.where;const out=[];for(const k of['purge','hunt','tide','boss']){const F=GT_FIGHTS[k];if(!F)continue;let on=!!(F.waves&&F.waves.foes.flat().includes(id));for(let s=1;s<=GT_STAGES;s++)on=on||F.foes(s).includes(id);if(on)out.push(k==='boss'?'the last floor':F.name)}const s=out.join(', ');return s&&s[0].toUpperCase()+s.slice(1)}
 /* ---- what you've met ---- */
 function foeRec(){const o=v2Run();if(!o.foes){o.foes={};// runs from before this existed: whoever stands on the floors you've already reached
     const add=(n,L)=>{if((o.best||0)>=n)for(const k of L)o.foes[k]={n:0,seen:1}};add(1,['peon','acolyte','thurifer']);add(2,['prior','pavise','pontifex']);add(GT_STAGES,['warden'])}return o}
 function foeMeet(ids){if(!GT||GT.test)return;const o=foeRec();let ch=0;for(const k of new Set(ids))if(FOES.some(f=>f.id===k)&&!o.foes[k]){o.foes[k]={n:0,seen:0};ch=1}if(ch)v2RunSave(o)}
-function foeDown(t){if(!GT||GT.test||!t.gk&&!t.warden)return;const k=t.warden?'warden':t.gk,o=foeRec(),r=o.foes[k]||(o.foes[k]={n:0,seen:0});r.n=(r.n||0)+1;v2RunSave(o)}
+function foeDown(t){if(!GT||GT.test||!t.gk&&!t.warden)return;const k=t.warden?'warden':rzKind(t),o=foeRec(),r=o.foes[k]||(o.foes[k]={n:0,seen:0});r.n=(r.n||0)+1;v2RunSave(o)}
 /* ---- their picture ---- the game's own puppets, one art pixel to one, lifted out of the dark they're drawn for */
 const FOEPIC={};
 function foeFig(id){if(FOEPIC[id])return FOEPIC[id];const F=FOES.find(f=>f.id===id),W0=150,H0=120,c=mk(W0,H0),g=c.getContext('2d',{willReadFrequently:true}),ox=70,oy=H0-4;let k=1;
@@ -44,7 +47,7 @@ function foeShow(){const o=foeRec(),L=$('#foeL');let open=null;
     b.setAttribute('aria-expanded','false');b.addEventListener('click',()=>{const was=open===d;if(open){open.classList.remove('open');open.firstChild.setAttribute('aria-expanded','false');open.lastChild.remove();open=null}if(was)return;
       open=d;d.classList.add('open');b.setAttribute('aria-expanded','true');const x=document.createElement('div');x.className='foex';const y=document.createElement('div'),dl=document.createElement('dl');
       for(const[h,v]of[['What it does',F.does],['How to beat it',F.beat]]){const a=document.createElement('h4'),p=document.createElement('p');a.textContent=h;p.textContent=v;y.append(a,p)}
-      for(const[h,v]of[['Health',(GT_FOES[F.id]||{}).hp],['A hit takes',F.hits&&F.hits()],['Found in',foeWhere(F.id)],['You\u2019ve downed',r.n||0]]){if(v==null||v==='')continue;const q=document.createElement('div'),a=document.createElement('dt'),e=document.createElement('dd');a.textContent=h;e.textContent=v;q.append(a,e);dl.append(q)}
+      for(const[h,v]of[['Health',F.id==='mosaic'?MOSW.hp:(GT_FOES[F.id]||{}).hp],['A hit takes',F.hits&&F.hits()],['Found in',foeWhere(F.id)],['You\u2019ve downed',r.n||0]]){if(v==null||v==='')continue;const q=document.createElement('div'),a=document.createElement('dt'),e=document.createElement('dd');a.textContent=h;e.textContent=v;q.append(a,e);dl.append(q)}
       y.append(dl);x.append(foePic(F.id),y);d.append(x);d.scrollIntoView({block:'nearest'});
       if(!r.seen){r.seen=1;const q=foeRec();if(q.foes[F.id]){q.foes[F.id].seen=1;v2RunSave(q)}const i=b.querySelector('i');if(i)i.remove()}});return d}));
   $('#relN').textContent=`${FOES.filter(F=>o.foes[F.id]).length} of ${FOES.length} met`}

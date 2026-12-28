@@ -253,7 +253,7 @@ def regression(pg):
         until(()=>s.phase==='aim');check(gt.floor===floor&&s.team===gt.me,'floor '+floor);
         if(floor===1){s.active.hp=67;s.ammo[gt.me].las=3}
         if(floor===2)check(g.troopers.some(t=>t.hp===67)&&s.ammo[gt.me].las===3,'carry');
-        for(const t of g.troopers)if(t.gk)t.alive=false;
+        for(const t of g.troopers)if(t.gk||t.team!==gt.me)t.alive=false;/* a rival squad's floor has no Risen on it */
         gt.glass=20;gt.pend=[];gt.myTurns=6;pass();check(s.phase==='over','objective');
         if(floor===a.GT_STAGES)break;
         check(__GTLIFT()==='done','extraction');pick();

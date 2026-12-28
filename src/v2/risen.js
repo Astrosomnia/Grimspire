@@ -114,7 +114,7 @@ function risenRise(o){const wet=risenWetAt(o),u=o.gin;
   for(let i=0;i<2;i++)if(wet)parts.push({k:'splash',x:o.x+(RR()-.5)*26,y:o.y-RR()*16*u,vx:(RR()-.5)*120,vy:-60-RR()*150,life:.3+RR()*.4,max:.7});
     else parts.push({k:'debris',x:o.x+(RR()-.5)*20,y:o.y-1,vx:(RR()-.5)*130,vy:-50-RR()*150,life:.4+RR()*.6,max:1,s:1.2+RR()*2.2,col:RR()<.5?'#3a3d45':'#6d717b'});
   if(RR()<.5)parts.push({k:'smoke',x:o.x+(RR()-.5)*18,y:o.y-3,vx:(RR()-.5)*50,vy:-10-RR()*25,life:.5+RR()*.5,max:1,s:3+RR()*4,c:wet?46:88})}
-function risenUp(o){foeMeet([o.gk]);flashes.push({x:o.x,y:o.y-14,r:46,c:RISEN.rgb,life:.4,max:.4,i:.55});if(risenWetAt(o))splash(o.x,Math.min(o.y,sump));else puff(o.x,o.y);risenSfx('rise');shake=Math.min(8,shake+2.5);
+function risenUp(o){foeMeet([rzKind(o)]);flashes.push({x:o.x,y:o.y-14,r:46,c:RISEN.rgb,life:.4,max:.4,i:.55});if(risenWetAt(o))splash(o.x,Math.min(o.y,sump));else puff(o.x,o.y);risenSfx('rise');shake=Math.min(8,shake+2.5);
   if(o.gk==='pavise'){const t=gtPrey(o);if(t)o.face=Math.sign(t.x-o.x)||o.face}}
 
 /* ---- sound ---- */
@@ -129,19 +129,19 @@ function risenSfx(k){const gap={door:.1,crack:.1}[k]||.05;if(time-(RISEN_SND[k]?
 /* ==== 4. pixel puppets ====
    Each of them is drawn in code on the art grid (PX world px to the art pixel), one pose at a time: flat tones, heavy inner seams,
    an ink outline. A pose is painted once into a small canvas the first time it's needed and kept; nothing is rotated or resampled after. */
-const RZQ={W:112,H:100,OX:50,OY:88,
+const RZQ={W:112,H:100,OX:50,OY:88,big:{},lit:1e9,/* big: a wider canvas for a wider body. lit: colours from here on in the ramps aren't dimmed (mosaic.js adds both) */
   // material ramps, dark to light. The lit renderer multiplies these by the light, so they're kept pale; anything bright AND saturated burns
   pal:['','#0a0c12',/*2 steel*/'#29333d','#4c5c69','#8297a1','#bccdd0',/*6 flesh*/'#3e4b4d','#71868a','#a6b9b6','#d6dfd6',/*10 oxblood*/'#2e151b','#5b2a2f','#874b46','#a87468',
     /*14 vestment*/'#48414d','#7b727f','#b1a4a4','#dccfc7',/*18 wood*/'#33231b','#614534','#8f6d50','#bb9c7a',/*22 iron*/'#151a22','#323c48','#5f6d7a','#93a2ac',
     /*26 weed*/'#1b3226','#37593c','#628550',/*29 bone*/'#6b6657','#aaa28b','#e3dcc6',/*32 rust*/'#472d20','#7a4f37',/*34 ember*/'#b3300f','#ff6420','#ffae48','#fff0c0',/*38 sea cloth*/'#152428','#2b454b','#4a6b70','#7b9c9c']};
 const RZM={steel:[2,3,4,5],flesh:[6,7,8,9],ox:[10,11,12,13],vest:[14,15,16,17],wood:[18,19,20,21],iron:[22,23,24,25],weed:[26,27,28,28],bone:[29,30,31,31],rust:[32,33,33,33],emb:[34,35,36,37],sea:[38,39,40,41]};
 const RZK=1;// ink
-let RZL=null,RZB=null;// the layer being drawn, and the finished pose under it
-const rzp=(x,y,c)=>{x=Math.round(x)+RZQ.OX;y=Math.round(y)+RZQ.OY;if(x>=0&&y>=0&&x<RZQ.W&&y<RZQ.H)RZL[y*RZQ.W+x]=c};
+let RZL=null,RZB=null,RZ0=0,RZ1=0;// the layer being drawn, the finished pose under it, and the rows it has touched
+const rzp=(x,y,c)=>{x=Math.round(x)+RZQ.OX;y=Math.round(y)+RZQ.OY;if(x>=0&&y>=0&&x<RZQ.W&&y<RZQ.H){RZL[y*RZQ.W+x]=c;if(y<RZ0)RZ0=y;if(y>RZ1)RZ1=y}};
 const rzr=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)rzp(x+i,y+j,c)};
 // paint a part on its own layer, then set it down over the pose with an inked seam where it overlaps (seam 0: none)
-function rzPart(fn,seam=RZK){const W=RZQ.W,L=RZL=new Uint8Array(W*RZQ.H);fn();
-  for(let i=0;i<L.length;i++)if(L[i]){if(seam)for(const d of[1,-1,W,-W])if(!L[i+d]&&RZB[i+d]&&(RZB[i+d]<34||RZB[i+d]>37))RZB[i+d]=seam}for(let i=0;i<L.length;i++)if(L[i])RZB[i]=L[i]===255?0:L[i]}
+function rzPart(fn,seam=RZK){const W=RZQ.W,L=RZL=new Uint8Array(W*RZQ.H);RZ0=1e9;RZ1=-1;fn();const i0=RZ0*W,i1=(RZ1+1)*W;
+  for(let i=i0;i<i1;i++)if(L[i]){if(seam)for(const d of[1,-1,W,-W])if(!L[i+d]&&RZB[i+d]&&(RZB[i+d]<34||RZB[i+d]>37))RZB[i+d]=seam}for(let i=i0;i<i1;i++)if(L[i])RZB[i]=L[i]===255?0:L[i]}
 const rzTone=(t,M)=>t>.78?M[3]:t>.28?M[2]:t>-.36?M[1]:M[0];
 // a tapered limb in three planes, lit from above and a little ahead
 function rzLimb(ax,ay,ra,bx,by,rb,M,hi=0){const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1,r=Math.max(ra,rb)+1;
@@ -342,7 +342,8 @@ RZA.cannon=p=>{const C=Math.cos(p.a),Z=Math.sin(p.a),at=(u,v)=>[4+C*u-Z*v,-36+Z*
 
 /* ---- baking ---- a finished pose becomes: the body with its outline, and the outline's lit edges as masks for the rim light */
 const RZF=new Map();
-function rzBake(kind,p){const W=RZQ.W,H=RZQ.H;if(!RZRGB)rzPal();RZB=new Uint8Array(W*H);RZA[kind](p);const B=RZB,o=new Uint8Array(W*H);RZL=RZB=null;B.fill(0,(RZQ.OY+1)*W);// nothing below the soles
+function rzBake(kind,p){const q=RZQ.big[kind];if(!q)return rzBake1(kind,p);const k={W:RZQ.W,H:RZQ.H,OX:RZQ.OX,OY:RZQ.OY};Object.assign(RZQ,q);try{return rzBake1(kind,p)}finally{Object.assign(RZQ,k)}}
+function rzBake1(kind,p){const W=RZQ.W,H=RZQ.H;if(!RZRGB)rzPal();RZB=new Uint8Array(W*H);RZA[kind](p);const B=RZB,o=new Uint8Array(W*H);RZL=RZB=null;B.fill(0,(RZQ.OY+1)*W);// nothing below the soles
 
   let x0=W,y0=H,x1=0,y1=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!B[i]&&(B[i-1]||B[i+1]||B[i-W]||B[i+W]))o[i]=1;if(B[i]||o[i]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
   const w=x1-x0+1,h=y1-y0+1,out=()=>{const c=mk(w,h),g=c.getContext('2d');return{c,g,d:g.createImageData(w,h)}},b=out(),l=out(),r=out(),set=(L,x,y,c,a=255)=>{const j=((y-y0)*w+x-x0)*4;L.d.data[j]=c[0];L.d.data[j+1]=c[1];L.d.data[j+2]=c[2];L.d.data[j+3]=a},WH=[255,255,255];
@@ -354,13 +355,13 @@ function rzBake(kind,p){const W=RZQ.W,H=RZQ.H;if(!RZRGB)rzPal();RZB=new Uint8Arr
   return{g,b:b.c,l:l.c,r:r.c,x:x0-RZQ.OX,y:y0-RZQ.OY,w,h}}
 // their value under the game's light, in one place: the lit renderer lifts everything that stands near a lamp, so they start darker there
 const RZDIM={lit:.42,classic:.56};let RZRGB=null;
-function rzPal(){const k=LIT.ok?RZDIM.lit:RZDIM.classic;return RZRGB=RZQ.pal.map((c,i)=>{if(!c)return[0,0,0];const a=v2rgb(c);if(i<2||i>33&&i<38)return a;const m=(a[0]+a[1]+a[2])/3;return a.map(v=>clamp(Math.round((m+(v-m)*1.22)*k),0,255))})}
+function rzPal(){const k=LIT.ok?RZDIM.lit:RZDIM.classic;return RZRGB=RZQ.pal.map((c,i)=>{if(!c)return[0,0,0];const a=v2rgb(c);if(i<2||i>33&&i<38||i>=RZQ.lit)return a;const m=(a[0]+a[1]+a[2])/3;return a.map(v=>clamp(Math.round((m+(v-m)*1.22)*k),0,255))})}
 function rzFrame(kind,p){const k=kind+JSON.stringify(p);let f=RZF.get(k);if(!f)RZF.set(k,f=rzBake(kind,p));return f}
 
 /* ==== 5. drawing ==== */
 const RZV=new WeakMap(),RZT=new Map();let RZG=[],RZGLOW=null;
 function risenOn(t){return !S.train&&!!t.risen&&!t.warden&&!!RZA[t.gk]}
-const RZTOP={pontifex:29,peon:23,acolyte:31,pavise:36,thurifer:33,prior:46};// how tall each one looks, in world px, for the tags
+const RZTOP={pontifex:29,peon:23,acolyte:31,pavise:36,thurifer:33,prior:46,mosaic:43,tessera:34};// how tall each one looks, in world px, for the tags
 function rzGlow(){if(RZGLOW)return RZGLOW;const c=RZGLOW=mk(33,33),g=c.getContext('2d'),q=g.createRadialGradient(16.5,16.5,0,16.5,16.5,16);q.addColorStop(0,'rgba(255,120,50,.42)');q.addColorStop(.3,'rgba(255,92,30,.15)');q.addColorStop(1,'rgba(255,70,20,0)');g.fillStyle=q;g.fillRect(0,0,33,33);return c}
 // a rim mask in the colour of the light that catches it (colours are rounded so few are ever needed)
 function rzTint(m,c){const q=c.map(v=>Math.min(255,(v>>5<<5)+24)),k=q.join();let M=RZT.get(m);if(!M){if(RZT.size>700)RZT.clear();RZT.set(m,M=new Map())}let o=M.get(k);if(!o){o=mk(m.width,m.height);const g=o.getContext('2d');g.drawImage(m,0,0);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${k})`;g.fillRect(0,0,o.width,o.height);M.set(k,o)}return o}
@@ -375,7 +376,7 @@ function rzHook(t,v){const a=S.ev&&S.ev.wave&&S.ev.wave.find(a=>a.p===t),c=a&&a.
   const h=v.hl;if(!h)return;const g=(x,y,i)=>{x=Math.round(x);y=Math.round(y);ctx.fillStyle='#0a0c12';ctx.fillRect(x-1,y-1,i?3:2,3);ctx.fillStyle=i?'#93a2ac':'#5f6d7a';if(i)ctx.fillRect(x-1,y,2,1);else ctx.fillRect(x,y-1,1,2)};
   for(let y=h[2],i=0;y<h[3];y+=2,i++)g(h[0]+(y>t.y?Math.sin(time*7+y*.12)*Math.min(2,(y-t.y)*.08):0),y,i%2);const L=Math.abs(h[1]-h[0]);for(let k=0;k<=L+3;k+=2)g(h[0]+Math.sign(h[1]-h[0]||h[4])*k,h[2]-1,k%4)}
 // which pose they're in, and what's laid over it
-function rzPose(t,v){const K=t.gk,b=Math.round(Math.sin(time*1.7+v.ph)*2)/2,gun=K==='acolyte'?'gun':K==='prior'?'cannon':null,rush=S.ev&&S.ev.k==='rush',P={b};
+function rzPose(t,v){const K=t.gk,Z=rzKind(t),b=Math.round(Math.sin(time*1.7+v.ph)*2)/2,gun=Z!==K?null:K==='acolyte'?'gun':K==='prior'?'cannon':null,rush=S.ev&&S.ev.k==='rush',P={b};
   const hit=HITFX.get(t),since=t.gtClaw!==undefined?time-t.gtClaw:9,flung=(t.air||t.skid)&&t.knocked||t.down>0;
   if(K==='pavise'){P.d=t.sh||0;P.up=risenDoor(t)?1:0}
   if(flung||t.air||t.wet){P.b=0;P.a='air';P.i=t.down>0?0:Math.floor(time*(flung?9:4)+v.ph)%4}
@@ -385,8 +386,9 @@ function rzPose(t,v){const K=t.gk,b=Math.round(Math.sin(time*1.7+v.ph)*2)/2,gun=
   else if(since>=0&&since<.33&&K!=='thurifer'){P.b=0;P.a=K==='pavise'?'bash':'claw';if(K==='peon'||K==='pontifex')P.i=Math.min(2,Math.floor(since/.11))}
   else if(hit!==undefined&&time-hit>=0&&time-hit<.2){P.b=0;P.a='flinch'}
   else if(t.moving){P.b=0;P.f=Math.round((((t.anim||0)%6.2832)+6.2832)%6.2832/.7854)%8*.7854;if(rush&&K!=='pavise')P.a='run'}
+  if(Z!==K)moPose(t,v,P);
   let over=null;if(gun&&!(P.a==='air')){const act=t===S.active,to=act?clamp(t.aim??0,-1.5,1.45):.12,k=1-Math.exp(-(FRAME_DT||.016)*(act?30:5));v.aim+=(to-v.aim)*k;over=[gun,{a:Math.round(v.aim*10)/10}]}
-  return[K,P,over]}
+  return[Z,P,over]}
 function rzPut(f,x,y,LT,blast,face){ctx.drawImage(f.b,x+f.x,y+f.y);
   for(const i of[0,1]){const o=LT.rims[i];if(o.w<.03)continue;const m=(i===0)===(face>0)?f.l:f.r;ctx.globalAlpha=TRA*Math.min(.95,.12+o.w*.9);ctx.drawImage(rzTint(m,o.c),x+f.x,y+f.y);ctx.globalAlpha=TRA}
   if(blast>.03){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=TRA*Math.min(.45,blast*.6);ctx.drawImage(f.b,x+f.x,y+f.y);ctx.globalAlpha=TRA;ctx.globalCompositeOperation='source-over'}}
@@ -405,10 +407,10 @@ const RZRISE=.95;// seconds the hauling-up takes to look finished (they're solid
 function risenDraw(t){const v=rzState(t),k=scale*DPR*PX;let rise=1;
   if(t.gin<1&&v.r0===null)v.r0=time;if(v.r0!==null){rise=(time-v.r0)/RZRISE;if(rise>=1||rise<0){v.r0=null;rise=1}}
   const[K,P,over]=rzPose(t,v),A=animPose(t),LT=lightOn(t),hit=HITFX.get(t),fl=hit!==undefined&&time-hit>=0&&time-hit<.08?.55:0;
-  if(rise<1&&(K==='peon'||K==='pontifex')){P.b=0;P.a='haul';delete P.f}
+  if(rise<1&&(K==='peon'||K==='pontifex'||K==='tessera')){P.b=0;P.a='haul';delete P.f}
   const f=rzFrame(K,P),bob=t.wet?Math.sin(time*2.4+t.x)*1.2:0,sq=Math.max(t.sq||0,A.sq*.6);
   if(t.gtClimb&&!t.gtLeap&&P.a!=='air')rzHook(t,v);
-  ctx.save();ctx.translate(t.x,t.y+1+bob);if(A.tilt){ctx.translate(0,-10*Math.min(1,Math.abs(A.tilt)));ctx.rotate(A.tilt);ctx.translate(0,10*Math.min(1,Math.abs(A.tilt)))}ctx.scale(t.face*PX*A.sx*(1+sq*.16)*(t.big||1),PX*(1-sq*.22)*(t.big||1));
+  ctx.save();ctx.translate(t.x,t.y+1+bob);if(A.tilt){ctx.translate(0,-10*Math.min(1,Math.abs(A.tilt)));ctx.rotate(A.tilt);ctx.translate(0,10*Math.min(1,Math.abs(A.tilt)))}ctx.scale(t.face*PX*A.sx*(1+sq*.16),PX*(1-sq*.22));
   const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=k<.95;if(k<.95)ctx.imageSmoothingQuality='high';
   let dy=0;if(rise<1){const e=1-Math.pow(1-rise,2.2);dy=Math.round((1-e)*-f.y*(K==='peon'?.86:1));ctx.beginPath();ctx.rect(-80,-140,160,140);ctx.clip();ctx.translate(Math.round(Math.sin(time*46)*(1-rise)*1.4),0)}
   const bl=Math.max(LT.blast,fl),thu=K==='thurifer'?risenCenserAt(t,v,P):null,rec=over&&RECOIL.get(t),kick=rec!==undefined&&rec!==null&&time-rec>=0&&time-rec<.16?Math.round(5*(1-(time-rec)/.16)):0;
@@ -422,8 +424,8 @@ function risenDraw(t){const v=rzState(t),k=scale*DPR*PX;let rise=1;
   if(thu&&!S.paused&&RR()<(FRAME_DT||.016)*9)parts.push({k:'ember',x:t.x+t.face*thu[2]*PX,y:t.y+thu[3]*PX,vx:(RR()-.5)*26,vy:-20-RR()*40,life:.4+RR()*.5,max:.9});
   if(rise<1)v.up=time}
 /* the dead go back to water: they fold and sink where they stood, and a black pool closes over them */
-function risenGhost(t){if(!risenOn(t))return;RZG.push({K:t.gk,x:t.x,y:t.y,f:t.face,t0:time,d:t.sh||0,air:!!(t.air||t.wet)});if(RZG.length>14)RZG.shift()}
-function risenFallen(){if(!RZG.length)return;RZG=RZG.filter(g=>time>=g.t0&&time-g.t0<1.5);for(const g of RZG){const u=(time-g.t0)/.5,P={b:0,a:'flinch'};if(g.K==='pavise'){P.d=g.d;P.up=0}
+function risenGhost(t){if(!risenOn(t))return;RZG.push({K:rzKind(t),m:t.mos?mosGlass(t):0,x:t.x,y:t.y,f:t.face,t0:time,d:t.sh||0,air:!!(t.air||t.wet)});if(RZG.length>14)RZG.shift()}
+function risenFallen(){if(!RZG.length)return;RZG=RZG.filter(g=>time>=g.t0&&time-g.t0<1.5);for(const g of RZG){const u=(time-g.t0)/.5,P={b:0,a:'flinch'};if(g.K==='pavise'){P.d=g.d;P.up=0}if(g.m)P.m=g.m;
     ctx.save();ctx.translate(g.x,g.y+1);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=scale*DPR*PX<.95;ctx.scale(g.f*PX,PX);
     if(u<1){const f=rzFrame(g.K,P),dy=Math.round(u*u*-f.y);ctx.save();ctx.beginPath();ctx.rect(-80,-140,160,140);ctx.clip();if(g.air)ctx.globalAlpha=1-u;ctx.translate(Math.round(Math.sin(u*22)*1.5),0);ctx.drawImage(f.b,f.x,f.y+dy);rzGlows(f,0,dy,1-u);ctx.restore()}
     if(!g.air){const w=Math.round(Math.sin(Math.min(1,(time-g.t0)/1.5)*3.1416)*17);ctx.fillStyle='#0a1016';ctx.fillRect(-w,-1,w*2,2);ctx.fillRect(-w+3,-2,w*2-6,1);ctx.fillStyle='#4f7f8c';ctx.fillRect(-w+4,-2,Math.max(0,w-3),1)}
@@ -432,6 +434,7 @@ function risenCenserDraw(p){ctx.save();ctx.translate(p.x,p.y);ctx.scale(PX,PX);c
 // their light: a sick ember, never a faction's colour
 function risenLight(L,t){if(!risenOn(t))return false;if(t.gin<=0)return true;const s=Math.sin(time*2.1+t.x)*.05;
   if(t.gk==='thurifer'){const v=rzState(t),h=RZHAND.thurifer({b:0});L.push({x:t.x+t.face*(h[0]+Math.sin(v.ca)*19)*PX,y:t.y+(h[1]+6+Math.cos(v.ca)*19)*PX,r:84,c:[255,128,48],i:.36+s,h:.05})}
+  else if(mosLight(L,t));
   else if(t.gk==='prior')L.push({x:t.x,y:t.y-36,r:60,c:RISEN.rgb,i:.2+s,h:.04});
   else L.push({x:t.x+t.face*6,y:t.y-(t.gk==='peon'?14:20),r:32,c:RISEN.rgb,i:.11+s*.5,h:0});
   return true}
@@ -445,7 +448,7 @@ function risenOmen(o,k){if(!risenOn(o))return false;const z=PX*k,wet=risenWetAt(
     for(let i=0;i<6;i++){const u=(time*1.3+v2h(seed,i))%1;ctx.fillStyle='#9fc6cf';ctx.fillRect(Math.round((v2h(i,seed)-.5)*26),Math.round(-u*13),2,2)}}
   else{let x=-20,y=0;ctx.globalAlpha=1;for(let i=0;i<10;i++){const X=x+4,Y=-1-Math.round(v2h(seed,i)*4);ctx.fillStyle='#07090f';ctx.fillRect(x,Math.min(y,Y)-1,5,5);ctx.fillStyle=f>.4?'#ff6420':'#b3300f';ctx.fillRect(x,Math.round((y+Y)/2),4,2);x=X;y=Y}
     for(let i=0;i<6;i++){const u=(time*.9+v2h(seed,i+20))%1;ctx.fillStyle=i%2?'#6d717b':'#ff8a3c';ctx.globalAlpha=1-u;ctx.fillRect(Math.round((v2h(i,seed+3)-.5)*34),Math.round(-u*(i%2?9:26)),2,2)}}
-  ctx.globalAlpha=.75+.25*f;const g=rzGlyph(o.gk),q=Math.max(1,1.6/z);ctx.scale(q,q);ctx.imageSmoothingEnabled=false;ctx.drawImage(g,-6,-30/q-6);ctx.restore();return true}
+  ctx.globalAlpha=.75+.25*f;const g=rzGlyph(rzKind(o)),q=Math.max(1,1.6/z);ctx.scale(q,q);ctx.imageSmoothingEnabled=false;ctx.drawImage(g,-6,-30/q-6);ctx.restore();return true}
 
 /* ==== 6. tags ==== rank and file: a sign and their HP in tens. The Prior, the Bellwarden and your own squad keep their names */
 const RZSIGN={peon:['x..x..x..','xx.xx.xx.','.x..x..x.','.xx.xx.xx','..x..x..x','..x..x..x','.xxxxxxx.','.xxxxxx..','..xxxx...'],
@@ -453,9 +456,11 @@ const RZSIGN={peon:['x..x..x..','xx.xx.xx.','.x..x..x.','.xx.xx.xx','..x..x..x',
   pavise:['...xxx...','..xxxxx..','.xxxxxxx.','.xx.x.xx.','.xx.x.xx.','.xxxxxxx.','.xxxxxxx.','.xxxxxxx.','.xxxxxxx.'],
   pontifex:['.........','x.......x','xx.....xx','xxxxxxxxx','.xxxxxxx.','.x.x.x.x.','.x.x.x.x.','xx.x.x.xx','.........'],
   thurifer:['...x.....','....x....','...x.....','....x....','..xxxxx..','.xx.x.xx.','.x.x.x.x.','.xxxxxxx.','..xxxxx..'],
+  mosaic:['..xxxxx..','.x..x..x.','x...x...x','x...x...x','xxxxxxxxx','x...x...x','x...x...x','.x..x..x.','..xxxxx..'],
+  tessera:['....x....','...xxx...','..xx.xx..','.xx...xx.','xxx.x.xxx','.xx...xx.','..xx.xx..','...xxx...','....x....'],
   prior:['..xxx.x..','.x.....x.','x......xx','x.......x','x.......x','x.......x','x.......x','.x.....x.','..xxxxx..']};
 const RZGL={};function rzGlyph(k){if(RZGL[k])return RZGL[k];const R=RZSIGN[k],c=mk(11,11),g=c.getContext('2d'),a=v2px(R,{x:'#07090f'}),b=v2px(R,{x:RISEN.col});for(const[x,y]of[[0,1],[2,1],[1,0],[1,2]])g.drawImage(a,x,y);g.drawImage(b,1,1);return RZGL[k]=c}
-function risenTag(t,s){if(!risenOn(t)||t.prior)return false;const n=Math.max(1,Math.ceil((t.gtMax||t.hp)/10)),pw=(coarse?1.9:3)*s,gp=(coarse?.7:1)*s,w=n*(pw+gp)-gp,g=(coarse?8.5:11)*s,h=(coarse?4.5:6)*s,W0=g+2.5*s+w,x=t.x-W0/2,y=t.y-RZTOP[t.gk]-(coarse?1:4)-g;
-  ctx.fillStyle='rgba(5,7,11,.8)';ctx.fillRect(x-1.5*s,y-1*s,W0+3*s,g+2*s);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(rzGlyph(t.gk),x-.5*s,y-.5*s,g+1*s,g+1*s);ctx.imageSmoothingEnabled=sm;
+function risenTag(t,s){if(!risenOn(t)||t.prior)return false;const n=Math.max(1,Math.ceil((t.gtMax||t.hp)/10)),pw=(coarse?1.9:3)*s,gp=(coarse?.7:1)*s,w=n*(pw+gp)-gp,g=(coarse?8.5:11)*s,h=(coarse?4.5:6)*s,W0=g+2.5*s+w,x=t.x-W0/2,y=t.y-RZTOP[rzKind(t)]-(coarse?1:4)-g;
+  ctx.fillStyle='rgba(5,7,11,.8)';ctx.fillRect(x-1.5*s,y-1*s,W0+3*s,g+2*s);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(rzGlyph(rzKind(t)),x-.5*s,y-.5*s,g+1*s,g+1*s);ctx.imageSmoothingEnabled=sm;
   for(let i=0;i<n;i++){const u=clamp(t.hp/10-i,0,1),X=x+g+2.5*s+i*(pw+gp);ctx.fillStyle='rgba(120,60,44,.55)';ctx.fillRect(X,y+(g-h)/2,pw,h);if(u>0){ctx.fillStyle=RISEN.col;ctx.fillRect(X,y+(g-h)/2+h*(1-u),pw,h*u)}}
   return true}
