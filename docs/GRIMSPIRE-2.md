@@ -104,7 +104,7 @@ Works in every mode with turns: Skirmish, Pass and play, Online, the Ascent. Eac
 | Straight down | Kill with a shell you fired, landing within about 15 degrees of plumb (29 Dec, replaced Over the wall) | 1 | 1 |
 | Paid back | Kill someone who has killed one of yours | 2 | 2 |
 | Long shot | A hit from 620 px or more | 1 | 1 |
-| Slammed | Thrown into stone at 360 px/s or more | 1 | 2 |
+| Bowled over | Throw one enemy into another who's still on their feet, and knock them off it (29 Dec, replaced Slammed) | 1 | 2 |
 | Sent flying | Thrown 300 px or more | 1 | 1 |
 | Up close | A melee kill | 1 | 2 |
 | Overkill | 35 more damage than they had left | 1 | 1 |
@@ -123,7 +123,7 @@ Works in every mode with turns: Skirmish, Pass and play, Online, the Ascent. Eac
 | Green | Straight down: the Mason | Shieldbreaker: the Escape Artist |
 | Pale blue | Baptised: the Diver | Clear the pews: the Ferryman |
 | Pink | Overkill: the Glutton | Chain reaction: the Martyr |
-| Purple | Slammed: the Anchor | Sent flying: **nobody yet** |
+| Purple | Bowled over: the Anchor | Sent flying: **nobody yet** |
 | Gold | Amen: the Saint | Last one standing: **nobody yet** |
 
 **Amen (`RW.amen`).** Press fire from 0.06 s before to 0.12 s after the top of the arc. It lights a pane if the shell hits, and does nothing else. One try a shell; missing costs nothing.

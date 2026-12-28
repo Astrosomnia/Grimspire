@@ -50,7 +50,7 @@ var PANES={
   escape:{n:'The Escape Artist',c:'viridian',feat:'shieldbreak',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:1},
   diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath',deed:3},
   ferryman:{n:'The Ferryman',c:'cyan',feat:'many',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:1,dear:1},
-  anchor:{n:'The Anchor',c:'violet',feat:'slam',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:3},
+  anchor:{n:'The Anchor',c:'violet',feat:'bowl',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:3},
   banner:{n:'The Banner Bearer',c:'amber',feat:'two',go:'Raise the banner',lit:'Nobody near you can be thrown until your next turn',brk:'Break it to raise the banner',deed:3},
   unresting:{n:'The Unrelenting',c:'amber',feat:'three',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:1,dear:1}};
 /* glass, glint, ember (dim), light */

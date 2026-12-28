@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-29 · Claude · Bowled over replaces Slammed (branch claude/rooms, test build, GV 235 there)
+
+- **Jarred:** "Slammed is definitely the main one for sure. Not sure how to pivot that?", then "Yeah swapsies!"
+- **Why it was everywhere:** the floors are nearly all wall. Of 75 slams in 48 machine-played floors, about a third had moved less than a body's height: they were already against a wall.
+- **Bowled over** (`FEATS.bowl`, purple, the Anchor's everyday deed): throw one enemy into another who's still on their feet, and knock them off it. Up to two a turn. The collision was already in the game (`bumpTroopers`, unchanged); it just never paid. Two people thrown by the same blast who touch in the air don't count, nor does anybody of yours.
+- **Stone still hurts and staggers** exactly as before. It lights no glass. Purple on a Tessera or the Mosaic still breaks to a blow hard enough to throw anybody else.
+- Slams counted towards the Anchor carry over, up to two.
+- **Machine play, 48 floors each:** Slammed was 1.4 a floor; Bowled over is 0.3. Glass a floor went from 7.8 to 6.3. The Glazier's prices are untouched; that's for the rebalance.
+- **Checked:** dec28 (new case), panes, trades, risen, ascent, feats, v2det and netplay pass. **Not checked:** by hand, or how much slower the window fills for a person.
+
+---
+
 ## 2026-12-29 · Claude · Straight down replaces Over the wall, and 55 damage waits its turn (branch claude/rooms, test build, GV 234 there)
 
 - **Jarred:** Over the wall is "still too standard. It's basically what the aim of the game is." It was: half of all kills that weren't drownings, with 84% of enemies out of sight as you fire. Then, on the replacement: "Okay sure, let's do that."
