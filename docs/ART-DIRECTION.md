@@ -2,6 +2,9 @@
 
 The look we're aiming for. Owned by Jarred, developed with ChatGPT. World art, props and set pieces have their own brief: [`WORLD-ART.md`](WORLD-ART.md). Technical art rules (pixel density, layers, anchors) are in [`FORGE.md`](FORGE.md).
 
+## The look now: grey world, neon events (24 Dec 2026)
+**The Gothic is the world. The Neon is what disturbs it.** The game is about 98% black and white, and colour comes from what's alive or happening: eyes, reactor cores, shots, fire, glass. The rules, levels and what keeps its colour are in [`GRAYSCALE.md`](GRAYSCALE.md), and they win wherever the older notes below disagree, such as the crimson sky or a scene lit half magenta and half cyan. The places, shapes, scale and factions below all still stand.
+
 ## The north star
 `art/reference/north-star.jpg` (set 29 Oct 2026). Not the exact look or scale, but the direction.
 
@@ -51,7 +54,7 @@ The map stays a per-pixel mask that explosions erase. Fidelity comes from what f
 2. **What's inside:** a second painted layer (rubble, rebar) revealed when a blast bites in
 3. **Edges:** fresh cuts get a rim of light and soot
 4. **Live lighting:** paint flat, no baked lighting
-5. **Collapse:** unsupported chunks break off and fall (fuller crumbling is a Godot job)
+5. **Collapse:** unsupported chunks break off and fall (fuller crumbling is a job for the engine rebuild)
 6. **AI-painted maps:** the generator makes shapes; an image model paints each in style; pre-bake a library
 
 ## Easiest wins, in order

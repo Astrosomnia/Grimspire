@@ -1,6 +1,6 @@
 # Building parts contract (first batch)
 
-What ChatGPT draws for the building system, and the rules every part follows so the generator can snap them together. Written by Claude from the building lab's real cases (`experiments/building-lab.html`), 17 Nov 2026. Plan: [`BUILDING-SYSTEM.md`](BUILDING-SYSTEM.md). Long-term wish list: [`BUILDING-PARTS-CATALOGUE.md`](BUILDING-PARTS-CATALOGUE.md). This replaces the part list in [`BAY-KIT-BRIEF.md`](BAY-KIT-BRIEF.md).
+What ChatGPT draws for the building system, and the rules every part follows so the generator can snap them together. Written by Claude from the building lab's real cases (`experiments/building-lab.html`), 17 Nov 2026. Plan: [`BUILDING-SYSTEM.md`](BUILDING-SYSTEM.md). Long-term wish list: [`BUILDING-PARTS-CATALOGUE.md`](BUILDING-PARTS-CATALOGUE.md). This replaces the part list in [`BAY-KIT-BRIEF.md`](archive/BAY-KIT-BRIEF.md).
 
 **Decided:** storey height **128** (Jarred, 16 Nov). Taller rooms are stacks of storeys (double-height halls, later naves), never a different storey size.
 

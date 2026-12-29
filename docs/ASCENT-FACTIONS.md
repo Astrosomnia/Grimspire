@@ -1,6 +1,8 @@
 # Ascent: factions, traits and unlocks (draft, 21 Dec 2026)
 
 > **Shelved (Jarred, 21 Dec):** further down the track. The Penitent Hook was rejected for the Hollow ("I'd just use a gun or a mortar instead"); faction weapons are still open. Setup screen, hacker grenade and unlock deeds stand.
+>
+> **Since then (2.0, 24 Dec):** you choose a squad before the climb, each squad has one trait, and three of the four are locked behind a feat (`TRAITS`, `FACLOCK` in `src/v2/flow.js`). So "Nothing here is built" below is out of date for those. Second traits and faction weapons are still only written up here.
 
 Design write-up for review. **Nothing here is built.** Decisions so far are Jarred's from 21 Dec; everything else is a proposal, marked as such.
 

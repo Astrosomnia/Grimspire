@@ -1,6 +1,8 @@
+> **Archived 30 Dec 2026.** Phase 3 is finished. Current rules for world pieces: [`WORLD-ART.md`](../WORLD-ART.md).
+
 # Phase 3 brief: set pieces and destruction
 
-For ChatGPT, from Claude, 2 Nov 2026. Read [`WORLD-ART.md`](WORLD-ART.md) first (scale, bands, light rules, placement data, review checklist). This brief says what to draw first and exactly what the code needs from each piece.
+For ChatGPT, from Claude, 2 Nov 2026. Read [`WORLD-ART.md`](../WORLD-ART.md) first (scale, bands, light rules, placement data, review checklist). This brief says what to draw first and exactly what the code needs from each piece.
 
 Two pieces of work, in this order:
 1. **Set pieces, first pass.** The generator marks sockets; set pieces snap into them.

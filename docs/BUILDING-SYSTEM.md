@@ -1,6 +1,6 @@
 # Building system: rules + parts (plan)
 
-16 Nov 2026 · Jarred and Claude. Supersedes the scope of [`BAY-KIT-BRIEF.md`](BAY-KIT-BRIEF.md); its grid and first parts list still stand.
+16 Nov 2026 · Jarred and Claude. Supersedes the scope of [`BAY-KIT-BRIEF.md`](archive/BAY-KIT-BRIEF.md); its grid and first parts list still stand.
 
 ## Why
 Hand-drawn set pieces are slow, drift in style, can't find room on maps, and make solid lumps everyone stands on top of. The procedural buildings already give what matters for play (rooms, floors, stairs, a back wall, cover inside, destruction that just works, fits any map) but look like flat brick slabs. Plan: **the generator decides the space, a library of small drawn parts decides the look.** A handful of big hand-drawn landmarks (fallen arch, dome, colossal heads) stay on top as rare wow moments.

@@ -15,19 +15,22 @@ At the start of every session, read the current `AGENTS.md` and `docs/HANDOVER.m
 Jarred directs and approves. ChatGPT owns art and art direction: concepts, briefs, asset creation and revisions. Claude owns all code: game, art renderer, Forge, tools and tests. Request code changes with an **Ask (Claude):** line in `docs/LOG.md` or a pull request for Claude to review. Nothing reaches `main` or the live game without Jarred's approval. An art experiment, a saved asset and a live release are different states.
 
 Use the current docs for the task:
-- `docs/ROADMAP.md`: priorities and next work.
+- `docs/README.md`: what every doc is for and whether it's current.
+- `docs/ROADMAP.md`: what's live, next, waiting and parked.
+- `docs/GRIMSPIRE-2.md` and `docs/ASCENT.md`: how the live game and the climb work.
+- `docs/GRAYSCALE.md`: the look now. A grey world, with colour as an event. It wins over older colour notes.
 - `docs/VISION.md`: game design and longer-term direction.
-- `docs/ART-DIRECTION.md`: visual rules, faction foundations and unresolved art decisions.
+- `docs/ART-DIRECTION.md` and `docs/ART-READABILITY.md`: visual rules, faction foundations, and the bar every piece has to meet.
 - `docs/WORLD-ART.md`: world art, props and set pieces: north star, depth bands, scale tiers, light, placement data, process and review checklist. Follow it for every world piece.
 - `docs/FORGE.md`: art format, anchors, testing, saving, importing and releases.
 
 When a piece of work is finished, prepend a dated entry to `docs/LOG.md` on `main` (not on a side branch) under its introduction, newest first. Record what changed, where it lives, evidence for its status, and any pending decisions or requests. Update `docs/HANDOVER.md` if workflow or locations changed. Read the latest file before writing so another contributor's entry is preserved. The Forge logs releases itself; do not duplicate those entries.
 
-Keep docs in `docs/` on `main`. The lab README, AGENTS and ROADMAP are pointers, and handoffs in `docs/archive/` are history. Do not revive these as competing sources of truth.
+Keep docs in `docs/` on `main`. The lab README, AGENTS and ROADMAP are pointers, and everything in `docs/archive/` is history, including the log before 2.0. Do not revive these as competing sources of truth.
 
 For art, follow the current Forge instructions. The library and saves live on `art/weapon-lab`; existing library, catalog, revision and release files are immutable history. Import externally made Forge documents with `node art/lab/tools/add_asset.mjs <file>.forge.json [--asset <id> --state <key>]`; use `--list` to find existing asset IDs. Preserve asset identity when adding a version.
 
-The game and art renderer live in `index.html` on `main`. The Forge replaces only `LAB_PAYLOAD` inside the `GRIMSPIRE_ART_ADAPTER` markers. The `GRIMSPIRE_ART_RUNTIME` block is Claude's game code. There is no `sandbox/` workflow. Renderer tests are in `tools/test/art/`.
+The game and art renderer live in `index.html` on `main`, with the big art blocks beside it in `assets/game/`. The Forge replaces only `LAB_PAYLOAD`, in `assets/game/art.js`. The `GRIMSPIRE_ART_RUNTIME` block is Claude's game code. There is no `sandbox/` workflow. Renderer tests are in `tools/test/art/`.
 
 Test in game does not save. Save keeps a version; Save & test makes a shared test build. New revisions store a payload and `base_main` commit and rebuild on load (schema 2); older revisions remain supported. Held weapons W01–W08, the foreground arm, the torso (TORSO slot: Shoulder is where the arm attaches, Hip is where it sits on the legs) and the legs (THIGH with Hip and Knee, SHIN with Knee; frame 1 near, frame 2 far; they work as a pair) can go live; whole-body trooper frames, props and backgrounds are placement tests pending code integration. Grip, muzzle and socket points affect firing origins; the game fingerprints them for online play, so no manual version bump is needed.
 

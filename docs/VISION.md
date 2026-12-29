@@ -1,6 +1,10 @@
 # Grimspire: design vision
 
-*A dark fable of war and woe.* Private: share deliberately.
+*A dark fable of war and woe.*
+
+> **How to read this (30 Dec 2026).** This is the long view, and most of it was written in October and November, before the Ascent existed. What's being built now is in [`ROADMAP.md`](ROADMAP.md); how the climb works is in [`ASCENT.md`](ASCENT.md) and [`GRIMSPIRE-2.md`](GRIMSPIRE-2.md).
+>
+> **Settled since:** squads of four, turn-based, five floors, a choice of three after each floor, the dead stay dead unless somebody kneels for them, and Deeds that unlock Relics and Panes for good. The first proving milestone below (a short run that carries losses and choices) became the Ascent. The bank of What Ifs is still open.
 
 ## The pitch
 An artillery roguelike set in a dark, technoreligious future. Lead a squad of four cyber troopers up a drowned, neon-lit citadel, battle by battle, to face the Definitor. Every level is generated and destructible. Every trooper who falls stays dead. When the squad dies the run ends, but your gene-line endures, and the next squad is cloned from what the last one earned.
@@ -43,7 +47,7 @@ Priority: solo run first, then daily seed and draft duels, then co-op and invasi
 
 ## Plan (Jarred, 28 Oct 2026)
 1. **Nail the core gameplay** in the HTML prototype first
-2. **Move to a proper engine** (likely Godot) and build the full game: runs, meta-progression, content, saves
+2. **Move to a proper engine** (Unity is the current lean, settled by a small test first) and build the full game: runs, meta-progression, content, saves
 3. **Build a compelling proposition:** a playable vertical slice plus a sharp pitch
 4. **Take it out:** share online to build interest, approach Vancouver developers, show publishers
 
