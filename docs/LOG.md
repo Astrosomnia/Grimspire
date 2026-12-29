@@ -6,9 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · LIVE: the Bellwarden's floor digs like anyone's (GV 243)
+
+- GV 240 made the stone under the Bellwarden undiggable until its armour was off, and the only cue was a line of text after the shot was wasted. Jarred: "I'm loath to change the rules we've been teaching people all game without explanation." The rule and its code are gone. It still climbs back out of the water once, on half its health at most, with the bell and a marked spot.
+- Only this went live. The Armoury, Bell Rope, Collection and strangers are still on `claude/rooms`.
+- **Checked:** dec30b, ascent, risen, floors, netplay, dsim, dsim2, dsimart, det. **Not checked:** by hand.
 ## 2026-12-30 · Claude · Bellwarden digs like anyone, strangers want different things, the Collection pays nothing for nothing (branch claude/rooms, GV 242 there)
 
-- **The Bellwarden's floor can be dug again.** GV 240 made it undiggable, with no cue but a line of text after you'd wasted the shot. Jarred: "I'm loath to change the rules we've been teaching people all game without explanation." The rule and all its code are gone. It still climbs back out of the water once, on half its health at most, with the bell and a marked spot to warn you. **The live game (GV 240) still has the old rule** until Jarred says push.
+- **The Bellwarden's floor can be dug again.** GV 240 made it undiggable, with no cue but a line of text after you'd wasted the shot. Jarred: "I'm loath to change the rules we've been teaching people all game without explanation." The rule and all its code are gone. It still climbs back out of the water once, on half its health at most, with the bell and a marked spot to warn you. Live since GV 243.
 - **Strangers have a kind** (`ODD.*.kind` in `odd.js`): `meet`, `ask` or `trade`. Jarred: "I don't want each to be the same kind of engagement."
   - *The Priest* is just a meeting the first time: three lines, no offers, and it costs nothing, so the two doors are still there after. His three offers come on later climbs.
   - *The Borrower* only asks. Give him half or say no. "Turn out his pockets" is gone, and he doesn't say what you'd get back.
