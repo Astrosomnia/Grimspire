@@ -1250,6 +1250,7 @@ body #gtPickL .garms .rcard>span:last-child{flex:1}.garms.small .wgun,.garms.sma
 .garms .wr>span>b:first-child{color:#ff8a7a}.garms .rcard.gone{opacity:.45}.garms .rcard.gone u{font-size:18px}
 @media (max-width:599px){.rcards.garms{grid-template-columns:minmax(0,1fr)}.rcards.garms.small{grid-template-columns:repeat(2,minmax(0,1fr))}.garms .wgun,.garms .wgun .ico,.garms .wgun img{width:54px;height:36px}.garms.small .wgun{display:none}}
 .garms .wgun .unlit{display:none!important}.garms .wgun .lit{display:block!important;position:static!important}
+@media (min-width:600px){.rcards.two{grid-template-columns:repeat(2,minmax(0,1fr))}.rcards.one{grid-template-columns:minmax(0,420px);justify-content:center}}
 /* END V2CSS:rooms */
 /* BEGIN V2CSS:tale */
 /* the tale: a few lines over the clouds and the rain (tale.js) */
@@ -1579,7 +1580,7 @@ body #gtPickL .way.wide .road.road b{font-size:56px}body #gtPickL .way.wide .roa
           <label>Floor <select id="gtDevFloor"><option value="1">1 · Purge</option><option value="2">2 · Hunt</option><option value="3">3 · Tide</option><option value="4">4 · Purge</option><option value="5">5 · The Bellwarden</option></select></label>
           <label>Oath <select id="gtDevOath"><option value="">None</option><option value="blade">Blade</option><option value="abyss">Abyss</option><option value="marksman">Marksman</option><option value="pyre">Pyre</option><option value="breach">Bore</option><option value="judgement">Judgement</option><option value="rabble">Rabble</option><option value="ruin">Ruin</option><option value="sanctity">Sanctity</option></select></label>
           <label>Fight <select id="gtDevFight"><option value="">The floor's own</option><option value="escape">Deluge (flooding tower)</option><option value="siege">Vigil (dig in and hold)</option></select></label>
-          <label>Go straight to <select id="gtDevRoom"><option value="">The fight</option><option value="collect">The Collection</option><option value="arms">Armoury</option><option value="bell">Bell Rope</option><option value="odd:priest">The Priest</option><option value="odd:mask">The Maskmaker</option><option value="odd:lend">The Borrower</option><option value="altar">Blood Altar</option><option value="vat">Clone Vat</option><option value="confess">Confessional</option></select></label>
+          <label>Go straight to <select id="gtDevRoom"><option value="">The fight</option><option value="collect">The Collection</option><option value="arms">Armoury</option><option value="bell">Bell Rope</option><option value="odd:priest">The Priest, first time</option><option value="odd:priest:1">The Priest, after that</option><option value="odd:mask">The Maskmaker</option><option value="odd:lend">The Borrower</option><option value="altar">Blood Altar</option><option value="vat">Clone Vat</option><option value="confess">Confessional</option></select></label>
           <label>Template <select id="gtDevTpl"><option value="">Random</option><option value="bridge">The Bridge</option><option value="climb">The Climb</option><option value="room">The Keep</option><option value="nave">The Nave</option><option value="colossus">The Colossus</option><option value="open">Open (normal map)</option></select></label>
           <label><input type="checkbox" id="gtDevGroup" checked> Group the Risen (2–3 together, near something to exploit)</label>
           <label><input type="checkbox" id="gtDevFac"> Unlock every squad on this device</label>
@@ -4321,7 +4322,7 @@ function breakFacade(cx,cy,R){if(R<6)return;const x0=Math.max(0,Math.floor(cx-R-
   {const g=tctx;g.globalCompositeOperation='source-atop';g.drawImage(brkT,x0,y0);g.globalCompositeOperation='source-over'}
   {const g=decoC.getContext('2d');g.save();g.translate(x0,y0);g.globalCompositeOperation='destination-out';g.fillStyle='#000';poly(g);g.restore()}
   NS.broken=true}
-function carve(cx,cy,r,scorch=true,jagged=false){const pad=wdPad(cx-r*1.5-6,cy-r*1.5-6,cx+r*1.5+6,cy+r*1.5+6);
+function carve(cx,cy,r,scorch=true,jagged=false){
   const jag=jagged&&r>=9?jagCarve(cx,cy,r):null;
   if(!jag){const x0=Math.max(0,cx-r|0),x1=Math.min(W-1,cx+r|0),y0=Math.max(0,cy-r|0),y1=Math.min(H-1,cy+r|0),r2=r*r;
   for(let y=y0;y<=y1;y++){const dy=y-cy;for(let x=x0;x<=x1;x++){const dx=x-cx;if(dx*dx+dy*dy<=r2)solid[y*W+x]=0}}}
@@ -4331,15 +4332,14 @@ function carve(cx,cy,r,scorch=true,jagged=false){const pad=wdPad(cx-r*1.5-6,cy-r
   for(const g of NS.backArt?[baCtx,bctx]:[bctx]){const k=.8;g.save();g.globalCompositeOperation='destination-out';g.fillStyle='#000';if(jag)g.drawImage(jagC,cx-(cx-jag[0])*k,cy-(cy-jag[1])*k,jagC.width*k,jagC.height*k);else{g.beginPath();g.arc(cx,cy,r*k,0,Math.PI*2);g.fill()}g.restore()}
   for(const g of[tctx,mctx,gfx,decoC.getContext('2d')]){g.globalCompositeOperation='destination-out';if(jag)g.drawImage(jagC,jag[0],jag[1]);else{g.fillStyle='#000';g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill()}g.globalCompositeOperation='source-over'}
   if(NS.backN){const R=(jag?jag[2]:r)+2;nsBackCompose(NS.backN.getContext('2d'),Math.max(0,cx-R|0),Math.max(0,cy-R|0),Math.ceil(R*2),Math.ceil(R*2))}
-  if(pad)wdPadBack(pad);// the Bellwarden's footing
   // (18 Nov, Jarred) facade-break circle off: it left pock-marked rings and blurred what's solid. Art now cuts exactly where collision does.
   if(NS.on&&BREAK.on)breakFacade(cx,cy,jag?jag[2]:r*1.12);
-  rimDirty=true;toplMark(cx-r*1.45-10,cx+r*1.45+10);freshCut(cx,cy,r,false,!!jag);if(pad)wdPadClean(pad);checkFixtures();scarTags(cx,cy,r);litDirty(cx-r*1.45-24,cy-r*1.45-24,cx+r*1.45+24,cy+r*1.45+24);
+  rimDirty=true;toplMark(cx-r*1.45-10,cx+r*1.45+10);freshCut(cx,cy,r,false,!!jag);checkFixtures();scarTags(cx,cy,r);litDirty(cx-r*1.45-24,cy-r*1.45-24,cx+r*1.45+24,cy+r*1.45+24);
   if(window.GRIMSPIRE_SET_PIECES)setPiecesHit(cx,cy,r);
   naveCarve(cx,cy,r);// V2 nave: glass and chandelier chains
   {const R=jag?jag[2]:r;wDirty(cx-R,cy-R,cx+R,cy+R);despeck(cx-R-6,cy-R-6,cx+R+6,cy+R+6)}/* a jagged hole reaches past r */
 }
-function carveLine(x0,y0,x1,y1,r,col){const pad=wdPad(Math.min(x0,x1)-r-6,Math.min(y0,y1)-r-6,Math.max(x0,x1)+r+6,Math.max(y0,y1)+r+6);
+function carveLine(x0,y0,x1,y1,r,col){
   const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/2);
   for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n,ix0=Math.max(0,x-r|0),ix1=Math.min(W-1,x+r|0),iy0=Math.max(0,y-r|0),iy1=Math.min(H-1,y+r|0);
     for(let yy=iy0;yy<=iy1;yy++)for(let xx=ix0;xx<=ix1;xx++)if((xx-x)**2+(yy-y)**2<=r*r)solid[yy*W+xx]=0}
@@ -4348,8 +4348,7 @@ function carveLine(x0,y0,x1,y1,r,col){const pad=wdPad(Math.min(x0,x1)-r-6,Math.m
   for(const g of NS.backArt?[baCtx,bctx]:[bctx]){g.save();g.globalCompositeOperation='destination-out';g.strokeStyle='#000';g.lineWidth=r*1.6;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.restore()}
   if(NS.backN){const bx=Math.max(0,Math.min(x0,x1)-r-2|0),by=Math.max(0,Math.min(y0,y1)-r-2|0);nsBackCompose(NS.backN.getContext('2d'),bx,by,Math.ceil(Math.abs(x1-x0)+r*2+4),Math.ceil(Math.abs(y1-y0)+r*2+4))}
   for(const g of[tctx,mctx,gfx,decoC.getContext('2d')]){g.globalCompositeOperation='destination-out';g.strokeStyle='#000';g.lineWidth=r*2;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.globalCompositeOperation='source-over'}
-  if(pad)wdPadBack(pad);
-  litDirty(Math.min(x0,x1)-r-18,Math.min(y0,y1)-r-18,Math.max(x0,x1)+r+18,Math.max(y0,y1)+r+18);rimDirty=true;toplMark(Math.min(x0,x1)-r-2,Math.max(x0,x1)+r+2);{const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/Math.max(8,r*2)));for(let i=0;i<=n;i++)freshCut(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,r,i<n);if(pad)wdPadClean(pad)}checkFixtures();for(const q of tags)if(q.left>0){const was=q.left;q.left=paintLeft(q)/q.a0}
+  litDirty(Math.min(x0,x1)-r-18,Math.min(y0,y1)-r-18,Math.max(x0,x1)+r+18,Math.max(y0,y1)+r+18);rimDirty=true;toplMark(Math.min(x0,x1)-r-2,Math.max(x0,x1)+r+2);{const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/Math.max(8,r*2)));for(let i=0;i<=n;i++)freshCut(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,r,i<n)}checkFixtures();for(const q of tags)if(q.left>0){const was=q.left;q.left=paintLeft(q)/q.a0}
   if(window.GRIMSPIRE_SET_PIECES)setPiecesHitLine(x0,y0,x1,y1,r);
   naveCarveLine(x0,y0,x1,y1,r);
   wDirty(Math.min(x0,x1)-r,Math.min(y0,y1)-r,Math.max(x0,x1)+r,Math.max(y0,y1)+r);despeck(Math.min(x0,x1)-r-6,Math.min(y0,y1)-r-6,Math.max(x0,x1)+r+6,Math.max(y0,y1)+r+6);
@@ -7113,7 +7112,8 @@ function wdLanding(t,tg){const dir=Math.sign(tg.x-t.x)||1;for(const off of[-28,-
     for(let y=tg.y-80;y<tg.y+80;y++){if(isSolid(x,y+1)&&!isSolid(x,y)){const l=wdGround(x-16,y),r=wdGround(x+16,y);let open=true;for(let k=6;k<50&&open;k+=6)if(isSolid(x,y-k))open=false;
         if(l!==null&&r!==null&&Math.abs(l-y)<8&&Math.abs(r-y)<8&&open&&Math.abs(x-t.x)>20)return[x,y];break}}}return null}
 /* (30 Dec, Jarred's list and both reviews) digging the floor out from under it was the whole fight. So:
-   - Until its armour's off, the stone it stands on can't be dug (wdPad, in carve and carveLine).
+   - Its floor digs like anybody's. (For a few hours on 30 Dec it didn't, until its armour was off. Jarred: "I'm loath to change the rules we've been teaching people all game without
+     explanation." It climbing back out does the job by itself.)
    - The first time it does go in the water, it's gone for one of your turns. The bell tolls, you see where it's coming, and it climbs out well away from there on half its health at most,
      with no armour and one more leap a turn. Drowning it starts its second half. The next time, it stays down.
    - It walks further each turn. */
@@ -7133,17 +7133,6 @@ function wdRise(){const b=gtBoss();if(!b||!b.podded||!b.warden||GT.myTurns<=b.wd
   Object.assign(b,{podded:false,x:p[0],y:p[1],vx:0,vy:0,gin:0,sx:undefined,wdAt:null,home:p[0]});const n=troopers.find(o=>o.team===GT.me&&o.alive);if(n)b.face=Math.sign(n.x-b.x)||1;banner('It climbs out','Faster, and with no armour left','#ff3b2b');sfx('relbell')}
 function wdTollFx(k){const b=gtBoss();if(!b||!b.podded||!b.wdAt)return;const[x,y]=b.wdAt,sx=(x-cam.x)*k,sy=(y-cam.y)*k,u=(time*.7)%1;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,sy-150*k,0,sy);g.addColorStop(0,'rgba(255,60,40,0)');g.addColorStop(1,'rgba(255,90,50,.32)');ctx.fillStyle=g;ctx.fillRect(sx-24*k,sy-150*k,48*k,150*k);
   ctx.strokeStyle='#ff5a3c';ctx.lineWidth=2*k;for(let i=0;i<3;i++){const v=(u+i/3)%1;ctx.globalAlpha=(1-v)*.8;ctx.beginPath();ctx.ellipse(sx,sy,(10+v*46)*k,(3+v*11)*k,0,0,6.2832);ctx.stroke()}ctx.restore()}
-/* the stone under its feet: kept by copying it before a cut and putting it back after. A wedge, so what's left hanging looks like a footing and not a brick */
-const WDPAD={w:31,h:30,k:1.05,top:9};
-function wdPad(x0,y0,x1,y1){if(!(S.cfg&&S.cfg.gaunt&&GT)||S.esc)return null;const b=troopers.find(t=>t.warden&&t.alive&&!t.wdRage&&!t.wdAir&&!t.podded&&!t.air);if(!b)return null;const Q=WDPAD,x=Math.round(b.x)-Q.w,y=Math.round(b.y)+1,w=Q.w*2;if(x1<x||x0>x+w||y1<y||y0>y+Q.h||x<0||x+w>W||y+Q.h>H)return null;
-  const s=new Uint8Array(w*Q.h),cs=[];for(let j=0;j<Q.h;j++){const i0=j<Q.top?0:Math.round((j-Q.top)*Q.k);for(let i=i0;i<w-i0;i++)s[j*w+i]=solid[(y+j)*W+x+i]?1:0}if(!s.some(v=>v))return null;
-  for(const g of[tctx,mctx,gfx,decoC.getContext('2d')]){const C=g.canvas,k=C.width/W,c=mk(Math.ceil(w*k),Math.ceil(Q.h*k));c.getContext('2d').drawImage(C,x*k,y*k,w*k,Q.h*k,0,0,w*k,Q.h*k);cs.push([g,c])}return{x,y,w,s,cs}}
-function wdWedge(g,P){const Q=WDPAD,e=(Q.h-Q.top)*Q.k;g.beginPath();g.moveTo(P.x,P.y);g.lineTo(P.x+P.w,P.y);g.lineTo(P.x+P.w,P.y+Q.top);g.lineTo(P.x+P.w-e,P.y+Q.h);g.lineTo(P.x+e,P.y+Q.h);g.lineTo(P.x,P.y+Q.top);g.closePath()}
-// the soot a cut leaves belongs in the hole, not on what's still standing
-function wdPadClean(P){const g=scorchC.getContext('2d');g.save();wdWedge(g,P);g.globalCompositeOperation='destination-out';g.globalAlpha=.85;g.fillStyle='#000';g.fill();g.restore()}
-function wdPadBack(P){const Q=WDPAD;for(let j=0;j<Q.h;j++)for(let i=0;i<P.w;i++)if(P.s[j*P.w+i])solid[(P.y+j)*W+P.x+i]=1;
-  for(const[g,c]of P.cs){g.save();g.globalCompositeOperation='source-over';g.globalAlpha=1;wdWedge(g,P);g.clip();g.clearRect(P.x,P.y,P.w,Q.h);g.drawImage(c,P.x,P.y,P.w,Q.h);g.restore()}
-  if(!(time-(WD.pad??-9)<1.2)&&GT){WD.pad=time;const b=gtBoss();if(b){sparks(b.x,b.y+2,8);if(!GT.wdSaid){GT.wdSaid=1;texts.push({x:b.x,y:b.y-(b.bh||BH)-14,txt:'The stone holds under it',life:2.4,col:BONE,small:true})}}}}
 function wardenSlam(t){const R=WARDEN.rage;shake=Math.min(26,shake+18);sfx('thud');sfx('boom',50);flashes.push({x:t.x,y:t.y-4,r:110,c:[255,120,70],life:.4,max:.4,i:1});
   for(let i=0;i<16;i++)debris(t.x+rnd(-20,20),t.y-2,.8);for(let i=0;i<8;i++)puff(t.x+rnd(-40,40),t.y);
   for(const o of troopers){if(!o.alive||o===t||o.team===t.team)continue;const d=Math.hypot(o.x-t.x,(o.y-6-t.y)*1.4);if(d>R.r)continue;const k=1-d/R.r;
@@ -7987,7 +7976,7 @@ if(DBG.on||window.GS_TEST||/(^#|&)test\b/.test(location.hash))$('#gtDev').hidden
 $('#gtDevGo').addEventListener('click',()=>{initAudio();const b=$('#gtDevBuild').value,f=+$('#gtDevFloor').value;GT_DEV.group=$('#gtDevGroup').checked;GT_DEV.tpl=$('#gtDevTpl').value||null;GT_DEV.oath=$('#gtDevOath').value||null;GT_DEV.fight=$('#gtDevFight').value||null;const r=$('#gtDevRoom').value;if(r==='collect'){GT_DEV.fight='collect';gtStartTest(b,Math.max(2,f));GT_DEV.fight=null}else if(r)gtDevRoom(b,f,r);else gtStartTest(b,f)});
 /* the test panel's way into a room: a climb with some glass in its pocket and a gun or two in its history, and the road up from there */
 function gtDevRoom(build,floor,r){if(!GT_DEV.oath)GT_DEV.oath='pyre';gtStartTest(build,Math.min(floor,GT_STAGES-2));$('#gtIntro').hidden=true;S.phase='over';GT.glass=30;GT.hue={ruby:1,cobalt:1};GT.heap={opal:30};GT.had={bolter:1,mine:1};GT.roster=troopers.filter(t=>t.team===GT.me).slice(0,3).map((t,i)=>({name:t.name,hp:[100,70,55][i]}));GT.fallen=[troopers.filter(t=>t.team===GT.me)[3].name];GT.fell=[{n:GT.fallen[0],f:1,id:'',st:''}];GT.kills=12;
-  const[k,who]=r.split(':');roomOpen(k,gtRoutes,who)}
+  const[k,...who]=r.split(':');roomOpen(k,gtRoutes,who.join(':'))}
 $('#gtDevGroup').addEventListener('change',e=>{GT_DEV.group=e.target.checked});
 function gtStartTest(build,floor){gtStart(true);GT.floor=floor||1;GT.plan=[gtRoute(1,'purge','doc'),gtRoute(2,'hunt','mod'),gtRoute(3,'tide','doc'),gtRoute(4,'purge','mod'),gtRoute(5,'boss',null)];const B=GT_BUILDS[build];
   if(B){GT.mods=JSON.parse(JSON.stringify(B.mods));for(const st of['mortar','frag','rail'])GT.mods[st]=GT.mods[st]||[];GT.docs=B.docs.slice();for(const id in B.inv)gtAdd(id,B.inv[id]);GT.build=build}
@@ -11665,7 +11654,7 @@ const FOES=[
   {id:'prior',was:'For most of them it was a sentence, or a debt. He asked.',is:'Leads the Hunt.',does:'Fires a Lancet, and puts up a wall between you and him when you get close. While he lives, more of them climb up every second turn.',beat:'Go straight for him. The floor ends when he dies.',gun:['cannon',{a:.1}]},
   {id:'tessera',was:'Carried glass from the workshops to the churches, one pane at a time. This one never got there.',name:'Tessera',where:'Floors 2 and 3',is:'Wears one shard of coloured glass.',does:'Shoots from its open hand. While the shard is whole, hits barely scratch it.',beat:'Break the shard with the Feat of its colour. Blue is a Long shot, green is a shell from straight above, purple is somebody thrown into it, red is melee and gold is an Amen shell.',pose:{m:'cobalt'}},
   {id:'mosaic',was:'Carried a whole window through the streets, for the people who were too ill to come and see it.',name:'The Mosaic',where:'Floor 4',is:'A rose window that walks.',does:'Shoots from its open hand, and it\u2019s very hard to move. While any glass is left in its chest, hits barely mark it.',beat:'Each pane breaks only to the Feat of its colour. Once the window is empty it can be hurt like anyone else. Down it and every starter takes one more mod.',pose:{m:'cobalt,gold,violet,ruby'}},
-  {id:'warden',was:'Rang the city up in the morning and home again at night.',is:'Waits on the last floor.',does:'Walks at you, then fires its rotary gun or a volley of rockets. A red circle shows where the Toll lands after your next turn.',beat:'Shoot off both rocket pods and the rotary, and the stone under it can be dug again. After that it leaps, so keep moving. Drown it and it climbs back out once, on half its health and quicker.'}];
+  {id:'warden',was:'Rang the city up in the morning and home again at night.',is:'Waits on the last floor.',does:'Walks at you, then fires its rotary gun or a volley of rockets. A red circle shows where the Toll lands after your next turn.',beat:'Shoot off both rocket pods and the rotary. After that it leaps, so keep moving. Drown it and it climbs back out once, on half its health and quicker.'}];
 const foeName=id=>(GT_FOES[id]||FOES.find(f=>f.id===id)||{}).name||id;
 // which fights it turns up in, straight from the floor lists
 function foeWhere(id){const Q=FOES.find(f=>f.id===id);if(Q&&Q.where)return Q.where;const out=[];for(const k of['purge','hunt','tide','boss']){const F=GT_FIGHTS[k];if(!F)continue;let on=!!(F.waves&&F.waves.foes.flat().includes(id));for(let s=1;s<=GT_STAGES;s++)on=on||F.foes(s).includes(id);if(on)out.push(k==='boss'?'the last floor':F.name)}const s=out.join(', ');return s&&s[0].toUpperCase()+s.slice(1)}
@@ -14490,7 +14479,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=241;// bump on every release that changes the sim
+const GV=242;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -15615,10 +15604,10 @@ function roomScene(k,st){const wrap=glzEl('div','rpic'),cv=document.createElemen
 
 /* ---- inside ---- */
 function roomOpen(k,then,who){glzShardUrl();const P=$('#gtPick'),L=$('#gtPickL'),st={},sc=roomScene(k,st),box=glzEl('div','rmB'),go=glzEl('button','go','Back up');go.type='button';
-  if(k==='odd')st.who=who||gtRoll(oddList(),1)[0]||'priest';$('#gtPickH').textContent=ROOMS[k].n;$('#gtPickTxt').hidden=true;P.classList.remove('crate');box.append(sc.el);
-  const leave=()=>{P.classList.remove('rm');P.hidden=true;then()};go.addEventListener('click',leave);
+  if(k==='odd'){const[a,b]=(who||gtRoll(oddList(),1)[0]||'priest').split(':');st.who=a;st.again=!!b}$('#gtPickH').textContent=ROOMS[k].n;$('#gtPickTxt').hidden=true;P.classList.remove('crate');box.append(sc.el);
+  const leave=()=>{P.classList.remove('rm');P.hidden=true;if(st.free){st.free=0;GT.door='';gtL().went='';roomFork(then)}else then()};/* somebody who only talked to you hasn't cost you a door */
   const no=b=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('clink')};
-  ROOM_IN[k](box,sc,st,no,go,leave);L.replaceChildren(box,go);P.hidden=false;flowScreen(1);P.classList.add('rm');sc.go();if(!coarse){const f=box.querySelector('button:not(:disabled)')||go;f.focus({preventScroll:true})}}
+  ROOM_IN[k](box,sc,st,no,go,leave);go.addEventListener('click',leave);L.replaceChildren(box,go);P.hidden=false;flowScreen(1);P.classList.add('rm');sc.go();if(!coarse){const f=box.querySelector('button:not(:disabled)')||go;f.focus({preventScroll:true})}}
 const roomSquad=(sel,pick,sub)=>{const row=glzEl('div','gsq');row.replaceChildren(...GT.roster.map(r=>{const b=glzEl('button','gsqb none'+(sel===r.name?' rsel':''));b.type='button';const d=glzEl('span');d.append(glzEl('b','',r.name),glzEl('small','',sub(r)));b.append(glzEl('i'),d);b.addEventListener('click',()=>pick(r,b));return b}));return row};
 const ROOM_IN={
   altar:(box,sc,st,no,go)=>{const P=$('#gtPick');const C=ROOMW.altar;st.left=C.cards;const cost=()=>C.hp[Math.min(C.cards-st.left,C.hp.length-1)];let fresh=-1;let who=GT.roster.slice().sort((a,b)=>b.hp-a.hp)[0].name;const cards=glzEl('div','rcards'),sq=glzEl('div');const got=[];
@@ -15692,34 +15681,37 @@ function roomGift(then,head='And for your trouble',txt='Take one.'){const pick=[
 // BEGIN V2:odd
 /* ==== SOMEBODY ==== (30 Dec, Jarred: "I would also love to meet creepier weirdos along the route. The Glazier is just one guy... They don't all have to be good, either. Maybe that can
    partly be what question mark doors are?")
-   A door on the map with a question mark on it. Whoever's in there is there because of something you did, and there's one a climb at most. Each has something kind to offer, something
-   that could go either way, and something you'll be sorry for, and each remembers you between climbs (rec.odd in the browser, beside the run record).
-     The Priest     once you've cleared a Nave. Kneel: everybody heals. Carry his candle: the next floor is in the dark, and clearing it pays a Relic. Rob the plate: glass, and an omen
+   A door on the map with a question mark on it. Whoever's in there is there because of something you did, and there's one a climb at most. They remember you
+   between climbs (rec.odd in the browser, beside the run record), and they don't all want the same thing of you (Jarred: "I don't want each to be the same kind of engagement. Some should be
+   transactional, some should be just a meeting to begin with, some could be purely asking for something, some might be a fork in the road"). ODD.*.kind(r):
+     meet    they talk, a line at a time, and that's all. It costs you nothing: the two doors are there again after, with another room behind theirs
+     ask     they want something. They don't say what it's worth to you
+     trade   prices on the table
+   A fork in the road is waiting on Jarred's drafts (claude/strangers.md in the Project).
+     The Priest     once you've cleared a Nave. The first time you only meet him. On later climbs, kneel: everybody heals. Carry his candle: the next floor is in the dark, and clearing it pays a Relic. Rob the plate: glass, and an omen
      The Maskmaker  once somebody's died, or you've downed ODDW.mask.kills. Sit for him: a mask, and the Risen can't see its wearer until your second turn of every floor. It costs them
                     health. Smash one: glass, and more Delvers on the next floor. He won't do you a mask after that until you've been back once
-     The Borrower   once you've ODDW.lend.least glass. Lend him half: he brings back double, after your next floor or at the start of another climb. He always pays. Turn out his
-                    pockets: a little glass now, and he won't come near you again
+     The Borrower   once you've ODDW.lend.least glass. He asks for half, and nothing's promised. He always brings back double, after your next floor or at the start of another climb
    EVERY WORD THEY SAY IS A FIRST DRAFT FOR JARRED TO REWRITE (ODD.*.say and opts). The figures are drawn here in the same lit pixels as the rooms; ChatGPT may draw them properly some day.
      GT.odd        who you've met this climb      GT.knell      'candle' for the Priest's errand (omens.js)
      GT.mask       the name of whoever wears one   GT.grudge     Delvers owed to you by the Maskmaker      GT.lent {n, at} what the Borrower has of yours
    Everything here is between floors, but for the mask (gtTurn) and the grudge (gtSetup). EVERY NUMBER IS IN ODDW. #odd in the address, or the test panel, brings them out. */
-var ODDW={w:3,priest:{heal:25,plate:10},mask:{kills:10,cost:30,smash:8,grudge:2},lend:{least:6,back:2,soon:.6,pockets:5}};
+var ODDW={w:3,priest:{heal:25,plate:10},mask:{kills:10,cost:30,smash:8,grudge:2},lend:{least:6,back:2,soon:.6}};
 const oddRec=k=>{const o=relRec().odd||{};return o[k]||{}},oddSave=(k,v)=>{if(GT.test)return;const o=relRec();o.odd=o.odd||{};o.odd[k]=Object.assign({n:0},o.odd[k],v);relSave(o)};
 const oddAhead=st=>st+1<GT_STAGES&&!GT.knell;// a floor to come that can carry an omen
 const ODD={
   priest:{n:'The Priest',glow:'#ffb43a',ok:()=>(GT.plan||[]).slice(0,GT.floor).some(r=>r&&r.tpl==='nave'),
-    say:r=>r.mean?'I counted the plate.':r.n?'You came back. They usually do.':'You\u2019re early. We don\u2019t start until everybody\u2019s dead.',
+    kind:r=>r.n?'trade':'meet',say:r=>r.mean?'I counted the plate.':r.n?'You came back. They usually do.':['You\u2019re early. We don\u2019t start until everybody\u2019s dead.','Sit anywhere. They won\u2019t mind.','No? Next time, then.'],
     opts:r=>[{n:'Kneel',s:()=>`Everybody heals ${r.mean?10:ODDW.priest.heal}, even past full`,go:()=>{for(const q of GT.roster)q.hp=Math.min(Math.max(q.hp,150),q.hp+(r.mean?10:ODDW.priest.heal));return'There. That should keep you.'}},
       {n:'Carry his candle',s:'The next floor is in the dark. Clear it for a Relic',if:()=>oddAhead(GT.floor),go:()=>{GT.knell='candle';return'Don\u2019t let it go out.'}},
       {n:'Rob the plate',s:()=>`${ODDW.priest.plate} glass. The next floor has an omen, and pays nothing for it`,mean:1,if:()=>oddAhead(GT.floor),go:()=>{oddGlass(ODDW.priest.plate);GT.knell=1;return'He watches you do it.'}}]},
   mask:{n:'The Maskmaker',glow:'#d8d2c4',ok:()=>(GT.fell||[]).length>0||GT.kills>=ODDW.mask.kills,
-    say:r=>r.mean?'That one was somebody\u2019s.':r.n?'I\u2019ve had yours ready since last time.':'Hold still. I can do it from memory, but it\u2019s better from life.',
+    kind:()=>'trade',say:r=>r.mean?'That one was somebody\u2019s.':r.n?'I\u2019ve had yours ready since last time.':'Hold still. I can do it from memory, but it\u2019s better from life.',
     opts:r=>[{n:'Sit for him',s:()=>`One of you wears it. The Risen can\u2019t see them until your second turn, every floor. Costs them ${ODDW.mask.cost} health`,who:1,if:()=>!r.mean&&!GT.mask&&GT.roster.some(q=>q.hp>ODDW.mask.cost),can:q=>q.hp>ODDW.mask.cost,go:q=>{q.hp-=ODDW.mask.cost;GT.mask=q.name;return`There you are, ${q.name}. Just like the others.`}},
       {n:'Smash one',s:()=>`${ODDW.mask.smash} glass. ${ODDW.mask.grudge} more Delvers on the next floor`,mean:1,if:()=>GT.floor+1<GT_STAGES,go:()=>{oddGlass(ODDW.mask.smash);GT.grudge=(GT.grudge||0)+ODDW.mask.grudge;return'He starts sweeping it up.'}}]},
-  lend:{n:'The Borrower',glow:'#9fe0c8',ok:()=>!oddRec('lend').mean&&!GT.lent&&(GT.glass||0)>=ODDW.lend.least,
-    say:r=>r.n?'I never forget a debt. Whose was it, though?':'You couldn\u2019t see your way to lending me a bit of glass?',
-    opts:()=>[{n:'Lend him half',s:()=>`He takes ${oddHalf()}. He says he\u2019ll bring back ${oddHalf()*ODDW.lend.back}`,go:()=>{const n=oddHalf();glzSpend(n);GT.lent={n:n*ODDW.lend.back,at:GT.floor};oddSave('lend',{owed:(oddRec('lend').owed||0)+n*ODDW.lend.back});return'You won\u2019t regret it. I might.'}},
-      {n:'Turn out his pockets',s:()=>`${ODDW.lend.pockets} glass, and he won\u2019t come near you again`,mean:1,go:()=>{oddGlass(ODDW.lend.pockets);return'Well. That\u2019s fair enough.'}}]}};
+  lend:{n:'The Borrower',glow:'#9fe0c8',ok:()=>!GT.lent&&(GT.glass||0)>=ODDW.lend.least,
+    kind:()=>'ask',say:r=>r.n?'I never forget a debt. Whose was it, though?':'You couldn\u2019t see your way to lending me a bit of glass?',
+    opts:()=>[{n:'Give him half',s:()=>`That\u2019s ${oddHalf()} glass. He says you\u2019ll get it back`,go:()=>{const n=oddHalf();glzSpend(n);GT.lent={n:n*ODDW.lend.back,at:GT.floor};oddSave('lend',{owed:(oddRec('lend').owed||0)+n*ODDW.lend.back});return'You won\u2019t regret it. I might.'}}]}};
 const oddHalf=()=>Math.max(1,Math.floor((GT.glass||0)/2));
 function oddGlass(n){GT.glass=(GT.glass||0)+n;const H=GT.heap||(GT.heap={});H.opal=(H.opal||0)+n;pnClink()}
 const oddAll=/(^#|&)odd\b/.test(location.hash);
@@ -15730,11 +15722,13 @@ ROOMW.odd={w:ODDW.w};ROOMS.odd={n:'Somebody',sub:'There\u2019s a light on, and i
 function oddOwed(){const L=GT.lent,o=oddRec('lend');if(L){if(GT.floor<=L.at||Math.random()>=ODDW.lend.soon&&GT.floor<GT_STAGES-1)return'';GT.lent=null;oddSave('lend',{owed:Math.max(0,(o.owed||0)-L.n)});oddGlass(L.n);return`Somebody\u2019s left ${L.n} glass on the step. `}
   if(!GT.owedAt&&o.owed>0&&GT.floor===1){GT.owedAt=1;const n=o.owed;oddSave('lend',{owed:0});oddGlass(n);return`Somebody\u2019s left ${n} glass on the step, from last time. `}return''}
 /* ---- inside ---- */
-ROOM_IN.odd=(box,sc,st,no,go)=>{const k=st.who,O=ODD[k],r=oddRec(k),cards=glzEl('div','rcards'),sq=glzEl('div');let done='',ask=null;GT.odd=k;gtL().odd=k;$('#gtPickH').textContent=O.n;oddSave(k,{n:(r.n||0)+1,mean:k==='lend'?r.mean:0});const L=O.opts(r).filter(o=>!o.if||o.if()).map(o=>Object.assign(o,{s:roomTxt(o.s)}));cards.classList.toggle('two',L.length===2);
+ROOM_IN.odd=(box,sc,st,no,go,leave)=>{const k=st.who,O=ODD[k],r=st.again?Object.assign({},oddRec(k),{n:1}):oddRec(k),cards=glzEl('div','rcards'),sq=glzEl('div'),kind=O.kind(r),lines=[].concat(O.say(r));let done='',ask=null;GT.odd=k;gtL().odd=k;$('#gtPickH').textContent=O.n;oddSave(k,{n:(r.n||0)+1,mean:0});
+  if(kind==='meet'){let i=0;const next=()=>{sc.talk(lines[i]);go.textContent=i<lines.length-1?'Go on':'Back up'};go.addEventListener('click',e=>{if(i<lines.length-1){e.stopImmediatePropagation();i++;sfx('clink');next()}},true);st.free=1;next();return}
+  const L=O.opts(r).filter(o=>!o.if||o.if()).map(o=>Object.assign(o,{s:roomTxt(o.s)}));cards.classList.toggle('two',L.length===2);cards.classList.toggle('one',L.length===1);
   const take=(o,q)=>{const t=o.go(q);done=o.n;ask=null;if(o.mean){oddSave(k,{mean:1});st.mean=1;sfx('clink')}else sfx('relbell');st.done=1;sc.talk(t);GT.picks.push(O.n+': '+o.n.toLowerCase());draw();sc.draw()};
   const draw=()=>{cards.replaceChildren(...L.map(o=>{const b=glzEl('button','rcard'+(o.mean?' wr':'')+(done===o.n?' up':'')),d=glzEl('span');b.type='button';d.append(glzEl('b','',o.n),glzEl('small','',o.s));b.append(d);b.disabled=!!done;b.addEventListener('click',()=>{if(done)return;if(o.who){ask=ask===o?null:o;draw();return}take(o)});return b}));
-    sq.replaceChildren(...(ask?[glzEl('small','rhint','Who sits for him?'),roomSquad('',(q,b)=>{if(ask.can&&!ask.can(q)){no(b);sc.talk(q.name+' can\u2019t spare it.');return}take(ask,q)},q=>q.hp+' health')]:[]));go.textContent=done?'Back up':'Leave'};
-  box.append(cards,sq);sc.talk(O.say(r));draw()};
+    sq.replaceChildren(...(ask?[glzEl('small','rhint','Who sits for him?'),roomSquad('',(q,b)=>{if(ask.can&&!ask.can(q)){no(b);sc.talk(q.name+' can\u2019t spare it.');return}take(ask,q)},q=>q.hp+' health')]:[]));go.textContent=done?'Back up':kind==='ask'?'No':'Leave'};
+  box.append(cards,sq);sc.talk(lines[0]);draw()};
 /* ---- in the fight ---- */
 function oddTurn(){if(GT.mask&&GT.myTurns===1){const t=troopers.find(o=>o.team===GT.me&&o.alive&&o.name===GT.mask);if(t){t.gh=1;texts.push({x:t.x,y:t.y-58,txt:'They don\u2019t see a face',life:2.2,col:'#e6e2d6',small:true})}}}
 function oddGrudge(L){if(!GT.grudge||!['purge','hunt','tide'].includes(L.type))return;for(let i=0;i<GT.grudge;i++)gtMakeFoe('peon',true);GT.grudge=0}
@@ -15955,7 +15949,7 @@ if(typeof TALEND!=='undefined'&&TALEND.road)TALEND.road.rivals='Rivals';
      t.thief     a Delver here for the glass. t.load its basket, t.lug how many rushes it's had it, t.hx, t.hy the hole it came out of
    Hooks in index.html: gtSetup (clSetup), gtMakeFoe and gtShimmer (clSpot: where they come up), gtPrey (clGoal), gtRushStart and gtRush (clAfter, once they've all moved), gtTurn (clWave),
    shove and killTrooper (clDrop), runDrown, winCheck and gtWon (clDone), gtOver (clPay), simStep (clTick), the crates' drawing and lights. EVERY NUMBER IS IN CLW. */
-var CLW={heaps:6,worth:4,send:[3,0,2,1,2],lug:2,near:[.9,2],drop:170,idle:4,last:10,gap:84,p:.5};
+var CLW={heaps:6,worth:4,send:[3,2,2,3],lug:2,near:[.9,2],drop:170,idle:2,last:16,gap:84,p:.5};
 GT_FIGHTS.collect={type:'collect',name:'The Collection',foes:()=>Array(CLW.send[0]).fill('peon'),sub:'The Collection. They\u2019re here for the glass',
   how:['Delvers have come for the glass. Stop them, and keep whatever\u2019s left.',CLW.heaps+' baskets, '+CLW.worth+' glass in each. They don\u2019t fight back.']};
 WAY.FIGHT.collect=[196,150,60];GT_RNAME.collect='The Collection';if(typeof TALEND!=='undefined'&&TALEND.road)TALEND.road.collect='the Collection';
@@ -15976,11 +15970,15 @@ function clWave(){const n=CLW.send[GT.myTurns-1]||0;if(GT.myTurns<2||!n||!clLoos
 /* ---- what they're after ---- the nearest basket nobody else has spoken for, or home with the one they've got */
 function clGoal(p){if(p.load)return{x:p.hx??p.x,y:p.hy??p.y,alive:true,hp:1};const L=clLoose();if(p.want&&L.includes(p.want))return p.want;const said=troopers.filter(t=>t!==p&&t.alive&&t.hp>0&&t.thief&&!t.load&&t.want).map(t=>t.want),d=h=>Math.abs(h.x-p.x)+1.3*Math.abs(h.y-p.y),free=L.filter(h=>!said.includes(h)),b=(free.length?free:L).sort((a,b)=>d(a)-d(b))[0]||null;p.want=b;return b}
 // once they've all moved
-function clAfter(){for(const p of troopers){if(!p.thief||!p.alive||p.hp<=0||p.gin<1||p.gtNew===S.turnN)continue;if(GT.myTurns>=CLW.last){clGone(p);continue}/* one that's got itself stuck can't keep you here all night */if(p.air||p.wet)continue;
+function clAfter(){for(const p of troopers){if(!p.thief||!p.alive||p.hp<=0||p.gin<1||p.gtNew===S.turnN)continue;if(GT.myTurns>=CLW.last){clGone(p);continue}/* one that's got itself stuck can't keep you here all night */if(p.air||p.wet){if((p.idle=(p.idle||0)+1)>=CLW.idle)clBurrow(p);continue}
     if(p.load){if(++p.lug>=CLW.lug)clGone(p);continue}
     const h=clLoose().filter(h=>Math.abs(h.x-p.x)<30&&Math.abs(h.y-p.y)<26).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
     if(h){h.by=p;h.alive=false;p.load=h;p.lug=0;p.idle=0;texts.push({x:p.x,y:p.y-54,txt:'Got one',life:1.6,col:'#ffd98a',small:true});pnClink()}
-    else if((p.idle=(p.idle||0)+1)>=CLW.idle||!clLoose().length)clGone(p)}}
+    else if(!clLoose().length)clGone(p);else if((p.idle=(p.idle||0)+1)>=CLW.idle)clBurrow(p)}}
+/* (30 Dec, Jarred: "if you do nothing in collection, you should end up with nothing") one that can't get to a basket doesn't give up on it. It digs down, and comes up beside one */
+function clBurrow(p){const L=clLoose().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)),said=troopers.filter(t=>t!==p&&t.alive&&t.thief&&!t.load).map(t=>t.want),h=L.find(h=>!said.includes(h))||L[0];if(!h){if(p.load)return;clGone(p);return}
+  let at=[h.x,h.y];for(const d of[20,-20,26,-26,14,-14,8,-8]){let y=Math.round(h.y)-10;while(y<h.y+12&&!(isSolid(h.x+d,y+1)&&!isSolid(h.x+d,y)))y++;if(y<h.y+12&&bodyClear(h.x+d,y)){at=[h.x+d,y];break}}
+  risenGhost(p,true);for(let i=0;i<10;i++)debris(p.x,p.y-4,.8);risenSfx('splinter');Object.assign(p,{x:at[0],y:at[1],vx:0,vy:0,air:false,wet:false,skid:false,knocked:false,idle:0,want:h,hx:at[0],hy:at[1]});for(let i=0;i<10;i++)debris(p.x,p.y-4,.8);texts.push({x:p.x,y:p.y-54,txt:'Dug its way round',life:1.8,col:'#ffd98a',small:true})}
 // down it goes, with or without
 function clGone(p){const h=p.load;risenGhost(p,true);for(let i=0;i<16;i++)debris(p.x,p.y-4,.8);risenSfx('splinter');p.load=null;p.alive=false;p.hp=0;p.kc=1;p.moving=false;if(!h)return;h.gone=1;h.by=null;GT.took=(GT.took||0)+1;
   texts.push({x:p.x,y:p.y-50,txt:'Gone, with '+CLW.worth+' glass',life:2.4,col:'#ff786a',small:true});sfx('gloomp')}

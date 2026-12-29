@@ -39,12 +39,15 @@ for w, h, ph in ((1366, 768, False), (390, 844, True)):
         # ---- somebody
         r = js("RUN({glass:0});GT.kills=0;const L=()=>oddList().join();const O=[L()];GT.plan[0].tpl='nave';O.push(L());GT.kills=10;O.push(L());GT.glass=6;O.push(L());GT.odd='mask';O.push(L());return O")
         say(r == ['', 'priest', 'priest,mask', 'priest,mask,lend', ''], t + 'who turns up depends on what you did, and only one a climb', r)
-        for k in ('priest', 'mask', 'lend'):
-            g.ev(f"RUN({{glass:14}});GT.kills=20;window.DONE=0;roomOpen('odd',()=>{{window.DONE=1}},'{k}')"); shot('odd_' + k)
-            r = js("const h=$('#gtPickH').textContent,n=CARDS().length;CARDS()[0].click();const w=document.querySelector('.gsqb');if(w)w.click();return [h,n,GT.roster.map(q=>q.hp),GT.mask||'',GT.lent||0,GT.glass,(relRec().odd||{})[GT.odd].n,CARDS().every(b=>b.disabled),CARDS().every(b=>b.getBoundingClientRect().right<=innerWidth)]")
-            W = {'priest': ['The Priest', 3, [105, 85], '', 0, 14, 1, True, True], 'mask': ['The Maskmaker', 2, [50, 60], 'Corvin', 0, 14, 1, True, True], 'lend': ['The Borrower', 2, [80, 60], '', {'n': 14, 'at': 1}, 7, 1, True, True]}[k]
+        r = js("RUN({glass:14});GT.plan[0].tpl='nave';GT.plan[0].room='odd';GT.door='odd';window.DONE=0;roomOpen('odd',()=>{window.DONE=1},'priest');const go=()=>document.querySelector('#gtPickL>button.go'),say=()=>document.querySelector('.gsay').textContent,O=[CARDS().length,say()];go().click();O.push(say());go().click();O.push(go().textContent);go().click();const d=[...document.querySelectorAll('.rdoor b')].map(b=>b.textContent);return O.concat(window.DONE,d.length,d[0],d[1]!=='Somebody',GT.door)")
+        say(r[0] == 0 and r[1] != r[2] and r[3:] == ['Back up', 0, 2, 'The Glazier', True, ''], t + 'the first time, the Priest only talks, and both doors are still there after', r)
+        for k in ('priest', 'priest:1', 'mask', 'lend'):
+            g.ev(f"RUN({{glass:14}});GT.kills=20;window.DONE=0;roomOpen('odd',()=>{{window.DONE=1}},'{k}')"); shot('odd_' + k.replace(':', ''))
+            if k == 'priest': continue
+            r = js("const h=$('#gtPickH').textContent,n=CARDS().length,g0=document.querySelector('#gtPickL>button.go').textContent;CARDS()[0].click();const w=document.querySelector('.gsqb');if(w)w.click();return [h,n,g0,GT.roster.map(q=>q.hp),GT.mask||'',GT.lent||0,GT.glass,CARDS().every(b=>b.disabled),CARDS().every(b=>b.getBoundingClientRect().right<=innerWidth)]")
+            W = {'priest:1': ['The Priest', 3, 'Leave', [105, 85], '', 0, 14, True, True], 'mask': ['The Maskmaker', 2, 'Leave', [50, 60], 'Corvin', 0, 14, True, True], 'lend': ['The Borrower', 1, 'No', [80, 60], '', {'n': 14, 'at': 1}, 7, True, True]}[k]
             say(r == W, t + W[0] + ': takes the first offer', r)
-        r = js("RUN({glass:14});GT.kills=20;roomOpen('odd',()=>{},'priest');CARDS()[1].click();const a=GT.knell;$('#gtPick').hidden=true;const q=gtRoute(2,'purge','mod');omenRoll(q,2);return [a,q.omen,q.candle,/Relic/.test(q.how.join())]")
+        r = js("RUN({glass:14});GT.kills=20;roomOpen('odd',()=>{},'priest:1');CARDS()[1].click();const a=GT.knell;$('#gtPick').hidden=true;const q=gtRoute(2,'purge','mod');omenRoll(q,2);return [a,q.omen,q.candle,/Relic/.test(q.how.join())]")
         say(r == ['candle', 'dark', 1, True], t + 'the candle: the next floor is dark, and the Priest pays for it', r)
         r = js("RUN({glass:14});GT.kills=20;roomOpen('odd',()=>{},'mask');CARDS()[1].click();$('#gtPick').hidden=true;const a=[GT.glass,GT.grudge];GT.floor=2;GT.plan[1]=gtRoute(2,'purge','mod');const n0=GT.plan[1].foes.length;gtFloor();const n=troopers.filter(t=>t.team===GT.foe).length+GT.pend.length;RUN({});GT.kills=20;roomOpen('odd',()=>{},'mask');return a.concat(n-n0>=2,GT.grudge||0,CARDS().map(b=>b.textContent.slice(0,5)).join())")
         say(r[:3] == [22, 2, True], t + 'smash a mask: glass, and two more Delvers waiting', r)
@@ -59,6 +62,10 @@ for w, h, ph in ((1366, 768, False), (390, 844, True)):
         r = js(COL + "const T=troopers.filter(t=>t.thief),[a,b,c]=T,H=GT.hoard,O=[];const give=(p,h)=>{h.by=p;h.alive=false;p.load=h;p.lug=0};give(a,H[0]);give(b,H[1]);give(c,H[2]);S.active=troopers.find(t=>t.team===GT.me);shove(a,300,-100);O.push(!a.load&&!H[0].by&&!H[0].gone);b.hp=0;killTrooper(b);O.push(!H[1].by&&!H[1].gone);runDrown(c);O.push(!!H[2].gone);for(let k=0;k<200;k++)clTick(1/60);O.push(H.slice(0,2).every(h=>h.gone||isSolid(h.x,h.y+1)));return O")
         say(r == [True, True, True, True], t + 'throw one or kill one and it drops the basket. Drown one and the water has it', r)
         r = js(COL + "const me=troopers.filter(t=>t.team===GT.me);S.ctl[GT.me]='h';let k=0;while(S.phase!=='over'&&k++<90000){if(S.phase==='aim'&&S.team===GT.me){S.phase='end';S.wait=0}simStep([0,0,0,0,[]])}return [S.phase,GT.kept,GT.glass,me.every(t=>t.alive),GT.myTurns<=CLW.last+1]")
-        say(r[0] == 'over' and r[1][0] < r[1][1] and r[2] == r[1][0] * 4 and r[4], t + 'do nothing and it still ends. You are paid for what is left', r)
+        say(r[0] == 'over' and r[1][0] == 0 and r[2] == 0 and r[4], t + 'do nothing and you keep nothing', r)
+        r = js(COL + "S.ctl[GT.me]='h';let k=0;while(S.phase!=='over'&&k++<90000){if(S.phase==='aim'&&S.team===GT.me){const L=troopers.filter(t=>t.thief&&t.alive&&t.gin>=1).sort((a,b)=>(b.load?1:0)-(a.load?1:0));if(L[0]){L[0].hp=0;killTrooper(L[0])}S.phase='end';S.wait=0}simStep([0,0,0,0,[]])}return [S.phase,GT.kept,GT.glass]")
+        say(r[0] == 'over' and r[1][0] >= 2 and r[2] == r[1][0] * 4, t + 'one kill a turn saves some, and you are paid 4 for each', r)
+        r = js(COL + "const p=troopers.find(t=>t.thief),h=clLoose()[0];p.x=40;p.y=200;p.air=true;for(let k=0;k<CLW.idle;k++){p.gtNew=0;clAfter()}return [p.alive,Math.min(...clLoose().map(h=>Math.hypot(h.x-p.x,h.y-p.y)))<34,p.air]")
+        say(r == [True, True, False], t + 'one that is stuck digs its way round to a basket', r)
         say(not g.err, t + 'no errors', g.err[:4])
 print('all good' if not bad else f'{bad} BAD'); sys.exit(bad > 0)

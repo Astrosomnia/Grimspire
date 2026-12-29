@@ -1,33 +1,36 @@
 /* ==== SOMEBODY ==== (30 Dec, Jarred: "I would also love to meet creepier weirdos along the route. The Glazier is just one guy... They don't all have to be good, either. Maybe that can
    partly be what question mark doors are?")
-   A door on the map with a question mark on it. Whoever's in there is there because of something you did, and there's one a climb at most. Each has something kind to offer, something
-   that could go either way, and something you'll be sorry for, and each remembers you between climbs (rec.odd in the browser, beside the run record).
-     The Priest     once you've cleared a Nave. Kneel: everybody heals. Carry his candle: the next floor is in the dark, and clearing it pays a Relic. Rob the plate: glass, and an omen
+   A door on the map with a question mark on it. Whoever's in there is there because of something you did, and there's one a climb at most. They remember you
+   between climbs (rec.odd in the browser, beside the run record), and they don't all want the same thing of you (Jarred: "I don't want each to be the same kind of engagement. Some should be
+   transactional, some should be just a meeting to begin with, some could be purely asking for something, some might be a fork in the road"). ODD.*.kind(r):
+     meet    they talk, a line at a time, and that's all. It costs you nothing: the two doors are there again after, with another room behind theirs
+     ask     they want something. They don't say what it's worth to you
+     trade   prices on the table
+   A fork in the road is waiting on Jarred's drafts (claude/strangers.md in the Project).
+     The Priest     once you've cleared a Nave. The first time you only meet him. On later climbs, kneel: everybody heals. Carry his candle: the next floor is in the dark, and clearing it pays a Relic. Rob the plate: glass, and an omen
      The Maskmaker  once somebody's died, or you've downed ODDW.mask.kills. Sit for him: a mask, and the Risen can't see its wearer until your second turn of every floor. It costs them
                     health. Smash one: glass, and more Delvers on the next floor. He won't do you a mask after that until you've been back once
-     The Borrower   once you've ODDW.lend.least glass. Lend him half: he brings back double, after your next floor or at the start of another climb. He always pays. Turn out his
-                    pockets: a little glass now, and he won't come near you again
+     The Borrower   once you've ODDW.lend.least glass. He asks for half, and nothing's promised. He always brings back double, after your next floor or at the start of another climb
    EVERY WORD THEY SAY IS A FIRST DRAFT FOR JARRED TO REWRITE (ODD.*.say and opts). The figures are drawn here in the same lit pixels as the rooms; ChatGPT may draw them properly some day.
      GT.odd        who you've met this climb      GT.knell      'candle' for the Priest's errand (omens.js)
      GT.mask       the name of whoever wears one   GT.grudge     Delvers owed to you by the Maskmaker      GT.lent {n, at} what the Borrower has of yours
    Everything here is between floors, but for the mask (gtTurn) and the grudge (gtSetup). EVERY NUMBER IS IN ODDW. #odd in the address, or the test panel, brings them out. */
-var ODDW={w:3,priest:{heal:25,plate:10},mask:{kills:10,cost:30,smash:8,grudge:2},lend:{least:6,back:2,soon:.6,pockets:5}};
+var ODDW={w:3,priest:{heal:25,plate:10},mask:{kills:10,cost:30,smash:8,grudge:2},lend:{least:6,back:2,soon:.6}};
 const oddRec=k=>{const o=relRec().odd||{};return o[k]||{}},oddSave=(k,v)=>{if(GT.test)return;const o=relRec();o.odd=o.odd||{};o.odd[k]=Object.assign({n:0},o.odd[k],v);relSave(o)};
 const oddAhead=st=>st+1<GT_STAGES&&!GT.knell;// a floor to come that can carry an omen
 const ODD={
   priest:{n:'The Priest',glow:'#ffb43a',ok:()=>(GT.plan||[]).slice(0,GT.floor).some(r=>r&&r.tpl==='nave'),
-    say:r=>r.mean?'I counted the plate.':r.n?'You came back. They usually do.':'You\u2019re early. We don\u2019t start until everybody\u2019s dead.',
+    kind:r=>r.n?'trade':'meet',say:r=>r.mean?'I counted the plate.':r.n?'You came back. They usually do.':['You\u2019re early. We don\u2019t start until everybody\u2019s dead.','Sit anywhere. They won\u2019t mind.','No? Next time, then.'],
     opts:r=>[{n:'Kneel',s:()=>`Everybody heals ${r.mean?10:ODDW.priest.heal}, even past full`,go:()=>{for(const q of GT.roster)q.hp=Math.min(Math.max(q.hp,150),q.hp+(r.mean?10:ODDW.priest.heal));return'There. That should keep you.'}},
       {n:'Carry his candle',s:'The next floor is in the dark. Clear it for a Relic',if:()=>oddAhead(GT.floor),go:()=>{GT.knell='candle';return'Don\u2019t let it go out.'}},
       {n:'Rob the plate',s:()=>`${ODDW.priest.plate} glass. The next floor has an omen, and pays nothing for it`,mean:1,if:()=>oddAhead(GT.floor),go:()=>{oddGlass(ODDW.priest.plate);GT.knell=1;return'He watches you do it.'}}]},
   mask:{n:'The Maskmaker',glow:'#d8d2c4',ok:()=>(GT.fell||[]).length>0||GT.kills>=ODDW.mask.kills,
-    say:r=>r.mean?'That one was somebody\u2019s.':r.n?'I\u2019ve had yours ready since last time.':'Hold still. I can do it from memory, but it\u2019s better from life.',
+    kind:()=>'trade',say:r=>r.mean?'That one was somebody\u2019s.':r.n?'I\u2019ve had yours ready since last time.':'Hold still. I can do it from memory, but it\u2019s better from life.',
     opts:r=>[{n:'Sit for him',s:()=>`One of you wears it. The Risen can\u2019t see them until your second turn, every floor. Costs them ${ODDW.mask.cost} health`,who:1,if:()=>!r.mean&&!GT.mask&&GT.roster.some(q=>q.hp>ODDW.mask.cost),can:q=>q.hp>ODDW.mask.cost,go:q=>{q.hp-=ODDW.mask.cost;GT.mask=q.name;return`There you are, ${q.name}. Just like the others.`}},
       {n:'Smash one',s:()=>`${ODDW.mask.smash} glass. ${ODDW.mask.grudge} more Delvers on the next floor`,mean:1,if:()=>GT.floor+1<GT_STAGES,go:()=>{oddGlass(ODDW.mask.smash);GT.grudge=(GT.grudge||0)+ODDW.mask.grudge;return'He starts sweeping it up.'}}]},
-  lend:{n:'The Borrower',glow:'#9fe0c8',ok:()=>!oddRec('lend').mean&&!GT.lent&&(GT.glass||0)>=ODDW.lend.least,
-    say:r=>r.n?'I never forget a debt. Whose was it, though?':'You couldn\u2019t see your way to lending me a bit of glass?',
-    opts:()=>[{n:'Lend him half',s:()=>`He takes ${oddHalf()}. He says he\u2019ll bring back ${oddHalf()*ODDW.lend.back}`,go:()=>{const n=oddHalf();glzSpend(n);GT.lent={n:n*ODDW.lend.back,at:GT.floor};oddSave('lend',{owed:(oddRec('lend').owed||0)+n*ODDW.lend.back});return'You won\u2019t regret it. I might.'}},
-      {n:'Turn out his pockets',s:()=>`${ODDW.lend.pockets} glass, and he won\u2019t come near you again`,mean:1,go:()=>{oddGlass(ODDW.lend.pockets);return'Well. That\u2019s fair enough.'}}]}};
+  lend:{n:'The Borrower',glow:'#9fe0c8',ok:()=>!GT.lent&&(GT.glass||0)>=ODDW.lend.least,
+    kind:()=>'ask',say:r=>r.n?'I never forget a debt. Whose was it, though?':'You couldn\u2019t see your way to lending me a bit of glass?',
+    opts:()=>[{n:'Give him half',s:()=>`That\u2019s ${oddHalf()} glass. He says you\u2019ll get it back`,go:()=>{const n=oddHalf();glzSpend(n);GT.lent={n:n*ODDW.lend.back,at:GT.floor};oddSave('lend',{owed:(oddRec('lend').owed||0)+n*ODDW.lend.back});return'You won\u2019t regret it. I might.'}}]}};
 const oddHalf=()=>Math.max(1,Math.floor((GT.glass||0)/2));
 function oddGlass(n){GT.glass=(GT.glass||0)+n;const H=GT.heap||(GT.heap={});H.opal=(H.opal||0)+n;pnClink()}
 const oddAll=/(^#|&)odd\b/.test(location.hash);
@@ -38,11 +41,13 @@ ROOMW.odd={w:ODDW.w};ROOMS.odd={n:'Somebody',sub:'There\u2019s a light on, and i
 function oddOwed(){const L=GT.lent,o=oddRec('lend');if(L){if(GT.floor<=L.at||Math.random()>=ODDW.lend.soon&&GT.floor<GT_STAGES-1)return'';GT.lent=null;oddSave('lend',{owed:Math.max(0,(o.owed||0)-L.n)});oddGlass(L.n);return`Somebody\u2019s left ${L.n} glass on the step. `}
   if(!GT.owedAt&&o.owed>0&&GT.floor===1){GT.owedAt=1;const n=o.owed;oddSave('lend',{owed:0});oddGlass(n);return`Somebody\u2019s left ${n} glass on the step, from last time. `}return''}
 /* ---- inside ---- */
-ROOM_IN.odd=(box,sc,st,no,go)=>{const k=st.who,O=ODD[k],r=oddRec(k),cards=glzEl('div','rcards'),sq=glzEl('div');let done='',ask=null;GT.odd=k;gtL().odd=k;$('#gtPickH').textContent=O.n;oddSave(k,{n:(r.n||0)+1,mean:k==='lend'?r.mean:0});const L=O.opts(r).filter(o=>!o.if||o.if()).map(o=>Object.assign(o,{s:roomTxt(o.s)}));cards.classList.toggle('two',L.length===2);
+ROOM_IN.odd=(box,sc,st,no,go,leave)=>{const k=st.who,O=ODD[k],r=st.again?Object.assign({},oddRec(k),{n:1}):oddRec(k),cards=glzEl('div','rcards'),sq=glzEl('div'),kind=O.kind(r),lines=[].concat(O.say(r));let done='',ask=null;GT.odd=k;gtL().odd=k;$('#gtPickH').textContent=O.n;oddSave(k,{n:(r.n||0)+1,mean:0});
+  if(kind==='meet'){let i=0;const next=()=>{sc.talk(lines[i]);go.textContent=i<lines.length-1?'Go on':'Back up'};go.addEventListener('click',e=>{if(i<lines.length-1){e.stopImmediatePropagation();i++;sfx('clink');next()}},true);st.free=1;next();return}
+  const L=O.opts(r).filter(o=>!o.if||o.if()).map(o=>Object.assign(o,{s:roomTxt(o.s)}));cards.classList.toggle('two',L.length===2);cards.classList.toggle('one',L.length===1);
   const take=(o,q)=>{const t=o.go(q);done=o.n;ask=null;if(o.mean){oddSave(k,{mean:1});st.mean=1;sfx('clink')}else sfx('relbell');st.done=1;sc.talk(t);GT.picks.push(O.n+': '+o.n.toLowerCase());draw();sc.draw()};
   const draw=()=>{cards.replaceChildren(...L.map(o=>{const b=glzEl('button','rcard'+(o.mean?' wr':'')+(done===o.n?' up':'')),d=glzEl('span');b.type='button';d.append(glzEl('b','',o.n),glzEl('small','',o.s));b.append(d);b.disabled=!!done;b.addEventListener('click',()=>{if(done)return;if(o.who){ask=ask===o?null:o;draw();return}take(o)});return b}));
-    sq.replaceChildren(...(ask?[glzEl('small','rhint','Who sits for him?'),roomSquad('',(q,b)=>{if(ask.can&&!ask.can(q)){no(b);sc.talk(q.name+' can\u2019t spare it.');return}take(ask,q)},q=>q.hp+' health')]:[]));go.textContent=done?'Back up':'Leave'};
-  box.append(cards,sq);sc.talk(O.say(r));draw()};
+    sq.replaceChildren(...(ask?[glzEl('small','rhint','Who sits for him?'),roomSquad('',(q,b)=>{if(ask.can&&!ask.can(q)){no(b);sc.talk(q.name+' can\u2019t spare it.');return}take(ask,q)},q=>q.hp+' health')]:[]));go.textContent=done?'Back up':kind==='ask'?'No':'Leave'};
+  box.append(cards,sq);sc.talk(lines[0]);draw()};
 /* ---- in the fight ---- */
 function oddTurn(){if(GT.mask&&GT.myTurns===1){const t=troopers.find(o=>o.team===GT.me&&o.alive&&o.name===GT.mask);if(t){t.gh=1;texts.push({x:t.x,y:t.y-58,txt:'They don\u2019t see a face',life:2.2,col:'#e6e2d6',small:true})}}}
 function oddGrudge(L){if(!GT.grudge||!['purge','hunt','tide'].includes(L.type))return;for(let i=0;i<GT.grudge;i++)gtMakeFoe('peon',true);GT.grudge=0}

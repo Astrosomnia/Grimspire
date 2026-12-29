@@ -8,7 +8,7 @@
      t.thief     a Delver here for the glass. t.load its basket, t.lug how many rushes it's had it, t.hx, t.hy the hole it came out of
    Hooks in index.html: gtSetup (clSetup), gtMakeFoe and gtShimmer (clSpot: where they come up), gtPrey (clGoal), gtRushStart and gtRush (clAfter, once they've all moved), gtTurn (clWave),
    shove and killTrooper (clDrop), runDrown, winCheck and gtWon (clDone), gtOver (clPay), simStep (clTick), the crates' drawing and lights. EVERY NUMBER IS IN CLW. */
-var CLW={heaps:6,worth:4,send:[3,0,2,1,2],lug:2,near:[.9,2],drop:170,idle:4,last:10,gap:84,p:.5};
+var CLW={heaps:6,worth:4,send:[3,2,2,3],lug:2,near:[.9,2],drop:170,idle:2,last:16,gap:84,p:.5};
 GT_FIGHTS.collect={type:'collect',name:'The Collection',foes:()=>Array(CLW.send[0]).fill('peon'),sub:'The Collection. They\u2019re here for the glass',
   how:['Delvers have come for the glass. Stop them, and keep whatever\u2019s left.',CLW.heaps+' baskets, '+CLW.worth+' glass in each. They don\u2019t fight back.']};
 WAY.FIGHT.collect=[196,150,60];GT_RNAME.collect='The Collection';if(typeof TALEND!=='undefined'&&TALEND.road)TALEND.road.collect='the Collection';
@@ -29,11 +29,15 @@ function clWave(){const n=CLW.send[GT.myTurns-1]||0;if(GT.myTurns<2||!n||!clLoos
 /* ---- what they're after ---- the nearest basket nobody else has spoken for, or home with the one they've got */
 function clGoal(p){if(p.load)return{x:p.hx??p.x,y:p.hy??p.y,alive:true,hp:1};const L=clLoose();if(p.want&&L.includes(p.want))return p.want;const said=troopers.filter(t=>t!==p&&t.alive&&t.hp>0&&t.thief&&!t.load&&t.want).map(t=>t.want),d=h=>Math.abs(h.x-p.x)+1.3*Math.abs(h.y-p.y),free=L.filter(h=>!said.includes(h)),b=(free.length?free:L).sort((a,b)=>d(a)-d(b))[0]||null;p.want=b;return b}
 // once they've all moved
-function clAfter(){for(const p of troopers){if(!p.thief||!p.alive||p.hp<=0||p.gin<1||p.gtNew===S.turnN)continue;if(GT.myTurns>=CLW.last){clGone(p);continue}/* one that's got itself stuck can't keep you here all night */if(p.air||p.wet)continue;
+function clAfter(){for(const p of troopers){if(!p.thief||!p.alive||p.hp<=0||p.gin<1||p.gtNew===S.turnN)continue;if(GT.myTurns>=CLW.last){clGone(p);continue}/* one that's got itself stuck can't keep you here all night */if(p.air||p.wet){if((p.idle=(p.idle||0)+1)>=CLW.idle)clBurrow(p);continue}
     if(p.load){if(++p.lug>=CLW.lug)clGone(p);continue}
     const h=clLoose().filter(h=>Math.abs(h.x-p.x)<30&&Math.abs(h.y-p.y)<26).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
     if(h){h.by=p;h.alive=false;p.load=h;p.lug=0;p.idle=0;texts.push({x:p.x,y:p.y-54,txt:'Got one',life:1.6,col:'#ffd98a',small:true});pnClink()}
-    else if((p.idle=(p.idle||0)+1)>=CLW.idle||!clLoose().length)clGone(p)}}
+    else if(!clLoose().length)clGone(p);else if((p.idle=(p.idle||0)+1)>=CLW.idle)clBurrow(p)}}
+/* (30 Dec, Jarred: "if you do nothing in collection, you should end up with nothing") one that can't get to a basket doesn't give up on it. It digs down, and comes up beside one */
+function clBurrow(p){const L=clLoose().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)),said=troopers.filter(t=>t!==p&&t.alive&&t.thief&&!t.load).map(t=>t.want),h=L.find(h=>!said.includes(h))||L[0];if(!h){if(p.load)return;clGone(p);return}
+  let at=[h.x,h.y];for(const d of[20,-20,26,-26,14,-14,8,-8]){let y=Math.round(h.y)-10;while(y<h.y+12&&!(isSolid(h.x+d,y+1)&&!isSolid(h.x+d,y)))y++;if(y<h.y+12&&bodyClear(h.x+d,y)){at=[h.x+d,y];break}}
+  risenGhost(p,true);for(let i=0;i<10;i++)debris(p.x,p.y-4,.8);risenSfx('splinter');Object.assign(p,{x:at[0],y:at[1],vx:0,vy:0,air:false,wet:false,skid:false,knocked:false,idle:0,want:h,hx:at[0],hy:at[1]});for(let i=0;i<10;i++)debris(p.x,p.y-4,.8);texts.push({x:p.x,y:p.y-54,txt:'Dug its way round',life:1.8,col:'#ffd98a',small:true})}
 // down it goes, with or without
 function clGone(p){const h=p.load;risenGhost(p,true);for(let i=0;i<16;i++)debris(p.x,p.y-4,.8);risenSfx('splinter');p.load=null;p.alive=false;p.hp=0;p.kc=1;p.moving=false;if(!h)return;h.gone=1;h.by=null;GT.took=(GT.took||0)+1;
   texts.push({x:p.x,y:p.y-50,txt:'Gone, with '+CLW.worth+' glass',life:2.4,col:'#ff786a',small:true});sfx('gloomp')}

@@ -6,6 +6,20 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · Bellwarden digs like anyone, strangers want different things, the Collection pays nothing for nothing (branch claude/rooms, GV 242 there)
+
+- **The Bellwarden's floor can be dug again.** GV 240 made it undiggable, with no cue but a line of text after you'd wasted the shot. Jarred: "I'm loath to change the rules we've been teaching people all game without explanation." The rule and all its code are gone. It still climbs back out of the water once, on half its health at most, with the bell and a marked spot to warn you. **The live game (GV 240) still has the old rule** until Jarred says push.
+- **Strangers have a kind** (`ODD.*.kind` in `odd.js`): `meet`, `ask` or `trade`. Jarred: "I don't want each to be the same kind of engagement."
+  - *The Priest* is just a meeting the first time: three lines, no offers, and it costs nothing, so the two doors are still there after. His three offers come on later climbs.
+  - *The Borrower* only asks. Give him half or say no. "Turn out his pockets" is gone, and he doesn't say what you'd get back.
+  - *The Maskmaker* trades, as before.
+  - A fork in the road waits on Jarred's drafts. What a draft needs: `claude/strangers.md` in the Project.
+- **The Collection** (`CLW`): ten thieves, not nine, and one that's stuck digs its way round to a basket and never gives up. Over 18 maps each: do nothing and you keep 0 of 6 every time; one perfect kill a turn keeps 4.8, all six on 2 maps in 18; a kill on 60% of turns keeps 1.9.
+- **Test panel:** the Priest is listed twice, first time and after.
+- **Checked:** rooms, dec30b, dec30, ascent, risen, floors, way, dsim, dsim2, dsimart; five climbs through the real screens. **Not checked:** by hand, or on a real phone.
+
+---
+
 ## 2026-12-30 · Claude · The Armoury, the Bell Rope, the Collection and three strangers (branch claude/rooms, test build, GV 241 there)
 
 Jarred: "Armoury then another Room, then Collection, then a few oddball encounters." Tests for all of it in `tools/test/rooms.py`; `climb.py` goes through the new doors now.
