@@ -57,3 +57,6 @@
 /* wind */
 .ui-wind-slot{width:120px!important;height:14px!important;margin-inline:-10px!important}#wlab{display:none!important}.wind{gap:2px!important}.wind span,#wlab{font:600 13px/1 var(--rd)!important;letter-spacing:0!important;color:#c3cad6!important;text-shadow:0 0 5px #04050a,1px 1px 0 #04050a}
 .wbar,.coarse .wbar{width:102px!important;height:10px!important;background:none!important}.wbar::after{display:none!important}#windCv{display:block;width:102px;height:10px;image-rendering:pixelated}
+/* the fuse sits on the weapon tile, so nothing shifts when you pick a grenade (30 Dec, Jarred: "it jumps around when switching between weapons") */
+.drow{position:relative}#dFuse.wchip.wchip{position:absolute;left:50%;bottom:calc(100% - 21px);transform:translateX(-50%);z-index:1;min-height:0!important;padding:1px 7px 2px!important;white-space:nowrap}
+#dFuse.wchip::before{content:'';position:absolute;inset:-4px -14px -2px}

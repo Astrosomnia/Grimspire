@@ -29,9 +29,9 @@ with G(w=1100,h=640,game=GAME) as g:
     r=js(g,RUN+"""GT.oath='marksman';const v=troopers.find(o=>o.team===GT.foe&&o.alive),o={};for(const w of['fist','chain','rail','mortar','frag']){v.gtMark=1;v.gtMarkUsed=0;S.weapon[S.team]=w;o[w]=[gtOathDmg(v,20),v.gtMarkUsed]}return JSON.stringify(o)""")
     say(r=={'fist':[20,0],'chain':[20,0],'rail':[20,0],'mortar':[30,1],'frag':[30,1]},'Oath of the Marksman: shells and grenades get the bonus, fists and blades leave the mark alone',r)
     r=js(g,RUN+"""const o=[],k=gtSolidN;for(const[oa,n]of[['sanctity',97500],['sanctity',97460],['sanctity',97440],['ruin',94000],['ruin',88000],['ruin',94060]]){GT.oath=oa;GT.solid0=100000;gtSolidN=()=>n;GT.ruinAt=undefined;o.push([gtOathExtra(),gtOathNote()])}gtSolidN=k;return JSON.stringify(o)""")
-    say([x[0] for x in r]==[1,1,0,1,2,0],'Ruin and Sanctity pay out at the number on screen, the exact threshold included',r)
+    say([x[0] for x in r]==[1,1,0,0,1,0] and 'second reward' in r[4][1],'Ruin and Sanctity pay out at the number on screen, the exact threshold included',r)
     r=js(g,RUN+"""GT.oath='ruin';GT.ruinAt=undefined;const a=gtOathExtra(),k=gtSolidN;gtSolidN=()=>GT.solid0*.8;const b=gtOathExtra();gtSolidN=k;return JSON.stringify([a,b])""")
-    say(r==[0,2],'Oath of Ruin counts the last blast of the floor',r)
+    say(r==[0,1],'Oath of Ruin counts the last blast of the floor',r)
     # ---- the Enemies tab counts the drowned, whoever they are
     r=js(g,RUN+"""GT.test=false;const o=v2Run();o.foes={};v2RunSave(o);const L=troopers.filter(t=>t.team===GT.foe&&t.gk&&t.alive),n=()=>Object.values(foeRec().foes).reduce((a,f)=>a+f.n,0),q=[];
       sinkDrown(L[0],'drowned');q.push(n());abyss(L[1]);q.push(n());L[2].hp=0;statKill(L[2],false);killTrooper(L[2]);q.push(n());return JSON.stringify(q)""")

@@ -47,7 +47,7 @@ const MONO_K={
      2  and the crosses, tubes and strips on the battlefield, with the light they throw
      3  and the searchlights, and a window here and there in the far city
    #neon=0 to 3 in the address looks at any of them. */
-const MONO_NEON={level:3,hue:{vesper:'#704dff',storm:'#3f6dff',ashfall:'#7a4dff',choirlight:'#7a5cff',bloodmoon:'#ff2a1c',abovecloud:'#5a6bff'},kinds:['cross','bar','strip'],wash:.68,beam:1.5,beams:{abovecloud:.5,bloodmoon:.45},win:.85};
+const MONO_NEON={level:3,hue:{vesper:'#704dff',storm:'#3f6dff',ashfall:'#7a4dff',choirlight:'#7a5cff',bloodmoon:'#ff2a1c',abovecloud:'#5a6bff'},kinds:['cross','bar','strip'],wash:.95,lift:1.6,reach:1.45,/* (30 Dec, Jarred: "The violet ones barely add glow falloff") how much brighter and further a sign's own light goes than a lamp's */beam:1.5,beams:{abovecloud:.5,bloodmoon:.45},win:.85};
 /* ---- what's warm ---- (25 Dec, Jarred: the Deluge looks better in colour, "the subtle browns and reds help. Wonder what we could bring across?")
    It was the cloth and the candles. So warm things keep a trace of themselves: 1 flames, the light they throw and strong red cloth; 2 a breath of brown in
    timber, gilt and stone as well. Only reds to golds: blues, greens and violets still go grey, so squads and neon keep their owners. #warm=0 to 2 */
@@ -141,7 +141,7 @@ function monoLights(L){if(!Array.isArray(L))return L;
   const k=MONO.k*(1-MONO_K.reveal*MONO.reveal),n0=Math.min(monoHead(),L.length),e=L._e,B=MONO_K.blast;
   const WL=warmLevel()>0,nr=(NS.roomLights||[]).length,NF=k>0&&neonLevel()>=2?new Set(fixtures.filter(neonSign).map(f=>f.x+','+f.y)):null,NC=NF&&neonRgb();
   if(k>0)for(let i=0;i<L.length;i++){const l=L[i];if(!l)continue;
-    if(NF&&i<n0&&NF.has(l.x+','+l.y)&&Object.values(NEON).includes(l.c)){const g=monoGreyC(l.c,1),w=MONO_NEON.wash*k;L[i]=Object.assign({},l,{c:g.map((v,j)=>v+(NC[j]-v)*w)});continue}
+    if(NF&&i<n0&&NF.has(l.x+','+l.y)&&Object.values(NEON).includes(l.c)){const g=monoGreyC(l.c,1),w=MONO_NEON.wash*k;L[i]=Object.assign({},l,{c:g.map((v,j)=>v+(NC[j]-v)*w),i:l.i*(1+(MONO_NEON.lift-1)*k),r:l.r*(1+(MONO_NEON.reach-1)*k)});continue}
     // copies, so a light object some module keeps and pushes again is never changed twice
     // candles and lit rooms keep some of their warmth
     if(WL&&(l._w||i>=n0-nr&&i<n0)&&l.c[0]>l.c[2]*1.6&&l.c[1]>l.c[2]){L[i]=Object.assign({},l,{c:monoGreyC(l.c,k*(1-MONO_WARM.light)),i:l.i*(1-(1-MONO_K.lamp)*k)});continue}
@@ -176,7 +176,7 @@ function monoPatches(kind){
     ['c+=MOONC*uWat.y*2.6','c+=mix(MOONC,uRoad,uMono)*uWat.y*2.6'],
     // stone: grey albedo, so only light colours it. Graffiti and lit windows are the world's: grey, a little dimmer
     ['float up=clamp(-N.y,0.,1.),dn=clamp(N.y,0.,1.);','stone=MG(stone);float up=clamp(-N.y,0.,1.),dn=clamp(N.y,0.,1.);'],
-    ['add+=g.rgb*g.a*','add+=MN(g.rgb)*mix(1.,.55,uMono)*g.a*'],
+    ['add+=g.rgb*g.a*','add+=g.rgb*mix(1.,.62,uMono)*g.a*'],// (30 Dec, Jarred: "the graffiti should probably be in colour too") paint keeps its squad's colour
     ['add+=ec*em.a*1.7*(1.-uNave)','add+=MN(ec)*mix(1.,.8,uMono)*em.a*1.7*(1.-uNave)'],
     ['stone=mix(vec3(.11,.1,.13),g.rgb,.5)*(.5+.6*tn);','stone=MG(mix(vec3(.11,.1,.13),g.rgb,.5)*(.5+.6*tn));'],
     ['base=vec3(.06,.085,.13)+MOONC*','base=MG(vec3(.06,.085,.13))+MOONC*'],
@@ -186,7 +186,7 @@ function monoPatches(kind){
     ['vec3 gl=v.rgb*v.rgb*(1.7+.12*sin(uTime*.5+w.x*.013+w.y*.007));na+=v.a>.993?gl:v.a>.5?v.rgb*nl:c;',
      'vec3 gl=MN(v.rgb*v.rgb)*(1.7+.12*sin(uTime*.5+w.x*.013+w.y*.007));gl+=flt*uMono*(.3+1.8*dot(gl,vec3(.333)));na+=v.a>.993?gl:v.a>.5?MG(v.rgb)*nl:c;'],
     // troopers, shots and props: grey bodies, but their bright saturated pixels (eyes, cores, tracers, flames) keep colour and burn a little hotter
-    ['vec3 dc=mix(d.rgb*min(dl,vec3(1.5))*1.25,d.rgb*1.75,emi);','vec3 dc=mix(MG(d.rgb)*min(dl,vec3(1.5))*1.25,mix(d.rgb*1.75,max(mix(vec3(dot(d.rgb,vec3(.3,.59,.11))),d.rgb,uMG.x),0.)*uMG.y,uMono),emi);'],
+    ['vec3 dc=mix(d.rgb*min(dl,vec3(1.5))*1.25,d.rgb*1.75,emi);','vec3 dc=mix(mix(MG(d.rgb),d.rgb,.75*uMono)*min(dl,vec3(1.5))*1.25,mix(d.rgb*1.75,max(mix(vec3(dot(d.rgb,vec3(.3,.59,.11))),d.rgb,uMG.x),0.)*uMG.y,uMono),emi);'],
     // their reflection in the black water keeps only the glowing parts' colour
     ['c=mix(c,dd.rgb*vec3(.25,.42,.6)','c=mix(c,MK(dd.rgb)*mix(vec3(.25,.42,.6),vec3(.42),uMono)']];
   if(kind==='sky')return[

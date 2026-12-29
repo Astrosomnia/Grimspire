@@ -6,6 +6,35 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · The balance pass: 36 things from Jarred's list and both reviews (branch claude/rooms, test build, GV 239 there)
+
+From `claude/balance-pass.md` in the Project (Jarred: "I agree with all your decisions from the multiple choice ones. Except for Re-rolling Judgement"). Tests for nearly all of it in `tools/test/dec30.py`.
+
+**Bugs**
+- **The blast as a floor loads.** The cut that opens a sealed cave (`gtOpenCut`) was made after everybody had been placed. Now `gtSpot` looks for somewhere open first, and a cut that would take the ground from anybody, a brazier or a crate isn't made (`gtCutSafe`). 200 floor starts: 0 undermined, was 23. 120 watched until the first turn: nobody fell, was hurt or blew up.
+- **Risen that have just risen** wait a turn before they rush (`gtNew`). Their marks are bigger.
+- **Kills are yours** only if you hit, threw or dug under them this turn or your last one (`gtTouch`, `roseMine`). Glass, the Hollow's unlock, Undertaker, the Abyss, the Bell and the Weeping Stone all use it.
+- **Fuse box** sits on the weapon tile, no "1-5". **Consecrate** is by the Rose on phones. **Altar cards** stay face up, and offer a swap when sockets are full. **Blast Riding**'s card and banner are right for the Gunner.
+
+**Rules and numbers**
+- Paid back lasts three of your turns (`RW.paid`), and Risen that kill in the rush can be paid back. Two at once pays 1. A Tessera you kill pays 1 of its colour.
+- **Uphill** (`FEATS.high`, blue, 130 px) is the Steeplejack's deed now, three times. Bring it down is a white bonus. **Chain reaction** counts braziers and Wrath crates too, and a shot Wrath crate goes up (`WCRATE`). 40 machine-played floors: 7, was 1.
+- Wrath odds, Blood Altar 35/45/55, Unrelenting 10, First Blood from 20, Hourglass 8 s with tools and a Grapnel, Weathercock turns the wind on demand (B, or press it), Coin merged into the Charter, Plumb is windless and shows its arc, Seeker Charge hops after a bounce, Martyrdom hops and spares your squad, Censer Chain burns for a round, Ruin 8% and 12% (a second reward), Judgement pays at the end of the floor, the Hollow get their first drowned back.
+- **Oath of the Glass** has an eight-pane Rose (`roseK`, `roseCap`), nothing waits behind it.
+- **Relics** cost about double, some counted over every run (`all`, `relRec().tot`) with progress in the Reliquary. New: **Tally Stick**, a pane every 200 damage, for 10,000 damage dealt.
+
+**Look and words**
+- Amber, gold, pink and red pulled apart (`V2.C`, `PNC`). Each kind of Risen has its own faded cloth (`RZCLOTH`). Graffiti in colour, neon throws real light, wind has colour, the Forge crate rings once.
+- **The way up** climbs through the middle, and both roads leave from the lamp at the top.
+- **The Nave's walls** break stone by stone (`naveChar`), not as black polygons.
+- Every Oath, Doctrine, Mod, Relic, Pane, Trait and reward line reread and most rewritten.
+
+**Checked:** dec30, dec28, panes, feats, trades, risen, ascent, way, v2det, netplay, floors, reported, dsim, dsim2, dsimart; skirmish maps unchanged (det); six machine climbs without an error. The machine wins 26 of 40 floors, the same as before. **Known:** the Moonfall check in curse.py and one Penitent leap check in trades.py (now and then) also fail on GV 237. **Not checked:** by hand, on a real phone, or the feel of any of it.
+
+**Waiting on Jarred:** Close shave, Subvert, Breach or the Bore, C4 to C8. **Next, agreed:** the Armoury. **Ideas he likes:** the Collection (Peons stealing glass), characters behind question-mark doors.
+
+---
+
 ## 2026-12-29 · Claude · The Anchor and the Banner Bearer do different jobs (branch claude/rooms, test build, GV 238 there)
 
 - **Jarred** marked A1 "Done" in the balance plan (`claude/balance-pass.md` in the Project). Both reviews, and he, had the Banner Bearer beating the Anchor at its own job.

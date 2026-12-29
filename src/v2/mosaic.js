@@ -43,6 +43,8 @@ function mosBreak(t,c){if(!t||!t.mos)return;const i=t.mos.indexOf(c);if(i<0)retu
   for(let k=0;k<14;k++)parts.push({k:'spark',x:t.x+rnd(-8,8),y:y+rnd(-10,10),vx:rnd(-140,140),vy:rnd(-160,20),life:rnd(.4,.8),max:.8,c:(PNC[c]||PNC.gold)[3]});
   for(let k=0;k<9;k++)parts.push({k:'debris',x:t.x+rnd(-9,9),y:y+rnd(-9,9),vx:rnd(-90,90),vy:rnd(-150,-20),life:rnd(.6,1.3),max:1.3,s:rnd(1.2,2.8),col:(PNC[c]||PNC.gold)[k%3?0:1]});
   sfx('clink');shake=Math.min(16,shake+3);if(t.mosaic&&!t.mos.length)texts.push({x:t.x,y:t.y-(t.bh||BH)-30,txt:'The Mosaic is bare',life:2,col:'#e6e4de',small:true})}
+// (30 Dec, Jarred: "Does killing a Tessera drop a bonus glass?") it does now, in its own colour, if the kill's yours. Nothing if it goes into the sump by itself
+function mosKill(t){if(!t.tess||!t.mos0||!t.mos0.length)return;const a=S.active,c=RC.indexOf(t.mos0[0]);roseLight(a.team,1,c,clamp(t.x,20,W-20),Math.min(t.y-19,sump-12),roseSay('Tessera',1,c,a.team))}
 function mosPay(){if(troopers.some(t=>t.mosaic&&!t.alive&&t.team===GT.foe))GT.mosWon=1}
 function mosHow(r,st){if(!mosOk(r))return;if(st===MOSW.floor)r.how=(r.how||[]).concat(['The Mosaic is here. Each coloured panel breaks only to the Feat of its colour. Down it and every starter takes one more mod.']);
   else if(MOSW.tess.includes(st))r.how=(r.how||[]).concat(['A Tessera is here. You\u2019ll barely scratch it until its panel breaks to the Feat of its colour.'])}
@@ -71,7 +73,7 @@ const MOI={};{const add=(k,L)=>{MOI[k]=L.map((_,i)=>RZQ.pal.length+i);RZQ.pal.pu
   // The grade keeps a pixel's colour only if its strongest channel is over about .8, then multiplies everything by 1.6. So: that channel at .8 or more, the
   // others low, and nothing in between (28 Dec, Jarred: "clear and bright". The old lead was a dark blue or red that fell under the bar and came out as grit)
   add('cobalt',['#0a1690','#08148e','#0016cc','#1446e6','#5488ff']);add('viridian',['#067a3c','#007c38','#00cc2c','#10d84e','#74f094']);add('violet',['#460a92','#42088e','#4c08d0','#6a20e8','#8c5cff']);
-  add('ruby',['#8c060c','#8e060a','#cc0408','#e81612','#ff5a48']);add('gold',['#8a4a02','#8e4600','#d86c00','#f08c00','#ffb43c'])}
+  add('ruby',['#8c060c','#8e060a','#cc0408','#e81612','#ff5a48']);add('gold',['#7a6a06','#86740a','#cdb414','#f2da2c','#fff28a'])}
 RZQ.big.mosaic={W:146,H:122,OX:62,OY:110,low:9};RZQ.big.tessera={W:124,H:100,OX:54,OY:92};
 // a limb in vertebrae
 function moBone(ax,ay,ra,bx,by,rb,M,n){const dx=bx-ax,dy=by-ay;rzLimb(ax,ay,ra-1.4,bx,by,rb-1.4,[1,1,1,M[0]]);for(let i=0;i<n;i++){const u=(i+.2)/n,v=(i+.8)/n,r=ra+(rb-ra)*(i+.5)/n;rzLimb(ax+dx*u,ay+dy*u,r,ax+dx*v,ay+dy*v,r-.3,M,1)}}

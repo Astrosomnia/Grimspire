@@ -337,15 +337,22 @@ function rzBake1(kind,p){const W=RZQ.W,H=RZQ.H;if(!RZRGB)rzPal();RZB=new Uint8Ar
 
   let x0=W,y0=H,x1=0,y1=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!B[i]&&(B[i-1]||B[i+1]||B[i-W]||B[i+W]))o[i]=1;if(B[i]||o[i]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
   const w=x1-x0+1,h=y1-y0+1,out=()=>{const c=mk(w,h),g=c.getContext('2d');return{c,g,d:g.createImageData(w,h)}},b=out(),l=out(),r=out(),set=(L,x,y,c,a=255)=>{const j=((y-y0)*w+x-x0)*4;L.d.data[j]=c[0];L.d.data[j+1]=c[1];L.d.data[j+2]=c[2];L.d.data[j+3]=a},WH=[255,255,255];
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(B[i])set(b,x,y,RZRGB[B[i]]);else if(o[i]){set(b,x,y,RZRGB[1]);const up=B[i+W];if(B[i+1]||up)set(l,x,y,WH,B[i+1]?255:150);if(B[i-1]||up)set(r,x,y,WH,B[i-1]?255:150)}}
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(B[i])set(b,x,y,rzCloth(kind,B[i],RZRGB[B[i]]));else if(o[i]){set(b,x,y,RZRGB[1]);const up=B[i+W];if(B[i+1]||up)set(l,x,y,WH,B[i+1]?255:150);if(B[i-1]||up)set(r,x,y,WH,B[i-1]?255:150)}}
   for(const L of[b,l,r])L.g.putImageData(L.d,0,0);
   // the burning pixels, gathered into a few glows
   const cell={};for(let i=0;i<B.length;i++)if(B[i]>=35&&B[i]<38){const x=i%W,y=(i-x)/W,q=(x>>3)+','+(y>>3),e=cell[q]||(cell[q]=[0,0,0]);e[0]+=x;e[1]+=y;e[2]++}
   const g=Object.values(cell).filter(e=>e[2]>2).map(e=>[e[0]/e[2]-RZQ.OX+.5,e[1]/e[2]-RZQ.OY+.5,Math.min(15,6+e[2]*.7)]);
   return{g,b:b.c,l:l.c,r:r.c,x:x0-RZQ.OX,y:y0-RZQ.OY,w,h}}
 // their value under the game's light, in one place: the lit renderer lifts everything that stands near a lamp, so they start darker there
-const RZDIM={lit:.42,classic:.56};let RZRGB=null;
-function rzPal(){const k=LIT.ok?RZDIM.lit:RZDIM.classic;return RZRGB=RZQ.pal.map((c,i)=>{if(!c)return[0,0,0];const a=v2rgb(c);if(i<2||i>33&&i<38||i>=RZQ.lit)return a;const m=(a[0]+a[1]+a[2])/3;return a.map(v=>clamp(Math.round((m+(v-m)*1.22)*k),0,255))})}
+const RZDIM={lit:.45,classic:.58,sat:1.6,cloth:.52};// sat: how far their cloth is pushed from grey (30 Dec, Jarred: "a little *too* monochrome amongst everything else")
+let RZRGB=null;
+/* (30 Dec) each trade's own cloth, worn thin: weed on the Peons, sea-wool on the Acolytes, rust, saffron, sackcloth, choir blue, verdigris. Only cloth takes it, by its own brightness.
+   [colour, how much of it] */
+const RZCLOTH={peon:['#4f7a4a',.8],acolyte:['#26808a',.9],pavise:['#9a4c28',.75],thurifer:['#c08a1e',.9],penitent:['#8f5a30',.85],chorister:['#3f5cba',.9],pontifex:['#2f8a6c',.85],prior:['#b02028',.25]};
+const RZCLSET={};
+function rzCloth(kind,i,c){const h=RZCLOTH[kind];if(!h)return c;let M=RZCLSET.m;if(!M){M=RZCLSET.m=new Map();const put=(L,k)=>{for(const q of L||[])if(!M.has(q))M.set(q,k)};for(const k of['vest','ox','sea','weed'])put(RZM[k],1);for(const[k,a]of[['dark',1],['linen',1],['cold',.8],['stone',.45]])put(MOI[k],a)}
+  const m=M.get(i);if(!m)return c;const q=v2rgb(h[0]),L=a=>a[0]*.3+a[1]*.59+a[2]*.11,s=L(c)/L(q),k=h[1]*m*RZDIM.cloth;return[0,1,2].map(j=>clamp(Math.round(c[j]+(q[j]*s-c[j])*k),0,255))}
+function rzPal(){const k=LIT.ok?RZDIM.lit:RZDIM.classic;return RZRGB=RZQ.pal.map((c,i)=>{if(!c)return[0,0,0];const a=v2rgb(c);if(i<2||i>33&&i<38||i>=RZQ.lit)return a;const m=(a[0]+a[1]+a[2])/3;return a.map(v=>clamp(Math.round((m+(v-m)*RZDIM.sat)*k),0,255))})}
 function rzFrame(kind,p){const k=kind+JSON.stringify(p);let f=RZF.get(k);if(!f)RZF.set(k,f=rzBake(kind,p));return f}
 
 /* ==== 5. drawing ==== */
@@ -439,7 +446,8 @@ function risenOmen(o,k){if(!risenOn(o))return false;const z=PX*k,wet=risenWetAt(
     for(let i=0;i<6;i++){const u=(time*1.3+v2h(seed,i))%1;ctx.fillStyle='#9fc6cf';ctx.fillRect(Math.round((v2h(i,seed)-.5)*26),Math.round(-u*13),2,2)}}
   else{let x=-20,y=0;ctx.globalAlpha=1;for(let i=0;i<10;i++){const X=x+4,Y=-1-Math.round(v2h(seed,i)*4);ctx.fillStyle='#07090f';ctx.fillRect(x,Math.min(y,Y)-1,5,5);ctx.fillStyle=f>.4?'#ff6420':'#b3300f';ctx.fillRect(x,Math.round((y+Y)/2),4,2);x=X;y=Y}
     for(let i=0;i<6;i++){const u=(time*.9+v2h(seed,i+20))%1;ctx.fillStyle=i%2?'#6d717b':'#ff8a3c';ctx.globalAlpha=1-u;ctx.fillRect(Math.round((v2h(i,seed+3)-.5)*34),Math.round(-u*(i%2?9:26)),2,2)}}
-  ctx.globalAlpha=.75+.25*f;const g=rzGlyph(rzKind(o)),q=Math.max(1,1.6/z);ctx.scale(q,q);ctx.imageSmoothingEnabled=false;ctx.drawImage(g,-6,-30/q-6);ctx.restore();return true}
+  // who's coming, big enough to read from across the map (30 Dec, Jarred: "unless we make it clearer what's going to appear where")
+  const g=rzGlyph(rzKind(o)),q=Math.max(1.5,3/z),y=-34/q-g.height/2-Math.round(f*2)/q;ctx.scale(q,q);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=.82;ctx.fillStyle='#04050a';ctx.fillRect(-g.width/2-2,y-2,g.width+4,g.height+4);ctx.globalAlpha=1;ctx.drawImage(g,-g.width/2,y);ctx.restore();return true}
 
 /* ==== 6. tags ==== rank and file: a sign and their HP in tens. The Prior, the Bellwarden and your own squad keep their names */
 const RZSIGN={penitent:['...x.x...','.x.....x.','x.......x','...xxx...','.xxxxxx..','xxxxxxxxx','xx....xxx','.........','.........'],

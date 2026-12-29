@@ -12,18 +12,20 @@ const RW={n:12,solid:55,// damage in one turn that lights a plain pane (27 Dec, 
   long:560,// px ACROSS, not down (28 Dec, Jarred: a grenade dropped from a height isn't a long shot)
   own:['lance','rapture','moth','cherub','pod'],// these find their own way there, so they never count as one
   steep:3.73,// Straight down: falling this many times faster than it travels, about 15 degrees off plumb
+  high:130,// Uphill: how far above you they were when the shot left, in px
+  paid:3,// Paid back: how many of your turns you have to settle it (30 Dec, Jarred: "3 turns? Otherwise it might never hit")
   fling:300,over:35};
 ICONS.miracle='<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 9V2.5M12 15v6.5M9 12H2.5M15 12h6.5M9.9 9.9 5.3 5.3M14.1 9.9l4.6-4.6M9.9 14.1l-4.6 4.6M14.1 14.1l4.6 4.6"/></g>';
 const RC=['cyan','amber','cobalt','viridian','violet','magenta','ruby','opal','gold'];
-// white (7, opal) is only ever a kill or a solid turn (25 Dec, Jarred). They say so too now (26 Dec: "one white, and one red. None of them said what or why")
+// white (7, opal) is only ever a kill or a solid turn (25 Dec, Jarred). The one bonus Feat, a chandelier, is white too, since it belongs to nobody (30 Dec). They say so too now (26 Dec: "one white, and one red. None of them said what or why")
 /* Sixteen good ones, two to a colour, and each belongs to one person in the Great Window (PANES.feat in panes.js): (28 Dec, Jarred) "a window for every deed, and then we
    have a really nice closed loop". Two still have nobody: Sent flying (violet) and Last one standing (gold). Orange had five of the sixteen, so four moved: Clear the pews to
    pale blue, Bring it down to blue, Shieldbreaker to green, Chain reaction to pink.
-   Off the wall went the same day ("It's too random to get"), and so did Over the wall, which was half of all kills. Straight down (29 Dec) is roseSteep */
-const FEATS={drown:{n:'Baptised',p:1,c:0,max:3},two:{n:'Two at once',p:2,c:1},three:{n:'Three at once',p:2,c:1},many:{n:'Clear the pews',p:2,c:0},
+   Off the wall went the same day ("It's too random to get"), and so did Over the wall, which was half of all kills. Straight down (29 Dec) is roseSteep. Uphill (30 Dec) took over blue from Bring it down, which is a bonus now: only the Nave has chandeliers */
+const FEATS={drown:{n:'Baptised',p:1,c:0,max:3},two:{n:'Two at once',p:1,c:1},three:{n:'Three at once',p:2,c:1},many:{n:'Clear the pews',p:2,c:0},
   long:{n:'Long shot',p:1,c:2},steep:{n:'Straight down',p:1,c:3},bowl:{n:'Bowled over',p:1,c:4,max:2},fling:{n:'Sent flying',p:1,c:4},
   close:{n:'Up close',p:1,c:6,max:2},over:{n:'Overkill',p:1,c:5},paid:{n:'Paid back',p:2,c:6,max:2},last:{n:'Last one standing',p:1,c:8,max:3},
-  amen:{n:'Amen',p:1,c:8},chandelier:{n:'Bring it down',p:2,c:2},shieldbreak:{n:'Shieldbreaker',p:1,c:3,max:2},censer:{n:'Chain reaction',p:1,c:5,max:3},
+  amen:{n:'Amen',p:1,c:8},high:{n:'Uphill',p:1,c:2,max:2},chandelier:{n:'Bring it down',p:1,c:7},shieldbreak:{n:'Shieldbreaker',p:1,c:3,max:2},censer:{n:'Chain reaction',p:1,c:5,max:3},
   sin:{n:'Fratricide',p:-2,c:5,max:RW.sin}};
 const MIR=[
   {name:'Pillar of Fire',kind:'target',c:[255,176,70],desc:'Fire from heaven. Walk it left and right while it burns.'},
@@ -50,7 +52,7 @@ function roseTally(){if(!S.feat||S.feat.n!==S.turnN)S.feat={n:S.turnN,k:0,d:0,so
 function roseLight(team,n,c,x,y,f){const R=S.rose[team],was=R.length;
   if(n<0){const cs=R.slice(Math.max(0,was+n));for(let i=0;i<-n&&R.length;i++)R.pop();if(R.length<was)V2R.brk.push({cs,at:R.length,team});return}
   let q0=.2;for(const s of V2R.shards)if(!s.hit&&!s.from)q0=Math.min(q0,s.t);/* one queue for the plain ones in flight, so the notes climb in pane order */
-  for(let i=0;i<n&&R.length<RW.cap;i++){const s={x,y,c,i:R.length,team,t:0,a:RR()*6.28,s:RR()<.5?-1:1};R.push(c);if(f)f.sh.push(s);else if(s.i<RW.n){s.t=q0-=.2;V2R.shards.push(s)}}
+  for(let i=0;i<n&&R.length<roseCap(team);i++){const s={x,y,c,i:R.length,team,t:0,a:RR()*6.28,s:RR()<.5?-1:1};R.push(c);if(f)f.sh.push(s);else if(s.i<roseNeed(team)){s.t=q0-=.2;V2R.shards.push(s)}}
   {const over=was+n-R.length;if(over>0)V2R.spill={n:over,t:1.6}}// (28 Dec) no room even behind it: it breaks against the lead and pays nothing
   if(R.length>was&&S.cfg&&S.cfg.gaunt&&GT&&team===GT.me){const F=GT.fresh&&GT.fresh.n===S.turnN?GT.fresh:(GT.fresh={n:S.turnN,k:0});F.k+=R.length-was}
   if(R.length>was)runPanes(team,R.length-was,x,y);
@@ -70,8 +72,11 @@ function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(
 /* Straight down (29 Dec, Jarred, of Over the wall: "still too standard. It's basically what the aim of the game is"): the shell you fired yourself, landing within about
    15 degrees of plumb. Not what splits off it or rains after it, and not the two that turn themselves nose-down (Breacher, Guillotine) */
 const roseSteep=p=>!!(p.shot&&p.w.kind==='shell'&&!p.w.bore&&!p.gl&&!p.gd&&p.vy>Math.abs(p.vx)*RW.steep);
+/* Uphill (30 Dec, Jarred: "all feats should be achievable on all levels") took over from Bring it down as the Steeplejack's: only the Nave has chandeliers. Who's above you is
+   settled as the shot leaves, so blowing somebody into the air doesn't make it one */
+function roseMark(){const a=S.active;if(a)for(const t of troopers)if(t!==a&&t.alive&&foe(a.team,t.team))t.upT=a.y-t.y>=RW.high?S.turnN:0}
 const roseFar=(a,t)=>Math.abs(t.x-a.x)>=RW.long&&!RW.own.includes(curW().id);
-function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;mosHit(t,d,raw);const F=roseTally();F.d+=d;
+function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;mosHit(t,d,raw);const F=roseTally();F.d+=d;runHurt(t,d);
   const hit=Math.max(d,t.mosRaw||0);// on whole glass, what you landed
   if(hit>=10&&roseFar(a,t)&&!F.mir)roseFeat('long',t.x,t.y-14);
   if(AMK&&hit>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}
@@ -82,14 +87,16 @@ F.sx=t.x;F.sy=t.y-14;
    settled: paid on the hit, somebody blown into the sump was a solid turn first and a kill after */
 function roseSolid(){const a=S.active;if(!a||!S.rose||!roseOn(a.team)||pnMute(a.team))return;const F=roseTally();if(F.sol||F.mir||F.k||F.d<RW.solid)return;F.sol=1;roseLight(a.team,1,7,F.sx,F.sy,roseSay(RW.solid+' damage',1,7,a.team))}
 function roseKill(t,aby){try{roseKill2(t,aby)}finally{voiceKill(t,aby)}}
-function roseKill2(t,aby){if(S.dead){const i=troopers.indexOf(t);S.dead=S.dead.filter(q=>q!==i);if(!aby)S.dead.push(i)}/* the sump keeps its own: no Miracle brings back the drowned */const a=S.active;if(!a||!S.rose||a===t||S.phase==='event')return;
+function roseKill2(t,aby){if(S.dead){const i=troopers.indexOf(t);S.dead=S.dead.filter(q=>q!==i);if(!aby)S.dead.push(i)}/* the sump keeps its own: no Miracle brings back the drowned */const a=S.active;
+  if(S.phase==='event'){const r=t.rushBy;if(r&&r.alive&&t.rushT===S.turnN){r.blood=(r.blood||0)|1<<t.team;r.bloodT=S.turnN}return}if(!a||!S.rose||a===t)return;
   if(!foe(a.team,t.team)){if(a.team===t.team&&!HBY&&!(S.feat&&S.feat.n===S.turnN&&S.feat.mir)){t.bySin=1;if(roseOn(a.team)&&S.rose[a.team].length)roseFeat('sin',t.x,t.y-14)}return}
-  a.blood=(a.blood||0)|1<<t.team;if(!roseOn(a.team))return;const F=roseTally(),x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12);F.k++;
+  if(!roseMine(t,a.team))return;a.blood=(a.blood||0)|1<<t.team;a.bloodT=S.turnN;if(!roseOn(a.team))return;const F=roseTally(),x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12);F.k++;
   if(F.mir)return;// a Miracle doesn't pay for the next one
   if(!pnMute(a.team))roseLight(a.team,1,7,x,y,roseSay('Kill',1,7,a.team));
-  if(aby)roseFeat('drown',x,y);if(F.k===2)roseFeat('two',x,y);else if(F.k===3){roseFeat('three',x,y);deed('three')}else if(F.k>=4)roseFeat('many',x,y);
+  if(!pnMute(a.team))mosKill(t);if(aby)roseFeat('drown',x,y);if(F.k===2)roseFeat('two',x,y);else if(F.k===3){roseFeat('three',x,y);deed('three')}else if(F.k>=4){roseFeat('many',x,y);if(F.k===4)deed('four')}
   if(F.k>=3)V2R.impact=.085;
-  if(t.blood&&troopers.some(o=>o.team!==t.team&&!foe(o.team,a.team)&&t.blood>>o.team&1))roseFeat('paid',x,y);
+  if(t.blood&&S.turnN-t.bloodT<=RW.paid*Math.max(2,(S.order||[]).length)&&troopers.some(o=>o.team!==t.team&&!foe(o.team,a.team)&&t.blood>>o.team&1))roseFeat('paid',x,y);
+  if(t.upT===S.turnN)roseFeat('high',x,y);
   if(['melee','saw'].includes(curW().kind)&&S.team===a.team&&!aby){roseFeat('close',x,y);if(curW().kind==='saw'&&!t.warden){clawMoment((a.x+t.x)/2,t.y-14,TEAM[a.team].rgb);for(let i=0;i<14;i++)debris(t.x,t.y-14)}}
   const mine=troopers.filter(o=>o.team===a.team);if(mine.length>=3&&mine.filter(o=>o.alive).length===1&&a.alive)roseFeat('last',x,y)}
 
@@ -169,22 +176,24 @@ function mirLights(L){const M=S.mir;if(!M)return;const c=MIR[M.k].c;
 /* ==== drawing and sound from here down: nothing below writes sim state ==== */
 const ROSEC=RC.map(k=>v2rgb(V2.C[k]));
 /* the window: worked out once per pixel. cls: 0 empty, 1 lead/iron dark, 2 iron, 3 iron lit, 4 oculus, 10+i pane i. shade: which of three flat tones */
-function roseMap(N){if(roseMap[N])return roseMap[N];const cls=new Uint8Array(N*N),sh=new Uint8Array(N*N),c=(N-1)/2,R=N/2,r0=R*.42,r1=R*.7,hw=r1*Math.sin(Math.PI/12)-.5,rd=R*.865;
+// n: how many lights it has. Twelve, or eight for the Oath of the Glass (30 Dec)
+const roseK=()=>S.cfg&&V2R.view!==null?roseNeed(V2R.view):RW.n;
+function roseMap(N,n=RW.n){const key=N+'_'+n;if(roseMap[key])return roseMap[key];const cls=new Uint8Array(N*N),sh=new Uint8Array(N*N),st=Math.PI/n,c=(N-1)/2,R=N/2,r0=R*.42,r1=R*(n<12?.61:.7),hw=r1*Math.sin(st)-.5,rd=R*.865;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x-c,dy=y-c,r=Math.hypot(dx,dy),i=y*N+x;if(r>R)continue;
-    let a=Math.atan2(dx,-dy);if(a<0)a+=Math.PI*2;const s=Math.round(a/(Math.PI/6))%12;let da=a-s*Math.PI/6;if(da>Math.PI)da-=Math.PI*2;const ed=Math.PI/12-Math.abs(da),q=ed*r,w=da*r,top=dx+dy<0;
+    let a=Math.atan2(dx,-dy);if(a<0)a+=Math.PI*2;const s=Math.round(a/(st*2))%n;let da=a-s*st*2;if(da>Math.PI)da-=Math.PI*2;const ed=st-Math.abs(da),q=ed*r,w=da*r,top=dx+dy<0;
     if(r>R-2.4){cls[i]=r>R-1?1:top?3:2;continue}if(r>R-3.3){cls[i]=1;continue}
     if(r<r0-1){cls[i]=4;continue}if(r<r0+.6){cls[i]=top?3:2;continue}
     const u=r-r1,cap=u<=0||(u*u*.62+w*w<hw*hw);// each light: straight sides, a pointed-round head
     if(q>.62&&r>r0+1.5&&cap&&(u<=0||Math.abs(w)<hw)){cls[i]=10+s;const v=(r-r0)/(r1+hw*1.2-r0);sh[i]=v<.3?0:v<.68?1:2;if(w<-hw*.42&&v>.14&&v<.8)sh[i]=0;continue}
     const rx=ed*rd,ry=r-rd;if(rx*rx+ry*ry<(N>50?3.2:1.7)){cls[i]=rx*rx+ry*ry<(N>50?1.1:.4)?3:1;continue}
     cls[i]=u>1&&q>1.2?2:1}
-  return roseMap[N]={cls,sh,N}}
-function rosePaint(cv,lit,wave,dead,kin={},dim=0){const N=cv.width,M=roseMap(N),g=cv.getContext('2d'),im=g.createImageData(N,N),d=im.data;
+  return roseMap[key]={cls,sh,N}}
+function rosePaint(cv,lit,wave,dead,kin={},dim=0,nk=RW.n){const N=cv.width,M=roseMap(N,nk),g=cv.getContext('2d'),im=g.createImageData(N,N),d=im.data;
   const IR=[[0,0,0],[13,16,24],[42,48,62],[92,102,124]];
   for(let i=0;i<N*N;i++){const k=M.cls[i];if(!k)continue;const o=i*4;let c;
     if(k===4)c=[7,9,15];else if(k<4){c=IR[k]}// plain iron all round (24 Dec, Jarred: a coloured rim penned the glass in)
     else{const p=k-10,l=lit[p],s=M.sh[i];if(l===undefined)c=s===0?[30,37,54]:s===1?[21,26,40]:[15,18,29];
-      else{const q=ROSEC[l],w=Math.max(kin[p]||0,wave===null?0:Math.max(0,1-Math.abs(((p-wave+18)%12)-6)/2.2)*.75);const m=s===0?1.18:s===1?.86:.56,ad=(s===0?38:0)+w*120,z=Math.min(1,255/(Math.max(...q)*m));c=q.map(v=>{const n=v*m*z;return n+ad*(1-n/255)});if(dim){const D=s===0?[30,37,54]:s===1?[21,26,40]:[15,18,29];c=c.map((v,j)=>v+(D[j]-v)*dim)}}/* lightened without drifting: amber used to come out yellow, so it didn't match the name it came from */
+      else{const q=ROSEC[l],w=Math.max(kin[p]||0,wave===null?0:Math.max(0,1-Math.abs(((p-wave+nk*1.5)%nk)-nk/2)/2.2)*.75);const m=s===0?1.18:s===1?.86:.56,ad=(s===0?38:0)+w*120,z=Math.min(1,255/(Math.max(...q)*m));c=q.map(v=>{const n=v*m*z;return n+ad*(1-n/255)});if(dim){const D=s===0?[30,37,54]:s===1?[21,26,40]:[15,18,29];c=c.map((v,j)=>v+(D[j]-v)*dim)}}/* lightened without drifting: amber used to come out yellow, so it didn't match the name it came from */
       if(dead)c=c.map(v=>v*.45)}
     d[o]=Math.min(255,c[0]);d[o+1]=Math.min(255,c[1]);d[o+2]=Math.min(255,c[2]);d[o+3]=255}
   g.putImageData(im,0,0)}
@@ -193,8 +202,9 @@ v2Var('pane4',v2px(['....kk....','...kyyk...','..kyYyyk..','.kkyyyykk.','kookkkk
 const CONSC=c=>RC[c]==='opal'?['#c9d3e2','#ffffff','#5d6a80']:PNC[RC[c]];
 function consPaint(cs){const g=V2R.cbc.getContext('2d'),R=(k,x,y,w=1,h=1)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};g.clearRect(0,0,22,22);
   for(let i=0;i<4;i++){const ox=[11,16,11,6][i],oy=[6,11,16,11][i],C=cs&&CONSC(cs[i]);for(let y=-5;y<=5;y++)for(let x=-5;x<=5;x++){const d=Math.abs(x)+Math.abs(y);if(d>5)continue;R(d===5?'#04050a':!C?(d===4?'#4a3a1c':'#0b0d13'):x+y<-2||d===4&&y<0?C[1]:x+y>2?C[2]:C[0],ox+x,oy+y)}}}
-/* beside the weapon tile: above it on a phone, to its left on a desktop */
-function consPlace(){const b=V2R.cb,t=$(coarse?'#bArs':'#dArs').getBoundingClientRect();if(b.hidden||!t.width)return;const w=b.offsetWidth,h=b.offsetHeight,x=coarse?Math.min(innerWidth-w-10,t.right-w):t.left-w-10,y=coarse?t.top-h-8:t.top+(t.height-h)/2-8;b.classList.toggle('far',coarse);b.style.transform=`translate(${Math.round(Math.max(6,x))}px,${Math.round(y)}px)`}
+/* to the left of the weapon tile on a desktop. On a phone it's beside the Rose, where the glass it spends is: above the arsenal, under the same thumb, it was pressed by accident
+   all the time (30 Dec, Jarred) */
+function consPlace(){const b=V2R.cb,t=$(coarse?'#bArs':'#dArs').getBoundingClientRect();if(b.hidden||!t.width)return;const w=b.offsetWidth,h=b.offsetHeight,r=V2R.cv.getBoundingClientRect(),x=coarse?r.right+4:t.left-w-10,y=coarse?r.bottom-h+18:t.top+(t.height-h)/2-8;b.classList.toggle('far',coarse);b.style.transform=`translate(${Math.round(Math.max(6,x))}px,${Math.round(y)}px)`}
 {const row=document.querySelector('#hud .trow'),cv=document.createElement('canvas');cv.id='glass';cv.width=cv.height=64;cv.setAttribute('aria-hidden','true');
   const gl=document.createElement('i');gl.id='glassGlow';row.prepend(gl,cv);
   const cue=document.createElement('button');cue.type='button';cue.id='mirCue';cue.hidden=true;document.body.append(cue);
@@ -219,11 +229,11 @@ function featGlass(f){if(f.ic===f.sh.length)return;f.ic=f.sh.length;let e=f.el.l
 const FT_ROSE={gap:.25,hold:1.5,wait:6,step:.75,fly:1.45,lag:.17,loose:.42,join:.5,max:4,turn:.5,kindle:.55};
 const roseEase=u=>u*u*(3-2*u);
 // where a piece of glass is, t seconds after it set off: a long shallow S from the word (or the hit) round to its place, coming at the window from outside
-function rosePath(s,t){const[cx,cy,w]=roseHudAt(),[hx,hy]=roseAt(s.i),u=Math.max(0,Math.min(1,t/FT_ROSE.fly)),e=roseEase(u),R=w/2;let a=(s.i%12)*Math.PI/6;if(a>Math.PI)a-=2*Math.PI;
-  const sd=s.sd||1,b=Math.abs(a)<.01?.6*sd:a+Math.sign(a)*Math.min(.6,Math.PI-Math.abs(a)),ox=s.i<RW.n?cx+Math.sin(b)*R*1.25:cx,oy=s.i<RW.n?cy-Math.cos(b)*R*1.25:cy+R,dy=s.sy-oy,sw=Math.min(46,Math.abs(dy)*.3+10);
+function rosePath(s,t){const[cx,cy,w]=roseHudAt(),[hx,hy]=roseAt(s.i),u=Math.max(0,Math.min(1,t/FT_ROSE.fly)),e=roseEase(u),R=w/2;let a=(s.i%roseK())*Math.PI*2/roseK();if(a>Math.PI)a-=2*Math.PI;
+  const sd=s.sd||1,b=Math.abs(a)<.01?.6*sd:a+Math.sign(a)*Math.min(.6,Math.PI-Math.abs(a)),ox=s.i<roseK()?cx+Math.sin(b)*R*1.25:cx,oy=s.i<roseK()?cy-Math.cos(b)*R*1.25:cy+R,dy=s.sy-oy,sw=Math.min(46,Math.abs(dy)*.3+10);
   const x1=s.sx-sd*sw,y1=s.sy-dy*.42,x2=ox+sd*sw*.35,y2=oy+dy*.12,n=1-e,A=n*n*n,B=3*n*n*e,C=3*n*e*e,D=e*e*e;return[A*s.sx+B*x1+C*x2+D*hx,A*s.sy+B*y1+C*y2+D*hy]}
 // pane i in colour c, cut from the window itself, at four stages of coming together
-function rosePane(i,c,st=3){const N=V2R.cv.width,p=i%12,k='pn'+N+'_'+p+'_'+c+'_'+st;if(V2.img[k])return V2.img[k];const M=roseMap(N);let x0=N,x1=0,y0=N,y1=0;for(let j=0;j<N*N;j++)if(M.cls[j]===10+p){const x=j%N,y=j/N|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+function rosePane(i,c,st=3){const N=V2R.cv.width,nk=roseK(),p=i%nk,k='pn'+N+'_'+nk+'_'+p+'_'+c+'_'+st;if(V2.img[k])return V2.img[k];const M=roseMap(N,nk);let x0=N,x1=0,y0=N,y1=0;for(let j=0;j<N*N;j++)if(M.cls[j]===10+p){const x=j%N,y=j/N|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
   const o=mk(x1-x0+1,y1-y0+1),g=o.getContext('2d'),q=ROSEC[c],Y=[[0,2],[3,1]];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const j=y*N+x;if(M.cls[j]!==10+p||Y[y&1][x&1]>st)continue;const s=M.sh[j],m=s===0?1.18:s===1?.86:.56,z=Math.min(1,255/(Math.max(...q)*m)),a=s===0?38:0;g.fillStyle=`rgb(${q.map(v=>{const n=v*m*z;return Math.round(n+a*(1-n/255))})})`;g.fillRect(x-x0,y-y0,1,1)}
   o.dx=(x0+x1+1)/2-N/2;o.dy=(y0+y1+1)/2-N/2;return V2.img[k]=o}
 function paneAt(g,i,c,x,y,st,al=1){const o=rosePane(i,c,st);g.globalAlpha=al;g.drawImage(o,Math.round(x-o.width/2),Math.round(y-o.height/2));g.globalAlpha=1}
@@ -234,7 +244,7 @@ function featDust(f){const b=f.el.firstChild,r=b.getBoundingClientRect(),cs=getC
   const N=V2R.cv.width,n=f.sh.length,[cx]=roseHudAt(),mx=f.sh.reduce((a,s)=>a+roseAt(s.i)[0],0)/n-cx,sd=mx<-1?-1:1,L=FT_ROSE;f.sh.forEach((s,j)=>{const z=(j+.5)/n;s.from=1;s.sd=sd;const q=f.el.lastChild.children[j],u=q&&q.getBoundingClientRect();s.sx=u&&u.width?u.left+u.width/2:r.left+r.width*(sd>0?1-z:z)*.5+r.width*.25;s.sy=u&&u.width?u.top+u.height/2:r.top+r.height/2;s.st=3;s.t=-j*L.lag;s.q=j<n-1});
   f.dust=reduce?[]:q.filter((_,i)=>i%st===0).map(([x,y])=>{const z=Math.min(.999,Math.max(0,sd>0?1-x/w:x/w)),j=z*n|0;return{x:r.left/2+x,y:r.top/2+y,d:j*L.lag+L.loose*(.7*(z*n-j)+.3*RR()),j,a:(RR()-.5)*N*.17,b:(RR()-.5)*N*.17}});f.end=(n-1)*L.lag+L.loose+L.join}
 // where pane i sits in the window on screen; anything past the twelfth waits behind the middle
-function roseAt(i){const[x,y,w]=roseHudAt();if(i>=RW.n)return[x,y];const o=rosePane(i,0),z=w/V2R.cv.width;return[x+o.dx*z,y+o.dy*z]}
+function roseAt(i){const[x,y,w]=roseHudAt();if(i>=roseK())return[x,y];const o=rosePane(i,0),z=w/V2R.cv.width;return[x+o.dx*z,y+o.dy*z]}
 function roseNames(dt){const V=V2R,top=flowTop();V.sp=0;if(S.paused||top&&top.id!=='end')return;const sp=V.sp=dt*(V.feats.length>5?1.6:1);
   let live=V.feats.filter(f=>f.el);if(live.length&&live.every(f=>f.gone)){V.fe.replaceChildren();V.feats=V.feats.filter(f=>!f.el);live=[]}
   if((S.saw||S.punch)&&V.feats.some(f=>!f.el)&&(V.sit=(V.sit||0)+dt)<FT_ROSE.wait&&!live.length)return;if(!S.saw&&!S.punch)V.sit=0;
@@ -253,14 +263,14 @@ function roseTurn(dt){const V=V2R,want=roseView();if(V.view===null||S.cfg&&S.cfg
   V.dim=u<1?Math.round((1-Math.abs(1-2*u))*6)/6:0;if(u>=1){V.turn=null;V.held=0}return want}
 /* called once a frame from frame(): the window, the names, the shards in flight */
 /* (28 Dec, Jarred: "What happens to bonus glass above and beyond a full 12?") up to four panes wait behind the window and light the next one. They were there all along, but nothing said so */
-function roseExtra(dt,n){const V=V2R,e=V.ex||(V.ex=(()=>{const q=document.createElement('i');q.id='glassMore';q.hidden=true;V.cv.after(q);return q})()),x=Math.max(0,n-RW.n);if(V.spill){V.spill.t-=dt;if(!V.spill.on){V.spill.on=1;noise(.05,5200,.12,'highpass');sfx('clink')}if(V.spill.t<=0)V.spill=null}
+function roseExtra(dt,n){const V=V2R,e=V.ex||(V.ex=(()=>{const q=document.createElement('i');q.id='glassMore';q.hidden=true;V.cv.after(q);return q})()),x=Math.max(0,n-roseK());if(V.spill){V.spill.t-=dt;if(!V.spill.on){V.spill.on=1;noise(.05,5200,.12,'highpass');sfx('clink')}if(V.spill.t<=0)V.spill=null}
   const k=x+'|'+(V.spill?1:0);if(V.exk===k)return;V.exk=k;e.hidden=!x;e.textContent='+'+x;e.classList.toggle('spill',!!V.spill)}
 function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title'){if(V2R.fe.firstChild)V2R.fe.replaceChildren();if(!V2R.ov.hidden)V2R.ov.hidden=true;return}const V=V2R,NW=cw<=640||ch<=480?44:64;if(V.cv.width!==NW){V.cv.width=V.cv.height=NW;V.key=null}
-  roseNames(dt);const now=roseTurn(dt),tm=V.view,on=roseOn(tm),R=on?S.rose[tm]:[],air=t=>V.shards.concat(...V.feats.map(f=>f.gone?[]:f.sh)).filter(s=>!s.hit&&s.team===t&&s.i<RW.n),fly=air(tm);
+  roseNames(dt);const now=roseTurn(dt),tm=V.view,on=roseOn(tm),R=on?S.rose[tm]:[],air=t=>V.shards.concat(...V.feats.map(f=>f.gone?[]:f.sh)).filter(s=>!s.hit&&s.team===t&&s.i<roseK()),fly=air(tm);
   V.cv.classList.toggle('off',!on);
-  const shown=R.filter((c,i)=>!fly.some(s=>s.i===i)),full=on&&R.length>=RW.n&&!fly.length,mine=roseOn(now)&&S.rose[now].length>=RW.n&&!air(now).length&&S.team===now&&S.phase==='aim'&&!isCPU()&&localTurn();
-  const kin={};for(const p of V.pop)if(p.team===tm&&p.i<RW.n)kin[p.i]=Math.round((1-p.t/FT_ROSE.kindle)*5)/5*.8;
-  const wave=full&&!reduce?Math.floor(time*10)*.6%12:null,dim=V.turn?V.dim:0,key=JSON.stringify(kin)+dim+tm+':'+R.map((c,i)=>fly.some(s=>s.i===i)?'-':c).join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on,kin,dim)}
+  const shown=R.filter((c,i)=>!fly.some(s=>s.i===i)),full=on&&R.length>=roseK()&&!fly.length,mine=roseOn(now)&&S.rose[now].length>=roseNeed(now)&&!air(now).length&&S.team===now&&S.phase==='aim'&&!isCPU()&&localTurn();
+  const kin={};for(const p of V.pop)if(p.team===tm&&p.i<roseK())kin[p.i]=Math.round((1-p.t/FT_ROSE.kindle)*5)/5*.8;
+  const wave=full&&!reduce?Math.floor(time*10)*.6%roseK():null,dim=V.turn?V.dim:0,key=JSON.stringify(kin)+dim+tm+'/'+roseK()+':'+R.map((c,i)=>fly.some(s=>s.i===i)?'-':c).join('')+':'+wave+':'+on;if(V.key!==key){V.key=key;const lit=[];R.forEach((c,i)=>{if(!fly.some(s=>s.i===i))lit[i]=c});rosePaint(V.cv,lit,wave,!on,kin,dim,roseK())}
   const g=full?1:0;if(V.gl!==g){V.gl=g;V.glow.classList.toggle('on',!!g);V.glow.style.setProperty('--mc',`rgb(${MIR[tm].c})`)}
   const cue=mine&&curW().id!=='miracle'&&!S.fired?MIR[now].name+(coarse||gtKneelGrave()?'':'  [R]'):'';if(V.ct!==cue){V.ct=cue;V.cue.hidden=!cue;V.cue.textContent=cue;V.cue.style.color=`rgb(${MIR[now].c})`}
   {const on=consOn()&&S.phase==='aim'&&!isCPU(),up=!(S.paused||rose||!$('#pause').hidden||S.ars)&&localTurn()&&(on||consCan()&&!isCPU()),b=V.cb,cs=up&&!on?R.slice(Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost)).slice(0,4):null,asc=!!(S.cfg&&S.cfg.gaunt&&GT);
@@ -288,7 +298,7 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title'){if(V2R.fe.fir
   for(const s of V.shards){if(s.t<0||s.hit)continue;if(s.sx===undefined){s.sx=(s.x-cam.x)*scale;s.sy=(s.y-cam.y)*scale;s.sd=roseAt(s.i)[0]<s.sx?-1:1}
     const u=reduce?1:s.t/FT_ROSE.fly,st=s.from?s.st===undefined?3:s.st:Math.min(3,s.t/.3*4|0),P=t=>{const[x,y]=rosePath(s,t);return[x/k,y/k]};
     if(st===3&&u<.96)for(const[b,al]of[[.1,.12],[.05,.24]]){const[x,y]=P(s.t-b);paneAt(c2,s.i,s.c,x,y,3,al)}
-    if(u<1){if(st>=0){const[x,y]=P(s.t);paneAt(c2,s.i,s.c,x,y,s.i>=RW.n&&u>.8?Math.max(0,3-((u-.8)*20|0)):st)}}else{s.hit=1;if(!s.q)roseNote(s.i,false,true);V.pop.push({i:s.i,team:s.team,t:0})}}
+    if(u<1){if(st>=0){const[x,y]=P(s.t);paneAt(c2,s.i,s.c,x,y,s.i>=roseK()&&u>.8?Math.max(0,3-((u-.8)*20|0)):st)}}else{s.hit=1;if(!s.q)roseNote(s.i,false,true);V.pop.push({i:s.i,team:s.team,t:0})}}
   V.shards=V.shards.filter(s=>!s.hit);
   for(const p of P){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt;roseShard(c2,p.x/k,p.y/k,p.a,p.c,p.s)}V.fall=P.filter(p=>p.y<ch+30)}
 function roseShard(g,x,y,a,c,s){const q=ROSEC[c],co=Math.cos(a),si=Math.sin(a),T=[[-s,-s*.5],[s*.9,-s*.9],[s*.5,s],[-s*.6,s*.7]];g.beginPath();T.forEach(([u,v],i)=>{const X=x+u*co-v*si,Y=y+u*si+v*co;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath();g.fillStyle=`rgb(${q[0]},${q[1]},${q[2]})`;g.fill();g.fillStyle='rgba(255,255,255,.75)';g.fillRect(x-s*.4|0,y-s*.4|0,1.5,1.5)}
@@ -373,10 +383,12 @@ let MAWC=null;function mawDraw(x,y,a){const Z=1.5,N=150,c=MAWC||(MAWC=mk(N,N)),g
   g.putImageData(im,0,0);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x-h*Z),Math.round(y-h*Z),N*Z,N*Z);ctx.imageSmoothingEnabled=sm}
 /* ---- the list in the pause menu ---- written from FEATS and RW, so the numbers can't go stale */
 const FEATHOW={drown:'One of them drowns',two:'Your second kill of the turn',three:'Your third kill of the turn',many:'Your fourth kill of the turn',long:'Hit somebody from most of a screen across',steep:'Kill with a shell that comes straight down on them',
-  bowl:'Throw one of them into another who\u2019s still standing',fling:'Throw somebody a long way',close:'Kill with a melee weapon',over:`Do ${RW.over} more damage than it took`,paid:'Kill whoever killed one of yours',last:'Kill with your last trooper',
-  amen:'Press fire again at the top of the shell\u2019s arc, then hit',chandelier:'Drop a chandelier on somebody',shieldbreak:'Break a Pavise\u2019s door',censer:'One Thurifer\u2019s blast catches another of them',sin:'Kill one of your own'};
+  bowl:'Throw one of them into another who\u2019s still standing',fling:'Throw one of them a long way',close:'Kill with a melee weapon',over:`Kill somebody with ${RW.over} damage to spare`,paid:'Kill whoever recently killed one of yours',last:'Kill somebody with the only trooper you have left',
+  amen:'Press fire again at the top of the shell\u2019s arc, then hit',high:'Kill somebody well above you',chandelier:'Drop a chandelier on somebody',shieldbreak:'Break a Pavise\u2019s door',censer:'Something else\u2019s blast catches one of them: a brazier, a Thurifer, a Wrath crate',sin:'Kill one of your own'};
+// by colour (30 Dec, Jarred: "ordered oddly. I'd group by colour?"), whites first and the one that costs you last. In a colour, the everyday one before the rare one
+const FEATLIST=()=>{const C=['opal','ruby','amber','gold','viridian','cyan','cobalt','violet','magenta'],at=k=>FEATS[k].p<0?99:C.indexOf(RC[FEATS[k].c]),own=k=>{const p=Object.values(PANES).find(p=>p.feat===k);return p?p.deed:0};return Object.keys(FEATHOW).filter(k=>FEATS[k]).sort((a,b)=>at(a)-at(b)||own(b)-own(a))};
 function glassList(){const row=(col,n,how,p,max)=>{const l=document.createElement('li'),i=document.createElement('i'),d=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small'),e=document.createElement('em');
     i.style.background=col;b.textContent=n;s.textContent=how+(max>1?`. Up to ${max} times a turn`:'');d.append(b,s);e.textContent=p>0?'+'+p:'\u2212'+-p;if(p<0)l.className='bad';l.append(i,d,e);return l};
-  $('#gmList').replaceChildren(row(V2.C.opal,'Any kill','On top of everything below',1),row(V2.C.opal,'A solid turn',`${RW.solid} damage in one turn, without a kill`,1),...Object.keys(FEATHOW).map(k=>{const f=FEATS[k];return row(V2.C[RC[f.c]],f.n,FEATHOW[k],f.p,f.max||1)}))}
+  $('#gmList').replaceChildren(row(V2.C.opal,'Any kill','On top of everything below',1),row(V2.C.opal,'A solid turn',`${RW.solid} damage in one turn, without a kill`,1),...FEATLIST().map(k=>{const f=FEATS[k];return row(V2.C[RC[f.c]],f.n,FEATHOW[k],f.p,f.max||1)}))}
 $('#pGlass').addEventListener('click',()=>{glassList();$('#pause').hidden=true;$('#glassM').hidden=false;$('#gmClose').focus()});
 $('#gmClose').addEventListener('click',()=>{$('#glassM').hidden=true;if(V2R.peek){V2R.peek=0;setPause(false);return}/* opened from the window itself: straight back to the fight */$('#pause').hidden=!S.paused;$('#pGlass').focus()});

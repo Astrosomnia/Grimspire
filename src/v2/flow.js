@@ -4,19 +4,19 @@
    5. keyboard: arrows or WASD, Enter, Escape, everywhere. Traits are sim code (seeded, saved with the run); the rest is looks. */
 
 /* ---- 1. factions ---- one trait each for now. Weapons are the same for everyone */
-const TRAITW={sub:30,deep:5,deepMax:30,bless:50};
+const TRAITW={sub:30,deep:5,deepMax:30,given:15,bless:50};
 const TRAITS=[
   {n:'Last Stand',s:'Once a floor, a killing blow leaves a trooper on 1 health instead.'},
-  {n:'Subvert',s:'Hit an Acolyte or the Prior with the Lancet and its next shot goes at its own side. Works once on each.'},
-  {n:'The Deep Gives',s:'Each of the Risen you drown heals the whole squad by 5, up to 30 a floor.'},
+  {n:'Subvert',s:'Hit an Acolyte or the Prior with the Lancet and its next shot goes at its own side. Once for each of them.'},
+  {n:'The Deep Gives',s:'The first of yours to drown on each floor is given back. Drown one of the Risen and your whole squad heals 5, up to 30 a floor.'},
   {n:'Benediction',s:'Kneeling at a grave doesn\u2019t end your turn, and they come back on 50 health.'}];
 const FACLOCK=[null,{s:'Bring down the Bellwarden.'},{s:'Drown 100 of the Risen.',k:'drowned',at:100},{s:'Reach the top without losing a trooper.'}];
 const facOpen=i=>i===0||FLOW.all||(relRec().fac||[]).includes(i);
 const facIs=i=>relOn()&&GT.me===i;
 function facEarn(i){if(GT&&GT.test||(relRec().fac||[]).includes(i))return;const o=relRec();o.fac=(o.fac||[]).concat(i);relSave(o);(GT.newFac||(GT.newFac=[])).push(i)}
-function facDrown(t){if(!relOn()||t.team!==GT.foe||!S.active||S.active.team!==GT.me)return;
+function facDrown(t){if(!relOn()||t.team!==GT.foe||!roseMine(t,GT.me))return;// yours only: hit, thrown or dug out by you this turn or your last
   if(!GT.test){const o=relRec();o.drowned=(o.drowned||0)+1;relSave(o);if(o.drowned>=FACLOCK[2].at)facEarn(2)}
-  if(facIs(2)&&GT.fl&&(GT.fl.deep||0)<TRAITW.deepMax){const n=Math.min(TRAITW.deep,TRAITW.deepMax-(GT.fl.deep||0));GT.fl.deep=(GT.fl.deep||0)+n;for(const o of troopers)if(o.alive&&o.hp>0&&o.team===GT.me){const h=Math.max(o.hp,Math.min(Math.max(100,o.gtMax||0),o.hp+n))-o.hp;if(h>0){o.hp+=h;facPing(S.active);texts.push({x:o.x,y:o.y-38,txt:'+'+h,life:1.4,col:'#a0ff46'})}}}}
+  if(facIs(2)&&GT.fl&&(GT.fl.deep||0)<TRAITW.deepMax){const n=Math.min(TRAITW.deep,TRAITW.deepMax-(GT.fl.deep||0));GT.fl.deep=(GT.fl.deep||0)+n;for(const o of troopers)if(o.alive&&o.hp>0&&o.team===GT.me){const h=Math.max(o.hp,Math.min(Math.max(100,o.gtMax||0),o.hp+n))-o.hp;if(h>0){o.hp+=h;facPing(o);texts.push({x:o.x,y:o.y-38,txt:'+'+h,life:1.4,col:'#a0ff46'})}}}}
 // Last Stand: called with somebody's health at nothing
 /* the first time your Trait does its job on a floor, it's named (27 Dec, Jarred: "when your Trait pings, it should acknowledge it"). Under the Feats' place, in your
    squad's colour, with the trooper it happened to lit up. After that the small words over their head are enough. Looks only, but for the flag */

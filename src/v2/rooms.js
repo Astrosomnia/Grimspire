@@ -1,7 +1,7 @@
 /* ==== ROOMS BETWEEN FLOORS (27 Dec, Jarred: "I see them as a room surrounded by black. Like an inset space. So it feels indoors.
    Can you build the initial ones, with setpieces too?") The first, plain version, on claude/rooms to try.
    After a floor's reward you get two doors: the Glazier, and one room. Go through one and the other stays shut, so a full purse is never a sure thing.
-     Blood Altar  give one trooper's health to turn a face-down card: a Relic, a Forge mod, or nothing. ROOMW.altar.hp a card, ROOMW.altar.cards cards
+     Blood Altar  give one trooper's health to turn a face-down card: a Relic, a Forge mod, or nothing. Each card costs more than the last and is likelier to be a Relic (30 Dec, Jarred: "35/45/55")
      Clone Vat    only if you've lost somebody (and have room for them): glass grows them back on half health. Their Pane stayed with the dead
      Confessional only with an Oath, and rarer: recant it, lose its rule and its starting gift, and take another of three. Then a Relic of your choice
                   (one of three), or a Rare-or-better Forge pick when no Relic is left to give (27 Dec, Jarred: "Give it up and get an Oath plus something. Need to make it tempting")
@@ -10,12 +10,12 @@
    Each room is a pixel set piece in a lit chamber with black all round it, in grey with one glow of its own (roomart.js).
    Everything here happens between floors, so none of it is in the sim. EVERY NUMBER IS IN ROOMW. #rooms in the address offers the fork even before you've met the Glazier,
    and logs which room it rolled. */
-var ROOMW={altar:{hp:35,cards:3,relic:.35,mod:.4,w:3},vat:{glass:20,hp:50,w:4},confess:{w:1},squad:4};
+var ROOMW={altar:{hp:[35,45,55],cards:3,relic:[.35,.45,.55],mod:.4,w:3},vat:{glass:20,hp:50,w:4},confess:{w:1},squad:4};
 const ROOMS={
-  altar:{n:'Blood Altar',sub:'Give health to turn a card. A Relic, a Forge mod, or nothing',glow:'#ff3044',ok:()=>GT.roster.some(r=>r.hp>ROOMW.altar.hp)},
-  vat:{n:'Clone Vat',sub:()=>`Grow back ${GT.fallen[0]}${GT.fallen.length>1?' or another of the fallen':''} for ${ROOMW.vat.glass} glass`,glow:'#86ff5c',ok:()=>GT.fallen.length>0&&GT.roster.length<ROOMW.squad},
+  altar:{n:'Blood Altar',sub:'Give health to turn a card. A Relic, a Forge mod, or nothing',glow:'#ff3044',ok:()=>GT.roster.some(r=>r.hp>ROOMW.altar.hp[0])},
+  vat:{n:'Clone Vat',sub:()=>`Grow back ${GT.fallen[0]}${GT.fallen.length>1?' or another of the fallen':''} for ${ROOMW.vat.glass} glass. You have ${GT.glass||0}`,glow:'#86ff5c',ok:()=>GT.fallen.length>0&&GT.roster.length<ROOMW.squad},
   confess:{n:'Confessional',sub:()=>`Recant the ${GT_OATHS[GT.oath].name}. Swear another and take a Relic`,glow:'#ffc23f',ok:()=>!!GT.oath&&!!GT_OATHS[GT.oath]}};
-const ROOM_SAY={altar:'Blood. Thirty-five a card.',altarNone:'Nobody here can spare the blood.',vat:'Something still floats in there.',vatShort:'That\u2019s not enough glass.',vatFull:'There\u2019s no room for anyone else.',
+const ROOM_SAY={altar:'Blood. The next always costs more than the last.',altarNone:'Nobody here can spare the blood.',vat:'Something still floats in there.',vatShort:'That\u2019s not enough glass. Break more next time.',vatFull:'There\u2019s no room for anyone else.',
   confess:'Say it, and it\u2019s gone.',confessDone:'Then swear something else.',nothing:'Nothing. It drinks anyway.'};
 const roomTxt=v=>typeof v==='function'?v():v;
 function roomList(){if(!pnOn()||!GT||GT.test||!GT.roster||!GT.roster.length||!glzMet()&&!/rooms/.test(location.hash))return[];return Object.keys(ROOMS).filter(k=>ROOMS[k].ok())}
@@ -36,22 +36,24 @@ function roomScene(k,st){const wrap=glzEl('div','rpic'),cv=document.createElemen
   const talk=t=>{say.hidden=!t;say.textContent=t;say.classList.remove('in');void say.offsetWidth;say.classList.add('in')};return{el:wrap,talk,draw:()=>{make();show(performance.now()/1000)},go:()=>{make();show(0);if(!reduce)raf=requestAnimationFrame(loop)}}}
 
 /* ---- inside ---- */
-function roomOpen(k,then){const P=$('#gtPick'),L=$('#gtPickL'),st={},sc=roomScene(k,st),box=glzEl('div','rmB'),go=glzEl('button','go','Back up');go.type='button';
+function roomOpen(k,then){glzShardUrl();const P=$('#gtPick'),L=$('#gtPickL'),st={},sc=roomScene(k,st),box=glzEl('div','rmB'),go=glzEl('button','go','Back up');go.type='button';
   $('#gtPickH').textContent=ROOMS[k].n;$('#gtPickTxt').hidden=true;P.classList.remove('crate');box.append(sc.el);
   const leave=()=>{P.classList.remove('rm');P.hidden=true;then()};go.addEventListener('click',leave);
   const no=b=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('clink')};
   ROOM_IN[k](box,sc,st,no,go,leave);L.replaceChildren(box,go);P.hidden=false;flowScreen(1);P.classList.add('rm');sc.go();if(!coarse){const f=box.querySelector('button:not(:disabled)')||go;f.focus({preventScroll:true})}}
 const roomSquad=(sel,pick,sub)=>{const row=glzEl('div','gsq');row.replaceChildren(...GT.roster.map(r=>{const b=glzEl('button','gsqb none'+(sel===r.name?' rsel':''));b.type='button';const d=glzEl('span');d.append(glzEl('b','',r.name),glzEl('small','',sub(r)));b.append(glzEl('i'),d);b.addEventListener('click',()=>pick(r,b));return b}));return row};
 const ROOM_IN={
-  altar:(box,sc,st,no,go)=>{const C=ROOMW.altar;st.left=C.cards;let who=GT.roster.slice().sort((a,b)=>b.hp-a.hp)[0].name;const cards=glzEl('div','rcards'),sq=glzEl('div');const got=[];
-    const draw=()=>{const q=GT.roster.find(r=>r.name===who);sq.replaceChildren(glzEl('small','rhint','Whose blood'),roomSquad(who,(r,b)=>{if(r.hp<=C.hp){no(b);sc.talk(r.name+' can\u2019t spare it.');return}who=r.name;draw()},r=>r.hp+' health'));
-      cards.replaceChildren(...Array.from({length:C.cards},(_,i)=>{const o=got[i],b=glzEl('button','rcard'+(o?' up':''));b.type='button';const d=glzEl('span');
-        if(o){d.append(glzEl('em','',o.tag),glzEl('b','',o.name),glzEl('small','',o.sub||''));b.disabled=true}else d.append(glzEl('b','','Turn it'),glzEl('small','','Costs '+(q?q.name:'someone')+' '+C.hp+' health'));
-        b.append(d);if(!o)b.addEventListener('click',()=>{const r=GT.roster.find(x=>x.name===who);if(!r||r.hp<=C.hp){no(b);sc.talk(ROOM_SAY.altarNone);return}r.hp-=C.hp;st.left--;got[i]=roomAltarCard();sfx(got[i].tag==='Nothing'?'clink':'assemble');sc.talk(got[i].tag==='Nothing'?ROOM_SAY.nothing:got[i].name+'.');if(r.hp<=C.hp){const n=GT.roster.filter(x=>x.hp>C.hp).sort((a,b)=>b.hp-a.hp)[0];if(n)who=n.name}draw();sc.draw()});return b}));go.textContent=got.some(Boolean)?'Back up':'Leave it'};
+  altar:(box,sc,st,no,go)=>{const P=$('#gtPick');const C=ROOMW.altar;st.left=C.cards;const cost=()=>C.hp[Math.min(C.cards-st.left,C.hp.length-1)];let fresh=-1;let who=GT.roster.slice().sort((a,b)=>b.hp-a.hp)[0].name;const cards=glzEl('div','rcards'),sq=glzEl('div');const got=[];
+    const draw=()=>{const q=GT.roster.find(r=>r.name===who);sq.replaceChildren(glzEl('small','rhint','Whose blood'),roomSquad(who,(r,b)=>{if(r.hp<=cost()){no(b);sc.talk(r.name+' can\u2019t spare it.');return}who=r.name;draw()},r=>r.hp+' health'));
+      cards.replaceChildren(...Array.from({length:C.cards},(_,i)=>{const o=got[i],b=glzEl('button','rcard'+(o?' up'+(i===fresh?' new':''):''));b.type='button';const d=glzEl('span');
+        if(o){d.append(glzEl('em','',o.tag),glzEl('b','',o.name),glzEl('small','',o.sub||''));b.disabled=true}else d.append(glzEl('b','','Turn it'),glzEl('small','','Costs '+(q?q.name:'someone')+' '+cost()+' health'));
+        b.append(d);if(!o)b.addEventListener('click',()=>{const r=GT.roster.find(x=>x.name===who);if(!r||r.hp<=cost()){no(b);sc.talk(GT.roster.some(x=>x.hp>cost())?(r?r.name:'Nobody')+' can\u2019t spare it.':ROOM_SAY.altarNone);return}r.hp-=cost();const g=got[i]=roomAltarCard(C.cards-st.left);st.left--;fresh=i;sfx(g.tag==='Nothing'?'clink':'assemble');sc.talk(g.tag==='Nothing'?ROOM_SAY.nothing:g.name+'.');if(r.hp<=cost()){const n=GT.roster.filter(x=>x.hp>cost()).sort((a,b)=>b.hp-a.hp)[0];if(n)who=n.name}draw();sc.draw();fresh=-1;
+          // sockets full: it used to take the blood and pay nothing. Now you choose what goes, as at a Forge
+          if(g.swap)setTimeout(()=>{if(!P.isConnected||P.hidden)return;const L=$('#gtPickL'),kids=[...L.children];P.classList.remove('rm');gtSwap(g.swap,took=>{if(took)GT.picks.push(g.name);else g.sub='Left on the stone';L.replaceChildren(...kids);$('#gtPickH').textContent=ROOMS.altar.n;$('#gtPickTxt').hidden=true;flowScreen(1);P.classList.add('rm');draw();sc.go()});flowScreen(1)},reduce?0:900)});return b}));go.textContent=got.some(Boolean)?'Back up':'Leave it'};
     box.append(cards,sq);sc.talk(ROOM_SAY.altar);draw()},
-  vat:(box,sc,st,no,go)=>{const C=ROOMW.vat,bar=glzEl('div','gbar'),purse=glzEl('span','purse'),list=glzEl('div','rcards');st.body=true;
-    const coins=()=>{purse.replaceChildren(glzEl('i'),glzEl('b','',String(GT.glass||0)))};bar.append(glzEl('small','rhint','Glass you broke'),purse);
-    const draw=()=>{coins();list.replaceChildren(...GT.fallen.slice(0,4).map(n=>{const b=glzEl('button','rcard');b.type='button';const d=glzEl('span'),pr=glzEl('span','purse');pr.append(glzEl('i'),glzEl('b','',String(C.glass)));
+  vat:(box,sc,st,no,go)=>{const C=ROOMW.vat,bar=glzEl('div','gbar vbar'),purse=glzEl('span','purse'),list=glzEl('div','rcards');st.body=true;
+    const coins=()=>{purse.replaceChildren(glzEl('i'),glzEl('b','',String(GT.glass||0)))};bar.append(purse,glzEl('small','rhint','glass to spend'));
+    const draw=()=>{coins();list.replaceChildren(...GT.fallen.slice(0,4).map(n=>{const b=glzEl('button','rcard');b.type='button';const d=glzEl('span'),pr=glzEl('span','purse');const gap=C.glass-(GT.glass||0);pr.append(glzEl('i'),glzEl('b','',String(C.glass)+(gap>0?', and you\u2019re '+gap+' short':'')));
       d.append(glzEl('b','','Grow back '+n),glzEl('small','','On '+C.hp+' health. Their Pane stayed with them'),pr);b.append(d);if((GT.glass||0)<C.glass)b.classList.add('short');
       b.addEventListener('click',()=>{if(GT.roster.length>=ROOMW.squad){no(b);sc.talk(ROOM_SAY.vatFull);return}if((GT.glass||0)<C.glass){no(b);sc.talk(ROOM_SAY.vatShort);return}
         glzSpend(C.glass);GT.fallen.splice(GT.fallen.indexOf(n),1);GT.roster.push({name:n,hp:C.hp});(GT.grown||(GT.grown=[])).push(n);sfx('assemble');st.body=GT.fallen.length>0&&GT.roster.length<ROOMW.squad;sc.talk(n+' is back.');draw();sc.draw()});return b}));
@@ -63,9 +65,9 @@ const ROOM_IN={
       const P=$('#gtPick');P.classList.remove('rm');gtChoose('Swear another','You gave up the '+GT_OATHS[old].name+'.',offer,()=>roomGiftFit(()=>roomGift(()=>{P.hidden=true;leave()})))});
     box.append(cur);sc.talk(ROOM_SAY.confess)}};
 // a card on the altar
-function roomAltarCard(){const C=ROOMW.altar,r=Math.random();
-  if(r<C.relic){const o=relOffer([]);if(o){o.go();GT.picks.push(o.name);return{tag:'Relic',name:o.name,sub:o.sub}}}
-  if(r<C.relic+C.mod){for(let i=0;i<14;i++){const o=gtModOffer([],0,1);if(o&&!o.swap){o.go();GT.picks.push(gtTxt(o.name));return{tag:'Forge',name:gtTxt(o.name)+(o.on?' · '+o.on:''),sub:gtTxt(o.sub)}}}}
+function roomAltarCard(n=0){const C=ROOMW.altar,r=Math.random(),rel=C.relic[Math.min(n,C.relic.length-1)];
+  if(r<rel){const o=relOffer([]);if(o){o.go();GT.picks.push(o.name);return{tag:'Relic',name:o.name,sub:o.sub}}}
+  if(r<rel+C.mod){let sw=null;for(let i=0;i<14;i++){const o=gtModOffer([],0,1);if(!o)break;const c={tag:'Forge',name:gtTxt(o.name)+(o.on?' · '+o.on:''),sub:gtTxt(o.sub).split(' · sockets full')[0]};if(!o.swap){o.go();GT.picks.push(gtTxt(o.name));return c}sw=sw||Object.assign(c,{swap:o.swap})}if(sw)return sw}
   return{tag:'Nothing',name:'Nothing',sub:''}}
 // recanting: the rule goes now (GT.oath), and so does the starting gift, where it can be told apart from what you've earned since
 function roomUnswear(k){GT.oath=null;const g=GT_OATH_GIFT[k];if(g){const[s,id]=g,L=GT.mods[s]||[],i=L.findIndex(m=>m.id===id&&!m.tier);if(i>=0)L.splice(i,1)}

@@ -393,11 +393,33 @@ function naveCarve(cx,cy,r){if(S.esc)towerSmash(cx,cy,r);if(!S.nave)return;naveS
     if(n>60){S.nave.br.push(b);if(S.nave.br.length>120)S.nave.br.shift();sfx('glass',n);if(n>1400&&typeof roseEvent==='function')roseEvent('glass',{x:cx,y:cy})}}
   naveChar(cx,cy,r)}
 function naveCarveLine(x0,y0,x1,y1,r){if(!S.nave&&!S.esc)return;const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/Math.max(14,r*1.3)));for(let i=0;i<=n;i++)naveCarve(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,r)}
-// a blast chews the far wall without opening it: a scorched crater of broken courses. Only the biggest go through to the sky
-function naveChar(cx,cy,r){const g=NAVE.wall.getContext('2d'),x=cx*2,y=(cy-NVY)*2,k=r*1.35;if(y+k<0)return;const pts=m=>{const q=[];for(let i=0;i<18;i++){const a=i/18*6.2832,u=k*m*(.72+.36*v2h(i,cx|0,cy|0));q.push([Math.round((x+Math.cos(a)*u)/6)*6,Math.round((y+Math.sin(a)*u)/6)*6])}return q};
-  g.save();g.globalCompositeOperation='source-atop';g.fillStyle='rgba(8,11,19,.6)';poly(g,pts(1.25));g.fillStyle='#1a2336';poly(g,pts(1));g.fillStyle='#05070c';poly(g,pts(1).map(([a,b])=>[a+3,b+4]));g.fillStyle='#131a29';for(let i=0;i<7;i++){const a=v2h(i,cx|0,3)*6.28,u=k*.7*v2h(i,cy|0,5);g.fillRect(Math.round((x+Math.cos(a)*u)/4)*4,Math.round((y+Math.sin(a)*u)/4)*4,9,6)}
-  if(r>58){g.globalCompositeOperation='destination-out';g.fillStyle='#000';poly(g,pts((r-34)/r))}g.restore();
-  for(const o of NAVE.win)if(cx+k>o.x&&cx-k<o.x+o.w&&cy+k>o.y&&cy-k<o.y+o.h)naveRestamp(o);litDirty(cx-k,cy-k,cx+k,cy+k)}
+/* A blast knocks stones out of the far wall. (30 Dec, Jarred: "The Nave destruction still feels incongruent with the rest of the world. It's very vector-y and coded") It was a black
+   polygon with a few squares in it. Now it goes stone by stone, on the wall's own courses: whole ones drop out and show the rubble the wall is packed with, the ones round the edge lose
+   their corners, the lip above throws a shadow and the ledge below catches the light, and soot is dithered over what's left. Only the biggest go through to the sky. Drawing only */
+const NVCH={ch:16,bw:42,out:.8,chip:1.12,soot:1.62,sky:58};
+function naveChar(cx,cy,r){const g=NAVE.wall.getContext('2d',{willReadFrequently:true}),C=NVCH,X=cx*2,Y=(cy-NVY)*2,k=r*2*.92,m=k*C.soot;if(Y+k<0||k<8)return;
+  const x0=Math.max(0,Math.floor(X-m)),y0=Math.max(0,Math.floor(Y-m)),x1=Math.min(NAVE.wall.width,Math.ceil(X+m)),y1=Math.min(NAVE.wall.height,Math.ceil(Y+m)),w=x1-x0,h=y1-y0;if(w<4||h<4)return;
+  const im=g.getImageData(x0,y0,w,h),d=im.data,S_=new Uint8Array(w*h),B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],sd=(cx|0)*7+(cy|0)*13,deep=r>C.sky?(r-30)/r*.8:0;
+  // S_: 0 left alone, 1 out, 2 out and through to the sky
+  for(let y=0;y<h;y++){const wy=y+y0,row=Math.floor(wy/C.ch),b=Math.round(C.bw*(.78+.5*v2h(row,3,3))),off=Math.floor(v2h(row,3,5)*b);
+    for(let x=0;x<w;x++){const i=y*w+x,a=d[i*4+3];if(a<200||a>252)continue;const wx=x+x0,q=Math.floor((wx+off)/b),mx=(q+.5)*b-off,my=(row+.5)*C.ch,D=Math.hypot(mx-X,(my-Y)*1.06)/k+(v2h(q,row,sd)-.5)*.34;
+      if(D<C.out)S_[i]=deep&&D<deep?2:1;
+      else if(D<C.chip){const e=Math.hypot(wx-X,wy-Y)/k+(v2h(wx>>2,wy>>2,sd)-.5)*.3+(v2h(wx>>1,wy>>1,sd+1)-.5)*.1;if(e<.86)S_[i]=1}}}
+  const at=(x,y)=>x<0||y<0||x>=w||y>=h?0:S_[y*w+x],put=(i,c)=>{d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2]};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,s=S_[i],wx=x+x0,wy=y+y0;
+    if(s===2){d[i*4+3]=0;continue}
+    if(s===1){// the packing: small rough stones in dark mortar, a course or two back
+      let a=1e9,b=1e9,n=0,ax=0,ay=0;const I=Math.floor(wx/12),J=Math.floor(wy/9);for(let v=J-1;v<=J+1;v++)for(let u=I-1;u<=I+1;u++){const px=(u+.5+(v2h(u,v,31)-.5)*.8)*12,py=(v+.5+(v2h(u,v,32)-.5)*.8)*9,e=Math.max(Math.abs(px-wx)*.62,Math.abs(py-wy)*.95)+Math.abs(px-wx)*.2;if(e<a){b=a;a=e;n=v2h(u,v,33);ax=px;ay=py}else if(e<b)b=e}
+      let t=b-a<1.1?1:n<.42?2:n<.86?3:4;if(t>1&&wy<ay-1&&b-a<2.6)t++;
+      let up=99;for(let z=1;z<=12;z++)if(!at(x,y-z)){up=z;break}if(up<=4)t=1;else if(up<=9&&B4[(wy&3)*4+(wx&3)]<10)t=Math.max(1,t-1);
+      if(!at(x-1,y)||!at(x-2,y))t=1;if(at(x,y+1)===2||at(x+1,y)===2)t=5;put(i,NVB[t]);continue}
+    const a=d[i*4+3];if(a<200||a>252)continue;
+    // the broken edge: a ledge catches the light, an overhang doesn't
+    if(at(x,y-1)){put(i,NVB[7]);continue}if(at(x,y-2)){put(i,NVB[6]);continue}
+    if(at(x,y+1)||at(x+1,y)||at(x-1,y)){put(i,NVB[2]);continue}
+    const D=Math.hypot(wx-X,wy-Y)/k,q=(C.soot-D)/(C.soot-.9);if(q>0&&B4[(wy>>1&3)*4+(wx>>1&3)]<q*13){d[i*4]*=.7;d[i*4+1]*=.7;d[i*4+2]*=.73}}
+  g.putImageData(im,x0,y0);const K=m/2;
+  for(const o of NAVE.win)if(cx+K>o.x&&cx-K<o.x+o.w&&cy+K>o.y&&cy-K<o.y+o.h)naveRestamp(o);litDirty(cx-K,cy-K,cx+K,cy+K)}
 
 /* ---- the light: every shaft in the building, baked to one small map. Down each beam the glass above adds its colour, stone in the way
    takes a bright pool and casts a shadow, and moonlight comes in wherever the roof is open. Runs again only when something breaks ---- */

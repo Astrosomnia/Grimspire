@@ -119,12 +119,14 @@ Works in every mode with turns: Skirmish, Pass and play, Online, the Ascent. Eac
 |---|---|---|
 | Red | Up close: the Butcher | Paid back: the Red Hand |
 | Orange | Two at once: the Banner Bearer | Three at once: the Unrelenting |
-| Blue | Long shot: the Ghost | Bring it down: the Steeplejack |
+| Blue | Long shot: the Ghost; Uphill: the Steeplejack | |
 | Green | Straight down: the Mason | Shieldbreaker: the Escape Artist |
 | Pale blue | Baptised: the Diver | Clear the pews: the Ferryman |
 | Pink | Overkill: the Glutton | Chain reaction: the Martyr |
 | Purple | Bowled over: the Anchor | Sent flying: **nobody yet** |
 | Gold | Amen: the Saint | Last one standing: **nobody yet** |
+
+Bring it down (a chandelier) belongs to nobody and pays white, since only the Nave has any. Chain reaction counts braziers, Thurifers and Wrath crates (30 Dec).
 
 **Anchor and Banner Bearer** (29 Dec). The banner holds everyone near its bearer, never the bearer. The Anchor holds only themselves, and any Risen thrown into them is Bowled over.
 

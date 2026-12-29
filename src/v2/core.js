@@ -1,7 +1,7 @@
 /* ==== GRIMSPIRE 2.0 core: shared palette, pixel helpers. See docs/GRIMSPIRE-2.md ==== */
 const V2={on:true,
-  C:{ink:'#07090f',iron:'#1b202b',ironL:'#3a4252',bone:'#e6e4de',ash:'#9aa0ab',gold:'#e2b04a',
-    ruby:'#e0274f',magenta:'#ff2e88',cobalt:'#2f5bff',cyan:'#3ff3ff',amber:'#ffb21e',viridian:'#21c78a',violet:'#8b5cff',opal:'#e8f4ff'},
+  C:{ink:'#07090f',iron:'#1b202b',ironL:'#3a4252',bone:'#e6e4de',ash:'#9aa0ab',gold:'#ffee5c',
+    ruby:'#d8101c',magenta:'#ff74cf',cobalt:'#2f5bff',cyan:'#3ff3ff',amber:'#ff7d14',viridian:'#21c78a',violet:'#8b5cff',opal:'#e8f4ff'},
   img:{}};
 // '#rrggbb' -> [r,g,b]
 function v2rgb(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]}

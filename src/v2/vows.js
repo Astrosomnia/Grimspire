@@ -1,14 +1,15 @@
 /* ==== TWO NEW OATHS (27 Dec, from the 2.4 doc. Jarred: Glass "Sick", Gunner "Love") ====
    Glass   Miracles take VOWW.glass.mir panes, not twelve, but you can never Consecrate. Every floor starts with VOWW.glass.lit panes lit
-           (roseNeed in roseFull and roseCast, consCan, runFloor). The window still has twelve panes; the Miracle is ready once eight are lit
+           (roseNeed in roseFull and roseCast, consCan, runFloor). (30 Dec, Jarred: "maybe it should reduce your rose to 8 - which adds an interesting counter... coz you can't hoard glass then") the window has eight, and nothing waits behind it (roseCap)
    Gunner  only the Mortar and the Frag Charge (and Tools, and a Miracle): every other weapon reads empty (gtGunLock in ammoOf). Both take a
            third mod (gtSock), the Forge stops offering Lancet mods, and you start with the Guillotine on the Mortar
    Both are offered with the other Oaths when a climb starts, and in the Confessional. EVERY NUMBER IS IN VOWW. */
 var VOWW={glass:{mir:8,lit:2},gunner:{arms:['mortar','frag','miracle']}};
-GT_OATHS.glass={name:'Oath of the Glass',sub:'Miracles take eight panes, but you can never Consecrate. Every floor starts with two panes lit'};
-GT_OATHS.gunner={name:'Oath of the Gunner',sub:'Only the Mortar and the Frag Charge, and each takes a third mod. Start with the Guillotine on the Mortar'};
+GT_OATHS.glass={name:'Oath of the Glass',sub:'Your Rose has eight panes, not twelve. Nothing past the eighth is kept, and you can never Consecrate. Every floor starts with two lit'};
+GT_OATHS.gunner={name:'Oath of the Gunner',sub:'You carry only the Mortar and the Frag Charge, and each takes a third Mod. Start with the Guillotine on the Mortar'};
 GT_OATH_GIFT.gunner=['mortar','guillo'];
 function roseNeed(team){return S.cfg&&S.cfg.gaunt&&GT&&team===GT.me&&GT.oath==='glass'?VOWW.glass.mir:RW.n}
+const roseCap=team=>roseNeed(team)<RW.n?roseNeed(team):RW.cap;
 function gtGunLock(team,w){return!!(S.cfg&&S.cfg.gaunt&&GT&&GT.oath==='gunner'&&team===GT.me&&w&&w.cat!=='Tools'&&!VOWW.gunner.arms.includes(w.id))}
 
 /* ==== TWO NEW RELICS (27 Dec, from the 2.4 doc. Jarred: Weeping Stone "Cool", Belfry Hook "a neat idea", if it can't grab the wrong people).
@@ -17,8 +18,8 @@ function gtGunLock(team,w){return!!(S.cfg&&S.cfg.gaunt&&GT&&GT.oath==='gunner'&&
    Belfry Hook    the Grapnel's hook catches a Risen if its head hits one before anything else, and hauls it toward you. Never your own squad, never
                   the Bellwarden. Stone first and it's the Grapnel as ever, so you aim past a Risen to swing, at it to grab (hookFly, updHook) */
 Object.assign(VOWW,{stone:{drop:140},hook:{vx:420,vy:-260,heavyK:.55}});
-RELICS.stone={n:'Weeping Stone',s:'Drown one of the Risen on your turn and an arms crate comes down near where it went under.',deed:'Drown three in one turn',k:'drown3',at:1};
-RELICS.hook={n:'Belfry Hook',s:'Hit one of the Risen with the Grapnel\u2019s hook and it hauls them toward you. Hit stone first and it swings as usual.',deed:'Throw the Grapnel ten times in one run',k:'grapnel',at:10};
+RELICS.stone={n:'Weeping Stone',s:'Drown one of the Risen on your turn and an arms crate comes down near where it went under.',deed:'Drown three in one turn, twice',k:'drown3',at:2,all:1};
+RELICS.hook={n:'Belfry Hook',s:'Hook one of the Risen with the Grapnel and it hauls them to you. Hook stone and it hauls you, as usual.',deed:'Throw the Grapnel fifty times',k:'grapnel',at:50,all:1};
 RELPX.stone=['....................','.......kkkkkk.......','.....kkssssssk......','....kssssssssskk....','...ksssSsssssssk....','...kssSkkSsssssk....','..ksssSccSssssssk...','..kssssccssssssSk...','..ksssscssssssSSk...','..ksssscsssssSSSk...','..kssssssssssSSSk...','..ksssssssssSSSSk...','...kssssssSSSSSk....','...kSssssSSSSSSk....','....kSSSSSSSSSk.....','.....kkSSSSSkk......','.......kkkkk........','........c...........','........C...........','....................'];
 RELPX.hook=['.........ss.........','.........ss.........','.........ss.........','........kllk........','........kwlk........','........kllk........','.........kl.........','.........kl.........','...kk....kl....kk...','..klk....kl....klk..','..kl.....kl.....lk..','..kl.....kl.....lk..','..klk...klk....klk..','...kllkkllkkkkllk...','....kllllllllllk....','......kkkkkkkk......','....................','....................','....................','....................'];
 // Weeping Stone: the nearest dry footing to where it went under, and a crate down onto it

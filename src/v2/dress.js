@@ -34,7 +34,8 @@ function dressLights(L){towerLights(L);for(const s of DR.stands)if(s.on&&!s.wet)
 const WIN_={cv:null,key:null};
 function windDial(){if(!WIN_.cv){const b=document.querySelector('.wbar');if(!b)return;const c=WIN_.cv=document.createElement('canvas');c.width=51;c.height=5;c.id='windCv';b.replaceChildren(c);const i=document.createElement('i');i.id='wfillx';i.hidden=true;b.append(i);const l=$('#wlab');if(l)l.hidden=true}
   const w=Math.round(S.wind*10)||0,n=Math.ceil(Math.abs(w)/2),f=reduce?-1:Math.floor(time*(1.2+Math.abs(w)*.35))%9,k=w+'|'+f;if(WIN_.key===k)return;WIN_.key=k;const g=WIN_.cv.getContext('2d');g.clearRect(0,0,51,5);
-  const put=(c,x,y,a=1,b=1)=>{g.fillStyle=c;g.fillRect(x,y,a,b)},C=n>4?['#c98a3a','#ffd08a']:['#8d9db8','#dfe8f5'];put('#04050a',24,0,3,5);put('#6b7a94',25,1,1,3);
+  const put=(c,x,y,a=1,b=1)=>{g.fillStyle=c;g.fillRect(x,y,a,b)},C=[['#8d9db8','#dfe8f5'],['#6fb4c8','#d2f6ff'],['#46c3d6','#c4fbff'],['#7fd08a','#e4ffd8'],['#f0b43c','#fff0b0'],['#ff7a2c','#ffd9a0']][n];// (30 Dec, Jarred: "I kinda miss it often now. Maybe we add a tiny bit more colour?") cool for a breath, warm for a gale
+  put('#04050a',24,0,3,5);put('#6b7a94',25,1,1,3);
   const each=q=>{for(const s of[-1,1])for(let i=0;i<5;i++)q(25+s*(4+i*5),s,i,Math.sign(w)===s&&i<n)},head=(x,s,c)=>{for(let k=0;k<3;k++)put(c,x+s*(k-1),k,1,5-2*k)};// a small solid arrowhead
   each((x,s,i,on)=>on?head(x+s,s,'#04050a'):put('#04050a',x-1,1,2,3));each((x,s,i,on)=>on?head(x,s,C[i===f?1:0]):put('#4a5870',x,2));
   const u=$('#uiWind');if(u)u.setAttribute('aria-label',w===0?'No wind':'Wind '+Math.abs(w)+' of 10, blowing '+(w<0?'left':'right'))}

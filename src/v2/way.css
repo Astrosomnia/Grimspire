@@ -27,17 +27,17 @@ body #gtPickL .way .wyc{display:flex;align-items:center;gap:7px;min-height:36px;
 .way .wyc .wn{width:30px;height:30px}body #gtPickL .way .wyc.om{color:#ff98a0}body #gtPickL .way .wyc.dr{color:color-mix(in srgb,var(--dg) 45%,#fff)}
 .way .wyc.on span,.way .wyc:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .way .wl.off{opacity:.62}
-.way .wpast{display:flex;align-items:center;justify-content:center}
+.way .wpast{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;width:100%;row-gap:5px}.way .whe{display:block;width:12px;height:12px;margin-bottom:9px}
+.way .wd{align-self:start;transform:translateY(-58%)}body #gtPickL .way .wd.rt{justify-self:start}body #gtPickL .way .wd.lt{justify-self:end}
 .way .wf .wn{width:46px;height:46px}.way .wd .wn{width:30px;height:42px}body #gtPickL .way .wpast .wb{padding:2px 3px}
 .way .wb.on:not(.wyc) .wn{filter:none}
 body #gtPick.wayP #gtPickL>button.go{display:block;width:100%;margin:-2px 0 0;font-size:34px;min-height:56px;padding-block:7px 11px}
 /* tall: one lancet */
 .way.tall{grid-template-rows:auto minmax(0,1fr) auto auto;padding:44px 32px 14px;row-gap:6px}
-.way.tall .wl{padding:16px 6px 12px}.way.tall .wpast{margin-top:22px}
-body #gtPickL .way.tall .wpast:not(:has(>:nth-child(6))) .wb{padding:2px 5px}.way.tall .wpast:has(>:nth-child(7)) .wf .wn{width:38px;height:38px}.way.tall .wpast:has(>:nth-child(7)) .wd .wn{width:24px;height:34px}body #gtPickL .way.tall .wpast:has(>:nth-child(7)) .wb{padding:2px 1px}
+.way.tall .wl{padding:16px 6px 12px}.way.tall .wpast{margin-top:14px}
 .way.tall.one{grid-template-rows:0 auto minmax(0,1fr) auto;}
 body #gtPickL .way.tall.one .gtroads{grid-row:2;grid-template-columns:minmax(0,1fr)}.way.tall.one .wsay{grid-row:3}.way.tall.one .wtop{display:none}.way.tall.one .wpast{grid-row:4}.way.tall.one .road .wn{width:150px;height:150px}.way.tall.one .wl{padding-top:30px}
-@media (max-height:720px){.way.tall{padding-top:36px;row-gap:2px}.way.tall:not(.one) .wrose .wn{width:66px;height:66px}.way.tall .wunk .wn{width:22px;height:22px}.way.tall .road .wn{width:52px;height:52px}body #gtPickL .way.tall .road.road b{font-size:28px}.way.tall .wycs{margin-top:3px}body #gtPickL .way.tall .wyc{min-height:28px;font-size:13px}.way.tall .wyc .wn{width:24px;height:24px}.way.tall .wl{padding:12px 4px 8px}.way.tall .wsay{font-size:13px}.way.tall .wsay b{font-size:24px;margin-bottom:2px}.way.tall .wpast{margin-top:14px}}
+@media (max-height:720px){.way.tall{padding-top:36px;row-gap:2px}.way.tall:not(.one) .wrose .wn{width:66px;height:66px}.way.tall .wunk .wn{width:22px;height:22px}.way.tall .road .wn{width:52px;height:52px}body #gtPickL .way.tall .road.road b{font-size:28px}.way.tall .wycs{margin-top:3px}body #gtPickL .way.tall .wyc{min-height:28px;font-size:13px}.way.tall .wyc .wn{width:24px;height:24px}.way.tall .wl{padding:12px 4px 8px}.way.tall .wsay{font-size:13px}.way.tall .wsay b{font-size:24px;margin-bottom:2px}.way.tall .wpast{margin-top:8px;row-gap:1px}.way.tall .wf .wn{width:36px;height:36px}.way.tall .wd .wn{width:22px;height:31px}}
 /* wide: three, with a road either side */
 @media (min-width:740px){#gtPick.scr:has(.way:not(.one)){--wayw:min(1080px,calc(100vw - 24px));--wayh:min(760px,calc(100dvh - 118px))}}
 .way.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:18px;padding:40px 18px 16px}
@@ -49,8 +49,8 @@ body #gtPickL .way.wide .road.road b{font-size:56px}body #gtPickL .way.wide .roa
 /* phones on their side */
 @media (max-height:480px){#gtPick.scr:has(.way:not(.one)){--wayw:min(800px,calc(100vw - 24px))}#gtPick.scr:has(.way){--wayh:calc(100dvh - 78px)}body #gtPick.wayP #gtPickL>button.go{min-height:42px;font-size:26px;padding-block:3px 7px}
   .way.wide{padding:20px 18px 8px}.way.wide .wrose .wn{width:64px;height:64px}.way.wide .wtop{gap:1px}.way.wide .wunk{display:none}.way.wide .wl{padding-top:22px}.way.wide .road .wn{width:54px;height:54px}body #gtPickL .way.wide .road.road{gap:2px}body #gtPickL .way.wide .road.road b{font-size:32px}body #gtPickL .way.wide .road.road small{font-size:13px}
-  .way.wide .wycs{margin-top:4px;gap:0}body #gtPickL .way.wide .wyc{font-size:14px;min-height:30px;gap:8px}.way.wide .wyc .wn{width:26px;height:26px}.way.wide .wsay{font-size:13px;padding:0 18px}.way.wide .wsay b{font-size:25px;margin-bottom:3px}.way.wide .wf .wn{width:38px;height:38px}.way.wide .wd .wn{width:24px;height:34px}
-  #gtPick.scr:has(.way.one){--wayw:min(400px,calc(100vw - 24px))}.way.tall.one{padding:14px 32px 6px;row-gap:0}.way.tall.one .wl{padding:0}.way.tall.one .road .wn{width:88px;height:88px}.way.tall.one .wf .wn{width:36px;height:36px}.way.tall.one .wd .wn{width:24px;height:34px}.way.tall.one .wpast{margin-top:4px}}
+  .way.wide .wycs{margin-top:4px;gap:0}body #gtPickL .way.wide .wyc{font-size:14px;min-height:30px;gap:8px}.way.wide .wyc .wn{width:26px;height:26px}.way.wide .wsay{font-size:13px;padding:0 18px}.way.wide .wsay b{font-size:25px;margin-bottom:3px}.way.wide .wf .wn{width:32px;height:32px}.way.wide .wd .wn{width:18px;height:25px}.way .whe{margin-bottom:0}.way .wpast{row-gap:0}
+  #gtPick.scr:has(.way.one){--wayw:min(400px,calc(100vw - 24px))}.way.tall.one{padding:14px 32px 6px;row-gap:0}.way.tall.one .wl{padding:0}.way.tall.one .road .wn{width:88px;height:88px}.way.tall.one .wf .wn{width:24px;height:24px}.way.tall.one .wd .wn{width:16px;height:22px}body #gtPickL .way.tall.one .wb{padding:1px 3px}.way.tall.one .wpast{margin-top:4px}}
 @media (prefers-reduced-motion:reduce){.way .wsay.in{animation:none}}
 
 @media (max-width:350px){.way.tall{padding-inline:26px}body #gtPickL .way.tall .road.road b{font-size:25px}body #gtPickL .way.tall .wyc{font-size:12px;gap:4px}.way.tall .wyc .wn{width:20px;height:20px}.way.tall:not(.one) .wrose .wn{width:48px;height:48px}.way.tall .road .wn{width:42px;height:42px}.way.tall .wunk{display:none}.way.tall .wsay{font-size:12px}.way.tall .wsay b{font-size:21px}.way.tall .wl{padding-top:9px}.way.tall .wpast .wf .wn{width:32px;height:32px}.way.tall .wpast .wd .wn{width:20px;height:28px}}

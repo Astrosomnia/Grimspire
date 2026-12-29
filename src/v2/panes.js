@@ -40,19 +40,19 @@ var PANEW={on:!/[#&]panes=off/.test(location.hash),order:['butcher','ghost','sai
    up to nine for its second, which made the second look like the better one) */
 var PANES={
   butcher:{n:'The Butcher',c:'ruby',feat:'close',go:'Go again',lit:'Hit somebody up close, then go again',brk:'Break it to go again',now:'You hit. Move and strike again',deed:3},
-  redhand:{n:'The Red Hand',c:'ruby',feat:'paid',go:'Take it',lit:'Kill up close and take the health they had',brk:'Break it to take it',now:'Take the health they had',deed:1},
-  martyr:{n:'The Martyr',c:'magenta',feat:'censer',go:'Go off',lit:'A blast around you. It doesn\u2019t hurt you',brk:'Break it to go off',deed:1},
+  redhand:{n:'The Red Hand',c:'ruby',feat:'paid',go:'Take it',lit:'Kill somebody up close and take the health they had',brk:'Break it to take their health',now:'Take the health they had',deed:1},
+  martyr:{n:'The Martyr',c:'magenta',feat:'censer',go:'Go off',lit:'Blow up where you stand. It doesn\u2019t hurt you',brk:'Break it to go off',deed:1},
   glutton:{n:'The Glutton',c:'magenta',feat:'over',go:'Swallow it',lit:'Swallow the next 40 damage before your next turn',brk:'Break it to swallow 40',deed:3},
   saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',brk:'Break it: kneel and keep your shot',deed:3},
   ghost:{n:'The Ghost',c:'cobalt',feat:'long',go:'Vanish',lit:'The Risen can\u2019t find you until your next turn',brk:'Break it to vanish',deed:3},
-  steeplejack:{n:'The Steeplejack',c:'cobalt',feat:'chandelier',go:'Climb',lit:'Your next Grapnel reaches anywhere',brk:'Break it: a Grapnel that reaches anywhere',deed:1},
+  steeplejack:{n:'The Steeplejack',c:'cobalt',feat:'high',go:'Climb',lit:'Your next Grapnel reaches anywhere',brk:'Break it: a Grapnel that reaches anywhere',deed:3},
   mason:{n:'The Mason',c:'viridian',feat:'steep',go:'Raise it',lit:'Raise a wall in front of you',brk:'Break it to raise a wall',deed:3},
   escape:{n:'The Escape Artist',c:'viridian',feat:'shieldbreak',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:1},
-  diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath',deed:3},
-  ferryman:{n:'The Ferryman',c:'cyan',feat:'many',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:1,dear:1},
+  diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'If you go in the water before your next turn, it gives you back',brk:'Break it to hold your breath',deed:3},
+  ferryman:{n:'The Ferryman',c:'cyan',feat:'many',go:'Bring them back',lit:'Bring back the last of yours to drown',brk:'Break it to bring them back',deed:1,dear:1},
   anchor:{n:'The Anchor',c:'violet',feat:'bowl',go:'Drop anchor',lit:'Nothing can throw you until your next turn. Anyone thrown into you is Bowled over',brk:'Break it to drop anchor',deed:3},
   banner:{n:'The Banner Bearer',c:'amber',feat:'two',go:'Raise the banner',lit:'Nobody else near you can be thrown until your next turn',brk:'Break it to raise the banner',deed:3},
-  unresting:{n:'The Unrelenting',c:'amber',feat:'three',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:1,dear:1}};
+  unresting:{n:'The Unrelenting',c:'amber',feat:'three',go:'Don\u2019t rest',lit:'Go again next turn, when you\u2019d usually rest',brk:'Break it to go again next turn',deed:1}};
 /* glass, glint, ember (dim), light */
 /* White Panes (27 Dec, Jarred: "maybe white panes are always there. Smaller or something"). Clear glass with nobody in it, so it isn't in PANES: no Feat, no button,
    nothing to learn. It takes one hit whole, then it's gone. Anybody can wear one as well as their own Pane, one at a time. t.clr on the trooper, GT.clear[name] between floors */
@@ -60,8 +60,9 @@ var PNW=['#dfeaf6','#ffffff','#5d6b80',[225,238,255]];
 function pnWhite(t){t.clr=0;if(GT&&GT.clear)delete GT.clear[t.name]}
 function pnTake(t){pnWhite(t);const x=t.x,y=t.y-20;texts.push({x:t.x,y:t.y-52,txt:'Blocked',life:1.6,col:V2.C.opal,small:true});HITFX.set(t,time);flashes.push({x,y,r:95,c:PNW[3],life:.4,max:.4,i:1.1});sfx('glass',400);
   for(let i=0;i<20;i++)parts.push({k:'spark',x:x+(RR()-.5)*8,y:y+(RR()-.5)*12,vx:(RR()-.5)*210,vy:-RR()*170-10,life:.35+RR()*.5,max:.85,c:i%3?PNW[3]:[255,255,255]})}
-var PNC={ruby:['#f0100c','#ffb0a0','#5a1512',[255,50,40]],cobalt:['#1248ff','#b0ccff','#152a63',[60,110,255]],gold:['#ffcf1a','#fff6b8','#5c4d10',[255,205,60]],magenta:['#ff1690','#ffc0e4','#5e1240',[255,50,160]],
-  viridian:['#14c878','#b4ffd8','#0f4a30',[50,220,140]],cyan:['#22e6f0','#d4ffff','#145058',[80,235,245]],violet:['#8a4cff','#dcc8ff','#33205e',[150,95,255]],amber:['#ff8a14','#ffdcae','#5e340e',[255,150,50]]};
+// (30 Dec, Jarred: "Yellow and Amber look REALLY alike. As do Pink and Red") gold went to lemon, amber to a true orange, pink paler and red deeper: here, V2.C and the ramps in mosaic.js
+var PNC={ruby:['#d40c14','#ff9c90','#52100f',[245,36,34]],cobalt:['#1248ff','#b0ccff','#152a63',[60,110,255]],gold:['#ffe838','#fffbd0','#5c5518',[255,232,96]],magenta:['#ff62c6','#ffdcf2','#5e2650',[255,120,210]],
+  viridian:['#14c878','#b4ffd8','#0f4a30',[50,220,140]],cyan:['#22e6f0','#d4ffff','#145058',[80,235,245]],violet:['#8a4cff','#dcc8ff','#33205e',[150,95,255]],amber:['#ff7410','#ffd0a4','#5e2c0c',[255,128,36]]};
 var PN={safe:null,show:new Map(),th:[],sure:0,key:''};// safe: who the blast going off can't touch. The rest is drawing
 const pnOn=()=>!!(PANEW.on&&S.cfg&&S.cfg.gaunt&&GT);
 const pnMine=t=>!!(pnOn()&&t&&t.pane&&t.team===GT.me);
@@ -176,7 +177,7 @@ function pnThreads(dt){const o=PN.ov;if(!PN.th.length){if(!o.hidden)o.hidden=tru
   const go=()=>{const c=pnCan();if(!localTurn())return;if(!c){PN.open=PN.open>0?0:PANEW.read;return}initAudio();if(c==='go'){act('pane',0);return}if(PN.sure>0){PN.sure=0;act('pane',1)}else PN.sure=PANEW.sure};
   b.addEventListener('click',e=>{e.stopPropagation();go()});b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')PN.hov=true});b.addEventListener('pointerleave',()=>{PN.hov=false});
   addEventListener('keydown',e=>{if(e.code!=='KeyV'||e.repeat||S.paused||S.phase==='title'||S.phase==='over'||KEYMAP.KeyV||flowTop()||!$('#arsenal').hidden||!$('#gtPick').hidden||!pnCan())return;e.preventDefault();go()})}
-function pnPlace(){const b=PN.b,t=$(coarse?'#bArs':'#dArs').getBoundingClientRect();if(b.hidden||!t.width)return;const w=b.offsetWidth,h=b.offsetHeight,c=V2R.cb,cw_=coarse&&!c.hidden?c.offsetWidth+6:0,fits=w+cw_<=innerWidth-20,up=cw_&&!fits?c.offsetHeight+4:0,z=$('#dFuse'),R=!coarse&&!z.hidden?Math.max(t.right,z.getBoundingClientRect().right):t.right,x=coarse?Math.min(innerWidth-10,t.right)-w-(fits?cw_:0):R+12,y=coarse?t.top-h-8-up:t.top+(t.height-h)/2-8;b.style.transform=`translate(${Math.round(Math.max(6,x))}px,${Math.round(y)}px)`}
+function pnPlace(){const b=PN.b,t=$(coarse?'#bArs':'#dArs').getBoundingClientRect();if(b.hidden||!t.width)return;const w=b.offsetWidth,h=b.offsetHeight,c=V2R.cb,cw_=0,fits=w+cw_<=innerWidth-20,up=cw_&&!fits?c.offsetHeight+4:0,R=t.right,x=coarse?Math.min(innerWidth-10,t.right)-w-(fits?cw_:0):R+12,y=coarse?t.top-h-8-up:t.top+(t.height-h)/2-8;b.style.transform=`translate(${Math.round(Math.max(6,x))}px,${Math.round(y)}px)`}
 function pnFrame(dt){pnThreads(dt);const b=PN.b,t=S.active,show=pnMine(t)&&t.alive&&!S.esc&&!isCPU()&&localTurn()&&!S.paused&&!S.ars&&!rose&&!GT.lift&&['aim','resolve','retreat'].includes(S.phase);PN.sure=Math.max(0,PN.sure-dt);PN.woke=Math.max(0,(PN.woke||0)-dt);
   if(!show){if(!b.hidden)b.hidden=true;PN.key='';PN.sure=0;PN.pop=false;PN.open=0;PN.hov=false;return}
   const P=PANES[t.pane.id],st=pnState(t),c=pnCan(),pop=!!(c&&P.now);if(c!=='break')PN.sure=0;if(pop&&!PN.pop){pnTone(1975.5,.5,.05);pnTone(2637,.6,.04,.09)}PN.pop=pop;
