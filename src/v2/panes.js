@@ -50,8 +50,8 @@ var PANES={
   escape:{n:'The Escape Artist',c:'viridian',feat:'shieldbreak',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:1},
   diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath',deed:3},
   ferryman:{n:'The Ferryman',c:'cyan',feat:'many',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:1,dear:1},
-  anchor:{n:'The Anchor',c:'violet',feat:'bowl',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:3},
-  banner:{n:'The Banner Bearer',c:'amber',feat:'two',go:'Raise the banner',lit:'Nobody near you can be thrown until your next turn',brk:'Break it to raise the banner',deed:3},
+  anchor:{n:'The Anchor',c:'violet',feat:'bowl',go:'Drop anchor',lit:'Nothing can throw you until your next turn. Anyone thrown into you is Bowled over',brk:'Break it to drop anchor',deed:3},
+  banner:{n:'The Banner Bearer',c:'amber',feat:'two',go:'Raise the banner',lit:'Nobody else near you can be thrown until your next turn',brk:'Break it to raise the banner',deed:3},
   unresting:{n:'The Unrelenting',c:'amber',feat:'three',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:1,dear:1}};
 /* glass, glint, ember (dim), light */
 /* White Panes (27 Dec, Jarred: "maybe white panes are always there. Smaller or something"). Clear glass with nobody in it, so it isn't in PANES: no Feat, no button,
@@ -73,7 +73,8 @@ function pnSetup(mine){PN.show.clear();PN.th=[];S.pn={hit:0,m:0};for(const t of 
 function pnClear(t){t.gh=0;t.arm=0;t.anc=0;t.dive=0;t.stj=0;t.ban=0}
 const pnNear=(b,o)=>Math.hypot(o.x-b.x,o.y-b.y)<=PANEW.banner;
 // somebody whose feet are staying where they are
-const pnHeld=o=>!!(o.anc||pnOn()&&o.team===GT.me&&troopers.some(b=>b.ban&&b.alive&&b.team===o.team&&pnNear(b,o)));
+// (29 Dec, Jarred) the banner holds the others, never whoever raises it: holding yourself is what the Anchor's for
+const pnHeld=o=>!!(o.anc||pnOn()&&o.team===GT.me&&troopers.some(b=>b!==o&&b.ban&&b.alive&&b.team===o.team&&pnNear(b,o)));
 function pnTurn(){if(S.pn)S.pn={hit:0,m:0};if(pnOn()&&S.team===GT.me)for(const t of troopers)if(t.team===GT.me){pnClear(t);t.px=t.x;t.py=t.y}else t.h0=t.hp}
 // the Unrelenting: whoever went last goes first again, and nobody has to sit out. Called as the next one is picked
 function pnRest(list,at){const t=list[at];if(!t||!t.go2)return null;t.go2=0;if(!pnOn()||!t.alive||t.hp<=0)return null;GT.resting=null;return t}
@@ -121,7 +122,7 @@ function pnGo(brk){const c=pnCan();if(!c||(c==='break')!==!!brk)return;const t=S
   if(id==='glutton'){t.arm=PANEW.swallow;say('Hungry');mote(t.x,t.y,14);return}
   if(id==='anchor'){t.anc=1;say('Held fast');puff(t.x-6,t.y);puff(t.x+6,t.y);sfx('thud');return}
   if(id==='steeplejack'){t.stj=1;const A=S.ammo[t.team];A.grapnel=Math.max(1,A.grapnel||0);selectWeapon('grapnel');say('Up');mote(t.x,t.y,14);return}
-  if(id==='banner'){t.ban=1;say('Stand fast');for(const o of troopers)if(o.alive&&o.team===t.team&&pnNear(t,o)){mote(o.x,o.y,12);puff(o.x-6,o.y);puff(o.x+6,o.y)}sfx('thud');return}
+  if(id==='banner'){t.ban=1;say('Stand fast');for(const o of troopers)if(o!==t&&o.alive&&o.team===t.team&&pnNear(t,o)){mote(o.x,o.y,12);puff(o.x-6,o.y);puff(o.x+6,o.y)}sfx('thud');return}
   if(id==='diver'){t.dive=1;say('One breath');mote(t.x,t.y,14);return}
   if(id==='unresting'){t.go2=1;say('Not done yet');mote(t.x,t.y,14);return}
   if(id==='escape'){mote(t.x,t.y);[t.x,t.y]=[t.px,t.py];t.vx=t.vy=0;t.skid=t.knocked=false;t.fy=undefined;t.air=!isSolid(t.x,t.y+1);S.camSnap=true;S.camFree=false;mote(t.x,t.y);say('Gone');return}

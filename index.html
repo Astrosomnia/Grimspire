@@ -5842,6 +5842,10 @@ function bumpTroopers(){
       const v=head?Math.hypot(rvx,rvy):Math.abs(rvx),up=!o.knocked&&!o.air&&!o.skid&&!(o.down>0);
       (f._bump||(f._bump=[])).push(j);(o._bump||(o._bump=[])).push(i);
       const sg=head?(Math.sign(dx)||(f.face||1)):Math.sign(rvx);
+      /* (29 Dec) the Anchor doesn't budge: whoever hits it comes back off it, and takes all of the knock */
+      if(o.anc){if(head){f.vx=-sg*Math.max(120,Math.abs(f.vx));f.vy=-Math.max(140,Math.abs(f.vy)*.45)}else{f.vx=-rvx*.6;f.vy=Math.min(f.vy,-BUMP.lift-v*.12)}f.skid=false;f.air=true;
+        const d=Math.min(BUMP.dmgMax,Math.round(Math.max(0,v-BUMP.dmg0)*BUMP.dmgK*1.5));roseEvent('wall',{t:f,by:o});if(d>0)hurt(f,d,true);
+        shake=Math.min(14,shake+2+v/200);sfx('thud');puff(o.x-sg*6,o.y-12);sfx('clank');continue}
       shove(o,head?sg*Math.max(60,Math.abs(rvx)*BUMP.carry+v*.15):rvx*BUMP.carry,-BUMP.lift-v*.12);
       if(head){f.vy=-Math.abs(f.vy)*.25;f.vx*=.6}else f.vx*=BUMP.keep;
       const d=Math.min(BUMP.dmgMax,Math.round(Math.max(0,v-BUMP.dmg0)*BUMP.dmgK));
@@ -9391,6 +9395,7 @@ function roseSay(n,p,c,team){const o=p>0&&V2R.feats.find(f=>f.n===n&&f.c===c&&f.
 function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(S.feat&&S.feat.n===S.turnN&&S.feat.mir))return;const t=o.t;
   /* (29 Dec, Jarred: "Slammed is definitely the main one") it was: the floors are nearly all wall, so anybody thrown was slammed. Walls still hurt and stagger, they just don't pay */
   if(k==='bowl'){if(!t||!foe(a.team,t.team))return;const M=t.mos&&t.mos.includes('violet');if((o.down||M)&&foe(a.team,o.by.team))roseFeat('bowl',t.x,t.y-12);if(M)mosBreak(t,'violet')}// whole glass hardly shifts, so being hit by somebody is enough
+  else if(k==='wall'){if(t&&foe(a.team,t.team)&&t.alive&&o.by.team===a.team)roseFeat('bowl',t.x,t.y-12)}// thrown into the Anchor. The Mosaic's purple glass still wants somebody thrown into it
   else if(k==='fling'){if(t&&foe(a.team,t.team)&&o.d>=RW.fling){roseFeat('fling',t.x,t.y-12);mosBreak(t,'violet')}}
   else if(FEATS[k])roseFeat(k,o.x,o.y)}
 // who nobody could have shot straight at: stone in the way of their feet, their middle and their head. Taken as the shot leaves (finish), before it changes anything
@@ -14017,8 +14022,8 @@ var PANES={
   escape:{n:'The Escape Artist',c:'viridian',feat:'shieldbreak',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:1},
   diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'Until your next turn, the sump gives you back',brk:'Break it to hold your breath',deed:3},
   ferryman:{n:'The Ferryman',c:'cyan',feat:'many',go:'Bring them back',lit:'Bring back the last of yours the sump took',brk:'Break it to bring them back',deed:1,dear:1},
-  anchor:{n:'The Anchor',c:'violet',feat:'bowl',go:'Drop anchor',lit:'Nothing can throw you until your next turn',brk:'Break it to drop anchor',deed:3},
-  banner:{n:'The Banner Bearer',c:'amber',feat:'two',go:'Raise the banner',lit:'Nobody near you can be thrown until your next turn',brk:'Break it to raise the banner',deed:3},
+  anchor:{n:'The Anchor',c:'violet',feat:'bowl',go:'Drop anchor',lit:'Nothing can throw you until your next turn. Anyone thrown into you is Bowled over',brk:'Break it to drop anchor',deed:3},
+  banner:{n:'The Banner Bearer',c:'amber',feat:'two',go:'Raise the banner',lit:'Nobody else near you can be thrown until your next turn',brk:'Break it to raise the banner',deed:3},
   unresting:{n:'The Unrelenting',c:'amber',feat:'three',go:'Don\u2019t rest',lit:'Don\u2019t sit out the next turn. Go again',brk:'Break it to go again next turn',deed:1,dear:1}};
 /* glass, glint, ember (dim), light */
 /* White Panes (27 Dec, Jarred: "maybe white panes are always there. Smaller or something"). Clear glass with nobody in it, so it isn't in PANES: no Feat, no button,
@@ -14040,7 +14045,8 @@ function pnSetup(mine){PN.show.clear();PN.th=[];S.pn={hit:0,m:0};for(const t of 
 function pnClear(t){t.gh=0;t.arm=0;t.anc=0;t.dive=0;t.stj=0;t.ban=0}
 const pnNear=(b,o)=>Math.hypot(o.x-b.x,o.y-b.y)<=PANEW.banner;
 // somebody whose feet are staying where they are
-const pnHeld=o=>!!(o.anc||pnOn()&&o.team===GT.me&&troopers.some(b=>b.ban&&b.alive&&b.team===o.team&&pnNear(b,o)));
+// (29 Dec, Jarred) the banner holds the others, never whoever raises it: holding yourself is what the Anchor's for
+const pnHeld=o=>!!(o.anc||pnOn()&&o.team===GT.me&&troopers.some(b=>b!==o&&b.ban&&b.alive&&b.team===o.team&&pnNear(b,o)));
 function pnTurn(){if(S.pn)S.pn={hit:0,m:0};if(pnOn()&&S.team===GT.me)for(const t of troopers)if(t.team===GT.me){pnClear(t);t.px=t.x;t.py=t.y}else t.h0=t.hp}
 // the Unrelenting: whoever went last goes first again, and nobody has to sit out. Called as the next one is picked
 function pnRest(list,at){const t=list[at];if(!t||!t.go2)return null;t.go2=0;if(!pnOn()||!t.alive||t.hp<=0)return null;GT.resting=null;return t}
@@ -14088,7 +14094,7 @@ function pnGo(brk){const c=pnCan();if(!c||(c==='break')!==!!brk)return;const t=S
   if(id==='glutton'){t.arm=PANEW.swallow;say('Hungry');mote(t.x,t.y,14);return}
   if(id==='anchor'){t.anc=1;say('Held fast');puff(t.x-6,t.y);puff(t.x+6,t.y);sfx('thud');return}
   if(id==='steeplejack'){t.stj=1;const A=S.ammo[t.team];A.grapnel=Math.max(1,A.grapnel||0);selectWeapon('grapnel');say('Up');mote(t.x,t.y,14);return}
-  if(id==='banner'){t.ban=1;say('Stand fast');for(const o of troopers)if(o.alive&&o.team===t.team&&pnNear(t,o)){mote(o.x,o.y,12);puff(o.x-6,o.y);puff(o.x+6,o.y)}sfx('thud');return}
+  if(id==='banner'){t.ban=1;say('Stand fast');for(const o of troopers)if(o!==t&&o.alive&&o.team===t.team&&pnNear(t,o)){mote(o.x,o.y,12);puff(o.x-6,o.y);puff(o.x+6,o.y)}sfx('thud');return}
   if(id==='diver'){t.dive=1;say('One breath');mote(t.x,t.y,14);return}
   if(id==='unresting'){t.go2=1;say('Not done yet');mote(t.x,t.y,14);return}
   if(id==='escape'){mote(t.x,t.y);[t.x,t.y]=[t.px,t.py];t.vx=t.vy=0;t.skid=t.knocked=false;t.fy=undefined;t.air=!isSolid(t.x,t.y+1);S.camSnap=true;S.camFree=false;mote(t.x,t.y);say('Gone');return}
@@ -14288,7 +14294,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=237;// bump on every release that changes the sim
+const GV=238;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

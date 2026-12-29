@@ -63,6 +63,7 @@ function roseSay(n,p,c,team){const o=p>0&&V2R.feats.find(f=>f.n===n&&f.c===c&&f.
 function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(S.feat&&S.feat.n===S.turnN&&S.feat.mir))return;const t=o.t;
   /* (29 Dec, Jarred: "Slammed is definitely the main one") it was: the floors are nearly all wall, so anybody thrown was slammed. Walls still hurt and stagger, they just don't pay */
   if(k==='bowl'){if(!t||!foe(a.team,t.team))return;const M=t.mos&&t.mos.includes('violet');if((o.down||M)&&foe(a.team,o.by.team))roseFeat('bowl',t.x,t.y-12);if(M)mosBreak(t,'violet')}// whole glass hardly shifts, so being hit by somebody is enough
+  else if(k==='wall'){if(t&&foe(a.team,t.team)&&t.alive&&o.by.team===a.team)roseFeat('bowl',t.x,t.y-12)}// thrown into the Anchor. The Mosaic's purple glass still wants somebody thrown into it
   else if(k==='fling'){if(t&&foe(a.team,t.team)&&o.d>=RW.fling){roseFeat('fling',t.x,t.y-12);mosBreak(t,'violet')}}
   else if(FEATS[k])roseFeat(k,o.x,o.y)}
 // who nobody could have shot straight at: stone in the way of their feet, their middle and their head. Taken as the shot leaves (finish), before it changes anything

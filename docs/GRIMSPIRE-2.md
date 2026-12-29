@@ -126,6 +126,8 @@ Works in every mode with turns: Skirmish, Pass and play, Online, the Ascent. Eac
 | Purple | Bowled over: the Anchor | Sent flying: **nobody yet** |
 | Gold | Amen: the Saint | Last one standing: **nobody yet** |
 
+**Anchor and Banner Bearer** (29 Dec). The banner holds everyone near its bearer, never the bearer. The Anchor holds only themselves, and any Risen thrown into them is Bowled over.
+
 **Amen (`RW.amen`).** Press fire from 0.06 s before to 0.12 s after the top of the arc. It lights a pane if the shell hits, and does nothing else. One try a shell; missing costs nothing.
 
 **Consecrate (`RW.cons`).** Break four panes before you fire and the turn hits 25% harder.

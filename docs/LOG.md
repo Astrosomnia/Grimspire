@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-29 · Claude · The Anchor and the Banner Bearer do different jobs (branch claude/rooms, test build, GV 238 there)
+
+- **Jarred** marked A1 "Done" in the balance plan (`claude/balance-pass.md` in the Project). Both reviews, and he, had the Banner Bearer beating the Anchor at its own job.
+- **The Banner Bearer** holds everyone near them but not themselves (`pnHeld`).
+- **The Anchor** still can't be thrown. Now anyone thrown into them bounces back off, takes the whole knock, and doesn't hurt the Anchor (`bumpTroopers`). A Risen that does it on your turn lights **Bowled over**. Your own bounce too, for no glass. The Mosaic's purple panel is unchanged: it still wants somebody thrown into it.
+- **Checked:** panes (two new checks), dec28, trades, risen, ascent, feats, v2det, netplay, dsim, dsim2, dsimart; both cards looked at on desktop and a phone size. **Not checked:** by hand.
+- **Not started:** the rest of the plan, waiting on Jarred.
+
+---
+
 ## 2026-12-29 · Claude · LIVE: omens, the Mosaic, the Risen, lit rooms, one deed each, and a new way up (GV 237)
 
 Everything on `claude/rooms` since 27 Dec is now on `main`, after Jarred's "Address that, and push!". The entries below marked "test build" (GV 227 to 236) are all in it. The live game before this was GV 226 (`3acbfd2`).
