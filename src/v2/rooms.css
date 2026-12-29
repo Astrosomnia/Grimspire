@@ -38,3 +38,9 @@ body #gtPickL .rdoor{display:flex;flex-direction:column;align-items:center;gap:1
 @media (max-height:480px){.rpic canvas{max-height:50vh}}
 /* the Vat: how much you've got, first and big (30 Dec, Jarred: "I entered but couldn't afford anything") */
 .gbar.vbar.vbar{display:flex;flex-direction:row;justify-content:flex-start;margin-bottom:8px}.vbar .purse{gap:9px}.vbar .purse i{width:26px;height:34px}.vbar .purse b{font:400 44px/.8 var(--gs)}.vbar .rhint{margin:0;font-size:15px;color:#c3cad6}
+/* the Armoury (30 Dec): a picture of the gun, what it does, and the price */
+.rcards.garms{grid-template-columns:repeat(2,minmax(0,1fr))}.garms .rcard{gap:12px}.garms .wgun{flex:none;width:72px;align-self:center}.garms .wgun .ico,.garms .wgun img{display:block;width:72px;height:48px;image-rendering:pixelated;object-fit:contain}
+body #gtPickL .garms .rcard>span:last-child{flex:1}.garms.small .wgun,.garms.small .wgun .ico,.garms.small .wgun img{width:48px;height:32px}body #gtPickL .garms.small .rcard{min-height:0}.garms.small .rcard b{font-size:20px}
+.garms .wr>span>b:first-child{color:#ff8a7a}.garms .rcard.gone{opacity:.45}.garms .rcard.gone u{font-size:18px}
+@media (max-width:599px){.rcards.garms{grid-template-columns:minmax(0,1fr)}.rcards.garms.small{grid-template-columns:repeat(2,minmax(0,1fr))}.garms .wgun,.garms .wgun .ico,.garms .wgun img{width:54px;height:36px}.garms.small .wgun{display:none}}
+.garms .wgun .unlit{display:none!important}.garms .wgun .lit{display:block!important;position:static!important}

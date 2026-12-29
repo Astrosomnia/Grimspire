@@ -5,20 +5,23 @@
      Clone Vat    only if you've lost somebody (and have room for them): glass grows them back on half health. Their Pane stayed with the dead
      Confessional only with an Oath, and rarer: recant it, lose its rule and its starting gift, and take another of three. Then a Relic of your choice
                   (one of three), or a Rare-or-better Forge pick when no Relic is left to give (27 Dec, Jarred: "Give it up and get an Oath plus something. Need to make it tempting")
+     Armoury      glass for guns (30 Dec, Jarred: "Yes please, Armoury, perfect"): three off the wall, a Wrath weapon out of the cage, and more for any gun you've carried this climb
    The very first time you meet the Glazier there's no fork, so his first visit stays as it is. Not built yet: blowing up the altar for a free card
    and an omen on the next floor (there are no omens yet).
    Each room is a pixel set piece in a lit chamber with black all round it, in grey with one glow of its own (roomart.js).
    Everything here happens between floors, so none of it is in the sim. EVERY NUMBER IS IN ROOMW. #rooms in the address offers the fork even before you've met the Glazier,
    and logs which room it rolled. */
-var ROOMW={altar:{hp:[35,45,55],cards:3,relic:[.35,.45,.55],mod:.4,w:3},vat:{glass:20,hp:50,w:4},confess:{w:1},squad:4};
+var ROOMW={altar:{hp:[35,45,55],cards:3,relic:[.35,.45,.55],mod:.4,w:3},vat:{glass:20,hp:50,w:4},confess:{w:1},arms:{gun:6,ammo:4,wrath:14,show:3,w:3},squad:4};
 const ROOMS={
   altar:{n:'Blood Altar',sub:'Give health to turn a card. A Relic, a Forge mod, or nothing',glow:'#ff3044',ok:()=>GT.roster.some(r=>r.hp>ROOMW.altar.hp[0])},
   vat:{n:'Clone Vat',sub:()=>`Grow back ${GT.fallen[0]}${GT.fallen.length>1?' or another of the fallen':''} for ${ROOMW.vat.glass} glass. You have ${GT.glass||0}`,glow:'#86ff5c',ok:()=>GT.fallen.length>0&&GT.roster.length<ROOMW.squad},
-  confess:{n:'Confessional',sub:()=>`Recant the ${GT_OATHS[GT.oath].name}. Swear another and take a Relic`,glow:'#ffc23f',ok:()=>!!GT.oath&&!!GT_OATHS[GT.oath]}};
+  confess:{n:'Confessional',sub:()=>`Recant the ${GT_OATHS[GT.oath].name}. Swear another and take a Relic`,glow:'#ffc23f',ok:()=>!!GT.oath&&!!GT_OATHS[GT.oath]},
+  // not for a Gunner, who can't fire any of it, and never a door you can't afford to go through
+  arms:{n:'Armoury',sub:()=>`Spend glass on guns and ammo. You have ${GT.glass||0}`,glow:'#6fc3ff',ok:plan=>GT.oath!=='gunner'&&(plan||(GT.glass||0)>=ROOMW.arms.ammo)}};
 const ROOM_SAY={altar:'Blood. The next always costs more than the last.',altarNone:'Nobody here can spare the blood.',vat:'Something still floats in there.',vatShort:'That\u2019s not enough glass. Break more next time.',vatFull:'There\u2019s no room for anyone else.',
-  confess:'Say it, and it\u2019s gone.',confessDone:'Then swear something else.',nothing:'Nothing. It drinks anyway.'};
+  confess:'Say it, and it\u2019s gone.',confessDone:'Then swear something else.',nothing:'Nothing. It drinks anyway.',arms:'Somebody still oils these.',armsShort:'That\u2019s not enough glass.',armsWrath:'They kept that one locked up for a reason.'};
 const roomTxt=v=>typeof v==='function'?v():v;
-function roomList(){if(!pnOn()||!GT||GT.test||!GT.roster||!GT.roster.length||!glzMet()&&!/rooms/.test(location.hash))return[];return Object.keys(ROOMS).filter(k=>ROOMS[k].ok())}
+function roomList(plan){if(!pnOn()||!GT||GT.test||!GT.roster||!GT.roster.length||!glzMet()&&!/rooms/.test(location.hash))return[];return Object.keys(ROOMS).filter(k=>ROOMS[k].ok(plan))}
 function roomRoll(L){const not=L.length>1?L.filter(k=>k!==GT.roomLast):L,W=not.flatMap(k=>Array(ROOMW[k].w).fill(k));return W[Math.random()*W.length|0]}
 // the fork. Called with what comes after (the roads)
 function roomFork(then){$('#gtPick').classList.remove('rm');const L=roomList();if(!L.length){glzShop(then);return}const k=L.includes(gtL().room)?gtL().room:roomRoll(L),R=ROOMS[k];/* the door the window showed */if(/rooms/.test(location.hash))console.log('room:',k,'of',L);
@@ -63,7 +66,15 @@ const ROOM_IN={
     d.append(glzEl('em','','Your Oath'),glzEl('b','',O.name),glzEl('small','',O.sub),glzEl('u','','Recant it: another Oath and a Relic'));b.append(d);cur.append(b);go.textContent='Keep it';
     b.addEventListener('click',()=>{const old=GT.oath;roomUnswear(old);st.done=true;sc.draw();sfx('clink');const offer=gtRoll(Object.keys(GT_OATHS).filter(x=>x!==old),3).map(x=>({id:'oath'+x,name:GT_OATHS[x].name,sub:GT_OATHS[x].sub,go:()=>{const G=GT_OATH_GIFT[x];GIFT0.had=G&&gtGet(G[0],G[1])?1:0;gtTakeOath(x);GT.recant=(GT.recant||0)+1}}));
       const P=$('#gtPick');P.classList.remove('rm');gtChoose('Swear another','You gave up the '+GT_OATHS[old].name+'.',offer,()=>roomGiftFit(()=>roomGift(()=>{P.hidden=true;leave()})))});
-    box.append(cur);sc.talk(ROOM_SAY.confess)}};
+    box.append(cur);sc.talk(ROOM_SAY.confess)},
+  arms:(box,sc,st,no,go)=>{const C=ROOMW.arms,bar=glzEl('div','gbar vbar'),purse=glzEl('span','purse'),wall=glzEl('div','rcards garms'),mine=glzEl('div','rcards garms small'),h=glzEl('small','rhint','More for the ones you\u2019ve carried');bar.append(purse,glzEl('small','rhint','glass to spend'));
+    const had=Object.keys(GT.had||{}).filter(id=>WP[id]&&!WP[id].off&&!GT_WRATH.includes(id)),amt=id=>(GT_ARMS.find(a=>a[0]===id)||[0,1])[1];
+    st.wall=gtRoll(GT_ARMS.filter(a=>!had.includes(a[0])&&a[0]!=='cutter'),C.show).map(([id,n])=>({id,n,cost:C.gun}));st.cage={id:gtRoll(GT_WRATH,1)[0],n:1,cost:C.wrath,wrath:1};
+    const card=o=>{const w=WP[o.id],b=glzEl('button','rcard'+(o.sold?' gone':'')),pic=glzEl('span','wgun'),d=glzEl('span'),pr=glzEl('span','purse'),gap=o.cost-(GT.glass||0);b.type='button';pic.innerHTML=icon(o.id);pic.setAttribute('aria-hidden','true');
+      d.append(glzEl('b','',w.name+(o.n>1?' \u00d7'+o.n:'')),glzEl('small','',o.more?`You have ${GT.inv[o.id]||0}`:w.desc||''));if(o.sold)d.append(glzEl('u','','Yours'));else{pr.append(glzEl('i'),glzEl('b','',String(o.cost)));d.append(pr)}if(o.wrath)b.classList.add('wr');b.append(pic,d);b.disabled=!!o.sold;if(gap>0&&!o.sold)b.classList.add('short');
+      b.addEventListener('click',()=>{if((GT.glass||0)<o.cost){no(b);sc.talk(ROOM_SAY.armsShort);return}glzSpend(o.cost);gtAdd(o.id,o.n);sfx('assemble');if(!o.more){o.sold=1;GT.picks.push(w.name)}sc.talk(o.wrath?ROOM_SAY.armsWrath:o.more?`${w.name}. That\u2019s ${GT.inv[o.id]} now.`:`${w.name}. Mind the kick.`);draw();sc.draw()});return b};
+    const draw=()=>{purse.replaceChildren(glzEl('i'),glzEl('b','',String(GT.glass||0)));wall.replaceChildren(...st.wall.map(card),card(st.cage));mine.replaceChildren(...had.map(id=>card({id,n:amt(id),cost:C.ammo,more:1})))};
+    box.append(bar,wall);if(had.length)box.append(h,mine);sc.talk(ROOM_SAY.arms);draw()}};
 // a card on the altar
 function roomAltarCard(n=0){const C=ROOMW.altar,r=Math.random(),rel=C.relic[Math.min(n,C.relic.length-1)];
   if(r<rel){const o=relOffer([]);if(o){o.go();GT.picks.push(o.name);return{tag:'Relic',name:o.name,sub:o.sub}}}

@@ -62,7 +62,7 @@ WAY.paint=function(cv,W,H,o){cv.width=W;cv.height=H;const g=cv.getContext('2d'),
   const door=(cx,cy,r,k,lit)=>{const w=Math.max(9,Math.round(r*1.5))|1,h=Math.round(r*2.1),L={x:Math.round(cx-w/2),y:Math.round(cy-h/2),w,h,rise:Math.round(w*.8)},G=k?wayGlow(k):[90,96,112],c0=L.x+(w>>1),my=L.y+Math.round(h*.52);
     for(let y=L.y-2;y<L.y+h+1;y++)for(let x=L.x-2;x<L.x+w+2;x++){const e=wayIn(L,x,y);if(e<-2)continue;set(x,y,e<-1?LEAD:e<0?[150,150,160]:e<1?LEAD:e<2?G:(x-c0)%3===0?[24,21,20]:[66,58,50],e<0||e>=2?.55+lit*.45:lit)}
     for(let y=L.y+4;y<L.y+h;y++)if(wayIn(L,c0+(w>>1)-2,y)>=1)set(c0+(w>>1)-2,y,G,lit);
-    const P=k==='glz'?[[-1,-1,[255,90,130]],[0,-1,[255,214,90]],[1,-1,[90,220,255]],[-1,0,[120,240,120]],[0,0,[255,255,255]],[1,0,[255,150,60]],[-1,1,[90,130,255]],[0,1,[200,110,255]],[1,1,[255,90,130]]]:k==='altar'?[[0,-2],[0,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]]:k==='vat'?[[0,-2],[-1,-1],[0,-1],[1,-1],[0,0],[0,1],[-1,2],[1,2]]:k?[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]]:[];for(const[a,b,c]of P)set(c0+a,my+b,c||G,Math.max(.7,lit))};
+    const P=k==='glz'?[[-1,-1,[255,90,130]],[0,-1,[255,214,90]],[1,-1,[90,220,255]],[-1,0,[120,240,120]],[0,0,[255,255,255]],[1,0,[255,150,60]],[-1,1,[90,130,255]],[0,1,[200,110,255]],[1,1,[255,90,130]]]:k==='altar'?[[0,-2],[0,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]]:k==='vat'?[[0,-2],[-1,-1],[0,-1],[1,-1],[0,0],[0,1],[-1,2],[1,2]]:k==='arms'?[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1],[0,-2],[0,0],[0,1]]:k?[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]]:[];for(const[a,b,c]of P)set(c0+a,my+b,c||G,Math.max(.7,lit))};
   // an omen: a splinter of red with a crack in it
   const shard=(cx,cy,r,lit)=>{const P=[[.1,-1],[.62,-.35],[.95,.25],[.25,.95],[-.3,.6],[-.85,.45],[-.6,-.25]];for(const[k,p]of[[1.25,0],[1,1]])for(let y=Math.floor(cy-r*1.4);y<=cy+r*1.4;y++)for(let x=Math.floor(cx-r*1.4);x<=cx+r*1.4;x++){const u=(x+.5-cx)/r/k,v=(y+.5-cy)/r/k;let s=0;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(a[1]>v!==b[1]>v&&u<(b[0]-a[0])*(v-a[1])/(b[1]-a[1])+a[0])s=!s}if(s)set(x,y,p?(u-v>.45?[255,120,120]:u+v>.5?[150,12,30]:[236,34,58]):LEAD,p?lit:1)}
     let x=cx-r*.3;for(let y=cy-r*.6;y<cy+r*.6;y++){set(x,y,[60,4,12]);if(v2h(y|0,3)<.6)x++}};
@@ -74,7 +74,7 @@ WAY.paint=function(cv,W,H,o){cv.width=W;cv.height=H;const g=cv.getContext('2d'),
   const s=mk(Math.max(4,W>>3),Math.max(4,H>>3)),z=s.getContext('2d');z.imageSmoothingEnabled=true;z.drawImage(cv,0,0,s.width,s.height);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.26;g.imageSmoothingEnabled=true;g.drawImage(s,0,0,W,H);g.restore()};
 
 /* the door a road leads to, rolled with the road so the window can show it. Two roads show two different rooms when there are two to show */
-function wayDoor(r,st,not){if(!r||st>=GT_STAGES)return;let L=roomList();if(!L.length)return;if(L.length>1&&not)L=L.filter(k=>k!==not);r.room=roomRoll(L)}
+function wayDoor(r,st,not){if(!r||st>=GT_STAGES)return;let L=roomList(1);if(!L.length)return;if(L.length>1&&not)L=L.filter(k=>k!==not);r.room=roomRoll(L)}
 // the climb so far, for the foot of the window: each floor, and the door you took after it
 function wayPast(){const O=[];for(let f=1;f<=GT.floor;f++){const L=GT.plan[f-1]||{type:'purge'};O.push({g:'fight',k:L.type,f,L});if(L.went)O.push({g:'door',k:L.went,f,L})}return O}
 const wayPlace=r=>GT_TPLN[r.tpl]?GT_TPLN[r.tpl]:'';

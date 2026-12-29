@@ -130,7 +130,34 @@ const RA_ROOM={
     const rk=(x,s)=>{for(let r=0;r<3;r++){R.box(x+r*2,RAF-22+r*9+4,36-r*4+r*4,2,.6);for(let i=0;i<6;i++)if(v2h(i,r,s)>.24)R.candle(x+3+r*2+i*6,RAF-22+r*9+3,3+v2h(i,r,s+1)*5|0)}R.box(x+1,RAF-18,2,26,.5);R.box(x+36,RAF-18,2,26,.5)};rk(cx-142,3);rk(cx+106,8);
     raTrooper(R,cx-62,RAH-8,2,{kneel:1});
     const on=st.done?.15:1;R.S=[{x:cx,y:Y+36,z:24,r:80,c:[1,.66,.22],i:1.2*on,air:.08*on},{x:cx,y:RAF+12,z:20,r:84,c:[1,.66,.22],i:.7*on,air:.02},{x:cx-122,y:108,z:24,r:86,c:[1,.8,.52],i:1.15,air:.05},{x:cx+126,y:108,z:24,r:86,c:[1,.8,.52],i:1.15,air:.05},{x:cx+20,y:-50,z:70,r:210,c:[.78,.86,1],i:1.05,sq:.8}];
-    R.fl=t=>{const f=n=>1+.08*Math.sin(t*8.3+n)+.07*Math.sin(t*12.9+n*2.1);return[.96+.05*Math.sin(t*3.1),1,f(1),f(5),1]};R.live=()=>{};return R}};
+    R.fl=t=>{const f=n=>1+.08*Math.sin(t*8.3+n)+.07*Math.sin(t*12.9+n*2.1);return[.96+.05*Math.sin(t*3.1),1,f(1),f(5),1]};R.live=()=>{};return R},
+  arms(st){const R=raNew(RAW,RAH),cx=RAW/2,G='#8fd2ff';raChamber(R,{s:9,wet:.8,bays:[],pier:142});
+    // the wall they hang on: tarred boards in an iron frame
+    const X=cx-116,W=162,Y=36,H=62;R.box(X-5,Y-5,W+10,H+10,.6,{b:3});R.n++;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=Math.floor(x/11),v=x%11;R.put(X+x,Y+y,v===0?.05:(.24+.1*v2h(p,3))*(.85+.3*v2h(X+x,(Y+y)>>3,6)),v===1?-.5:v===10?.5:0,0)}for(const a of[X-3,X+W+1])for(const b of[Y-3,Y+H/2,Y+H+1])R.ball(a+.5,b+.5,1.6,1.6,.95);
+    // three guns on their pegs, with a tag on each. A pair of pegs and a paler patch where one's been taken
+    (st.wall||[]).forEach((o,i)=>{const x=X+3+i*54,y=Y+13;for(const d of[10,36]){R.box(x+d,y+19,3,5,.75,{b:1});R.box(x+d-1,y+23,5,2,.85,{b:0})}if(o.sold){R.n++;for(let b=4;b<22;b++)for(let a=2;a<46;a++)if(v2h(a,b,i)>.25)R.put(x+a,y+b,.5+.1*v2h(a>>2,b>>1,2))}else raHang(R,o.id,x,y-4)
+      R.n++;for(let q=0;q<7;q++)R.put(x+40,y+22+q,.4);R.box(x+36,y+29,9,6,o.sold?.3:.95,{b:1});if(!o.sold){R.put(x+38,y+31,.1);R.put(x+40,y+31,.1);R.put(x+39,y+33,.1);R.put(x+41,y+33,.1)}});
+    // the cage: what's in it lights itself
+    const gx=cx+60,gw=62,gy=34,gh=72;R.box(gx-5,gy-6,gw+10,gh+12,.62,{b:3});R.n++;for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)R.put(gx+x,gy+y,.16+.06*v2h(x>>2,y>>2,4));const cg=st.cage||{};R.box(gx+4,gy+50,gw-8,5,.6,{b:1});if(!cg.sold&&cg.id)raHang(R,cg.id,gx+7,gy+18);
+    R.n++;for(let x=3;x<gw;x+=9)if(!(cg.sold&&x>18&&x<44))for(let y=0;y<gh;y++){R.put(gx+x,gy+y,.8,-.7,0);R.put(gx+x+1,gy+y,.55,.7,0)}for(const y of[12,gh-14])R.box(gx,gy+y,gw,3,.7,{b:1});if(!cg.sold){R.box(gx+gw/2-6,gy+30,12,14,.85,{b:2});R.n++;R.glow(gx+gw/2-1,gy+35,2,4,'#ff5a4a')}
+    // the bench: a slab of a thing, with a vice, a shell being filled, and what's under it
+    const bx=cx-124,bw=178,by=112;R.box(bx+6,by+7,bw-12,RAF-by+4,.2,{b:0});for(const x of[bx+3,bx+bw/2-5,bx+bw-13])R.box(x,by+7,10,RAF-by+5,.5,{b:2});R.box(bx-3,by,bw+6,8,.66,{b:2});R.dark(bx,by+7,bw,3,.5);
+    for(const[a,b,w,h]of[[18,17,30,13],[22,8,24,9],[52,18,26,12],[102,16,28,14],[134,18,24,12],[106,8,20,8]]){R.box(bx+a,by+b+1,w,h,.5,{b:2});R.box(bx+a+w/2-3,by+b+4,6,3,.85,{b:0})}
+    R.box(bx+22,by-9,14,9,.62,{b:2});R.box(bx+18,by-14,22,6,.75,{b:2});R.box(bx+27,by-19,3,5,.8,{b:0});R.box(bx+16,by-11,4,2,.9,{b:0});
+    for(const[a,h]of[[62,17],[70,17],[78,17],[88,13],[95,13]]){R.cyl(bx+a,by-h+5,6,h-5,.7,{});R.ball(bx+a+3,by-h+5,3,5,.85,{top:1});R.box(bx+a-.5|0,by-4,7,2,.95,{b:0})}
+    R.box(bx+116,by-3,44,3,.8,{b:1});R.box(bx+122,by-6,8,3,.9,{b:1});R.poly([[bx+140,by-4],[bx+158,by-8],[bx+159,by-6],[bx+141,by-2]],.9,0,-.5);
+    // a suit nobody came back for
+    const sx=cx-150;R.box(sx-1,84,3,RAF-80,.45,{b:1});R.box(sx-10,RAF+1,21,4,.5,{b:1});R.ball(sx,74,7,8,.5);R.n++;for(let i=-4;i<=4;i++){R.put(sx+i,74,.04);R.put(sx+i,75,.04)}R.poly([[sx-13,85],[sx+13,85],[sx+10,108],[sx-10,108]],.5,0,0,{rnd:.8});R.ball(sx-13,88,6,5,.62);R.ball(sx+13,88,6,5,.62);R.poly([[sx-9,109],[sx+9,109],[sx+12,124],[sx-12,124]],.42,0,.1,{rnd:.6});
+    // shells racked on the floor by the cage, and the lamp over the lot
+    for(let i=0;i<4;i++){const x=gx+4+i*15,h=26-(i%2)*5;R.cyl(x,RAF+6-h,11,h,.6,{band:9});R.ball(x+5.5,RAF+6-h,5.5,9,.72,{top:1})}
+    for(const x of[cx-66,cx-6])R.chain(x,0,17);R.box(cx-74,16,78,6,.7,{b:2});R.n++;R.glow(cx-70,21,70,2,'#e6f6ff');
+    raTrooper(R,cx-22,RAH-3,2);R.candle(bx+168,by-1,7);R.candle(bx+173,by-1,4);
+    R.S=[{x:cx-35,y:26,z:20,r:150,c:[.55,.8,1],i:1.95,air:.09},{x:gx+gw/2,y:gy+34,z:15,r:48,c:[1,.3,.24],i:cg.sold?.12:1.15,air:cg.sold?0:.1},{x:bx+171,y:by-12,z:16,r:64,c:[1,.8,.52],i:.95,air:.04},{x:cx-40,y:RAF+16,z:24,r:140,c:[.5,.74,1],i:.7},{x:cx-128,y:70,z:26,r:60,c:[.5,.74,1],i:.7},{x:cx+20,y:-50,z:70,r:210,c:[.78,.86,1],i:.8,sq:.8}];
+    R.fl=t=>{const f=1+.08*Math.sin(t*8.3)+.07*Math.sin(t*12.9),z=Math.sin(t*.7)>.97&&(t*14|0)%2?.55:1;return[z,.85+.2*Math.sin(t*1.7),f,z,z,1]};R.live=()=>{};return R}};
+// a real gun on a wall: the arsenal's own picture of it, turned into metal and lit like the rest
+function raHang(R,id,x,y){let i=null;try{i=v2IconC(id)}catch(e){}if(!i)return;const d=i.c.getContext('2d').getImageData(0,0,48,32).data,A=(a,b)=>a>=0&&b>=0&&a<48&&b<32&&d[(b*48+a)*4+3]>120;
+  R.n++;for(let b=0;b<32;b++)for(let a=0;a<48;a++)if(A(a,b)&&!A(a-1,b-2)===false)R.put(x+a+1,y+b+2,.05);// its shadow on the boards
+  R.n++;for(let b=0;b<32;b++)for(let a=0;a<48;a++){if(!A(a,b))continue;const q=(b*48+a)*4,m=(d[q]*.3+d[q+1]*.59+d[q+2]*.11)/255,s=Math.max(d[q],d[q+1],d[q+2])-Math.min(d[q],d[q+1],d[q+2]);if(s>110&&m>.3)R.glow(x+a,y+b,1,1,[d[q]/255,d[q+1]/255,d[q+2]/255]);else R.put(x+a,y+b,.2+m*1.15,!A(a-1,b)?-.6:!A(a+1,b)?.6:0,!A(a,b-1)?-.7:!A(a,b+1)?.7:0)}}
 // somebody not finished yet, curled in the water. lit: drawn against light, as a dark shape
 function raClone(R,x,y,z,k,lit){const P=q=>R.poly(q.map(([a,b])=>[x+a*z,y+b*z]),lit?.02:k,0,0,{rnd:.4,same:1});R.n++;
   P([[-2,-6],[2,-6],[5,-2],[5,3],[2,7],[2,11],[-2,11],[-2,7],[-5,3],[-5,-2]]);P([[-4,9],[4,9],[10,12],[8,20],[6,28],[7,37],[-7,37],[-6,28],[-8,20],[-10,12]]);
@@ -139,7 +166,7 @@ function raClone(R,x,y,z,k,lit){const P=q=>R.poly(q.map(([a,b])=>[x+a*z,y+b*z]),
   R.n++;for(let i=0;i<20;i++){const Y=y-4*z-i;if(lit)R.glow(x+Math.sin(i*.5)*1.5,Y,1,1,[.1,.2,.08]);else R.put(x+Math.sin(i*.5)*1.5,Y,.2)}}
 
 /* ---- the doors ---- 112 x 156: a stone arch in the dark, a leaf of oak and iron, and light round the edges of it in the room's own colour. open: 0 shut, 1 ajar */
-function raDoor(k,open){const W=112,H=156,R=raNew(W,H),cx=56,fy=136,gl={glz:'#ffc64a',altar:'#ff2a38',vat:'#7dff52',confess:'#ffb43a'}[k],G=v2rgb(gl).map(v=>v/255),x=24,w=64,y=26,h=fy-y;
+function raDoor(k,open){const W=112,H=156,R=raNew(W,H),cx=56,fy=136,gl={glz:'#ffc64a',altar:'#ff2a38',vat:'#7dff52',confess:'#ffb43a',arms:'#5ab8ff'}[k],G=v2rgb(gl).map(v=>v/255),x=24,w=64,y=26,h=fy-y;
   R.wall(0,0,W,fy,.4,{s:k.length,cw:17,ch:8});R.floor(0,fy,W,H-fy,.5,cx,{wet:.8});R.wetY=fy;R.arch(x,y,w,h,.62,3,{vou:8,d:4});
   for(const s of[-1,1]){const X=cx+s*46;R.cyl(X-4,48,8,fy-48,.6,{fl:2});R.box(X-6,44,12,5,.72);R.box(X-6,fy-6,12,7,.68)}
   // the light behind it
@@ -152,6 +179,7 @@ function raDoor(k,open){const W=112,H=156,R=raNew(W,H),cx=56,fy=136,gl={glz:'#ff
   R.n++;if(k==='glz'){R.ball(m,my,15,15,.6);R.n++;for(let j=-12;j<=12;j++)for(let i=-12;i<=12;i++){const d=Math.hypot(i,j);if(d>12)continue;const a=(Math.atan2(i,-j)/6.2832+1)%1*8,q=Math.floor(a),v=Math.min(a-q,1-(a-q))*6.28/8*d,C=[V2.C.ruby,V2.C.amber,V2.C.cobalt,V2.C.viridian,V2.C.violet,V2.C.cyan,V2.C.magenta,V2.C.gold][q];if(d<3.4)E('#fff3cf',m+i,my+j,1,1);else if(d<4.6||v<.8||d>11.2)R.put(m+i,my+j,.12);else E(i+j<-7?ftMix(C,'#ffffff',.35):C,m+i,my+j,1,1)}}
   else{R.box(m-13,my-15,27,31,.42,{b:2});R.n++;if(k==='altar'){R.poly([[m,my-11],[m+8,my+3],[m+5,my+10],[m-5,my+10],[m-8,my+3]],.05);R.n++;for(let j=-11;j<=11;j++)for(let i=-8;i<=8;i++){const r=j<0?(j+11)*.62:Math.sqrt(Math.max(0,1-Math.pow((j-1)/10,2)))*7.4;if(Math.abs(i)<=r)E(i<-2&&j>-1&&j<6&&i>-5?'#ff9aa0':gl,m+i,my+j,1,1)}}
     else if(k==='vat'){E(gl,m-6,my-10,13,1);E(gl,m-6,my+10,13,1);E(gl,m-6,my-10,1,20);E(gl,m+6,my-10,1,20);E(gl,m-1,my-6,3,3);E(gl,m-2,my-3,5,6);E(gl,m-2,my+3,2,5);E(gl,m+1,my+3,2,5)}
+    else if(k==='arms'){for(const[X,t]of[[-9,3],[-2,-2],[5,3]]){for(let j=t-7;j<=9;j++){const u=j-(t-7),hw=u<2?0:u<4?1:2;for(let i=-hw;i<=hw;i++)if(j!==6)E(i<0?'#d6efff':gl,m+X+2+i,my+j,1,1)}}}
     else for(let j=-11;j<=11;j++)for(let i=-9;i<=9;i++)if((i+j+40)%6&&(i-j+40)%6)E(gl,m+i,my+j,1,1)}
   // a ring to pull
   {const X=x+w-gap-9;R.ball(X,104,2.5,2.5,.95);R.n++;for(let a=0;a<6.28;a+=.12)R.put(X+Math.cos(a)*4,109+Math.sin(a)*5,.85,Math.cos(a)*.7,Math.sin(a)*.7)}
