@@ -50,3 +50,4 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `floors.py`: the climb floor by floor. Every per-floor table is long enough, every floor loads, the Bellwarden is last, and winning there ends the climb.
 - `trades.py`: what glances off the Penitent, its leap, the Chorister's ring and the mask, each rule played out.
 - `dec28.py [folder]`: Jarred's notes of 28 Dec and the ten balance changes, each played out. A folder gets two pictures.
+- `dec30.py`, `dec30b.py`: the balance pass (GV 239 and 240), a check for each rule: Feats, Relics, Oaths, Subvert, the Bore, the Bellwarden's second half, drops and water.
