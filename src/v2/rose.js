@@ -71,8 +71,9 @@ function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(
 const roseSteep=p=>!!(p.shot&&p.w.kind==='shell'&&!p.w.bore&&!p.gl&&!p.gd&&p.vy>Math.abs(p.vx)*RW.steep);
 const roseFar=(a,t)=>Math.abs(t.x-a.x)>=RW.long&&!RW.own.includes(curW().id);
 function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;mosHit(t,d,raw);const F=roseTally();F.d+=d;
-  if(d>=10&&roseFar(a,t)&&!F.mir)roseFeat('long',t.x,t.y-14);
-  if(AMK&&d>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}
+  const hit=Math.max(d,t.mosRaw||0);// on whole glass, what you landed
+  if(hit>=10&&roseFar(a,t)&&!F.mir)roseFeat('long',t.x,t.y-14);
+  if(AMK&&hit>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}
 F.sx=t.x;F.sy=t.y-14;
   if(t.hp===0&&PLM&&!F.mir)roseFeat('steep',t.x,t.y-14);
   if(t.hp===0&&raw-d>=RW.over&&!F.mir)roseFeat('over',t.x,t.y-14)}

@@ -253,28 +253,8 @@ body #gtPickL .v2card .gtr{grid-area:m;justify-self:end}
 @media (prefers-reduced-motion:reduce){#gtPick.crate:not([hidden]) #gtPickL>button{animation:none}}
 
 /* the way up: the window is the thing; the words stand beside it */
-body #gtPickL .gtwin canvas{filter:none}
-body #gtPickL .gtroads{margin:0;gap:10px}
-body #gtPickL .gtroads .road{max-width:none;border:8px solid transparent;border-image:var(--v2-plate) 28 fill/14px stretch;background:none;image-rendering:pixelated;padding:2px 6px 5px;gap:3px;min-height:56px}
-body #gtPickL .gtroads .road b{font:400 43px/.9 var(--gs);letter-spacing:0;text-transform:none}
-body #gtPickL .gtroads .road small{font:600 13px/1.2 var(--rd);letter-spacing:0;color:#ffd98a}
-body #gtPickL .gtroads .road:hover{border-image-source:var(--v2-plateHi)}
-body #gtPickL .gtroads .road[aria-pressed="true"]{border-color:transparent;border-image-source:var(--v2-glass);background:#cdd8ee;color:#07090f;box-shadow:none}
-body #gtPickL .gtroads .road[aria-pressed="true"] small{color:#07090f}
-body #gtPickL .gtplate{font:400 14px/1.4 var(--rd);color:#c3cad6;margin:0;min-height:5.6em}
-body #gtPickL .gtplate b{font:600 14px/1.3 var(--rd);letter-spacing:0;text-transform:none;color:#ffd98a}
 body #gtPickL>button.go:not(.v2card){text-align:center}body #gtPickL>button.go:not(.v2card) em{font:600 13px/1.2 var(--rd)!important;letter-spacing:0!important;text-transform:none!important}
-#gtPick:has(.gtwin) .apanel{padding:4px 8px 8px}
-@media (min-width:760px){
-  #gtPick:has(.gtwin) .apanel{max-width:900px!important;width:auto;display:grid;grid-template-columns:auto 340px;column-gap:34px;padding:10px 26px 16px 18px;gap:0 34px}
-  #gtPick:has(.gtwin) .apanel>.pbtns,#gtPick:has(.gtwin) #gtPickL{display:contents}
-  #gtPick:has(.gtwin) .gtwin{grid-column:1;grid-row:1/8;width:var(--ww,340px)}
-  #gtPick:has(.gtwin) .ahead{grid-column:2;grid-row:2}#gtPick:has(.gtwin) #gtPickTxt{grid-column:2;grid-row:3;margin:12px 0 18px;font-size:15px}
-  #gtPick:has(.gtwin) .gtroads{grid-column:2;grid-row:4;flex-direction:column}#gtPick:has(.gtwin) .gtplate{grid-column:2;grid-row:5;margin:18px 0;font-size:15px;min-height:7em}
-  body #gtPick:has(.gtwin) #gtPickL>button.go{grid-column:2;grid-row:6;font-size:43px;padding-block:10px 14px}
-  #gtPick:has(.gtwin) .apanel{grid-template-rows:1fr auto auto auto auto auto 1fr}
-  body #gtPickL .gtroads .road{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 8px}}
-@media (min-width:760px) and (max-height:480px){#gtPick:has(.gtwin) #gtPickTxt{margin:4px 0 8px}#gtPick:has(.gtwin) .gtroads{flex-direction:row}#gtPick:has(.gtwin) .gtplate{margin:8px 0;font-size:13px;min-height:5.4em}body #gtPick:has(.gtwin) #gtPickL>button.go{font-size:28px;padding-block:4px 7px}body #gtPickL .gtroads .road{min-height:44px;padding:0 6px 3px;flex:1;display:grid}body #gtPickL .gtroads .road b{font-size:28px;line-height:1}.go{font-size:28px}}
+@media (min-width:760px) and (max-height:480px){.go{font-size:28px}}
 
 /* ---------- end ---------- */
 #end{background:#04050a;padding-top:calc(env(safe-area-inset-top,0px) + 14px)}#end.art{background:#04050a}
@@ -329,9 +309,7 @@ body #bFire.amen{background:var(--v2-fireOn) 0 0/100% 100% no-repeat!important;c
   body #gtIntro{top:max(26%,226px);padding:22px 16px 20px;font-size:14px}body #gtIntro h2{font-size:64.5px}body #gtIntroT,body #gtIntroR{font-size:14px}
   #banner{font-size:64.5px;top:max(26%,218px)}#banner small{font-size:15px}
   #gtPickTxt{font-size:13px;line-height:1.35}
-  body #gtPickL .v2card .gtn{font-size:26px}body #gtPickL .v2card>span:not(.v2pic){font-size:13px;line-height:1.35}
-  body #gtPickL .gtroads .road{min-height:50px;padding:0 4px 3px}body #gtPickL .gtroads .road b{font-size:28px;line-height:1}body #gtPickL .gtplate{font-size:13px;min-height:5.6em}
-  #gtPick:has(.gtwin) .pbtns{gap:8px}}
+  body #gtPickL .v2card .gtn{font-size:26px}body #gtPickL .v2card>span:not(.v2pic){font-size:13px;line-height:1.35}}
 @media (max-height:480px){#hud{--lp:1.5px}#uiContext{bottom:60px}body #gtSquad{top:auto;bottom:6px}body #gtSquad button{min-height:40px;font-size:12px}
   body #gtIntro{top:6%;padding:18px 16px;font-size:14px}body #gtIntro h2{font-size:53.75px}body #gtIntroT{margin-bottom:6px}body #gtIntro ul{margin-bottom:6px}body #gtIntro small{margin-top:6px}#banner{font-size:53.75px;top:max(26%,96px)}}
 

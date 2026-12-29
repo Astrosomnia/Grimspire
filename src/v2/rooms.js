@@ -21,10 +21,10 @@ const roomTxt=v=>typeof v==='function'?v():v;
 function roomList(){if(!pnOn()||!GT||GT.test||!GT.roster||!GT.roster.length||!glzMet()&&!/rooms/.test(location.hash))return[];return Object.keys(ROOMS).filter(k=>ROOMS[k].ok())}
 function roomRoll(L){const not=L.length>1?L.filter(k=>k!==GT.roomLast):L,W=not.flatMap(k=>Array(ROOMW[k].w).fill(k));return W[Math.random()*W.length|0]}
 // the fork. Called with what comes after (the roads)
-function roomFork(then){$('#gtPick').classList.remove('rm');const L=roomList();if(!L.length){glzShop(then);return}const k=roomRoll(L),R=ROOMS[k];if(/rooms/.test(location.hash))console.log('room:',k,'of',L);
+function roomFork(then){$('#gtPick').classList.remove('rm');const L=roomList();if(!L.length){glzShop(then);return}const k=L.includes(gtL().room)?gtL().room:roomRoll(L),R=ROOMS[k];/* the door the window showed */if(/rooms/.test(location.hash))console.log('room:',k,'of',L);
   const short=(GT.glass||0)<GLZ.clear;GT.door='';
   /* (28 Dec, Jarred: "Let's have Doors look like doors") two doors in the dark. The one you're on stands ajar; go through it and the other stays shut */
-  const go=()=>{$('#gtPick').hidden=true;if(GT.door===k){GT.roomLast=k;(GT.roomsSeen||(GT.roomsSeen=[])).push(k);roomOpen(k,then)}else glzShop(then)};
+  const go=()=>{$('#gtPick').hidden=true;gtL().went=GT.door;if(GT.door===k){GT.roomLast=k;(GT.roomsSeen||(GT.roomsSeen=[])).push(k);roomOpen(k,then)}else glzShop(then)};
   const door=(d,name,sub,glow)=>{const b=glzEl('button','rdoor'),c=[0,1].map(o=>{const q=mk(112,156);raShow(raDoor(d,o),q);q.className=o?'ajar':'shut';q.setAttribute('aria-hidden','true');return q}),p=glzEl('i','dp'),t=glzEl('span');b.type='button';b.style.setProperty('--dg',glow);p.append(...c);t.append(glzEl('b','',name),glzEl('small','',sub));b.append(p,t);
     b.addEventListener('click',()=>{if(GT.door)return;GT.door=d;b.classList.add('in');sfx('thud');for(const e of L_.children)e.disabled=true;setTimeout(go,reduce?0:420)});return b},L_=glzEl('div','rdoors');
   const P=$('#gtPick');$('#gtPickH').textContent=`Floor ${GT.floor} cleared`;$('#gtPickTxt').hidden=false;$('#gtPickTxt').textContent='Two doors. Go through one, and the other stays shut.';P.classList.remove('crate');

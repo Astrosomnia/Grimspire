@@ -41,24 +41,15 @@ body #gtPickL .gtopt.v2card[data-kind]:not(.faccard)::after{content:attr(data-kn
 #ov.dive #ftCv{transform:scale(16);opacity:.0;transition:transform 1s steps(16,jump-none) .1s,opacity .25s steps(4) .82s}
 @media (prefers-reduced-motion:reduce){#ov.dive #ftCv,#ftCv{transition:none}#gtPick.scr{animation:none}}
 /* the way up: same places whatever the words */
-#gtPick.scr:has(.gtwin) .ahead h2{font-size:64.5px;text-align:left}
-#gtPick.scr:has(.gtwin) .ahead{justify-content:flex-start}
-#gtPick.scr:has(.gtwin) #gtPickTxt{text-align:left}
-body #gtPickL .gtplate{height:9.4em;min-height:0!important;overflow:auto;background:rgba(4,5,10,.55);padding:10px 12px;box-sizing:border-box;display:block}
-body #gtPickL .gtplate b{display:block;margin-bottom:4px}
-body #gtPickL .gtplate p{margin:0 0 5px}
-@media (min-width:760px){#gtPick.scr:has(.gtwin) .apanel{grid-template-columns:auto 380px!important;max-width:1000px!important}}
-@media (max-width:759px){#gtPick.scr .ahead h2{font-size:43px}#gtPick.scr .apanel{padding:36px 4px 10px!important}#gtPick.scr:has(.gtwin) .ahead h2{font-size:43px;text-align:center}#gtPick.scr:has(.gtwin) #gtPickTxt{text-align:center}body #gtPickL .gtplate{height:8.2em}}
-@media (max-height:480px){#gtPick.scr .ahead h2{font-size:43px}#gtPick.scr .apanel{padding:0 60px 6px!important}body #gtPickL .gtplate{height:6em}}
+@media (max-width:759px){#gtPick.scr .ahead h2{font-size:43px}#gtPick.scr .apanel{padding:36px 4px 10px!important}}
+@media (max-height:480px){#gtPick.scr .ahead h2{font-size:43px}#gtPick.scr .apanel{padding:0 60px 6px!important}}
 body #gtPickL .gtopt.v2card[data-kind]:not([data-kind=mod]) .gttop{display:none}
-@media (min-width:760px){#gtPick.scr:has(.gtwin) .apanel>*:not(.gtwin){position:relative}#gtPick.scr:has(.gtwin) .apanel::after{content:'';grid-column:2;grid-row:2/7;background:rgba(4,5,10,.72);margin:-18px -22px;z-index:-1}}
 /* (24 Dec, Jarred) the briefing is one line now, so it can be read from across the room */
 body #gtIntro ul{font-size:20px;line-height:1.35;max-width:46ch;text-wrap:balance}
 @media (max-width:640px),(max-height:480px){body #gtIntro ul{font-size:17px}}
 /* the two buttons that end a climb, once they've been pressed */
 #pause .go.ask{color:#ffb3ad;border-color:#a8343c}
 /* the road screen on a phone keeps one width, whatever the road you've picked has to say (25 Dec, Jarred: the buttons jumped) */
-@media (max-width:759px){#gtPick.scr:has(.gtwin) .apanel{width:min(100%,440px)!important;max-width:none!important;box-sizing:border-box;padding-left:8px!important;padding-right:8px!important}#gtPick.scr:has(.gtwin) .gtroads .road{flex:1 1 0;min-width:0}}
 /* cards dealt face down: the frame stays, the back is the window with nothing lit in it */
 .facedown{position:relative;cursor:default}
 body #gtPickL .gtopt.v2card.facedown.facedown{outline:none;border-image-source:var(--v2-plate)!important}
@@ -75,4 +66,3 @@ body #gtPickL .cback canvas{width:88px;height:88px;image-rendering:pixelated;dis
 @media (max-width:640px){#facPing b{font-size:43px}}@media (max-height:480px){#facPing b{font-size:38px}#facPing{top:50vh}}@media (prefers-reduced-motion:reduce){#facPing.on{animation-timing-function:step-end}}
 
 /* (28 Dec, Jarred: "Omen paths should be written in red or something") */
-body #gtPickL .gtroads .road small.om{color:#ff5a6a!important}body #gtPickL .gtroads .road.omen b{color:#ff8a94}body #gtPickL .gtroads .road.omen[aria-pressed="true"] :is(b,small.om){color:#a30d1e!important}body #gtPickL .gtplate p.om{color:#ff7a86}

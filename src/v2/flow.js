@@ -32,7 +32,7 @@ function facTurn(a){if(!a||!a.gtSub||!a.alive)return false;a.gtSub=0;const L=tro
 
 /* ---- 2. the screens ---- */
 const FLOW={back:null,all:/(^#|&)unlock\b/.test(location.hash),last:0,cv:null,bk:''};
-function flowScreen(on,back){const P=$('#gtPick');P.classList.remove('glz','hasb');P.classList.toggle('scr',!!on);FLOW.back=back||null;$('#gtBuild').hidden=true;const b=$('#gtBackB');b.hidden=!back;if(on)flowBack();P.scrollTop=0}
+function flowScreen(on,back){const P=$('#gtPick');P.classList.remove('glz','hasb','wayP');P.classList.toggle('scr',!!on);FLOW.back=back||null;$('#gtBuild').hidden=true;const b=$('#gtBackB');b.hidden=!back;if(on)flowBack();P.scrollTop=0}
 $('#gtBackB').addEventListener('click',()=>{const f=FLOW.back;if(f)f()});
 function flowStart(){const t=S.phase==='title'&&!$('#ov').hidden&&!ftCalm();flowDive(1);clearTimeout(FLOW.to);FLOW.to=setTimeout(flowFactions,t?1050:0)}
 function flowOut(){$('#gtPick').hidden=true;flowDive(0);const b=$('#goAscent');if(b)b.focus({preventScroll:true})}
@@ -52,11 +52,11 @@ function flowAgain(){climbClear();quitToTitle();gtStart()}
 function flowBack(){const w=innerWidth,h=innerHeight,k=Math.max(2,Math.round(h/300)),W=Math.ceil(w/k),H=Math.ceil(h/k),fac=GT?GT.me:0,fl=GT?GT.floor:1,road=!!document.querySelector('#gtPickL .gtwin'),key=[W,H,fac,fl,road].join();const cv=$('#gtBackCv');cv.style.width=W*k+'px';cv.style.height=H*k+'px';if(FLOW.bk===key)return;FLOW.bk=key;
   cv.width=W;cv.height=H;const g=cv.getContext('2d'),e=mk(W,H),q=e.getContext('2d'),rnd=ftRnd(41+fl),fy=Math.round(H*.84),cx=W>>1;const P={o:'#04050a',a:'#070a12',b:'#0b101b',c:'#111827',d:'#192236',e:'#26324b',r:'#3d4c6d'};
   ftR(g,P.a,0,0,W,H);ftBlocks(g,0,0,W,fy,rnd,P.o,P);
-  const bay=Math.max(74,Math.round(H*.36)),n=Math.ceil(W/bay/2)+1,cols=[TEAM[fac].col,V2.C.cobalt,TEAM[fac].col,V2.C.amber];
-  for(let i=-n;i<=n;i++){const x=cx+i*bay,far=Math.abs(i),lit=far===0?.5:Math.max(.12,.42-.09*far),aw=Math.round(bay*.52),ay=Math.round(H*.12);
+  const bay=Math.max(74,Math.round(H*.36)),n=Math.ceil(W/bay/2)+1,cols=road?['#1a2134','#1a2134','#1a2134','#1a2134']:[TEAM[fac].col,V2.C.cobalt,TEAM[fac].col,V2.C.amber];
+  for(let i=-n;i<=n;i++){const x=cx+i*bay,far=Math.abs(i),lit=road?.05:far===0?.5:Math.max(.12,.42-.09*far),aw=Math.round(bay*.52),ay=Math.round(H*.12);
     ftLan(g,P.o,x-aw/2-5,ay-7,aw+10,fy-ay-H*.16);ftLan(g,P.c,x-aw/2-4,ay-6,aw+8,fy-ay-H*.16);ftLan(g,P.e,x-aw/2-4,ay-6,aw+8,2);
     if(road&&!i)continue;/* the road screen hangs its own window here */const gw=Math.round(aw*.4),gh=Math.round((fy-ay)*.55);for(const s of[-1,1])ftGlass(g,[g,q],Math.round(x+s*(gw/2+2)-gw/2),ay+Math.round(aw*.52),gw,gh,cols[(i+8)%4],lit,{fr:P.d});
-    ftRose(g,[g,q],x,ay+Math.round(aw*.38),Math.round(aw*.15),[cols[(i+8)%4],V2.C.amber,V2.C.opal],lit,6)}
+    ftRose(g,[g,q],x,ay+Math.round(aw*.38),Math.round(aw*.15),road?cols.slice(1):[cols[(i+8)%4],V2.C.amber,V2.C.opal],lit,6)}
   for(let i=-n;i<=n+1;i++){const x=Math.round(cx+(i-.5)*bay);ftPier(g,x,0,fy,11,[Math.round(H*.08),Math.round(fy-H*.1)],P);
     for(let r=0;r<bay*.5;r++){const y=Math.round(H*.02+Math.pow(r/(bay*.5),2)*H*.09);ftR(g,P.o,x+r,y-2,1,6);ftR(g,P.d,x+r,y-1,1,3);ftR(g,P.o,x-r,y-2,1,6);ftR(g,P.c,x-r,y-1,1,3)}}
   // floor: flags, then the windows lying in the wet

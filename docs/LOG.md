@@ -6,6 +6,25 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-29 · Claude · LIVE: omens, the Mosaic, the Risen, lit rooms, one deed each, and a new way up (GV 237)
+
+Everything on `claude/rooms` since 27 Dec is now on `main`, after Jarred's "Address that, and push!". The entries below marked "test build" (GV 227 to 236) are all in it. The live game before this was GV 226 (`3acbfd2`).
+
+- **Jarred:** "make sure the map feels congruent with the rooms and levels; like the circles and any rooms or curses along the way are represented, and maybe clickable on the map. Unite them more. Maybe we remove that side bar entirely, and all the info takes place on the glass, so that it feels more immediate."
+- **The way up is one pixel window** (`src/v2/way.js`, `way.css`; test in `tools/test/way.py`). It replaces the smooth vector window (`SPIREWIN`) and the panel beside it.
+  - Each road is a light of glass in its fight's colour, with what it pays, its omen and the door after it set in the glass. Touch anything and it says what it is, on the glass above. Climb is the sill.
+  - Along the foot is the climb so far: a medallion for each floor, a small door for the room you went into after it, cracked and red where a floor carried an omen. Touching one says where it was and what you came away with (`plan[].got`, `plan[].went`).
+  - Three lights on a wide screen, one tall one on a phone held upright, one with the Bellwarden's rose lit for the last floor.
+  - The canvas measures the real buttons and paints round them, so it's all still keyboard and screen-reader friendly.
+- **The road now shows which door comes after it** (`wayDoor`, `plan[].room`), and that's the door you get. Two roads lead to two different rooms when there are two to offer. **Side effect:** the room is rolled before the fight, so if you lose somebody, the first Clone Vat you can be offered is one floor later than before.
+- **Tessera:** hits do 10% until its panel breaks (was 50%). Jarred: "Barely scratches it".
+- **Purge keeps the Mosaic possible** (`mosFeed`, `MOSW.feed`): while a purple panel is whole on it or a Tessera and fewer than two others are left, a Peon rises beside it every second turn. Other fights are unchanged, since you can win those without it.
+- **Bug fixed: blue, gold and green panels hardly ever broke on the Mosaic.** The glass was judging a hit after it had been cut to 15%, so it took about 67 damage to count as a Long shot. It goes by the hit you landed now (`mosRaw`). The Feat itself lights as well.
+- **Checked:** way (seven screen sizes), dec28, panes, trades, risen, ascent, feats, v2det, netplay, floors, reported, dsim, dsim2, dsimart; det against the old live build (maps identical); six automated climbs. **Not checked:** by hand, or on a real phone.
+- **Not started:** Pane balance (waiting on Jarred's notes).
+
+---
+
 ## 2026-12-29 · Claude · Purple glass breaks to somebody thrown into it (branch claude/rooms, test build, GV 236 there)
 
 - **Jarred:** "Mosaic shouldn't break unless the thing happens, otherwise we're ruining the logic." Breaking a panel with that Feat done to anybody on the floor: "Nah, that doesn't work either. I'm happy for it not to be kills, that's totally fine. Purple is the only clincher really."

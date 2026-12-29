@@ -770,28 +770,8 @@ body #gtPickL .v2card .gtr{grid-area:m;justify-self:end}
 @media (prefers-reduced-motion:reduce){#gtPick.crate:not([hidden]) #gtPickL>button{animation:none}}
 
 /* the way up: the window is the thing; the words stand beside it */
-body #gtPickL .gtwin canvas{filter:none}
-body #gtPickL .gtroads{margin:0;gap:10px}
-body #gtPickL .gtroads .road{max-width:none;border:8px solid transparent;border-image:var(--v2-plate) 28 fill/14px stretch;background:none;image-rendering:pixelated;padding:2px 6px 5px;gap:3px;min-height:56px}
-body #gtPickL .gtroads .road b{font:400 43px/.9 var(--gs);letter-spacing:0;text-transform:none}
-body #gtPickL .gtroads .road small{font:600 13px/1.2 var(--rd);letter-spacing:0;color:#ffd98a}
-body #gtPickL .gtroads .road:hover{border-image-source:var(--v2-plateHi)}
-body #gtPickL .gtroads .road[aria-pressed="true"]{border-color:transparent;border-image-source:var(--v2-glass);background:#cdd8ee;color:#07090f;box-shadow:none}
-body #gtPickL .gtroads .road[aria-pressed="true"] small{color:#07090f}
-body #gtPickL .gtplate{font:400 14px/1.4 var(--rd);color:#c3cad6;margin:0;min-height:5.6em}
-body #gtPickL .gtplate b{font:600 14px/1.3 var(--rd);letter-spacing:0;text-transform:none;color:#ffd98a}
 body #gtPickL>button.go:not(.v2card){text-align:center}body #gtPickL>button.go:not(.v2card) em{font:600 13px/1.2 var(--rd)!important;letter-spacing:0!important;text-transform:none!important}
-#gtPick:has(.gtwin) .apanel{padding:4px 8px 8px}
-@media (min-width:760px){
-  #gtPick:has(.gtwin) .apanel{max-width:900px!important;width:auto;display:grid;grid-template-columns:auto 340px;column-gap:34px;padding:10px 26px 16px 18px;gap:0 34px}
-  #gtPick:has(.gtwin) .apanel>.pbtns,#gtPick:has(.gtwin) #gtPickL{display:contents}
-  #gtPick:has(.gtwin) .gtwin{grid-column:1;grid-row:1/8;width:var(--ww,340px)}
-  #gtPick:has(.gtwin) .ahead{grid-column:2;grid-row:2}#gtPick:has(.gtwin) #gtPickTxt{grid-column:2;grid-row:3;margin:12px 0 18px;font-size:15px}
-  #gtPick:has(.gtwin) .gtroads{grid-column:2;grid-row:4;flex-direction:column}#gtPick:has(.gtwin) .gtplate{grid-column:2;grid-row:5;margin:18px 0;font-size:15px;min-height:7em}
-  body #gtPick:has(.gtwin) #gtPickL>button.go{grid-column:2;grid-row:6;font-size:43px;padding-block:10px 14px}
-  #gtPick:has(.gtwin) .apanel{grid-template-rows:1fr auto auto auto auto auto 1fr}
-  body #gtPickL .gtroads .road{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 8px}}
-@media (min-width:760px) and (max-height:480px){#gtPick:has(.gtwin) #gtPickTxt{margin:4px 0 8px}#gtPick:has(.gtwin) .gtroads{flex-direction:row}#gtPick:has(.gtwin) .gtplate{margin:8px 0;font-size:13px;min-height:5.4em}body #gtPick:has(.gtwin) #gtPickL>button.go{font-size:28px;padding-block:4px 7px}body #gtPickL .gtroads .road{min-height:44px;padding:0 6px 3px;flex:1;display:grid}body #gtPickL .gtroads .road b{font-size:28px;line-height:1}.go{font-size:28px}}
+@media (min-width:760px) and (max-height:480px){.go{font-size:28px}}
 
 /* ---------- end ---------- */
 #end{background:#04050a;padding-top:calc(env(safe-area-inset-top,0px) + 14px)}#end.art{background:#04050a}
@@ -846,9 +826,7 @@ body #bFire.amen{background:var(--v2-fireOn) 0 0/100% 100% no-repeat!important;c
   body #gtIntro{top:max(26%,226px);padding:22px 16px 20px;font-size:14px}body #gtIntro h2{font-size:64.5px}body #gtIntroT,body #gtIntroR{font-size:14px}
   #banner{font-size:64.5px;top:max(26%,218px)}#banner small{font-size:15px}
   #gtPickTxt{font-size:13px;line-height:1.35}
-  body #gtPickL .v2card .gtn{font-size:26px}body #gtPickL .v2card>span:not(.v2pic){font-size:13px;line-height:1.35}
-  body #gtPickL .gtroads .road{min-height:50px;padding:0 4px 3px}body #gtPickL .gtroads .road b{font-size:28px;line-height:1}body #gtPickL .gtplate{font-size:13px;min-height:5.6em}
-  #gtPick:has(.gtwin) .pbtns{gap:8px}}
+  body #gtPickL .v2card .gtn{font-size:26px}body #gtPickL .v2card>span:not(.v2pic){font-size:13px;line-height:1.35}}
 @media (max-height:480px){#hud{--lp:1.5px}#uiContext{bottom:60px}body #gtSquad{top:auto;bottom:6px}body #gtSquad button{min-height:40px;font-size:12px}
   body #gtIntro{top:6%;padding:18px 16px;font-size:14px}body #gtIntro h2{font-size:53.75px}body #gtIntroT{margin-bottom:6px}body #gtIntro ul{margin-bottom:6px}body #gtIntro small{margin-top:6px}#banner{font-size:53.75px;top:max(26%,96px)}}
 
@@ -1057,24 +1035,15 @@ body #gtPickL .gtopt.v2card[data-kind]:not(.faccard)::after{content:attr(data-kn
 #ov.dive #ftCv{transform:scale(16);opacity:.0;transition:transform 1s steps(16,jump-none) .1s,opacity .25s steps(4) .82s}
 @media (prefers-reduced-motion:reduce){#ov.dive #ftCv,#ftCv{transition:none}#gtPick.scr{animation:none}}
 /* the way up: same places whatever the words */
-#gtPick.scr:has(.gtwin) .ahead h2{font-size:64.5px;text-align:left}
-#gtPick.scr:has(.gtwin) .ahead{justify-content:flex-start}
-#gtPick.scr:has(.gtwin) #gtPickTxt{text-align:left}
-body #gtPickL .gtplate{height:9.4em;min-height:0!important;overflow:auto;background:rgba(4,5,10,.55);padding:10px 12px;box-sizing:border-box;display:block}
-body #gtPickL .gtplate b{display:block;margin-bottom:4px}
-body #gtPickL .gtplate p{margin:0 0 5px}
-@media (min-width:760px){#gtPick.scr:has(.gtwin) .apanel{grid-template-columns:auto 380px!important;max-width:1000px!important}}
-@media (max-width:759px){#gtPick.scr .ahead h2{font-size:43px}#gtPick.scr .apanel{padding:36px 4px 10px!important}#gtPick.scr:has(.gtwin) .ahead h2{font-size:43px;text-align:center}#gtPick.scr:has(.gtwin) #gtPickTxt{text-align:center}body #gtPickL .gtplate{height:8.2em}}
-@media (max-height:480px){#gtPick.scr .ahead h2{font-size:43px}#gtPick.scr .apanel{padding:0 60px 6px!important}body #gtPickL .gtplate{height:6em}}
+@media (max-width:759px){#gtPick.scr .ahead h2{font-size:43px}#gtPick.scr .apanel{padding:36px 4px 10px!important}}
+@media (max-height:480px){#gtPick.scr .ahead h2{font-size:43px}#gtPick.scr .apanel{padding:0 60px 6px!important}}
 body #gtPickL .gtopt.v2card[data-kind]:not([data-kind=mod]) .gttop{display:none}
-@media (min-width:760px){#gtPick.scr:has(.gtwin) .apanel>*:not(.gtwin){position:relative}#gtPick.scr:has(.gtwin) .apanel::after{content:'';grid-column:2;grid-row:2/7;background:rgba(4,5,10,.72);margin:-18px -22px;z-index:-1}}
 /* (24 Dec, Jarred) the briefing is one line now, so it can be read from across the room */
 body #gtIntro ul{font-size:20px;line-height:1.35;max-width:46ch;text-wrap:balance}
 @media (max-width:640px),(max-height:480px){body #gtIntro ul{font-size:17px}}
 /* the two buttons that end a climb, once they've been pressed */
 #pause .go.ask{color:#ffb3ad;border-color:#a8343c}
 /* the road screen on a phone keeps one width, whatever the road you've picked has to say (25 Dec, Jarred: the buttons jumped) */
-@media (max-width:759px){#gtPick.scr:has(.gtwin) .apanel{width:min(100%,440px)!important;max-width:none!important;box-sizing:border-box;padding-left:8px!important;padding-right:8px!important}#gtPick.scr:has(.gtwin) .gtroads .road{flex:1 1 0;min-width:0}}
 /* cards dealt face down: the frame stays, the back is the window with nothing lit in it */
 .facedown{position:relative;cursor:default}
 body #gtPickL .gtopt.v2card.facedown.facedown{outline:none;border-image-source:var(--v2-plate)!important}
@@ -1091,7 +1060,6 @@ body #gtPickL .cback canvas{width:88px;height:88px;image-rendering:pixelated;dis
 @media (max-width:640px){#facPing b{font-size:43px}}@media (max-height:480px){#facPing b{font-size:38px}#facPing{top:50vh}}@media (prefers-reduced-motion:reduce){#facPing.on{animation-timing-function:step-end}}
 
 /* (28 Dec, Jarred: "Omen paths should be written in red or something") */
-body #gtPickL .gtroads .road small.om{color:#ff5a6a!important}body #gtPickL .gtroads .road.omen b{color:#ff8a94}body #gtPickL .gtroads .road.omen[aria-pressed="true"] :is(b,small.om){color:#a30d1e!important}body #gtPickL .gtplate p.om{color:#ff7a86}
 /* END V2CSS:flow */
 /* BEGIN V2CSS:curse */
 /* ---- cursed crates: the card, the bar over the crate, the label in the fight (src/v2/curse.js) ---- */
@@ -1409,7 +1377,7 @@ html.mono .go:hover{background:var(--v2-lead) 0 0/32px 48px,#e6e4de}
 html.mono .go.alt,html.mono .go.alt:hover{background:none;color:#eceae4}
 html.mono .go.alt span{color:#b6bdca}
 html.mono .go:not(.alt):not(.v2card)::after{content:'';position:absolute;right:5px;top:5px;width:4px;height:4px;background:#e0274f;box-shadow:0 0 0 1px #04050a;pointer-events:none}
-html.mono :is(#ftBest,#ftTip span,#adet p .dmod,#v2obj b,#dArs .ui-weapon-ammo em,#bArs .ui-weapon-ammo em,#bSwap small,#gtIntroT,#gtPickL .gtroads .road small:not(.om),#gtPickL .gtplate b,#rose .rnode i,#rose .rcard .rh em,#rose .rhub small,#consCue kbd,.ncode,#relFound b){color:#e6e4de!important}
+html.mono :is(#ftBest,#ftTip span,#adet p .dmod,#v2obj b,#dArs .ui-weapon-ammo em,#bArs .ui-weapon-ammo em,#bSwap small,#gtIntroT,#rose .rnode i,#rose .rcard .rh em,#rose .rhub small,#consCue kbd,.ncode,#relFound b){color:#e6e4de!important}
 html.mono .etab tr.won td:first-child::after{color:#e6e4de}
 html.mono #ftMenu button.sel,html.mono #ftMenu button#goAscent.sel{color:#f4efe2}
 html.mono button:focus-visible{outline-color:#e6e4de}
@@ -1435,9 +1403,66 @@ html.mono:not(.punched) #rose .rnode::before{content:'';position:absolute;left:3
 html.mono #rose .rptr{border-color:#e6e4de}
 /* the punched plates (punch.js) are iron already, and what's punched through them is the weapon's own colour: they only lose the blue */
 html.mono.punched .ag2 .tile[aria-pressed="true"]{border-color:#e6e4de}
-/* the road you've picked is a pale plate: what it pays has to go dark with it */
-html.mono #gtPickL .gtroads .road[aria-pressed="true"] small{color:#07090f!important}
 /* END V2CSS:mono */
+/* BEGIN V2CSS:way */
+/* the way up (way.js): every button is laid out here, and the canvas behind paints the glass to suit */
+#gtPick.scr:has(.way) .apanel{display:block!important;max-width:none!important;width:auto!important;padding:0!important}
+#gtPick.scr:has(.way) .ahead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+#gtPick.scr:has(.way) .apanel>.pbtns{margin:0;padding:0}
+body #gtPick.scr:has(.way) #gtPickL{display:block!important;margin:0 auto!important;padding:0;width:var(--wayw)!important;max-width:none!important}
+#gtPick.scr.scr:has(.way){padding-left:6px!important;padding-right:6px!important}
+#gtPick.scr:has(.way){--wayw:min(400px,calc(100vw - 12px));--wayh:min(780px,calc(100dvh - 116px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}
+.way{position:relative;overflow:clip;box-sizing:border-box;width:100%;height:var(--wayh);color:#f0ece0;display:grid;justify-items:center;text-shadow:0 0 4px #04050a,0 1px 0 #04050a,1px 0 0 #04050a,-1px 0 0 #04050a,0 -1px 0 #04050a}
+.wcv{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none;z-index:0}
+.way>:not(.wcv){position:relative;z-index:1}
+body #gtPickL .way button{font:inherit;color:inherit;background:none;border:0;box-shadow:none;padding:0;margin:0;cursor:pointer;min-width:0;min-height:0;letter-spacing:0;text-transform:none;text-shadow:inherit;border-image:none}
+.wn{display:block;flex:none}
+body #gtPickL .way button:focus{outline:none}body.kb #gtPickL .way button:focus,body #gtPickL .way button:focus-visible{outline:2px solid #fff3cf!important;outline-offset:2px}
+.way .wtop{display:flex;flex-direction:column;align-items:center;gap:3px}
+.way .wrose .wn{width:104px;height:104px}.way .wunk .wn{width:26px;height:26px}
+/* what you're touching, written in the dark glass */
+.way .wsay{margin:0;text-align:center;font:400 14px/1.35 var(--rd);color:#e6e4de;text-wrap:balance;overflow:hidden;align-self:center;max-width:36ch}
+.way .wsay b{display:block;font:400 27px/1 var(--gs);color:#fff;margin-bottom:5px}.way .wsay span{display:block}.way .wsay span.om{color:#ff8a94}
+.way .wsay.in{animation:wsay .22s steps(4)}@keyframes wsay{from{opacity:0}to{opacity:1}}
+body #gtPickL .way .gtroads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;width:100%;box-sizing:border-box}
+.way .wl{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-width:0;box-sizing:border-box}
+body #gtPickL .way .road.road{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;flex:none;max-width:none;background:none;border:0}
+.way .road .wn{width:74px;height:74px}.way .road>span{display:grid;justify-items:center;gap:2px}
+body #gtPickL .way .road.road b{font:400 38px/.9 var(--gs);color:#fff;letter-spacing:0;text-transform:none}body #gtPickL .way .road.road small{font:600 13px/1.2 var(--rd);color:#f0ece0!important;letter-spacing:0}
+.way .wycs{display:grid;gap:3px;margin-top:9px;justify-items:start}
+body #gtPickL .way .wyc{display:flex;align-items:center;gap:7px;min-height:36px;font:600 15px/1.1 var(--rd);text-align:left}
+.way .wyc .wn{width:30px;height:30px}body #gtPickL .way .wyc.om{color:#ff98a0}body #gtPickL .way .wyc.dr{color:color-mix(in srgb,var(--dg) 45%,#fff)}
+.way .wyc.on span,.way .wyc:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.way .wl.off{opacity:.62}
+.way .wpast{display:flex;align-items:center;justify-content:center}
+.way .wf .wn{width:46px;height:46px}.way .wd .wn{width:30px;height:42px}body #gtPickL .way .wpast .wb{padding:2px 3px}
+.way .wb.on:not(.wyc) .wn{filter:none}
+body #gtPick.wayP #gtPickL>button.go{display:block;width:100%;margin:-2px 0 0;font-size:34px;min-height:56px;padding-block:7px 11px}
+/* tall: one lancet */
+.way.tall{grid-template-rows:auto minmax(0,1fr) auto auto;padding:44px 32px 14px;row-gap:6px}
+.way.tall .wl{padding:16px 6px 12px}.way.tall .wpast{margin-top:22px}
+body #gtPickL .way.tall .wpast:not(:has(>:nth-child(6))) .wb{padding:2px 5px}.way.tall .wpast:has(>:nth-child(7)) .wf .wn{width:38px;height:38px}.way.tall .wpast:has(>:nth-child(7)) .wd .wn{width:24px;height:34px}body #gtPickL .way.tall .wpast:has(>:nth-child(7)) .wb{padding:2px 1px}
+.way.tall.one{grid-template-rows:0 auto minmax(0,1fr) auto;}
+body #gtPickL .way.tall.one .gtroads{grid-row:2;grid-template-columns:minmax(0,1fr)}.way.tall.one .wsay{grid-row:3}.way.tall.one .wtop{display:none}.way.tall.one .wpast{grid-row:4}.way.tall.one .road .wn{width:150px;height:150px}.way.tall.one .wl{padding-top:30px}
+@media (max-height:720px){.way.tall{padding-top:36px;row-gap:2px}.way.tall:not(.one) .wrose .wn{width:66px;height:66px}.way.tall .wunk .wn{width:22px;height:22px}.way.tall .road .wn{width:52px;height:52px}body #gtPickL .way.tall .road.road b{font-size:28px}.way.tall .wycs{margin-top:3px}body #gtPickL .way.tall .wyc{min-height:28px;font-size:13px}.way.tall .wyc .wn{width:24px;height:24px}.way.tall .wl{padding:12px 4px 8px}.way.tall .wsay{font-size:13px}.way.tall .wsay b{font-size:24px;margin-bottom:2px}.way.tall .wpast{margin-top:14px}}
+/* wide: three, with a road either side */
+@media (min-width:740px){#gtPick.scr:has(.way:not(.one)){--wayw:min(1080px,calc(100vw - 24px));--wayh:min(760px,calc(100dvh - 118px))}}
+.way.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:18px;padding:40px 18px 16px}
+.way.wide .wtop{grid-area:1/2;width:100%}.way.wide .wsay{grid-area:2/2;padding:0 26px}.way.wide .wpast{grid-area:3/2}
+body #gtPickL .way.wide .gtroads{display:contents}.way.wide .wl{grid-row:1/4;grid-column:1;align-self:center;padding-top:15%}.way.wide .wl:last-child{grid-column:3}
+.way.wide .wrose .wn{width:128px;height:128px}.way.wide .wunk .wn{width:34px;height:34px}.way.wide .road .wn{width:104px;height:104px}
+body #gtPickL .way.wide .road.road b{font-size:56px}body #gtPickL .way.wide .road.road small{font-size:16px}.way.wide .wsay{font-size:17px}.way.wide .wsay b{font-size:38px;margin-bottom:8px}
+.way.wide .wycs{margin-top:18px;gap:6px}body #gtPickL .way.wide .wyc{font-size:18px;gap:11px;min-height:40px}.way.wide .wyc .wn{width:36px;height:36px}.way.wide .wf .wn{width:54px;height:54px}.way.wide .wd .wn{width:34px;height:48px}
+/* phones on their side */
+@media (max-height:480px){#gtPick.scr:has(.way:not(.one)){--wayw:min(800px,calc(100vw - 24px))}#gtPick.scr:has(.way){--wayh:calc(100dvh - 78px)}body #gtPick.wayP #gtPickL>button.go{min-height:42px;font-size:26px;padding-block:3px 7px}
+  .way.wide{padding:20px 18px 8px}.way.wide .wrose .wn{width:64px;height:64px}.way.wide .wtop{gap:1px}.way.wide .wunk{display:none}.way.wide .wl{padding-top:22px}.way.wide .road .wn{width:54px;height:54px}body #gtPickL .way.wide .road.road{gap:2px}body #gtPickL .way.wide .road.road b{font-size:32px}body #gtPickL .way.wide .road.road small{font-size:13px}
+  .way.wide .wycs{margin-top:4px;gap:0}body #gtPickL .way.wide .wyc{font-size:14px;min-height:30px;gap:8px}.way.wide .wyc .wn{width:26px;height:26px}.way.wide .wsay{font-size:13px;padding:0 18px}.way.wide .wsay b{font-size:25px;margin-bottom:3px}.way.wide .wf .wn{width:38px;height:38px}.way.wide .wd .wn{width:24px;height:34px}
+  #gtPick.scr:has(.way.one){--wayw:min(400px,calc(100vw - 24px))}.way.tall.one{padding:14px 32px 6px;row-gap:0}.way.tall.one .wl{padding:0}.way.tall.one .road .wn{width:88px;height:88px}.way.tall.one .wf .wn{width:36px;height:36px}.way.tall.one .wd .wn{width:24px;height:34px}.way.tall.one .wpast{margin-top:4px}}
+@media (prefers-reduced-motion:reduce){.way .wsay.in{animation:none}}
+
+@media (max-width:350px){.way.tall{padding-inline:26px}body #gtPickL .way.tall .road.road b{font-size:25px}body #gtPickL .way.tall .wyc{font-size:12px;gap:4px}.way.tall .wyc .wn{width:20px;height:20px}.way.tall:not(.one) .wrose .wn{width:48px;height:48px}.way.tall .road .wn{width:42px;height:42px}.way.tall .wunk{display:none}.way.tall .wsay{font-size:12px}.way.tall .wsay b{font-size:21px}.way.tall .wl{padding-top:9px}.way.tall .wpast .wf .wn{width:32px;height:32px}.way.tall .wpast .wd .wn{width:20px;height:28px}}
+@media (max-width:759px) and (max-height:600px) and (min-height:481px){body #gtPickL .way.tall .wyc{min-height:24px}.way.tall{padding-top:30px}.way.tall .wpast{margin-top:9px}}
+/* END V2CSS:way */
 
 
 </style>
@@ -1577,16 +1602,7 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
 #gtPickL .gtc{font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--cc);border:1px solid var(--cc);padding:1px 6px;line-height:1.4}
 #gtPickL .gtn{display:block;font-weight:600}
 #gtPickL .gtopt{position:relative}
-#gtPickL .gtwin{display:flex;justify-content:center}
-#gtPickL .gtwin canvas{display:block;max-width:100%;height:auto;cursor:pointer;filter:drop-shadow(0 0 18px rgba(60,90,200,.18))}
-#gtPickL .gtroads{display:flex;gap:8px;justify-content:center;margin:6px 0 0}
-#gtPickL .gtroads .road{flex:1 1 0;max-width:170px;min-width:0;padding:7px 8px;border:1px solid rgba(230,228,222,.25);background:rgba(255,255,255,.02);color:#e6e4de;display:grid;gap:2px;text-align:center;cursor:pointer;font:inherit}
-#gtPickL .gtroads .road b{font-size:11px;letter-spacing:.14em;text-transform:uppercase}
-#gtPickL .gtroads .road small{font-size:10px;color:#b9b09a;letter-spacing:.08em}
-#gtPickL .gtroads .road[aria-pressed="true"]{border-color:#ffd76a;box-shadow:inset 0 0 0 1px #ffd76a;background:rgba(255,215,106,.07)}
 #gtPickL > button.go:disabled{opacity:.3;cursor:default}
-#gtPickL .gtplate{min-height:3.2em;margin:6px 0 10px;font-size:12px;line-height:1.45;color:var(--ash,#9a9a9a);text-align:left}
-#gtPickL .gtplate b{display:block;color:#e6e4de;letter-spacing:.12em;text-transform:uppercase;font-size:11px;margin-bottom:3px}
 #gtPickL .gtopt.rel{border-width:24px!important;border-style:solid!important;border-color:transparent!important;border-image-slice:12;border-image-width:24px;border-image-repeat:round;image-rendering:pixelated;box-shadow:none;background:transparent!important;padding:2px 6px 2px 40px;min-height:84px;overflow:visible}
 #gtPickL .gtopt.rel .gtlan{position:absolute;left:-4px;top:50%;width:28px;height:80px;margin-top:-40px;image-rendering:pixelated;pointer-events:none}
 #gtPickL .gtopt.rel .gtk{background:none;color:#d8d0bc;padding:0;display:inline-flex;align-items:center;gap:6px}
@@ -7468,6 +7484,7 @@ function gtTurn(){pnTurn();
   if(S.team===GT.me){++GT.myTurns;GT.ride=null;
     if(L.type==='siege')vgWave(GT.myTurns);
     else if(GT.myTurns===2&&GT.pend.length)gtShimmer();
+    else if(mosFeed(L));
     else if(L.waves&&!GT.pend.length&&GT.myTurns>=2&&troopers.filter(t=>t.alive&&t.team===GT.foe).length<GT_WAVECAP&&GT.myTurns%L.waves.every===0&&(L.type!=='hunt'||troopers.some(t=>t.prior&&t.alive))&&(L.type!=='tide'||GT.myTurns<L.rounds)){
       const room=GT_WAVECAP-troopers.filter(t=>t.alive&&t.team===GT.foe).length;
       for(const k of risenWave(L).slice(0,room))gtMakeFoe(k,true);gtShimmer()}}
@@ -7935,180 +7952,133 @@ function gtReward(kind,then,extra=0,note=''){if(kind==='arms'&&GT.oath==='gunner
 function gtRoutes(){const st=GT.floor+1;
   if(st>=GT_STAGES){const r=gtRoute(st,'boss',null);gtSpire(st,[{r,go:()=>{GT.plan[st-1]=r;GT.floor=st}}]);return}
   /* never what you've just done, now there are three of these in a row (27 Dec) */const types=gtRoll(['purge','hunt','tide','escape'].concat(st>=2&&GT_FIGHTS.rivals?['rivals']:[]).filter(k=>k!==gtL().type),2),rws=gtRoll(Object.keys(GT_REWARDS).filter(k=>(k!=='relic'||relAny())&&(k!=='arms'||GT.oath!=='gunner')),2);
-  const seen=[],opts=types.map((ty,i)=>{const r=gtRoute(st,ty,rws[i],seen);seen.push(r.tpl);omenRoll(r,st);mosHow(r,st);return{r,go:()=>{GT.plan[st-1]=r;GT.floor=st}}});
+  const seen=[],opts=types.map((ty,i)=>{const r=gtRoute(st,ty,rws[i],seen);seen.push(r.tpl);omenRoll(r,st);mosHow(r,st);wayDoor(r,st,i&&seen.room);seen.room=r.room;return{r,go:()=>{GT.plan[st-1]=r;GT.floor=st}}});
   gtSpire(st,opts)}
-// (21 Dec, Jarred) the way up is a stained-glass window: the floors you've won are lit medallions up a lancet, the
-// two roads fork off where you stand, each with its fight painted in and what it pays in a quatrefoil below; the
-// Bellwarden is the rose at the top. Procedural glass, drawn once per state; a slow shimmer runs over it.
-// Stained-glass spire window. drawSpireWindow(canvas, state, t) paints the whole window; state:
-// {N, floor (current, 1-based), plan:[{type,name}], roads:[{type,reward,name}], sel, fac:'#rrggbb'}
-const SPIREWIN=(function(){
-const LW=300,LH=470,PAD=18;
-const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
-const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-const rgb=(c,a=1)=>`rgba(${c.map(v=>Math.max(0,Math.min(255,Math.round(v)))).join(',')},${a})`;
-const lum=c=>c[0]*.3+c[1]*.59+c[2]*.11;
-const desat=(c,t)=>{const l=lum(c);return mix(c,[l,l,l],t)};
-let rnd;const seed=s=>{let x=s>>>0||1;rnd=()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}};
-// ── textures, built once
-let NOISE=null,SEEDY=null;
-function noiseCanvas(n,oct,sd){seed(sd);const g=[];const G=33;for(let i=0;i<G*G;i++)g.push(rnd());
-  const val=(x,y)=>{const xi=Math.floor(x)%32,yi=Math.floor(y)%32,xf=x-Math.floor(x),yf=y-Math.floor(y),s=t=>t*t*(3-2*t);
-    const a=g[yi*G+xi],b=g[yi*G+xi+1],c=g[(yi+1)*G+xi],d=g[(yi+1)*G+xi+1];return a+(b-a)*s(xf)+(c-a)*s(yf)+(a-b-c+d)*s(xf)*s(yf)};
-  const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n);
-  for(let y=0;y<n;y++)for(let X=0;X<n;X++){let v=0,a=.5,f=32/n*2;for(let o=0;o<oct;o++){v+=val(X*f%32,y*f%32)*a;a*=.5;f*=2}const q=Math.round(v*255),i=(y*n+X)*4;im.data[i]=im.data[i+1]=im.data[i+2]=q;im.data[i+3]=255}
-  x.putImageData(im,0,0);return c}
-function textures(){if(NOISE)return;NOISE=noiseCanvas(256,5,7);
-  SEEDY=document.createElement('canvas');SEEDY.width=SEEDY.height=256;const x=SEEDY.getContext('2d');seed(99);x.fillStyle='#808080';x.fillRect(0,0,256,256);
-  for(let i=0;i<700;i++){const r=rnd()*1.6+.3,px=rnd()*256,py=rnd()*256;x.fillStyle=rnd()<.5?'rgba(255,255,255,.55)':'rgba(0,0,0,.35)';x.beginPath();x.ellipse(px,py,r,r*(.6+rnd()*.6),rnd()*3,0,7);x.fill()}
-  // a few long streaks, as in drawn cylinder glass
-  for(let i=0;i<60;i++){x.strokeStyle=`rgba(255,255,255,${.05+rnd()*.08})`;x.lineWidth=.6+rnd();const y0=rnd()*256;x.beginPath();x.moveTo(0,y0);x.bezierCurveTo(80,y0+rnd()*10-5,170,y0+rnd()*10-5,256,y0+rnd()*8-4);x.stroke()}}
-// ── geometry (logical units)
-const WX0=40,WX1=260,SPR=176,WY1=452,TIP=26,CX=150;
-function archPath(c,inset=0){const x0=WX0+inset,x1=WX1-inset,w=x1-x0,r=w*.86,yS=SPR,yB=WY1-inset;
-  // pointed arch: two arcs, each centred on the opposite side of the spring line, radius r
-  const h=Math.sqrt(r*r-(r-w/2)*(r-w/2)),phi=Math.atan2(h,r-w/2);c.beginPath();c.moveTo(x0,yB);c.lineTo(x0,yS);
-  c.arc(x0+r,yS,r,Math.PI,Math.PI+phi,false);c.arc(x1-r,yS,r,-phi,0,false);c.lineTo(x1,yB);c.closePath()}
-const tierY=(f,N)=>f>=N?100:418-(f-1)*((418-216)/Math.max(1,N-2));
-// ── glass
-function pane(c,path,col,lit,cx,cy,r,k){c.save();path();c.clip();
-  const base=mix(desat(col,(1-lit)*.6),[8,9,14],(1-lit)*.72);
-  c.fillStyle=rgb(base);c.fillRect(cx-r*2,cy-r*2,r*4,r*4);
-  // thinner in the middle: light comes through brighter there
-  const g=c.createRadialGradient(cx-r*.25,cy-r*.3,0,cx,cy,r*1.25);g.addColorStop(0,rgb(mix(base,[255,250,235],.28*lit+.04),.85));g.addColorStop(.55,rgb(base,0));g.addColorStop(1,rgb(mix(base,[0,0,0],.45),.6));
-  c.fillStyle=g;c.fillRect(cx-r*2,cy-r*2,r*4,r*4);
-  c.globalCompositeOperation='overlay';c.globalAlpha=.55;c.fillStyle=c.createPattern(NOISE,'repeat');c.translate(cx*.37,cy*.53);c.fillRect(-r*3-cx*.37,-r*3-cy*.53,r*6+cx,r*6+cy);c.setTransform(1,0,0,1,0,0);
-  c.restore();
-  c.save();path();c.clip();c.globalCompositeOperation='overlay';c.globalAlpha=.45;c.fillStyle=c.createPattern(SEEDY,'repeat');c.fillRect(cx-r*2,cy-r*2,r*4,r*4);c.restore()}
-function came(c,path,w,k){c.save();path();c.lineJoin='round';c.lineCap='round';c.strokeStyle='#0c0d10';c.lineWidth=w;c.stroke();
-  c.strokeStyle='rgba(120,124,132,.55)';c.lineWidth=w*.22;c.translate(-w*.14,-w*.18);c.stroke();c.restore()}
-// grisaille: brown-black glass paint, slightly rough
-function paint(c,fn,w,lit){c.save();c.strokeStyle=`rgba(28,18,12,${.78+.15*(1-lit)})`;c.fillStyle=c.strokeStyle;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';fn(c);c.restore()}
-const SYM={
-  purge:(c,x,y,r)=>{for(const s of[-1,1]){c.beginPath();c.moveTo(x-r*.62*s,y-r*.62);c.lineTo(x+r*.5*s,y+r*.5);c.stroke();c.beginPath();c.moveTo(x+r*.3*s,y+r*.62);c.lineTo(x+r*.62*s,y+r*.3);c.stroke()}},
-  hunt:(c,x,y,r)=>{c.beginPath();c.arc(x,y+r*.12,r*.32,0,7);c.stroke();c.beginPath();c.ellipse(x,y-r*.42,r*.42,r*.13,0,0,7);c.stroke();c.beginPath();c.moveTo(x-r*.42,y+r*.72);c.quadraticCurveTo(x,y+r*.3,x+r*.42,y+r*.72);c.stroke()},
-  tide:(c,x,y,r)=>{for(let i=-1;i<=1;i++){c.beginPath();for(let u=-1;u<=1.001;u+=.1){const px=x+u*r*.68,py=y+i*r*.34+Math.sin(u*Math.PI*1.5)*r*.11;u<-.99?c.moveTo(px,py):c.lineTo(px,py)}c.stroke()}},
-  siege:(c,x,y,r)=>{c.beginPath();c.moveTo(x-r*.55,y+r*.55);c.lineTo(x-r*.55,y-r*.4);for(let i=0;i<5;i++){const X=x-r*.55+i*r*.275,up=i%2?-.18:-.45;c.lineTo(X,y+r*up);if(i<4)c.lineTo(X,y+r*(i%2?-.45:-.18))}c.lineTo(x+r*.55,y+r*.55);c.closePath();c.stroke();c.beginPath();c.arc(x,y+r*.3,r*.15,Math.PI,0);c.lineTo(x+r*.15,y+r*.55);c.moveTo(x-r*.15,y+r*.3);c.lineTo(x-r*.15,y+r*.55);c.stroke()},
-  escape:(c,x,y,r)=>{for(const o of[-.1,.34]){c.beginPath();c.moveTo(x-r*.42,y+r*(o-.02));c.lineTo(x,y-r*(.42-o));c.lineTo(x+r*.42,y+r*(o-.02));c.stroke()}c.beginPath();for(let u=-1;u<=1.001;u+=.1){const px=x+u*r*.6,py=y+r*.62+Math.sin(u*Math.PI*1.5)*r*.09;u<-.99?c.moveTo(px,py):c.lineTo(px,py)}c.stroke()},
-  boss:(c,x,y,r)=>{c.beginPath();c.moveTo(x-r*.55,y+r*.45);c.quadraticCurveTo(x-r*.45,y-r*.55,x,y-r*.6);c.quadraticCurveTo(x+r*.45,y-r*.55,x+r*.55,y+r*.45);c.closePath();c.stroke();c.beginPath();c.moveTo(x-r*.7,y+r*.45);c.lineTo(x+r*.7,y+r*.45);c.stroke();c.beginPath();c.arc(x,y+r*.62,r*.12,0,7);c.fill();c.beginPath();c.moveTo(x,y-r*.6);c.lineTo(x,y-r*.78);c.stroke()},
-  doc:(c,x,y,r)=>{c.beginPath();c.moveTo(x,y-r*.7);c.lineTo(x+r*.5,y);c.lineTo(x,y+r*.7);c.lineTo(x-r*.5,y);c.closePath();c.stroke();c.beginPath();c.arc(x,y,r*.14,0,7);c.fill()},
-  mod:(c,x,y,r)=>{c.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;c.lineTo(x+Math.cos(a)*r*.62,y+Math.sin(a)*r*.62)}c.closePath();c.stroke();c.beginPath();c.arc(x,y,r*.26,0,7);c.stroke()},
-  arms:(c,x,y,r)=>{for(const s of[-1,1]){c.beginPath();c.moveTo(x-r*.6*s,y-r*.6);c.lineTo(x+r*.6*s,y+r*.6);c.stroke()}},
-  rites:(c,x,y,r)=>{c.beginPath();c.moveTo(x,y-r*.65);c.lineTo(x,y+r*.65);c.moveTo(x-r*.42,y-r*.18);c.lineTo(x+r*.42,y-r*.18);c.stroke()},
-  relic:(c,x,y,r)=>{c.beginPath();c.arc(x,y,r*.5,0,6.283);c.moveTo(x+r*.16,y);c.arc(x,y,r*.16,0,6.283);for(let i=0;i<4;i++){const a=i*Math.PI/2;c.moveTo(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5);c.lineTo(x+Math.cos(a)*r*.78,y+Math.sin(a)*r*.78)}c.stroke()}};
-const FIGHT={siege:[96,120,40],escape:[24,130,140],purge:[178,24,40],hunt:[214,150,32],tide:[30,92,190],boss:[170,14,28]};
-const REWARD={doc:[226,184,60],mod:[214,96,36],arms:[120,150,196],rites:[110,190,70],relic:[214,196,150]};
-const QUARRY=[[150,170,150],[170,176,150],[140,160,168],[176,170,140],[160,168,160]];
-function medallion(c,x,y,r,type,lit,k,opts={}){const col=FIGHT[type]||[160,160,160];
-  // border ring: alternating segments of a contrasting glass
-  const ringCol=type==='tide'?[196,160,60]:type==='hunt'?[40,70,150]:[40,90,150];const n=10,ri=r*.74;
-  for(let i=0;i<n;i++){const a0=i/n*Math.PI*2,a1=(i+1)/n*Math.PI*2,cc=i%2?ringCol:mix(ringCol,[230,220,190],.35);
-    pane(c,()=>{c.beginPath();c.arc(x,y,r,a0,a1);c.arc(x,y,ri,a1,a0,true);c.closePath()},cc,lit,x+Math.cos((a0+a1)/2)*r*.87,y+Math.sin((a0+a1)/2)*r*.87,r*.3,k)}
-  pane(c,()=>{c.beginPath();c.arc(x,y,ri,0,7)},col,lit,x,y,ri,k);
-  paint(c,cc=>SYM[type](cc,x,y,ri),Math.max(1.2,ri*.13),lit);
-  came(c,()=>{c.beginPath();c.arc(x,y,r,0,7)},2.6,k);came(c,()=>{c.beginPath();c.arc(x,y,ri,0,7)},2,k);
-  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;came(c,()=>{c.beginPath();c.moveTo(x+Math.cos(a)*ri,y+Math.sin(a)*ri);c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)},1.6,k)}}
-function quatrefoil(c,x,y,r,rew,lit,k){const col=REWARD[rew]||[200,200,200],path=()=>{c.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2;c.moveTo(x+Math.cos(a)*r*.5+r*.5,y+Math.sin(a)*r*.5);c.arc(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5,r*.5,0,7)}};
-  pane(c,path,col,lit,x,y,r,k);paint(c,cc=>SYM[rew]&&SYM[rew](cc,x,y,r*.85),Math.max(1,r*.12),lit);came(c,path,2,k)}
-function rose(c,x,y,r,lit,k,sel){const col=FIGHT.boss;
-  for(let i=0;i<8;i++){const a=i/8*Math.PI*2,px=x+Math.cos(a)*r*.68,py=y+Math.sin(a)*r*.68,pr=r*.32;
-    pane(c,()=>{c.beginPath();c.arc(px,py,pr,0,7)},i%2?[150,20,40]:[200,120,30],lit,px,py,pr,k);paint(c,cc=>{cc.beginPath();cc.arc(px,py,pr*.45,0,7);cc.stroke()},1,lit);
-    came(c,()=>{c.beginPath();c.arc(px,py,pr,0,7)},2,k)}
-  medallion(c,x,y,r*.4,'boss',lit,k)}
-// ── the whole window
-function drawSpireWindow(cv,st,t){textures();const c=cv.getContext('2d'),k=cv.width/(LW+PAD*2);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
-  c.setTransform(k,0,0,k,PAD*k,PAD*k);
-  const N=st.N,F=st.floor,fac=hex(st.fac||'#ff2e88'),next=F+1,litTo=tierY(F,N)-30,waterY=F>1?tierY(F,N)+42:WY1+4;
-  const litAt=y=>y>litTo+40?1:y>litTo-40?.3+.7*(y-(litTo-40))/80:.3;
-  // stone surround
-  c.save();archPath(c,-16);const sg=c.createLinearGradient(0,0,LW,LH);sg.addColorStop(0,'#2a2a30');sg.addColorStop(1,'#16161b');c.fillStyle=sg;c.fill();
-  c.globalCompositeOperation='overlay';c.globalAlpha=.5;c.fillStyle=c.createPattern(NOISE,'repeat');c.fill();c.restore();
-  c.save();archPath(c,-16);c.strokeStyle='rgba(200,196,186,.18)';c.lineWidth=1.2;c.stroke();archPath(c,-6);c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=3;c.stroke();c.restore();
-  // voussoir joints on the arch and courses down the jambs
-  c.save();c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=.9;for(let y=SPR+22;y<WY1;y+=26){c.beginPath();c.moveTo(WX0-16,y);c.lineTo(WX0-6,y);c.moveTo(WX1+6,y);c.lineTo(WX1+16,y);c.stroke()}c.restore();
-  // glazing
-  c.save();archPath(c);c.clip();c.fillStyle='#06070a';c.fillRect(0,0,LW,LH);
-  // the ground: a Chartres-blue mosaic of irregular pieces, a ruby or violet one here and there
-  seed(1234);const q=15,cols=Math.ceil((WX1-WX0)/q)+2,rows=Math.ceil(LH/q)+2,P=[];
-  for(let j=0;j<=rows;j++){P[j]=[];for(let i=0;i<=cols;i++)P[j][i]=[WX0-q+i*q+(rnd()-.5)*q*.7,-q+j*q+(rnd()-.5)*q*.7]}
-  const BLUES=[[22,46,138],[30,62,160],[18,36,110],[40,74,170],[26,52,128]],ACC=[[150,22,36],[110,30,110],[150,22,36]],pieces=[];
-  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=P[j][i],b=P[j][i+1],cc=P[j+1][i+1],d=P[j+1][i],tri=rnd()<.5;
-    const quads=tri?[[a,b,cc],[a,cc,d]]:[[a,b,cc,d]];for(const pts of quads){const r=rnd(),col=r<.05?ACC[Math.floor(rnd()*ACC.length)]:BLUES[Math.floor(rnd()*BLUES.length)];pieces.push({pts,col})}}
-  for(const pc of pieces){const cx=pc.pts.reduce((s,p)=>s+p[0],0)/pc.pts.length,cy=pc.pts.reduce((s,p)=>s+p[1],0)/pc.pts.length,path=()=>{c.beginPath();pc.pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()};
-    pane(c,path,pc.col,litAt(cy),cx,cy,q*.75,k);pc.path=path}
-  for(const pc of pieces)came(c,pc.path,1.4,k);
-  // a jewelled border band just inside the stone: ruby and gold pieces, with pearls of white glass
-  {const bw=9;c.save();archPath(c);archPath(c,bw);c.restore();
-    const steps=120;let prev=null;const pts=[];c.save();const tmp=document.createElement('canvas').getContext('2d');
-    // sample the arch outline by walking a path approximation
-    const outline=[];const w=WX1-WX0,r=w*.86,h=Math.sqrt(r*r-(r-w/2)*(r-w/2)),phi=Math.atan2(h,r-w/2),ins=bw/2;
-    for(let y=WY1;y>=SPR;y-=6)outline.push([WX0+ins,y]);
-    for(let u=0;u<=1;u+=1/30){const a=Math.PI+phi*u;outline.push([WX0+r+Math.cos(a)*(r-ins),SPR+Math.sin(a)*(r-ins)])}
-    for(let u=1;u>=0;u-=1/30){const a=-phi*u;outline.push([WX1-r+Math.cos(a)*(r-ins),SPR+Math.sin(a)*(r-ins)])}
-    for(let y=SPR;y<=WY1;y+=6)outline.push([WX1-ins,y]);
-    for(let i=0;i<outline.length-1;i++){const[x0,y0]=outline[i],[x1,y1]=outline[i+1],dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L*bw/2,ny=dx/L*bw/2;
-      const path=()=>{c.beginPath();c.moveTo(x0+nx,y0+ny);c.lineTo(x1+nx,y1+ny);c.lineTo(x1-nx,y1-ny);c.lineTo(x0-nx,y0-ny);c.closePath()},col=i%2?[160,20,34]:[200,150,40];
-      pane(c,path,col,litAt((y0+y1)/2),(x0+x1)/2,(y0+y1)/2,bw,k);came(c,path,1.2,k);
-      if(i%4===0){const path2=()=>{c.beginPath();c.arc(x0,y0,2.1,0,7)};pane(c,path2,[230,226,210],litAt(y0),x0,y0,2.2,k);came(c,path2,1,k)}}
-    c.restore()}
-  // the path you've climbed: a ribbon of your faction's glass up the centre, and the forks ahead in clear glass
-  const ribbon=(x0,y0,x1,y1,col,l,w=9)=>{const path=()=>{c.beginPath();c.moveTo(x0,y0);c.bezierCurveTo(x0,(y0+y1)/2,x1,(y0+y1)/2,x1,y1)};
-    c.save();path();c.strokeStyle='#0c0d10';c.lineWidth=w+3;c.stroke();c.strokeStyle=rgb(mix(desat(col,(1-l)*.6),[8,9,14],(1-l)*.7));c.lineWidth=w;c.stroke();
-    c.globalCompositeOperation='overlay';c.globalAlpha=.5;c.strokeStyle=c.createPattern(NOISE,'repeat');c.stroke();c.restore()};
-  for(let f=2;f<=F;f++)ribbon(CX,tierY(f-1,N),CX,tierY(f,N),fac,1);
-  const xs=st.roads.length>1?[96,204]:[CX],ny=tierY(next,N);
-  if(next<=N)st.roads.forEach((r,i)=>ribbon(CX,tierY(F,N),xs[i],ny+(next>=N?40:30),[226,178,60],st.sel===i?1.1:.7,st.sel===i?8:6));
-  // floors still above: dark glass, nothing known yet
-  for(let f=next+1;f<N;f++){const y=tierY(f,N),path=()=>{c.beginPath();c.arc(CX,y,18,0,7)};pane(c,path,[60,60,90],.3,CX,y,18,k);
-    paint(c,cc=>{cc.font='bold 16px serif';cc.textAlign='center';cc.textBaseline='middle';cc.fillText('?',CX,y+1)},1,.3);came(c,path,2.4,k)}
-  // water glass at the bottom: the sump has risen over the floors you've left
-  if(F>1){seed(77);for(let i=0;i<4;i++){const y0=waterY+i*((WY1-waterY)/4),y1=waterY+(i+1)*((WY1-waterY)/4),l=1-i*.12;
-      const path=()=>{c.beginPath();c.moveTo(WX0-2,y0);for(let x=WX0;x<=WX1+2;x+=10)c.lineTo(x,y0+Math.sin(x*.07+i*1.7)*3.2);c.lineTo(WX1+2,y1+4);c.lineTo(WX0-2,y1+4);c.closePath()};
-      pane(c,path,mix([24,128,140],[8,30,62],i/3),l*.9,CX,(y0+y1)/2,(WX1-WX0)/2,k);came(c,path,2,k);
-      for(let x=WX0+14+i*9;x<WX1;x+=46)came(c,()=>{c.beginPath();c.moveTo(x,y0+6);c.quadraticCurveTo(x+8,y0+2,x+16,y0+7)},1.2,k)}}
-  // floors behind you: medallions of the fights you won, lit
-  for(let f=1;f<=F&&f<N;f++){const L=st.plan[f-1]||{type:'purge'},y=tierY(f,N);medallion(c,CX,y,22,L.type,f>=F||y<waterY?1:.7,k)}
-  // the choice ahead
-  if(next<N)st.roads.forEach((r,i)=>{const x=xs[i],l=st.sel===i?1.15:st.sel==null?.85:.55;medallion(c,x,ny,27,r.type,l,k);if(r.reward){ribbon(x,ny+27,x,ny+44,[226,178,60],l,4);quatrefoil(c,x,ny+56,15,r.reward,l,k)}});
-  // the rose: the Bellwarden waits at the top
-  rose(c,CX,tierY(N,N),46,next>=N?(st.sel!=null?1.1:.85):.38,k);
-  c.restore();
-  // mullion edge and the frame's inner bevel over the glass
-  c.save();archPath(c);c.strokeStyle='#0a0a0d';c.lineWidth=5;c.stroke();archPath(c,-2.5);c.strokeStyle='rgba(210,204,190,.22)';c.lineWidth=1;c.stroke();c.restore();
-  return{k,xs,ny,next,rose:{x:CX,y:tierY(N,N),r:46}}}
-// light: lit glass glowing outward. Built at low res and scaled up (portable blur).
-function glowFrom(cv){const s=document.createElement('canvas'),w=Math.max(8,cv.width>>3),h=Math.max(8,cv.height>>3);s.width=w;s.height=h;const x=s.getContext('2d');
-  x.imageSmoothingEnabled=true;x.drawImage(cv,0,0,w,h);const s2=document.createElement('canvas');s2.width=w>>1;s2.height=h>>1;s2.getContext('2d').drawImage(s,0,0,s2.width,s2.height);
-  x.clearRect(0,0,w,h);x.drawImage(s2,0,0,w,h);return s}
-return{draw:drawSpireWindow,glow:glowFrom,tierY,LW,LH,PAD,CX,FIGHT,SYM};
-})();
-
+// BEGIN V2:way
+/* ==== THE WAY UP: one window ==== (29 Dec, Jarred: "make sure the map feels congruent with the rooms and levels; like the circles and any rooms or curses along the way
+   are represented, and maybe clickable on the map... Maybe we remove that side bar entirely, and all the info takes place on the glass")
+   A pixel window you read and choose on. Along the foot is the climb so far: a medallion for each floor, a little door for whichever room you went through after it, a crack across
+   any floor that carried an omen. Each road ahead is a light of glass in its fight's colour with what's on it set in the glass: what it pays, its omen, and the door that comes after.
+   Touch anything and it says what it is, in the glass above. The Bellwarden's rose is at the top.
+   Every button is ordinary HTML laid out in way.css; the canvas behind measures where they ended up and paints the glass, lead and stone to suit (WAY.paint).
+   Two shapes: 'tall' (phones held upright, and the last road) one lancet; 'wide' three, a road either side. The door after a floor is rolled with the road (wayDoor), so what the
+   window shows is what you get (roomFork reads it). Looks only, but for that roll, which is between floors. */
 const GT_ROMAN=['I','II','III','IV','V'],GT_RNAME={siege:'Vigil',escape:'Deluge',purge:'Purge',hunt:'Hunt',tide:'Tide',boss:'The Bellwarden'};
-function gtSpire(st,opts){const N=GT_STAGES,wrap=document.createElement('div');wrap.className='gtwin';const cv=document.createElement('canvas');wrap.append(cv);
-  const roadsEl=document.createElement('div'),plate=document.createElement('div');roadsEl.className='gtroads';plate.className='gtplate';
-  const go=document.createElement('button');go.type='button';go.className='go';go.textContent='Climb';go.disabled=true;
-  const state={N,floor:GT.floor,plan:GT.plan.map(L=>L?{type:L.type}:{type:'purge'}),roads:opts.map(o=>({type:o.r.type,reward:o.r.reward})),sel:null,fac:TEAM[GT.me].col};
-  let base=null,glow=null,geo=null,raf=0;
-  const paint=()=>{const css=Math.min(typeof v2WinW==='function'?v2WinW():340,(wrap.clientWidth||320)),dpr=Math.min(3,Math.max(2,window.devicePixelRatio||1));
-    cv.style.width=css+'px';cv.width=Math.round(css*dpr);cv.height=Math.round(cv.width*(SPIREWIN.LH+SPIREWIN.PAD*2)/(SPIREWIN.LW+SPIREWIN.PAD*2));
-    base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;geo=SPIREWIN.draw(base,state,0);glow=SPIREWIN.glow(base);frame(0)};
-  const frame=ms=>{const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.drawImage(base,0,0);
-    x.globalCompositeOperation='lighter';x.globalAlpha=.3+.06*Math.sin(ms/900);x.imageSmoothingEnabled=true;x.drawImage(glow,0,0,cv.width,cv.height);x.globalAlpha=1;x.globalCompositeOperation='source-over'};
-  const loop=ms=>{if($('#gtPick').hidden||!cv.isConnected)return;frame(ms);raf=requestAnimationFrame(loop)};
-  const pick=i=>{state.sel=i;const r=opts[i].r;roadsEl.querySelectorAll('.road').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));paint();
-    plate.replaceChildren();const h=document.createElement('b');h.textContent=r.name+(GT_TPLN[r.tpl]?', '+GT_TPLN[r.tpl].replace(/^The/,'the').replace(/^Open/,'open'):'');plate.append(h,...r.how.map(x=>Object.assign(document.createElement('p'),{textContent:x,className:/^Omen\./.test(x)?'om':''})));plate.scrollTop=0;go.disabled=false;if(!document.body.classList.contains('kb'))go.focus({preventScroll:true})};
-  opts.forEach((o,i)=>{const r=o.r,b=document.createElement('button');b.type='button';b.className='road';b.setAttribute('aria-pressed','false');
-    const n=document.createElement('b');n.textContent=GT_RNAME[r.type]||r.name;b.append(n);
-    if(r.reward){const R=GT_REWARDS[r.reward],sm=document.createElement('small');sm.textContent=R.name;b.append(sm)}if(r.omen&&CU[r.omen]){b.classList.add('omen');const q=document.createElement('small');q.className='om';q.textContent='Omen · '+CU[r.omen].n;b.append(q)}
-    b.addEventListener('click',()=>pick(i));roadsEl.append(b)});
-  cv.addEventListener('click',e=>{if(!geo)return;const rc=cv.getBoundingClientRect(),u=(SPIREWIN.LW+SPIREWIN.PAD*2)/rc.width,lx=(e.clientX-rc.left)*u-SPIREWIN.PAD,ly=(e.clientY-rc.top)*u-SPIREWIN.PAD;
-    if(geo.next>=N){if(Math.hypot(lx-geo.rose.x,ly-geo.rose.y)<geo.rose.r+6)pick(0);return}
-    geo.xs.forEach((x,i)=>{if(Math.hypot(lx-x,ly-geo.ny)<34||Math.hypot(lx-x,ly-geo.ny-56)<18)pick(i)})});
-  go.addEventListener('click',()=>{if(state.sel==null)return;cancelAnimationFrame(raf);$('#gtPick').hidden=true;opts[state.sel].go();gtFloor()});
-  $('#gtPickH').textContent='The way up';$('#gtPickTxt').hidden=false;$('#gtPickTxt').textContent=opts.length>1?`Floor ${st} of ${N}. There are two roads from here.`:'There\u2019s only one road left.';
-  $('#gtPickL').replaceChildren(wrap,roadsEl,plate,go);$('#gtPick').classList.remove('crate');const P=$('#gtPick');P.hidden=false;flowScreen(1);
-  paint();raf=requestAnimationFrame(loop);
-  if(opts.length===1)pick(0);else{plate.textContent='Pick a road to see what\u2019s on it.';const f=roadsEl.firstChild;if(f&&!coarse)f.focus({preventScroll:true})}}
+const WAY={px:2,FIGHT:{siege:[96,120,40],escape:[24,140,140],purge:[190,24,44],hunt:[222,150,30],tide:[34,96,206],boss:[186,16,32]},
+  REW:{doc:[236,192,60],mod:[230,104,40],arms:[134,168,216],rites:[112,204,74],relic:[222,206,164]},
+  PAYS:{doc:'Clear it and take one of three Doctrines.',mod:'Clear it and take one of three Mods.',arms:'Clear it and take weapons out of the crate.',rites:'Clear it and take one of three Rites.',relic:'Clear it and take one of three Relics.'},
+  // the fights, as paint on the glass: drawn as lines, then cut to whole pixels
+  SYM:{
+  purge:(c,x,y,r)=>{for(const s of[-1,1]){c.beginPath();c.moveTo(x-r*.62*s,y-r*.62);c.lineTo(x+r*.5*s,y+r*.5);c.stroke();c.beginPath();c.moveTo(x+r*.3*s,y+r*.62);c.lineTo(x+r*.62*s,y+r*.3);c.stroke()}},
+  hunt:(c,x,y,r)=>{c.beginPath();c.arc(x,y+r*.12,r*.32,0,7);c.stroke();c.beginPath();c.ellipse(x,y-r*.46,r*.46,r*.15,0,0,7);c.stroke();c.beginPath();c.moveTo(x-r*.46,y+r*.76);c.quadraticCurveTo(x,y+r*.34,x+r*.46,y+r*.76);c.stroke()},
+  tide:(c,x,y,r)=>{for(let i=-1;i<=1;i++){c.beginPath();for(let u=-1;u<=1.001;u+=.1){const px=x+u*r*.7,py=y+i*r*.4+Math.sin(u*Math.PI*1.5)*r*.13;u<-.99?c.moveTo(px,py):c.lineTo(px,py)}c.stroke()}},
+  siege:(c,x,y,r)=>{c.strokeRect(x-r*.5,y-r*.3,r,r*.85);for(const q of[-.5,0,.5]){c.beginPath();c.moveTo(x+q*r,y-r*.3);c.lineTo(x+q*r,y-r*.6);c.stroke()}},
+  escape:(c,x,y,r)=>{for(const o of[-.12,.32]){c.beginPath();c.moveTo(x-r*.44,y+r*o);c.lineTo(x,y-r*(.44-o));c.lineTo(x+r*.44,y+r*o);c.stroke()}c.beginPath();c.moveTo(x-r*.6,y+r*.7);c.lineTo(x+r*.6,y+r*.7);c.stroke()},
+  boss:(c,x,y,r)=>{c.beginPath();c.moveTo(x-r*.55,y+r*.42);c.quadraticCurveTo(x-r*.45,y-r*.6,x,y-r*.62);c.quadraticCurveTo(x+r*.45,y-r*.6,x+r*.55,y+r*.42);c.closePath();c.stroke();c.beginPath();c.moveTo(x-r*.74,y+r*.42);c.lineTo(x+r*.74,y+r*.42);c.stroke();c.fillRect(x-r*.12,y+r*.5,r*.24,r*.24)}},
+  // what a floor pays, seven by seven
+  MARK:{doc:['...#...','..#.#..','.#...#.','#..#..#','.#...#.','..#.#..','...#...'],mod:['..###..','.#...#.','#..#..#','#.#.#.#','#..#..#','.#...#.','..###..'],arms:['#.....#','.#...#.','..#.#..','...#...','..#.#..','##...##','##...##'],
+    rites:['...#...','...#...','.#####.','...#...','...#...','...#...','...#...'],relic:['...#...','.#.#.#.','..###..','#######','..###..','.#.#.#.','...#...'],q:['..###..','.#...#.','.....#.','....#..','...#...','.......','...#...']}};
+const wayMix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const wayGlow=k=>k==='glz'?[255,198,74]:v2rgb(ROOMS[k].glow);
+// how far (px,py) is inside a pointed opening. Less than nothing is outside it
+function wayIn(L,px,py){const a=L.w/2,u=py-L.y,x=Math.abs(px+.5-L.x-a),rr=(a*a+L.rise*L.rise)/(2*a);return Math.min(u>=L.rise?a-x:rr-Math.hypot(x+rr-a,L.rise-u),L.y+L.h-1-py)}
+
+/* the glass. lights: openings in the stone {x,y,w,h,rise,road}; panes: roads set inside one of them; nodes: [{g,k,x,y,r,lit,om}]; ribbons */
+WAY.paint=function(cv,W,H,o){cv.width=W;cv.height=H;const g=cv.getContext('2d'),im=g.createImageData(W,H),d=im.data,LEAD=[9,10,15],T=8;
+  const set=(x,y,c,k=1)=>{x|=0;y|=0;if(x<0||y<0||x>=W||y>=H)return;const i=(y*W+x)*4;d[i]=c[0]*k;d[i+1]=c[1]*k;d[i+2]=c[2]*k;d[i+3]=255},onGlass=new Uint8Array(W*H);
+  const q=o.q||9,BL=[[24,50,150],[32,68,174],[18,38,118],[44,82,186],[28,58,136]],ACC=[[150,22,44],[104,34,132],[150,22,44]],SEA=[[26,136,148],[18,104,128],[14,76,108],[34,158,160]];
+  const seed=(i,j)=>[(i+.5+(v2h(i,j,3)-.5)*.86)*q,(j+.5+(v2h(i,j,4)-.5)*.86)*q];
+  // which piece a pixel is in, and how near its lead: two nearest of the jittered points
+  const piece=(x,y)=>{const I=Math.floor(x/q),J=Math.floor(y/q);let a=1e9,b=1e9,pi=0,pj=0,ax=0,ay=0;for(let j=J-1;j<=J+1;j++)for(let i=I-1;i<=I+1;i++){const s=seed(i,j),e=Math.hypot(s[0]-x,s[1]-y);if(e<a){b=a;a=e;pi=i;pj=j;ax=s[0];ay=s[1]}else if(e<b)b=e}return[pi,pj,b-a,(ax-x)+(ay-y)]};
+  const glass=(x,y,pal,lit,acc)=>{const p=piece(x,y),h=v2h(p[0],p[1],6);if(p[2]<1.15)return wayMix(LEAD,[26,28,36],lit*.5);let c=h<(acc||0)?ACC[h/(acc||1)*3|0]:pal[h*97%pal.length|0];const k=lit*(.74+.46*v2h(p[0],p[1],8))*(.95+.1*v2h(x,y,2))*(p[2]<2.4&&p[3]>0?1.32:1);return[Math.min(255,c[0]*k+4),Math.min(255,c[1]*k+4),Math.min(255,c[2]*k+6)]};
+  const roadPal=t=>BL.slice(0,4).map((b,i)=>wayMix(b,WAY.FIGHT[t]||[150,150,160],[.72,.86,.6,.95][i]));
+  const lampY=o.lampY,fall=y=>Math.max(.3,Math.min(1,1-(lampY-y)/(H*.62)*.85));
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let L=null,e=-1e9;for(const l of o.lights){const v=wayIn(l,x,y);if(v>e){e=v;L=l}}
+    if(e<-T)continue;
+    if(e<0){// stone: a chamfer going in, coursed, worn, and lit a little by the glass
+      const dd=-e,c=(Math.floor(y/13)+(x<L.x+L.w/2?0:3)),jo=y%13===0&&dd>2.2,k=(dd<1.3?.12:dd<2.6?.4:dd<4.2?.62:dd<6.8?.5:.3)*(.82+.3*v2h(c,1,5))*(.86+.24*v2h(x,y,7))*(jo?.45:1),u=(x-L.x)/L.w;set(x,y,[150,152,162],k*(.62+.5*(u<.5?1-u:.5)));continue}
+    onGlass[y*W+x]=1;const lit=fall(y),R=L.road;
+    if(e<1){set(x,y,LEAD);continue}
+    if(e<4){const v=L.y+L.h-1-y<5?x-L.x:y<L.y+L.rise?Math.abs(x-L.x-L.w/2)*.8+y:y,s=Math.floor(v/6),j=(v|0)%6===0;set(x,y,j?LEAD:s%2?[170,24,44]:[214,164,46],j?1:(R?R.lit:lit)*(.8+.3*v2h(s,x>L.x?1:2)));continue}
+    if(e<5){set(x,y,LEAD);continue}
+    if(o.sea&&y>o.sea+Math.sin(x*.13)*2.2&&!R){const w=Math.sin(x*.11+Math.floor((y-o.sea)/7)*1.9)*1.8,r=((y-o.sea+w)%7+7)%7;set(x,y,r<1?LEAD:SEA[Math.min(3,((y-o.sea+w)/7|0)%4)],r<1?1:r<2.2?1.12:.8);continue}
+    set(x,y,R?glass(x,y,roadPal(R.type),R.lit,R.om?.16:0):glass(x,y,BL,lit*.62,.05))}
+  // roads set in the one big window: their own opening, leaded round in gold
+  for(const p of o.panes||[])for(let y=p.y|0;y<p.y+p.h;y++)for(let x=p.x|0;x<=p.x+p.w;x++){const e=wayIn(p,x,y);if(e<0)continue;set(x,y,...(e<1?[LEAD]:e<2.6?[p.road.sel?[255,226,140]:[196,150,52],p.road.sel?1:.35+p.road.lit*.6]:e<3.6?[LEAD]:[glass(x,y,roadPal(p.road.type),p.road.lit,p.road.om?.16:0)]))}
+  const disc=(cx,cy,r,f)=>{for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){const e=Math.hypot(x+.5-cx,y+.5-cy);if(e<=r){const c=f(x,y,e);if(c)set(x,y,c)}}};
+  // the path: glass between leads, only ever on the glass
+  for(const b of o.ribbons||[])for(const[w,c]of[[b.w+1.3,LEAD],[b.w,b.c]]){const n=Math.ceil(Math.hypot(b.b[0]-b.a[0],b.b[1]-b.a[1])*1.5);for(let i=0;i<=n;i++){const t=i/n,x=b.a[0]+(b.b[0]-b.a[0])*(b.curve===2?t**7:b.curve?t*t*(3-2*t):t),y=b.a[1]+(b.b[1]-b.a[1])*(b.curve===2?1-(1-t)**1.6:b.curve?Math.sin(t*1.5708):t);for(let j=-Math.ceil(w);j<=w;j++)for(let k=-Math.ceil(w);k<=w;k++)if(j*j+k*k<=w*w){const X=x+k|0,Y=y+j|0;if(onGlass[Y*W+X])set(X,Y,c===LEAD?LEAD:(i/3|0)%4===0?wayMix(c,LEAD,.6):c,c===LEAD?1:(b.lit||1)*(j<0?1.1:.85))}}}
+  const inked=(fn,r)=>{const n=Math.ceil(r*2)+2,c=mk(n,n),q=c.getContext('2d');q.strokeStyle=q.fillStyle='#fff';q.lineWidth=Math.max(1.5,r*.2);q.lineCap='square';fn(q,n/2,n/2,r);const a=q.getImageData(0,0,n,n).data;return(x,y)=>{const X=Math.floor(x+n/2),Y=Math.floor(y+n/2);return X>=0&&Y>=0&&X<n&&Y<n&&a[(Y*n+X)*4+3]>118}};
+  const medal=(cx,cy,r,type,lit,om)=>{const col=WAY.FIGHT[type]||[160,160,170],ri=Math.round(r*.72),n=r>14?14:10,ink=inked(WAY.SYM[type]||WAY.SYM.purge,ri-1),A=om?[210,24,44]:type==='hunt'?[48,84,180]:[214,168,60],B=om?[96,10,24]:type==='hunt'?[150,176,220]:[52,96,176];
+    disc(cx,cy,r+1,()=>LEAD);disc(cx,cy,r,(x,y,e)=>{const k=lit*(1.12-(x-cx+y-cy)/r*.2);if(e>r-.9||Math.abs(e-ri)<.62)return LEAD;if(e>ri){const a=(Math.atan2(y+.5-cy,x+.5-cx)/6.28318+1)*n,s=Math.floor(a);return(a-s)*6.28*e/n<1?LEAD:(s%2?A:B).map(v=>Math.min(255,v*k))}
+      if(ink(x+.5-cx,y+.5-cy))return[24,12,14];const f=1.25-e/ri*.5;return col.map(v=>Math.min(255,(v*f+26*(1-e/ri))*k))});
+    if(om)for(const[a,s]of[[-.9,1],[1.5,2],[3.4,3]]){let x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,b=a+3.14159;for(let i=0;i<r*1.1&&Math.hypot(x-cx,y-cy)<=r+.5;i++){set(x,y,[255,214,206]);if(i%3===0)set(x+1,y,LEAD);x+=Math.cos(b);y+=Math.sin(b);if(v2h(i,s,9)<.34)b+=(v2h(i,s,11)-.5)*2}}};
+  const mark=(id,cx,cy,c,z=1)=>{const M=WAY.MARK[id];if(!M)return;const X=Math.round(cx-3.5*z),Y=Math.round(cy-3.5*z);M.forEach((r,j)=>{for(let i=0;i<7;i++)if(r[i]==='#')for(let b=0;b<z;b++)for(let a=0;a<z;a++)set(X+i*z+a,Y+j*z+b,c)})};
+  const foil=(cx,cy,r,rew,lit)=>{const c=WAY.REW[rew]||[200,200,200],h=r*.52,L=[[0,-h],[h,0],[0,h],[-h,0]];for(const[k,p]of[[1.2,0],[0,1]])for(const[a,b]of L)disc(cx+a,cy+b,h+k,(x,y)=>p?c.map(v=>Math.min(255,v*lit*(1.15-(x-cx+y-cy)/r*.18))):LEAD);disc(cx,cy,r*.55,(x,y)=>c.map(v=>Math.min(255,v*lit*1.1)));mark(rew,cx,cy,[30,16,12])};
+  // the way through after a floor: a small version of the doors themselves
+  const door=(cx,cy,r,k,lit)=>{const w=Math.max(9,Math.round(r*1.5))|1,h=Math.round(r*2.1),L={x:Math.round(cx-w/2),y:Math.round(cy-h/2),w,h,rise:Math.round(w*.8)},G=k?wayGlow(k):[90,96,112],c0=L.x+(w>>1),my=L.y+Math.round(h*.52);
+    for(let y=L.y-2;y<L.y+h+1;y++)for(let x=L.x-2;x<L.x+w+2;x++){const e=wayIn(L,x,y);if(e<-2)continue;set(x,y,e<-1?LEAD:e<0?[150,150,160]:e<1?LEAD:e<2?G:(x-c0)%3===0?[24,21,20]:[66,58,50],e<0||e>=2?.55+lit*.45:lit)}
+    for(let y=L.y+4;y<L.y+h;y++)if(wayIn(L,c0+(w>>1)-2,y)>=1)set(c0+(w>>1)-2,y,G,lit);
+    const P=k==='glz'?[[-1,-1,[255,90,130]],[0,-1,[255,214,90]],[1,-1,[90,220,255]],[-1,0,[120,240,120]],[0,0,[255,255,255]],[1,0,[255,150,60]],[-1,1,[90,130,255]],[0,1,[200,110,255]],[1,1,[255,90,130]]]:k==='altar'?[[0,-2],[0,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]]:k==='vat'?[[0,-2],[-1,-1],[0,-1],[1,-1],[0,0],[0,1],[-1,2],[1,2]]:k?[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]]:[];for(const[a,b,c]of P)set(c0+a,my+b,c||G,Math.max(.7,lit))};
+  // an omen: a splinter of red with a crack in it
+  const shard=(cx,cy,r,lit)=>{const P=[[.1,-1],[.62,-.35],[.95,.25],[.25,.95],[-.3,.6],[-.85,.45],[-.6,-.25]];for(const[k,p]of[[1.25,0],[1,1]])for(let y=Math.floor(cy-r*1.4);y<=cy+r*1.4;y++)for(let x=Math.floor(cx-r*1.4);x<=cx+r*1.4;x++){const u=(x+.5-cx)/r/k,v=(y+.5-cy)/r/k;let s=0;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(a[1]>v!==b[1]>v&&u<(b[0]-a[0])*(v-a[1])/(b[1]-a[1])+a[0])s=!s}if(s)set(x,y,p?(u-v>.45?[255,120,120]:u+v>.5?[150,12,30]:[236,34,58]):LEAD,p?lit:1)}
+    let x=cx-r*.3;for(let y=cy-r*.6;y<cy+r*.6;y++){set(x,y,[60,4,12]);if(v2h(y|0,3)<.6)x++}};
+  const rose=(cx,cy,r,lit)=>{for(let i=0;i<8;i++){const a=i/8*6.28318,x0=cx+Math.cos(a)*r*.68,y0=cy+Math.sin(a)*r*.68,pr=r*.31,c=i%2?[176,22,46]:[226,142,34];disc(x0,y0,pr+1,()=>LEAD);disc(x0,y0,pr,(x,y,e)=>Math.abs(e-pr*.5)<.55?LEAD:c.map(v=>Math.min(255,v*lit*(e<pr*.5?1.25:.9))))}medal(cx,cy,r*.44,'boss',lit)};
+  for(const n of o.nodes)({fight:()=>medal(n.x,n.y,n.r,n.k,n.lit,n.om),door:()=>door(n.x,n.y,n.r,n.k,n.lit),rew:()=>foil(n.x,n.y,n.r,n.k,n.lit),omen:()=>shard(n.x,n.y,n.r,n.lit),boss:()=>rose(n.x,n.y,n.r,n.lit),unk:()=>{disc(n.x,n.y,n.r+1,()=>LEAD);disc(n.x,n.y,n.r,(x,y,e)=>e>n.r-1?LEAD:e>n.r-2.4?[40,44,62]:[26,30,48]);mark('q',n.x,n.y,[112,120,146])}}[n.g])();
+  for(const[x,y,c]of o.ends||[])for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const e=Math.abs(i)+Math.abs(j);if(e<=4)set(x+i,y+j,e>2?LEAD:c)}
+  g.putImageData(im,0,0);
+  // light coming off it, in the same pixels
+  const s=mk(Math.max(4,W>>3),Math.max(4,H>>3)),z=s.getContext('2d');z.imageSmoothingEnabled=true;z.drawImage(cv,0,0,s.width,s.height);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.26;g.imageSmoothingEnabled=true;g.drawImage(s,0,0,W,H);g.restore()};
+
+/* the door a road leads to, rolled with the road so the window can show it. Two roads show two different rooms when there are two to show */
+function wayDoor(r,st,not){if(!r||st>=GT_STAGES)return;let L=roomList();if(!L.length)return;if(L.length>1&&not)L=L.filter(k=>k!==not);r.room=roomRoll(L)}
+// the climb so far, for the foot of the window: each floor, and the door you took after it
+function wayPast(){const O=[];for(let f=1;f<=GT.floor;f++){const L=GT.plan[f-1]||{type:'purge'};O.push({g:'fight',k:L.type,f,L});if(L.went)O.push({g:'door',k:L.went,f,L})}return O}
+const wayPlace=r=>GT_TPLN[r.tpl]?GT_TPLN[r.tpl]:'';
+const wayLow=s=>s.replace(/^The /,'the ').replace(/^Open/,'open');
+function gtSpire(st,opts){const N=GT_STAGES,P=$('#gtPick'),one=opts.length<2,wrap=glzEl('div','way gtwin'),cv=document.createElement('canvas'),top=glzEl('div','wtop'),say=glzEl('p','wsay'),roads=glzEl('div','gtroads'),past=glzEl('div','wpast'),go=glzEl('button','go','Climb');
+  go.type='button';go.disabled=true;say.setAttribute('aria-live','polite');cv.setAttribute('aria-hidden','true');cv.className='wcv';
+  const cur=gtL();if(cur&&!cur.got){cur.got=(GT.picks||[]).slice(GT.pickN||0);GT.pickN=(GT.picks||[]).length}
+  let sel=null,on=null,geo=null,raf=0,last=0;
+  const tell=(t,x,red)=>{say.replaceChildren(glzEl('b','',t),...[].concat(x||[]).filter(Boolean).map(s=>glzEl('span',/^Omen\./.test(s)||red?'om':'',s.replace(/^Omen\. /,''))));say.classList.remove('in');void say.offsetWidth;say.classList.add('in')};
+  // anything set in the glass: a button with a hole the size of its picture, which the canvas fills
+  const node=(g,k,cls,label,act)=>{const b=glzEl('button','wb '+(cls||'')),i=glzEl('i','wn');b.type='button';i.dataset.g=g;i.dataset.k=k||'';b.append(i);if(label)b.setAttribute('aria-label',label);b.addEventListener('click',()=>{mark(b);act()});return b};
+  const mark=b=>{if(on)on.classList.remove('on');on=b;b.classList.add('on')};
+  const pick=(i,quiet)=>{const was=sel;sel=i;const r=opts[i].r;[...roads.children].forEach((e,j)=>{e.classList.toggle('sel',j===i);e.classList.toggle('off',j!==i);e.querySelector('.road').setAttribute('aria-pressed',String(j===i))});go.disabled=false;if(!quiet){mark(roads.children[i].querySelector('.road'));tell(one?'The last floor':(GT_RNAME[r.type]||r.name)+(wayPlace(r)?', '+wayLow(wayPlace(r)):''),r.how);if(!coarse&&!document.body.classList.contains('kb'))go.focus({preventScroll:true})}if(was!==i){sfx('clink');paint()}};
+  // the top: the rose, and the floors you can't see yet
+  if(!one){top.append(node('boss','','wrose','The Bellwarden, floor '+N,()=>tell('The Bellwarden','He\u2019s on the last floor. Floor '+N+'.')));for(let f=N-1;f>st;f--)top.append(node('unk','','wunk','Floor '+f,()=>tell('Floor '+f,'Too high to see from here.')))}
+  opts.forEach((o,i)=>{const r=o.r,b=glzEl('div','wl'),m=glzEl('button','road'),ic=glzEl('i','wn'),chips=glzEl('div','wycs'),nm=glzEl('span');m.type='button';m.setAttribute('aria-pressed','false');ic.dataset.g=one?'boss':'fight';ic.dataset.k=r.type;
+    nm.append(glzEl('b','',GT_RNAME[r.type]||r.name),glzEl('small','',wayPlace(r)));m.append(ic,nm);m.addEventListener('click',()=>pick(i));b.append(m);
+    const chip=(g,k,cls,t,sub,act)=>{const c=node(g,k,'wyc '+cls,'',()=>{pick(i,1);act()}),s=glzEl('span','',t);c.append(s);chips.append(c);return c};
+    if(r.reward)chip('rew',r.reward,'',GT_REWARDS[r.reward].name,'',()=>tell(GT_REWARDS[r.reward].name,WAY.PAYS[r.reward]));
+    if(r.omen&&CU[r.omen]){b.classList.add('omen');chip('omen',r.omen,'om',CU[r.omen].n,'',()=>tell('Omen: '+CU[r.omen].n,[OMEN_SAY[r.omen]+'.','Clear it for '+OMW.pay+' more glass.'],1))}
+    if(r.room)chip('door',r.room,'dr',ROOMS[r.room].n,'',()=>tell(ROOMS[r.room].n,['After this floor: the Glazier\u2019s door or this one.',roomTxt(ROOMS[r.room].sub)+'.'])).style.setProperty('--dg',ROOMS[r.room].glow);
+    if(chips.children.length)b.append(chips);roads.append(b)});
+  wayPast().forEach(p=>{const L=p.L;past.append(p.g==='fight'?node('fight',p.k,'wf','Floor '+p.f+', '+(GT_RNAME[p.k]||p.k),()=>tell('Floor '+p.f+': '+(GT_RNAME[p.k]||p.k)+(wayPlace(L)?', '+wayLow(wayPlace(L)):''),[L.omen&&CU[L.omen]?'Omen. Under '+CU[L.omen].n+'.':'',L.got&&L.got.length?'You came away with '+L.got.slice(0,4).join(', ')+(L.got.length>4?' and more':'')+'.':'Cleared.'])):node('door',p.k,'wd',p.k==='glz'?'The Glazier':ROOMS[p.k].n,()=>tell(p.k==='glz'?'The Glazier':ROOMS[p.k].n,'The door you took after floor '+p.f+'.')));if(L.omen&&p.g==='fight')past.lastChild.dataset.om=1});
+  wrap.append(cv,top,say,roads,past);wrap.classList.toggle('one',one);
+  const paint=()=>{if(!wrap.isConnected)return;const w=innerWidth,h=innerHeight,wide=!one&&w>=740,low=h<480;wrap.className=wrap.className.replace(/ ?\b(wide|tall|low)\b/g,'')+(wide?' wide':' tall')+(low?' low':'');
+    const s=WAY.px,B=wrap.getBoundingClientRect(),W=Math.floor(B.width/s),H=Math.floor(B.height/s),T=9;if(W<40||H<40)return;const at=e=>{const r=e.getBoundingClientRect();return{x:(r.left-B.left)/s,y:(r.top-B.top)/s,w:r.width/s,h:r.height/s}};cv.style.width=W*s+'px';cv.style.height=H*s+'px';
+    const RL=opts.map((o,i)=>({type:o.r.type,om:!!o.r.omen,sel:sel===i,lit:sel===i?.6:sel==null?.42:.2})),els=[...roads.children].map(at),lights=[],panes=[];
+    if(wide){const c=at(top),x0=Math.round(c.x),x1=Math.round(c.x+c.w),a=els[0],b=els[1],sy=Math.round(low?H*.06:H*.2);
+      lights.push({x:T,y:sy,w:x0-T-T,h:H-T-sy+T-1,rise:Math.round((x0-T*2)*.6),road:RL[0]},{x:x0,y:T,w:x1-x0,h:H-T,rise:Math.round((x1-x0)*.72)},{x:x1+T,y:sy,w:W-T-x1-T,h:H-T-sy+T-1,rise:Math.round((W-T*2-x1)*.6),road:RL[1]})}
+    else{lights.push({x:T,y:T,w:W-T*2,h:H-T,rise:Math.round((W-T*2)*(low?.54:.62))});if(!one)els.forEach((e,i)=>panes.push({x:Math.round(e.x),y:Math.round(e.y),w:Math.round(e.w),h:Math.round(e.h),rise:Math.round(e.w*.42),road:RL[i]}))}
+    const nodes=[...wrap.querySelectorAll('.wn')].map(e=>{const r=at(e),q=e.closest('.wl'),i=q?[...roads.children].indexOf(q):-1,f=e.closest('.wf,.wd'),n={g:e.dataset.g,k:e.dataset.k,x:r.x+r.w/2,y:r.y+r.h/2,r:Math.max(5,Math.round(Math.min(r.w,r.h)/2)-1),el:e};n.lit=i>=0?(sel===i?1.1:sel==null?.9:.45):f?.92:n.g==='boss'?.5:.4;if(one&&n.g==='boss')n.lit=1.05;n.om=f?!!f.dataset.om:i>=0&&n.g==='fight'&&!!opts[i].r.omen;return n});
+    const F=nodes.filter(n=>n.el.closest('.wpast')),fac=v2rgb(TEAM[GT.me].col),rb=[],ends=[],end=F.filter(n=>n.g==='fight').length?F[F.length-1]:null,up=nodes.filter(n=>n.el.closest('.wtop'));
+    for(let i=1;i<F.length;i++)rb.push({a:[F[i-1].x,F[i-1].y],b:[F[i].x,F[i].y],w:1.6,c:fac});for(let i=1;i<up.length;i++)rb.push({a:[up[i-1].x,up[i-1].y],b:[up[i].x,up[i].y],w:1,c:[70,78,104],lit:.8});
+    if(end)els.forEach((e,i)=>{const to=wide?[e.x+e.w*.5,e.y+e.h+(low?3:12)]:one?null:[e.x+e.w/2,e.y+e.h-1];if(to&&wide)ends.push([...to,sel!=null&&sel!==i?[110,90,50]:[255,214,110]]);if(to)rb.push({a:[end.x,end.y],b:to,w:1.8,c:[255,206,92],lit:RL[i].sel?1:sel==null?.8:.32,curve:1})});
+    if(one&&end){const m=nodes.find(n=>n.g==='boss');rb.push({a:[end.x,end.y],b:[m.x,m.y],w:1.8,c:[255,206,92],lit:.55,curve:2})}
+    rb.sort((a,b)=>(a.lit||1)-(b.lit||1));const by=document.createElement('canvas');WAY.paint(by,W,H,{lights,panes,nodes,ends,ribbons:rb,q:W>300?11:9,lampY:end?end.y:H*.8,sea:GT.floor>1&&end?end.y+1:0,fac});geo={by,nodes,W,H,glint:Array.from({length:16},(_,i)=>[v2h(i,1,21),v2h(i,2,21),v2h(i,3,21)*9])};frame(0)};
+  const frame=t=>{if(!geo)return;const g=cv.getContext('2d');if(cv.width!==geo.W||cv.height!==geo.H){cv.width=geo.W;cv.height=geo.H}g.clearRect(0,0,geo.W,geo.H);g.drawImage(geo.by,0,0);g.save();g.globalCompositeOperation='source-atop';
+    // glints going over the glass, and the omens smouldering
+    for(const[a,b,c]of geo.glint){const u=(t*.22+c)%3;if(u>.5)continue;const x=12+a*(geo.W-24)|0,y=14+b*(geo.H-28)|0,k=Math.sin(u/.5*3.1416);g.fillStyle=`rgba(255,250,236,${(.5*k).toFixed(2)})`;g.fillRect(x,y,1,1);if(k>.6){g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}}
+    for(const n of geo.nodes)if(n.g==='omen'||n.om){const k=.1+.1*Math.sin(t*5+n.x)+.07*Math.sin(t*13);g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,30,50,${Math.max(0,k*n.lit).toFixed(2)})`;for(let j=-n.r;j<=n.r;j++){const w=Math.sqrt(n.r*n.r-j*j)|0;g.fillRect(n.x-w|0,n.y+j|0,w*2,1)}g.globalCompositeOperation='source-atop'}
+    g.restore()};
+  const loop=ms=>{if(P.hidden||!wrap.isConnected){removeEventListener('resize',re);return}if(ms-last>110){last=ms;frame(ms/1000)}raf=requestAnimationFrame(loop)},re=()=>{clearTimeout(re.t);re.t=setTimeout(()=>{paint();paint()},60)};
+  go.addEventListener('click',()=>{if(sel==null)return;cancelAnimationFrame(raf);removeEventListener('resize',re);P.hidden=true;opts[sel].go();gtFloor()});
+  $('#gtPickH').textContent='The way up';$('#gtPickTxt').hidden=true;$('#gtPickL').replaceChildren(wrap,go);P.classList.remove('crate');P.hidden=false;flowScreen(1);P.classList.add('wayP');
+  if(one)pick(0);else tell('Floor '+st+' of '+N,'Two roads. Touch anything in the glass.');paint();paint();if(!reduce)raf=requestAnimationFrame(loop);addEventListener('resize',re);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>paint());
+  if(!one&&!coarse){const f=roads.querySelector('.road');if(f)f.focus({preventScroll:true})}}
+// END V2:way
 // (21 Dec, Jarred) every choice says what it is at a glance: a solid type badge (and colour) per kind, a chip for detail
 const GT_KINDS={relic:{n:'Relic',g:'✢',c:'#e6d3a0'},oath:{n:'Oath',g:'✠',c:'#e6d3a0'},doc:{n:'Doctrine',g:'◆',c:'#ffd76a'},mod:{n:'Mod',g:'⬢',c:'#ff7a3d'},arms:{n:'Weapon',g:'✦',c:'#8fb3dc'},
   wrath:{n:'Wrath weapon',g:'✸',c:'#ff4a5a'},rites:{n:'Rites',g:'✚',c:'#a0ff46'},med:{n:'Infirmary',g:'✚',c:'#a0ff46'},route:{n:'Route',g:'▲',c:'#7ff6ff'},relic:{n:'Relic',g:'☩',c:'#c77dff'}};
@@ -9429,8 +9399,9 @@ function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(
 const roseSteep=p=>!!(p.shot&&p.w.kind==='shell'&&!p.w.bore&&!p.gl&&!p.gd&&p.vy>Math.abs(p.vx)*RW.steep);
 const roseFar=(a,t)=>Math.abs(t.x-a.x)>=RW.long&&!RW.own.includes(curW().id);
 function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;mosHit(t,d,raw);const F=roseTally();F.d+=d;
-  if(d>=10&&roseFar(a,t)&&!F.mir)roseFeat('long',t.x,t.y-14);
-  if(AMK&&d>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}
+  const hit=Math.max(d,t.mosRaw||0);// on whole glass, what you landed
+  if(hit>=10&&roseFar(a,t)&&!F.mir)roseFeat('long',t.x,t.y-14);
+  if(AMK&&hit>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}
 F.sx=t.x;F.sy=t.y-14;
   if(t.hp===0&&PLM&&!F.mir)roseFeat('steep',t.x,t.y-14);
   if(t.hp===0&&raw-d>=RW.over&&!F.mir)roseFeat('over',t.x,t.y-14)}
@@ -11346,7 +11317,6 @@ function v2Front(){v2Skin();const ov=$('#ov'),menu=$('#ftMenu');
   ftSel($('#goAscent'));
   // the squad chips hang under the left column, whatever it holds
   const tl=$('#tl');new ResizeObserver(()=>{document.documentElement.style.setProperty('--tlh',Math.round(tl.getBoundingClientRect().bottom)+'px')}).observe(tl)}
-function v2WinW(){const w=innerWidth>=760?Math.min(440,(innerHeight-(innerHeight<480?70:170))*.664):Math.min(340,innerWidth-70,(innerHeight-448)*.664);document.documentElement.style.setProperty("--ww",Math.round(w)+"px");return Math.round(w)}
 // END V2:front
 
 
@@ -11504,7 +11474,7 @@ const FOES=[
   {id:'chorister',was:'Some choirs sang for centuries without stopping. Nobody in them needed to breathe.',is:'Sings the others stronger.',does:'It never attacks. When your turn ends, every Risen inside its ring gains health, even past full. Then the ring grows.',beat:'Kill it early. Or knock it off its feet: the hymn stops until you\u2019ve had another turn, and the ring starts small again.',pose:{n:1,o:3}},
   {id:'penitent',was:'If you could afford it, you could have somebody else be sorry for you. This one is still working through the list.',is:'Crawls at you.',does:'Shots glance off its back and keep going. A blast beside it does less than half. Once it\u2019s close it rears up and leaps.',beat:'Shoot high, so the shell comes down on its spine. Mind where the others go: a shot off its back can hit anybody, on either side.',hits:()=>TRADE.penitent.dmg,pose:{s:9},at:[.68,.52]},
   {id:'prior',was:'For most of them it was a sentence, or a debt. He asked.',is:'Leads the Hunt.',does:'Fires a Lancet, and puts up a wall between you and him when you get close. While he lives, more of them climb up every second turn.',beat:'Go straight for him. The floor ends when he dies.',gun:['cannon',{a:.1}]},
-  {id:'tessera',was:'Carried glass from the workshops to the churches, one pane at a time. This one never got there.',name:'Tessera',where:'Floors 2 and 3',is:'Wears one shard of coloured glass.',does:'Shoots from its open hand. While the shard is whole, every hit on it does half.',beat:'Break the shard with the Feat of its colour. Blue is a Long shot, green is a shell from straight above, purple is somebody thrown into it, red is melee and gold is an Amen shell.',pose:{m:'cobalt'}},
+  {id:'tessera',was:'Carried glass from the workshops to the churches, one pane at a time. This one never got there.',name:'Tessera',where:'Floors 2 and 3',is:'Wears one shard of coloured glass.',does:'Shoots from its open hand. While the shard is whole, hits barely scratch it.',beat:'Break the shard with the Feat of its colour. Blue is a Long shot, green is a shell from straight above, purple is somebody thrown into it, red is melee and gold is an Amen shell.',pose:{m:'cobalt'}},
   {id:'mosaic',was:'Carried a whole window through the streets, for the people who were too ill to come and see it.',name:'The Mosaic',where:'Floor 4',is:'A rose window that walks.',does:'Shoots from its open hand, and it\u2019s very hard to move. While any glass is left in its chest, hits barely mark it.',beat:'Each pane breaks only to the Feat of its colour. Once the window is empty it can be hurt like anyone else. Down it and every starter takes one more mod.',pose:{m:'cobalt,gold,violet,ruby'}},
   {id:'warden',was:'Rang the city up in the morning and home again at night.',is:'Waits on the last floor.',does:'Stomps a few steps, then fires its rotary gun or a volley of rockets. A red circle shows where the Toll lands after your next turn.',beat:'Shoot off both rocket pods and the rotary. After that it leaps, so keep moving. The water kills it too.'}];
 const foeName=id=>(GT_FOES[id]||FOES.find(f=>f.id===id)||{}).name||id;
@@ -13079,7 +13049,7 @@ function facTurn(a){if(!a||!a.gtSub||!a.alive)return false;a.gtSub=0;const L=tro
 
 /* ---- 2. the screens ---- */
 const FLOW={back:null,all:/(^#|&)unlock\b/.test(location.hash),last:0,cv:null,bk:''};
-function flowScreen(on,back){const P=$('#gtPick');P.classList.remove('glz','hasb');P.classList.toggle('scr',!!on);FLOW.back=back||null;$('#gtBuild').hidden=true;const b=$('#gtBackB');b.hidden=!back;if(on)flowBack();P.scrollTop=0}
+function flowScreen(on,back){const P=$('#gtPick');P.classList.remove('glz','hasb','wayP');P.classList.toggle('scr',!!on);FLOW.back=back||null;$('#gtBuild').hidden=true;const b=$('#gtBackB');b.hidden=!back;if(on)flowBack();P.scrollTop=0}
 $('#gtBackB').addEventListener('click',()=>{const f=FLOW.back;if(f)f()});
 function flowStart(){const t=S.phase==='title'&&!$('#ov').hidden&&!ftCalm();flowDive(1);clearTimeout(FLOW.to);FLOW.to=setTimeout(flowFactions,t?1050:0)}
 function flowOut(){$('#gtPick').hidden=true;flowDive(0);const b=$('#goAscent');if(b)b.focus({preventScroll:true})}
@@ -13099,11 +13069,11 @@ function flowAgain(){climbClear();quitToTitle();gtStart()}
 function flowBack(){const w=innerWidth,h=innerHeight,k=Math.max(2,Math.round(h/300)),W=Math.ceil(w/k),H=Math.ceil(h/k),fac=GT?GT.me:0,fl=GT?GT.floor:1,road=!!document.querySelector('#gtPickL .gtwin'),key=[W,H,fac,fl,road].join();const cv=$('#gtBackCv');cv.style.width=W*k+'px';cv.style.height=H*k+'px';if(FLOW.bk===key)return;FLOW.bk=key;
   cv.width=W;cv.height=H;const g=cv.getContext('2d'),e=mk(W,H),q=e.getContext('2d'),rnd=ftRnd(41+fl),fy=Math.round(H*.84),cx=W>>1;const P={o:'#04050a',a:'#070a12',b:'#0b101b',c:'#111827',d:'#192236',e:'#26324b',r:'#3d4c6d'};
   ftR(g,P.a,0,0,W,H);ftBlocks(g,0,0,W,fy,rnd,P.o,P);
-  const bay=Math.max(74,Math.round(H*.36)),n=Math.ceil(W/bay/2)+1,cols=[TEAM[fac].col,V2.C.cobalt,TEAM[fac].col,V2.C.amber];
-  for(let i=-n;i<=n;i++){const x=cx+i*bay,far=Math.abs(i),lit=far===0?.5:Math.max(.12,.42-.09*far),aw=Math.round(bay*.52),ay=Math.round(H*.12);
+  const bay=Math.max(74,Math.round(H*.36)),n=Math.ceil(W/bay/2)+1,cols=road?['#1a2134','#1a2134','#1a2134','#1a2134']:[TEAM[fac].col,V2.C.cobalt,TEAM[fac].col,V2.C.amber];
+  for(let i=-n;i<=n;i++){const x=cx+i*bay,far=Math.abs(i),lit=road?.05:far===0?.5:Math.max(.12,.42-.09*far),aw=Math.round(bay*.52),ay=Math.round(H*.12);
     ftLan(g,P.o,x-aw/2-5,ay-7,aw+10,fy-ay-H*.16);ftLan(g,P.c,x-aw/2-4,ay-6,aw+8,fy-ay-H*.16);ftLan(g,P.e,x-aw/2-4,ay-6,aw+8,2);
     if(road&&!i)continue;/* the road screen hangs its own window here */const gw=Math.round(aw*.4),gh=Math.round((fy-ay)*.55);for(const s of[-1,1])ftGlass(g,[g,q],Math.round(x+s*(gw/2+2)-gw/2),ay+Math.round(aw*.52),gw,gh,cols[(i+8)%4],lit,{fr:P.d});
-    ftRose(g,[g,q],x,ay+Math.round(aw*.38),Math.round(aw*.15),[cols[(i+8)%4],V2.C.amber,V2.C.opal],lit,6)}
+    ftRose(g,[g,q],x,ay+Math.round(aw*.38),Math.round(aw*.15),road?cols.slice(1):[cols[(i+8)%4],V2.C.amber,V2.C.opal],lit,6)}
   for(let i=-n;i<=n+1;i++){const x=Math.round(cx+(i-.5)*bay);ftPier(g,x,0,fy,11,[Math.round(H*.08),Math.round(fy-H*.1)],P);
     for(let r=0;r<bay*.5;r++){const y=Math.round(H*.02+Math.pow(r/(bay*.5),2)*H*.09);ftR(g,P.o,x+r,y-2,1,6);ftR(g,P.d,x+r,y-1,1,3);ftR(g,P.o,x-r,y-2,1,6);ftR(g,P.c,x-r,y-1,1,3)}}
   // floor: flags, then the windows lying in the wet
@@ -14318,7 +14288,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=236;// bump on every release that changes the sim
+const GV=237;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -15369,10 +15339,10 @@ const roomTxt=v=>typeof v==='function'?v():v;
 function roomList(){if(!pnOn()||!GT||GT.test||!GT.roster||!GT.roster.length||!glzMet()&&!/rooms/.test(location.hash))return[];return Object.keys(ROOMS).filter(k=>ROOMS[k].ok())}
 function roomRoll(L){const not=L.length>1?L.filter(k=>k!==GT.roomLast):L,W=not.flatMap(k=>Array(ROOMW[k].w).fill(k));return W[Math.random()*W.length|0]}
 // the fork. Called with what comes after (the roads)
-function roomFork(then){$('#gtPick').classList.remove('rm');const L=roomList();if(!L.length){glzShop(then);return}const k=roomRoll(L),R=ROOMS[k];if(/rooms/.test(location.hash))console.log('room:',k,'of',L);
+function roomFork(then){$('#gtPick').classList.remove('rm');const L=roomList();if(!L.length){glzShop(then);return}const k=L.includes(gtL().room)?gtL().room:roomRoll(L),R=ROOMS[k];/* the door the window showed */if(/rooms/.test(location.hash))console.log('room:',k,'of',L);
   const short=(GT.glass||0)<GLZ.clear;GT.door='';
   /* (28 Dec, Jarred: "Let's have Doors look like doors") two doors in the dark. The one you're on stands ajar; go through it and the other stays shut */
-  const go=()=>{$('#gtPick').hidden=true;if(GT.door===k){GT.roomLast=k;(GT.roomsSeen||(GT.roomsSeen=[])).push(k);roomOpen(k,then)}else glzShop(then)};
+  const go=()=>{$('#gtPick').hidden=true;gtL().went=GT.door;if(GT.door===k){GT.roomLast=k;(GT.roomsSeen||(GT.roomsSeen=[])).push(k);roomOpen(k,then)}else glzShop(then)};
   const door=(d,name,sub,glow)=>{const b=glzEl('button','rdoor'),c=[0,1].map(o=>{const q=mk(112,156);raShow(raDoor(d,o),q);q.className=o?'ajar':'shut';q.setAttribute('aria-hidden','true');return q}),p=glzEl('i','dp'),t=glzEl('span');b.type='button';b.style.setProperty('--dg',glow);p.append(...c);t.append(glzEl('b','',name),glzEl('small','',sub));b.append(p,t);
     b.addEventListener('click',()=>{if(GT.door)return;GT.door=d;b.classList.add('in');sfx('thud');for(const e of L_.children)e.disabled=true;setTimeout(go,reduce?0:420)});return b},L_=glzEl('div','rdoors');
   const P=$('#gtPick');$('#gtPickH').textContent=`Floor ${GT.floor} cleared`;$('#gtPickTxt').hidden=false;$('#gtPickTxt').textContent='Two doors. Go through one, and the other stays shut.';P.classList.remove('crate');
@@ -15572,8 +15542,8 @@ addEventListener('resize',()=>{if(!$('#relM').hidden&&!$('#winL').hidden)winShow
    Not yet: Panes for them (the Pane rules are written for your squad only). */
 function gtRival(){return!!(S.cfg&&S.cfg.gaunt&&GT&&GT.plan&&GT.plan[GT.floor-1]&&GT.plan[GT.floor-1].type==='rivals')}
 GT_FIGHTS.rivals={type:'rivals',name:'Rivals',foes:()=>[],sub:'Rivals. Another squad on the same climb',how:['Kill the other squad. They fight like you do.']};
-SPIREWIN.FIGHT.rivals=[120,124,170];GT_RNAME.rivals='Rivals';
-SPIREWIN.SYM.rivals=(c,x,y,r)=>{for(const s of[-1,1]){c.beginPath();c.arc(x+s*r*.3,y-r*.3,r*.16,0,7);c.stroke();c.beginPath();c.moveTo(x+s*r*.3,y-r*.12);c.lineTo(x+s*r*.3,y+r*.35);c.moveTo(x+s*r*.3,y+r*.35);c.lineTo(x+s*r*.12,y+r*.66);c.moveTo(x+s*r*.3,y+r*.35);c.lineTo(x+s*r*.48,y+r*.66);c.moveTo(x+s*r*.3,y);c.lineTo(x-s*r*.08,y-r*.12);c.stroke()}};
+WAY.FIGHT.rivals=[120,124,170];GT_RNAME.rivals='Rivals';
+WAY.SYM.rivals=(c,x,y,r)=>{for(const s of[-1,1]){c.beginPath();c.arc(x+s*r*.3,y-r*.3,r*.16,0,7);c.stroke();c.beginPath();c.moveTo(x+s*r*.3,y-r*.12);c.lineTo(x+s*r*.3,y+r*.35);c.moveTo(x+s*r*.3,y+r*.35);c.lineTo(x+s*r*.12,y+r*.66);c.moveTo(x+s*r*.3,y+r*.35);c.lineTo(x+s*r*.48,y+r*.66);c.moveTo(x+s*r*.3,y);c.lineTo(x-s*r*.08,y-r*.12);c.stroke()}};
 if(typeof TALEND!=='undefined'&&TALEND.road)TALEND.road.rivals='Rivals';
 // END V2:rivals
 // BEGIN V2:vows
@@ -15647,13 +15617,13 @@ function omenPay(){const L=gtL();if(!L||!L.omen||!pnOn())return;const B=GT.broke
             rolled from the colours you've lit this climb first. Each panel breaks only to its colour's Feat landed on it, and breaking it lights that
             pane in your Rose. While any panel stands, hits do MOSW.chip of their damage. Down it and every starter takes one more mod for the rest
             of the climb (gtSock)
-   Tessera  floors 2 and 3: one of the Risen carries a single panel, and takes MOSW.half of every hit until its Feat breaks it
+   Tessera  floors 2 and 3: one of the Risen carries a single panel, and takes MOSW.scratch of every hit until its Feat breaks it (29 Dec, Jarred: "let's call it like 10%. Barely scratches it")
    Only Feats you can do to one body: blue the Long shot, green a shell straight down (a hit is enough here), purple somebody thrown into it (29 Dec, Jarred: it "shouldn't break unless the thing happens"; one of yours will do, but only the Risen earn you a Bowled over), red a melee hit, gold an Amen shell.
    Kill counts (Two at once and the rest) never roll, since you can't kill a panel. The road says it's there. In the sim except the drawing.
    Hooks: gtDmg (mosDmg), roseHurt and roseEvent (mosHit, mosBreak), gtSetup (mosSetup), drawRisen (mosDraw), rzPose (moPose), planGen (mosFits), gtOver (mosPay),
    gtRoutes (mosHow), gtSock. EVERY NUMBER IS IN MOSW. */
-var MOSW={n:3,nMany:4,hp:240,h:42,w:8,chip:.15,half:.5,floor:4,tess:[2,3],
-  hold:.22,holdT:.45,bare:.8};// (28 Dec, Jarred: "should Mosaic/Tess not be able to be knocked?") how far a throw carries them while a panel stands (Mosaic, Tessera) and the Mosaic once it's bare, as a share of a Peon-weight 1. h and w: how tall it stands and how much wider than anyone else a hit finds it (px)
+var MOSW={n:3,nMany:4,hp:240,h:42,w:8,chip:.15,scratch:.1,floor:4,tess:[2,3],
+  hold:.22,holdT:.45,bare:.8,feed:[2,2,150]};// (28 Dec, Jarred: "should Mosaic/Tess not be able to be knocked?") how far a throw carries them while a panel stands (Mosaic, Tessera) and the Mosaic once it's bare, as a share of a Peon-weight 1. h and w: how tall it stands and how much wider than anyone else a hit finds it (px)
 const MOS_FEAT={cobalt:'a Long shot',viridian:'a shell from straight above',violet:'somebody thrown into it',ruby:'a melee hit',gold:'an Amen shell'},MOS_C=Object.keys(MOS_FEAT);
 function mosRoll(n){const lit=MOS_C.filter(c=>(GT.hue||{})[c]),rest=MOS_C.filter(c=>!lit.includes(c)),out=[];
   const take=L=>{while(L.length&&out.length<n){const i=Math.floor(Math.random()*L.length);out.push(L.splice(i,1)[0])}};take(lit.slice());take(rest.slice());return out}
@@ -15670,11 +15640,18 @@ function mosFits(x,y){x=Math.round(x);y=Math.round(y);for(const d of[-17,-9,0,9,
 function mosPlace(o){if(mosFits(o.x,o.y))return;let b=null,bd=1e9;const T=troopers.filter(t=>t!==o&&t.alive);
   for(let x=50;x<W-50;x+=4)for(let y=60;y<sump-16;y++){if(!isSolid(x,y+1)||isSolid(x,y))continue;const d=Math.hypot(x-o.x,(y-o.y)*1.3);if(d>=bd||!bodyClear(x,y)||wAt(x,y-12)||!mosFits(x,y)||T.some(t=>Math.hypot(t.x-x,t.y-y)<(t.team===GT.me?120:22)))continue;bd=d;b=[x,y]}
   if(!b)return;o.x=b[0];o.y=b[1];const me=T.find(t=>t.team===GT.me);if(me)o.face=me.x<o.x?-1:1;gtOpenUp(o)}
-function mosDmg(t,d){return t&&t.mos&&t.mos.length&&d>0?Math.max(1,Math.round(d*(t.mosaic?MOSW.chip:MOSW.half))):d}
+// (29 Dec) the glass goes by the hit you landed (mosRaw), not the scratch that got through: a Long shot needs 10, and 15% of a 40 is 6, so blue, gold and green hardly ever broke
+function mosDmg(t,d){if(t)t.mosRaw=t.mos&&t.mos.length&&d>0?d:0;return t&&t.mos&&t.mos.length&&d>0?Math.max(1,Math.round(d*(t.mosaic?MOSW.chip:MOSW.scratch))):d}
 // what this hit was, for the panels
-function mosHit(t,d,raw){if(!t||!t.mos||!t.mos.length)return;const a=S.active;if(!a||a.team!==GT.me)return;
+function mosHit(t,d,raw){if(!t||!t.mos||!t.mos.length)return;raw=Math.max(raw,t.mosRaw||0);const a=S.active;if(!a||a.team!==GT.me)return;
   if(raw>=10&&roseFar(a,t))mosBreak(t,'cobalt');if(AMK&&raw>=8)mosBreak(t,'gold');if(raw>=12&&PLM)mosBreak(t,'viridian');
   if(['melee','saw'].includes(curW().kind)&&S.team===a.team)mosBreak(t,'ruby')}
+/* Purple needs somebody to throw. On a Purge the glass has to come down, so while a purple panel is whole and there's hardly anybody left round it, a Peon rises beside it
+   (29 Dec, Jarred: "guys keep spawning that make it possible"). MOSW.feed: with fewer than this many others, every this many of your turns, within this many px of it */
+function mosFeed(L){if(L.type!=='purge'||GT.pend.length||GT.myTurns<3||GT.myTurns%MOSW.feed[1])return false;const F=troopers.filter(t=>t.alive&&t.hp>0&&t.team===GT.foe),m=F.find(t=>t.mos&&t.mos.includes('violet'));if(!m||F.length-1>=MOSW.feed[0])return false;
+  gtMakeFoe('peon',true);gtShimmer();const o=GT.pend[GT.pend.length-1];if(!o)return false;
+  const p=nearGlass(m,troopers.concat(GT.pend.filter(q=>q!==o)));if(p){o.x=p[0];o.y=p[1];o.face=o.x<W/2?1:-1}return true}
+function nearGlass(m,T){for(let k=0;k<120;k++){const x=Math.round(m.x+rnd(-1,1)*MOSW.feed[2]);if(x<20||x>W-20||Math.abs(x-m.x)<34)continue;for(let y=Math.max(60,Math.round(m.y)-40);y<Math.min(sump-12,m.y+40);y++)if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)&&!wAt(x,y-12)&&T.every(o=>!o.alive||Math.hypot(o.x-x,o.y-y)>18))return[x,y]}return null}
 function mosBreak(t,c){if(!t||!t.mos)return;const i=t.mos.indexOf(c);if(i<0)return;t.mos.splice(i,1);if(!t.mos.length){if(t.mosaic)t.heavy=MOSW.bare;else if(t.wt0)[t.light,t.heavy]=t.wt0}const a=S.active,ci=RC.indexOf(c),y=t.y-(t.mosaic?23:19);
   if(a&&roseOn(a.team))roseLight(a.team,1,ci,t.x,y,roseSay(t.mosaic?'Panel broken':'Unglazed',1,ci,a.team));
   for(let k=0;k<14;k++)parts.push({k:'spark',x:t.x+rnd(-8,8),y:y+rnd(-10,10),vx:rnd(-140,140),vy:rnd(-160,20),life:rnd(.4,.8),max:.8,c:(PNC[c]||PNC.gold)[3]});
@@ -15682,7 +15659,7 @@ function mosBreak(t,c){if(!t||!t.mos)return;const i=t.mos.indexOf(c);if(i<0)retu
   sfx('clink');shake=Math.min(16,shake+3);if(t.mosaic&&!t.mos.length)texts.push({x:t.x,y:t.y-(t.bh||BH)-30,txt:'The Mosaic is bare',life:2,col:'#e6e4de',small:true})}
 function mosPay(){if(troopers.some(t=>t.mosaic&&!t.alive&&t.team===GT.foe))GT.mosWon=1}
 function mosHow(r,st){if(!mosOk(r))return;if(st===MOSW.floor)r.how=(r.how||[]).concat(['The Mosaic is here. Each coloured panel breaks only to the Feat of its colour. Down it and every starter takes one more mod.']);
-  else if(MOSW.tess.includes(st))r.how=(r.how||[]).concat(['A Tessera is here: half of every hit, until its panel breaks to the Feat of its colour.'])}
+  else if(MOSW.tess.includes(st))r.how=(r.how||[]).concat(['A Tessera is here. You\u2019ll barely scratch it until its panel breaks to the Feat of its colour.'])}
 // the light the glass throws, over the figure and the air round it: one soft bloom to a panel, brighter for a beat when one goes
 const MOGLOW={};function moGlow(c){if(MOGLOW[c])return MOGLOW[c];const o=MOGLOW[c]=mk(33,33),g=o.getContext('2d'),q=g.createRadialGradient(16.5,16.5,0,16.5,16.5,16),C=(PNC[c]||PNC.gold)[3].join();q.addColorStop(0,`rgba(${C},.5)`);q.addColorStop(.35,`rgba(${C},.2)`);q.addColorStop(1,`rgba(${C},0)`);g.fillStyle=q;g.fillRect(0,0,33,33);return o}
 // where panel i sits, in world px from its feet

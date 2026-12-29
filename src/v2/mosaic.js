@@ -3,13 +3,13 @@
             rolled from the colours you've lit this climb first. Each panel breaks only to its colour's Feat landed on it, and breaking it lights that
             pane in your Rose. While any panel stands, hits do MOSW.chip of their damage. Down it and every starter takes one more mod for the rest
             of the climb (gtSock)
-   Tessera  floors 2 and 3: one of the Risen carries a single panel, and takes MOSW.half of every hit until its Feat breaks it
+   Tessera  floors 2 and 3: one of the Risen carries a single panel, and takes MOSW.scratch of every hit until its Feat breaks it (29 Dec, Jarred: "let's call it like 10%. Barely scratches it")
    Only Feats you can do to one body: blue the Long shot, green a shell straight down (a hit is enough here), purple somebody thrown into it (29 Dec, Jarred: it "shouldn't break unless the thing happens"; one of yours will do, but only the Risen earn you a Bowled over), red a melee hit, gold an Amen shell.
    Kill counts (Two at once and the rest) never roll, since you can't kill a panel. The road says it's there. In the sim except the drawing.
    Hooks: gtDmg (mosDmg), roseHurt and roseEvent (mosHit, mosBreak), gtSetup (mosSetup), drawRisen (mosDraw), rzPose (moPose), planGen (mosFits), gtOver (mosPay),
    gtRoutes (mosHow), gtSock. EVERY NUMBER IS IN MOSW. */
-var MOSW={n:3,nMany:4,hp:240,h:42,w:8,chip:.15,half:.5,floor:4,tess:[2,3],
-  hold:.22,holdT:.45,bare:.8};// (28 Dec, Jarred: "should Mosaic/Tess not be able to be knocked?") how far a throw carries them while a panel stands (Mosaic, Tessera) and the Mosaic once it's bare, as a share of a Peon-weight 1. h and w: how tall it stands and how much wider than anyone else a hit finds it (px)
+var MOSW={n:3,nMany:4,hp:240,h:42,w:8,chip:.15,scratch:.1,floor:4,tess:[2,3],
+  hold:.22,holdT:.45,bare:.8,feed:[2,2,150]};// (28 Dec, Jarred: "should Mosaic/Tess not be able to be knocked?") how far a throw carries them while a panel stands (Mosaic, Tessera) and the Mosaic once it's bare, as a share of a Peon-weight 1. h and w: how tall it stands and how much wider than anyone else a hit finds it (px)
 const MOS_FEAT={cobalt:'a Long shot',viridian:'a shell from straight above',violet:'somebody thrown into it',ruby:'a melee hit',gold:'an Amen shell'},MOS_C=Object.keys(MOS_FEAT);
 function mosRoll(n){const lit=MOS_C.filter(c=>(GT.hue||{})[c]),rest=MOS_C.filter(c=>!lit.includes(c)),out=[];
   const take=L=>{while(L.length&&out.length<n){const i=Math.floor(Math.random()*L.length);out.push(L.splice(i,1)[0])}};take(lit.slice());take(rest.slice());return out}
@@ -26,11 +26,18 @@ function mosFits(x,y){x=Math.round(x);y=Math.round(y);for(const d of[-17,-9,0,9,
 function mosPlace(o){if(mosFits(o.x,o.y))return;let b=null,bd=1e9;const T=troopers.filter(t=>t!==o&&t.alive);
   for(let x=50;x<W-50;x+=4)for(let y=60;y<sump-16;y++){if(!isSolid(x,y+1)||isSolid(x,y))continue;const d=Math.hypot(x-o.x,(y-o.y)*1.3);if(d>=bd||!bodyClear(x,y)||wAt(x,y-12)||!mosFits(x,y)||T.some(t=>Math.hypot(t.x-x,t.y-y)<(t.team===GT.me?120:22)))continue;bd=d;b=[x,y]}
   if(!b)return;o.x=b[0];o.y=b[1];const me=T.find(t=>t.team===GT.me);if(me)o.face=me.x<o.x?-1:1;gtOpenUp(o)}
-function mosDmg(t,d){return t&&t.mos&&t.mos.length&&d>0?Math.max(1,Math.round(d*(t.mosaic?MOSW.chip:MOSW.half))):d}
+// (29 Dec) the glass goes by the hit you landed (mosRaw), not the scratch that got through: a Long shot needs 10, and 15% of a 40 is 6, so blue, gold and green hardly ever broke
+function mosDmg(t,d){if(t)t.mosRaw=t.mos&&t.mos.length&&d>0?d:0;return t&&t.mos&&t.mos.length&&d>0?Math.max(1,Math.round(d*(t.mosaic?MOSW.chip:MOSW.scratch))):d}
 // what this hit was, for the panels
-function mosHit(t,d,raw){if(!t||!t.mos||!t.mos.length)return;const a=S.active;if(!a||a.team!==GT.me)return;
+function mosHit(t,d,raw){if(!t||!t.mos||!t.mos.length)return;raw=Math.max(raw,t.mosRaw||0);const a=S.active;if(!a||a.team!==GT.me)return;
   if(raw>=10&&roseFar(a,t))mosBreak(t,'cobalt');if(AMK&&raw>=8)mosBreak(t,'gold');if(raw>=12&&PLM)mosBreak(t,'viridian');
   if(['melee','saw'].includes(curW().kind)&&S.team===a.team)mosBreak(t,'ruby')}
+/* Purple needs somebody to throw. On a Purge the glass has to come down, so while a purple panel is whole and there's hardly anybody left round it, a Peon rises beside it
+   (29 Dec, Jarred: "guys keep spawning that make it possible"). MOSW.feed: with fewer than this many others, every this many of your turns, within this many px of it */
+function mosFeed(L){if(L.type!=='purge'||GT.pend.length||GT.myTurns<3||GT.myTurns%MOSW.feed[1])return false;const F=troopers.filter(t=>t.alive&&t.hp>0&&t.team===GT.foe),m=F.find(t=>t.mos&&t.mos.includes('violet'));if(!m||F.length-1>=MOSW.feed[0])return false;
+  gtMakeFoe('peon',true);gtShimmer();const o=GT.pend[GT.pend.length-1];if(!o)return false;
+  const p=nearGlass(m,troopers.concat(GT.pend.filter(q=>q!==o)));if(p){o.x=p[0];o.y=p[1];o.face=o.x<W/2?1:-1}return true}
+function nearGlass(m,T){for(let k=0;k<120;k++){const x=Math.round(m.x+rnd(-1,1)*MOSW.feed[2]);if(x<20||x>W-20||Math.abs(x-m.x)<34)continue;for(let y=Math.max(60,Math.round(m.y)-40);y<Math.min(sump-12,m.y+40);y++)if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y)&&!wAt(x,y-12)&&T.every(o=>!o.alive||Math.hypot(o.x-x,o.y-y)>18))return[x,y]}return null}
 function mosBreak(t,c){if(!t||!t.mos)return;const i=t.mos.indexOf(c);if(i<0)return;t.mos.splice(i,1);if(!t.mos.length){if(t.mosaic)t.heavy=MOSW.bare;else if(t.wt0)[t.light,t.heavy]=t.wt0}const a=S.active,ci=RC.indexOf(c),y=t.y-(t.mosaic?23:19);
   if(a&&roseOn(a.team))roseLight(a.team,1,ci,t.x,y,roseSay(t.mosaic?'Panel broken':'Unglazed',1,ci,a.team));
   for(let k=0;k<14;k++)parts.push({k:'spark',x:t.x+rnd(-8,8),y:y+rnd(-10,10),vx:rnd(-140,140),vy:rnd(-160,20),life:rnd(.4,.8),max:.8,c:(PNC[c]||PNC.gold)[3]});
@@ -38,7 +45,7 @@ function mosBreak(t,c){if(!t||!t.mos)return;const i=t.mos.indexOf(c);if(i<0)retu
   sfx('clink');shake=Math.min(16,shake+3);if(t.mosaic&&!t.mos.length)texts.push({x:t.x,y:t.y-(t.bh||BH)-30,txt:'The Mosaic is bare',life:2,col:'#e6e4de',small:true})}
 function mosPay(){if(troopers.some(t=>t.mosaic&&!t.alive&&t.team===GT.foe))GT.mosWon=1}
 function mosHow(r,st){if(!mosOk(r))return;if(st===MOSW.floor)r.how=(r.how||[]).concat(['The Mosaic is here. Each coloured panel breaks only to the Feat of its colour. Down it and every starter takes one more mod.']);
-  else if(MOSW.tess.includes(st))r.how=(r.how||[]).concat(['A Tessera is here: half of every hit, until its panel breaks to the Feat of its colour.'])}
+  else if(MOSW.tess.includes(st))r.how=(r.how||[]).concat(['A Tessera is here. You\u2019ll barely scratch it until its panel breaks to the Feat of its colour.'])}
 // the light the glass throws, over the figure and the air round it: one soft bloom to a panel, brighter for a beat when one goes
 const MOGLOW={};function moGlow(c){if(MOGLOW[c])return MOGLOW[c];const o=MOGLOW[c]=mk(33,33),g=o.getContext('2d'),q=g.createRadialGradient(16.5,16.5,0,16.5,16.5,16),C=(PNC[c]||PNC.gold)[3].join();q.addColorStop(0,`rgba(${C},.5)`);q.addColorStop(.35,`rgba(${C},.2)`);q.addColorStop(1,`rgba(${C},0)`);g.fillStyle=q;g.fillRect(0,0,33,33);return o}
 // where panel i sits, in world px from its feet
