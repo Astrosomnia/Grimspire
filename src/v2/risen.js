@@ -59,7 +59,7 @@ function risenForm(){for(const v of troopers.filter(t=>t.gk==='pavise')){let k=0
 /* cut off for good? Three rushes with no way to you and it lets go, sinks, and hauls itself up somewhere that has one (Jarred: it's too easy to lock them out).
    You still win those rushes, and you see it come up before your turn */
 const RZSINK={after:3,near:1.1,far:3.4};
-function risenSink(e,a){const p=a.p;if(!p.alive||p.hp<=0||p.air||p.wet||p.gtFrost||p.gtSub)return;const n=gtNavAt(e.M,p);if(n||gtInReach(p,a.target,GT_RUSH.lunge)){p.gtLost=0;return}
+function risenSink(e,a){const p=a.p;if(!p.alive||p.hp<=0||p.air||p.wet||p.gtFrost||p.gtSub||p.thief)return;const n=gtNavAt(e.M,p);if(n||gtInReach(p,a.target,GT_RUSH.lunge)){p.gtLost=0;return}
   if((p.gtLost=(p.gtLost||0)+1)<RZSINK.after)return;const L=e.M.N.filter(n=>n.d>RZSINK.near&&n.d<RZSINK.far&&n.y<sump-20&&Math.abs(n.x-W/2)<W/2-30&&!troopers.some(o=>o.alive&&Math.abs(o.x-n.x)<(o.team===GT.me?90:16)&&Math.abs(o.y-n.y)<30));if(!L.length)return;
   const q=L[Math.floor(Math.random()*L.length)];const dig=p.gk==='peon'&&!p.mos;risenGhost(p,dig);if(dig)for(let i=0;i<16;i++)debris(p.x,p.y-4,.8);risenSfx(dig?'splinter':'fall');texts.push({x:p.x,y:p.y-46,txt:p.name+(dig?' digs out of sight':' sinks out of sight'),life:1.8,col:'#ff786a',small:true});
   p.gtLost=0;p.x=q.x;p.y=q.y;p.vx=p.vy=0;p.gin=0;p.sx=undefined;const t=gtPrey(p);if(t)p.face=Math.sign(t.x-p.x)||p.face}
@@ -461,7 +461,7 @@ const RZSIGN={penitent:['...x.x...','.x.....x.','x.......x','...xxx...','.xxxxxx
   tessera:['....x....','...xxx...','..xx.xx..','.xx...xx.','xxx.x.xxx','.xx...xx.','..xx.xx..','...xxx...','....x....'],
   prior:['..xxx.x..','.x.....x.','x......xx','x.......x','x.......x','x.......x','x.......x','.x.....x.','..xxxxx..']};
 const RZGL={};function rzGlyph(k){if(RZGL[k])return RZGL[k];const R=RZSIGN[k],c=mk(11,11),g=c.getContext('2d'),a=v2px(R,{x:'#07090f'}),b=v2px(R,{x:RISEN.col});for(const[x,y]of[[0,1],[2,1],[1,0],[1,2]])g.drawImage(a,x,y);g.drawImage(b,1,1);return RZGL[k]=c}
-function risenTag(t,s){if(!risenOn(t)||t.prior)return false;const n0=Math.max(1,Math.ceil((t.gtMax||t.hp)/10)),n=Math.max(n0,Math.ceil(t.hp/10)),pw=(coarse?1.9:3)*s,gp=(coarse?.7:1)*s,w=n*(pw+gp)-gp,g=(coarse?8.5:11)*s,h=(coarse?4.5:6)*s,W0=g+2.5*s+w,x=t.x-W0/2,y=t.y-RZTOP[rzKind(t)]-(coarse?1:4)-g;
+function risenTag(t,s){if(!risenOn(t)||t.prior)return false;const n0=Math.max(1,Math.ceil((t.gtMax||t.hp)/10)),n=Math.max(n0,Math.ceil(t.hp/10)),pw=(coarse?1.9:3)*s,gp=(coarse?.7:1)*s,w=n*(pw+gp)-gp,g=(coarse?8.5:11)*s,h=(coarse?4.5:6)*s,W0=g+2.5*s+w,x=t.x-W0/2,y=t.y-RZTOP[rzKind(t)]-(coarse?1:4)-g-(t.load?15:0);
   ctx.fillStyle='rgba(5,7,11,.8)';ctx.fillRect(x-1.5*s,y-1*s,W0+3*s,g+2*s);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(rzGlyph(rzKind(t)),x-.5*s,y-.5*s,g+1*s,g+1*s);ctx.imageSmoothingEnabled=sm;
   for(let i=0;i<n;i++){const u=clamp(t.hp/10-i,0,1),X=x+g+2.5*s+i*(pw+gp);ctx.fillStyle='rgba(120,60,44,.55)';ctx.fillRect(X,y+(g-h)/2,pw,h);if(u>0){ctx.fillStyle=i<n0?RISEN.col:'#eef1ff';/* sung past full (trades.js) */ctx.fillRect(X,y+(g-h)/2+h*(1-u),pw,h*u)}}
   return true}
