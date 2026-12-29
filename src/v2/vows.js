@@ -2,12 +2,12 @@
    Glass   Miracles take VOWW.glass.mir panes, not twelve, but you can never Consecrate. Every floor starts with VOWW.glass.lit panes lit
            (roseNeed in roseFull and roseCast, consCan, runFloor). (30 Dec, Jarred: "maybe it should reduce your rose to 8 - which adds an interesting counter... coz you can't hoard glass then") the window has eight, and nothing waits behind it (roseCap)
    Gunner  only the Mortar and the Frag Charge (and Tools, and a Miracle): every other weapon reads empty (gtGunLock in ammoOf). Both take a
-           third mod (gtSock), the Forge stops offering Lancet mods, and you start with the Guillotine on the Mortar
+           third mod (gtSock), the Forge stops offering Lancet mods, and both hit 20% harder. (30 Dec, Jarred) it used to start with the Guillotine, which is a skill
+           not everyone wants on turn one
    Both are offered with the other Oaths when a climb starts, and in the Confessional. EVERY NUMBER IS IN VOWW. */
-var VOWW={glass:{mir:8,lit:2},gunner:{arms:['mortar','frag','miracle']}};
+var VOWW={glass:{mir:8,lit:2},gunner:{dmg:1.2,arms:['mortar','frag','miracle']}};
 GT_OATHS.glass={name:'Oath of the Glass',sub:'Your Rose has eight panes, not twelve. Nothing past the eighth is kept, and you can never Consecrate. Every floor starts with two lit'};
-GT_OATHS.gunner={name:'Oath of the Gunner',sub:'You carry only the Mortar and the Frag Charge, and each takes a third Mod. Start with the Guillotine on the Mortar'};
-GT_OATH_GIFT.gunner=['mortar','guillo'];
+GT_OATHS.gunner={name:'Oath of the Gunner',sub:'You carry only the Mortar and the Frag Charge, and each takes a third Mod. Both do 20% more damage'};
 function roseNeed(team){return S.cfg&&S.cfg.gaunt&&GT&&team===GT.me&&GT.oath==='glass'?VOWW.glass.mir:RW.n}
 const roseCap=team=>roseNeed(team)<RW.n?roseNeed(team):RW.cap;
 function gtGunLock(team,w){return!!(S.cfg&&S.cfg.gaunt&&GT&&GT.oath==='gunner'&&team===GT.me&&w&&w.cat!=='Tools'&&!VOWW.gunner.arms.includes(w.id))}

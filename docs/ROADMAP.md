@@ -87,6 +87,7 @@ Prototype in HTML/canvas to nail the loop, weapons and feel, then rebuild in **G
 - The roguelike prototype: now the Ascent, see its section above
 
 ## Done
+- **30 Dec (GV 240):** the balance pass from `claude/balance-pass.md`: load-in blast, kill credit, harder Relics and the Tally Stick, colours, the upright map, the Nave's walls, Close shave, Subvert once a floor, the Oath of the Bore, the Gunner's start, half damage for whoever's just back, Risen and crates, the Bellwarden's second half, higher drops.
 - **29 Dec (GV 237):** omens, the rooms and doors redrawn as lit pixel art, the Mosaic and Tessera, the masked Risen (Delver, Penitent, Chorister), one deed per person at the Glazier's, and the way up as one window you touch.
 - **The Prior walls himself in (27 Dec, GV 226):** only the Lancet, a wall beside him when you get close; phones keep a better picture on Auto. See LOG.
 - **Rooms, Rivals, two Oaths and two Relics (27 Dec, GV 225):** two doors after each floor, the Glazier or a room (Blood Altar, Clone Vat, Confessional); Rivals on the roads from floor 2; the Oaths of the Glass and the Gunner; the Weeping Stone and the Belfry Hook. From the 2.4 design doc. See LOG.

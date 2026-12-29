@@ -17,7 +17,7 @@ for w, h, ph in ((1280, 720, False), (390, 760, True)):
         def run(n, ms=33): g.frames(n, ms)
         g.frames(2); g.p.wait_for_timeout(500); tag = f'{w}x{h}: '
         g.ev(SK); run(40)
-        say(js("return Object.entries(FEATS).every(([k,f])=>f.c!==7||k==='chandelier')"), tag + 'nothing with a name is white, but the bonus one')
+        say(js("return Object.entries(FEATS).every(([k,f])=>f.c!==7||k==='chandelier'||k==='shieldbreak')"), tag + 'nothing with a name is white, but the bonus ones')
         g.ev("S.rose[S.team]=[];roseLight(S.team,1,7,S.active.x,S.active.y);roseFeat('drown',0,0);roseFeat('two',0,0);roseFeat('long',0,0);roseFeat('amen',0,0);roseFeat('close',0,0);roseFeat('fling',0,0)")
         seq, prev = [], None
         for i in range(330):

@@ -52,7 +52,7 @@ The old guard. Fire and impact; the honest all-rounder.
 ### Neon Choir
 Hymns and plasma; hackers. Precision and control.
 - **Weapon: a hacker grenade** (decided; working name "Hymnal Charge"). No crater: a burst that Subverts every Acolyte or Prior in its radius. It replaces the Frag Charge, and Frag mods apply to it (it's a grenade).
-- **Trait: Subvert.** A direct Lancet hit hacks an Acolyte or Prior. On its next turn it shoots the nearest Effigy instead of you. Peons are unaffected (they have no gun), and so is the Bellwarden.
+- **Trait: Subvert.** (30 Dec, GV 240: now once a floor, on any of the Risen but the Bellwarden. Rushers go for their own side, a Chorister sings for you. `flow.js`.) A direct Lancet hit hacks an Acolyte or Prior. On its next turn it shoots the nearest Effigy instead of you. Peons are unaffected (they have no gun), and so is the Bellwarden.
 - **Second trait: Cut the line.** You see which Effigy acts next (who, never where, so it isn't a telegraph). Kill it before it acts and that enemy turn is lost. Peons still rush.
 - **Watch:** Subvert plus the hacker grenade is a lot of control. Probably one Subvert a floor from the trait, with the grenade on limited charges like Breachers.
 

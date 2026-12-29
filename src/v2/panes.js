@@ -47,7 +47,7 @@ var PANES={
   ghost:{n:'The Ghost',c:'cobalt',feat:'long',go:'Vanish',lit:'The Risen can\u2019t find you until your next turn',brk:'Break it to vanish',deed:3},
   steeplejack:{n:'The Steeplejack',c:'cobalt',feat:'high',go:'Climb',lit:'Your next Grapnel reaches anywhere',brk:'Break it: a Grapnel that reaches anywhere',deed:3},
   mason:{n:'The Mason',c:'viridian',feat:'steep',go:'Raise it',lit:'Raise a wall in front of you',brk:'Break it to raise a wall',deed:3},
-  escape:{n:'The Escape Artist',c:'viridian',feat:'shieldbreak',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:1},
+  escape:{n:'The Escape Artist',c:'viridian',feat:'shave',go:'Go back',lit:'Go back to where you started your turn',brk:'Break it to go back',deed:2},
   diver:{n:'The Diver',c:'cyan',feat:'drown',go:'Hold your breath',lit:'If you go in the water before your next turn, it gives you back',brk:'Break it to hold your breath',deed:3},
   ferryman:{n:'The Ferryman',c:'cyan',feat:'many',go:'Bring them back',lit:'Bring back the last of yours to drown',brk:'Break it to bring them back',deed:1,dear:1},
   anchor:{n:'The Anchor',c:'violet',feat:'bowl',go:'Drop anchor',lit:'Nothing can throw you until your next turn. Anyone thrown into you is Bowled over',brk:'Break it to drop anchor',deed:3},
@@ -128,7 +128,7 @@ function pnGo(brk){const c=pnCan();if(!c||(c==='break')!==!!brk)return;const t=S
   if(id==='unresting'){t.go2=1;say('Not done yet');mote(t.x,t.y,14);return}
   if(id==='escape'){mote(t.x,t.y);[t.x,t.y]=[t.px,t.py];t.vx=t.vy=0;t.skid=t.knocked=false;t.fy=undefined;t.air=!isSolid(t.x,t.y+1);S.camSnap=true;S.camFree=false;mote(t.x,t.y);say('Gone');return}
   if(id==='mason'){builds.push({x:t.x+t.face*PANEW.wall.x,y:t.y-15,rot:Math.PI/2,len:PANEW.wall.len,t:0});sfx('fab');return}
-  if(id==='ferryman'){const o=pnSunk(),p=pnSpot(t.x,t.y,t);if(!o||!p)return;Object.assign(o,{alive:true,kc:0,down:0,stag:false,skid:false,crouch:0,breath:0,gtRide:false,fy:undefined,hp:PANEW.ferry,x:p[0],y:p[1],vx:0,vy:0,air:false,wet:false,rope:null,haul:null,dissolve:0,rapt:0,knocked:false,blood:0,sunk:0,px:p[0],py:p[1],face:-t.face});splash(o.x,o.y);mote(o.x,o.y,30);flashes.push({x:o.x,y:o.y-16,r:70,c:PNC.cyan[3],life:.5,max:.5,i:.9});sfx('pickup');voice('back',o);return}
+  if(id==='ferryman'){const o=pnSunk(),p=pnSpot(t.x,t.y,t);if(!o||!p)return;Object.assign(o,{alive:true,kc:0,down:0,stag:false,skid:false,crouch:0,breath:0,gtRide:false,fy:undefined,hp:PANEW.ferry,x:p[0],y:p[1],vx:0,vy:0,air:false,wet:false,rope:null,haul:null,dissolve:0,rapt:0,knocked:false,blood:0,sunk:0,px:p[0],py:p[1],face:-t.face});gtBack(o);splash(o.x,o.y);mote(o.x,o.y,30);flashes.push({x:o.x,y:o.y-16,r:70,c:PNC.cyan[3],life:.5,max:.5,i:.9});sfx('pickup');voice('back',o);return}
   // the Martyr: no crater, or they'd drop through the floor they're standing on
   const was=GT_SHOT,B=PANEW.blast;PN.safe=t;GT_SHOT={d:1,r:1,k:1,effs:[],split:0,hail:false,nocarve:true};try{explode(t.x,t.y-11,B.r,B.dmg,{col:PNC.magenta[3],ring:[255,190,225]})}finally{GT_SHOT=was;PN.safe=null}}
 

@@ -91,7 +91,7 @@ Look at Into the Breach, Peglin, Shotgun King, Fights in Tight Spaces and SteamW
 
 ### Oaths (the run's one opening choice: 1 of 3; `GT_OATHS`, numbers in `GT_OATHW`)
 
-The Oath replaced the starting mod pick (Jarred, 21 Dec: one choice up front, not two). Each brings its own start (`GT_OATH_GIFT`, all Common): Blade +2 Seraph Packs a floor and ×1.5 fuel; Abyss Undertow on the Mortar; Marksman Third Round on the Lancet; Pyre Pyre on the Frag; Breach 2 Breachers; Judgement a random mod; Rabble Shrapnel on the Frag; Ruin Wide Shells on the Mortar; Sanctity Galvanic Shells on the Mortar. One Oath a run; Oaths never appear in later rewards.
+The Oath replaced the starting mod pick (Jarred, 21 Dec: one choice up front, not two). Each brings its own start (`GT_OATH_GIFT`, all Common): Blade +2 Seraph Packs a floor and ×1.5 fuel; Abyss Undertow on the Mortar; Marksman Third Round on the Lancet; Pyre Pyre on the Frag; the Bore (id `breach`) 2 Breachers; the Gunner nothing but 20% more damage; Judgement a random mod; Rabble Shrapnel on the Frag; Ruin Wide Shells on the Mortar; Sanctity Galvanic Shells on the Mortar. One Oath a run; Oaths never appear in later rewards.
 
 | Oath | Does | Numbers (`GT_OATHW`) | Status |
 |---|---|---|---|
@@ -99,7 +99,7 @@ The Oath replaced the starting mod pick (Jarred, 21 Dec: one choice up front, no
 | Abyss | Less damage, throws Effigies harder; each drowned Effigy is an extra Forge pick at floor end | `abyss.dmg` ×0.75, `abyss.knock` ×1.4, `abyss.picks` max 2 | Built |
 | Marksman | Lancet on the Prior and the Bellwarden up, blasts on them down | `marksman.rail` ×1.6, `marksman.blast` ×0.8 | Built |
 | Pyre | Burning Effigies take more from everything; start with Pyre on the Frag | `pyre.burnK` ×1.4 | Built |
-| Breach | Frag and Breacher up on Effigies behind stone (no line of sight) or under a roof; start with Breachers | `breach.dmg` ×1.4, `breach.roof` 70 px, `breach.start` 2 | Built |
+| Bore (was Breach, 30 Dec; the id is still `breach`) | A Mortar shell or Frag that would have caught nobody punches through the stone if one of the Risen is behind it, on its way. Anyone in the blast where it hits and it goes off as normal; start with Breachers | `breach.depth` 96 px, `breach.hole` 9, `breach.keep` .92, `breach.start` 2 (`gtBore`) | Built |
 | Judgement | One Effigy a floor is judged with one of your five starters; kill it with that weapon and a Forge crate falls. One judged Effigy a floor (GV 106) | none | Built |
 | Rabble | Peons die to any hit; tougher Effigies take less | `rabble.tough` ×0.85 | Built |
 | Ruin | Destroy a share of the floor's stone for extra reward choices. Live % on the objective line and in the Arsenal | `ruin.t1` 6% → +1, `ruin.t2` 12% → +2 | Built |

@@ -59,7 +59,7 @@ function risenForm(){for(const v of troopers.filter(t=>t.gk==='pavise')){let k=0
 /* cut off for good? Three rushes with no way to you and it lets go, sinks, and hauls itself up somewhere that has one (Jarred: it's too easy to lock them out).
    You still win those rushes, and you see it come up before your turn */
 const RZSINK={after:3,near:1.1,far:3.4};
-function risenSink(e,a){const p=a.p;if(!p.alive||p.hp<=0||p.air||p.wet||p.gtFrost)return;const n=gtNavAt(e.M,p);if(n||gtInReach(p,a.target,GT_RUSH.lunge)){p.gtLost=0;return}
+function risenSink(e,a){const p=a.p;if(!p.alive||p.hp<=0||p.air||p.wet||p.gtFrost||p.gtSub)return;const n=gtNavAt(e.M,p);if(n||gtInReach(p,a.target,GT_RUSH.lunge)){p.gtLost=0;return}
   if((p.gtLost=(p.gtLost||0)+1)<RZSINK.after)return;const L=e.M.N.filter(n=>n.d>RZSINK.near&&n.d<RZSINK.far&&n.y<sump-20&&Math.abs(n.x-W/2)<W/2-30&&!troopers.some(o=>o.alive&&Math.abs(o.x-n.x)<(o.team===GT.me?90:16)&&Math.abs(o.y-n.y)<30));if(!L.length)return;
   const q=L[Math.floor(Math.random()*L.length)];const dig=p.gk==='peon'&&!p.mos;risenGhost(p,dig);if(dig)for(let i=0;i<16;i++)debris(p.x,p.y-4,.8);risenSfx(dig?'splinter':'fall');texts.push({x:p.x,y:p.y-46,txt:p.name+(dig?' digs out of sight':' sinks out of sight'),life:1.8,col:'#ff786a',small:true});
   p.gtLost=0;p.x=q.x;p.y=q.y;p.vx=p.vy=0;p.gin=0;p.sx=undefined;const t=gtPrey(p);if(t)p.face=Math.sign(t.x-p.x)||p.face}

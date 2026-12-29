@@ -58,7 +58,7 @@ function trLeap(e,a,p,t){const L=trArc(p,t);if(!L){e.st='next';return}a.fly=L;p.
 function trFly(e,a,p,t,dt){const L=a.fly,Q=TRADE.penitent;if(!p.alive||p.hp<=0){p.trFly=0;e.st='next';return}
   L.u=Math.min(1,L.u+dt/L.dur);p.x=L.x0+(L.x1-L.x0)*L.u;p.y=L.y0+(L.y1-L.y0)*L.u-L.h*4*L.u*(1-L.u);if(L.u<1)return;
   p.x=L.x1;p.y=L.y1;p.trFly=0;p.gtClaw=time;p.sq=.4;if(!isSolid(p.x,p.y+1))p.air=true;puff(p.x,p.y);e.vic=null;
-  if(t.alive&&Math.abs(t.x-p.x)<GT_RUSH.reach+6&&Math.abs(t.y-p.y)<30){a.hit=true;e.vic=t;hurt(t,Q.dmg);shove(t,p.face*Q.push,Q.lift);sparks(t.x,t.y-11,10);sfx('clank');shake=Math.min(12,shake+6);texts.push({x:p.x,y:p.y-46,txt:GT_FOES.penitent.name,life:1.1,col:'#ff786a',small:true})}
+  if(t.alive&&Math.abs(t.x-p.x)<GT_RUSH.reach+6&&Math.abs(t.y-p.y)<30){a.hit=true;e.vic=t;if(p.gtSub)facHit(p,t);else{hurt(t,Q.dmg);shove(t,p.face*Q.push,Q.lift)}sparks(t.x,t.y-11,10);sfx('clank');shake=Math.min(12,shake+6);texts.push({x:p.x,y:p.y-46,txt:GT_FOES.penitent.name,life:1.1,col:'#ff786a',small:true})}
   e.st='hold';e.at=0}
 /* ---- the Chorister ---- */
 // singing? Off its feet, or in the water, it isn't, and it needs another of your turns to find its place again
@@ -69,10 +69,10 @@ const trIn=(c,t)=>t!==c&&t.alive&&t.hp>0&&t.team===c.team&&t.gk&&!risenStill(t)&
 const trSingers=()=>troopers.filter(t=>t.team===GT.foe&&trOn(t));
 const trGrow=c=>{c.trR=Math.min(TRADE.chorister.max,c.trR+TRADE.chorister.grow)};
 // as your turn ends. If nobody in the ring needs it, the ring just grows and nothing holds up the game
-function trHymn(ev){const L=trSingers();if(!L.length)return;if(L.some(c=>troopers.some(t=>trIn(c,t)&&trRoom(t)>0)))ev.push('hymn');else L.forEach(trGrow)}
-function trHymnGo(){const L=trSingers();S.ev={k:'hymn',t:0,f:L[0]||null};if(L.length){banner('The hymn','It gives them strength','#dfe4f2');trSfx('hymn')}}
+function trHymn(ev){const L=trSingers();if(!L.length)return;if(L.some(c=>c.gtSub||troopers.some(t=>trIn(c,t)&&trRoom(t)>0)))ev.push('hymn');else L.forEach(trGrow)}
+function trHymnGo(){const L=trSingers();S.ev={k:'hymn',t:0,f:L[0]||null};if(L.length){banner('The hymn',L.some(c=>c.gtSub)?'One of them sings for you':'It gives them strength','#dfe4f2');trSfx('hymn')}}
 function trHymnStep(e,dt){e.t+=dt;if(!e.f){S.ev=null;return}
-  if(e.t>=.6&&!e.did){e.did=1;for(const c of trSingers()){for(const t of troopers)if(trIn(c,t)){const h=Math.min(TRADE.chorister.heal,trRoom(t));if(h<=0)continue;t.hp+=h;t.trH=time;texts.push({x:t.x,y:t.y-38,txt:'+'+h,life:1.5,col:'#a0ff46'})}trGrow(c)}}
+  if(e.t>=.6&&!e.did){e.did=1;for(const c of trSingers()){if(c.gtSub){c.gtSub=0;for(const t of troopers)if(t.alive&&t.hp>0&&t.team===GT.me){const h=Math.min(TRAITW.subSing,Math.max(0,Math.max(100,t.gtMax||0)-t.hp));if(h>0){t.hp+=h;t.trH=time;texts.push({x:t.x,y:t.y-38,txt:'+'+h,life:1.5,col:'#a0ff46'})}}continue}for(const t of troopers)if(trIn(c,t)){const h=Math.min(TRADE.chorister.heal,trRoom(t));if(h<=0)continue;t.hp+=h;t.trH=time;texts.push({x:t.x,y:t.y-38,txt:'+'+h,life:1.5,col:'#a0ff46'})}trGrow(c)}}
   if(e.t>=1.5)S.ev=null}
 /* ---- nobody left to sing to ---- */
 function trRest(){if(!(S.cfg&&S.cfg.gaunt&&GT)||S.esc||GT.pend.length||gtL().type!=='purge')return;const L=troopers.filter(t=>t.alive&&t.team===GT.foe);if(!L.length||!L.every(risenStill))return;

@@ -6,6 +6,25 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · LIVE: the whole balance pass (GV 240)
+
+Everything on `claude/rooms` since GV 237 is on `main`, after Jarred's "Yes! Yes! ... Push live after 1+2". The two entries below (GV 238, 239) are in it. New in GV 240, tests in `tools/test/dec30b.py`:
+
+- **Close shave** (`FEATS.shave`, green, `RW.shave` 90 px) is the Escape Artist's deed now, twice: kill one of them close to another of yours without hurting your own. Not with a blade. It waits until everything's settled (`roseShave`). Shieldbreaker is a white bonus. 90 px and not nearer, because a Mortar still stings at 72.
+- **Subvert** is once a floor, on the first of the Risen you hit with the Lancet, whoever it is, but never the Bellwarden. A gunner shoots its own side. A rusher goes first, before the others move, and stays yours until it lands a hit (40 and a big shove). A Thurifer goes off among them. A Chorister heals your squad 15. The Gunner has no Lancet, so it's the Mortar for them (`flow.js`, `gtRushStart`).
+- **The Oath of the Bore** replaces Breach (same id). Jarred: "As long as Bore isn't just net negative annoying. Not being able to blow up rockets at people's feet could be a handicap." So a Mortar shell or Frag only goes through a wall if it would have caught nobody there, and its path on the far side ends beside one of the Risen and none of yours (`gtBore`). The 40% is gone.
+- **The Gunner** starts with 20% more on both weapons, not the Guillotine.
+- **Just brought back** (knelt for, Resurrection, the Ferryman): half damage until your next turn, and see-through until then (`gtBack`).
+- **Risen and crates:** one with nobody worth shooting at has a one in three chance to go for a crate it can hit, if none of its own are beside it (`crateShot`).
+- **The Bellwarden:** the stone under it can't be dug until its armour's off (`wdPad`). The first time it goes in the water it's gone for one of your turns, the bell tolls and shows where, and it climbs out far off on half its health at most, with no armour and up to three leaps. The second time it stays down (`wdSink`, `wdToll`, `wdRise`). It walks further each turn.
+- **Risen drop** from up to 290 px (was 150) unless the fall would finish them. 85% of them stop at the sump's edge, and they no longer sail past the ledge they jumped for. 54 machine-played floors: 5 fell in by themselves during a rush before that fix, 0 after.
+
+**Checked:** dec30b, dec30, dec28, panes, feats, trades, risen, ascent, way, v2det, netplay, floors, reported, guillotine, dsim, dsim2, dsimart; skirmish maps unchanged (det); 24 Bellwarden dunkings on different maps; four climbs through the real screens. The machine wins 14 of 35 floors, the same as GV 239. **Known:** curse.py's Moonfall check still fails, as it did on GV 237. **Not checked:** by hand, on a real phone, or the feel.
+
+**Next, agreed with Jarred:** the Armoury, then one more room, then the Collection, then a few oddball encounters.
+
+---
+
 ## 2026-12-30 · Claude · The balance pass: 36 things from Jarred's list and both reviews (branch claude/rooms, test build, GV 239 there)
 
 From `claude/balance-pass.md` in the Project (Jarred: "I agree with all your decisions from the multiple choice ones. Except for Re-rolling Judgement"). Tests for nearly all of it in `tools/test/dec30.py`.

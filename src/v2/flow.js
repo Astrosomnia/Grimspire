@@ -4,10 +4,10 @@
    5. keyboard: arrows or WASD, Enter, Escape, everywhere. Traits are sim code (seeded, saved with the run); the rest is looks. */
 
 /* ---- 1. factions ---- one trait each for now. Weapons are the same for everyone */
-const TRAITW={sub:30,deep:5,deepMax:30,given:15,bless:50};
+const TRAITW={sub:40,subPush:240,subRun:1.8,subSing:15,deep:5,deepMax:30,given:15,bless:50};
 const TRAITS=[
   {n:'Last Stand',s:'Once a floor, a killing blow leaves a trooper on 1 health instead.'},
-  {n:'Subvert',s:'Hit an Acolyte or the Prior with the Lancet and its next shot goes at its own side. Once for each of them.'},
+  {n:'Subvert',get s(){return`Once a floor, the first of the Risen you hit with the ${GT&&GT.oath==='gunner'?'Mortar':'Lancet'} fights for you on its next turn. Not the Bellwarden.`}},
   {n:'The Deep Gives',s:'The first of yours to drown on each floor is given back. Drown one of the Risen and your whole squad heals 5, up to 30 a floor.'},
   {n:'Benediction',s:'Kneeling at a grave doesn\u2019t end your turn, and they come back on 50 health.'}];
 const FACLOCK=[null,{s:'Bring down the Bellwarden.'},{s:'Drown 100 of the Risen.',k:'drowned',at:100},{s:'Reach the top without losing a trooper.'}];
@@ -24,10 +24,18 @@ function facPing(t){if(!GT||!GT.fl||GT.fl.ping)return;GT.fl.ping=1;let e=$('#fac
   e.style.setProperty('--fc',TEAM[GT.me].col);e.replaceChildren(Object.assign(document.createElement('small'),{textContent:TEAM[GT.me].name}),Object.assign(document.createElement('b'),{textContent:TRAITS[GT.me].n}));e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
   if(t){flashes.push({x:t.x,y:t.y-16,r:150,c:TEAM[GT.me].rgb,life:.8,max:.8,i:1.2});for(let i=0;i<24;i++)parts.push({k:'mote',x:t.x+(RR()-.5)*18,y:t.y-RR()*32,vx:(RR()-.5)*34,vy:-12-RR()*52,life:.6+RR()*.8,max:1.4,col:i%3?TEAM[GT.me].col:'#ffffff'})}sfx('relbell')}
 function facStand(t){if(!facIs(0)||t.team!==GT.me||!GT.fl||GT.fl.stand||S.esc)return false;GT.fl.stand=1;t.hp=1;texts.push({x:t.x,y:t.y-62,txt:'Last Stand',life:2,col:'#e6d3a0',small:true});flashes.push({x:t.x,y:t.y-14,r:70,c:TEAM[t.team].rgb,life:.4,max:.4,i:.9});facPing(t);return true}
-// Subvert: the Lancet marks the mind, the gunner's next turn does the rest
-function facRail(t){if(!facIs(1)||t.team!==GT.foe||t.warden||!t.kit||!t.kit.includes('rail')||t.subbed||t.hp<=0)return;t.subbed=1;t.gtSub=1;texts.push({x:t.x,y:t.y-56,txt:'Subverted',life:2,col:'#3ff3ff',small:true});facPing(t);for(let i=0;i<12;i++)parts.push({k:'mote',x:t.x+rnd(-8,8),y:t.y-rnd(8,34),vx:rnd(-14,14),vy:rnd(-40,-8),life:rnd(.5,1.1),max:1.1,col:'#3ff3ff'})}
-function facTurn(a){if(!a||!a.gtSub||!a.alive)return false;a.gtSub=0;const L=troopers.filter(o=>o!==a&&o.alive&&o.hp>0&&o.team===a.team&&!(o.gin<1)).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y)),q=L.find(o=>los(a.x,a.y-14,o.x,o.y-12))||L[0];
-  if(q){a.face=Math.sign(q.x-a.x)||a.face;a.aim=clamp(Math.atan2(q.y-12-(a.y-14),Math.abs(q.x-a.x)),-1.4,1.4);tracers.push({x0:a.x+a.face*10,y0:a.y-14,x1:q.x,y1:q.y-12,life:.6,max:.6,col:[63,243,255],w:2.4});sfx('rail');hurt(q,TRAITW.sub);shove(q,a.face*160,-70);sparks(q.x,q.y-12,14);S.deathCam={x:(a.x+q.x)/2,y:(a.y+q.y)/2-10,t:1.1}}
+/* Subvert (30 Dec, Jarred: "How do we limit it so it's not OP, while making it as good as Last Stand?"): once a floor, any of them but the Bellwarden. The Lancet marks the mind
+   (the Mortar, for a Gunner, who hasn't got one). A gunner takes the next shot, at its own side. One that rushes goes for the nearest of them instead of you, and stays yours until it
+   lands one. A Thurifer goes off in the middle of them. A Chorister sings to your squad */
+function facRail(t){if(!facIs(1)||!GT.fl||GT.fl.subv||t.team!==GT.foe||t.warden||!t.gk||t.hp<=0||S.phase==='event')return;GT.fl.subv=1;t.gtSub=1;texts.push({x:t.x,y:t.y-(t.bh||BH)-32,txt:'Subverted',life:2,col:'#3ff3ff',small:true});facPing(t);for(let i=0;i<12;i++)parts.push({k:'mote',x:t.x+rnd(-8,8),y:t.y-rnd(8,34),vx:rnd(-14,14),vy:rnd(-40,-8),life:rnd(.5,1.1),max:1.1,col:'#3ff3ff'})}
+const facKin=(a,o)=>o!==a&&o.alive&&o.hp>0&&o.team===a.team&&!(o.gin<1)&&!o.podded;
+// the nearest of its own side: who a subverted one goes for
+function facPrey(p){let b=null,bd=1e9;for(const o of troopers)if(facKin(p,o)){const d=Math.abs(o.x-p.x)+1.3*Math.abs(o.y-p.y);if(d<bd){bd=d;b=o}}return b}
+function facStrike(e,a,p,t){e.st='hold';e.at=0;e.vic=null;if(!gtInReach(p,t))return;a.hit=true;e.vic=t;facHit(p,t);if(p.gk==='thurifer'){p.hp=0;killTrooper(p)}}
+// what it does to them. Nobody's shot: your Relics and Oath have no part in it
+function facHit(p,t){const s=S.active;S.active=null;try{hurt(t,TRAITW.sub);shove(t,p.face*TRAITW.subPush,-120)}finally{S.active=s}p.gtSub=0;sparks(t.x,t.y-12,14);sfx('clank');shake=Math.min(12,shake+5);texts.push({x:p.x,y:p.y-(p.bh||BH)-26,txt:'It turns on its own',life:1.6,col:'#3ff3ff',small:true})}
+function facTurn(a){if(!a||!a.gtSub||!a.alive||risenRusher(a)||risenStill(a))return false;a.gtSub=0;const L=troopers.filter(o=>facKin(a,o)).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y)),q=L.find(o=>los(a.x,a.y-14,o.x,o.y-12))||L[0];
+  if(q){a.face=Math.sign(q.x-a.x)||a.face;a.aim=clamp(Math.atan2(q.y-12-(a.y-14),Math.abs(q.x-a.x)),-1.4,1.4);tracers.push({x0:a.x+a.face*10,y0:a.y-14,x1:q.x,y1:q.y-12,life:.6,max:.6,col:[63,243,255],w:2.4});sfx('rail');facHit(a,q);S.deathCam={x:(a.x+q.x)/2,y:(a.y+q.y)/2-10,t:1.1}}
   banner(a.name,q?'Subverted. It turns on its own':'Subverted. It has nobody to shoot','#3ff3ff');S.phase='end';S.wait=1.1;S.charging=false;return true}
 
 /* ---- 2. the screens ---- */

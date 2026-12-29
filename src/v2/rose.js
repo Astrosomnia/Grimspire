@@ -13,19 +13,21 @@ const RW={n:12,solid:55,// damage in one turn that lights a plain pane (27 Dec, 
   own:['lance','rapture','moth','cherub','pod'],// these find their own way there, so they never count as one
   steep:3.73,// Straight down: falling this many times faster than it travels, about 15 degrees off plumb
   high:130,// Uphill: how far above you they were when the shot left, in px
+  shave:90,// Close shave: how near another of your own they have to be when it lands, in px. A Mortar's blast still stings at 72, so this is about as near as you dare
   paid:3,// Paid back: how many of your turns you have to settle it (30 Dec, Jarred: "3 turns? Otherwise it might never hit")
   fling:300,over:35};
 ICONS.miracle='<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 9V2.5M12 15v6.5M9 12H2.5M15 12h6.5M9.9 9.9 5.3 5.3M14.1 9.9l4.6-4.6M9.9 14.1l-4.6 4.6M14.1 14.1l4.6 4.6"/></g>';
 const RC=['cyan','amber','cobalt','viridian','violet','magenta','ruby','opal','gold'];
-// white (7, opal) is only ever a kill or a solid turn (25 Dec, Jarred). The one bonus Feat, a chandelier, is white too, since it belongs to nobody (30 Dec). They say so too now (26 Dec: "one white, and one red. None of them said what or why")
+// white (7, opal) is only ever a kill or a solid turn (25 Dec, Jarred). The two bonus Feats, a chandelier and a Pavise's door, are white too, since they belong to nobody (30 Dec). They say so too now (26 Dec: "one white, and one red. None of them said what or why")
 /* Sixteen good ones, two to a colour, and each belongs to one person in the Great Window (PANES.feat in panes.js): (28 Dec, Jarred) "a window for every deed, and then we
    have a really nice closed loop". Two still have nobody: Sent flying (violet) and Last one standing (gold). Orange had five of the sixteen, so four moved: Clear the pews to
    pale blue, Bring it down to blue, Shieldbreaker to green, Chain reaction to pink.
-   Off the wall went the same day ("It's too random to get"), and so did Over the wall, which was half of all kills. Straight down (29 Dec) is roseSteep. Uphill (30 Dec) took over blue from Bring it down, which is a bonus now: only the Nave has chandeliers */
+   Off the wall went the same day ("It's too random to get"), and so did Over the wall, which was half of all kills. Straight down (29 Dec) is roseSteep. Uphill (30 Dec) took over blue from Bring it down, which is a bonus now: only the Nave has chandeliers.
+   Close shave took over green from Shieldbreaker the same way: not every floor has a Pavise on it */
 const FEATS={drown:{n:'Baptised',p:1,c:0,max:3},two:{n:'Two at once',p:1,c:1},three:{n:'Three at once',p:2,c:1},many:{n:'Clear the pews',p:2,c:0},
   long:{n:'Long shot',p:1,c:2},steep:{n:'Straight down',p:1,c:3},bowl:{n:'Bowled over',p:1,c:4,max:2},fling:{n:'Sent flying',p:1,c:4},
   close:{n:'Up close',p:1,c:6,max:2},over:{n:'Overkill',p:1,c:5},paid:{n:'Paid back',p:2,c:6,max:2},last:{n:'Last one standing',p:1,c:8,max:3},
-  amen:{n:'Amen',p:1,c:8},high:{n:'Uphill',p:1,c:2,max:2},chandelier:{n:'Bring it down',p:1,c:7},shieldbreak:{n:'Shieldbreaker',p:1,c:3,max:2},censer:{n:'Chain reaction',p:1,c:5,max:3},
+  amen:{n:'Amen',p:1,c:8},high:{n:'Uphill',p:1,c:2,max:2},chandelier:{n:'Bring it down',p:1,c:7},shave:{n:'Close shave',p:1,c:3,max:2},shieldbreak:{n:'Shieldbreaker',p:1,c:7,max:2},censer:{n:'Chain reaction',p:1,c:5,max:3},
   sin:{n:'Fratricide',p:-2,c:5,max:RW.sin}};
 const MIR=[
   {name:'Pillar of Fire',kind:'target',c:[255,176,70],desc:'Fire from heaven. Walk it left and right while it burns.'},
@@ -76,7 +78,7 @@ const roseSteep=p=>!!(p.shot&&p.w.kind==='shell'&&!p.w.bore&&!p.gl&&!p.gd&&p.vy>
    settled as the shot leaves, so blowing somebody into the air doesn't make it one */
 function roseMark(){const a=S.active;if(a)for(const t of troopers)if(t!==a&&t.alive&&foe(a.team,t.team))t.upT=a.y-t.y>=RW.high?S.turnN:0}
 const roseFar=(a,t)=>Math.abs(t.x-a.x)>=RW.long&&!RW.own.includes(curW().id);
-function roseHurt(t,d,raw){voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;mosHit(t,d,raw);const F=roseTally();F.d+=d;runHurt(t,d);
+function roseHurt(t,d,raw){if(d>0)t.hurtN=S.turnN;voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;mosHit(t,d,raw);if(GT&&GT.oath==='gunner'&&curW().id==='mortar')facRail(t);const F=roseTally();F.d+=d;runHurt(t,d);
   const hit=Math.max(d,t.mosRaw||0);// on whole glass, what you landed
   if(hit>=10&&roseFar(a,t)&&!F.mir)roseFeat('long',t.x,t.y-14);
   if(AMK&&hit>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}
@@ -86,6 +88,8 @@ F.sx=t.x;F.sy=t.y-14;
 /* (28 Dec, Jarred: 8 glass from one Mortar was "exciting, but probably a little generous") a turn that kills is paid for the kills instead. (29 Dec) Paid once everything's
    settled: paid on the hit, somebody blown into the sump was a solid turn first and a kill after */
 function roseSolid(){const a=S.active;if(!a||!S.rose||!roseOn(a.team)||pnMute(a.team))return;const F=roseTally();if(F.sol||F.mir||F.k||F.d<RW.solid)return;F.sol=1;roseLight(a.team,1,7,F.sx,F.sy,roseSay(RW.solid+' damage',1,7,a.team))}
+/* Close shave (30 Dec): kill one right beside another of yours without hurting them. The blast can catch your own a moment after it kills, so it waits until everything's settled */
+function roseShave(){const F=S.feat&&S.feat.n===S.turnN&&S.feat;if(!F||!F.shv||F.mir)return;for(const[o,x,y]of F.shv.splice(0))if(o.alive&&o.hp>0&&o.hurtN!==S.turnN)roseFeat('shave',x,y)}
 function roseKill(t,aby){try{roseKill2(t,aby)}finally{voiceKill(t,aby)}}
 function roseKill2(t,aby){if(S.dead){const i=troopers.indexOf(t);S.dead=S.dead.filter(q=>q!==i);if(!aby)S.dead.push(i)}/* the sump keeps its own: no Miracle brings back the drowned */const a=S.active;
   if(S.phase==='event'){const r=t.rushBy;if(r&&r.alive&&t.rushT===S.turnN){r.blood=(r.blood||0)|1<<t.team;r.bloodT=S.turnN}return}if(!a||!S.rose||a===t)return;
@@ -97,6 +101,7 @@ function roseKill2(t,aby){if(S.dead){const i=troopers.indexOf(t);S.dead=S.dead.f
   if(F.k>=3)V2R.impact=.085;
   if(t.blood&&S.turnN-t.bloodT<=RW.paid*Math.max(2,(S.order||[]).length)&&troopers.some(o=>o.team!==t.team&&!foe(o.team,a.team)&&t.blood>>o.team&1))roseFeat('paid',x,y);
   if(t.upT===S.turnN)roseFeat('high',x,y);
+  if(!aby&&!['melee','saw'].includes(curW().kind)){const o=troopers.find(o=>o.team===a.team&&o!==a&&o.alive&&o.hp>0&&Math.hypot(o.x-t.x,(o.y-t.y)*1.3)<=RW.shave);if(o)(F.shv||(F.shv=[])).push([o,x,y])}
   if(['melee','saw'].includes(curW().kind)&&S.team===a.team&&!aby){roseFeat('close',x,y);if(curW().kind==='saw'&&!t.warden){clawMoment((a.x+t.x)/2,t.y-14,TEAM[a.team].rgb);for(let i=0;i<14;i++)debris(t.x,t.y-14)}}
   const mine=troopers.filter(o=>o.team===a.team);if(mine.length>=3&&mine.filter(o=>o.alive).length===1&&a.alive)roseFeat('last',x,y)}
 
@@ -156,7 +161,7 @@ function updMiracle(dt){const M=S.mir;if(!M)return;const t=troopers[M.i];M.t+=dt
         if(bx===null){bx=t.x;by=t.y}
         for(let i=graves.length-1;i>=0;i--)if(graves[i].name===o.name&&graves[i].team===o.team)graves.splice(i,1);for(let i=corpses.length-1;i>=0;i--)if(corpses[i].name===o.name&&corpses[i].team===o.team)corpses.splice(i,1);
         Object.assign(o,{alive:true,kc:0,down:0,stag:false,skid:false,crouch:0,breath:0,fy:undefined,hp:RISE.hp,x:bx,y:by,vx:0,vy:0,air:false,wet:false,rope:null,haul:null,dissolve:0,rapt:0,knocked:false,blood:0,face:t.face});
-        S.dead=S.dead.filter(i=>i!==M.who);for(let i=0;i<40;i++)parts.push({k:'mote',x:o.x+rnd(-9,9),y:o.y-rnd(0,34),vx:rnd(-12,12),vy:rnd(-70,-10),life:rnd(.6,1.6),max:1.6,col:i%2?'#ffd84a':'#fff6dc'})}
+        if(o.team===S.team)gtBack(o);S.dead=S.dead.filter(i=>i!==M.who);for(let i=0;i<40;i++)parts.push({k:'mote',x:o.x+rnd(-9,9),y:o.y-rnd(0,34),vx:rnd(-12,12),vy:rnd(-70,-10),life:rnd(.6,1.6),max:1.6,col:i%2?'#ffd84a':'#fff6dc'})}
       for(const o2 of troopers)if(o2.alive&&o2.team===S.team&&o2!==o){const max=Math.max(100,o2.gtMax||100),h=Math.min(RISE.heal,Math.max(0,max-o2.hp));if(h>0){o2.hp+=h;texts.push({x:o2.x,y:o2.y-38,txt:'+'+h,life:1.5,col:'#a0ff46'})}}
       for(const v of troopers)if(v.alive&&foe(v.team,S.team)){const d=Math.hypot(v.x-t.x,v.y-t.y);if(d<RISE.R)shove(v,(Math.sign(v.x-t.x)||1)*330*(1-d/RISE.R*.5),-190)}
       parts.push({k:'ring',x:t.x,y:t.y-12,vx:0,vy:0,life:.6,max:.6,r:RISE.R*1.5,col:MIR[3].c});flashes.push({x:t.x,y:t.y-14,r:200,c:MIR[3].c,life:.8,max:.8,i:1.2});sfx('pickup')}
@@ -384,7 +389,7 @@ let MAWC=null;function mawDraw(x,y,a){const Z=1.5,N=150,c=MAWC||(MAWC=mk(N,N)),g
 /* ---- the list in the pause menu ---- written from FEATS and RW, so the numbers can't go stale */
 const FEATHOW={drown:'One of them drowns',two:'Your second kill of the turn',three:'Your third kill of the turn',many:'Your fourth kill of the turn',long:'Hit somebody from most of a screen across',steep:'Kill with a shell that comes straight down on them',
   bowl:'Throw one of them into another who\u2019s still standing',fling:'Throw one of them a long way',close:'Kill with a melee weapon',over:`Kill somebody with ${RW.over} damage to spare`,paid:'Kill whoever recently killed one of yours',last:'Kill somebody with the only trooper you have left',
-  amen:'Press fire again at the top of the shell\u2019s arc, then hit',high:'Kill somebody well above you',chandelier:'Drop a chandelier on somebody',shieldbreak:'Break a Pavise\u2019s door',censer:'Something else\u2019s blast catches one of them: a brazier, a Thurifer, a Wrath crate',sin:'Kill one of your own'};
+  amen:'Press fire again at the top of the shell\u2019s arc, then hit',high:'Kill somebody well above you',chandelier:'Drop a chandelier on somebody',shave:'Kill one of them close to another of yours, without hurting your own',shieldbreak:'Break a Pavise\u2019s door',censer:'Something else\u2019s blast catches one of them: a brazier, a Thurifer, a Wrath crate',sin:'Kill one of your own'};
 // by colour (30 Dec, Jarred: "ordered oddly. I'd group by colour?"), whites first and the one that costs you last. In a colour, the everyday one before the rare one
 const FEATLIST=()=>{const C=['opal','ruby','amber','gold','viridian','cyan','cobalt','violet','magenta'],at=k=>FEATS[k].p<0?99:C.indexOf(RC[FEATS[k].c]),own=k=>{const p=Object.values(PANES).find(p=>p.feat===k);return p?p.deed:0};return Object.keys(FEATHOW).filter(k=>FEATS[k]).sort((a,b)=>at(a)-at(b)||own(b)-own(a))};
 function glassList(){const row=(col,n,how,p,max)=>{const l=document.createElement('li'),i=document.createElement('i'),d=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small'),e=document.createElement('em');
