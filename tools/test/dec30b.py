@@ -54,8 +54,8 @@ with G(w=1280, h=720) as g:
     # ---- the Bellwarden
     g.ev("localStorage.clear();gtStart(true);GT.test=false;gtTakeOath('pyre');GT.floor=5;GT.plan[4]=gtRoute(5,'boss',null);gtFloor();let i=0;while(S.phase!=='aim'&&i++<9000)simStep([0,0,0,0,[]]);$('#gtIntro').hidden=true;window.B=gtBoss();1")
     bj = lambda c: json.loads(g.ev(f"JSON.stringify((()=>{{{c}}})())"))
-    r = bj("const x=B.x,y=B.y,b0=solid.slice();for(const q of [-30,0,30])carve(x+q,y+14,44,true,true);carveLine(x-60,y+8,x+60,y+8,9);const n=isSolid(x,y+1),e=isSolid(x+70,y+20),lost=b0.reduce((a,v,i)=>a+(v&&!solid[i]),0);for(let i=0;i<60;i++)updTrooper(B,1/60);const o=[n,Math.abs(B.y-y)<2,lost>800];B.wdRage=true;carve(B.x,B.y+10,50,true,true);o.push(isSolid(B.x,B.y+4));B.wdRage=false;solid.set(b0);B.x=x;B.y=y;B.air=false;return o")
-    say(r == [True, True, True, False], 'the stone it stands on cannot be dug, until its armour is off', r)
+    r = bj("const x=B.x,y=B.y,b0=solid.slice();carve(x,y+10,50,true,true);const o=[isSolid(x,y+4),B.wdRage||false];solid.set(b0);return o")
+    say(r == [False, False], 'its floor digs like anybody\'s, armour or not', r)
     r = bj("B.hp=B.gtMax;const y=B.y,x=B.x;enterWater(B);const O=[B.alive,B.podded,B.hp===Math.round(B.gtMax/2),B.wdRage,GT.mark,gtWon()];window.X0=x;return O")
     say(r == [True, True, True, True, None, False], 'in the water: gone, on half its health, and the floor is not won', r)
     r = bj("S.ctl[GT.me]='h';const L=[],me=GT.me;let n=GT.myTurns,i=0,seen=null,back=null;for(const t of troopers)if(t.team===me)t.hp=900;while(i++<40000&&!back){if(S.phase==='aim'&&S.team===me&&GT.myTurns===n+1&&!seen)seen={at:B.wdAt&&B.wdAt.slice(),pod:B.podded};if(S.phase==='aim'&&S.team===me){S.phase='end';S.wait=0}simStep([0,0,0,0,[]]);if(!B.podded&&B.gin>=1)back={x:Math.round(B.x),y:Math.round(B.y),turn:GT.myTurns-n,solid:isSolid(B.x,B.y+1)||B.wdAir}}return {seen,back,x0:X0}")

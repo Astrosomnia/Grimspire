@@ -4313,7 +4313,7 @@ function breakFacade(cx,cy,R){if(R<6)return;const x0=Math.max(0,Math.floor(cx-R-
   {const g=tctx;g.globalCompositeOperation='source-atop';g.drawImage(brkT,x0,y0);g.globalCompositeOperation='source-over'}
   {const g=decoC.getContext('2d');g.save();g.translate(x0,y0);g.globalCompositeOperation='destination-out';g.fillStyle='#000';poly(g);g.restore()}
   NS.broken=true}
-function carve(cx,cy,r,scorch=true,jagged=false){const pad=wdPad(cx-r*1.5-6,cy-r*1.5-6,cx+r*1.5+6,cy+r*1.5+6);
+function carve(cx,cy,r,scorch=true,jagged=false){
   const jag=jagged&&r>=9?jagCarve(cx,cy,r):null;
   if(!jag){const x0=Math.max(0,cx-r|0),x1=Math.min(W-1,cx+r|0),y0=Math.max(0,cy-r|0),y1=Math.min(H-1,cy+r|0),r2=r*r;
   for(let y=y0;y<=y1;y++){const dy=y-cy;for(let x=x0;x<=x1;x++){const dx=x-cx;if(dx*dx+dy*dy<=r2)solid[y*W+x]=0}}}
@@ -4323,15 +4323,14 @@ function carve(cx,cy,r,scorch=true,jagged=false){const pad=wdPad(cx-r*1.5-6,cy-r
   for(const g of NS.backArt?[baCtx,bctx]:[bctx]){const k=.8;g.save();g.globalCompositeOperation='destination-out';g.fillStyle='#000';if(jag)g.drawImage(jagC,cx-(cx-jag[0])*k,cy-(cy-jag[1])*k,jagC.width*k,jagC.height*k);else{g.beginPath();g.arc(cx,cy,r*k,0,Math.PI*2);g.fill()}g.restore()}
   for(const g of[tctx,mctx,gfx,decoC.getContext('2d')]){g.globalCompositeOperation='destination-out';if(jag)g.drawImage(jagC,jag[0],jag[1]);else{g.fillStyle='#000';g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill()}g.globalCompositeOperation='source-over'}
   if(NS.backN){const R=(jag?jag[2]:r)+2;nsBackCompose(NS.backN.getContext('2d'),Math.max(0,cx-R|0),Math.max(0,cy-R|0),Math.ceil(R*2),Math.ceil(R*2))}
-  if(pad)wdPadBack(pad);// the Bellwarden's footing
   // (18 Nov, Jarred) facade-break circle off: it left pock-marked rings and blurred what's solid. Art now cuts exactly where collision does.
   if(NS.on&&BREAK.on)breakFacade(cx,cy,jag?jag[2]:r*1.12);
-  rimDirty=true;toplMark(cx-r*1.45-10,cx+r*1.45+10);freshCut(cx,cy,r,false,!!jag);if(pad)wdPadClean(pad);checkFixtures();scarTags(cx,cy,r);litDirty(cx-r*1.45-24,cy-r*1.45-24,cx+r*1.45+24,cy+r*1.45+24);
+  rimDirty=true;toplMark(cx-r*1.45-10,cx+r*1.45+10);freshCut(cx,cy,r,false,!!jag);checkFixtures();scarTags(cx,cy,r);litDirty(cx-r*1.45-24,cy-r*1.45-24,cx+r*1.45+24,cy+r*1.45+24);
   if(window.GRIMSPIRE_SET_PIECES)setPiecesHit(cx,cy,r);
   naveCarve(cx,cy,r);// V2 nave: glass and chandelier chains
   {const R=jag?jag[2]:r;wDirty(cx-R,cy-R,cx+R,cy+R);despeck(cx-R-6,cy-R-6,cx+R+6,cy+R+6)}/* a jagged hole reaches past r */
 }
-function carveLine(x0,y0,x1,y1,r,col){const pad=wdPad(Math.min(x0,x1)-r-6,Math.min(y0,y1)-r-6,Math.max(x0,x1)+r+6,Math.max(y0,y1)+r+6);
+function carveLine(x0,y0,x1,y1,r,col){
   const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/2);
   for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n,ix0=Math.max(0,x-r|0),ix1=Math.min(W-1,x+r|0),iy0=Math.max(0,y-r|0),iy1=Math.min(H-1,y+r|0);
     for(let yy=iy0;yy<=iy1;yy++)for(let xx=ix0;xx<=ix1;xx++)if((xx-x)**2+(yy-y)**2<=r*r)solid[yy*W+xx]=0}
@@ -4340,8 +4339,7 @@ function carveLine(x0,y0,x1,y1,r,col){const pad=wdPad(Math.min(x0,x1)-r-6,Math.m
   for(const g of NS.backArt?[baCtx,bctx]:[bctx]){g.save();g.globalCompositeOperation='destination-out';g.strokeStyle='#000';g.lineWidth=r*1.6;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.restore()}
   if(NS.backN){const bx=Math.max(0,Math.min(x0,x1)-r-2|0),by=Math.max(0,Math.min(y0,y1)-r-2|0);nsBackCompose(NS.backN.getContext('2d'),bx,by,Math.ceil(Math.abs(x1-x0)+r*2+4),Math.ceil(Math.abs(y1-y0)+r*2+4))}
   for(const g of[tctx,mctx,gfx,decoC.getContext('2d')]){g.globalCompositeOperation='destination-out';g.strokeStyle='#000';g.lineWidth=r*2;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.globalCompositeOperation='source-over'}
-  if(pad)wdPadBack(pad);
-  litDirty(Math.min(x0,x1)-r-18,Math.min(y0,y1)-r-18,Math.max(x0,x1)+r+18,Math.max(y0,y1)+r+18);rimDirty=true;toplMark(Math.min(x0,x1)-r-2,Math.max(x0,x1)+r+2);{const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/Math.max(8,r*2)));for(let i=0;i<=n;i++)freshCut(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,r,i<n);if(pad)wdPadClean(pad)}checkFixtures();for(const q of tags)if(q.left>0){const was=q.left;q.left=paintLeft(q)/q.a0}
+  litDirty(Math.min(x0,x1)-r-18,Math.min(y0,y1)-r-18,Math.max(x0,x1)+r+18,Math.max(y0,y1)+r+18);rimDirty=true;toplMark(Math.min(x0,x1)-r-2,Math.max(x0,x1)+r+2);{const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/Math.max(8,r*2)));for(let i=0;i<=n;i++)freshCut(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,r,i<n)}checkFixtures();for(const q of tags)if(q.left>0){const was=q.left;q.left=paintLeft(q)/q.a0}
   if(window.GRIMSPIRE_SET_PIECES)setPiecesHitLine(x0,y0,x1,y1,r);
   naveCarveLine(x0,y0,x1,y1,r);
   wDirty(Math.min(x0,x1)-r,Math.min(y0,y1)-r,Math.max(x0,x1)+r,Math.max(y0,y1)+r);despeck(Math.min(x0,x1)-r-6,Math.min(y0,y1)-r-6,Math.max(x0,x1)+r+6,Math.max(y0,y1)+r+6);
@@ -7103,7 +7101,8 @@ function wdLanding(t,tg){const dir=Math.sign(tg.x-t.x)||1;for(const off of[-28,-
     for(let y=tg.y-80;y<tg.y+80;y++){if(isSolid(x,y+1)&&!isSolid(x,y)){const l=wdGround(x-16,y),r=wdGround(x+16,y);let open=true;for(let k=6;k<50&&open;k+=6)if(isSolid(x,y-k))open=false;
         if(l!==null&&r!==null&&Math.abs(l-y)<8&&Math.abs(r-y)<8&&open&&Math.abs(x-t.x)>20)return[x,y];break}}}return null}
 /* (30 Dec, Jarred's list and both reviews) digging the floor out from under it was the whole fight. So:
-   - Until its armour's off, the stone it stands on can't be dug (wdPad, in carve and carveLine).
+   - Its floor digs like anybody's. (For a few hours on 30 Dec it didn't, until its armour was off. Jarred: "I'm loath to change the rules we've been teaching people all game without
+     explanation." It climbing back out does the job by itself.)
    - The first time it does go in the water, it's gone for one of your turns. The bell tolls, you see where it's coming, and it climbs out well away from there on half its health at most,
      with no armour and one more leap a turn. Drowning it starts its second half. The next time, it stays down.
    - It walks further each turn. */
@@ -7123,17 +7122,6 @@ function wdRise(){const b=gtBoss();if(!b||!b.podded||!b.warden||GT.myTurns<=b.wd
   Object.assign(b,{podded:false,x:p[0],y:p[1],vx:0,vy:0,gin:0,sx:undefined,wdAt:null,home:p[0]});const n=troopers.find(o=>o.team===GT.me&&o.alive);if(n)b.face=Math.sign(n.x-b.x)||1;banner('It climbs out','Faster, and with no armour left','#ff3b2b');sfx('relbell')}
 function wdTollFx(k){const b=gtBoss();if(!b||!b.podded||!b.wdAt)return;const[x,y]=b.wdAt,sx=(x-cam.x)*k,sy=(y-cam.y)*k,u=(time*.7)%1;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,sy-150*k,0,sy);g.addColorStop(0,'rgba(255,60,40,0)');g.addColorStop(1,'rgba(255,90,50,.32)');ctx.fillStyle=g;ctx.fillRect(sx-24*k,sy-150*k,48*k,150*k);
   ctx.strokeStyle='#ff5a3c';ctx.lineWidth=2*k;for(let i=0;i<3;i++){const v=(u+i/3)%1;ctx.globalAlpha=(1-v)*.8;ctx.beginPath();ctx.ellipse(sx,sy,(10+v*46)*k,(3+v*11)*k,0,0,6.2832);ctx.stroke()}ctx.restore()}
-/* the stone under its feet: kept by copying it before a cut and putting it back after. A wedge, so what's left hanging looks like a footing and not a brick */
-const WDPAD={w:31,h:30,k:1.05,top:9};
-function wdPad(x0,y0,x1,y1){if(!(S.cfg&&S.cfg.gaunt&&GT)||S.esc)return null;const b=troopers.find(t=>t.warden&&t.alive&&!t.wdRage&&!t.wdAir&&!t.podded&&!t.air);if(!b)return null;const Q=WDPAD,x=Math.round(b.x)-Q.w,y=Math.round(b.y)+1,w=Q.w*2;if(x1<x||x0>x+w||y1<y||y0>y+Q.h||x<0||x+w>W||y+Q.h>H)return null;
-  const s=new Uint8Array(w*Q.h),cs=[];for(let j=0;j<Q.h;j++){const i0=j<Q.top?0:Math.round((j-Q.top)*Q.k);for(let i=i0;i<w-i0;i++)s[j*w+i]=solid[(y+j)*W+x+i]?1:0}if(!s.some(v=>v))return null;
-  for(const g of[tctx,mctx,gfx,decoC.getContext('2d')]){const C=g.canvas,k=C.width/W,c=mk(Math.ceil(w*k),Math.ceil(Q.h*k));c.getContext('2d').drawImage(C,x*k,y*k,w*k,Q.h*k,0,0,w*k,Q.h*k);cs.push([g,c])}return{x,y,w,s,cs}}
-function wdWedge(g,P){const Q=WDPAD,e=(Q.h-Q.top)*Q.k;g.beginPath();g.moveTo(P.x,P.y);g.lineTo(P.x+P.w,P.y);g.lineTo(P.x+P.w,P.y+Q.top);g.lineTo(P.x+P.w-e,P.y+Q.h);g.lineTo(P.x+e,P.y+Q.h);g.lineTo(P.x,P.y+Q.top);g.closePath()}
-// the soot a cut leaves belongs in the hole, not on what's still standing
-function wdPadClean(P){const g=scorchC.getContext('2d');g.save();wdWedge(g,P);g.globalCompositeOperation='destination-out';g.globalAlpha=.85;g.fillStyle='#000';g.fill();g.restore()}
-function wdPadBack(P){const Q=WDPAD;for(let j=0;j<Q.h;j++)for(let i=0;i<P.w;i++)if(P.s[j*P.w+i])solid[(P.y+j)*W+P.x+i]=1;
-  for(const[g,c]of P.cs){g.save();g.globalCompositeOperation='source-over';g.globalAlpha=1;wdWedge(g,P);g.clip();g.clearRect(P.x,P.y,P.w,Q.h);g.drawImage(c,P.x,P.y,P.w,Q.h);g.restore()}
-  if(!(time-(WD.pad??-9)<1.2)&&GT){WD.pad=time;const b=gtBoss();if(b){sparks(b.x,b.y+2,8);if(!GT.wdSaid){GT.wdSaid=1;texts.push({x:b.x,y:b.y-(b.bh||BH)-14,txt:'The stone holds under it',life:2.4,col:BONE,small:true})}}}}
 function wardenSlam(t){const R=WARDEN.rage;shake=Math.min(26,shake+18);sfx('thud');sfx('boom',50);flashes.push({x:t.x,y:t.y-4,r:110,c:[255,120,70],life:.4,max:.4,i:1});
   for(let i=0;i<16;i++)debris(t.x+rnd(-20,20),t.y-2,.8);for(let i=0;i<8;i++)puff(t.x+rnd(-40,40),t.y);
   for(const o of troopers){if(!o.alive||o===t||o.team===t.team)continue;const d=Math.hypot(o.x-t.x,(o.y-6-t.y)*1.4);if(d>R.r)continue;const k=1-d/R.r;
@@ -11641,7 +11629,7 @@ const FOES=[
   {id:'prior',was:'For most of them it was a sentence, or a debt. He asked.',is:'Leads the Hunt.',does:'Fires a Lancet, and puts up a wall between you and him when you get close. While he lives, more of them climb up every second turn.',beat:'Go straight for him. The floor ends when he dies.',gun:['cannon',{a:.1}]},
   {id:'tessera',was:'Carried glass from the workshops to the churches, one pane at a time. This one never got there.',name:'Tessera',where:'Floors 2 and 3',is:'Wears one shard of coloured glass.',does:'Shoots from its open hand. While the shard is whole, hits barely scratch it.',beat:'Break the shard with the Feat of its colour. Blue is a Long shot, green is a shell from straight above, purple is somebody thrown into it, red is melee and gold is an Amen shell.',pose:{m:'cobalt'}},
   {id:'mosaic',was:'Carried a whole window through the streets, for the people who were too ill to come and see it.',name:'The Mosaic',where:'Floor 4',is:'A rose window that walks.',does:'Shoots from its open hand, and it\u2019s very hard to move. While any glass is left in its chest, hits barely mark it.',beat:'Each pane breaks only to the Feat of its colour. Once the window is empty it can be hurt like anyone else. Down it and every starter takes one more mod.',pose:{m:'cobalt,gold,violet,ruby'}},
-  {id:'warden',was:'Rang the city up in the morning and home again at night.',is:'Waits on the last floor.',does:'Walks at you, then fires its rotary gun or a volley of rockets. A red circle shows where the Toll lands after your next turn.',beat:'Shoot off both rocket pods and the rotary, and the stone under it can be dug again. After that it leaps, so keep moving. Drown it and it climbs back out once, on half its health and quicker.'}];
+  {id:'warden',was:'Rang the city up in the morning and home again at night.',is:'Waits on the last floor.',does:'Walks at you, then fires its rotary gun or a volley of rockets. A red circle shows where the Toll lands after your next turn.',beat:'Shoot off both rocket pods and the rotary. After that it leaps, so keep moving. Drown it and it climbs back out once, on half its health and quicker.'}];
 const foeName=id=>(GT_FOES[id]||FOES.find(f=>f.id===id)||{}).name||id;
 // which fights it turns up in, straight from the floor lists
 function foeWhere(id){const Q=FOES.find(f=>f.id===id);if(Q&&Q.where)return Q.where;const out=[];for(const k of['purge','hunt','tide','boss']){const F=GT_FIGHTS[k];if(!F)continue;let on=!!(F.waves&&F.waves.foes.flat().includes(id));for(let s=1;s<=GT_STAGES;s++)on=on||F.foes(s).includes(id);if(on)out.push(k==='boss'?'the last floor':F.name)}const s=out.join(', ');return s&&s[0].toUpperCase()+s.slice(1)}
@@ -14466,7 +14454,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=240;// bump on every release that changes the sim
+const GV=243;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

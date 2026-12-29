@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · LIVE: the Bellwarden's floor digs like anyone's (GV 243)
+
+- GV 240 made the stone under the Bellwarden undiggable until its armour was off, and the only cue was a line of text after the shot was wasted. Jarred: "I'm loath to change the rules we've been teaching people all game without explanation." The rule and its code are gone. It still climbs back out of the water once, on half its health at most, with the bell and a marked spot.
+- Only this went live. The Armoury, Bell Rope, Collection and strangers are still on `claude/rooms`.
+- **Checked:** dec30b, ascent, risen, floors, netplay, dsim, dsim2, dsimart, det. **Not checked:** by hand.
+
+---
+
 ## 2026-12-30 · Claude · LIVE: the whole balance pass (GV 240)
 
 Everything on `claude/rooms` since GV 237 is on `main`, after Jarred's "Yes! Yes! ... Push live after 1+2". The two entries below (GV 238, 239) are in it. New in GV 240, tests in `tools/test/dec30b.py`:
