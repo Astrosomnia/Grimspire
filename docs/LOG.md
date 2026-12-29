@@ -6,6 +6,25 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · The Armoury, the Bell Rope, the Collection and three strangers (branch claude/rooms, test build, GV 241 there)
+
+Jarred: "Armoury then another Room, then Collection, then a few oddball encounters." Tests for all of it in `tools/test/rooms.py`; `climb.py` goes through the new doors now.
+
+- **The Armoury** (`rooms.js`, `ROOMW.arms`): three guns off the wall for 6 glass, a Wrath weapon out of the cage for 14, and more for any gun you've carried this climb for 4. The guns in the picture are the ones on sale. Not for a Gunner, and never a door you can't afford.
+- **Empty guns stay in the arsenal, grey** (`GT.had`, `gtDry`), and half the arms crates that wouldn't have had more for one now do (`GT_DRY`).
+- **The Bell Rope** (`ROOMW.bell`): up to three pulls, odds on the card (2 in 3, 1 in 2, 1 in 3). Good: glass, a mod, a gun, healing, or 15% a Relic. Bad: it snaps, and whichever road you take next has an omen that pays nothing (`GT.knell`).
+- **The Collection** (`collect.js`, `CLW`): a new kind of floor, from floor 2, once a climb at most. Six baskets of glass, 4 in each. Delvers come up for them, carry one off and dig away with it two rushes later (two pips over their head). Kill or throw one and it drops the basket; drown one and it's lost. They never touch you. It pays what's left, and only that. Undefended, 1.5 of 6 baskets survive on average (8 floors); the machine keeps 2.9.
+- **Somebody** (`odd.js`, `ODDW`): a door with a question mark, one a climb. They remember you between climbs.
+  - *The Priest*, after a Nave: heal 25, or carry his candle through a dark floor for a Relic, or rob the plate.
+  - *The Maskmaker*, once somebody's died or you've downed ten: 30 health for a mask that hides its wearer until your second turn of every floor, or smash one and owe two Delvers.
+  - *The Borrower*, once you've 6 glass: lend him half and he brings back double, later this climb or at the start of another. Or turn out his pockets and never see him again.
+- **Test panel:** Training Grounds, "Ascent test builds", then "Go straight to" any room, character or the Collection. It's switched on in the private test page (`window.GS_TEST`), not in the live game.
+- **Checked:** rooms, dec28, dec30, dec30b, panes, feats, trades, risen, ascent, way, floors, v2det, netplay, reported, dsim, dsim2, dsimart, det; seven climbs through the real screens without an error. **Not checked:** by hand, on a real phone, or whether any of it's fun.
+
+**Ask (Jarred):** every line the three of them say is a first draft for you to rewrite (`say` and `opts` in `odd.js`). The numbers are guesses too. ChatGPT could draw them later, as with the Glazier.
+
+---
+
 ## 2026-12-30 · Claude · LIVE: the whole balance pass (GV 240)
 
 Everything on `claude/rooms` since GV 237 is on `main`, after Jarred's "Yes! Yes! ... Push live after 1+2". The two entries below (GV 238, 239) are in it. New in GV 240, tests in `tools/test/dec30b.py`:

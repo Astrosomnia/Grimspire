@@ -13,27 +13,27 @@
    Each room is a pixel set piece in a lit chamber with black all round it, in grey with one glow of its own (roomart.js).
    Everything here happens between floors, so none of it is in the sim. EVERY NUMBER IS IN ROOMW. #rooms in the address offers the fork even before you've met the Glazier,
    and logs which room it rolled. */
-var ROOMW={altar:{hp:[35,45,55],cards:3,relic:[.35,.45,.55],mod:.4,w:3},vat:{glass:20,hp:50,w:4},confess:{w:1},bell:{bad:[1/3,1/2,2/3],heal:20,glass:8,relic:.15,w:3},arms:{gun:6,ammo:4,wrath:14,show:3,w:3},squad:4};
+var ROOMW={altar:{hp:[35,45,55],cards:3,relic:[.35,.45,.55],mod:.4,w:3},vat:{glass:20,hp:50,w:4},confess:{w:1},bell:{bad:[1/3,1/2,2/3],heal:20,glass:8,relic:.15,w:3},arms:{gun:6,ammo:4,wrath:14,show:3,w:4},squad:4};
 const ROOMS={
   altar:{n:'Blood Altar',sub:'Give health to turn a card. A Relic, a Forge mod, or nothing',glow:'#ff3044',ok:()=>GT.roster.some(r=>r.hp>ROOMW.altar.hp[0])},
   vat:{n:'Clone Vat',sub:()=>`Grow back ${GT.fallen[0]}${GT.fallen.length>1?' or another of the fallen':''} for ${ROOMW.vat.glass} glass. You have ${GT.glass||0}`,glow:'#86ff5c',ok:()=>GT.fallen.length>0&&GT.roster.length<ROOMW.squad},
   confess:{n:'Confessional',sub:()=>`Recant the ${GT_OATHS[GT.oath].name}. Swear another and take a Relic`,glow:'#ffc23f',ok:()=>!!GT.oath&&!!GT_OATHS[GT.oath]},
   bell:{n:'Bell Rope',sub:'Pull it. It\u2019s good two times in three',glow:'#dfe6ff',ok:plan=>(plan||GT.floor)+1<GT_STAGES&&!GT.knell},
-  // not for a Gunner, who can't fire any of it, and never a door you can't afford to go through
-  arms:{n:'Armoury',sub:()=>`Spend glass on guns and ammo. You have ${GT.glass||0}`,glow:'#6fc3ff',ok:plan=>GT.oath!=='gunner'&&(plan||(GT.glass||0)>=ROOMW.arms.ammo)}};
+  // not for a Gunner, who can't fire any of it, and only once you've the glass for something: the map promises the door, and glass is never spent between the map and the door
+  arms:{n:'Armoury',sub:()=>`Spend glass on guns and ammo. You have ${GT.glass||0}`,glow:'#6fc3ff',ok:()=>GT.oath!=='gunner'&&(GT.glass||0)>=ROOMW.arms.ammo}};
 const ROOM_SAY={altar:'Blood. The next always costs more than the last.',altarNone:'Nobody here can spare the blood.',vat:'Something still floats in there.',vatShort:'That\u2019s not enough glass. Break more next time.',vatFull:'There\u2019s no room for anyone else.',
   confess:'Say it, and it\u2019s gone.',confessDone:'Then swear something else.',nothing:'Nothing. It drinks anyway.',bell:'Nobody\u2019s left to come when it rings.',bellBad:'Something heard that.',bellLast:'That\u2019s all it had.',arms:'Somebody still oils these.',armsShort:'That\u2019s not enough glass.',armsWrath:'They kept that one locked up for a reason.'};
 const roomTxt=v=>typeof v==='function'?v():v;
 function roomList(plan){if(!pnOn()||!GT||GT.test||!GT.roster||!GT.roster.length||!glzMet()&&!/rooms/.test(location.hash))return[];return Object.keys(ROOMS).filter(k=>ROOMS[k].ok(plan))}
 function roomRoll(L){const not=L.length>1?L.filter(k=>k!==GT.roomLast):L,W=not.flatMap(k=>Array(ROOMW[k].w).fill(k));return W[Math.random()*W.length|0]}
 // the fork. Called with what comes after (the roads)
-function roomFork(then){$('#gtPick').classList.remove('rm');const L=roomList();if(!L.length){glzShop(then);return}const k=L.includes(gtL().room)?gtL().room:roomRoll(L),R=ROOMS[k];/* the door the window showed */if(/rooms/.test(location.hash))console.log('room:',k,'of',L);
+function roomFork(then){$('#gtPick').classList.remove('rm');const owed=glzMet()?oddOwed():'';const L=roomList();if(!L.length){glzShop(then);return}const k=L.includes(gtL().room)?gtL().room:roomRoll(L),R=ROOMS[k];/* the door the window showed */if(/rooms/.test(location.hash))console.log('room:',k,'of',L);
   const short=(GT.glass||0)<GLZ.clear;GT.door='';
   /* (28 Dec, Jarred: "Let's have Doors look like doors") two doors in the dark. The one you're on stands ajar; go through it and the other stays shut */
   const go=()=>{$('#gtPick').hidden=true;gtL().went=GT.door;if(GT.door===k){GT.roomLast=k;(GT.roomsSeen||(GT.roomsSeen=[])).push(k);roomOpen(k,then)}else glzShop(then)};
   const door=(d,name,sub,glow)=>{const b=glzEl('button','rdoor'),c=[0,1].map(o=>{const q=mk(112,156);raShow(raDoor(d,o),q);q.className=o?'ajar':'shut';q.setAttribute('aria-hidden','true');return q}),p=glzEl('i','dp'),t=glzEl('span');b.type='button';b.style.setProperty('--dg',glow);p.append(...c);t.append(glzEl('b','',name),glzEl('small','',sub));b.append(p,t);
     b.addEventListener('click',()=>{if(GT.door)return;GT.door=d;b.classList.add('in');sfx('thud');for(const e of L_.children)e.disabled=true;setTimeout(go,reduce?0:420)});return b},L_=glzEl('div','rdoors');
-  const P=$('#gtPick');$('#gtPickH').textContent=`Floor ${GT.floor} cleared`;$('#gtPickTxt').hidden=false;$('#gtPickTxt').textContent=clSay()+'Two doors. Go through one, and the other stays shut.';P.classList.remove('crate');
+  const P=$('#gtPick');$('#gtPickH').textContent=`Floor ${GT.floor} cleared`;$('#gtPickTxt').hidden=false;$('#gtPickTxt').textContent=clSay()+owed+'Two doors. Go through one, and the other stays shut.';P.classList.remove('crate');
   L_.append(door('glz','The Glazier',short?'You haven\u2019t broken enough glass to buy anything':`Spend the ${GT.glass} glass you broke on Panes`,'#ffc64a'),door(k,R.n,roomTxt(R.sub),R.glow));$('#gtPickL').replaceChildren(L_);P.hidden=false;flowScreen(1);flowBuild();if(!coarse)L_.firstChild.focus({preventScroll:true})}
 
 /* ---- the chamber ---- drawn and lit in roomart.js (28 Dec). Rebuilt only when something in it changes; the lamps move about nine times a second */
@@ -42,8 +42,8 @@ function roomScene(k,st){const wrap=glzEl('div','rpic'),cv=document.createElemen
   const talk=t=>{say.hidden=!t;say.textContent=t;say.classList.remove('in');void say.offsetWidth;say.classList.add('in')};return{el:wrap,talk,draw:()=>{make();show(performance.now()/1000)},go:()=>{make();show(0);if(!reduce)raf=requestAnimationFrame(loop)}}}
 
 /* ---- inside ---- */
-function roomOpen(k,then){glzShardUrl();const P=$('#gtPick'),L=$('#gtPickL'),st={},sc=roomScene(k,st),box=glzEl('div','rmB'),go=glzEl('button','go','Back up');go.type='button';
-  $('#gtPickH').textContent=ROOMS[k].n;$('#gtPickTxt').hidden=true;P.classList.remove('crate');box.append(sc.el);
+function roomOpen(k,then,who){glzShardUrl();const P=$('#gtPick'),L=$('#gtPickL'),st={},sc=roomScene(k,st),box=glzEl('div','rmB'),go=glzEl('button','go','Back up');go.type='button';
+  if(k==='odd')st.who=who||gtRoll(oddList(),1)[0]||'priest';$('#gtPickH').textContent=ROOMS[k].n;$('#gtPickTxt').hidden=true;P.classList.remove('crate');box.append(sc.el);
   const leave=()=>{P.classList.remove('rm');P.hidden=true;then()};go.addEventListener('click',leave);
   const no=b=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('clink')};
   ROOM_IN[k](box,sc,st,no,go,leave);L.replaceChildren(box,go);P.hidden=false;flowScreen(1);P.classList.add('rm');sc.go();if(!coarse){const f=box.querySelector('button:not(:disabled)')||go;f.focus({preventScroll:true})}}
@@ -112,7 +112,7 @@ function roomGiftFit(then){const g=GT_OATH_GIFT[GT.oath];if(!g){then();return}co
   if(m){if(GIFT0.had){const v=GT_MODS[st][id].v;let t=m.tier+1;while(t<3&&v[t]===v[m.tier])t++;if(t<=3&&v[t]!==v[m.tier])m.tier=t}GIFT0.had=0;then();return}
   const P=$('#gtPick');gtSwap({st,id,tier:0},()=>{P.hidden=true;then()});flowScreen(1)}
 // the Confessional's bargain: a Relic of three, or a Rare-or-better Forge pick when there's no Relic left to give
-function roomGift(then){const pick=[];for(let k=0;k<14&&pick.length<3;k++){const o=relOffer(pick.map(p=>p.id));if(o)pick.push(o)}
-  if(pick.length){gtChoose('And for your trouble','Take one.',pick,then);return}
+function roomGift(then,head='And for your trouble',txt='Take one.'){const pick=[];for(let k=0;k<14&&pick.length<3;k++){const o=relOffer(pick.map(p=>p.id));if(o)pick.push(o)}
+  if(pick.length){gtChoose(head,txt,pick,then);return}
   for(let k=0;k<14&&pick.length<3;k++){const o=gtModOffer(pick.map(p=>p.id),1,1);if(o)pick.push(o)}
-  if(pick.length)gtChoose('And for your trouble','Take one.',pick,then);else then()}
+  if(pick.length)gtChoose(head,txt,pick,then);else then()}

@@ -46,6 +46,7 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `store.py`: save data that's blocked, full or rubbish.
 - `deluge.py [index.html] [picture.png]`: nobody can get stuck in the Deluge (crates, slabs that grow back, girders, what each trooper goes in with), a cutter every turn, and the clock and feet stopping while the wheel is open.
 - `panes.py [folder]`: the four Panes: lit, dim, broken, what relights them, and that they stay with their trooper between floors. A folder gets screenshots on both screens.
+- `rooms.py [folder]`: the Armoury, the Bell Rope, the three strangers and the Collection, each rule played out. A folder gets pictures.
 - `climb.py [runs]`: whole climbs through the real screens, Glazier included. Skips the Deluge, which the machine can't play.
 - `floors.py`: the climb floor by floor. Every per-floor table is long enough, every floor loads, the Bellwarden is last, and winning there ends the climb.
 - `trades.py`: what glances off the Penitent, its leap, the Chorister's ring and the mask, each rule played out.

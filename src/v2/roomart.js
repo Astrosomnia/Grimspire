@@ -188,7 +188,7 @@ function raClone(R,x,y,z,k,lit){const P=q=>R.poly(q.map(([a,b])=>[x+a*z,y+b*z]),
   R.n++;for(let i=0;i<20;i++){const Y=y-4*z-i;if(lit)R.glow(x+Math.sin(i*.5)*1.5,Y,1,1,[.1,.2,.08]);else R.put(x+Math.sin(i*.5)*1.5,Y,.2)}}
 
 /* ---- the doors ---- 112 x 156: a stone arch in the dark, a leaf of oak and iron, and light round the edges of it in the room's own colour. open: 0 shut, 1 ajar */
-function raDoor(k,open){const W=112,H=156,R=raNew(W,H),cx=56,fy=136,gl={glz:'#ffc64a',altar:'#ff2a38',vat:'#7dff52',confess:'#ffb43a',arms:'#5ab8ff',bell:'#dfe6ff'}[k],G=v2rgb(gl).map(v=>v/255),x=24,w=64,y=26,h=fy-y;
+function raDoor(k,open){const W=112,H=156,R=raNew(W,H),cx=56,fy=136,gl={glz:'#ffc64a',altar:'#ff2a38',vat:'#7dff52',confess:'#ffb43a',arms:'#5ab8ff',bell:'#dfe6ff',odd:'#b9a4ff'}[k],G=v2rgb(gl).map(v=>v/255),x=24,w=64,y=26,h=fy-y;
   R.wall(0,0,W,fy,.4,{s:k.length,cw:17,ch:8});R.floor(0,fy,W,H-fy,.5,cx,{wet:.8});R.wetY=fy;R.arch(x,y,w,h,.62,3,{vou:8,d:4});
   for(const s of[-1,1]){const X=cx+s*46;R.cyl(X-4,48,8,fy-48,.6,{fl:2});R.box(X-6,44,12,5,.72);R.box(X-6,fy-6,12,7,.68)}
   // the light behind it
@@ -201,6 +201,7 @@ function raDoor(k,open){const W=112,H=156,R=raNew(W,H),cx=56,fy=136,gl={glz:'#ff
   R.n++;if(k==='glz'){R.ball(m,my,15,15,.6);R.n++;for(let j=-12;j<=12;j++)for(let i=-12;i<=12;i++){const d=Math.hypot(i,j);if(d>12)continue;const a=(Math.atan2(i,-j)/6.2832+1)%1*8,q=Math.floor(a),v=Math.min(a-q,1-(a-q))*6.28/8*d,C=[V2.C.ruby,V2.C.amber,V2.C.cobalt,V2.C.viridian,V2.C.violet,V2.C.cyan,V2.C.magenta,V2.C.gold][q];if(d<3.4)E('#fff3cf',m+i,my+j,1,1);else if(d<4.6||v<.8||d>11.2)R.put(m+i,my+j,.12);else E(i+j<-7?ftMix(C,'#ffffff',.35):C,m+i,my+j,1,1)}}
   else{R.box(m-13,my-15,27,31,.42,{b:2});R.n++;if(k==='altar'){R.poly([[m,my-11],[m+8,my+3],[m+5,my+10],[m-5,my+10],[m-8,my+3]],.05);R.n++;for(let j=-11;j<=11;j++)for(let i=-8;i<=8;i++){const r=j<0?(j+11)*.62:Math.sqrt(Math.max(0,1-Math.pow((j-1)/10,2)))*7.4;if(Math.abs(i)<=r)E(i<-2&&j>-1&&j<6&&i>-5?'#ff9aa0':gl,m+i,my+j,1,1)}}
     else if(k==='vat'){E(gl,m-6,my-10,13,1);E(gl,m-6,my+10,13,1);E(gl,m-6,my-10,1,20);E(gl,m+6,my-10,1,20);E(gl,m-1,my-6,3,3);E(gl,m-2,my-3,5,6);E(gl,m-2,my+3,2,5);E(gl,m+1,my+3,2,5)}
+    else if(k==='odd'){const Q=['..#####..','.##...##.','##.....##','##.....##','.......##','......##.','....###..','....##...','....##...','.........','....##...','....##...'];Q.forEach((r,j)=>{for(let i=0;i<9;i++)if(r[i]==='#')E(j<4&&i<4?'#efe8ff':gl,m-4+i,my-11+j*2-(j>5?j-5>4?2:0:0),1,2)})}
     else if(k==='bell'){for(let j=-10;j<=8;j++){const u=(j+10)/18,hw=j<-8?1:j>5?9:Math.round(3+Math.pow(u,2.2)*6);for(let i=-hw;i<=hw;i++)if(j!==4)E(i<-hw*.3?'#ffffff':gl,m+i,my+j,1,1)}E(gl,m-1,my+9,3,3)}
     else if(k==='arms'){for(const[X,t]of[[-9,3],[-2,-2],[5,3]]){for(let j=t-7;j<=9;j++){const u=j-(t-7),hw=u<2?0:u<4?1:2;for(let i=-hw;i<=hw;i++)if(j!==6)E(i<0?'#d6efff':gl,m+X+2+i,my+j,1,1)}}}
     else for(let j=-11;j<=11;j++)for(let i=-9;i<=9;i++)if((i+j+40)%6&&(i-j+40)%6)E(gl,m+i,my+j,1,1)}
