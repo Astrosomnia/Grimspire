@@ -37,9 +37,13 @@ function roomFork(then){$('#gtPick').classList.remove('rm');const owed=glzMet()?
   L_.append(door('glz','The Glazier',short?'You haven\u2019t broken enough glass to buy anything':`Spend the ${GT.glass} glass you broke on Panes`,'#ffc64a'),door(k,R.n,roomTxt(R.sub),R.glow));$('#gtPickL').replaceChildren(L_);P.hidden=false;flowScreen(1);flowBuild();if(!coarse)L_.firstChild.focus({preventScroll:true})}
 
 /* ---- the chamber ---- drawn and lit in roomart.js (28 Dec). Rebuilt only when something in it changes; the lamps move about nine times a second */
-function roomScene(k,st){const wrap=glzEl('div','rpic'),cv=document.createElement('canvas'),say=glzEl('p','gsay');cv.width=RAW;cv.height=RAH;say.setAttribute('aria-live','polite');wrap.append(cv,say);
-  let raf=0,last=0,R=null;const make=()=>{R=RA_ROOM[k](st);raLight(R,R.S)},show=t=>{R.t=t;raShow(R,cv,R.fl(t));R.live(cv.getContext('2d'),t)},loop=now=>{if(!wrap.isConnected){cancelAnimationFrame(raf);return}if(now-last>110){last=now;show(now/1000)}raf=requestAnimationFrame(loop)};
-  const talk=t=>{say.hidden=!t;say.textContent=t;say.classList.remove('in');void say.offsetWidth;say.classList.add('in')};return{el:wrap,talk,draw:()=>{make();show(performance.now()/1000)},go:()=>{make();show(0);if(!reduce)raf=requestAnimationFrame(loop)}}}
+function roomScene(k,st,top=0){const wrap=glzEl('div','rpic'),cv=document.createElement('canvas'),say=glzEl('p','gsay');cv.width=RAW;cv.height=RAH;say.setAttribute('aria-live','polite');wrap.append(cv,say);
+  let raf=0,last=0,A=[],job=0,vis=RAW,E=null;
+  // a room can have a few frames (R.frames, and R.frame(t) says which). The first is drawn at once and the rest behind it, one at a time, so opening the door never waits for them
+  const build=i=>{const R=(A[i]=RA_ROOM[k](Object.assign({},st,{fr:i})));raLight(R,R.S);R.edge=E;return R},make=()=>{clearTimeout(job);A=[];const n=build(0).frames||1;let i=1;const more=()=>{if(i>=n||!cv.isConnected&&i>1)return;build(i++);job=setTimeout(more,30)};if(n>1&&!reduce)job=setTimeout(more,160)},
+    fit=()=>{const w=cv.clientWidth,h=cv.clientHeight,v=w&&h?Math.round(RAH*w/h):RAW;if(E&&Math.abs(v-vis)<3)return;vis=v;/* wider than the picture: it's the top and bottom that are cropped, more off the bottom if top says so */const H=v>RAW&&top?Math.round(RAH*RAW/v):RAH;E=raEdge(RAW,RAH,Math.min(RAW,vis),RAF,7,Math.round((RAH-H)*top),H);for(const R of A)if(R)R.edge=E},
+    show=t=>{fit();const R=A[A[0].frame&&!reduce?A[0].frame(t):0]||A[0];R.t=t;raShow(R,cv,R.fl(t));R.live(cv.getContext('2d'),t)},loop=now=>{if(!cv.isConnected){cancelAnimationFrame(raf);return}if(now-last>110){last=now;show(now/1000)}raf=requestAnimationFrame(loop)};
+  const talk=t=>{say.hidden=!t;say.textContent=t;say.classList.remove('in');void say.offsetWidth;say.classList.add('in')};return{el:wrap,cv,talk,draw:()=>{make();show(performance.now()/1000)},go:()=>{make();show(0);if(!reduce)raf=requestAnimationFrame(loop)}}}
 
 /* ---- inside ---- */
 function roomOpen(k,then,who){glzShardUrl();const P=$('#gtPick'),L=$('#gtPickL'),st={},sc=roomScene(k,st),box=glzEl('div','rmB'),go=glzEl('button','go','Back up');go.type='button';

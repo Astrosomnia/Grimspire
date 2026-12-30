@@ -1127,7 +1127,7 @@ body #gtPickL .cback canvas{width:88px;height:88px;image-rendering:pixelated;dis
 #gtPick.glz .ahead{padding-bottom:4px}
 body #gtPick.glz #gtPickL{display:block!important}
 .glzB{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-.gpic{position:relative;height:clamp(150px,24vh,220px);background:#07090f var(--gx,42%) var(--gy,28%)/cover no-repeat;border:12px solid transparent;border-image:var(--v2-panel) 96 64 64 64/48px 32px 32px 32px/16px 0 0 0 stretch;background-clip:padding-box;margin-top:14px}
+.gpic{position:relative;height:clamp(150px,24vh,220px);background:#000;margin-top:14px;border:12px solid transparent;border-image:var(--v2-panel) 96 64 64 64/48px 32px 32px 32px/16px 0 0 0 stretch;background-clip:border-box}.gpic::before{content:'';position:absolute;inset:0;background:#000 var(--gi) var(--gx,42%) var(--gy,28%)/cover no-repeat;-webkit-mask:var(--gm) 0 0/100% 100% no-repeat;mask:var(--gm) 0 0/100% 100% no-repeat;image-rendering:auto}
 .gsay{position:absolute;left:47%;bottom:14px;max-width:46%;margin:0;padding:8px 12px;background:#e6e4de;color:#07090f;font:700 14px/1.3 var(--rd);box-shadow:0 0 0 3px #04050a}
 .gsay::before{content:'';position:absolute;left:-9px;top:10px;border:5px solid transparent;border-right-color:#e6e4de;border-left:0}
 .gsay[hidden]{display:none}.gpic.gpic.l .gsay{left:14px;right:auto}.gpic.l .gsay::before{left:auto;right:-9px;border:5px solid transparent;border-left-color:#e6e4de;border-right:0}
@@ -1167,7 +1167,7 @@ body #gtPick.glz #gtPickL>button.go{margin-top:12px;width:100%}/* the way out is
 #gtPick.glz .gsq{scroll-margin-bottom:104px}
 @media (min-width:900px) and (max-height:820px){.gpic{height:118px}#gtPick.glz .ahead h2{font-size:64px}#gtPick.glz .apanel{padding-top:8px!important}.gcard .port{width:72px}.glzB{gap:8px}}
 @media (max-width:899px){.gcards[data-n='4'],.gsq{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
-@media (max-width:599px){.gcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gcards[data-n='1']{grid-template-columns:minmax(0,1fr)}.gpic{height:140px;background-size:470px auto}.gsay{left:45%;max-width:50%;bottom:10px;font-size:13px;padding:7px 10px}body #gtPickL .gcard{padding:8px;gap:8px}.gcard .port{width:48px;align-self:flex-start}.gtx{gap:4px}.gtx>b{font-size:21px}.gtx small{font-size:12px;line-height:1.3}.gtx u{font-size:18px}.gheap{min-width:58px;gap:2px}.gheap canvas{width:87px;height:63px;margin:-18px -14px 0}.gheap b{font-size:17px}.gheaps{gap:4px 6px}.gbar{flex-direction:column;align-items:stretch;gap:8px;padding:4px 4px 2px}.gheaps{justify-content:space-evenly}.gtot{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--v2-rule) left top/48px 8px repeat-x;padding-top:11px}.gtot small{display:flex;gap:10px;font-size:13px}.gtot .purse{gap:5px}.gtot .purse i{width:26px;height:34px}.gtot .purse b{font-size:42px}.gpic .gsay{bottom:18px;right:10px;left:auto;max-width:47%}.gpic .gsay::before{display:none}body #gtPickL .gsqb{min-height:44px;padding:5px 8px}.glzB{gap:8px}}
+@media (max-width:599px){.gcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gcards[data-n='1']{grid-template-columns:minmax(0,1fr)}.gpic{height:140px}.gpic::before{background-size:470px auto}.gsay{left:45%;max-width:50%;bottom:10px;font-size:13px;padding:7px 10px}body #gtPickL .gcard{padding:8px;gap:8px}.gcard .port{width:48px;align-self:flex-start}.gtx{gap:4px}.gtx>b{font-size:21px}.gtx small{font-size:12px;line-height:1.3}.gtx u{font-size:18px}.gheap{min-width:58px;gap:2px}.gheap canvas{width:87px;height:63px;margin:-18px -14px 0}.gheap b{font-size:17px}.gheaps{gap:4px 6px}.gbar{flex-direction:column;align-items:stretch;gap:8px;padding:4px 4px 2px}.gheaps{justify-content:space-evenly}.gtot{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--v2-rule) left top/48px 8px repeat-x;padding-top:11px}.gtot small{display:flex;gap:10px;font-size:13px}.gtot .purse{gap:5px}.gtot .purse i{width:26px;height:34px}.gtot .purse b{font-size:42px}.gpic .gsay{bottom:18px;right:10px;left:auto;max-width:47%}.gpic .gsay::before{display:none}body #gtPickL .gsqb{min-height:44px;padding:5px 8px}.glzB{gap:8px}}
 @media (max-height:480px) and (min-width:600px){body #gtPick.glz #gtPickL>button.go{font-size:24px;min-height:0;padding-block:3px 6px;margin-top:8px}.gheap{display:flex;align-items:center;min-width:0}.gheap canvas{width:58px;height:42px;margin:-10px -8px -2px}.gheap b{font-size:16px}.gheaps{gap:2px 8px}.gbar{padding:0 4px}.gtot small{display:none}.gtot .purse i{width:20px;height:26px}.gtot .purse b{font-size:32px}.gpic{margin-top:4px;height:58px}.gsay{bottom:9px}#gtPick.glz .ahead h2{font-size:28px}#gtPick.glz .apanel{padding-top:2px!important}.glzB{gap:7px}.gcards[data-n='4'],.gsq{grid-template-columns:repeat(4,minmax(0,1fr))}body #gtPickL .gcard{gap:8px;padding:7px}.gcard .port{width:42px;align-self:flex-start}.gtx>b{font-size:19px}.gtx small{font-size:11.5px;line-height:1.25}.gtx u{font-size:17px}.gtx{gap:3px}}
 #winL[hidden]{display:none}
 .gwin{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;padding:14px;background:#05070c;box-shadow:inset 0 0 0 3px #1b202b,inset 0 0 0 6px #04050a}
@@ -1188,7 +1188,7 @@ body #gtPick.glz #gtPickL>button.go{margin-top:12px;width:100%}/* the way out is
 @media (min-width:900px) and (min-height:560px) and (max-height:730px){#gtPick.glz .gcard .port{width:40px}#gtPick.glz .gcards:is([data-n='1'],[data-n='2']) .port{width:78px}#gtPick.glz .glzB{gap:7px 12px}#gtPick.glz .ahead h2{font-size:43px}#gtPick.glz .gpic{min-height:220px}#gtPick.glz .gheap canvas{width:87px;height:63px}body #gtPick.glz #gtPickL>button.go{font-size:30px;padding-block:3px 6px;margin-top:8px}body #gtPickL .gsqb{min-height:44px}#gtPick.glz .gtx{gap:3px}}
 .gheaps.many .gheap{min-width:58px}.gheaps.many canvas{width:87px;height:63px;margin:-10px -12px 0}.gheaps.many b{font-size:18px}
 @media (max-width:599px){.gheaps.many .gheap{width:19%;min-width:0}.gheaps.many canvas{width:70px;height:50px;margin:-12px -8px 0}.gheaps.many b{font-size:15px;white-space:normal;text-align:center}.gheaps.many{gap:4px 1%}.gheaps.many[data-n='6']{gap:4px 0;flex-wrap:nowrap}.gheaps[data-n='6'] .gheap{width:16.6%}.gheaps[data-n='6'] b{font-size:14px}}
-@media (max-height:480px) and (min-width:600px){.gpic{border:0;box-shadow:inset 0 0 0 2px #1b202b,0 0 0 3px #04050a}.gheaps.many canvas{width:44px;height:32px;margin:-6px -6px -2px}.gheaps.many b{font-size:15px}}
+@media (max-height:480px) and (min-width:600px){.gheaps.many canvas{width:44px;height:32px;margin:-6px -6px -2px}.gheaps.many b{font-size:15px}}
 .gheap.none{opacity:.3}.gtot small{max-width:92px}@media (max-width:599px){.gtot small{max-width:none}}
 /* a phone on its side: he talks from the far end, over the portholes */
 @media (max-height:480px) and (min-width:600px){.gpic:not(.l) .gsay{left:auto;right:12px}}
@@ -1211,14 +1211,18 @@ body #gtPickL .gwht:is(:hover,:focus-visible):not(:disabled){border-image-source
 body #gtPickL .gwht{min-height:66px}.gwht>span:not(.purse)>b{font-size:27px;color:#fff}.gwht>span:not(.purse){display:grid!important;gap:3px}body #gtPickL .gwht:not(.short):not(.sold){box-shadow:inset 0 0 0 1px rgba(223,234,246,.55),0 0 18px rgba(223,234,246,.16)}
 @media (max-height:480px){.gwht>.wpc{width:26px;height:36px}body #gtPickL .gwht{min-height:44px}}
 @media (max-height:480px){.gheap .gnx{display:none}}
+/* the coded picture fills the same frame. On a phone what he says hangs off the bottom, clear of his hands */
+.gpic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;image-rendering:pixelated}.gpic.own::before{display:none}
+@media (max-width:599px){.gpic{margin-bottom:26px}body #gtPick .gpic .gsay{bottom:-26px;left:auto;right:8px;max-width:66%}body #gtPick .gpic .gsay::before{display:none}.gpic.own{height:190px}}
+@media (max-height:480px) and (min-width:600px){body #gtPick .gpic .gsay{font-size:12px;line-height:1.25;padding:5px 9px;max-width:44%}}
 /* END V2CSS:glazier */
 /* BEGIN V2CSS:rooms */
 /* the rooms between floors (rooms.js): a lit chamber inset in black, then what you can do there */
 #gtPick.rm .apanel{max-width:min(97vw,900px)!important}@media (min-width:900px){#gtPick.rm .apanel{width:min(97vw,900px)!important;box-sizing:border-box}}
 body #gtPick.rm #gtPickL{display:block!important}
 .rmB{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-.rpic{position:relative;background:#000;margin-top:14px;border:12px solid transparent;border-image:var(--v2-panel) 96 64 64 64/48px 32px 32px 32px/16px 0 0 0 stretch;background-clip:padding-box}
-.rpic canvas{display:block;width:100%;aspect-ratio:384/176;max-height:min(46vh,400px);object-fit:contain;image-rendering:pixelated;background:#000}
+.rpic{position:relative;background:#000;margin-top:14px;border:12px solid transparent;border-image:var(--v2-panel) 96 64 64 64/48px 32px 32px 32px/16px 0 0 0 stretch;background-clip:border-box}.rpic::before{content:'';position:absolute;inset:0;background:#000}.rpic canvas{position:relative}
+.rpic canvas{display:block;width:100%;aspect-ratio:384/176;max-height:min(46vh,400px);object-fit:contain;image-rendering:pixelated}
 .rpic .gsay{left:auto;right:14px;max-width:46%}
 .rpic .gsay::before{left:auto;right:-9px;border:5px solid transparent;border-left-color:#e6e4de;border-right:0;display:none}
 .rcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rcards.one{grid-template-columns:minmax(0,1fr)}
@@ -1280,7 +1284,7 @@ body #gtPick.clP #gtPickL>button.go{margin-top:12px;width:100%}
 .rtalk{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin:10px 0 0}.rtalk:empty{display:none}body #gtPickL .rtalk button{background:none;border:0;border-bottom:1px solid #5b6275;box-shadow:none;padding:8px 2px 5px;min-height:40px;width:auto;font:400 15px/1.2 var(--rd);color:#c3cad6;text-align:center;border-image:none}body #gtPickL .rtalk button:is(:hover,:focus-visible){color:#fff;border-bottom-color:#fff;outline:none}
 body #gtPickL .rtalk button:disabled{opacity:.4;cursor:default;border-bottom-color:transparent}
 /* what somebody does, for the ones who don't talk: a caption under the picture, so it never sits on them */
-body #gtPick .rpic .gsay.nar{position:static;display:flex;align-items:center;justify-content:center;max-width:none;min-height:46px;padding:6px 14px;background:#0b0d14;color:#d7dae2;font-weight:400;text-align:center;text-wrap:balance;box-shadow:0 -2px 0 #2a303e}
+body #gtPick .rpic .gsay.nar{position:static;display:flex;align-items:center;justify-content:center;max-width:none;min-height:46px;padding:6px 14px;background:none;color:#d7dae2;font-weight:400;text-align:center;text-wrap:balance;box-shadow:none}
 .rcard.wxr{display:flex;align-items:center;gap:14px;cursor:default}.rcard.wxr canvas{flex:none;image-rendering:pixelated;width:60px;height:60px}.rcard .wxn{color:#9aa0ab}
 @media (min-width:600px) and (max-height:800px){.rpic:has(.nar) canvas{max-height:34vh}}
 @media (max-width:599px) and (max-height:700px){.rpic:has(.nar) canvas{height:180px}}
@@ -1291,6 +1295,8 @@ body #gtPick .rpic .gsay.nar{position:static;display:flex;align-items:center;jus
 body #gtPickL .rcard.picked{pointer-events:none;border-image-source:var(--v2-chipHi);animation:rpicked 1.6s steps(8) forwards}
 @keyframes rgone{to{opacity:0;visibility:hidden}}@keyframes rpicked{0%,55%{opacity:1}to{opacity:.38}}
 @media (prefers-reduced-motion:reduce){.rcard.unsaid,.rtalk .unsaid,body #gtPickL .rcard.picked{animation-duration:.01s}}
+/* on a phone what they say hangs off the bottom of the picture instead of covering their hands */
+@media (max-width:599px){.rpic:not(:has(.nar)){margin-bottom:30px}body #gtPick .rpic .gsay:not(.nar){bottom:-24px;max-width:62%}}
 /* END V2CSS:rooms */
 /* BEGIN V2CSS:tale */
 /* the tale: a few lines over the clouds and the rain (tale.js) */
@@ -1495,7 +1501,7 @@ body #gtPickL .way .road.road b{font:400 34px/.9 var(--gs);color:#fff;letter-spa
 .way.form :is(.wname,.wyc span){visibility:hidden}.way.form button{pointer-events:none}
 body #gtPick.wayP #gtPickL>button.go{display:block;width:100%;margin:-2px 0 0;font-size:34px;min-height:56px;padding-block:7px 11px}
 .way.big .wsay{font-size:16px}.way.big .wsay b{font-size:32px;margin-bottom:5px}body #gtPickL .way.big .road.road b{font-size:46px}body #gtPickL .way.big .road.road small{font-size:15px}.way.big .wyc span{font-size:16px}
-.way.tight .wsay.long b{font-size:17px;margin:0}.way.tight .wsay{font-size:12.5px;line-height:1.18}.way.tight .wsay b{font-size:21px;margin-bottom:1px}body #gtPickL .way.tight .road.road b{font-size:26px}body #gtPickL .way.tight .road.road small{font-size:12px}.way.tight .wyc span{font-size:12px}
+.way .wsay.wsay.long b{font-size:17px;margin:0}.way.tight .wsay{font-size:12.5px;line-height:1.18}.way.tight .wsay b{font-size:21px;margin-bottom:1px}body #gtPickL .way.tight .road.road b{font-size:26px}body #gtPickL .way.tight .road.road small{font-size:12px}.way.tight .wyc span{font-size:12px}
 /* phones on their side: wider than it's tall, with a round head */
 @media (max-height:480px){#gtPick.scr:has(.way){--wayh:calc(100dvh - 78px);--wayw:min(720px,calc(100vw - 24px))}body #gtPick.wayP #gtPickL>button.go{min-height:42px;font-size:26px;padding-block:3px 7px}
   .way.low .wsay{font-size:12.5px;line-height:1.2}.way.low .wsay{display:block;align-content:center}.way.low .wsay b{display:inline;font-size:19px;margin:0 .45em 0 0}.way.low .wsay span.om{display:inline}body #gtPickL .way.low .road.road b{font-size:27px}body #gtPickL .way.low .road.road small{font-size:12px}.way.low .wyc span{font-size:12px}}
@@ -15480,8 +15486,9 @@ const GLZ_ROOM={
   nap:{x:22,y:34,say:['I was resting my eyes.']},
   sparrow:{x:55,y:44,say:['She was here first.']}};
 const glzOn=id=>(GT.bench||[]).some(b=>b.id===id&&!b.sold);
-function glzRoom(){if(!glzMet())return'waits';GT.hue=GT.hue||{};const o=relRec();let seen=Array.isArray(o.rooms)?o.rooms.filter(k=>GLZ_ROOM[k]):[];const ok=Object.keys(GLZ_ROOM).filter(k=>!GLZ_ROOM[k].if||GLZ_ROOM[k].if());let L=ok.filter(k=>!seen.includes(k));if(!L.length){seen=seen.slice(-1);L=ok.filter(k=>!seen.includes(k))}
+function glzRoom(){if(window.GS_TEST)return'home';if(!glzMet())return'waits';GT.hue=GT.hue||{};const o=relRec();let seen=Array.isArray(o.rooms)?o.rooms.filter(k=>GLZ_ROOM[k]):[];const ok=Object.keys(GLZ_ROOM).filter(k=>!GLZ_ROOM[k].if||GLZ_ROOM[k].if());let L=ok.filter(k=>!seen.includes(k));if(!L.length){seen=seen.slice(-1);L=ok.filter(k=>!seen.includes(k))}
   L=L.flatMap(k=>Array(GLZ_ROOM[k].w||(GLZ_ROOM[k].if?3:1)).fill(k));const k=L[Math.random()*L.length|0]||'home';if(!GT.test){o.rooms=seen.concat(k);relSave(o)}return k}
+/* on the test page he's always at home, so the coded one gets seen */
 const glzRoomSrc=k=>`assets/glass/glazier/${k}.webp`;
 const glzRec=k=>{const o=relRec();return Array.isArray(o[k])?o[k]:[]};
 const glzMet=()=>!!relRec().met;
@@ -15555,7 +15562,7 @@ function glzOpen(then){
   glzShardUrl();$('#gtPickH').textContent='The Glazier';$('#gtPickTxt').hidden=true;P.classList.remove('crate');
   const box=glzEl('div','glzB'),pic=glzEl('div','gpic'),bub=glzEl('p','gsay'),bar=glzEl('div','gbar'),tot=glzEl('div','gtot'),purse=glzEl('span','purse'),paid=glzEl('small'),hues=glzEl('div','gheaps'),cards=glzEl('div','gcards'),wht=glzEl('button','gwht'),sq=glzEl('div','gsq'),go=glzEl('button','go','Back up');go.type='button';
   bub.setAttribute('aria-live','polite');pic.append(bub);tot.append(purse,paid);if(GT.paid)paid.textContent=GT.paid+' broken on that floor';bar.append(hues,tot);if(GT.room==='out'){box.classList.add('shut');box.append(pic,bar)}else box.append(pic,bar,cards,sq);L.replaceChildren(box,go);
-  const room=k=>{const R=GLZ_ROOM[k]||GLZ_ROOM.home;pic.dataset.room=k;pic.classList.toggle('l',!!R.l);pic.style.setProperty('--gx',R.x+'%');pic.style.setProperty('--gy',R.y+'%');pic.style.backgroundImage=`url(${glzRoomSrc(k)})`};room(GLZ_ROOM[GT.room]?GT.room:'home');
+  const room=k=>{const R=GLZ_ROOM[k]||GLZ_ROOM.home;/* 'home' is drawn in code and moves (workshop.js) */const own=k==='home';pic.classList.toggle('own',own);if(own){const b=(GT.bench||[]).find(b=>!b.sold)||(GT.bench||[])[0],sc=roomScene('glazier',{c:b&&PANES[b.id]?V2.C[PANES[b.id].c]:''},.3);pic.prepend(sc.cv);setTimeout(()=>sc.go(),0)}pic.dataset.room=k;pic.classList.toggle('l',!!R.l);pic.style.setProperty('--gx',R.x+'%');pic.style.setProperty('--gy',R.y+'%');pic.style.setProperty('--gi',`url(${glzRoomSrc(k)})`);pic.style.setProperty('--gm',raMask())};room(GLZ_ROOM[GT.room]?GT.room:'home');
   const talk=t=>{bub.hidden=!t;say=t;bub.textContent=t;bub.classList.remove('in');void bub.offsetWidth;bub.classList.add('in')},no=b=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('clink')};
   const buy=(id,name,cost,line)=>{glzSpend(cost);GT.panes[name]={id,st:'lit'};const now=!glzBought(id);(GT.cut||(GT.cut=[])).push({id,n:name,f:GT.floor,first:now});if(now&&!GT.test){const o=relRec();o.win=glzRec('win').concat(id);o.who=Object.assign({},o.who,{[id]:name});o.whoN=Object.assign({},o.whoN,{[id]:o.runs||1});relSave(o)}pnClink();sfx('assemble');sel=null;talk(line);paint(name)};
   const coins=()=>{purse.replaceChildren(glzEl('i'),glzEl('b','',String(Math.round(shown))));purse.setAttribute('aria-label',Math.round(shown)+' glass')};
@@ -15655,6 +15662,13 @@ function riteBreak(Q){const i=Q.R.length-1,c=Q.R.pop();V2R.key=null;roseShatter(
      box a slab with worn edges   cyl a column   ball   poly a flat shape   wall coursed blocks   floor flagstones running away from you   lan a pointed opening
      px one pixel   glow a pixel that is its own light   dark deepens what's there
    raLight(R,lamps) works out each lamp once. raShow(R,cv,power) mixes them (power: how strong each is this frame) in flat, dithered steps. Looks only: nothing here is in the sim */
+/* How a room ends. (31 Dec, Jarred: "Can you also bleed out the edges of the rooms? ... I'd love an uneven edge on ours", then "It should still be contained in black ... the contents of the frame should bleed out") The light gives out before the wall
+   does: courses of stone run on to different lengths, go dark, then break up into solid black, so it's a room you're peering into. Nothing shows behind it. raEdge says how far inside that edge each pixel is; raShow dims the last of it and thins it to
+   nothing on the same grid the shading uses. vis: how much of the picture's width can be seen (a phone crops it, and the edge has to come in with it) */
+const raEdge=(w,H,vis,floor,s=1,t0=0,h=H)=>{const D=new Float32Array(w*H),hw=Math.min(w,vis)/2,k=hw/192,tj=x=>v2h(x>>4,3,s)*7+v2h(x>>2,5,s)*2;floor-=t0;D.fill(-1);for(let y=0;y<h;y++){const r=y<floor?Math.floor(y/9):90+Math.floor((y-floor)/5),J=[0,1].map(q=>v2h(r,q+1,s)*17+v2h(r>>1,q+4,s)*8+v2h(y>>1,q+7,s)*2);
+    const c=(y<78?Math.pow((78-y)/78,2)*88*k:0)+(y>h-26?Math.pow((y-h+26)/26,1.8)*34*k:0);for(let x=0;x<w;x++){const u=x+.5-w/2,a=hw-2-c-J[u<0?0:1]-Math.abs(u),b=y-1-tj(x),d=(h-1-y)-v2h(x>>3,9,s)*3+5;D[(y+t0)*w+x]=Math.min(a,b*1.4,d*1.6)}}return D};
+/* the same edge for a picture that isn't one of ours (the Glazier's), as a mask to lay over it */
+let RA_MASK='';const raMask=()=>{if(RA_MASK)return RA_MASK;const w=200,h=112,D=raEdge(w,h,w,h-14,5),c=mk(w,h),g=c.getContext('2d'),im=g.createImageData(w,h);for(let i=0;i<w*h;i++){const x=i%w,y=i/w|0,q=Math.max(0,Math.min(1,D[i]/11));im.data[i*4+3]=q>(RABAY[(y&3)*4+(x&3)]+.5)/16?255:0}g.putImageData(im,0,0);return RA_MASK=`url(${c.toDataURL()})`};
 const RABAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 function raNew(w,h){const n=w*h,R={w,h,a:new Float32Array(n),x:new Float32Array(n),y:new Float32Array(n),id:new Uint16Array(n),e:new Float32Array(n*3),em:new Uint8Array(n),wet:new Float32Array(n),n:1},rn=(i,j,s=0)=>v2h(i|0,j|0,s);
   const put=(x,y,k,nx=0,ny=0)=>{x|=0;y|=0;if(x<0||y<0||x>=w||y>=h)return;const i=y*w+x;R.a[i]=k;R.x[i]=nx;R.y[i]=ny;R.id[i]=R.n;R.em[i]=0;R.wet[i]=0};R.put=put;
@@ -15675,6 +15689,15 @@ function raNew(w,h){const n=w*h,R={w,h,a:new Float32Array(n),x:new Float32Array(
   R.arch=(x,y,W,H,k,n=3,o={})=>{for(let s=0;s<n;s++){R.n++;const d=(n-s)*(o.d||3);R.lan(x-d,y-d*1.5,W+d*2,H+d*1.5,(X,Y,e,u)=>{const c=(o.vou&&Y%o.vou===0)?.45:1;put(X,Y,wear(X,Y,k*(1-.13*s))*c,e<1.5?Math.sign(u)*.8:-Math.sign(u)*.45,e<1.5?-.5:.2)},{rise:(W+d*2)*.95,open:1})}return R};
   R.px=(x,y,k,nx,ny)=>{put(x,y,k,nx,ny);return R};
   R.glow=(x,y,W,H,c)=>{const q=typeof c==='string'?v2rgb(c).map(v=>v/255):c;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const X=x+i|0,Y=y+j|0;if(X<0||Y<0||X>=w||Y>=h)continue;const I=Y*w+X;R.em[I]=1;R.e[I*3]=q[0];R.e[I*3+1]=q[1];R.e[I*3+2]=q[2];R.id[I]=R.n}return R};
+  /* something alive: any number of rounded pieces melted into one form and lit as one, so an arm is an arm and not a string of sausages (31 Dec, Jarred: "the arms look like a puppets arms").
+     c: [x,y,r, x,y,r, group, tag, lift]. Group 0 melts together. Other groups are fingers: each melts into group 0 but keeps a crease against its neighbours. k: a grey, or f(x,y,tag,along).
+     o.s how soft the joins are, o.only tags to paint (the rest still shape it), o.id paint as part of something already there; o.kin a new layer, but with no line where it leaves that one. Gives back its id */
+  R.flesh=(c,k,o={})=>{const s=o.s===undefined?6:o.s,keep=R.n,id=o.id||++R.n;let x0=w,y0=h,x1=0,y1=0;for(const p of c){const r=Math.max(p[2],p[5])+2;x0=Math.min(x0,p[0]-r,p[3]-r);x1=Math.max(x1,p[0]+r,p[3]+r);y0=Math.min(y0,p[1]-r,p[4]-r);y1=Math.max(y1,p[1]+r,p[4]+r)}x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(w-1,Math.ceil(x1));y1=Math.min(h-1,Math.ceil(y1));
+    const W=x1-x0+1,V=y1-y0+1,Z=new Float32Array(W*V),T=new Int16Array(W*V),U=new Float32Array(W*V),C=new Float32Array(W*V).fill(1),mx=(a,b,q)=>{const e=q>0?Math.max(q-Math.abs(a-b),0)/q:0;return Math.max(a,b)+e*e*q*.25};
+    for(let y=0;y<V;y++)for(let x=0;x<W;x++){const X=x+x0+.5,Y=y+y0+.5,G={};let bz=-1e9,bi=0,bt=0;c.forEach((p,i)=>{const dx=p[3]-p[0],dy=p[4]-p[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((X-p[0])*dx+(Y-p[1])*dy)/l)):0,r=p[2]+(p[5]-p[2])*t,D=Math.hypot(X-p[0]-dx*t,Y-p[1]-dy*t),z=(D<r?Math.sqrt(r*r-D*D):-(D-r)*1.6)+(D<r?(p[8]||0)*(1-D/r*D/r):0),g=p[6]||0;if(z>bz){bz=z;bi=i;bt=t}G[g]=G[g]===undefined?z:mx(G[g],z,g?1.5:s)});
+      let f=-1e9,f2=-1e9;for(const g in G)if(+g){if(G[g]>f){f2=f;f=G[g]}else if(G[g]>f2)f2=G[g]}const b=G[0]===undefined?-1e9:G[0],q=y*W+x;Z[q]=f>-1e8?b>-1e8?mx(b,f,2.2):f:b;if(f2>-.6&&f-f2<1.1&&f>b-1)C[q]=.42;T[q]=bi;U[q]=bt}
+    R.n=id;if(o.kin)(R.kin=R.kin||{})[id]=o.kin;for(let y=0;y<V;y++)for(let x=0;x<W;x++){const q=y*W+x;if(Z[q]<=0)continue;const tg=c[T[q]][7];if(o.only&&!o.only.includes(tg))continue;const at=(a,b)=>Math.max(-1,Z[Math.max(0,Math.min(V-1,b))*W+Math.max(0,Math.min(W-1,a))]),gx=(at(x-1,y)-at(x+1,y))*.5,gy=(at(x,y-1)-at(x,y+1))*.5,m=Math.sqrt(1+gx*gx+gy*gy),X=x+x0,Y=y+y0,kk=typeof k==='function'?k(X,Y,tg,U[q]):k;if(kk===null)continue;put(X,Y,kk*C[q]*(.93+.14*rn(X,Y,3)),gx/m*.96,gy/m*.96)}
+    R.n=Math.max(keep,id);return id};
   R.dark=(x,y,W,H,f)=>{for(let j=Math.max(0,y|0);j<Math.min(h,y+H);j++)for(let i=Math.max(0,x|0);i<Math.min(w,x+W);i++)R.a[j*w+i]*=typeof f==='function'?f(i-x,j-y):f;return R};
   R.chain=(x,y,H,k=.5)=>{R.n++;for(let j=0;j<H;j++){const q=j%5;if(q<3){put(x-1,y+j,k,-.6,0);put(x+1,y+j,k*.8,.6,0);if(q===0||q===2)put(x,y+j,k,0,-.4)}else put(x,y+j,k*.9)}return R};
   R.candle=(x,y,H,o={})=>{R.n++;for(let j=0;j<H;j++){put(x,y-j,.95,-.4,0);put(x+1,y-j,.8,.5,0)}if(rn(x,y)<.5)put(x-1,y-H+2,.9,-.7,0);R.flames=R.flames||[];R.flames.push([x,y-H,rn(x,y,2)*9]);return R};
@@ -15683,19 +15706,19 @@ function raNew(w,h){const n=w*h,R={w,h,a:new Float32Array(n),x:new Float32Array(
 /* lamps: {x,y,z how far out from the wall, r reach, c colour, i strength, air how much it lights the dust, sq squashes its reach} */
 function raLight(R,L){const{w,h}=R,n=w*h,out=[];
   // a dark line where one thing stands in front of another
-  const ed=new Float32Array(n).fill(1);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=R.id[i];if(!k)continue;if(x<w-1&&R.id[i+1]>k||x&&R.id[i-1]>k||y&&R.id[i-w]>k)ed[i]=.38;else if(y<h-1&&R.id[i+w]>k)ed[i]=.62}
+  const ed=new Float32Array(n).fill(1);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=R.id[i];if(!k)continue;const K=j=>R.id[j]>k&&!(R.kin&&R.kin[R.id[j]]===k);if(x<w-1&&K(i+1)||x&&K(i-1)||y&&K(i-w))ed[i]=.38;else if(y<h-1&&K(i+w))ed[i]=.62}
   for(const l of L){const F=new Float32Array(n);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!R.id[i])continue;const dx=l.x-x,dy=(l.y-y)*(l.sq||1),z=l.z||18,d=Math.sqrt(dx*dx+dy*dy+z*z),nx=R.x[i],ny=R.y[i],nz=Math.sqrt(Math.max(.05,1-nx*nx-ny*ny)),dot=(nx*dx+ny*dy+nz*z)/d,q=Math.sqrt(dx*dx+dy*dy)/l.r,f=l.i/(1+3*q*q)*Math.max(0,1-q*.55);if(f<=0)continue;F[i]=R.a[i]*Math.max(.05,dot)*f*ed[i]+(l.air||0)*f*f*.5}
     // wet stone: whatever stands above the floor's edge lies in it, upside down and broken up
     out.push({F,c:(typeof l.c==='string'?v2rgb(l.c).map(v=>v/255):l.c),l})}
   R.L=out;return R}
-function raShow(R,cv,power,extra){const{w,h}=R;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const g=cv.getContext('2d'),im=R.im||(R.im=g.createImageData(w,h)),d=im.data,L=R.L,m=L.length,P=L.map((l,i)=>(power&&power[i]!==undefined?power[i]:1)),N=15,wy=R.wetY||h;
+function raShow(R,cv,power,extra){const{w,h}=R;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const g=cv.getContext('2d'),im=R.im||(R.im=g.createImageData(w,h)),d=im.data,L=R.L,m=L.length,P=L.map((l,i)=>(power&&power[i]!==undefined?power[i]:1)),N=15,wy=R.wetY||h,E=R.edge;
   const at=(i,o)=>{let r=.012,q=.013,b=.017;for(let k=0;k<m;k++){const f=L[k].F[i]*P[k];if(!f)continue;const c=L[k].c;r+=f*c[0];q+=f*c[1];b+=f*c[2]}o[0]=r;o[1]=q;o[2]=b},o=[0,0,0],t=[0,0,0];
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,j=i*4;d[j+3]=255;if(!R.id[i]){d[j]=d[j+1]=d[j+2]=0;continue}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,j=i*4;d[j+3]=255;let sh=1;if(E){const q=E[i];if(q<=0||q<11&&q/11<=(RABAY[(y&3)*4+(x&3)]+.5)/16){d[j]=d[j+1]=d[j+2]=0;continue}if(q<34)sh=.16+.84*Math.max(0,(q-4)/30)}if(!R.id[i]){d[j]=d[j+1]=d[j+2]=0;continue}
     if(R.em[i]){o[0]=R.e[i*3];o[1]=R.e[i*3+1];o[2]=R.e[i*3+2]}else{at(i,o);const s=R.wet[i];if(s>0&&y>=wy){const sy=wy-1-((y-wy)*1.7|0)+((x>>1)+y&1),sx=x+Math.round(Math.sin(y*2.1+(R.t||0)*1.7)*(1+(y-wy)*.03));if(sy>0&&sx>=0&&sx<w){const q=sy*w+sx;if(R.em[q]){t[0]=R.e[q*3];t[1]=R.e[q*3+1];t[2]=R.e[q*3+2]}else at(q,t);const k=s*.6;o[0]+=t[0]*k;o[1]+=t[1]*k;o[2]+=t[2]*k}}}
-    const z=(RABAY[(y&3)*4+(x&3)]+.5)/16;for(let c=0;c<3;c++){const v=Math.pow(Math.max(0,Math.min(1,(o[c]*1.12-.02)/(1+o[c]*.2))),.74);d[j+c]=Math.min(255,Math.floor(v*N+z*.9)/N*255)}}
+    const z=(RABAY[(y&3)*4+(x&3)]+.5)/16;for(let c=0;c<3;c++){const v=sh*Math.pow(Math.max(0,Math.min(1,(o[c]*1.12-.02)/(1+o[c]*.2))),.74);d[j+c]=Math.min(255,Math.floor(v*N+z*.9)/N*255)}}
   g.putImageData(im,0,0);if(extra)extra(g);
   // flames last: three flat colours, leaning
-  for(const[x,y,s]of R.flames||[]){const T=(R.t||0)*9+s,u=Math.sin(T)+Math.sin(T*1.7+s)*.6,H=u>.4?5:4,l=u>.9?1:u<-.9?-1:0,F=(c,X,Y,W,Q)=>{g.fillStyle=c;g.fillRect(X,Y,W,Q)};F('#ff8a1e',x,y-3,2,3);F('#ffd27a',x,y-H+1,2,H-2);F('#fff6dc',x+(u>0?1:0),y-2,1,2);F('#ff8a1e',x+(l>0?1:0),y-H,1,1)}return cv}
+  for(const[x,y,s]of R.flames||[]){if(E&&(E[y*w+x]||0)<14)continue;const T=(R.t||0)*9+s,u=Math.sin(T)+Math.sin(T*1.7+s)*.6,H=u>.4?5:4,l=u>.9?1:u<-.9?-1:0,F=(c,X,Y,W,Q)=>{g.fillStyle=c;g.fillRect(X,Y,W,Q)};F('#ff8a1e',x,y-3,2,3);F('#ffd27a',x,y-H+1,2,H-2);F('#fff6dc',x+(u>0?1:0),y-2,1,2);F('#ff8a1e',x+(l>0?1:0),y-H,1,1)}return cv}
 /* somebody seen from behind, the same figure that stands under the Great Window, for size */
 function raTrooper(R,x,fy,z=1,o={}){const M=['....kkkk.....','...kkkkkk....','...kkkkkk....','...kkkkkk....','....kkkk.....','..kkkkkkkk...','.kkkdddkkkk..','.kkkdddkkkk..','.kkkdddkkkkg.','.kkkdddkkkkg.','.kkkkkkkkkkg.','.kkkkkkkkkkg.','..kkkkkkkk.g.','..kkkkkkkk.gg','..kkkkkkkk..g','..kkkkkkkk..g','.kkkkkkkkkk.g','.kkkkkkkkkk..','.kkkkkkkkkk..','.kkkkkkkkkkk.','...kkk.kkk...','...kkk.kkk...','..kkkk.kkkk..'];
   const K=['....kkkk.....','...kkkkkk....','...kkkkkk....','....kkkk.....','..kkkkkkkk...','.kkkdddkkkk..','.kkkdddkkkk..','.kkkdddkkkk..','.kkkkkkkkkk..','.kkkkkkkkkkk.','.kkkkkkkkkkk.','.kkkkkkkkkkkk','kkkkkkkkkkkkk','kkkkkkkkkkkkk'],P=o.kneel?K:M;R.n++;
@@ -15712,7 +15735,7 @@ function raChamber(R,o={}){const cx=RAW/2;// a vaulted cell cut out of the dark:
   for(const s of[-1,1]){const x=cx+s*(o.pier||104);R.cyl(x-9,20,18,RAF-20,.6,{fl:3});R.box(x-12,RAF-10,24,10,.62);R.box(x-14,RAF-4,28,5,.68);R.box(x-12,44,24,5,.66);R.box(x-14,40,28,4,.72)}
   R.n++;for(let r=0;r<3;r++)for(let t=0;t<=1;t+=.004){for(const s of[-1,1]){const x=cx+s*((o.pier||104)*(1-t)+(r-1)*4),y=40-Math.sin(t*Math.PI/2)*36+(r===1?-1:1);for(let q=0;q<3;q++)R.put(x+q-1,y,.58-.12*r,s*(q-1)*.6,.4)}}
   // the cell's own edge: everything outside it is black
-  for(let y=0;y<RAH;y++)for(let x=0;x<RAW;x++){const u=Math.abs(x+.5-cx),lim=y<70?186-Math.pow((70-y)/70,2.1)*96:186,j=(v2h(x>>2,y>>2,31)-.5)*5;const i=y*RAW+x;if(u>lim+j){R.id[i]=0;R.em[i]=0}else if(u>lim-26)R.a[i]*=Math.max(.05,(lim-u)/26)}
+  for(let y=0;y<RAH;y++)for(let x=0;x<RAW;x++){const u=Math.abs(x+.5-cx),lim=y<70?186-Math.pow((70-y)/70,2.1)*96:186,j=(v2h(x>>2,y>>2,31)-.5)*5;const i=y*RAW+x;if(u>lim+j){R.id[i]=0;R.em[i]=0}else if(u>lim-26)R.a[i]*=Math.max(.3,(lim-u)/26)}
   return R}
 const RA_ROOM={
   altar(st){const R=raNew(RAW,RAH),cx=RAW/2,G='#ff2a38';raChamber(R,{s:3,wet:.9});
@@ -15913,9 +15936,13 @@ function roomFork(then){$('#gtPick').classList.remove('rm');const owed=glzMet()?
   L_.append(door('glz','The Glazier',short?'You haven\u2019t broken enough glass to buy anything':`Spend the ${GT.glass} glass you broke on Panes`,'#ffc64a'),door(k,R.n,roomTxt(R.sub),R.glow));$('#gtPickL').replaceChildren(L_);P.hidden=false;flowScreen(1);flowBuild();if(!coarse)L_.firstChild.focus({preventScroll:true})}
 
 /* ---- the chamber ---- drawn and lit in roomart.js (28 Dec). Rebuilt only when something in it changes; the lamps move about nine times a second */
-function roomScene(k,st){const wrap=glzEl('div','rpic'),cv=document.createElement('canvas'),say=glzEl('p','gsay');cv.width=RAW;cv.height=RAH;say.setAttribute('aria-live','polite');wrap.append(cv,say);
-  let raf=0,last=0,R=null;const make=()=>{R=RA_ROOM[k](st);raLight(R,R.S)},show=t=>{R.t=t;raShow(R,cv,R.fl(t));R.live(cv.getContext('2d'),t)},loop=now=>{if(!wrap.isConnected){cancelAnimationFrame(raf);return}if(now-last>110){last=now;show(now/1000)}raf=requestAnimationFrame(loop)};
-  const talk=t=>{say.hidden=!t;say.textContent=t;say.classList.remove('in');void say.offsetWidth;say.classList.add('in')};return{el:wrap,talk,draw:()=>{make();show(performance.now()/1000)},go:()=>{make();show(0);if(!reduce)raf=requestAnimationFrame(loop)}}}
+function roomScene(k,st,top=0){const wrap=glzEl('div','rpic'),cv=document.createElement('canvas'),say=glzEl('p','gsay');cv.width=RAW;cv.height=RAH;say.setAttribute('aria-live','polite');wrap.append(cv,say);
+  let raf=0,last=0,A=[],job=0,vis=RAW,E=null;
+  // a room can have a few frames (R.frames, and R.frame(t) says which). The first is drawn at once and the rest behind it, one at a time, so opening the door never waits for them
+  const build=i=>{const R=(A[i]=RA_ROOM[k](Object.assign({},st,{fr:i})));raLight(R,R.S);R.edge=E;return R},make=()=>{clearTimeout(job);A=[];const n=build(0).frames||1;let i=1;const more=()=>{if(i>=n||!cv.isConnected&&i>1)return;build(i++);job=setTimeout(more,30)};if(n>1&&!reduce)job=setTimeout(more,160)},
+    fit=()=>{const w=cv.clientWidth,h=cv.clientHeight,v=w&&h?Math.round(RAH*w/h):RAW;if(E&&Math.abs(v-vis)<3)return;vis=v;/* wider than the picture: it's the top and bottom that are cropped, more off the bottom if top says so */const H=v>RAW&&top?Math.round(RAH*RAW/v):RAH;E=raEdge(RAW,RAH,Math.min(RAW,vis),RAF,7,Math.round((RAH-H)*top),H);for(const R of A)if(R)R.edge=E},
+    show=t=>{fit();const R=A[A[0].frame&&!reduce?A[0].frame(t):0]||A[0];R.t=t;raShow(R,cv,R.fl(t));R.live(cv.getContext('2d'),t)},loop=now=>{if(!cv.isConnected){cancelAnimationFrame(raf);return}if(now-last>110){last=now;show(now/1000)}raf=requestAnimationFrame(loop)};
+  const talk=t=>{say.hidden=!t;say.textContent=t;say.classList.remove('in');void say.offsetWidth;say.classList.add('in')};return{el:wrap,cv,talk,draw:()=>{make();show(performance.now()/1000)},go:()=>{make();show(0);if(!reduce)raf=requestAnimationFrame(loop)}}}
 
 /* ---- inside ---- */
 function roomOpen(k,then,who){glzShardUrl();const P=$('#gtPick'),L=$('#gtPickL'),st={},sc=roomScene(k,st),box=glzEl('div','rmB'),go=glzEl('button','go','Back up');go.type='button';
@@ -16098,61 +16125,198 @@ function oddMask(t){if(!GT||GT.mask!==t.name||t.team!==GT.me||t.down>0||t.rope||
 /* ---- pictures ---- three rooms, each with somebody far too big for it */
 RA_ROOM.odd=st=>ODD_ART[st.who](st);
 const ODD_ART={
-  priest(st){const R=raNew(RAW,RAH),cx=RAW/2,G='#ffb43a';raChamber(R,{s:13,wet:.6,bays:[[40,48,30],[296,48,30]],pier:132});
+  priest(st){const R=raNew(RAW,RAH),cx=RAW/2,G='#ffb43a',fr=st.fr||0,wy=[0,-1,-2,-1][fr],wx=[0,1,1,0][fr];raChamber(R,{s:13,wet:.6,bays:[[40,48,30],[296,48,30]],pier:132});
     // rows of pews in front of him, and everybody still in them
     R.arch(cx-44,8,88,RAF-8,.55,3,{vou:8,d:4});R.n++;R.lan(cx-44,8,88,RAF-8,(X,Y,e,u)=>R.put(X,Y,.1+.05*v2h(X>>3,Y>>2,5),-Math.sign(u)*(e<5?.7:.1),0),{rise:84,open:1});
     // him: a tall cope standing by itself, a mitre, a veil with nothing pushing it out, and one hand more than there should be
-    R.poly([[cx-15,48],[cx+15,48],[cx+34,78],[cx+40,RAF+6],[cx-40,RAF+6],[cx-34,78]],.6,0,0,{rnd:.85,fold:.5});R.poly([[cx-7,52],[cx+7,52],[cx+11,RAF+6],[cx-11,RAF+6]],.85,0,0,{rnd:.4});R.n++;for(let y=58;y<RAF;y+=11){R.box(cx-2,y,4,8,.35,{b:0});R.box(cx-5,y+2,10,3,.35,{b:0})}
+    // robe and sleeves are one cloth, hung from the neck, so nothing in it says there are arms
+    {const E=[[13,47],[22,56],[34,70],[45,84],[51,92],[52,106],[47,122],[42,112],[37,104],[36,118],[41,RAF+6]];R.poly(E.map(([x,y])=>[cx+x,y]).concat(E.slice().reverse().map(([x,y])=>[cx-x,y])),.56,0,0,{rnd:.8});
+      for(let y=44;y<RAF+6;y++)for(let x=cx-54;x<=cx+54;x++){const i=y*RAW+x;if(R.id[i]!==R.n)continue;const u=x-cx,au=Math.abs(u),q=au*(1-.42*Math.min(1,Math.max(0,(y-50)/90)))*.62+Math.sin(y*.045+au*.05)*1.1,f=Math.sin(q);R.a[i]*=.78+.34*f;R.x[i]=Math.max(-.9,Math.min(.9,R.x[i]*.7+Math.cos(q)*.45*Math.sign(u||1)));R.y[i]=au>30&&y<96?-.25:0}}const CP=R.n;R.poly([[cx-7,52],[cx+7,52],[cx+11,RAF+6],[cx-11,RAF+6]],.85,0,0,{rnd:.4});R.n++;for(let y=58;y<RAF;y+=11){R.box(cx-2,y,4,8,.35,{b:0});R.box(cx-5,y+2,10,3,.35,{b:0})}
     R.poly([[cx,8],[cx+13,26],[cx+12,38],[cx-12,38],[cx-13,26]],.75,0,-.2,{rnd:.7});R.box(cx-12,34,25,5,.95,{b:1});R.box(cx-1,14,3,20,.95,{b:0});
     R.poly([[cx-11,39],[cx+11,39],[cx+12,60],[cx+5,65],[cx-5,65],[cx-12,60]],.9,0,.1,{rnd:.5,fold:1.3});if(!st.mean){R.n++;R.dark(cx-6,47,4,2,.55);R.dark(cx+3,47,4,2,.55)}else{R.n++;R.glow(cx-6,47,3,2,'#ff4a30');R.glow(cx+4,47,3,2,'#ff4a30')}
-    const hand=(x,y,s)=>{R.n++;for(let f=0;f<5;f++){const a=-1.1+f*.5;for(let i=0;i<9-Math.abs(f-2);i++)R.put(x+Math.sin(a)*i*.8*s,y-Math.cos(a)*i,.85,s*.4,-.3)}R.ball(x,y+2,4,4,.8)};
-    for(const s of[-1,1])R.poly([[cx+s*18,70],[cx+s*30,66],[cx+s*52,82],[cx+s*50,96],[cx+s*30,92]],.6,s*.3,-.1,{rnd:.6,fold:.6});hand(cx-54,80,-1);hand(cx+54,80,1);R.poly([[cx+26,96],[cx+36,92],[cx+47,112],[cx+40,120]],.55,.3,0,{rnd:.6});hand(cx+46,113,1);
+    // hands. Two raised over you, and one more than there should be, a long way out from the rest of him, with the candle in it
+    const hand=(x,y,s,o=0)=>{const c=[[x-s*5,y+15,4,x,y+3,4.4,0,'h'],[x,y+3,5.2,x+s*1,y-1,5,0,'h'],[x-s*4,y+1,2.1,x-s*8.5,y-5-o,1.6,5,'h'],[x-s*8.5,y-5-o,1.6,x-s*9,y-9-o,1.2,5,'h']];for(let f=0;f<4;f++){const a=-.32+f*.27,l=[11,13.5,13,10][f]-o;c.push([x+s*(f*2.5-3.4),y-2,2,x+s*(f*2.5-3.4+Math.sin(a)*l*.55),y-3-l*.55,1.7,f+1,'h'],[x+s*(f*2.5-3.4+Math.sin(a)*l*.55),y-3-l*.55,1.7,x+s*(f*2.5-3.4+Math.sin(a)*l*.95),y-3-l,1.2,f+1,'h'])}R.flesh(c,.86,{s:4})};
+    hand(cx-55,79,-1,fr===2?1:0);hand(cx+55,79,1,fr===2?1:0);
+    const X3=cx+82+wx,Y3=100+wy;R.flesh([[cx+30,106,6,cx+56,120,4.6,0,'s'],[cx+56,120,4.6,X3-9,Y3+10,3.6,0,'s'],[X3-9,Y3+10,3,X3-3,Y3+4,2.8,0,'h'],[X3-3,Y3+4,3.4,X3-1,Y3+2,3.6,0,'h'],[X3-2,Y3,1.9,X3+3,Y3-1,1.5,1,'h'],[X3-2,Y3+3,1.9,X3+3.4,Y3+2,1.5,2,'h'],[X3-1,Y3+6,1.8,X3+3,Y3+5,1.4,3,'h']],(x,y,t)=>t==='h'?.88:.5*(1+.16*Math.sin(x*.5+y*.4)),{s:5,kin:CP});
     // the candle, in the third
-    if(!GT||GT.knell!=='candle'){R.box(cx+45,96,3,9,.95,{b:0});R.candle(cx+45,97,9)}
+    if(!GT||GT.knell!=='candle'){R.box(X3,Y3-7,3,8,.95,{b:0});R.candle(X3,Y3-6,9)}
     // the plate on its stand, with what people have left
     R.box(cx-82,RAF-22,3,26,.5,{b:1});R.box(cx-88,RAF+3,15,4,.55,{b:1});R.ball(cx-80,RAF-23,14,4,.75);R.n++;if(!st.mean)for(let i=0;i<9;i++){const c=[V2.C.ruby,V2.C.cobalt,V2.C.amber,V2.C.viridian,V2.C.cyan][i%5],x=cx-90+i*2.4|0;for(let j=0;j<3+i%3;j++)R.glow(x+(j>>1),RAF-26-j,2,1,j?c:ftMix(c,'#000000',.4))}
-    for(let r=0;r<2;r++){const y=RAF+10+r*13,w=150+r*36;for(const s of[-1,1]){R.box(cx+s*(w*.5+14)-w*.28,y,w*.56|0,7,.38+r*.05,{b:1});for(let i=0;i<4+r;i++){const x=cx+s*(w*.5+14)-w*.24+i*17+(r?6:0);if(v2h(i,r,s+4)>.25){R.ball(x+4,y-6,3.4,4,.16);R.poly([[x-1,y],[x,y-3],[x+8,y-3],[x+9,y]],.13,0,0)}}}}
+    // the congregation. Every seat's taken but one
+    for(const s of[-1,1])for(let r=0;r<2;r++){const y=RAF+8+r*14,x0=s<0?cx-168+r*4:cx+34+r*14,w=134-r*18,n=6-r;for(let i=0;i<n;i++){const x=x0+9+i*((w-16)/(n-1)),q=v2h(i,r,s+4);if(r===1&&s>0&&i===0)continue;R.flesh([[x-4,y+3,5.4,x+4,y+3,5.4,0],[x+(q-.5)*3,y-6.5,4,x+(q-.5)*3,y-5.4,3.8,0]],.3,{s:2})}
+      R.box(x0,y,w,11,.4+r*.07,{b:1});R.box(x0-3,y-3,5,15,.55+r*.05,{b:1});R.box(x0+w-2,y-3,5,15,.55+r*.05,{b:1});for(let x=x0+12;x<x0+w-10;x+=22){R.n++;for(const[a,b]of[[0,-2],[0,2],[-2,0],[2,0],[0,0]])for(let k=0;k<2;k++)R.put(x+a+k,y+5+b,.12)}}
     for(const[d,h,b]of[[-118,14,4],[-112,9,6],[-124,7,7],[116,17,4],[122,10,6],[110,6,7]])R.candle(cx+d,RAF+b,h);
-    raTrooper(R,cx,RAH-1,2);
-    R.S=[{x:cx+47,y:86,z:20,r:90,c:[1,.74,.36],i:GT&&GT.knell==='candle'?.1:1.35,air:.07},{x:cx-117,y:120,z:20,r:84,c:[1,.8,.5],i:1.05,air:.04},{x:cx+116,y:118,z:20,r:84,c:[1,.8,.5],i:1.05,air:.04},{x:cx,y:-30,z:50,r:190,c:[.78,.86,1],i:1.25,sq:.8},{x:cx-6,y:60,z:30,r:60,c:st.mean?[1,.25,.15]:[1,.86,.66],i:.45}];
-    R.fl=t=>{const f=n=>1+.09*Math.sin(t*8.3+n)+.07*Math.sin(t*12.9+n*2);return[f(0),f(2),f(5),1,1]};R.live=()=>{};return R},
-  mask(st){const R=raNew(RAW,RAH),cx=RAW/2;raChamber(R,{s:17,wet:.3,bays:[],pier:154});
-    // a wall of the same face, on hooks. One hook's always empty
-    const face=(x,y,z,k,o={})=>{R.n++;for(let j=0;j<20*z;j++)for(let i=-8*z;i<=8*z;i++){const v=j/(20*z),hw=(v<.55?1-Math.pow(1-v/.55,2.4)*.35:1-Math.pow((v-.55)/.45,1.7)*.8)*7*z;if(Math.abs(i)>hw)continue;const u=i/hw,ex=Math.abs(Math.abs(i)-3*z)<1.7*z&&Math.abs(j-(9+Math.abs(i)*.22)*z)<1.5*z;R.put(x+i,y+j,ex?.03:k*(Math.abs(i)<1&&j>8*z&&j<14*z?1.12:1),u*.85,v<.3?-.4:v>.75?.45:0)}if(o.crack){R.n++;for(let j=0;j<18*z;j++)R.put(x+Math.round(Math.sin(j*.9)*1.5+j*.15),y+j,.05)}};
-    let q=0;for(let r=0;r<4;r++)for(let c=0;c<13;c++){const x=cx-150+c*25+(r%2?12:0),y=12+r*28;if(Math.abs(x-cx)<46&&r>0||x<cx-158||x>cx+158)continue;R.box(x-1,y-4,2,4,.7,{b:0});q++;if(q===9||st.mean&&(q===21||q===22))continue;face(x,y,1,.62+.2*v2h(c,r,3))}
-    // the bench, and him folded up behind it. His own face is a plank with two holes in it
-    const by=RAF-16;R.poly([[cx-16,58],[cx+16,58],[cx+44,84],[cx+50,by],[cx-50,by],[cx-44,84]],.34,0,0,{rnd:.85,fold:.4});R.poly([[cx-9,44],[cx+9,44],[cx+12,64],[cx-12,64]],.3,0,0,{rnd:.8});
-    R.box(cx-13,24,26,34,.5,{b:2});R.n++;for(let j=26;j<56;j++)if((j*7)%11<2)for(let i=-11;i<12;i++)R.put(cx+i,j,.32+.12*v2h(i>>2,j,2));R.box(cx-8,35,5,5,.02,{b:0});R.box(cx+4,35,5,5,.02,{b:0});R.n++;R.glow(cx-6,37,1,1,'#ffe9c0');R.glow(cx+6,37,1,1,'#ffe9c0');for(const[a,b]of[[-11,26],[10,26],[-11,54],[10,54]])R.put(cx+a,b,.95);
-    for(const s of[-1,1]){R.poly([[cx+s*36,78],[cx+s*48,82],[cx+s*66,108],[cx+s*58,114]],.36,s*.3,0,{rnd:.7});R.poly([[cx+s*58,106],[cx+s*66,110],[cx+s*34,by-2],[cx+s*28,by-6]],.4,-s*.2,-.2,{rnd:.7})}
-    R.box(cx-92,by,184,8,.62,{b:2});for(const x of[cx-86,cx+76])R.box(x,by+8,10,RAF-by+4,.5,{b:2});R.dark(cx-90,by+8,180,3,.5);
-    // the one he's on: yours, by the look of it, with the gauge still in his fingers
-    face(cx,by-22,1.05,.95,{crack:st.mean});for(const s of[-1,1]){R.n++;for(let f=0;f<4;f++)for(let i=0;i<8;i++)R.put(cx+s*(24-i),by-7+f*2+(i>4?1:0),.55,-s*.4,-.4)}
-    for(const[a,w,h]of[[-80,14,5],[-62,9,8],[50,16,4],[70,8,9]])R.box(cx+a,by-h,w,h,.55,{b:1});for(let i=0;i<5;i++)R.box(cx+50+i*4,by-13-i%2*2,1,10,.8,{b:0});
-    if(st.mean){R.n++;for(let i=0;i<26;i++){const x=cx-60+v2h(i,1)*120,y=RAF+9+v2h(i,2)*22;for(let j=0;j<2+v2h(i,3)*3;j++)R.put(x+j,y+(j%2),.85,.3,-.6)}}
-    R.candle(cx-46,by-1,10);R.candle(cx-41,by-1,6);raTrooper(R,cx-34,RAH-3,2);
-    R.S=[{x:cx-44,y:by-14,z:20,r:104,c:[1,.86,.64],i:1.5,air:.05},{x:cx+6,y:30,z:26,r:70,c:[.86,.9,1],i:.65},{x:cx,y:-40,z:60,r:220,c:[.82,.88,1],i:1.1,sq:.75},{x:cx+110,y:80,z:40,r:90,c:[.82,.88,1],i:.4}];
-    R.fl=t=>{const f=1+.09*Math.sin(t*8.3)+.08*Math.sin(t*12.9);return[f,1,1,1]};R.live=(g,t)=>{if((t%5.5)<.16&&!st.mean){g.fillStyle='#2a2620';g.fillRect(cx-7,37,3,1);g.fillRect(cx+5,37,3,1)}};return R},
-  lend(st){const R=raNew(RAW,RAH),cx=RAW/2,G='#9fe0c8';raChamber(R,{s:19,wet:1,bays:[[52,44,40],[288,44,40]],pier:116});
-    // a corridor that isn't tall enough for him: bent double under the vault, with his arms hanging most of the way to the floor
-    R.arch(cx-52,26,104,RAF-26,.5,3,{vou:8,d:4});R.n++;R.lan(cx-52,26,104,RAF-26,(X,Y,e,u)=>R.put(X,Y,.07+.04*v2h(X>>3,Y>>3,5),-Math.sign(u)*(e<5?.6:.1),0),{rise:92,open:1});
-    const L=(a,b,w0,c,d,w1,k)=>{const n=Math.max(Math.abs(c-a),Math.abs(d-b))|0,l=Math.hypot(c-a,d-b)||1,px=-(d-b)/l,py=(c-a)/l;R.n++;for(let i=0;i<=n;i++){const u=i/n,w=w0+(w1-w0)*u,x=a+(c-a)*u,y=b+(d-b)*u;for(let q=-w;q<=w;q+=.5)R.put(x+px*q,y+py*q,k,px*q/w*.9,py*q/w*.9)}};
-    // legs, coat, the long bent back, and a neck that goes on a bit
-    L(cx+4,104,4,cx+2,122,3.4,.3);L(cx+2,122,3.4,cx+6,RAF+7,3,.3);L(cx+20,104,4,cx+24,122,3.4,.26);L(cx+24,122,3.4,cx+20,RAF+7,3,.26);R.box(cx,RAF+6,15,4,.35,{b:1});R.box(cx+15,RAF+6,14,4,.32,{b:1});
-    R.poly([[cx+2,44],[cx+26,46],[cx+36,66],[cx+36,112],[cx+28,118],[cx+22,110],[cx+14,119],[cx+6,110],[cx-4,117],[cx-6,78],[cx-8,58]],.42,0,0,{rnd:.85,fold:.35});R.box(cx+3,72,2,34,.18,{b:0});for(let i=0;i<4;i++)R.ball(cx,74+i*9,1.4,1.4,.85);
-    L(cx+4,48,5,cx-14,44,4,.62);L(cx-14,44,4,cx-24,52,4,.66);
-    // the head: long, bald, and pleased to see you
-    R.poly([[cx-33,46],[cx-22,44],[cx-16,54],[cx-18,72],[cx-24,82],[cx-31,82],[cx-37,72],[cx-38,56]],.78,0,0,{rnd:.85});R.n++;for(const[a,b]of[[-33,60],[-25,60]]){for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(i*i+j*j<6)R.put(cx+a+i,b+j,.06);R.glow(cx+a,b,1,1,'#eafff6')}R.box(cx-30,63,3,7,.9,{b:1});R.n++;for(let i=-7;i<=7;i++){const y=74-Math.round(i*i*.055);R.put(cx-28+i,y,.05);R.put(cx-28+i,y+1,i%2?.95:.3);R.put(cx-28+i,y+2,.05)}R.poly([[cx-40,45],[cx-13,41],[cx-12,45],[cx-40,49]],.25,0,-.6);R.poly([[cx-33,46],[cx-31,26],[cx-19,24],[cx-18,43]],.27,0,0,{rnd:.8});
-    // arms like a gibbon's. One hand's out. The other's in a pocket that isn't his
-    L(cx-3,56,4.4,cx-30,92,3.4,.42);L(cx-30,92,3.4,cx-52,112,2.8,.44);R.n++;for(let f=0;f<5;f++){const a=.6+f*.36;for(let i=0;i<13-Math.abs(f-2)*1.5;i++)R.put(cx-54-Math.cos(a-1)*i,113-Math.sin(1.6-a)*i*.55+f*.8,.8,-.3,-.5)}R.ball(cx-53,113,4,3,.75);
-    L(cx+30,58,4.4,cx+50,90,3.4,.38);L(cx+50,90,3.4,cx+34,104,2.8,.4);
-    if(st.done&&!st.mean){R.n++;for(let i=0;i<9;i++){const c=[V2.C.cyan,V2.C.ruby,V2.C.amber,V2.C.cobalt,V2.C.viridian][i%5];for(let j=0;j<4+i%3;j++)R.glow(cx-64+i*2+(j>>1),110-j,2,1,c)}}
-    // everything he's ever borrowed, behind him
-    for(const[x,y,w,h]of[[60,118,20,22],[82,124,26,16],[70,104,16,14],[-92,120,22,20],[-74,126,16,14]]){R.box(cx+x,y,w,h,.42,{b:2});R.box(cx+x+2,y+h/3|0,w-4,2,.6,{b:0})}R.cyl(cx+96,92,5,34,.5,{});R.ball(cx+98,90,8,7,.6);R.poly([[cx-90,120],[cx-86,100],[cx-80,100],[cx-76,120]],.55,0,0,{rnd:.8});for(let i=0;i<6;i++)R.skull(cx+66+i*8,RAF+12+i%2*4,.5,1);
-    for(let i=0;i<10;i++){const c=[V2.C.cyan,V2.C.violet,V2.C.amber,V2.C.magenta][i%4],x=cx+62+v2h(i,1)*40|0,y=118-v2h(i,2)*10|0;R.n++;R.glow(x,y,1,2,c)}
-    R.candle(cx-78,120,7);raTrooper(R,cx-84,RAH-3,2);
-    R.S=[{x:cx-52,y:98,z:24,r:112,c:[.62,.95,.82],i:1.35,air:.06},{x:cx-77,y:106,z:18,r:70,c:[1,.84,.6],i:.95,air:.03},{x:cx+84,y:108,z:20,r:66,c:[.62,.9,1],i:.75},{x:cx-20,y:-40,z:60,r:200,c:[.8,.88,1],i:1.15,sq:.8}];
-    R.fl=t=>{const f=1+.08*Math.sin(t*8.3)+.07*Math.sin(t*12.9);return[.93+.07*Math.sin(t*1.1),f,1,1]};R.live=()=>{};return R}};
+    raTrooper(R,cx+4,RAH-2,2);
+    R.S=[{x:X3+1,y:Y3-17,z:20,r:100,c:[1,.74,.36],i:GT&&GT.knell==='candle'?.1:1.35,air:.07},{x:cx-117,y:120,z:20,r:84,c:[1,.8,.5],i:1.05,air:.04},{x:cx+116,y:118,z:20,r:84,c:[1,.8,.5],i:1.05,air:.04},{x:cx,y:-30,z:50,r:190,c:[.78,.86,1],i:1.25,sq:.8},{x:cx-6,y:60,z:30,r:60,c:st.mean?[1,.25,.15]:[1,.86,.66],i:.45}];
+    R.fl=t=>{const f=n=>1+.09*Math.sin(t*8.3+n)+.07*Math.sin(t*12.9+n*2);return[f(0),f(2),f(5),1,1]};R.frames=4;R.frame=t=>[0,1,2,3][(t*.9|0)%4];R.live=()=>{};return R},
+  /* the Maskmaker (redrawn 31 Dec from ChatGPT's study: the desk lamp, the shoulders, the apron, the mask in his hands, one hook empty). He's still square on to you, because his staring is the
+     point: his hands get on with your face by themselves, and he never looks down. Five frames: 0 stopped, 1 to 3 carving, 4 his head a little on one side. The stool's for you */
+  mask(st){const R=raNew(RAW,RAH),cx=RAW/2,by=RAF-15,fr=st.fr||0,[ox,oy]=[[0,0],[1,-1],[3,1],[2,3],[0,0]][fr],T=fr===4?-.13:0;raChamber(R,{s:17,wet:.75,bays:[],pier:154});
+    const face=(x,y,z,k,o={})=>{R.n++;for(let j=0;j<20*z;j++)for(let i=-8*z;i<=8*z;i++){const v=j/(20*z),hw=(v<.55?1-Math.pow(1-v/.55,2.4)*.35:1-Math.pow((v-.55)/.45,1.7)*.8)*7*z;if(Math.abs(i)>hw)continue;const u=i/hw,ex=Math.abs(Math.abs(i)-3*z)<1.7*z&&Math.abs(j-(9+Math.abs(i)*.22)*z)<1.5*z;R.put(x+i+(o.lean||0)*(j-10*z),y+j,ex?.03:k*(Math.abs(i)<1&&j>8*z&&j<14*z?1.12:1),u*.85,v<.3?-.4:v>.75?.45:0)}if(o.crack){R.n++;for(let j=0;j<18*z;j++)R.put(x+Math.round(Math.sin(j*.9)*1.5+j*.15),y+j,.05)}};
+    // a limb: round at both ends, thicker at one if it likes
+    const L=(a,b,w0,c,d,w1,k,o={})=>{const W=Math.max(w0,w1),dx=c-a,dy=d-b,l2=dx*dx+dy*dy||1,l=Math.sqrt(l2);if(!o.same)R.n++;for(let y=Math.floor(Math.min(b,d)-W);y<=Math.max(b,d)+W;y++)for(let x=Math.floor(Math.min(a,c)-W);x<=Math.max(a,c)+W;x++){const t=((x+.5-a)*dx+(y+.5-b)*dy)/l2,u=Math.max(0,Math.min(1,t)),w=w0+(w1-w0)*u,X=x+.5-a-dx*u,Y=y+.5-b-dy*u,D=Math.hypot(X,Y);if(D>w)continue;
+      const f=o.roll?((t*l+Math.sqrt(Math.max(0,1-D*D/(w*w)))*3)/o.roll%1+1)%1<.2?.45:1:1;R.put(x,y,k*f*(.92+.16*v2h(x,y,3)),X/w*.9,Y/w*.9)}};
+    // a big round-headed recess, boarded and dark, with shelves across it
+    const ew=124,top=u=>3+42*(1-Math.sqrt(Math.max(0,1-u*u/(ew*ew))));for(const[g,k]of[[11,.62],[6,.5]]){R.n++;for(let y=0;y<RAF;y++)for(let x=cx-ew-g;x<cx+ew+g;x++){const u=(x-cx)*ew/(ew+g);if(y>top(u)-g*.8)R.put(x,y,k*((y+(Math.abs(x-cx)>>1))%13<1?.4:1)*(.9+.2*v2h(x>>1,y>>1,6)),Math.sign(x-cx)*-.5,y<40?.4:0)}}
+    R.n++;for(let y=0;y<RAF;y++)for(let x=cx-ew;x<cx+ew;x++)if(y>top(x-cx))R.put(x,y,.1*(x%11<1?.4:1)*(.8+.4*v2h(x/11|0,1,2)),0,0);
+    const SH=[23,50,77,104];for(const y of SH){R.box(cx-ew+3,y,ew*2-6,3,.46,{b:1});for(let x=cx-ew+12;x<cx+ew;x+=52)R.box(x,y+3,2,3,.4,{b:0})}
+    // a wall of the same face. One hook's always empty
+    let q=0;SH.slice(0,3).forEach((y,r)=>{for(let c=0;c<12;c++){const x=cx-110+c*20;q++;if(Math.abs(x-cx)<[14,34,54][r])continue;R.box(x,y+2,1,4,.8,{b:0});if(r===1&&c===10||st.mean&&(q===3||q===24)){R.n++;for(const[a,b]of[[0,6],[0,7],[1,8],[2,8],[3,7],[3,6]])R.put(x+a,y+b,.95);continue}face(x,y+5,1,.66+.22*v2h(c,r,3))}});
+    // pipes down either side
+    for(const s of[-1,1])for(const[a,k]of[[133,.4],[139,.32]]){R.cyl(cx+s*a-1,18,4,RAF-18,k);for(const y of[44,88,120])R.box(cx+s*a-2,y+a%5,6,4,k+.16,{b:1})}
+    // him. There's a lot of him, and it's all behind the bench
+    const mx=cx+1,my=by-25,gx=cx-26+ox,gy=by-19+oy,hy2=T?-1:0,BODY=[[cx-24,76,25,cx+24,76,25,0,'b'],[cx-30,96,26,cx+30,96,26,0,'b']],ARM=[];
+    for(const s of[-1,1]){const wx=s<0?gx-9:cx+31,wy=s<0?gy+3:by-12;ARM.push([cx+s*47,80,22,cx+s*70,96,19,0,'b'],[cx+s*70,96,19,cx+s*80,by-15,16,0,'e'],[cx+s*80,by-15,15.5,cx+s*62,by-12,12.5,0,'f'],[cx+s*62,by-12,12.5,wx+s*7,wy,7.4,0,'f'],[wx+s*7,wy,7.4,wx,wy-1,8,0,'f'])}
+    // the hand with the gauge in it, then the one holding your face
+    for(let f=0;f<4;f++){const a=gx-7+f*.8,b=gy-6+f*4.3;ARM.push([a,b,3,gx+3-f*.4,b-2,2.7,f+1,'f'],[gx+3-f*.4,b-2,2.7,gx+5-f*1.5,b+2.4,2.2,f+1,'f'])}ARM.push([gx-10,gy-6,3.2,gx+1,gy-10.5,2.4,5,'f']);
+    for(let f=0;f<4;f++){const b=by-20+f*4.9,o=f===1||f===2?2:0;ARM.push([cx+30,b+1,3.2,cx+20-o,b-1.5,2.9,f+6,'f'],[cx+20-o,b-1.5,2.9,cx+12-o,b+.6,2.2,f+6,'f'])}ARM.push([cx+31,by-20,4,cx+22,by-28,3,10,'f'],[cx+22,by-28,3,cx+15,by-28,2.4,10,'f']);
+    // shirt, rolled at the elbow, and skin. One arm all the way down: the cuff is only a change of colour
+    const cuff=(x,y)=>Math.abs(x-cx)-(64+(y-by+12)*.28),wv=(x,y)=>Math.sin(Math.abs(x-cx)*.16-y*.3+Math.sin(y*.11)*1.2),skin=(x,y,t)=>{const q=cuff(x,y);if(t==='f'&&q<0)return .6-(q>-2?.24:0);return t!=='b'&&q<5&&t==='f'?(q<1?.12:.3):.2*(1+.1*wv(x,y))},body=R.flesh(BODY.concat(ARM.filter(p=>p[7]!=='f')),skin,{s:12});
+    // creases, pulled out of the armpit and across the back of the arm
+    for(const s of[-1,1])for(const[a,b,c,d,q]of[[30,88,50,66,-6],[33,95,60,78,-7],[37,102,70,90,-6],[45,108,76,101,-4]])for(let u=0;u<=1;u+=.02){const x=cx+s*(a+(c-a)*u),y=b+(d-b)*u+Math.sin(u*Math.PI)*q,f=1-u;R.put(x,y,.05+.1*u,0,.5);if(u<.8)R.put(x,y-1,.2+.12*f,-s*.3,-.75);if(u<.5)R.put(x,y+1,.1,0,.4)}
+    R.poly([[cx-27,82],[cx+27,82],[cx+38,96],[cx+42,by+2],[cx-42,by+2],[cx-38,96]],.66,0,-.1,{rnd:.6,fold:.2});R.n++;for(let i=0;i<9;i++){const x=cx-34+v2h(i,1,5)*62|0,y=90+v2h(i,2,5)*26|0;R.dark(x,y,3+v2h(i,3,5)*7|0,2+v2h(i,4,5)*3|0,.62)}
+    for(const s of[-1,1]){R.poly([[cx+s*29,51],[cx+s*38,53],[cx+s*34,90],[cx+s*26,88]],.62,s*.2,0,{rnd:.4});R.box(cx+s*33-5,76,10,8,.9,{b:1});R.box(cx+s*33-2,78,4,4,.2,{b:0})}
+    // his own face is a plank with two holes in it
+    const hx=cx,hy=62,C=Math.cos(T),Z=Math.sin(T);R.ball(cx,76,20,12,.14);R.n++;for(let y=-34;y<=34;y++)for(let x=-30;x<=30;x++){const a=x*C+y*Z,b=-x*Z+y*C,w=15.5-(b+25)*.035;if(b<-25||b>25||Math.abs(a)>w)continue;const g=a+60,e=Math.min(w-Math.abs(a),b+25,25-b),pl=Math.abs(a+5.2)<.55||Math.abs(a-5.6)<.55,gr=v2h(g*1.3|0,(b+30+v2h(g|0,1)*20)/13|0,8);
+      let k=pl?.12:.5*(.72+.45*gr),nx=0,ny=0;if(e<1.4){k*=1.35;nx=a>0&&w-Math.abs(a)<1.4?.7:a<0&&w-Math.abs(a)<1.4?-.7:0;ny=b<-23.6?-.8:b>23.6?.6:0}for(const s of[-1,1]){const d=Math.hypot(a-s*7.2,b-1);if(d<3.7)k=.015;else if(d<4.7)k*=.55}for(const[u,v]of[[-11,-21],[11,-21],[-11,21],[11,21]])if(Math.hypot(a-u,b-v)<1.6)k=1.1;R.put(hx+x,hy+y,k,nx,ny)}
+    const eye=s=>[Math.round(hx+s*7.2*C-1*Z),Math.round(hy+s*7.2*Z+1*C)];R.eyes=[eye(-1),eye(1)];R.n++;for(const[x,y]of R.eyes)R.glow(x,y,1,1,st.mean?'#ff4a30':'#fff0cc');
+    // the bench
+    R.box(cx-104,by,208,7,.66,{b:2});R.n++;for(let i=0;i<26;i++)R.dark(cx-100+v2h(i,1,6)*196|0,by+1+v2h(i,2,6)*4|0,4+v2h(i,3,6)*9|0,1,.55);R.box(cx-94,by+7,188,20,.24,{b:1});for(let i=0;i<9;i++)R.box(cx-94+i*21,by+8,20,18,.2+.07*v2h(i,2,9),{b:1});for(const x of[cx-100,cx+88])R.box(x,by+7,12,25,.42,{b:2});R.dark(cx-100,by+7,200,4,.4);
+    // a vice, brushes in a jar, and what he's taken off so far
+    R.box(cx-96,by-9,17,9,.5,{b:2});R.box(cx-101,by-7,6,3,.6,{b:0});R.box(cx-103,by-10,2,9,.7,{b:0});R.box(cx-86,by-13,8,5,.55,{b:1});R.cyl(cx+91,by-12,11,12,.6);for(let i=0;i<5;i++)L(cx+93+i*2,by-12,.7,cx+91+i*3,by-24-i%2*3,.7,.85);
+    R.n++;for(let i=0;i<64;i++){const u=v2h(i,1,4)-.5,x=cx+4+u*92,y=by-v2h(i,2,4)*3*(1-Math.abs(u)*1.2);R.put(x,y,.95,(v2h(i,3,4)-.5)*1.4,-.6);R.put(x+1,y,.7,.4,-.4)}
+    // what he's holding, then the same arms again from the elbow down, in front of the bench and the apron
+    const tool=()=>{L(gx-1,gy-8,.8,gx+19,gy+6,.8,.95);L(gx-10,gy-15,1.8,gx+3,gy-5,1.8,.34)};tool();face(mx,my,1.2,1.05,{crack:st.mean});R.flesh(ARM,skin,{s:9,only:['f','e'],kin:body});R.tip=[gx+19|0,gy+6|0];
+    // two candles, burnt down by his elbow
+    R.ball(cx-59,by+1,8,2.4,.8);for(const[a,b]of[[-65,1],[-54,2],[-61,5]])R.box(cx+a,by+1,2,b+2,.8,{b:0});R.candle(cx-62,by,15);R.candle(cx-61,by,15);R.flames.pop();R.candle(cx-55,by,8);
+    // the lamp
+    R.box(cx+62,by-4,20,4,.6,{b:1});R.box(cx+67,by-7,10,3,.66,{b:1});L(cx+72,by-7,1.5,cx+84,by-42,1.5,.75);L(cx+75,by-7,1,cx+87,by-42,1,.4);L(cx+84,by-42,1.5,cx+58,by-61,1.5,.75);R.ball(cx+84,by-42,3.2,3.2,.85);R.ball(cx+72,by-8,2.8,2.8,.85);R.ball(cx+58,by-61,3,3,.85);
+    R.poly([[cx+53,by-66],[cx+61,by-59],[cx+58,by-43],[cx+31,by-53],[cx+42,by-64]],.5,-.2,-.3,{rnd:.8});R.n++;for(let a=0;a<6.3;a+=.03)for(let r=0;r<=1;r+=.12){const u=Math.cos(a)*14*r,v=Math.sin(a)*3.4*r;R.glow(cx+44.5+u*.94-v*.35,by-47.5+u*.35+v*.94,1,1,r>.86?[.62,.56,.44]:[1,.96,.84])}
+    // yours, if you want it
+    R.box(cx-18,RAF+13,36,4,.66,{b:1});for(const s of[-1,1]){L(cx+s*13,RAF+17,1.5,cx+s*18,RAH-5,1.5,.5);L(cx+s*12,RAF+18,1,cx-s*14,RAH-9,1,.36)}
+    if(st.mean){R.n++;for(let i=0;i<26;i++){const x=cx-60+v2h(i,1)*120,y=RAF+16+v2h(i,2)*16;for(let j=0;j<2+v2h(i,3)*3;j++)R.put(x+j,y+(j%2),.85,.3,-.6)}}
+    raTrooper(R,cx-104,RAH-4,2);
+    R.S=[{x:cx+30,y:by-36,z:27,r:88,c:[1,.95,.84],i:1.45,air:.05},{x:cx-58,y:by-20,z:17,r:80,c:[1,.72,.38],i:1.15,air:.05},{x:cx,y:18,z:34,r:170,c:[.84,.9,1],i:.5,sq:.8},{x:cx,y:-40,z:60,r:220,c:[.82,.88,1],i:.8,sq:.75},{x:cx-10,y:RAH+6,z:34,r:110,c:[.84,.9,1],i:.6}];
+    // the lamp holds, mostly. Now and then it doesn't
+    R.fl=t=>{const u=t%7.3;return[u<.12?.45:u<.24?1.05:u<.33?.7:1,1+.1*Math.sin(t*8.3)+.09*Math.sin(t*12.9+1),1,1,1]};
+    R.frames=5;R.frame=t=>{const u=(t+3)%13;return u<8.6?[1,2,3,2][(t*4.5|0)%4]:u<10?0:u<12.2?4:0};
+    R.live=(g,t)=>{const u=(t+3)%13;if((t%5.5)<.16&&!st.mean){g.fillStyle='#2a2620';for(const[x,y]of R.eyes)g.fillRect(x-1,y,3,1)}if(u<8.6&&fr===2){g.fillStyle='#dff6ff';g.fillRect(R.tip[0],R.tip[1],1,1);g.fillStyle='#7fd8ff';g.fillRect(R.tip[0]+1,R.tip[1]-2,1,1)}};return R},
+  /* the Borrower (rebuilt 31 Dec, with ChatGPT's study in mind: he ought to be far too big for the room). Bent double under the vault, with his face hung out in front of him to be level with yours.
+     Frames: 0 waiting, 1 and 2 his fingers asking, 3 his head a little nearer */
+  lend(st){const R=raNew(RAW,RAH),cx=RAW/2,G='#9fe0c8',fr=st.fr||0,near=fr===3?1:0;raChamber(R,{s:19,wet:1,bays:[],pier:158});
+    // the end of a big drain: a round-headed hole, and nothing in it but him
+    const ew=134,top=u=>5+46*(1-Math.sqrt(Math.max(0,1-u*u/(ew*ew))));for(const[g,k]of[[11,.6],[6,.48]]){R.n++;for(let y=0;y<RAF;y++)for(let x=cx-ew-g;x<cx+ew+g;x++){const u=(x-cx)*ew/(ew+g);if(y>top(u)-g*.8)R.put(x,y,k*((y+(Math.abs(x-cx)>>1))%13<1?.4:1)*(.9+.2*v2h(x>>1,y>>1,6)),Math.sign(x-cx)*-.5,y<40?.4:0)}}
+    R.n++;for(let y=0;y<RAF;y++)for(let x=cx-ew;x<cx+ew;x++)if(y>top(x-cx))R.put(x,y,.13*((y+(Math.floor(x/22)%2)*6)%12<1||(x+Math.floor(y/12)%2*11)%22<1?.45:1)*(.75+.5*v2h(x/22|0,y/12|0,2)),0,0);
+    const L=(a,b,w0,c,d,w1,k)=>R.flesh([[a,b,w0,c,d,w1]],k,{});
+    // everything he's ever borrowed, piled up behind him
+    for(const[x,y,w,h]of[[286,112,30,28],[300,96,20,16],[264,124,22,16]]){R.box(x,y,w,h,.42,{b:2});R.box(x+2,y+h/3|0,w-4,2,.6,{b:0});R.box(x+(w>>1)-2,y+(h/3|0)-1,4,5,.8,{b:1})}
+    for(const[x,y]of[[298,42],[316,50]]){R.chain(x,14,y-14,.5);R.n++;for(let j=0;j<20;j++)for(let i=-8;i<=8;i++){const w=j<7?Math.sqrt(1-Math.pow((7-j)/7,2))*8:8;if(Math.abs(i)>w+.5)continue;if(Math.abs(i)>w-1||j>18||j===9||(i+8)%4===0)R.put(x+i,y+j,.7,i/9,-.2)}R.skull(x,y+14,.6,1)}
+    for(let i=0;i<5;i++)R.skull(268+i*9,RAF+10+i%2*4,.5,1);
+    for(let i=0;i<12;i++){const c=[V2.C.cyan,V2.C.violet,V2.C.amber,V2.C.magenta][i%4],x=288+v2h(i,1)*24|0,y=110-v2h(i,2)*5|0;R.n++;R.glow(x,y,1,2,c)}
+    // trousers, a mile of them, and very good shoes
+    const cl=(k,q)=>(x,y)=>k*(1+.16*Math.sin(x*.55+y*.05+q));
+    for(const[a,b,c,q]of[[254,264,256,0],[234,240,230,2]]){R.flesh([[a,78,9,b,106,6,0],[b,106,6,c,RAF+3,4.6,0]],cl(q?.38:.3,q),{s:5});R.flesh([[c+2,RAF+6,4,c-10,RAF+7,3,0]],.42,{});R.box(c-12,RAF+9,19,2,.2,{b:0})}
+    // tails, in ribbons
+    R.poly([[226,66],[274,60],[278,92],[273,118],[269,96],[264,126],[259,98],[254,110],[249,94],[243,121],[238,96],[232,104],[228,86]],.25,0,0,{rnd:.5,fold:.5});
+    // the coat: one great hunched back, the shoulder and the arm he's holding out, all the same piece
+    const f=[0,1,2,0][fr],B=[[262,64,17,240,40,24,0,'b'],[240,40,24,208,42,18,0,'b'],[208,42,18,196,54,12,0,'b']],A=[[206,52,12,198,88,8,0,'a'],[198,88,8,158,104,6,0,'a'],[158,104,4.4,146,106,4,0,'h'],[146,106,4.6,140,105,4.6,0,'h']];
+    const wool=(x,y)=>.33*(1+.13*Math.sin((x+y)*.32+Math.sin(x*.07)*3))*(v2h(x>>1,y>>1,17)>.985?.45:1),b=R.flesh(B,wool,{s:16});
+    for(const[a,c,d,e,q]of[[218,30,250,24,-4],[214,44,256,38,-6],[218,58,264,54,-5],[230,70,272,70,-3]])for(let u=0;u<=1;u+=.02){const x=a+(d-a)*u,y=c+(e-c)*u+Math.sin(u*Math.PI)*q;R.n=b;R.put(x,y,.13,0,.5);R.put(x,y-1,.42,0,-.6)}R.n=b+1;
+    // a patch, a row of buttons that don't match, and the other hand, holding on to him from behind
+    R.poly([[234,26],[250,24],[253,38],[237,41]],.44,0,-.3);R.n++;for(let i=0;i<5;i++){R.put(235+i*4,25-(i>>1),.9);R.put(238+i*4,41-(i>>1),.9)}
+    {const c=[[282,58,6,274,52,5,0,'s'],[274,52,5,269,50,5,0,'h']];for(let i=0;i<5;i++)c.push([268,46+i*3,2,259-(i===2?2:0),43+i*3.6,1.7,i+1,'h'],[259-(i===2?2:0),43+i*3.6,1.7,253-(i===2?2:0),46+i*3.7,1.2,i+1,'h']);R.flesh(c,(x,y,t)=>t==='s'?.24:.8,{s:4})}
+    // his neck goes on a bit
+    const hx=157-near*3,hy=66+near*2;R.flesh([[202,50,7,184,40,5.6,0],[184,40,5.6,hx+9,hy-12,5.4,0]],(x,y)=>.6*(Math.abs((x*.9-y*.5)%5)<1?.7:1),{s:6});R.poly([[196,36],[207,34],[210,62],[199,66],[192,52]],.62,-.3,0,{rnd:.6});
+    // the arm, the cuff, and the hand. It's very clean
+    R.flesh(B.slice(1).concat(A),(x,y,t)=>t==='h'?.88:wool(x,y),{s:9,only:['a','h'],kin:b});R.poly([[161,96],[166,98],[162,112],[156,110]],.8,-.3,0,{rnd:.6});for(let i=0;i<4;i++)R.ball(170+i*6,106-i*2.5,1.3,1.3,.95);
+    {const c=[[150,106,4.4,139,106,5,0,'h'],[146,103,2.4,138,97,1.8,5,'h'],[138,97,1.8,133,95-f,1.3,5,'h']];for(let i=0;i<4;i++){const y=103+i*2.7,q=f*(i===3?1.4:i===2?1.1:.8)*2.2;c.push([138,y+1,2.2,128,y+1-q*.3,1.7,i+1,'h'],[128,y+1-q*.3,1.7,119+q*1.4,y-1-q*1.7,1.1,i+1,'h'])}R.flesh(c,.9,{s:4})}
+    if(st.done&&!st.mean){R.n++;for(let i=0;i<9;i++){const c=[V2.C.cyan,V2.C.ruby,V2.C.amber,V2.C.cobalt,V2.C.viridian][i%5];for(let j=0;j<4+i%3;j++)R.glow(130+i*2+(j>>1),102-j,2,1,c)}}
+    // his face: long, bald, and pleased to see you
+    const FK=(x,y)=>{const u=x-hx,v=y-hy;let k=.86;for(const s of[-1,1]){const d=Math.hypot(u-s*6.5,(v+4)*1.05);if(d<6.5)k*=.42+.09*d;if(Math.abs(Math.abs(u)-(11.5-(v-6)*.12))<.6&&v>5&&v<15)k*=.55}if(v>14&&v<17&&Math.abs(u)<4)k*=.8;if(v<-13&&(v+40)%4===0&&Math.abs(u)<9&&v2h(x>>1,v,3)>.2)k*=.62;if(Math.abs(u)<1&&v>-6&&v<4)k*=1.2;return k};
+    const F=R.flesh([[hx,hy-14,13.5,hx,hy-6,13.5],[hx,hy,12,hx,hy+16,8],[hx-9,hy+3,4.5,hx-8,hy+7,4,0,0,5],[hx+9,hy+3,4.5,hx+8,hy+7,4,0,0,5],[hx,hy-6,1.8,hx,hy+5,2.8,0,0,13],[hx,hy+22,5.5,hx,hy+24,4.6,0,0,3],[hx-14,hy-3,2.6,hx-13.5,hy+4,2,0],[hx+14,hy-3,2.6,hx+13.5,hy+4,2,0]],FK,{s:4});R.kin=R.kin||{};
+    R.n++;R.kin[R.n]=F;for(const s of[-1,1]){for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const d=Math.hypot(i,j);if(d<4.2)R.put(hx+s*6.5+i,hy-4+j,d>2.9?.98:.03)}R.glow(Math.round(hx+s*6.5)-1,hy-4,1,1,st.mean?'#ff4a30':'#eafff6')}R.eyes=[hx-6.5,hx+6.5].map(x=>[Math.floor(x)-4,hy-8]);
+    // more teeth than you'd think
+    R.n++;R.kin[R.n]=F;for(let i=-11;i<=11;i++){const y=hy+13-Math.round(i*i*.055),H=Math.abs(i)>9?1:Math.abs(i)>6?3:5;for(let q=0;q<H;q++)R.put(hx+i,y+q,q===0||q===H-1?.03:i%3===0?.12:.98,0,0)}
+    // the hat
+    R.flesh([[hx-19,hy-21,2.2,hx+19,hy-22,2.2,0]],.24,{});R.poly([[hx-12,hy-22],[hx-14,hy-47],[hx+1,hy-49],[hx+13,hy-46],[hx+11,hy-22]],.22,0,0,{rnd:.85});R.poly([[hx-12,hy-28],[hx+11,hy-28],[hx+11,hy-23],[hx-12,hy-23]],.5,0,0,{rnd:.8});R.poly([[hx+4,hy-46],[hx+11,hy-44],[hx+7,hy-37]],.05,0,0);
+    R.candle(306,95,8);R.candle(311,95,5);raTrooper(R,cx-104,RAH-4,2);
+    R.S=[{x:126,y:94,z:26,r:116,c:[.62,.95,.82],i:1.5,air:.045},{x:308,y:84,z:18,r:78,c:[1,.8,.5],i:1.05,air:.03},{x:200,y:4,z:44,r:120,c:[.74,.92,.94],i:.85,air:.02},{x:cx-20,y:-40,z:60,r:220,c:[.8,.88,1],i:.8,sq:.8}];
+    R.fl=t=>{const f=1+.08*Math.sin(t*8.3)+.07*Math.sin(t*12.9);return[.93+.07*Math.sin(t*1.1),f,1,1]};R.frames=4;R.frame=t=>{const u=(t+2)%9;return u<3?0:u<5.4?[1,2,1,0][((u-3)*3.4|0)%4]:u<6?0:3};
+    // he does blink. One at a time
+    R.live=(g,t)=>{const u=t%6.1;if(u<.5){const[x,y]=R.eyes[u<.25?0:1];g.fillStyle='#93a59c';g.fillRect(x,y+1,9,7);g.fillStyle='#2a3430';g.fillRect(x,y+5,9,1)}};return R}};
 // END V2:odd
+// BEGIN V2:workshop
+/* ==== THE GLAZIER'S WORKSHOP, IN CODE ==== (31 Dec, Jarred: "I'd be very curious to see your Glazier attempt, too")
+   The same bench as the painted 'home' picture, built and lit like the other rooms (roomart.js), so it moves. He's putting the last piece in a window with the metal hand. The window is the
+   colour of the first Pane he has for sale, and it lights him. Frames: 0 piece held off, 1 nearly, 2 in (it catches), 3 he stops and looks at you. st.c the colour, st.fr the frame */
+RA_ROOM.glazier=st=>{const R=raNew(RAW,RAH),fr=st.fr||0,by=133,C=v2rgb(!st.c||st.c===V2.C.gold?'#ffc93a':st.c).map(v=>v/255),hx=139,hy=60,up=fr===3,WX=219,WY=20,WW=60,cap=(...a)=>a;R.wetY=by+1;
+  const L=(a,b,w0,c,d,w1,k,o={})=>{const W=Math.max(w0,w1),dx=c-a,dy=d-b,l2=dx*dx+dy*dy||1;if(!o.same)R.n++;for(let y=Math.floor(Math.min(b,d)-W);y<=Math.max(b,d)+W;y++)for(let x=Math.floor(Math.min(a,c)-W);x<=Math.max(a,c)+W;x++){const t=((x+.5-a)*dx+(y+.5-b)*dy)/l2,u=Math.max(0,Math.min(1,t)),w=w0+(w1-w0)*u,X=x+.5-a-dx*u,Y=y+.5-b-dy*u;if(X*X+Y*Y>w*w)continue;R.put(x,y,k*(o.rib&&Math.floor(t*o.rib)%2?.5:1)*(.93+.14*v2h(x,y,3)),X/w*.9,Y/w*.9)}};
+  const ring=(cx,cy,r,w,k)=>{R.n++;for(let y=-r-w;y<=r+w;y++)for(let x=-r-w;x<=r+w;x++){const d=Math.hypot(x,y);if(d<r||d>r+w)continue;const q=((d-r)/w*2-1)*.8;R.put(cx+x,cy+y,k*(.9+.2*v2h(cx+x,cy+y,2)),x/d*q,y/d*q)}};
+  // the inside of a hull: planks, then ribs with rivets down them
+  R.n++;for(let y=0;y<by;y++)for(let x=0;x<RAW;x++){const p=Math.floor((y+Math.abs(x-192)*.05)/11);R.put(x,y,(y+Math.abs(x-192)*.05)%11<1?.05:.17*(.75+.5*v2h(p,x>>5,4))*(.92+.16*v2h(x>>2,y,5)),0,((y%11)/11-.5)*.3)}
+  for(const[x0,b]of[[24,-14],[66,-9],[112,-4],[170,3],[222,10],[270,20],[316,31],[356,40]]){R.n++;for(let y=0;y<by;y++){const t=y/by,x=x0+b*Math.sin(t*1.9)*1.1-(1-t)*(1-t)*b*1.3|0;for(let i=0;i<8;i++)R.put(x+i,y,.4*(i<1?1.2:i>6?.6:1)*(.9+.2*v2h(x+i,y>>1,6)),i<2?-.65:i>5?.65:0,0);if(y%14===5)for(const[a,c]of[[3,0],[4,0],[3,1],[4,1]])R.put(x+a,y-c,.95,c?-.2:.2,c?-.6:.5)}}
+  // cables slung under the roof, and the sea going past
+  for(const o of[0,3]){R.n++;for(let x=196;x<RAW;x++){const y=4+o+Math.sin((x-196)/62)*9+(x-196)*.07;R.put(x,y,.5,0,-.7);R.put(x,y+1,.25,0,.6)}}
+  R.ports=[[294,60,18],[342,60,18]];for(const[x,y,r]of R.ports){ring(x,y,r,7,.52);for(let i=0;i<10;i++){const a=i*.628+.3;R.ball(Math.round(x+Math.cos(a)*(r+3.5)),Math.round(y+Math.sin(a)*(r+3.5)),1.3,1.3,.95)}R.n++;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const d=Math.hypot(i,j);if(d>r-.3)continue;const sea=j>5,v=sea?.12+.05*(v2h((x+i)>>2,j,3)>.6?1:0)+(j===6?.12:0):.26+.16*(1-(j+r)/(r+6))+.05*v2h((x+i)>>3,(j+40)>>2,9),e=d>r-3?.55:1;R.glow(x+i,y+j,1,1,[v*.86*e,v*.95*e,v*1.08*e])}}
+  // left wall: a wheel of tracery, and frames nobody's filled yet
+  ring(64,52,17,2,.62);ring(64,52,4,1,.62);for(let i=0;i<8;i++){const a=i*Math.PI/4;L(64+Math.cos(a)*5,52+Math.sin(a)*5,.7,64+Math.cos(a)*17,52+Math.sin(a)*17,.7,.6)}for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4;R.n++;for(let q=0;q<6.3;q+=.1){const X=64+Math.cos(a)*12.5+Math.cos(q)*4,Y=52+Math.sin(a)*12.5+Math.sin(q)*4;R.put(X,Y,.5,Math.cos(q)*.5,Math.sin(q)*.5)}}
+  for(const[x,y,w]of[[48,90,15],[62,84,16],[77,92,14]]){R.arch(x,y,w,by-y,.55,1,{d:2});R.n++;R.lan(x,y,w,by-y,(X,Y)=>R.put(X,Y,.07),{open:1});R.box(x+(w>>1),y+8,1,by-y-8,.5,{b:0})}
+  // the lamp, on its great jointed arm
+  R.box(22,by-26,20,26,.42,{b:2});for(let i=0;i<5;i++)R.cyl(24,by-24+i*4,16,3,.55);L(33,by-26,3.2,27,58,3.2,.55);L(38,by-28,1.4,33,58,1.4,.7);L(28,56,3.4,60,17,2.8,.55);L(33,58,1.2,64,20,1.2,.7);L(60,16,2.6,98,12,2.4,.55);for(const[x,y,r]of[[33,by-26,4],[29,57,5],[61,17,4.4],[98,12,3.4]]){R.ball(x,y,r,r,.8);R.ball(x,y,1.4,1.4,.15)}
+  R.box(95,14,7,6,.6,{b:1});R.poly([[93,19],[104,19],[116,30],[116,33],[81,33],[81,30]],.52,0,-.35,{rnd:.85});R.n++;for(let x=-16;x<=16;x++)for(let j=0;j<4;j++)if(x*x/260+(j-1)*(j-1)/9<1)R.glow(98+x,33+j,1,1,j>2?[.7,.66,.56]:[1,.97,.88]);
+  // him. Coat first, then the head, melted together out of a skull, cheekbones and a jaw
+  const coat=(x,y)=>.24*(1+.2*Math.sin(Math.abs(x-hx)*.12-y*.42+Math.sin(x*.1)*1.4)),B=R.flesh([cap(hx-16,hy+44,22,hx+18,hy+44,22,0,'b'),cap(hx-18,hy+66,26,hx+18,hy+66,26,0,'b'),cap(hx-27,hy+38,14,hx-41,hy+59,13,0,'b'),cap(hx-41,hy+59,13,hx-26,hy+66,11,0,'b'),cap(hx+27,hy+38,14,hx+46,hy+50,12,0,'b')],coat,{s:12});
+  for(const[a,b,c,d,q]of[[-20,30,-38,40,-3],[-22,38,-46,50,-4],[-24,46,-50,62,-4],[-24,56,-46,70,-3],[20,34,42,44,-4],[22,44,48,56,-4]])for(let u=0;u<=1;u+=.03){const x=hx+a+(c-a)*u,y=hy+b+(d-b)*u+Math.sin(u*Math.PI)*q;R.n=B;R.put(x,y,.09+.1*u,0,.5);if(u<.85)R.put(x,y-1,.33-.14*u,0,-.65)}R.n=B+1;
+  // apron, bib and the pencils in it
+  R.poly([[hx-15,hy+32],[hx+17,hy+32],[hx+22,by],[hx-20,by]],.4,0,-.1,{rnd:.5});for(const s of[-1,1])R.poly([[hx+s*13-2,hy+20],[hx+s*13+3,hy+20],[hx+s*13+3,hy+36],[hx+s*13-2,hy+36]],.44,s*.2,0);R.box(hx-9,hy+46,20,13,.46,{b:1});for(const[x,h]of[[-6,7],[-2,5],[2,8],[6,6]])R.box(hx+x,hy+47-h,2,h,.85,{b:0});
+  const lean=up?0:1,X=hx+lean,Y=hy+(up?-1:0);
+  R.flesh([cap(hx,hy+22,9,X,Y+10,9)],.4,{});R.poly([[hx-14,hy+22],[hx-4,hy+27],[hx+6,hy+27],[hx+16,hy+22],[hx+19,hy+33],[hx-17,hy+33]],.27,0,-.4,{rnd:.7});
+  // tubes from the eyepiece round to the back of his neck
+  for(const[a,b]of[[0,0],[4,3]]){const P=[[X-13,Y-9+b],[X-24-a,Y-6+b],[X-25-a,Y+12+b],[X-15,Y+24]];for(let i=0;i<3;i++)L(P[i][0],P[i][1],2,P[i+1][0],P[i+1][1],2,.42,{rib:7,same:i>0})}
+  const face=(x,y)=>{const u=x-X,v=y-Y,au=Math.abs(u);let k=.86;if(v>7.5&&!(au<5&&v<13.5))k*=.62+.36*v2h(x,y,8);/* stubble */
+    for(const[q,m]of[[-15,9],[-11.5,11],[-8,10]])if(Math.abs(v-q-u*u*.018)<.55&&au<m&&v2h(x>>1,q|0,4)>.18)k*=.5;/* a lifetime of raising one eyebrow */
+    const e=Math.hypot(u-7,(v-1)*1.2);if(e<5)k*=.36+.12*e;if(u>3.5&&u<11&&Math.abs(v-5-(u-7)*(u-7)*-.07)<.6)k*=.6;/* the bag under it */
+    const n=u-1.5;if(Math.abs(n-2.8)<.8&&v>-1&&v<7)k*=.42;if(Math.abs(v-8.3)<.7&&Math.abs(n)<3.4)k*=.35;if(Math.abs(n+.4)<1.2&&v>-1&&v<6.5)k*=1.25;
+    if(Math.abs(Math.abs(u-1)-(4.6+(v-7)*.42))<.6&&v>6&&v<14)k*=.5;return k};
+  R.flesh([cap(X-1,Y-9,14.5,X+1,Y-7,14.5),cap(X,Y+1,12.5,X,Y+11,8.6),cap(X-8.5,Y+4,4.6,X-5,Y+10,4,0,0,6),cap(X+8.5,Y+4,4.6,X+5,Y+10,4,0,0,6),cap(X+3,Y-3.2,2.6,X+11,Y-3,2.4,0,0,9),cap(X+1,Y-2,1.8,X+1.5,Y+5,3.4,0,0,16),cap(X,Y+15.5,5,X+1,Y+15.5,5,0,0,4),cap(X+14.5,Y-1,2.8,X+13.6,Y+4,2.2,0,0,3)],face,{s:4});const FI=R.n;
+  R.n++;for(let i=-5;i<=5;i++)R.put(X+1+i,Y+11+(Math.abs(i)>3?1:0),.05);for(let i=-2;i<=2;i++)R.put(X+1+i,Y+12,.8,0,-.3);(R.kin=R.kin||{})[R.n]=FI;
+  // the eye he was born with
+  R.n++;R.kin[R.n]=FI;for(let i=-3;i<=3;i++)for(let j=-1;j<=1;j++)if(Math.abs(i)+Math.abs(j)*1.5<4)R.put(X+7+i,Y+1+j,.95);const gz=up?-1:1;R.box(X+7+gz-(up?0:0),Y,2,3,.02,{b:0});R.kin[R.n]=FI;R.n++;R.kin[R.n]=FI;for(let i=-4;i<=4;i++)R.put(X+7+i,Y-2-(Math.abs(i)<3?1:0)+(i>2?1:0),.1);R.eye=[X+4,Y,7,3];
+  // and the one he wasn't
+  L(X-15,Y-9,2.4,X+9,Y-14,1.6,.34);R.ball(X-6,Y+1,8,8,.5);ring(X-6,Y+1,5,2,.8);R.ball(X-6,Y+1,5,5,.08);R.n++;const lx=X-6+(up?0:1),ly=Y+1+(up?0:1);for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(i*i+j*j<6)R.glow(lx+i,ly+j,1,1,i*i+j*j<2?[1,1,1]:[.72,.8,.86]);R.ball(X-14,Y-7,3.4,3.4,.55);R.ball(X-14,Y-7,1.4,1.4,.1);R.ball(X-8,Y-11,2.4,2.4,.6);R.n++;R.glow(X-8,Y-11,1,1,[.8,.86,.9]);
+  // the arm that goes behind the window, and comes out over the top of it
+  const HX=WX+WW/2+1,G=R.flesh([cap(hx+40,hy+46,12,WX+18,hy+44,11,0,'b'),cap(WX+18,hy+44,11,HX+5,hy+4,8,0,'b'),cap(HX+5,hy+4,8,HX+3,hy-14,6.4,0,'h'),cap(HX+3,hy-14,7,HX+1,hy-17,6.5,0,'h')],(x,y,t)=>t==='h'?.44:coat(x,y),{s:8});
+  // the window. A frame, leads, and a piece short
+  const WH=by-WY,fig=(x,y)=>{const u=x-WX,v=y-WY;const hd=Math.hypot(u+2,(v-44)*.9);if(v>WH-18)return 4;if(hd<9)return 3;const sh=v>50?7+Math.min(20,(v-50)*.62):0;if(Math.abs(u+1)<sh)return 2;return hd<23?1:0};
+  const seeds=[];for(let i=0;i<54;i++)seeds.push([WX-WW/2+v2h(i,1,31)*WW,WY+v2h(i,2,31)*WH,v2h(i,3,31)]);const at=(x,y)=>{const f=fig(x,y);let a=1e9,b=1e9,n=0;const u=x-WX+2,v=y-WY-44;if(f===1||f===0){const q=Math.atan2(v,u)/(f?.42:.3),c=Math.floor(q);n=c*7+f*50+(f?0:Math.floor(Math.hypot(u,v)/22)*13);const e=Math.min(q-c,1-q+c)*Math.hypot(u,v)*(f?.42:.3);return[f,n,Math.min(e,f?99:Math.abs(Math.hypot(u,v)%22-0))]}if(f===4){const q=(y-WY-WH+18+Math.sin(x*.22)*2.5)/6,c=Math.floor(q);return[f,c+90,Math.min(q-c,1-q+c)*6]}if(f===3)return[f,70+(u>1?1:0),Math.abs(u-1.5)];if(f===2){const sh=7+Math.min(20,(y-WY-50)*.62),q=(x-WX+1)/sh*2.6+Math.sin((y-WY)*.05)*.35,c=Math.floor(q),z=(y-WY+c*13+(x-WX)*.35)/34,m=Math.floor(z);return[2,c*5+m*3+40,Math.min((q-c)*sh/2.6,(1-q+c)*sh/2.6,Math.min(z-m,1-z+m)*30)]}seeds.forEach((s,i)=>{const d=Math.hypot(x-s[0],(y-s[1])*.6);if(d<a){b=a;a=d;n=i}else if(d<b)b=d});return[f,n,(b-a)*.6]};
+  const gap=[WX-WW/2+8,WY+58],inGap=(x,y)=>x-gap[0]>=-4&&x-gap[0]<=4&&y-gap[1]>=-6&&y-gap[1]<=6&&Math.abs(x-gap[0])*1.4+Math.abs(y-gap[1])<7.5,lit=fr===2?1.12:.92;R.arch(WX-WW/2,WY,WW,WH,.42,1,{d:4});R.n++;
+  R.lan(WX-WW/2,WY,WW,WH,(x,y,e)=>{const[f,n,d]=at(x,y),q=.6+.55*v2h(n,3,12),g=.86+.24*v2h(x>>1,y>>1,3)+(v2h(x,y,9)>.95?.2:0);const F=[fig(x-1,y),fig(x,y-1),fig(x+1,y)];if(e<1.5||d<.62||F.some(v=>v!==f)){R.put(x,y,.09,0,-.2);return}if(inGap(x,y)){if(fr===2)R.glow(x,y,1,1,C.map(v=>Math.min(1,v*1.05+.12)));else R.put(x,y,.05);return}
+    const v=q*g*lit,w=f===2?[.5,.51,.55]:f===3?[.86,.83,.78]:f===4?[.28,.31,.37]:C.map(c=>c*(f===1?.95:.6)+.02);R.glow(x,y,1,1,w.map(c=>Math.min(1,c*v)))},{});
+  // four fingers over the top of the frame
+  {const c=[];for(let f=0;f<4;f++)c.push(cap(HX+3,hy-23+f*5,3.2,HX-4,hy-24+f*5,2.8,f+1,'f'),cap(HX-4,hy-24+f*5,2.8,HX-9,hy-22+f*5,2.3,f+1,'f'));c.push(cap(HX+4,hy-22,4,HX+4,hy-9,4.5,0,'h'));R.flesh(c,(x,y,t)=>x<HX-3?.6:.3,{s:4,kin:G})}
+  // the bench: the top, then drawers
+  R.n++;for(let y=0;y<8;y++)for(let x=0;x<RAW;x++){R.put(x,by+y,(y===0?.7:.42)*(.8+.35*v2h(x>>4,y>>1,14))*(.94+.12*v2h(x,by+y,2)),0,y<1?-.95:-.75);R.wet[(by+y)*RAW+x]=.75}R.box(0,by+8,RAW,3,.5,{b:1});R.box(0,by+11,RAW,RAH-by-11,.2,{b:1});for(const x of[78,164,250]){R.box(x,by+14,78,22,.3,{b:2});R.box(x+30,by+20,18,3,.8,{b:1});R.box(x+30,by+22,2,5,.7,{b:0});R.box(x+46,by+22,2,5,.7,{b:0})}for(let x=70;x<340;x+=86){R.box(x,by+8,7,40,.36,{b:1});R.ball(x+3,by+12,1.6,1.6,.9)}
+  // what's on it
+  R.poly([[30,by-3],[66,by-3],[64,by+22],[58,by+19],[53,by+30],[46,by+24],[40,by+31],[34,by+22]],.62,0,0,{rnd:.3,fold:.55});for(let i=0;i<3;i++){R.n++;for(let a=0;a<6.3;a+=.03){const x=58+Math.cos(a)*(15-i),y=by-3-i*2+Math.sin(a)*3.4;R.put(x,y,.75,Math.cos(a)*.5,Math.sin(a)*.8-.3)}}
+  L(84,by+1,1.5,97,by+4,1.5,.3);L(97,by+4,1.4,110,by+6,.5,.9);L(120,by+2,1.2,134,by+5,1.2,.55);L(121,by+6,1.2,134,by+3,1.2,.55);
+  ring(261,by-4,2,2,.6);R.cyl(262,by-10,12,12,.6,{band:5});R.ball(268,by-10,6,1.6,.2);R.mug=[268,by-11];R.box(286,by-16,20,18,.5,{b:2});R.box(280,by-24,14,10,.58,{b:2});R.box(297,by-24,12,10,.55,{b:2});R.box(308,by-20,18,3,.75,{b:1});R.box(324,by-26,3,30,.7,{b:1});R.ball(325,by-26,3,3,.85);R.ball(325,by+5,3,3,.85);
+  R.n++;for(const[x,y,r]of[[156,by+3,4],[166,by+5,3],[246,by+4,4],[254,by+2,2]])for(let j=0;j<r;j++)for(let i=0;i<=j*2;i++)R.glow(x-j+i,y+j-1,1,1,C.map(v=>v*(j?.75:1)));
+  // the metal hand
+  const[tx,ty]=[[gap[0]-13,gap[1]+5],[gap[0]-6,gap[1]+2],[gap[0]-1,gap[1]+1],[gap[0]-14,gap[1]+8]][fr],ex=hx-33,ey=by-7,wx=tx-19,wy=ty+16;
+  R.flesh([cap(hx-43,hy+58,13,ex-5,ey-6,12,0,'b'),cap(ex-5,ey-6,12,ex+3,ey-5,10,0,'e')],(x,y,t)=>coat(x,y),{s:9,only:['e'],kin:B});
+  L(ex+4,ey-6,5.4,wx-4,wy+3,3.4,.5);L(ex+6,ey-9,1.5,wx-3,wy-1,1.3,.95);L(ex+8,ey-1,1.3,wx-2,wy+6,1.2,.8);R.ball(ex+4,ey-5,6.4,6.4,.62);R.ball(ex+4,ey-5,2.4,2.4,.18);R.ball(wx-2,wy+2,4.4,4.4,.75);R.ball(wx-2,wy+2,1.5,1.5,.15);R.flesh([cap(wx+2,wy,4.6,wx+8,wy-5,5)],.6,{});
+  for(const[a,b,c,d,e,f]of[[9,-1,15,-3,12,2],[10,-4,17,-7,16,-2],[9,-8,16,-12,19,-9]]){L(wx+a,wy+b,1.9,wx+c,wy+d,1.6,.72);L(wx+c,wy+d,1.6,wx+e,wy+f,1.2,.8);R.ball(wx+c,wy+d,1.9,1.9,.95)}
+  L(wx+6,wy-9,2,wx+12,wy-15,1.8,.78);L(wx+12,wy-15,1.7,tx-1,ty-1,1.2,.86);R.ball(wx+12,wy-15,2,2,.98);
+  if(fr!==2){R.n++;for(let j=-5;j<=5;j++)for(let i=-3;i<=3;i++)if(Math.abs(i)*1.5+Math.abs(j)<5.6)R.glow(tx+2+i,ty+j,1,1,C.map(v=>Math.min(1,v*(i<0?1.1:.85)+.06)))}
+  const warm=fr===2?1.5:1.05;
+  R.S=[{x:101,y:34,z:34,r:112,c:[1,.95,.84],i:2.05,air:.05},{x:WX-30,y:WY+58,z:15,r:74,c:C.map(v=>.12+v*.95),i:warm,air:.03},{x:318,y:56,z:26,r:96,c:[.72,.84,1],i:.75,air:.03},{x:192,y:-30,z:70,r:260,c:[.8,.88,1],i:.72,sq:.7},{x:170,y:RAH+10,z:50,r:150,c:[.8,.88,1],i:.45}];
+  R.fl=t=>{const u=t%9.1;return[u<.1?.6:u<.2?1:u<.28?.8:1,1+.05*Math.sin(t*2.1),.9+.1*Math.sin(t*.9),1,1]};
+  R.frames=4;R.frame=t=>{const u=(t+1)%11;if(u>8)return u<10.4?3:0;const q=u%4;return q<1.3?0:q<1.6?1:q<3?2:q<3.25?1:0};
+  R.live=(g,t)=>{// rain on the glass, a blink, steam off his tea
+    for(const[x,y,r]of R.ports)for(let i=0;i<15;i++){const a=v2h(i,x,2)*2*r-r,q=((v2h(i,x,3)+t*(1.1+v2h(i,x,4)*.6))%1)*(2*r)-r;for(let j=0;j<5;j++){const X0=a-j*.35,Y0=q+j;if(Math.hypot(X0,Y0)<r-2){g.fillStyle=Y0>5?'#59636e':'#aeb9c4';g.fillRect(Math.round(x+X0),Math.round(y+Y0),1,1)}}}
+    if((t%4.7)<.17){g.fillStyle='#5a544c';g.fillRect(R.eye[0],R.eye[1],R.eye[2],R.eye[3])}
+    g.fillStyle='#7d858f';for(let i=0;i<16;i++){const q=(t*.3+i/16)%1;if(((i*5+(t*9|0))&3)<4-q*4)g.fillRect(Math.round(R.mug[0]+Math.sin(q*7+t*1.2)*(1+q*3)),Math.round(R.mug[1]-q*26),q<.4?2:1,1)}};return R};
+// END V2:workshop
 // BEGIN V2:wax
 /* ==== THE VOTIVE ==== (30 Dec, ChatGPT's stranger, the one Jarred liked: "A cheerful old man, two boots and several tons of cold wax. He's been facing the wrong way for years."
    Jarred: "The question is what it does for a run. I say it gives a relic unlock.")
@@ -16639,7 +16803,7 @@ function mosBreak(t,c){if(!t||!t.mos)return;const i=t.mos.indexOf(c);if(i<0)retu
 function mosKill(t){if(!t.tess||!t.mos0||!t.mos0.length)return;const a=S.active,c=RC.indexOf(t.mos0[0]);roseLight(a.team,1,c,clamp(t.x,20,W-20),Math.min(t.y-19,sump-12),roseSay('Tessera',1,c,a.team))}
 function mosPay(){if(troopers.some(t=>t.mosaic&&!t.alive&&t.team===GT.foe))GT.mosWon=1}
 function mosHow(r,st){if(!mosOk(r))return;if(st===MOSW.floor)r.how=(r.how||[]).concat(['The Mosaic is here. Each coloured panel breaks only to the Feat of its colour. Down it and every starter takes one more mod.']);
-  else if(MOSW.tess.includes(st))r.how=(r.how||[]).concat(['A Tessera is here. You\u2019ll barely scratch it until its panel breaks to the Feat of its colour.'])}
+  else if(MOSW.tess.includes(st))r.how=(r.how||[]).concat(['A Tessera is here. Its panel only breaks to the Feat of its colour.'])}
 // the light the glass throws, over the figure and the air round it: one soft bloom to a panel, brighter for a beat when one goes
 const MOGLOW={};function moGlow(c){if(MOGLOW[c])return MOGLOW[c];const o=MOGLOW[c]=mk(33,33),g=o.getContext('2d'),q=g.createRadialGradient(16.5,16.5,0,16.5,16.5,16),C=(PNC[c]||PNC.gold)[3].join();q.addColorStop(0,`rgba(${C},.5)`);q.addColorStop(.35,`rgba(${C},.2)`);q.addColorStop(1,`rgba(${C},0)`);g.fillStyle=q;g.fillRect(0,0,33,33);return o}
 // where panel i sits, in world px from its feet
