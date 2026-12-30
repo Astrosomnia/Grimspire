@@ -1,19 +1,18 @@
 /* ==== THE GLAZIER (26 Dec, Jarred) ==== what the glass is for once a floor's over, and how Panes are found. The menu version: no room to walk round yet
    After every floor but the last, and after its reward, you stop at his bench.
-     The purse  GT.glass, and GT.heap for how much of it is which colour. Only glass you BROKE (26 Dec, Jarred: "Gaining them doesn't cut it. You have to
-                shatter"): the twelve panes of a Miracle, the four of a Consecrate, each in its own colour. Glass left hanging in the window pays nothing,
-                nor does clearing the floor. Too little to buy anything and there's no visit, only a line on the way past; the first meeting waits for it
+     The purse  GT.glass, and GT.heap for how much of it is which colour. Everything you earn, each in its own colour, and all of it by
+                breaking (30 Dec, Jarred: "Every earned pane comes home"; purse.js): for a Miracle, for a Consecrate, against a full window, or when the floor's won. Too little to buy anything and there's no visit, only a line on the way past; the first meeting waits for it
      The bench  GT.bench: four drawings a climb, rolled the first time you see him, out of the ones he has. One is always one you've never bought, if there is one
                 He starts with none (Jarred, 26 Dec: "I'd rather start with 0, but be able to pay for one or two"). Each person has one deed (PANES.feat), and doing it
                 finds them, so what you did on the first floor decides who's on the bench the first time you meet him: two at most. Fewer than four, and
                 whoever you find later in the climb is added. Nothing on screen mentions any of it until you've met him
      Colour     GT.hue: he can only cut a colour you've broken this climb. The rest stay on show, uncut, so you know what to bring. Colours are never spent
      White      one is always there, for GLZ.clear, whatever colours you've brought and whoever's on the bench: one hit, then it's gone (panes.js)
-     Glass      10, 18 for the strong ones, and each visit he'll let one of the ordinary ones go for 8 (GLZ.deal). It's meant to cost (27 Dec, Jarred: "Getting them should be cool, not a matter of course"). Mending is full price.
+     Glass      12, 22 for the strong ones (30 Dec: were 10 and 18, before unbroken glass came home), and each visit he'll let one of the ordinary ones go for 8 (GLZ.deal). It's meant to cost (27 Dec, Jarred: "Getting them should be cool, not a matter of course"). Mending is full price.
    For good, in the browser with the run record: rec.panes = drawings earned by deed, rec.win = Panes you've bought at least once, whose Portraits stand in the
    Great Window. rec.did = how often each Feat's been pulled, over every climb.
    Everything here happens between floors, so none of it is in the sim except glzFeat, glzBroke and glzPay's counting. EVERY NUMBER IS IN GLZ. */
-var GLZ={clear:6,deal:8,price:10,dear:18,show:4,first:2};
+var GLZ={clear:7,deal:8,price:12,dear:22,show:4,first:2};
 const GLZN={ruby:'red',magenta:'pink',gold:'gold',cobalt:'blue',viridian:'green',cyan:'pale blue',violet:'purple',amber:'orange'};
 const GLZ_ART=['butcher','redhand','martyr','glutton','saint','ghost','steeplejack','mason','escape','diver','ferryman','anchor','banner','unresting'];// left to right in assets/glass/portraits-14c.webp: lit above, drawing below
 const GLZ_SAY={first:'Empty your pockets.',then:'There\u2019s enough here to finish somebody.',swap:p=>'One each. I\u2019ll have '+p+' back, then?',who:'Who\u2019s carrying it?',clear:'It\u2019ll stop one. Just the one.',has:n=>n+' has one.',sold:['Look after that one.','Don\u2019t drop it.','They waited a long time for that.'],mend:'I only just fixed that one.',full:'One each. They\u2019re heavier than they look.',
@@ -56,7 +55,8 @@ const glzNext=c=>Object.keys(PANES).filter(k=>PANES[k].c===c&&PANES[k].deed>1&&!
 function glzFeat(id,team){if(!pnOn()||team!==GT.me||GT.test||!(FEATS[id].p>0))return;const k=Object.keys(PANES).find(x=>PANES[x].feat===id),n=k?glzCount(k)+1:0,o=relRec(),D=o.did&&typeof o.did==='object'?o.did:(o.did={});D[id]=Math.min(99,k?Math.max(n,(D[id]|0)+1):(D[id]|0)+1);relSave(o);
   if(k&&D[id]>=PANES[k].deed&&!glzDrawn(k)&&glzFor(k)){glzFind(k);if(glzMet())RUNX.found.push({pane:k})}}
 function glzFind(k){const o=relRec();o.panes=glzRec('panes').concat(k);if(!GT.test)relSave(o);(GT.newPane||(GT.newPane=[])).push(k)}
-function glzBroke(team,cs){if(!pnOn()||team!==GT.me)return;const B=GT.broke||(GT.broke={}),U=GT.hue||(GT.hue={});for(const c of cs){const k=RC[c];B[k]=(B[k]||0)+1;if(k!=='opal')U[k]=1}}
+const glzHome=team=>!!(S.cfg&&S.cfg.gaunt&&GT&&team===GT.me&&pnOn());// does glass this squad breaks go in the purse?
+function glzBroke(team,cs){if(!pnOn()||team!==GT.me)return;purDue(cs.length);const B=GT.broke||(GT.broke={}),U=GT.hue||(GT.hue={});for(const c of cs){const k=RC[c];B[k]=(B[k]||0)+1;if(k!=='opal')U[k]=1}}
 function glzPay(){if(!pnOn())return;const H=GT.heap||(GT.heap={});GT.paid=0;for(const k in GT.broke||{}){H[k]=(H[k]||0)+GT.broke[k];GT.paid+=GT.broke[k]}GT.glass=(GT.glass||0)+GT.paid;GT.broke={};for(const t of troopers)if(t.team===GT.me&&!t.alive){if(GT.panes)delete GT.panes[t.name];if(GT.clear)delete GT.clear[t.name]}}
 /* ---- pictures ---- one cell of the sheet, as an element that fits whatever box it's given */
 /* It's drawn on a grid of its own: one of its pixels to one CSS pixel, always a whole number of the screen's. A phone has two or three to spare and used them all, and the
@@ -139,11 +139,4 @@ const glzFree=n=>!GT.panes[n]||GT.panes[n].st==='broken';
 /* ---- the Great Window: everybody you've found, everybody he has a drawing of, and the gaps ---- */
 let WINSEL=null;
 // winShow() is in window.js
-/* the shot that wins the floor breaks what it lit (27 Dec, Jarred: "you hit the last living enemy, and get ~3 glass for it, but no way to spend it").
-   Only that turn's glass: whatever you were saving is still lost. The panes hang for a second, then go */
-function glzLast(){const F=GT.fresh;GT.fresh=null;if(!pnOn()||!F||F.n!==S.turnN||!S.rose)return;const R=S.rose[GT.me],k=Math.min(F.k,R.length);if(!k)return;const cs=R.slice(-k),at=R.length-k;glzBroke(GT.me,cs);
-  /* (27 Dec) wait for that turn's names and glass to reach the window first (they can take a few seconds), then let them hang a moment and break.
-     It used to break 0.9 s after the win, before the glass got there. Paid already, above: this is only the picture, so a wall-clock wait is fine */
-  const t0=performance.now(),flying=()=>V2R.feats.some(f=>f.team===GT.me&&!f.gone)||V2R.shards.some(s=>s.team===GT.me&&!s.hit);let calm=0;
-  const go=()=>{if(S.phase!=='over'||S.rose[GT.me]!==R)return;if(flying()&&performance.now()-t0<9000){calm=0;setTimeout(go,100);return}if(calm<6){calm++;setTimeout(go,100);return}
-    R.splice(at,k);V2R.brk.push({cs,at,team:GT.me});pnClink()};setTimeout(go,300)}
+// glzLast(), what's left in the window when a floor's won, is in purse.js

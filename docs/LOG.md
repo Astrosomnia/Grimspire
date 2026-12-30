@@ -6,6 +6,34 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · Every earned pane comes home (branch claude/rose-economy, test build, GV 248 there)
+
+Jarred's proposal: "Every earned pane comes home. The decision to break glass during combat is purely tactical." Replaces "you have to shatter" (26 Dec) and the final-shot rule (27 Dec). Not on `main`.
+
+- **The Rose holds 12,** or 8 under the Oath of the Glass. The four that waited behind it are gone, in every mode (`RW.cap`, `roseCap`, `#glassMore`).
+- **No room:** the pane breaks on the rim and goes in the purse. In the climb only; a skirmish has no purse.
+- **The floor's won:** once the last Feat has landed, everything left breaks a pane at a time and goes in the purse, in its own colours (`glzLast`, `riteFrame`). The ship waits for it. It plays on the Bellwarden's floor too, before the end screen, though there's nothing left to buy.
+- **Given panes never pay** (Claude's, with Jarred's OK): Broken Halo's four and the Oath's two, spent or not (`GT.fl.free`). Both cards say so.
+- **Fratricide** still takes two, newest first, and they don't come back.
+- **The purse** (`src/v2/purse.js`, new): an iron dish let down on chains beside the Rose when glass is on its way, with a count under it, then hauled up. Jarred: "It doesn't have to show at all points in battles."
+- **Prices:** Panes 12 (was 10), strong ones 22 (18), white 7 (6), one at 8 as before. Clone Vat 24 (20). Armoury 7, 5 and 17 (6, 4, 14). Omens, the Collection, the Bell Rope and the Deluge pay what they did.
+- **Why those:** 162 machine-won fights. A squad that Consecrates whenever it can went from 8.6 glass a floor to 10.5, now and then 7.3 to 10.4, Miracles only 4.3 to 9.6.
+- **Tests:** `tools/test/purse.py` (new), with sixty fights of random Feats, Fratricides, Consecrates and Miracles adding up exactly. panes, rooms, dec30 updated for the new numbers. feats, floors, dec28, dec30b, dec30c, reported, trades, ascent, risen, v2det, netplay, dsim, dsim2, dsimart and climb pass. `rooms.py` failed once in six runs on "do nothing and you keep nothing" (the Collection) and passed the rest. **Not checked:** by hand, on a real phone, or by ear.
+
+**When it goes live:** update the Balance Sheet (`armsPrice`).
+
+---
+
+## 2026-12-30 · Claude · Old branches gathered up (no game change)
+
+- **Jarred:** "consolidate anything out of date on branches that isn't relevant."
+- **New branch `archive`:** the full history of 24 old branches that never merged, with a README saying what each was, its commit and how to bring it back. Never delete it.
+- **61 old branches can go:** those 24, and 37 that are fully in `main`. This session isn't allowed to delete branches, so Jarred has a script that does it.
+- **Staying:** `main`, `art/weapon-lab`, `claude/rooms`, `archive`, and the parked `horde`, `codex/threejs-rebuild` and `codex/last-light-multiplayer`.
+- **Pull requests 7, 9 and 15** close when their branches go. 15 is in the game; 7 and 9 were overtaken. 14 stays open.
+
+---
+
 ## 2026-12-30 · Claude · Delvers at 45, and the orange crack is back (GV 247, LIVE)
 
 - **Delver health 45**, was 40. Jarred: "that way only a direct hit from the Mortar gets them." The number alone didn't do it: a near miss left one on 2 to 10, and the tumble took the rest.

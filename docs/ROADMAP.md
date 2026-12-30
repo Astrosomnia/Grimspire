@@ -29,7 +29,7 @@ A general order Jarred is happy with (26 Dec), not a promise. Each step still ne
 | 2.1 | Panes | Live |
 | 2.2 | New enemies and a miniboss | Live: Mosaic, Tessera, Delver, Penitent, Chorister |
 | 2.3 | The Glazier, the window map | Live, as a menu |
-| 2.4 | Other rooms between floors | First three live, more on the test branch |
+| 2.4 | Other rooms between floors | Live: Blood Altar, Clone Vat, Confessional, Armoury, Bell Rope |
 | 2.5 | The Ark as a level you walk around | Not started |
 | 2.6 | A longer climb, six to eight floors | Not started |
 | 3.0 | The top of the spire | Not started |

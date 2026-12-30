@@ -149,7 +149,7 @@ Bring it down (a chandelier) belongs to nobody and pays white, since only the Na
 
 **Consecrate (`RW.cons`).** Break four panes before you fire and the turn hits 25% harder.
 
-**Past twelve.** Up to four more panes wait behind the window (`RW.cap`) and light the next one. Nothing carries between Ascent floors.
+**Past twelve.** Nothing waits behind the window. In the Ascent a pane with no room breaks on the rim and goes in the purse, and so does everything still hanging when a floor's won (`src/v2/purse.js`).
 
 **In the game:** Pause, then *What lights the Glass*. It's written from `FEATS` and `RW`, so it always matches (`glassList`).
 

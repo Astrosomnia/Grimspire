@@ -54,10 +54,10 @@ with G(w=1280, h=720) as g:
     r = js("T.stage('butcher',90,220);const t=S.active,[f]=T.f;S.phase='resolve';dead(f);f.x=t.x+150;f.y=surf(f.x);const O=[];for(const k of [0,160]){solid.set(KEEP);dead(f);f.x=t.x+150;f.y=surf(f.x);f.air=f.knocked=false;f.vx=f.vy=0;const p={w:WP.frag,x:t.x+50,y:surf(t.x+50)-30,vx:20,vy:60,owner:t,age:1,fuse:2.4,rest:false,shot:1,gtHop:k};projs.length=0;projs.push(p);const tr=[];for(let i=0;i<220&&projs.length;i++){updProjs(1/60);if(i%8===0)tr.push([p.x-t.x|0,p.y-t.y|0])}O.push(f.hp<100||[tr,f.y-t.y|0,f.x-t.x])}solid.set(KEEP);dead(f);return O")
     say(r[0] is not True and r[1] is True, 'Seeker Charge: after a bounce it hops to whoever is near', r)
     r = js("GT.mods.mortar=[{id:'plumb',tier:0}];const v=GT_MODS.mortar.plumb.v;GT.mods.mortar=[];return [v[0]<v[3],PANES.unresting.dear===undefined,glzCost('unresting')]")
-    say(r == [True, True, 10], 'Plumb grows by rarity, and the Unrelenting is the usual price', r)
+    say(r == [True, True, 12], 'Plumb grows by rarity, and the Unrelenting is the usual price', r)
     # ---- the eight-pane Rose
     r = js("GT.oath='glass';S.rose[GT.me]=[];S.phase='aim';S.team=GT.me;V2R.view=GT.me;roseLight(GT.me,20,7,300,200);const o=[S.rose[GT.me].length,roseFull(GT.me),roseK(),Math.max(...roseMap(64,8).cls)-10];GT.oath=null;S.rose[GT.me]=[];roseLight(GT.me,20,7,300,200);o.push(S.rose[GT.me].length,roseK(),Math.max(...roseMap(64).cls)-10);V2R.shards=[];S.rose[GT.me]=[];return o")
-    say(r == [8, True, 8, 7, 16, 12, 11], 'Oath of the Glass: eight panes and nothing behind them. Everyone else twelve and four', r)
+    say(r == [8, True, 8, 7, 12, 12, 11], 'Oath of the Glass: eight panes. Everyone else twelve. Nothing waits behind either', r)
     r = js("const C=FEATLIST().map(k=>FEATS[k].p<0?'sin':RC[FEATS[k].c]),o=[];for(const c of C)if(o[o.length-1]!==c)o.push(c);return [new Set(o).size===o.length,o[o.length-1],FEATLIST().length===Object.keys(FEATHOW).length]")
     say(r == [True, 'sin', True], 'what lights the glass is grouped by colour', r)
     # ---- rises, then waits

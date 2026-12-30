@@ -4,7 +4,6 @@
    else here (shards, notes, the window itself) is drawing and sound, and never feeds back into the sim.
    TUNING: RW and FEATS hold every number. */
 const RW={n:12,solid:55,// damage in one turn that lights a plain pane (27 Dec, Jarred: was 30, which any decent hit did. A Mortar on its own does 52)
-  cap:16,// panes past the twelfth wait behind the window (up to four) and light the next one
   amen:{early:.06,late:.12,rise:240},// Amen: seconds before and after the top of the arc (thumbs and screens run late); least upward speed. It lights a pane, nothing else
   cons:{cost:4,dmg:1.25},// Consecrate: break this many panes before you fire and the turn hits this much harder
   named:{prior:75,boss:90},// the most one Miracle can take off somebody with a name
@@ -43,7 +42,7 @@ const RISE={hp:80,heal:40,R:120,end:1.5};
   ARS.push(w);WP.miracle=w}
 function roseFull(team){const R=S.rose&&S.rose[team];return!!R&&R.length>=roseNeed(team)}
 const roseOn=team=>!!(S.rose&&S.rose[team]&&!S.train&&!S.esc&&!(S.cfg&&S.cfg.gaunt&&GT&&team!==GT.me));
-function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;PLM=0;HBY='';V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.view=null;V2R.turn=null;V2R.pop=[];V2R.held=0;if(V2R.fe)V2R.fe.replaceChildren();FXL.length=0;FXM.length=0}
+function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;PLM=0;HBY='';V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.view=null;V2R.turn=null;V2R.pop=[];V2R.held=0;V2R.rite=null;if(V2R.pur)purReset();if(V2R.fe)V2R.fe.replaceChildren();FXL.length=0;FXM.length=0}
 function roseCarry(){}// (24 Dec, Jarred) no glass goes forward between floors: worth spending, not hoarding
 let HBY='';// what is doing the hurting when it isn't somebody's shot: 'fire', 'mine'
 let PLM=0;// set while a shell that came straight down is going off
@@ -52,12 +51,12 @@ const V2R={shards:[],feats:[],brk:[],pop:[],view:null,turn:null,held:0,flash:0,c
 function roseTally(){if(!S.feat||S.feat.n!==S.turnN)S.feat={n:S.turnN,k:0,d:0,sol:0,g:{}};return S.feat}
 // f: the name on screen that this glass comes out of. Without one it's a plain pane, and flies straight from whoever was hit
 function roseLight(team,n,c,x,y,f){const R=S.rose[team],was=R.length;
-  if(n<0){const cs=R.slice(Math.max(0,was+n));for(let i=0;i<-n&&R.length;i++)R.pop();if(R.length<was)V2R.brk.push({cs,at:R.length,team});return}
+  if(n<0){const cs=R.slice(Math.max(0,was+n));for(let i=0;i<-n&&R.length;i++)R.pop();roseGiven(team,R.length,was-R.length);if(R.length<was)V2R.brk.push({cs,at:R.length,team});return}
   let q0=.2;for(const s of V2R.shards)if(!s.hit&&!s.from)q0=Math.min(q0,s.t);/* one queue for the plain ones in flight, so the notes climb in pane order */
-  for(let i=0;i<n&&R.length<roseCap(team);i++){const s={x,y,c,i:R.length,team,t:0,a:RR()*6.28,s:RR()<.5?-1:1};R.push(c);if(f)f.sh.push(s);else if(s.i<roseNeed(team)){s.t=q0-=.2;V2R.shards.push(s)}}
-  {const over=was+n-R.length;if(over>0)V2R.spill={n:over,t:1.6}}// (28 Dec) no room even behind it: it breaks against the lead and pays nothing
-  if(R.length>was&&S.cfg&&S.cfg.gaunt&&GT&&team===GT.me){const F=GT.fresh&&GT.fresh.n===S.turnN?GT.fresh:(GT.fresh={n:S.turnN,k:0});F.k+=R.length-was}
-  if(R.length>was)runPanes(team,R.length-was,x,y);
+  for(let i=0;i<n&&R.length<roseNeed(team);i++){const s={x,y,c,i:R.length,team,t:0,a:RR()*6.28,s:RR()<.5?-1:1};R.push(c);if(f)f.sh.push(s);else{s.t=q0-=.2;V2R.shards.push(s)}}
+  /* (30 Dec, Jarred) no room: it breaks against the lead, and in the climb it's in the purse (purse.js). Nothing waits behind the window any more */
+  {const over=was+n-R.length,home=over>0&&glzHome(team);if(home)glzBroke(team,Array(over).fill(c));for(let i=0;i<over;i++){const s={x,y,c,i:roseNeed(team)+i,team,over:1,home,t:0,a:RR()*6.28,s:RR()<.5?-1:1};if(f)f.sh.push(s);else{s.t=q0-=.2;V2R.shards.push(s)}}}
+  runPanes(team,n,x,y);
   if(was<roseNeed(team)&&R.length>=roseNeed(team)){V2R.pulse=1;if(!isCPU()){updWeapUI();voice('full',S.active)}}}
 function roseFeat(id,x,y,team=S.active&&S.active.team){if(team===undefined||team===null||!roseOn(team))return;const f=FEATS[id];if(f&&f.p>0&&pnMute(team))return;const F=roseTally(),n=F.g[id]||0;if(!f||n>=(f.max||1))return;F.g[id]=n+1;if(S.cfg&&S.cfg.gaunt&&GT){const T=GT.feats||(GT.feats={});T[id]=(T[id]||0)+1;if(team===GT.me){if(id==='long')deed('long');if(id==='chandelier')deed('chand')}}
   const say=roseSay(f.n,f.p,f.c,team);roseLight(team,f.p,f.c,x,y,say);pnFeat(id);glzFeat(id,team)}
@@ -121,7 +120,7 @@ function amenLate(p,dt){if(p.am!==-2)return;p.amL-=dt;if(press.has('fire')){p.am
 
 /* ---- Consecrate: spend four panes on this turn's shot ---- */
 const consCan=()=>{const t=S.active;return!!(t&&t.alive&&S.phase==='aim'&&!S.fired&&!S.charging&&!consOn()&&roseOn(S.team)&&S.rose[S.team].length>=RW.cons.cost&&curW().id!=='miracle'&&!(gtOath('glass')&&S.team===GT.me))};
-function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;const at=Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost),cs=R.splice(at,RW.cons.cost);glzBroke(S.team,cs);if(S.cfg&&S.cfg.gaunt&&GT&&!GT.test&&!isCPU()&&!relRec().cons){const o=relRec();o.cons=1;relSave(o)}S.cons=S.turnN||1;voice('cons',t);V2R.brk.push({cs,at,team:S.team});V2R.key=null;
+function consGo(){if(!consCan())return false;const R=S.rose[S.team],t=S.active;const at=Math.max(0,R.length-RW.cons.cost),cs=R.splice(at,RW.cons.cost),given=roseGiven(S.team,at,cs.length),home=glzHome(S.team);glzBroke(S.team,cs.slice(given));if(S.cfg&&S.cfg.gaunt&&GT&&!GT.test&&!isCPU()&&!relRec().cons){const o=relRec();o.cons=1;relSave(o)}S.cons=S.turnN||1;voice('cons',t);V2R.brk.push({cs,at,team:S.team,given,home});V2R.key=null;
   flashes.push({x:t.x,y:t.y-14,r:60,c:[255,216,120],life:.45,max:.45,i:.8});for(let i=0;i<14;i++)parts.push({k:'mote',x:t.x+rnd(-9,9),y:t.y-rnd(2,30),vx:rnd(-14,14),vy:rnd(-60,-14),life:rnd(.5,1.1),max:1.1,col:i%2?'#ffd84a':'#fff6dc'});sfx('relbell');return true}
 const consOn=()=>!!S.cons&&S.cons===(S.turnN||1);
 function consDmg(t,d){const a=S.active;return consOn()&&a&&a!==t&&!HBY&&S.phase!=='event'&&!S.mir?Math.max(1,Math.round(d*RW.cons.dmg)):d}
@@ -132,9 +131,9 @@ function mirCap(t,d){const M=S.mir;if(!M||!(t.prior||t.warden))return d;const i=
 function roseCast(){const t=S.active,k=S.team;if(!t||t.air||!roseFull(k))return;const T=S.target;let x=T?clamp(T.x,8,W-8):t.x,y=t.y;
   if(k!==3){const near=troopers.filter(o=>o.alive&&foe(o.team,k)&&Math.abs(o.x-x)<30&&(!T||!T.y||T.y<30||Math.abs(o.y-T.y)<90)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
     y=k===1&&near?near.y-11:k===1&&T&&T.y>30?Math.min(T.y,sump-8):surf(x);if(k===2&&near)y=near.y;y=Math.min(y,sump-4)}
-  roseTally().mir=1;deed('smash');const need=roseNeed(k),cs=S.rose[k].slice(0,need);glzBroke(k,cs);S.rose[k]=S.rose[k].slice(need);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
+  roseTally().mir=1;deed('smash');const need=roseNeed(k),cs=S.rose[k].slice(0,need),given=roseGiven(k,0,need);glzBroke(k,cs.slice(given));S.rose[k]=S.rose[k].slice(need);S.mir={k,x,y,t:0,tk:0,vx:0,d:t.face,n:0,i:troopers.indexOf(t),who:-1,done:false,by:0};
   if(k===3){for(let i=(S.dead||[]).length-1;i>=0;i--){const o=troopers[S.dead[i]];if(o&&!o.alive&&o.team===k){S.mir.who=S.dead[i];break}}}
-  S.lastAtk[k]=S.lastAtk[k]||'mortar';S.moved=true;S.weapon[k]=S.lastAtk[k];S.active.wpn=S.weapon[k];finish();V2R.smash={team:k,t:0,cs};S.hitstop=.12;shake=Math.min(30,shake+12)}
+  S.lastAtk[k]=S.lastAtk[k]||'mortar';S.moved=true;S.weapon[k]=S.lastAtk[k];S.active.wpn=S.weapon[k];finish();V2R.smash={team:k,t:0,cs,given,home:glzHome(k)};S.hitstop=.12;shake=Math.min(30,shake+12)}
 function mirImpact(x){for(let y=0;y<sump;y+=3)if(isSolid(x,y))return y;return sump}
 function updMiracle(dt){const M=S.mir;if(!M)return;const t=troopers[M.i];M.t+=dt;
   if(M.k===0){const P=PILLAR;if(M.t<P.build)return;const u=M.t-P.build;
@@ -248,8 +247,8 @@ function featDust(f){const b=f.el.firstChild,r=b.getBoundingClientRect(),cs=getC
   // the end nearer the glass's side of the window goes first, and leads
   const N=V2R.cv.width,n=f.sh.length,[cx]=roseHudAt(),mx=f.sh.reduce((a,s)=>a+roseAt(s.i)[0],0)/n-cx,sd=mx<-1?-1:1,L=FT_ROSE;f.sh.forEach((s,j)=>{const z=(j+.5)/n;s.from=1;s.sd=sd;const q=f.el.lastChild.children[j],u=q&&q.getBoundingClientRect();s.sx=u&&u.width?u.left+u.width/2:r.left+r.width*(sd>0?1-z:z)*.5+r.width*.25;s.sy=u&&u.width?u.top+u.height/2:r.top+r.height/2;s.st=3;s.t=-j*L.lag;s.q=j<n-1});
   f.dust=reduce?[]:q.filter((_,i)=>i%st===0).map(([x,y])=>{const z=Math.min(.999,Math.max(0,sd>0?1-x/w:x/w)),j=z*n|0;return{x:r.left/2+x,y:r.top/2+y,d:j*L.lag+L.loose*(.7*(z*n-j)+.3*RR()),j,a:(RR()-.5)*N*.17,b:(RR()-.5)*N*.17}});f.end=(n-1)*L.lag+L.loose+L.join}
-// where pane i sits in the window on screen; anything past the twelfth waits behind the middle
-function roseAt(i){const[x,y,w]=roseHudAt();if(i>=roseK())return[x,y];const o=rosePane(i,0),z=w/V2R.cv.width;return[x+o.dx*z,y+o.dy*z]}
+// where pane i sits in the window on screen. One there's no room for meets the bottom of the rim
+function roseAt(i){const[x,y,w]=roseHudAt();if(i>=roseK())return[x+(i-roseK())%3*w*.06-w*.06,y+w*.47];const o=rosePane(i,0),z=w/V2R.cv.width;return[x+o.dx*z,y+o.dy*z]}
 function roseNames(dt){const V=V2R,top=flowTop();V.sp=0;if(S.paused||top&&top.id!=='end')return;const sp=V.sp=dt*(V.feats.length>5?1.6:1);
   let live=V.feats.filter(f=>f.el);if(live.length&&live.every(f=>f.gone)){V.fe.replaceChildren();V.feats=V.feats.filter(f=>!f.el);live=[]}
   if((S.saw||S.punch)&&V.feats.some(f=>!f.el)&&(V.sit=(V.sit||0)+dt)<FT_ROSE.wait&&!live.length)return;if(!S.saw&&!S.punch)V.sit=0;
@@ -267,11 +266,8 @@ function roseTurn(dt){const V=V2R,want=roseView();if(V.view===null||S.cfg&&S.cfg
   const T=V.turn;T.t+=dt;const u=Math.min(1,T.t/FT_ROSE.turn);if(u>=.5&&V.view!==want){V.view=want;V.key=null}
   V.dim=u<1?Math.round((1-Math.abs(1-2*u))*6)/6:0;if(u>=1){V.turn=null;V.held=0}return want}
 /* called once a frame from frame(): the window, the names, the shards in flight */
-/* (28 Dec, Jarred: "What happens to bonus glass above and beyond a full 12?") up to four panes wait behind the window and light the next one. They were there all along, but nothing said so */
-function roseExtra(dt,n){const V=V2R,e=V.ex||(V.ex=(()=>{const q=document.createElement('i');q.id='glassMore';q.hidden=true;V.cv.after(q);return q})()),x=Math.max(0,n-roseK());if(V.spill){V.spill.t-=dt;if(!V.spill.on){V.spill.on=1;noise(.05,5200,.12,'highpass');sfx('clink')}if(V.spill.t<=0)V.spill=null}
-  const k=x+'|'+(V.spill?1:0);if(V.exk===k)return;V.exk=k;e.hidden=!x;e.textContent='+'+x;e.classList.toggle('spill',!!V.spill)}
-function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title'){if(V2R.fe.firstChild)V2R.fe.replaceChildren();if(!V2R.ov.hidden)V2R.ov.hidden=true;return}const V=V2R,NW=cw<=640||ch<=480?44:64;if(V.cv.width!==NW){V.cv.width=V.cv.height=NW;V.key=null}
-  roseNames(dt);const now=roseTurn(dt),tm=V.view,on=roseOn(tm),R=on?S.rose[tm]:[],air=t=>V.shards.concat(...V.feats.map(f=>f.gone?[]:f.sh)).filter(s=>!s.hit&&s.team===t&&s.i<roseK()),fly=air(tm);
+function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title'){if(V2R.fe.firstChild)V2R.fe.replaceChildren();if(!V2R.ov.hidden)V2R.ov.hidden=true;V2R.rite=null;purFrame(dt);return}const V=V2R,NW=cw<=640||ch<=480?44:64;if(V.cv.width!==NW){V.cv.width=V.cv.height=NW;V.key=null}
+  riteFrame(dt);purFrame(dt);roseNames(dt);const now=roseTurn(dt),tm=V.view,on=roseOn(tm),R=on?S.rose[tm]:[],air=t=>V.shards.concat(...V.feats.map(f=>f.gone?[]:f.sh)).filter(s=>!s.hit&&s.team===t&&s.i<roseK()),fly=air(tm);
   V.cv.classList.toggle('off',!on);
   const shown=R.filter((c,i)=>!fly.some(s=>s.i===i)),full=on&&R.length>=roseK()&&!fly.length,mine=roseOn(now)&&S.rose[now].length>=roseNeed(now)&&!air(now).length&&S.team===now&&S.phase==='aim'&&!isCPU()&&localTurn();
   const kin={};for(const p of V.pop)if(p.team===tm&&p.i<roseK())kin[p.i]=Math.round((1-p.t/FT_ROSE.kindle)*5)/5*.8;
@@ -280,14 +276,14 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title'){if(V2R.fe.fir
   const cue=mine&&curW().id!=='miracle'&&!S.fired?MIR[now].name+(coarse||gtKneelGrave()?'':'  [R]'):'';if(V.ct!==cue){V.ct=cue;V.cue.hidden=!cue;V.cue.textContent=cue;V.cue.style.color=`rgb(${MIR[now].c})`}
   {const on=consOn()&&S.phase==='aim'&&!isCPU(),up=!(S.paused||rose||!$('#pause').hidden||S.ars)&&localTurn()&&(on||consCan()&&!isCPU()),b=V.cb,cs=up&&!on?R.slice(Math.max(0,Math.min(R.length,RW.n)-RW.cons.cost)).slice(0,4):null,asc=!!(S.cfg&&S.cfg.gaunt&&GT);
     for(const id of['#dArs','#bArs'])$(id).classList.toggle('cons',up&&on);
-    // said out loud until they've done it once. In the climb it's the only way to carry glass home
+    // said out loud until they've done it once
     const say=up&&!on&&asc&&!GT.test&&!S.esc&&!(V.cbSaid===undefined?V.cbSaid=relRec().cons||0:V.cbSaid);if(on)V.cbSaid=1;
-    const pk=up+'|'+on+'|'+(cs||[]).join('')+'|'+say+'|'+innerWidth+'|'+innerHeight+'|'+(time*2|0);if(V.cbp!==pk){V.cbp=pk;b.hidden=!up;if(up){b.classList.toggle('on',on);b.classList.toggle('say',say);consPaint(cs);V.cbs.textContent=on?'':asc&&pnOn()?'Break four panes. This shot hits harder, and you keep the glass.':'Break four panes. This shot hits harder.';b.setAttribute('aria-label',on?'This shot is consecrated':'Consecrate. '+V.cbs.textContent);consPlace();requestAnimationFrame(consPlace)}}}
+    const pk=up+'|'+on+'|'+(cs||[]).join('')+'|'+say+'|'+innerWidth+'|'+innerHeight+'|'+(time*2|0);if(V.cbp!==pk){V.cbp=pk;b.hidden=!up;if(up){b.classList.toggle('on',on);b.classList.toggle('say',say);consPaint(cs);V.cbs.textContent=on?'':'Break four panes. This shot hits harder.';b.setAttribute('aria-label',on?'This shot is consecrated':'Consecrate. '+V.cbs.textContent);consPlace();requestAnimationFrame(consPlace)}}}
   if(V.impact>0){if(!V.imp){V.imp=1;for(const c of[cv,LIT.cv])if(c)c.style.filter='grayscale(1) contrast(5) brightness(1.25)'}V.impact-=dt;if(V.impact<=0){V.imp=0;for(const c of[cv,LIT.cv])if(c)c.style.filter=''}}
-  if(V.smash||V.brk.length){const ok=s=>s.i<S.rose[s.team].length&&!(V.smash&&V.smash.team===s.team);V.shards=V.shards.filter(ok);for(const f of V.feats)f.sh=f.sh.filter(ok)}
-  if(V.smash){const M=V.smash;V.smash=null;roseSmash(M.cs);buzz([30,40,70])}
-  mirSound();roseExtra(dt,on?R.length:0);
-  for(const b of V.brk)roseShatter(b.cs,b.at,6);V.brk=[];
+  if(V.smash||V.brk.length){const ok=s=>s.over||s.i<S.rose[s.team].length&&!(V.smash&&V.smash.team===s.team);V.shards=V.shards.filter(ok);for(const f of V.feats)f.sh=f.sh.filter(ok)}
+  if(V.smash){const M=V.smash;V.smash=null;roseSmash(M.cs,M.given,M.home);buzz([30,40,70])}
+  mirSound();
+  for(const b of V.brk)roseShatter(b.cs,b.at,6,b.given,b.home);V.brk=[];
   roseChoir(on?R.length:0,!!S.mir);
   {const am=isCPU()||!localTurn()?0:guilLive()?2:amenLive()?1:0;if(V.amb!==am){V.amb=am;const b=$('#bFire');b.textContent=['Fire','Amen','Drop'][am];b.classList.toggle('amen',am>0)}}
   // shards: from the body to the window
@@ -303,13 +299,14 @@ function roseFrame(dt){runFrame(dt);if(!S.rose||S.phase==='title'){if(V2R.fe.fir
   for(const s of V.shards){if(s.t<0||s.hit)continue;if(s.sx===undefined){s.sx=(s.x-cam.x)*scale;s.sy=(s.y-cam.y)*scale;s.sd=roseAt(s.i)[0]<s.sx?-1:1}
     const u=reduce?1:s.t/FT_ROSE.fly,st=s.from?s.st===undefined?3:s.st:Math.min(3,s.t/.3*4|0),P=t=>{const[x,y]=rosePath(s,t);return[x/k,y/k]};
     if(st===3&&u<.96)for(const[b,al]of[[.1,.12],[.05,.24]]){const[x,y]=P(s.t-b);paneAt(c2,s.i,s.c,x,y,3,al)}
-    if(u<1){if(st>=0){const[x,y]=P(s.t);paneAt(c2,s.i,s.c,x,y,s.i>=roseK()&&u>.8?Math.max(0,3-((u-.8)*20|0)):st)}}else{s.hit=1;if(!s.q)roseNote(s.i,false,true);V.pop.push({i:s.i,team:s.team,t:0})}}
+    if(u<1){if(st>=0){const[x,y]=P(s.t);paneAt(c2,s.i,s.c,x,y,st)}}else if(s.over){s.hit=1;const[x,y,z]=roseHudAt(),q=roseAt(s.i);roseFall([q[0],q[1],z*.22],[s.c],7,s.home);noise(.05,5200,.12,'highpass');sfx('clink')}else{s.hit=1;if(!s.q)roseNote(s.i,false,true);V.pop.push({i:s.i,team:s.team,t:0})}}
   V.shards=V.shards.filter(s=>!s.hit);
-  for(const p of P){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt;roseShard(c2,p.x/k,p.y/k,p.a,p.c,p.s)}V.fall=P.filter(p=>p.y<ch+30)}
+  for(const p of P){p.t+=dt;p.a+=p.va*dt;if(p.h&&p.t>p.h){if(p.x0===undefined){p.x0=p.x;p.y0=p.y;p.s=Math.max(p.s,4)}const u=Math.min(1,(p.t-p.h)/PUR.fly),e=u*u,A=purAt(),b=Math.min(p.y0,A.my)-26;p.x=p.x0+(A.mx-p.x0)*u;p.y=(1-e)*(1-e)*p.y0+2*(1-e)*e*b+e*e*A.my;if(u>=1){p.y=1e9;if(p.v){p.v=0;purLand(p.c)}continue}}else{p.vy+=(p.h?420:900)*dt;p.x+=p.vx*dt*(p.h?.6:1);p.y+=p.vy*dt}roseShard(c2,p.x/k,p.y/k,p.a,p.c,p.s)}V.fall=P.filter(p=>p.y<ch+30)}
 function roseShard(g,x,y,a,c,s){const q=ROSEC[c],co=Math.cos(a),si=Math.sin(a),T=[[-s,-s*.5],[s*.9,-s*.9],[s*.5,s],[-s*.6,s*.7]];g.beginPath();T.forEach(([u,v],i)=>{const X=x+u*co-v*si,Y=y+u*si+v*co;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath();g.fillStyle=`rgb(${q[0]},${q[1]},${q[2]})`;g.fill();g.fillStyle='rgba(255,255,255,.75)';g.fillRect(x-s*.4|0,y-s*.4|0,1.5,1.5)}
 // (26 Dec, Jarred: "only the actual colours fall, not a rainbow") every pane breaks where it hangs, into n pieces of its own glass. What falls is what you'd lit
-function roseShatter(cs,at,n){const w=V2R.cv.getBoundingClientRect().width*.3;cs.forEach((c,i)=>{const[x,y]=roseAt(at+i);roseFall([x,y,w],[c],n)})}
-function roseFall(at,cols,n){const P=V2R.fall||(V2R.fall=[]);for(let i=0;i<n;i++){const a=RR()*6.28,s=80+RR()*420;P.push({x:at[0]+Math.cos(a)*at[2]*.38,y:at[1]+Math.sin(a)*at[2]*.38,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,a:RR()*6,va:(RR()-.5)*16,c:cols[RR()*cols.length|0],s:2+RR()*3.4})}}
+function roseShatter(cs,at,n,given=0,home=0){const w=V2R.cv.getBoundingClientRect().width*.3;cs.forEach((c,i)=>{const[x,y]=roseAt(at+i);roseFall([x,y,w],[c],n,home&&i>=given)})}
+// home: the first piece of it is what counts, and two more go with it. The rest just falls
+function roseFall(at,cols,n,home){if(reduce&&home){purLand(cols[0]);home=0}const P=V2R.fall||(V2R.fall=[]);for(let i=0;i<n;i++){const a=RR()*6.28,s=80+RR()*420;P.push({x:at[0]+Math.cos(a)*at[2]*.38,y:at[1]+Math.sin(a)*at[2]*.38,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,a:RR()*6,va:(RR()-.5)*16,c:cols[RR()*cols.length|0],s:2+RR()*3.4,h:home&&i<3?.22+i*.07+RR()*.16:0,v:home&&i===0?1:0,t:0})}}
 const buzz=p=>{try{if(coarse&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 /* each Miracle has a voice: a roar that walks, a chord built a trooper at a time, a throat, a sunrise */
 function mirTone(f0,f1,t,d,g,type,det=0){const o=AC.createOscillator(),a=AC.createGain();o.type=type;o.detune.value=det;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+d);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+Math.min(.25,d*.2));a.gain.setValueAtTime(g,t+d*.7);a.gain.linearRampToValueAtTime(0,t+d);o.connect(a);a.connect(bus());if(V2R.verb)a.connect(V2R.verb);o.start(t);o.stop(t+d+.05)}
@@ -318,7 +315,7 @@ function mirSound(){const M=S.mir,V=V2R;if(!M){V.ms=null;return}const key=M.k+':
   else if(M.k===1){if(st==='99'){noise(1.2,1800,.4,'highpass');for(const f of[329.6,493.9,659.3,987.8])mirTone(f,f,t,1.8,.07,'triangle')}else if(+st>0){const f=[164.8,196,246.9,329.6,392,493.9][+st-1]||587;mirTone(f,f,t,1.5,.09,'sawtooth',3);mirTone(f*2,f*2,t,1.2,.05,'square',-4)}else mirTone(110,440,t,.6,.07,'sine')}
   else if(M.k===2){if(st==='0'){noise(.6,200,.9);mirTone(55,40,t,.6,.3,'sawtooth')}else if(st==='1'){mirTone(38,92,t,MAW.pull,.34,'sawtooth');mirTone(57,139,t,MAW.pull,.16,'square',9);noise(MAW.pull,420,.4,'bandpass')}else{noise(1.4,260,1);mirTone(90,24,t,1.2,.5,'sine')}}
   else if(st==='0'){for(const[i,f]of[164.8,207.7,246.9,329.6,415.3,493.9].entries())mirTone(f,f,t+i*.09,2.4-i*.09,.06,'triangle',i%2?4:-4)}}
-function roseSmash(cs){roseShatter(cs,0,coarse?4:7);V2R.key=null;V2R.impact=.07;sfx('rosebreak');if(!AC||!soundOn())return;
+function roseSmash(cs,given,home){roseShatter(cs,0,coarse?4:7,given,home);V2R.key=null;V2R.impact=.07;sfx('rosebreak');if(!AC||!soundOn())return;
   const t=AC.currentTime,f=[82.4,123.5,164.8,196,246.9,329.6];f.forEach((q,i)=>{for(const d of[-6,5]){const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();o.type='sawtooth';o.frequency.value=q;o.detune.value=d;lp.type='lowpass';lp.frequency.setValueAtTime(400,t);lp.frequency.linearRampToValueAtTime(2600,t+.5);lp.frequency.linearRampToValueAtTime(300,t+3.6);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05/(1+i*.25),t+.12);g.gain.setValueAtTime(.05/(1+i*.25),t+2.2);g.gain.linearRampToValueAtTime(0,t+4);o.connect(lp).connect(g).connect(V2R.verb||bus());o.start(t);o.stop(t+4.1)}})}
 /* twelve notes, one per pane, climbing: E phrygian, the battle score's own key */
