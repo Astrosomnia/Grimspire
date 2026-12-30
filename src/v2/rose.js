@@ -18,16 +18,17 @@ const RW={n:12,solid:55,// damage in one turn that lights a plain pane (27 Dec, 
   fling:300,over:35};
 ICONS.miracle='<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 9V2.5M12 15v6.5M9 12H2.5M15 12h6.5M9.9 9.9 5.3 5.3M14.1 9.9l4.6-4.6M9.9 14.1l-4.6 4.6M14.1 14.1l4.6 4.6"/></g>';
 const RC=['cyan','amber','cobalt','viridian','violet','magenta','ruby','opal','gold'];
-// white (7, opal) is only ever a kill or a solid turn (25 Dec, Jarred). The two bonus Feats, a chandelier and a Pavise's door, are white too, since they belong to nobody (30 Dec). They say so too now (26 Dec: "one white, and one red. None of them said what or why")
+// white (7, opal) is only ever a kill or a solid turn (25 Dec, Jarred). The bonus Feats, a chandelier, a Pavise's door and the last one standing, are white too, since they belong to nobody (30 Dec). They say so too now (26 Dec: "one white, and one red. None of them said what or why")
 /* Sixteen good ones, two to a colour, and each belongs to one person in the Great Window (PANES.feat in panes.js): (28 Dec, Jarred) "a window for every deed, and then we
-   have a really nice closed loop". Two still have nobody: Sent flying (violet) and Last one standing (gold). Orange had five of the sixteen, so four moved: Clear the pews to
+   have a really nice closed loop". Two still have nobody: Sent flying (violet) and Hang time (gold). Orange had five of the sixteen, so four moved: Clear the pews to
    pale blue, Bring it down to blue, Shieldbreaker to green, Chain reaction to pink.
    Off the wall went the same day ("It's too random to get"), and so did Over the wall, which was half of all kills. Straight down (29 Dec) is roseSteep. Uphill (30 Dec) took over blue from Bring it down, which is a bonus now: only the Nave has chandeliers.
-   Hang time (30 Dec) is a third gold one, with nobody of its own yet, while Jarred decides whether it takes over from Last one standing.
+   Hang time (30 Dec) took over gold from Last one standing, which is a bonus now with a chandelier and a Pavise's door (Jarred: "I like what that Feat does ... They have no
+   window associated, but they give you glass nonetheless. And that would be those more specific case ones"). A bonus pays white, so it fills the Rose but recharges nobody.
    Close shave took over green from Shieldbreaker the same way: not every floor has a Pavise on it */
 const FEATS={drown:{n:'Baptised',p:1,c:0,max:3},two:{n:'Two at once',p:1,c:1},three:{n:'Three at once',p:2,c:1},many:{n:'Clear the pews',p:2,c:0},
   long:{n:'Long shot',p:1,c:2},steep:{n:'Straight down',p:1,c:3},bowl:{n:'Bowled over',p:1,c:4,max:2},fling:{n:'Sent flying',p:1,c:4},
-  close:{n:'Up close',p:1,c:6,max:2},over:{n:'Overkill',p:1,c:5},paid:{n:'Paid back',p:2,c:6,max:2},last:{n:'Last one standing',p:1,c:8,max:3},
+  close:{n:'Up close',p:1,c:6,max:2},over:{n:'Overkill',p:1,c:5},paid:{n:'Paid back',p:2,c:6,max:2},last:{n:'Last one standing',p:1,c:7,max:3},
   amen:{n:'Amen',p:1,c:8},aloft:{n:'Hang time',p:1,c:8},high:{n:'Uphill',p:1,c:2,max:2},chandelier:{n:'Bring it down',p:1,c:7},shave:{n:'Close shave',p:1,c:3,max:2},shieldbreak:{n:'Shieldbreaker',p:1,c:7,max:2},censer:{n:'Chain reaction',p:1,c:5,max:3},
   sin:{n:'Fratricide',p:-2,c:5,max:RW.sin}};
 const MIR=[

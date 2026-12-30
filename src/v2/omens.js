@@ -11,5 +11,5 @@ function omenRoll(r,st){if(!r||r.type==='boss'||r.type==='escape'||r.type==='col
   r.how=(r.how||[]).concat(['Omen. '+OMEN_SAY[k]+'. '+omenPays(r)])}
 const omenPays=r=>r.candle?'Clear it, and the Priest pays you with a Relic.':r.knell?'The bell called this one. It pays nothing.':'Clear it for '+OMW.pay+' more glass.';
 function omenStart(L){if(!L||!L.omen||!CU[L.omen]||!S.cu)return;const t=troopers.find(o=>o.team===GT.me&&o.alive&&!o.gone);if(!t)return;const e=cuNew(L.omen,t);if(!e)return;
-  cuLand(e);if(CU[L.omen].at!=='now'&&S.cu.a.includes(e))e.left=99;texts.push({x:t.x,y:t.y-70,txt:'Omen · '+CU[L.omen].n,life:2.6,col:'#ff8a96',small:true})}
+  cuLand(e);if(CU[L.omen].at!=='now'&&S.cu.a.includes(e))e.left=99;texts.push({x:t.x,y:t.y-70,txt:'Cursed · '+CU[L.omen].n,life:2.6,col:'#ff8a96',small:true})}
 function omenPay(){const L=gtL();if(!L||!L.omen||L.knell||!pnOn())return;const B=GT.broke||(GT.broke={});B.opal=(B.opal||0)+OMW.pay}

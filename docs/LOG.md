@@ -6,6 +6,23 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · TEST BRANCH `claude/window`: Panes you can read, cursed floors, bonus Feats (GV 253)
+
+**Panes.** Jarred: "it's not clear that they're charged, then flat, and can also be broken. So. I think we need to raise them up off their back again, and maybe give them a little more glow (like an aura) when they're lit."
+
+- The glass stands on a bracket behind the head (`PANEW.at`), just under the name tag. Bigger, and each state has its own shape: full with an aura, hollow, a snapped stump (`pnShard`). The button draws the same three.
+- The button says **Charged**, **Recharge: Long shot or Uphill** (Jarred's words, in the Pane's colour), or **Broken. The Glazier can mend it**. The pause menu says the same.
+
+**Cursed floors.** Jarred: "Let's just have it say CURSED FLOOR in red."
+
+- The window says CURSED FLOOR in red and what clearing it pays, and no longer which curse. The brief on the floor itself still says which, in red.
+- What it pays: 3 glass, unless the Priest's candle brought it (a Relic), or the Bell Rope or his plate did (nothing).
+- Players no longer read "omen" anywhere. It's still `omen` in the code.
+
+**Bonus Feats.** Jarred, of Last one standing: "I like what that Feat does ... maybe Last One Standing can be one of those instead. They have no window associated, but they give you glass nonetheless."
+
+- Last one standing joins Bring it down and Shieldbreaker: white glass, up to three a turn as before, no person, recharges no Pane. Gold is Amen and Hang time now, so it's two a colour again.
+
 ## 2026-12-30 · Claude · TEST BRANCH `claude/window`: a new Feat, Hang time (GV 252)
 
 Jarred: "Another Feat option: Hang Time. Killed an enemy with a shot that was in the air for longer than, say 3.5s."
@@ -14,7 +31,7 @@ Jarred: "Another Feat option: Hang Time. Killed an enemy with a shot that was in
 - **Why 2.5 and not 3.5:** a Mortar at full power tops out at 2.9 seconds on level ground. 2.5 is near enough full power, aimed about 60 degrees or steeper. On 57 machine-played floors, 9 Mortar shots stayed up that long and 2 killed; both were also Straight down.
 - **The tell:** a small gold glint and a clink as it passes 2.5 seconds.
 - **The Doctrine called Hang Time is now Long Way Down**, so there aren't two. Same rule.
-- **Ask (Jarred):** gold has three now and the rest have two. Claude suggests it takes over from Last one standing, which can't happen on most floors.
+- It took over gold from Last one standing in GV 253.
 
 ## 2026-12-30 · Claude · TEST BRANCH `claude/window`: one window for the climb, and the Votive (GV 251)
 

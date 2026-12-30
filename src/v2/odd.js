@@ -28,7 +28,7 @@ const oddHere=n=>GT.roster.some(q=>q.name===n);
 const PRIEST={
   kneel:r=>({n:'Kneel',s:()=>`Everybody heals ${r.mean?10:ODDW.priest.heal}, even past full`,go:()=>{for(const q of GT.roster)q.hp=Math.min(Math.max(q.hp,150),q.hp+(r.mean?10:ODDW.priest.heal));return'There. That should keep you.'}}),
   candle:()=>({n:'Carry his candle',s:'The next floor is in the dark. Clear it for a Relic',if:()=>oddAhead(GT.floor),go:()=>{GT.knell='candle';return'Don\u2019t let it go out.'}}),
-  plate:()=>({n:'Rob the plate',s:()=>`${ODDW.priest.plate} glass. The next floor has an omen, and pays nothing for it`,mean:1,if:()=>oddAhead(GT.floor),go:()=>{oddGlass(ODDW.priest.plate);GT.knell=1;return'He watches you do it.'}})};
+  plate:()=>({n:'Rob the plate',s:()=>`${ODDW.priest.plate} glass. The next floor is cursed, and pays nothing for it`,mean:1,if:()=>oddAhead(GT.floor),go:()=>{oddGlass(ODDW.priest.plate);GT.knell=1;return'He watches you do it.'}})};
 const MASKS={
   sit:r=>({n:'Sit for him',s:()=>`One of you wears it. The Risen can\u2019t see them until your second turn, every floor. ${r.free?'He won\u2019t take anything for it':`Costs them ${ODDW.mask.cost} health`}`,ask:'Who sits for him?',who:1,if:()=>!r.mean&&!GT.mask&&GT.roster.some(q=>r.free||q.hp>ODDW.mask.cost),can:q=>r.free||q.hp>ODDW.mask.cost,go:q=>{if(!r.free)q.hp-=ODDW.mask.cost;GT.mask=q.name;return`There you are, ${q.name}. Just like the others.`}}),
   smash:()=>({n:'Smash one',s:()=>`${ODDW.mask.smash} glass. ${ODDW.mask.grudge} more Delvers on the next floor`,mean:1,if:()=>GT.floor+1<GT_STAGES,go:()=>{oddGlass(ODDW.mask.smash);GT.grudge=(GT.grudge||0)+ODDW.mask.grudge;return'He starts sweeping it up.'}})};
