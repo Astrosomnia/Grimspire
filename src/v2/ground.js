@@ -6,10 +6,10 @@
 var ROCKS=/(^#|&)rock\b/.test(location.hash);
 var GRK={art:['R05','R08','R09','R10','R05','R08'],row:88,step:180,edge:34};// which crags, how far apart the rows are, how far the ends of the land step in
 /* sim: the first and last stretch of land. Rows whose edge is dead straight get bitten back a slab at a time */
-function groundEdge(){if(!GRK||NS.drowned||GEN_TPL==='shaft'||GEN_TPL==='room')return;const R=hrand((Math.random()*2147483647)|0),g=mctx,kit=(x,y)=>(NS.kit||[]).some(p=>x>p.x-2&&x<p.x+p.w+2&&y>p.y-2&&y<p.y+p.h+2);
+function groundEdge(){if(!GRK||NS.drowned||GEN_TPL==='shaft'||GEN_TPL==='room')return;const R=hrand((Math.random()*2147483647)|0),g=mctx,kit=(x,y)=>(NS.kit||[]).some(p=>x>p.x-2&&x<p.x+p.w+2&&y>p.y-2&&y<p.y+p.h+2)||carvBoxes.some(c=>x>c.x0+36&&x<c.x1-36&&y>c.y0&&y<c.y1-9);// nor out of a statue
   for(const s of[1,-1]){const at=y=>{for(let k=0;k<W*.3;k++){const x=s>0?k:W-1-k;if(solid[y*W+x])return k}return-1},E=new Int16Array(H);for(let y=0;y<H;y++)E[y]=at(y);
     let d=6,y=0;while(y<H){const st=9+(R()*13|0),e=E[Math.min(H-1,y+(st>>1))];d=clamp(d+(R()-.46)*24,0,GRK.edge);if(e>=0&&y>40){const a=E[Math.max(0,y-18)],b=E[Math.min(H-1,y+st+18)],x=s>0?e:W-1-e;
-        if(a>=0&&b>=0&&(Math.abs(a-e)<4||Math.abs(b-e)<4)&&!kit(x+s*6,y+(st>>1))){const n=Math.round(d);if(n>1){const x0=s>0?e-3:W-e-n,x1=s>0?e+n:W-e+3;for(let yy=y;yy<Math.min(H,y+st);yy++){const lean=((yy-y)*.35)|0;for(let x=Math.max(0,x0);x<Math.min(W,x1);x++){if(s>0?x>=x1-lean:x<x0+lean)continue;solid[yy*W+x]=0}}
+        if(a>=0&&b>=0&&(Math.abs(a-e)<4||Math.abs(b-e)<4)&&!kit(x+s*6,y+(st>>1))){const n=Math.round(d);let deep=n>1;/* (30 Dec) only out of proper ground: a cross near the edge used to lose its post */for(let yy=y;deep&&yy<Math.min(H,y+st);yy+=3)for(let k=n;k<n+24&&deep;k+=3)if(!solid[yy*W+clamp(x+s*k,0,W-1)])deep=false;if(deep){const x0=s>0?e-3:W-e-n,x1=s>0?e+n:W-e+3;for(let yy=y;yy<Math.min(H,y+st);yy++){const lean=((yy-y)*.35)|0;for(let x=Math.max(0,x0);x<Math.min(W,x1);x++){if(s>0?x>=x1-lean:x<x0+lean)continue;solid[yy*W+x]=0}}
             g.save();g.globalCompositeOperation='destination-out';g.fillStyle='#000';for(let yy=y;yy<Math.min(H,y+st);yy++){const lean=((yy-y)*.35)|0;g.fillRect(s>0?x0:x0+lean,yy,s>0?n+3-lean:n+3-lean,1)}g.restore()}}}y+=st}}}
 /* paint: the ground is a heap of the kit's own crags, each row standing in front of the one above, seen only where the ground is. Their tone
    goes into the terrain's canvas and their relief into a height map the lit renderer reads the same way it reads the kit's */

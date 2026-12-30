@@ -6,6 +6,23 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · Maps put back together (branch claude/rooms, GV 245 there)
+
+Jarred opened a first floor with the hand showing through the hill, a tower with nothing under it, a bridge in pieces, rocks in front of the ground and a wall buried in a cliff. None of it was a one-off, and all of it is **on the live game too (GV 243)**. New test: `tools/test/maps.py` (199 maps, all clean).
+
+- **Statues** (hand, queen, bell, organ) have their feet buried like the kit's, art and light both (`seatCol`, `colBury`). Nothing had ever covered the part below ground.
+- **Load-in cuts.** The hole cut to give one of the Risen some sky went through towers, bridges and landmarks on 30 maps in 140. Now it only goes through plain ground (`gtCutWhole`), and they look harder for an open spot first (`gtSpot`). Risen starting with little sky over them: 136 of 560, now 15.
+- **Rocks** need ground under all of them (`rockFits`): no more hanging off a cliff with a slit sealed in behind. There are fewer of the wide ones and more stacks.
+- **Tunnels** never go under a tower, through a bridge or a rock, or open under a statue. Tunnels turn up on 43 maps in 140, down from 53.
+- **Bridges** reach the cliff, their piers touch them (they started 8 px too low), and any piece left hanging is removed (`noScraps`). K05d, which is already broken in the middle, isn't used for a broken end.
+- **Land edges** are still jagged (Jarred likes it), but no longer bite the posts off crosses and angels.
+- **No house behind the big statue.**
+- **Rejoining a match:** sewer gas that had already gone up came back after a reload and could go up twice, on that device alone. It's in the snapshot now.
+- `ascent.py`'s Climb escape tries a few maps, not one: it was a recorded route and breaks whenever the generator changes.
+- **Checked:** maps, dsim, dsim2, dsimart, v2det, netplay, ascent, floors, rooms on the final build; risen, trades, way, dec30b and four machine climbs just before the last tunnel rule. **Not checked:** by hand, on a phone, or the drowned maps in the same detail.
+
+---
+
 ## 2026-12-30 · Claude · LIVE: the Bellwarden's floor digs like anyone's (GV 243)
 
 - GV 240 made the stone under the Bellwarden undiggable until its armour was off, and the only cue was a line of text after the shot was wasted. Jarred: "I'm loath to change the rules we've been teaching people all game without explanation." The rule and its code are gone. It still climbs back out of the water once, on half its health at most, with the bell and a marked spot.

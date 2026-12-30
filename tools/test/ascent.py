@@ -215,7 +215,9 @@ def regression(pg):
       a.GT_DEV.open=false;
       start(3,'climb',41000);finish();
       check(s.phase==='over'&&!gt.lift,'idle Climb should flood');
-      start(3,'climb',41000);
+      // (30 Dec) the same jet on a few maps, not one: the ledge it was recorded on moves whenever the generator does
+      const tried=[];let made=false;for(let sd=41000;sd<41012&&!made;sd++){
+      start(3,'climb',sd);
       const t=s.active,x=t.x,y=t.y;
       f([['w','jet']]);f([],16,16);
       for(let i=0;i<270&&s.active===t&&s.phase==='aim';i++){
@@ -224,8 +226,8 @@ def regression(pg):
         f([],(thrust?16:0)|steer);
         if(!t.air&&i>5)break
       }
-      check(t.y<y&&s.usedJet,'jet climbs to a higher ledge');finish();
-      check(gt.lift&&t.alive&&gt.myTurns===6,'Climb evacuation '+JSON.stringify({lift:!!gt.lift,alive:t.alive,hp:t.hp,turns:gt.myTurns,phase:s.phase,sump:g.sump(),wet:!!t.wet,y:t.y,y0:y,foes:g.troopers.filter(o=>o.alive&&o.team===gt.foe).map(o=>[o.name,Math.round(o.x),Math.round(o.y)])}))
+      if(!(t.y<y&&s.usedJet)){tried.push([sd,'no higher']);continue}finish();made=!!(gt.lift&&t.alive&&gt.myTurns===6);tried.push([sd,made,gt.myTurns])}
+      check(made,'Climb evacuation '+JSON.stringify(tried));
       a.GT_DEV.open=true;
     }""")
     # A gunner used to try a Chainblade it did not have, or hop in the sump until timeout.

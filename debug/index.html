@@ -2113,7 +2113,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
   const TW=112*z,SPAN=180*z,SHk=100*z,Jk=4*z,genT=[],occ=[];
   // a run of K05 spans from x0 to x1 with its deck at `deck`; cut ends are clipped there, broken ends bitten
   const kRun=(x0,x1,deck,brokeL,brokeR,mir,id)=>{const yb=deck+80*z,dg=decoC.getContext('2d');for(const c of[g,hg,dg,baCtx]){c.save();c.beginPath();c.rect(x0,deck-40,x1-x0,140*z);c.clip()}
-    const k0=NS.kit.length;for(let x=x0;x<x1;x+=SPAN)put('K05',x,yb,mir,id);for(const c of[g,hg,dg,baCtx])c.restore();
+    const k0=NS.kit.length;for(let x=x0;x<x1;x+=SPAN){let v=id||pickK('K05');if((brokeL||brokeR)&&v==='K05d')v='K05';/* K05d is broken through the middle already: broken again at the end, the bit between was left in mid-air */put('K05',x,yb,mir,v)}for(const c of[g,hg,dg,baCtx])c.restore();
     for(let q=k0;q<NS.kit.length;q++)NS.kit[q].clip=[x0,deck-40,x1-x0,140*z];// the lit pass draws only the kept length
     const bite=(ex,sd)=>{const r=rnd(10,18),pts=[[ex,deck-14],[ex,yb+2]];for(let i=0;i<=5;i++)pts.push([ex-sd*(i%2?r*rnd(.3,.7):r*rnd(.8,1.2))*(1-i/6),yb-(yb-deck+14)*i/5]);
       for(const c of[g,hg,dg,baCtx]){c.save();c.globalCompositeOperation='destination-out';poly(c,pts);c.restore()}cuts.push(pts)};
@@ -2139,6 +2139,10 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
     for(let x=0;x<b.width;x++)for(let y=b.height-1;y>=lim;y--)if(d[(y*b.width+x)*4+3]>127){t[x]=y;break}{const s=kS(id);return b._bot=s===1?t:kRes(t,s)}};
   const seatPiece=(id,r,flip,full)=>{const t=kBot(id),k=kTop(id),dw=t.length,col=x=>{const c=Math.floor((x-r.x)/z);return flip?dw-1-c:c};
     const x0=r.x+(flip?dw-1-k.x1:k.x0)*z,x1=r.x+(flip?dw-1-k.x0:k.x1+1)*z;seats.push({x0,x1,full,bot:x=>{const c=col(x);return c>=0&&c<dw&&t[c]>=0?r.y+(t[c]+1)*z:null}})};
+  /* (30 Dec, Jarred: "the hand is showing through the mountain") the big statues are cut off flat a long way below their water line. On dry land that end was drawn in front of the hill.
+     Now the ground closes over it, the way it does for the kit: r is what colStamp gave back */
+  const seatCol=(k,r)=>{const M=colMask(k),t=new Int16Array(r.w).fill(-1);let a=r.w,b=-1;for(let x=0;x<r.w;x++)for(let y=r.h-1;y>r.h*.55;y--)if(M.u[y*r.w+(r.flip?r.w-1-x:x)]){t[x]=y;if(y>r.h-30){if(x<a)a=x;b=x}break}
+    if(b>a)seats.push({x0:r.x+a,x1:r.x+b+1,full:true,bot:x=>{const c=Math.floor(x-r.x);return c>=0&&c<r.w&&t[c]>=0?r.y+t[c]+1:null}})};
   // Up and over: builds above whatever already stands, so troopers end up over and under each other: high spans
   // between towers that aren't neighbours (crossing over whatever stands between), upper decks stacked over the
   // gap between neighbours (some with a span missing, or a broken bridge from the taller tower when the other is
@@ -2354,7 +2358,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
   if(LABT)labTest();
   else if(GEN_TPL==='room')keep();
   else if(L==='ruins'){twinTowers();if(Math.random()<.45*MK)twinTowers();for(let i=0,n=nW(1+(Math.random()<.5?1:0),1);i<n;i++)tenement()}
-  else if(LP){if(L!=='islands'&&Math.random()<.4)tenement()}
+  else if(LP){if(LP.focal)used.push((LP.focal[0]+LP.focal[1])/2);/* the big piece goes there later: no house behind it */if(L!=='islands'&&Math.random()<.4)tenement()}
   else if(L==='spires'){if(Math.random()<.5)tenement();if(Math.random()<.5*MK)twinTowers()}
   else if(L==='drowned'){sump=colSump();
     // Spike (phase3): a hand-placed drowned cathedral district. Towers, a nave, arched bridges and a cathedral front
@@ -2537,9 +2541,9 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
   for(let i=0,n=LABT||LP?0:nW(L==='drowned'?0:(L==='ruins'?2:3)+(Math.random()*3|0));i<n;i++){const cx=L==='ruins'?flatX(90,20):freeX(90);if(cx===null)continue;const w=rnd(14,22),bs=hAt(cx),hh=rnd(50,140);
     both(gg=>poly(gg,[[cx-w/2,bs+20],[cx-w/2,bs-hh+rnd(-8,8)],[cx-w/6,bs-hh-rnd(0,14)],[cx+w/5,bs-hh+rnd(-4,10)],[cx+w/2,bs-hh+rnd(-10,6)],[cx+w/2,bs+20]]))}
   // bridges
-  if(LP&&kitHas('K05'))for(const[x0,x1,deck,great]of LP.spans){const w=x1-x0,br=w>150&&Math.random()<(great?.55:.35),m=(x0+x1)/2+rnd(-.12,.12)*w,gw=rnd(34,62);if(br){kRun(x0,m-gw/2,deck,false,true,false);kRun(m+gw/2,x1,deck,true,false,false)}else kRun(x0,x1,deck,false,false,false);
+  if(LP&&kitHas('K05'))for(const[a0,b0,deck,great]of LP.spans){const x0=a0-9,x1=b0+9/* (30 Dec) cliffs are bitten back up to 13 px: reach far enough in to touch them */,w=x1-x0,br=w>150&&Math.random()<(great?.55:.35),m=(x0+x1)/2+rnd(-.12,.12)*w,gw=rnd(34,62);if(br){kRun(x0,m-gw/2,deck,false,true,false);kRun(m+gw/2,x1,deck,true,false,false)}else kRun(x0,x1,deck,false,false,false);
     // piers under the joints, down to whatever is there, water included
-    if(kitHas('K06')){const PIER=40*z,PH=200*z;for(const[a,b]of br?[[x0,m-gw/2],[m+gw/2,x1]]:[[x0,x1]])for(let px=a+SPAN;px<b-14;px+=SPAN){const gy=Math.min(H,hAt(px)+10);if(gy<deck+60)continue;let py=deck+80*z+PH;while(py-PH<gy){put('K06',px-PIER/2,py);py+=PH}}}}
+    if(kitHas('K06')){const PIER=40*z,PH=200*z;for(const[a,b]of br?[[x0,m-gw/2],[m+gw/2,x1]]:[[x0,x1]])for(let px=a+SPAN;px<b-14;px+=SPAN){const gy=Math.min(H,hAt(px)+10);if(gy<deck+60||[-1,1].some(s=>hAt(px+s*(PIER/2+16))<gy-60))continue;/* hard against a cliff it only shut a slit in, and the cliff holds the end up anyway */let py=Math.round(deck+140*z-46)+PH;/* (30 Dec) kRun crops the spans at deck-40+140z: the piers used to start 8 px below that, touching nothing */while(py-PH<gy){put('K06',px-PIER/2,py);py+=PH}}}}
   for(let i=0,n=LABT||LP?0:nW(L==='drowned'?0:1+(Math.random()*2|0));i<n;i++){const x=rnd(240,W-520),len=rnd(150,280),y=Math.min(hAt(x),hAt(x+len),hAt(x+len/2))-rnd(90,150);
     both(gg=>{gg.fillRect(x,y,len,11);for(let k=x+14;k<x+len-10;k+=34)gg.fillRect(k,y+11,4,14);
       gg.globalCompositeOperation='destination-out';poly(gg,[[x+len*.6,y-2],[x+len*.66,y+14],[x+len*.7,y-2]]);gg.globalCompositeOperation='source-over'});
@@ -2581,7 +2585,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
     const lmk=['K10','K11','K12','K13'].filter(kitHas),nl=lmk.length?nW(L==='ruins'?1+(Math.random()<.5?1:0):L==='islands'?(Math.random()<.5?1:0):1,L==='islands'?0:1):0,lmF=LP&&LP.focal;
     // the piece everything else is arranged round: a landmark off the kit, or one of the big stone ones
     if(lmF){const fw=lmF[1]-lmF[0],ks=typeof COLP!=='undefined'&&V2SP?Object.keys(COLP).filter(k=>COLP[k].w<fw+30):[],ls=lmk.filter(k=>occW(pickK(k))<fw+24),big=ks.length&&(!ls.length||Math.random()<.42);
-      if(big){const k=ks[Math.random()*ks.length|0],w=COLP[k].w,x=Math.round(lmF[0]+(fw-w)*rnd(.3,.7)),y=Math.round(Math.max(hAt(x+w*.3),hAt(x+w*.7)))+(k==='bell'?16:10);colPiece(g,k,x,y,Math.random()<.5);occ.push([x,x+w]);LP.big=k}
+      if(big){const k=ks[Math.random()*ks.length|0],w=COLP[k].w,x=Math.round(lmF[0]+(fw-w)*rnd(.3,.7)),y=Math.round(Math.max(hAt(x+w*.3),hAt(x+w*.7)))+(k==='bell'?16:10);seatCol(k,colPiece(g,k,x,y,Math.random()<.5));occ.push([x,x+w]);LP.big=k}
       else if(ls.length){const id=pickK(ls[Math.random()*ls.length|0]),w=occW(id),x=Math.round(lmF[0]+(fw-w)*rnd(.35,.65)),yb=Math.round(hAt(x+w/2)+rnd(8,14)),flip=Math.random()<.5;const pts=[[x-6,yb-4]];for(let xx=x-6;xx<=x+w+6;xx+=8)pts.push([xx,Math.max(yb-4,Math.min(H,hAt(xx)+14))]);pts.push([x+w+6,yb-4]);poly(g,pts);const c=putOcc(id.slice(0,3),id,x,yb,flip);occ.push([x,x+w]);seatPiece(id,c,flip);hangs.push({cx:x+w/2,cy:c.y+c.h*.4})}
       // and in a wide enough channel, sometimes a hand
       if(LP.big!=='hand'&&V2SP&&typeof COLP!=='undefined'){const q=LP.water.find(q=>q[1]-q[0]>150&&q[1]-q[0]<420);if(q&&Math.random()<(L==='canyon'?.6:.3)){const x=Math.round((q[0]+q[1])/2-COLP.hand.w/2);colPiece(g,'hand',x,sump+rnd(20,50)|0,Math.random()<.5)}}}
@@ -2592,9 +2596,13 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
       // rock under any part of the footprint where the ground falls away below the piece
       {const pts=[[best.x-6,yb-4]];for(let xx=best.x-6;xx<=best.x+w+6;xx+=8)pts.push([xx,Math.max(yb-4,hAt(xx)+14)]);pts.push([best.x+w+6,yb-4]);poly(g,pts)}
       const c=putOcc(id.slice(0,3),id,best.x,yb,flip);occ.push([best.x,best.x+w]);seatPiece(id,c,flip);hangs.push({cx:best.x+w/2,cy:c.y+c.h*.4})}
+    /* (30 Dec, Jarred: "the rocks are both showing through the landscape", "looks to be a buried wall") a rock dropped across a cliff's edge was half in front of the hill and half over the
+       drop, and the fill under it shut a slit into the cliff behind. It wants ground under all of it now: a slope will do, a cliff won't */
+    const rockFits=(code,x0,w)=>{let lo=1e9,hi=0,st=0,p=null;for(let i=0;i<=16;i++){const h=hAt(x0+w*i/16);lo=Math.min(lo,h);hi=Math.max(hi,h);if(p!==null)st=Math.max(st,Math.abs(h-p));p=h}return st<(code==='R08'?40:34)&&hi-lo<(code==='R08'?170:100)};
     const rk=['R05','R06','R07','R08','R09'].filter(kitHas),nr=rk.length?nW((LP?1:L==='islands'?3:2)+(Math.random()<.5?1:0),1):0;
-    for(let i=0;i<nr;i++){const code=!LP&&L==='islands'&&Math.random()<.6&&kitHas('R06')?'R06':rk[Math.random()*rk.length|0],id=pickK(code),w=occW(id),h=kD(id).h*z;
-      let x=-1;for(let k=0;k<30;k++){const t=rnd(30,W-30-w);if(freeOcc(t,t+w)){x=t;break}}if(x<0)continue;
+    for(let i=0;i<nr;i++){const c0=!LP&&L==='islands'&&Math.random()<.6&&kitHas('R06')?'R06':rk[Math.random()*rk.length|0],tr=[c0,...rk.filter(k=>k!==c0&&k!=='R06').sort((p,q)=>occW(p)-occW(q)),...(c0!=='R06'&&rk.includes('R06')?['R06']:[])];
+      // the wide ones first, then the one narrow stack: whichever finds room
+      let code,id,w,h,x=-1;for(const k0 of tr){code=k0;id=pickK(code);w=occW(id);h=kD(id).h*z;for(let k=0;k<90;k++){const t=rnd(30,W-30-w);if(freeOcc(t,t+w)&&rockFits(code,t,w)){x=t;break}}if(x>=0)break}if(x<0)continue;
       // sunk a third to a half into the ground (or the water, where there's no ground)
       const gnd=Math.min(hAt(x+w*.5),H-30),yb=Math.min(H+20,gnd+h*rnd(.25,.45));if(yb-h*.9>sump-30)continue;
       // the scree's high end and the overhang's open nose follow the lie of the land: high end uphill, nose over the drop
@@ -2611,6 +2619,12 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
   for(let i=0,n=nW(L==='ruins'||L==='drowned'?0:LP?(L==='islands'?0:1+(Math.random()*2|0)):L==='canyon'?2+(Math.random()*2|0):5+(Math.random()*4|0));i<n;i++){const x=rnd(150,W-150),y=hAt(x)+rnd(70,200);/* (13 Nov) canyons: fewer caves, so the big plateaus have room for a sewer */landCave(g,x,y,rnd(30,72),rnd(18,38))}
   g.globalCompositeOperation='source-over';
   const d=g.getImageData(0,0,W,H).data;for(let i=0;i<W*H;i++)solid[i]=d[i*4+3]>127?1:0;
+  /* (30 Dec, Jarred: a bridge "missing pieces") no scrap of bridge hangs in the air: whatever's left of a span that touches nothing outside its own box goes, stone and drawing */
+  const noScraps=()=>{if(L==='drowned')return;const seen=new Uint8Array(W*H),gone=[];for(const p of NS.kit){if(!/^K(05|17)/.test(p.id))continue;const[a,b,w,h]=p.clip||[p.x,p.y,p.w,p.h],X0=Math.max(1,Math.floor(a)-2),X1=Math.min(W-2,Math.ceil(a+w)+2),Y0=Math.max(1,Math.floor(b)-2),Y1=Math.min(H-2,Math.ceil(b+h)+2);
+      for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const s=y*W+x;if(!solid[s]||seen[s])continue;const q=[s];seen[s]=1;let held=false,xa=x,xb=x,ya=y,yb=y;for(let n=0;n<q.length;n++){const i=q[n],cx=i%W,cy=(i-cx)/W;if(cx<=X0||cx>=X1||cy<=Y0||cy>=Y1)held=true;xa=Math.min(xa,cx);xb=Math.max(xb,cx);ya=Math.min(ya,cy);yb=Math.max(yb,cy);
+          for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const ex=cx+dx,ey=cy+dy,j=ey*W+ex;if(ex<X0||ex>X1||ey<Y0||ey>Y1||!solid[j]||seen[j])continue;seen[j]=1;q.push(j)}}
+        if(held)continue;for(const i of q)solid[i]=0;const r=[[xa-1,ya-1],[xb+2,ya-1],[xb+2,yb+2],[xa-1,yb+2]];gone.push([r,q]);for(const k of NS.kit)if(/^K(05|17)/.test(k.id)&&k.x<xb&&k.x+k.w>xa&&k.y<yb&&k.y+k.h>ya)k.cuts=[...(k.cuts||[]),r]}}
+    for(const[r,q]of gone){for(const c of[decoC.getContext('2d'),baCtx,hg]){c.save();c.globalCompositeOperation='destination-out';c.fillStyle='#000';poly(c,r);c.restore()}g.save();g.globalCompositeOperation='destination-out';g.fillStyle='#000';for(const i of q)g.fillRect(i%W,i/W|0,1,1);g.restore()}};noScraps();
   // (18 Nov, Jarred) the interior (hollow) is everything under the first ground line, so where later carving (ruins noise,
   // island flanks) cut wavy walls past that line, its straight drops showed as square dark backs against open air. Each
   // exposed patch of interior (not solid, hollow) is kept only if it is mostly walled by rock: a patch with over a quarter
@@ -2655,7 +2669,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
     const upTop=(x,y)=>{while(y>0&&sol(x,y-1))y--;return y};// the top of the rock standing at x,y
     const roofAt=(x,cy,max)=>{let k=0;while(k<max&&sol(x,cy-1-k))k++;return k};
     const kitHit=(re,a,b,c,d)=>NS.kit.some(p=>re.test(p.id)&&p.x<c&&p.x+p.w>a&&p.y<d&&p.y+p.h>b);
-    const LANDMARK=/^(COL|K(08|1[0-3]))/,MASONRY=/^K/;// buried rock and tower feet are just ground; landmarks are kept clear
+    const LANDMARK=/^(COL|K(08|1[0-3]))/,MASONRY=/^(K|COL|R0[5-9])/;// buried rock and tower feet are just ground; landmarks are kept clear
     // a stair cut from the tunnel floor up to the surface, going outward from xe: how many steps, or null if it can't be made
     const dipPlan=(xe,d,fy)=>{for(let n=1;n<=25;n++){const xb=xe+d*n*TR,xm=xb-d*TR/2,fl=fy-n*RI;if(xb<50||xb>W-50)return null;if(!sol(xm,fl+3))return null;
         const t=upTop(xm,fl);if(fl-t<=5){if(n<4||!outside(xm,t-9)||sol(xm,t-30))return null;// has to come up under open sky
@@ -2694,6 +2708,8 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
           if(low?cnt(P36,ca,cb)||cnt(P46,ca,cb)>(ix(cb)-ix(ca))*.2:cnt(P46,ca,cb)||cnt(P60,ca,cb)>(ix(cb)-ix(ca))*.12)continue;// the full depth of rock nearly all the way, never much less
           if(cnt(P36,xa+(e0.m36||0),xb-(e1.m36||0)))continue;if(cnt(Pb,xa,xb)<n*6*.8)continue;if(cnt(Pf,xa,xb)<n*2*.97)continue;
           if(kitHit(LANDMARK,Math.min(xa,e0.x)-10,cy-12,Math.max(xb,e1.x)+10,fy+24))continue;
+          if(kitHit(/^K0[1-6]/,Math.min(xa,e0.x)-10,cy-40,Math.max(xb,e1.x)+10,fy+4))continue;// (30 Dec) nor one that takes the ground from under a tower, or goes through a bridge
+          if(carvBoxes.some(c=>{const x=(c.x0+c.x1)/2;return x>Math.min(xa,e0.x)-24&&x<Math.max(xb,e1.x)+24&&c.y1>cy-50&&c.y1<fy+20}))continue;// or opens its mouth under somebody's angel
           if(e0.t==='dip'){if(e0.p===undefined)e0.p=dipPlan(e0.x,-1,fy);if(!e0.p)continue}if(e1.t==='dip'){if(e1.p===undefined)e1.p=dipPlan(e1.x,1,fy);if(!e1.p)continue}
           const sh=e=>e.t==='shaft'||e.t==='mshaft';for(const e of[e0,e1])if(sh(e)&&e.p===undefined)e.p=shaftPlan(e.x,cy);if((sh(e0)&&!e0.p)||(sh(e1)&&!e1.p))continue;
           if(e0.t==='mshaft'&&e1.t==='mshaft')continue;if(sh(e0)||sh(e1)){if(e0.t!=='shaft'&&e1.t!=='shaft')cands.msFull++}
@@ -2916,6 +2932,7 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
           sewFx.push({k:'strip',x,y,ax:x,ay:y-15,c:R()<.75?'cyan':'amber',alive:true,ph:rr(0,50),faulty:R()<.35,sw:1})}
         for(const f of sewFx)if(f.dip){let y=f.y;while(y<H-1&&!sol(f.x,y))y++;f.y=y;f.ay=y+3;if(y>fy)f.alive=false}}
       rec.keep.push([rec.x0-20,rec.y0-70,rec.x1+20,rec.y1+30]);NS.sewers.push(rec)}}
+  noScraps();// again, now the tunnels are dug
   // neon fixtures
   fixtures=[...sewFx];
   const pc=()=>{const r=Math.random();return r<.34?'cyan':r<.68?'mag':r<.82?'amber':r<.92?'acid':'ice'};
@@ -7271,9 +7288,12 @@ function gtShockAt(x,y,R,d){const hit=[];for(const t of troopers)if(t.alive&&t.t
    placed, through whatever they were standing on. Now a spot that's open already is looked for first (gtSpot), and a cut that would take the ground from anybody, a brazier or a crate isn't made */
 const gtShutTpl=()=>NS.tpl&&(NS.tpl.kind==='room'||NS.tpl.kind==='nave'||NS.tpl.kind==='colossus')||GT_DEV.open===false;
 function gtOpenUp(o){if(gtShutTpl())return;const L=gtOpenCut(o);if(!L||!gtCutSafe(L,o))return;const n0=GT.solid0?gtSolidN():0;for(const[x,y,r]of L)carve(x,y,r,false,true);if(GT.solid0)GT.solid0-=n0-gtSolidN()}
-const gtCutSafe=(L,o)=>[...troopers.filter(t=>t!==o&&t.alive),...GT.pend.filter(q=>q!==o&&q.x),...barrels.filter(b=>b.alive),...crates].every(q=>L.every(([x,y,r])=>Math.hypot(q.x-x,q.y+4-y)>r+14));
+/* (30 Dec, Jarred: a bridge "missing pieces") and it only ever goes through plain ground, never a tower, a bridge, a statue or a house */
+const gtCutWhole=L=>![...(NS.kit||[]).filter(p=>/^(K\d|COL|BK)/.test(p.id)&&p.body).map(p=>p.clip?[p.clip[0],p.clip[1],p.clip[0]+p.clip[2],p.clip[1]+p.clip[3]]:[p.x,p.y,p.x+p.w,p.y+p.h]),...(genTerrain.blds||[]).map(b=>[b.x0,b.base-b.fl*b.fh-20,b.x1,b.base])].some(([a,b,c,d])=>L.some(([x,y,r])=>Math.hypot(x-clamp(x,a,c),y-clamp(y,b,d))<r*1.5+4));/* a jagged cut reaches half as far again */
+const gtCutSafe=(L,o)=>gtCutWhole(L)&&[...troopers.filter(t=>t!==o&&t.alive),...GT.pend.filter(q=>q!==o&&q.x),...barrels.filter(b=>b.alive),...crates].every(q=>L.every(([x,y,r])=>Math.hypot(q.x-x,q.y+4-y)>r+14));
 // where one of the Risen goes: pick() a few times for somewhere open to the sky, or failing that somewhere that can be opened without hurting anybody. cut: false while a fight is on
-function gtSpot(pick,cut){let ok=null,any=null;for(let i=0;i<14;i++){const p=pick();if(!p)break;any=any||p;if(gtShutTpl())return p;const L=gtOpenCut({x:p[0],y:p[1]});if(!L)return p;if(cut&&!ok&&gtCutSafe(L,null))ok=p}return ok||any}
+// (30 Dec) after fifteen tries where it was asked for it looks anywhere on the map, and failing everything it takes the spot with the most sky
+function gtSpot(pick,cut){let ok=null,any=null,sky=-1;for(let i=0;i<45;i++){const p=i<15?pick():trainSpot(troopers.concat(GT.pend.filter(q=>q.x)));if(!p){if(i<15){i=14;continue}break}if(gtShutTpl())return p;const L=gtOpenCut({x:p[0],y:p[1]});if(!L)return p;if(L.sky>sky){sky=L.sky;any=p}if(cut&&!ok&&gtCutSafe(L,null))ok=p}return ok||any}
 // the holes to cut, or null if there's sky enough already
 function gtOpenCut(o){const hx=o.x,hy=o.y-BH-2,L=380,ray=(a)=>{const dx=Math.sin(a),dy=-Math.cos(a);let n=0;
     for(let d=6;d<L;d+=5){const x=hx+dx*d,y=hy+dy*d;if(y<8)break;if(x<2||x>W-2)return 99;if(isSolid(x,y))n++}return n};
@@ -7283,7 +7303,7 @@ function gtOpenCut(o){const hx=o.x,hy=o.y-BH-2,L=380,ray=(a)=>{const dx=Math.sin
   // a funnel up through the roof, within 35° of straight up, widening as it climbs: the roof's edges stay as overhangs
   let bi=-1;for(let i=0;i<angs.length;i++)if(Math.abs(angs[i])<=.62&&(bi<0||hits[i]<hits[bi]))bi=i;
   const a=angs[bi],dx=Math.sin(a),dy=-Math.cos(a),out=[[hx,hy-6,24]];
-  for(let d=12;d<L;d+=14){const x=hx+dx*d,y=hy+dy*d;if(y<8||x<0||x>W)break;let ahead=0;for(let e=d;e<L;e+=6)if(isSolid(hx+dx*e,hy+dy*e))ahead++;if(!ahead)break;out.push([x,y,Math.min(56,26+d*.14)])}return out}
+  for(let d=12;d<L;d+=14){const x=hx+dx*d,y=hy+dy*d;if(y<8||x<0||x>W)break;let ahead=0;for(let e=d;e<L;e+=6)if(isSolid(hx+dx*e,hy+dy*e))ahead++;if(!ahead)break;out.push([x,y,Math.min(56,26+d*.14)])}out.sky=hits.filter(n=>n===0).length;return out}
 function gtDmg(t,d){const a=S.active;d=mosDmg(t,runDmg(t,gtDocDmg(t,d)));if(GT&&GT.oath)d=gtOathDmg(t,d);if(GT_SHOT&&GT_SHOT.hail&&t.gtFrost&&t.team===GT.foe)d=Math.round(d*GT_MODW.hail);if(GT&&a&&a.dmgK&&a.team===GT.foe&&t.team===GT.me)return Math.max(1,Math.round(d*a.dmgK));return d}
 function gtWeight(o){if(!GT)return 1;if(o.light)return o.light;if(o.heavy)return o.heavy;if(o.team===GT.me&&GT.perks.includes('boots'))return GT_W.boots;return 1}
 function gtBlessed(){const a=S.active;return!!(GT&&a&&a.team===GT.me&&GT.perks.includes('blast'))}
@@ -10942,9 +10962,11 @@ function colStamp(g,k,cx,wl,flip){colPre();const D=COLD[k],M=colMask(k),I=COLI.i
       const body=mk(q*2,s*2),sol=mk(q,s);body._nsB=body;at(sol,M.c,1,-tx,-ty);when('art',()=>{const b=body.getContext('2d');b.save();b.imageSmoothingEnabled=false;b.translate(-tx*2,-ty*2);if(flip){b.translate(w*2,0);b.scale(-1,1)}b.drawImage(I.art,0,0);b.restore()});
       NS.kit.push({id:'COL',x:x+tx,y:y+ty,w:q,h:s,flip:false,body,solid:sol,emis:null,light:null})}
   NS.backArt=true;when('back',()=>{if(genTerrain.n!==gen)return;at(baCtx.canvas,I.back,.5,x,y)});
-  const hc=mk(w,h);when('height',()=>{at(hc,I.height,1);const q=hc.getContext('2d');q.globalCompositeOperation='multiply';q.fillStyle='#ffff00';q.fillRect(0,0,w,h);/* no blue: how the light knows it's a statue */q.globalCompositeOperation='destination-in';at(hc,M.c,1)});
-  (NS.colH||(NS.colH=[])).push({x,y,c:hc,gen});return{x,y,w,h}}
-function colHeights(){if(!NS.colH)return;NS.colH=NS.colH.filter(o=>o.gen===genTerrain.n);for(const o of NS.colH)(NS.carvH||(NS.carvH=[])).push({x:o.x,y:o.y,c:o.c})}
+  const hc=mk(w,h);when('height',()=>{at(hc,I.height,1);const q=hc.getContext('2d');q.globalCompositeOperation='multiply';q.fillStyle='#ffff00';q.fillRect(0,0,w,h);/* no blue: how the light knows it's a statue */q.globalCompositeOperation='destination-in';at(hc,M.c,1);if(genTerrain.n===gen)colBury({x,y,c:hc})});
+  (NS.colH||(NS.colH=[])).push({x,y,c:hc,gen});return{x,y,w,h,flip}}
+// the part under the ground doesn't catch the light either
+function colBury(o){if(!NS.lip)return;const q=o.c.getContext('2d');q.save();q.setTransform(1,0,0,1,-o.x,-o.y);q.globalCompositeOperation='destination-out';q.fillStyle='#000';q.fill(NS.lip);q.restore()}
+function colHeights(){if(!NS.colH)return;NS.colH=NS.colH.filter(o=>o.gen===genTerrain.n);NS.colH.forEach(colBury);for(const o of NS.colH)(NS.carvH||(NS.carvH=[])).push({x:o.x,y:o.y,c:o.c})}
 /* iron staples and timber decks: three px of solid each, on the art grid */
 function colBar(g,x,y,w,wood){x=Math.round(x);y=Math.round(y);w=Math.round(w);const b=mk(w*2,6),s=mk(w,3),q=b.getContext('2d'),R=(c,a,e,i,j)=>{q.fillStyle=c;q.fillRect(a,e,i,j)};s.getContext('2d').fillStyle='#fff';s.getContext('2d').fillRect(0,0,w,3);
   if(wood){R('#23262e',0,0,w*2,6);for(let a=0,k=0;a<w*2;k++){const L=26+(v2h(k,x|0,y|0)*22|0),t=v2h(k,y|0,3);R(t<.3?'#7c8290':t<.75?'#959ba8':'#aab0bb',a+1,0,L-2,2);R(t<.5?'#4d525f':'#5c616e',a+1,2,L-2,3);if(v2h(k,x,9)<.4)R('#23262e',a+6+(L>>2),2,7,1);R('#23262e',a+3,1,1,1);R('#23262e',a+L-5,1,1,1);a+=L}}
@@ -11895,10 +11917,10 @@ function roseClose(arm){const r=rose;if(!r)return;clearTimeout(r.t);cancelAnimat
 var ROCKS=/(^#|&)rock\b/.test(location.hash);
 var GRK={art:['R05','R08','R09','R10','R05','R08'],row:88,step:180,edge:34};// which crags, how far apart the rows are, how far the ends of the land step in
 /* sim: the first and last stretch of land. Rows whose edge is dead straight get bitten back a slab at a time */
-function groundEdge(){if(!GRK||NS.drowned||GEN_TPL==='shaft'||GEN_TPL==='room')return;const R=hrand((Math.random()*2147483647)|0),g=mctx,kit=(x,y)=>(NS.kit||[]).some(p=>x>p.x-2&&x<p.x+p.w+2&&y>p.y-2&&y<p.y+p.h+2);
+function groundEdge(){if(!GRK||NS.drowned||GEN_TPL==='shaft'||GEN_TPL==='room')return;const R=hrand((Math.random()*2147483647)|0),g=mctx,kit=(x,y)=>(NS.kit||[]).some(p=>x>p.x-2&&x<p.x+p.w+2&&y>p.y-2&&y<p.y+p.h+2)||carvBoxes.some(c=>x>c.x0+36&&x<c.x1-36&&y>c.y0&&y<c.y1-9);// nor out of a statue
   for(const s of[1,-1]){const at=y=>{for(let k=0;k<W*.3;k++){const x=s>0?k:W-1-k;if(solid[y*W+x])return k}return-1},E=new Int16Array(H);for(let y=0;y<H;y++)E[y]=at(y);
     let d=6,y=0;while(y<H){const st=9+(R()*13|0),e=E[Math.min(H-1,y+(st>>1))];d=clamp(d+(R()-.46)*24,0,GRK.edge);if(e>=0&&y>40){const a=E[Math.max(0,y-18)],b=E[Math.min(H-1,y+st+18)],x=s>0?e:W-1-e;
-        if(a>=0&&b>=0&&(Math.abs(a-e)<4||Math.abs(b-e)<4)&&!kit(x+s*6,y+(st>>1))){const n=Math.round(d);if(n>1){const x0=s>0?e-3:W-e-n,x1=s>0?e+n:W-e+3;for(let yy=y;yy<Math.min(H,y+st);yy++){const lean=((yy-y)*.35)|0;for(let x=Math.max(0,x0);x<Math.min(W,x1);x++){if(s>0?x>=x1-lean:x<x0+lean)continue;solid[yy*W+x]=0}}
+        if(a>=0&&b>=0&&(Math.abs(a-e)<4||Math.abs(b-e)<4)&&!kit(x+s*6,y+(st>>1))){const n=Math.round(d);let deep=n>1;/* (30 Dec) only out of proper ground: a cross near the edge used to lose its post */for(let yy=y;deep&&yy<Math.min(H,y+st);yy+=3)for(let k=n;k<n+24&&deep;k+=3)if(!solid[yy*W+clamp(x+s*k,0,W-1)])deep=false;if(deep){const x0=s>0?e-3:W-e-n,x1=s>0?e+n:W-e+3;for(let yy=y;yy<Math.min(H,y+st);yy++){const lean=((yy-y)*.35)|0;for(let x=Math.max(0,x0);x<Math.min(W,x1);x++){if(s>0?x>=x1-lean:x<x0+lean)continue;solid[yy*W+x]=0}}
             g.save();g.globalCompositeOperation='destination-out';g.fillStyle='#000';for(let yy=y;yy<Math.min(H,y+st);yy++){const lean=((yy-y)*.35)|0;g.fillRect(s>0?x0:x0+lean,yy,s>0?n+3-lean:n+3-lean,1)}g.restore()}}}y+=st}}}
 /* paint: the ground is a heap of the kit's own crags, each row standing in front of the one above, seen only where the ground is. Their tone
    goes into the terrain's canvas and their relief into a height map the lit renderer reads the same way it reads the kit's */
@@ -14354,7 +14376,7 @@ function rleDec(str,a){let i=0,cur=0;for(const t of str.split('.')){const n=pars
 const SKEYS=['stats','ars','rnd','swapped','swapsLeft','swapFrom','fuseT','order','ally','ctl','squad','gone','stag','armed','team','ptr','timer','phase','turnN','events','wind','ammo','weapon','lastAtk','shots','fuse','span','usedJet','rb','mobile','second','moved','fired','locked','deathCd','wait','ticked','lastBarrel','slow','deathCam','layout','retreat','target','rot','hitstop','punch','rose','feat','mir','cons','cu','cuHold','cuShow','hold','dead','nave','pn'];
 function snapState(){const o={v:1,seed:S.seed,w:W,h:H,terr:rleEnc(solid),sump,time,rng:SR.s,act:troopers.indexOf(S.active),S:{}};
   for(const k of SKEYS)o.S[k]=S[k];
-  Object.assign(o,{votives,sentries,zones,troopers,mines,barrels,crates,fires,puddles,graves,corpses,girders,fx:fixtures.map(f=>f.alive?1:0).join('')});
+  Object.assign(o,{votives,sentries,zones,troopers,mines,barrels,crates,fires,puddles,graves,corpses,girders,fx:fixtures.map(f=>f.alive?1:0).join(''),gas:(NS.gas||[]).map(z=>z.lit?1:0).join('')});
   return JSON.stringify(o,(k,v)=>k[0]==='_'?undefined:v)}
 function loadState(str){LIT.key=null;const d=JSON.parse(str);
   // same map: keep this device's scorch marks and just apply the authoritative shape; new seed: rebuild from scratch
@@ -14366,7 +14388,7 @@ function loadState(str){LIT.key=null;const d=JSON.parse(str);
   const img=mctx.createImageData(W,H),px=img.data;for(let i=0;i<W*H;i++)if(solid[i])px[i*4+3]=255;mctx.putImageData(img,0,0);
   tctx.globalCompositeOperation='destination-in';tctx.drawImage(mask,0,0);tctx.globalCompositeOperation='source-over';rimDirty=true;toplAll=true;
   zones=d.zones||[];sentries=d.sentries||[];troopers=d.troopers;mines=d.mines;votives=d.votives||[];barrels=d.barrels;crates=d.crates;fires=d.fires;puddles=d.puddles;graves=d.graves;corpses=d.corpses;girders=d.girders;
-  fixtures.forEach((f,i)=>{f.alive=d.fx[i]==='1'});dressWard();if(window.GRIMSPIRE_SET_PIECES)setPiecesPlace();gfx.globalCompositeOperation='destination-in';gfx.drawImage(mask,0,0);gfx.globalCompositeOperation='source-over';
+  fixtures.forEach((f,i)=>{f.alive=d.fx[i]==='1'});if(d.gas)(NS.gas||[]).forEach((z,i)=>{z.lit=d.gas[i]==='1'});/* (30 Dec) gas that had gone up already came back after a rejoin, and went up again on that device alone */dressWard();if(window.GRIMSPIRE_SET_PIECES)setPiecesPlace();gfx.globalCompositeOperation='destination-in';gfx.drawImage(mask,0,0);gfx.globalCompositeOperation='source-over';
   projs=[];flames=[];builds=[];beams=[];tracers=[];ships=[];
   for(const k of SKEYS)S[k]=d.S[k];sump=d.sump;time=d.time;SR.s=d.rng;S.active=troopers[d.act]||null;
   S.jet=S.cut=S.burst=S.strike=S.flame=S.swing=S.ev=S.saw=S.mini=S.drone=S.pod=S.hook=S.cherub=S.moth=S.flood=null;S.charging=false;S.charge=0;S.paused=false;S.camSnap=true;S.camFree=false;cuGrav();
@@ -14479,7 +14501,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=244;// bump on every release that changes the sim
+const GV=245;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

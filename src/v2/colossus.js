@@ -35,9 +35,11 @@ function colStamp(g,k,cx,wl,flip){colPre();const D=COLD[k],M=colMask(k),I=COLI.i
       const body=mk(q*2,s*2),sol=mk(q,s);body._nsB=body;at(sol,M.c,1,-tx,-ty);when('art',()=>{const b=body.getContext('2d');b.save();b.imageSmoothingEnabled=false;b.translate(-tx*2,-ty*2);if(flip){b.translate(w*2,0);b.scale(-1,1)}b.drawImage(I.art,0,0);b.restore()});
       NS.kit.push({id:'COL',x:x+tx,y:y+ty,w:q,h:s,flip:false,body,solid:sol,emis:null,light:null})}
   NS.backArt=true;when('back',()=>{if(genTerrain.n!==gen)return;at(baCtx.canvas,I.back,.5,x,y)});
-  const hc=mk(w,h);when('height',()=>{at(hc,I.height,1);const q=hc.getContext('2d');q.globalCompositeOperation='multiply';q.fillStyle='#ffff00';q.fillRect(0,0,w,h);/* no blue: how the light knows it's a statue */q.globalCompositeOperation='destination-in';at(hc,M.c,1)});
-  (NS.colH||(NS.colH=[])).push({x,y,c:hc,gen});return{x,y,w,h}}
-function colHeights(){if(!NS.colH)return;NS.colH=NS.colH.filter(o=>o.gen===genTerrain.n);for(const o of NS.colH)(NS.carvH||(NS.carvH=[])).push({x:o.x,y:o.y,c:o.c})}
+  const hc=mk(w,h);when('height',()=>{at(hc,I.height,1);const q=hc.getContext('2d');q.globalCompositeOperation='multiply';q.fillStyle='#ffff00';q.fillRect(0,0,w,h);/* no blue: how the light knows it's a statue */q.globalCompositeOperation='destination-in';at(hc,M.c,1);if(genTerrain.n===gen)colBury({x,y,c:hc})});
+  (NS.colH||(NS.colH=[])).push({x,y,c:hc,gen});return{x,y,w,h,flip}}
+// the part under the ground doesn't catch the light either
+function colBury(o){if(!NS.lip)return;const q=o.c.getContext('2d');q.save();q.setTransform(1,0,0,1,-o.x,-o.y);q.globalCompositeOperation='destination-out';q.fillStyle='#000';q.fill(NS.lip);q.restore()}
+function colHeights(){if(!NS.colH)return;NS.colH=NS.colH.filter(o=>o.gen===genTerrain.n);NS.colH.forEach(colBury);for(const o of NS.colH)(NS.carvH||(NS.carvH=[])).push({x:o.x,y:o.y,c:o.c})}
 /* iron staples and timber decks: three px of solid each, on the art grid */
 function colBar(g,x,y,w,wood){x=Math.round(x);y=Math.round(y);w=Math.round(w);const b=mk(w*2,6),s=mk(w,3),q=b.getContext('2d'),R=(c,a,e,i,j)=>{q.fillStyle=c;q.fillRect(a,e,i,j)};s.getContext('2d').fillStyle='#fff';s.getContext('2d').fillRect(0,0,w,3);
   if(wood){R('#23262e',0,0,w*2,6);for(let a=0,k=0;a<w*2;k++){const L=26+(v2h(k,x|0,y|0)*22|0),t=v2h(k,y|0,3);R(t<.3?'#7c8290':t<.75?'#959ba8':'#aab0bb',a+1,0,L-2,2);R(t<.5?'#4d525f':'#5c616e',a+1,2,L-2,3);if(v2h(k,x,9)<.4)R('#23262e',a+6+(L>>2),2,7,1);R('#23262e',a+3,1,1,1);R('#23262e',a+L-5,1,1,1);a+=L}}
