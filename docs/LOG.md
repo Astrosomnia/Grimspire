@@ -6,6 +6,20 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · The Minefield, a rough test (branch claude/minefield, GV 249, NOT live)
+
+Jarred: "Yeah let's try a little test." Built on `claude/rose-economy`. Only in the Ascent test panel (Fight: Minefield), never on a road.
+
+- **What it is:** nobody to fight. A thin crust of old causeway over shallow water, 10 or so mines, and one trooper has to stand by the light on the far bank. `src/v2/field.js`, numbers in `FLD`.
+- **Why you can't just shoot it all:** the crust is what you walk on. Blow a cluster of three and there's a 160 px hole; a jump clears about 115.
+- **Six pieces in a random order:** two mines on their own (a careful hop), a pair (a tight one), a gap, three together (can't be hopped), and a broken arch you can go over.
+- **A mine here** goes off 0.7 s after you step near, does 45 at most, and ticks quicker the nearer you are. Trip one and run and you still lose about a quarter of your health.
+- **The water:** shallow, 5 health a second. Hold towards a broken edge and you haul yourself out in about a second. It starts rising after eight turns, as on any floor.
+- **No Seraph Packs:** the fuel is worth about 900 px, the whole field. A Warp or a Godfall found on the climb could still skip most of it.
+- **Checked:** `tools/test/field.py`, thirty fields. ascent, risen, v2det, floors, dec30c, rooms, purse, panes, dsim, netplay, deluge, maps pass, and 24 ordinary maps come out identical. **Not checked:** by hand, on a real phone, by ear, or laying a girder over a hole.
+
+---
+
 ## 2026-12-30 · Claude · Every earned pane comes home (branch claude/rose-economy, test build, GV 248 there)
 
 Jarred's proposal: "Every earned pane comes home. The decision to break glass during combat is purely tactical." Replaces "you have to shatter" (26 Dec) and the final-shot rule (27 Dec). Not on `main`.

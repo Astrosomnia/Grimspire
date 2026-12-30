@@ -17,7 +17,7 @@ What's live, what's next, what's waiting. Rewritten 30 Dec 2026. How we work is 
 - **Peons need new rules.** The Delver took their old ones. Jarred: still "the weakest average guys ... aides to the church". The Collection gives them a job.
 - **More Risen:** the Font, Anchorite, Ringer and Pallbearers are next on Jarred's list.
 - **Two more fights:** the Procession (stop the Risen carrying something across the map), and another go at Vigil once it's clear how it works.
-- **Minefield (Jarred's idea, 30 Dec, still a seed):** dread, not a brawl. "Just a mass minefield and you have to figure out how to get across. ... Maybe you just need one guy to get to the other side." Not sold on following in footsteps, so that's dropped. His open question: how do you stop people shooting everything at the start? Claude's suggestions, not agreed: the field is a thin crust over the sump, so every blast takes away ground you need; and Risen asleep in it, woken by noise, which he's interested in.
+- **Minefield (Jarred's idea, 30 Dec, still a seed):** dread, not a brawl. "Just a mass minefield and you have to figure out how to get across. ... Maybe you just need one guy to get to the other side." Not sold on following in footsteps, so that's dropped. His open question: how do you stop people shooting everything at the start? Claude's suggestions, not agreed: the field is a thin crust over the sump, so every blast takes away ground you need; and Risen asleep in it, woken by noise, which he's interested in. **A rough one is built to try** (30 Dec, `claude/minefield`, GV 249): crust and mines, no Risen yet.
 - **Two portraits short:** Sent flying (purple) and Last one standing (gold) have nobody yet. ChatGPT, when Jarred's ready.
 
 ## Version plan
