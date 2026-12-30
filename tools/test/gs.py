@@ -22,7 +22,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 class T(socketserver.ThreadingMixIn,http.server.HTTPServer):daemon_threads=True
 class G:
     def __init__(s,w=1366,h=768,phone=False,hash='',game=None,raf=False,dpr=1):
-        s.w,s.h,s.phone,s.hash,s.game,s.raf,s.dpr=w,h,phone,hash,str(game or ROOT+'/index.html'),raf,dpr
+        s.w,s.h,s.phone,s.hash,s.game,s.raf,s.dpr=w,h,phone,hash,str(game or os.environ.get('GSGAME') or ROOT+'/index.html'),raf,dpr
     def __enter__(s):
         s.srv=T(('127.0.0.1',0),functools.partial(H,directory=ROOT));s.srv.game=s.game;s.srv.phone=s.phone
         threading.Thread(target=s.srv.serve_forever,daemon=True).start()

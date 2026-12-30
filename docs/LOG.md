@@ -6,6 +6,27 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · LIVE: the rooms, the Collection, the strangers, mended maps, and Jarred's notes (GV 246)
+
+Everything on `claude/rooms` is on `main`. Jarred: "You can push all of them, as well as the strangers and everything in test, pending the below." The entries below for GV 241 to 245 are in it. New in GV 246, tests in `tools/test/dec30c.py`:
+
+- **The Glazier:** "Drawing 1 of 3" is gone from the broken glass. It counted how many times you'd done a deed towards the Glazier drawing that person, and nobody could have known.
+- **"First carried by Hadrin on the first ascent."** (`winWhen`, `rec.whoN`). Windows bought before today only know the name.
+- **Arrivals** (`omenPeer`, `omenLights`): no sign over the hole. The thing itself is in it, up to the waist, lit from below, ducking and looking about. Told apart by its shape.
+- **The map** shows an omen's sign with no name. Touch it and it says what it does.
+- **Burning:** whoever a tick will kill is looked at first, one at a time (`gtBurnStep`, `GT_BURNW`). In all it does 18, 24, 30 or 39 by rarity over three rounds; under the Oath of the Pyre 24, 33, 42 or 54. A Delver has 40. Numbers unchanged.
+- **The Abyss:** being thrown (landing, or into each other) can't finish one of the Risen that was unhurt when the shot left (`gtSpared`). One Mortar shell that lands on a Delver and doesn't drown it killed it 44% of the time, now 10%, and what's left is braziers and fire. Delver health is unchanged: +50% would have done it too, but a plain Mortar would have gone from 67% to 17%.
+- **Last Stand** isn't spent on anybody in the water.
+- **Judgement:** putting them in the water with the named weapon counts, whichever weapon it is.
+- **Uphill:** 200 px up, was 130, and never flatter than 45 degrees. Possible on 29 of 40 first floors if you move, was 35.
+- **The lift:** crosses and braziers stay where they are. The camera moved half way through drawing each frame, so it's on the live game too, not only the test (`gtLiftCam`).
+- **The Collection:** the baskets are gilded reliquaries, bigger and brighter (`clSprite`), and it ends on a screen that lights up what you saved and counts the glass (`clEnd`).
+- **Checked:** every suite in this list passes: dec30c, dec30b, dec30, dec28, rooms, feats, panes, trades, reported, way, risen, ascent, floors, maps, guillotine, v2det, netplay, dsim, dsim2, dsimart; six climbs through the real screens. **Not checked:** by hand, or on a real phone.
+
+**Ask (Jarred):** the strangers' lines are still placeholders, and they're live now.
+
+---
+
 ## 2026-12-30 · Claude · The docs, tidied (docs only, no game change)
 
 - **Jarred:** "go through and tidy up our documentation on GitHub. Roadmap is out of sync now for example."

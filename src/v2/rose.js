@@ -12,7 +12,7 @@ const RW={n:12,solid:55,// damage in one turn that lights a plain pane (27 Dec, 
   long:560,// px ACROSS, not down (28 Dec, Jarred: a grenade dropped from a height isn't a long shot)
   own:['lance','rapture','moth','cherub','pod'],// these find their own way there, so they never count as one
   steep:3.73,// Straight down: falling this many times faster than it travels, about 15 degrees off plumb
-  high:130,// Uphill: how far above you they were when the shot left, in px
+  high:200,highA:1,// Uphill: how far above you they were when the shot left, in px, and how steep: at least this many up for one across, so 45 degrees (30 Dec, Jarred: "way more uphill... nothing less than a 45º angle?")
   shave:90,// Close shave: how near another of your own they have to be when it lands, in px. A Mortar's blast still stings at 72, so this is about as near as you dare
   paid:3,// Paid back: how many of your turns you have to settle it (30 Dec, Jarred: "3 turns? Otherwise it might never hit")
   fling:300,over:35};
@@ -76,7 +76,7 @@ function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(
 const roseSteep=p=>!!(p.shot&&p.w.kind==='shell'&&!p.w.bore&&!p.gl&&!p.gd&&p.vy>Math.abs(p.vx)*RW.steep);
 /* Uphill (30 Dec, Jarred: "all feats should be achievable on all levels") took over from Bring it down as the Steeplejack's: only the Nave has chandeliers. Who's above you is
    settled as the shot leaves, so blowing somebody into the air doesn't make it one */
-function roseMark(){const a=S.active;if(a)for(const t of troopers)if(t!==a&&t.alive&&foe(a.team,t.team))t.upT=a.y-t.y>=RW.high?S.turnN:0}
+function roseMark(){const a=S.active;if(a)for(const t of troopers)if(t!==a&&t.alive&&foe(a.team,t.team)){t.hpS=t.hp;t.hpT=S.turnN;t.upT=a.y-t.y>=RW.high&&a.y-t.y>=Math.abs(t.x-a.x)*RW.highA?S.turnN:0}}
 const roseFar=(a,t)=>Math.abs(t.x-a.x)>=RW.long&&!RW.own.includes(curW().id);
 function roseHurt(t,d,raw){if(d>0)t.hurtN=S.turnN;voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;mosHit(t,d,raw);if(GT&&GT.oath==='gunner'&&curW().id==='mortar')facRail(t);const F=roseTally();F.d+=d;runHurt(t,d);
   const hit=Math.max(d,t.mosRaw||0);// on whole glass, what you landed

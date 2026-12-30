@@ -93,9 +93,9 @@ function gtSpire(st,opts){const N=GT_STAGES,P=$('#gtPick'),one=opts.length<2,wra
   if(!one){top.append(node('boss','','wrose','The Bellwarden, floor '+N,()=>tell('The Bellwarden','He\u2019s on the last floor. Floor '+N+'.')));for(let f=N-1;f>st;f--)top.append(node('unk','','wunk','Floor '+f,()=>tell('Floor '+f,'Too high to see from here.')))}
   opts.forEach((o,i)=>{const r=o.r,b=glzEl('div','wl'),m=glzEl('button','road'),ic=glzEl('i','wn'),chips=glzEl('div','wycs'),nm=glzEl('span');m.type='button';m.setAttribute('aria-pressed','false');ic.dataset.g=one?'boss':'fight';ic.dataset.k=r.type;
     nm.append(glzEl('b','',GT_RNAME[r.type]||r.name),glzEl('small','',wayPlace(r)));m.append(ic,nm);m.addEventListener('click',()=>pick(i));b.append(m);
-    const chip=(g,k,cls,t,sub,act)=>{const c=node(g,k,'wyc '+cls,'',()=>{pick(i,1);act()}),s=glzEl('span','',t);c.append(s);chips.append(c);return c};
+    const chip=(g,k,cls,t,sub,act)=>{const c=node(g,k,'wyc '+cls,'',()=>{pick(i,1);act()}),s=glzEl('span','',t);if(t)c.append(s);else c.setAttribute('aria-label',g==='omen'?'An omen':k);chips.append(c);return c};
     if(r.reward)chip('rew',r.reward,'',GT_REWARDS[r.reward].name,'',()=>tell(GT_REWARDS[r.reward].name,WAY.PAYS[r.reward]));else if(r.type==='collect')chip('rew','glass','','Whatever you save','',()=>tell('Whatever you save',WAY.PAYS.glass));
-    if(r.omen&&CU[r.omen]){b.classList.add('omen');chip('omen',r.omen,'om',CU[r.omen].n,'',()=>tell('Omen: '+CU[r.omen].n,[OMEN_SAY[r.omen]+'.',omenPays(r)],1))}
+    if(r.omen&&CU[r.omen]){b.classList.add('omen');chip('omen',r.omen,'om','','',()=>tell('Omen: '+CU[r.omen].n,[OMEN_SAY[r.omen]+'.',omenPays(r)],1))}
     if(r.room)chip('door',r.room,'dr',ROOMS[r.room].n,'',()=>tell(ROOMS[r.room].n,['After this floor: the Glazier\u2019s door or this one.',roomTxt(ROOMS[r.room].sub)+'.'])).style.setProperty('--dg',ROOMS[r.room].glow);
     if(chips.children.length)b.append(chips);roads.append(b)});
   const seat=p=>{const e=past.lastChild,row=GT.floor-p.f+2;e.style.gridRow=row;e.style.gridColumn=p.g==='fight'?2:p.f%2?3:1;if(p.g==='door')e.classList.add(p.f%2?'rt':'lt')};

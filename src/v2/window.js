@@ -3,6 +3,10 @@
    for each, in their glass. Whoever is lit throws their colour on the wall and the floor. Everything is drawn from GLZ_ART, so more people only means more
    numbers in WINROWS (top row first). Looks only. */
 const WINROWS={wide:{12:[5,7],14:[6,8]},tall:{12:[3,4,5],14:[4,5,5]}};
+// (30 Dec, Jarred) "First carried by Hadrin on the first ascent." Windows bought before this was written down just have the name
+const WINTH=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'];
+const winTh=n=>WINTH[n-1]||n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+const winWhen=id=>{const n=(relRec().whoN||{})[id];return n?' on the '+winTh(n)+' ascent':''};
 function winLay(W,H,n){const pick=WINROWS[W<460?'tall':'wide'][n],rows=pick||[Math.floor(n*.42),n-Math.floor(n*.42)],most=Math.max(...rows),A=361/132,floor=Math.round(Math.max(46,H*.12));let L=null;
   for(let w=130;w>=24;w--){const h=Math.round(w*A),gx=Math.round(w*.09)+3,gy=Math.round(w*.12)+4,a=(most*(w+gx)-gx)/2+Math.round(w*.16)+6,R=Math.round(w*.5),sill=H-floor-10,body=rows.length*(h+gy)-gy,top=sill-8-body;if(a*2+44>W)continue;
     // the arch springs from the head of the bottom row; its point goes up until every light's shoulders and the rose fit under it
@@ -40,7 +44,7 @@ function winShow(){const E=$('#winL'),ids=GLZ_ART,n=ids.filter(glzBought).length
   if(wall.dataset.k!==key){wall.dataset.k=key;const cv=wall.querySelector('canvas');cv.setAttribute('aria-hidden','true');winScene(cv,L,W,H,ids);wall.replaceChildren(cv,...ids.map((id,i)=>{const lit=glzBought(id),dr=glzMet()&&glzDrawn(id),b=glzEl('button',lit?'lit':dr?'drawn':'gap');b.type='button';b.dataset.id=id;b.setAttribute('aria-label',lit||dr?PANES[id].n:'Not found yet');b.style.cssText=`left:${L.at[i][0]}px;top:${L.at[i][1]}px;width:${L.w}px;--pc:${V2.C[PANES[id].c]}`;b.append(glzPort(id,lit));b.addEventListener('click',()=>{if(WINSEL===id&&glzBought(id)){winBig(id);return}WINSEL=id;winShow()});return b}))}
   for(const b of wall.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.id===WINSEL));
   const id=WINSEL,Q=PANES[id],lit=glzBought(id),dr=glzMet()&&glzDrawn(id),who=(relRec().who||{})[id];t.style.setProperty('--pc',V2.C[Q.c]);t.replaceChildren();if(lit){const v=glzEl('button','gwp');v.type='button';v.setAttribute('aria-label','See all of '+Q.n);v.append(glzPort(id,true));v.addEventListener('click',()=>winBig(id));t.append(v)}t.classList.toggle('has',lit);
-  if(dr||lit){t.append(glzEl('b','',Q.n),glzEl('u','',FEATS[Q.feat].n),glzEl('p','',Q.lit+'.'));if(lit&&who)t.append(glzEl('small','','First carried by '+who+'.'));if(!lit)t.append(glzEl('small','','The Glazier has the drawing. Buy it from him once and it stays here.'))}
+  if(dr||lit){t.append(glzEl('b','',Q.n),glzEl('u','',FEATS[Q.feat].n),glzEl('p','',Q.lit+'.'));if(lit&&who)t.append(glzEl('small','','First carried by '+who+winWhen(id)+'.'));if(!lit)t.append(glzEl('small','','The Glazier has the drawing. Buy it from him once and it stays here.'))}
   else t.append(glzEl('b','','Somebody\u2019s missing'),...(glzMet()?[glzEl('u','',glzDeed(id)),glzEl('p','',FEATHOW[Q.feat]+'.'),...(Q.deed>1?[glzEl('small','',`${Math.min(Q.deed,glzCount(id))} of ${Q.deed} so far, over every climb.`)]:[])]:[]));
   $('#relN').textContent=`${n} of ${ids.length}`;E.scrollTop=keep}
 // the painting itself, whole and as sharp as the screen allows. Any tap or key puts it back

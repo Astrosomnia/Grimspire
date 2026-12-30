@@ -58,14 +58,14 @@ for w, h, ph in ((1366, 768, False), (390, 844, True)):
         # ---- the Collection
         COL = "RUN({});GT.floor=2;GT.plan[1]=gtRoute(2,'collect',null);GT.plan[1].tpl='bridge';S.phase='aim';gtFloor();let i=0;while((S.phase!=='aim'||S.team!==GT.me)&&i++<9000)simStep([0,0,0,0,[]]);$('#gtIntro').hidden=true;"
         r = js(COL + "const T=troopers.filter(t=>t.thief);return [T.length,GT.hoard.length,T.every(t=>clGoal(t)&&!t.load),GT_OBJ()]")
-        say(r[0] == 3 and r[1] >= 5 and r[2] and 'BASKETS' in r[3], t + 'the Collection: three Delvers to start, and a basket for each', r)
+        say(r[0] == 3 and r[1] >= 5 and r[2] and 'RELIQUARIES' in r[3], t + 'the Collection: three Delvers to start, and a reliquary for each', r)
         r = js(COL + "const T=troopers.filter(t=>t.thief),[a,b,c]=T,H=GT.hoard,O=[];const give=(p,h)=>{h.by=p;h.alive=false;p.load=h;p.lug=0};give(a,H[0]);give(b,H[1]);give(c,H[2]);S.active=troopers.find(t=>t.team===GT.me);shove(a,300,-100);O.push(!a.load&&!H[0].by&&!H[0].gone);b.hp=0;killTrooper(b);O.push(!H[1].by&&!H[1].gone);runDrown(c);O.push(!!H[2].gone);for(let k=0;k<200;k++)clTick(1/60);O.push(H.slice(0,2).every(h=>h.gone||isSolid(h.x,h.y+1)));return O")
-        say(r == [True, True, True, True], t + 'throw one or kill one and it drops the basket. Drown one and the water has it', r)
+        say(r == [True, True, True, True], t + 'throw one or kill one and it drops what it took. Drown one and the water has it', r)
         r = js(COL + "const me=troopers.filter(t=>t.team===GT.me);S.ctl[GT.me]='h';let k=0;while(S.phase!=='over'&&k++<90000){if(S.phase==='aim'&&S.team===GT.me){S.phase='end';S.wait=0}simStep([0,0,0,0,[]])}return [S.phase,GT.kept,GT.glass,me.every(t=>t.alive),GT.myTurns<=CLW.last+1]")
         say(r[0] == 'over' and r[1][0] == 0 and r[2] == 0 and r[4], t + 'do nothing and you keep nothing', r)
         r = js(COL + "S.ctl[GT.me]='h';let k=0;while(S.phase!=='over'&&k++<90000){if(S.phase==='aim'&&S.team===GT.me){const L=troopers.filter(t=>t.thief&&t.alive&&t.gin>=1).sort((a,b)=>(b.load?1:0)-(a.load?1:0));if(L[0]){L[0].hp=0;killTrooper(L[0])}S.phase='end';S.wait=0}simStep([0,0,0,0,[]])}return [S.phase,GT.kept,GT.glass]")
         say(r[0] == 'over' and r[1][0] >= 2 and r[2] == r[1][0] * 4, t + 'one kill a turn saves some, and you are paid 4 for each', r)
         r = js(COL + "const p=troopers.find(t=>t.thief),h=clLoose()[0];p.x=40;p.y=200;p.air=true;for(let k=0;k<CLW.idle;k++){p.gtNew=0;clAfter()}return [p.alive,Math.min(...clLoose().map(h=>Math.hypot(h.x-p.x,h.y-p.y)))<34,p.air]")
-        say(r == [True, True, False], t + 'one that is stuck digs its way round to a basket', r)
+        say(r == [True, True, False], t + 'one that is stuck digs its way round to one', r)
         say(not g.err, t + 'no errors', g.err[:4])
 print('all good' if not bad else f'{bad} BAD'); sys.exit(bad > 0)

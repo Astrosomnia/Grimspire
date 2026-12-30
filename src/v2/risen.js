@@ -440,14 +440,23 @@ function risenLight(L,t){if(!risenOn(t))return false;if(t.gin<=0)return true;con
 let RZTEAM=null;
 function risenSkin(starting){const f=S.cfg&&S.cfg.gaunt&&GT&&(starting||S.phase!=='title')&&!S.train?GT.foe:-1;if(RZTEAM&&RZTEAM.f!==f){Object.assign(TEAM[RZTEAM.f],{col:RZTEAM.col,rgb:RZTEAM.rgb});RZTEAM=null}
   if(f>=0&&!RZTEAM){RZTEAM={f,col:TEAM[f].col,rgb:TEAM[f].rgb};Object.assign(TEAM[f],{col:RISEN.col,rgb:RISEN.rgb})}}
-// where the next of them will come up: the stone splits and something looks out of it (or the water boils), with its sign over it
+/* who's coming (30 Dec, Jarred, of the sign that hung over the hole: "very UI and not in-game"). It's in the hole itself: up to the waist in the stone, lit from under by the ember down the hole, looking about, ducking down and coming up again. Told apart by its shape, the way it will be in a minute. Looks only */
+const OMP={show:.7,duck:.34,dark:[20,20,28],rim:[232,96,32],ghost:.8};
+function omenPeer(o,wet){const K=rzKind(o),sd=(o.x|0)%97,T=(time*.5+sd*.13)%3.1,duck=T>2.5?Math.sin((T-2.5)/.6*3.1416):0,h=RZTOP[K]/PX,up=OMP.show-OMP.duck*duck+Math.sin(time*1.7+sd)*.012,face=(Math.floor(time*.31+sd*.7)%4?1:-1)*(o.face||1);
+  const f=rzFrame(K,K==='peon'?{b:0,a:'claw',i:Math.floor(T*1.3)%2}:K==='pavise'?{b:0,d:0,up:1}:K==='penitent'?{b:0,s:0}:{b:0}),dy=Math.round(h*(1-up)),gun=K==='acolyte'?rzFrame('gun',{a:-.5}):K==='prior'?rzFrame('cannon',{a:-.5}):null,sm=ctx.imageSmoothingEnabled;ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.beginPath();ctx.rect(-80,-140,160,140+(wet?-1:1));ctx.clip();ctx.scale(face,1);
+  for(const q of gun?[f,gun]:[f]){const m=rzTint(q.b,OMP.dark);for(const[x,y]of[[-1,0],[1,0],[0,-1]])ctx.drawImage(rzTint(q.b,OMP.rim),q.x+x,q.y+dy+y);ctx.drawImage(m,q.x,q.y+dy);ctx.globalAlpha=OMP.ghost;ctx.drawImage(q.b,q.x,q.y+dy);ctx.globalAlpha=1}
+  rzGlows(f,0,dy,1.25);if(K==='thurifer'){ctx.imageSmoothingEnabled=false;rzCenserPut(10,-40+dy,14,-34+dy)}ctx.imageSmoothingEnabled=sm;ctx.restore();
+  // broken stone in front of it, heaped at the lip of the hole
+  if(!wet)for(let i=0;i<9;i++){const x=Math.round((i-4)*4.4+(v2h(sd,i+40)-.5)*3),w=3+Math.round(v2h(sd,i+50)*3),q=2+Math.round(v2h(sd,i+60)*(4-Math.abs(i-4)*.7));ctx.fillStyle='#07090f';ctx.fillRect(x-1,-q-1,w+2,q+3);ctx.fillStyle=i%3?'#59606c':'#7d8592';ctx.fillRect(x,-q,w,1);ctx.fillStyle='#343a45';ctx.fillRect(x,-q+1,w,q)}}
+// the ember down the hole lights the stone round it, so you can find it from across the map
+function omenLights(L){if(!GT||!GT.shimmer||GT.hush||!(S.cfg&&S.cfg.gaunt))return;for(const o of GT.pend)if(risenOn(o))L.push({x:o.x,y:o.y-10,r:92+Math.sin(time*5+o.x)*10,c:RISEN.rgb,i:.5+.14*Math.sin(time*5+o.x),h:.05})}
+// where the next of them will come up: the stone splits and something looks out of it (or the water boils)
 function risenOmen(o,k){if(!risenOn(o))return false;const z=PX*k,wet=risenWetAt(o),seed=o.x|0,f=.5+.5*Math.sin(time*5+o.x);ctx.save();ctx.translate((o.x-cam.x)*k,(o.y+1-cam.y)*k);ctx.scale(z,z);
   if(wet){for(let i=0;i<3;i++){const u=(time*.7+i/3)%1,w=Math.round(6+u*20);ctx.globalAlpha=(1-u)*.9;ctx.fillStyle='#05080c';ctx.fillRect(-w,-1-i,w*2,2);ctx.fillStyle='#7fb0bc';ctx.fillRect(-w,-2-i,5,1);ctx.fillRect(w-5,-2-i,5,1)}ctx.globalAlpha=1;
     for(let i=0;i<6;i++){const u=(time*1.3+v2h(seed,i))%1;ctx.fillStyle='#9fc6cf';ctx.fillRect(Math.round((v2h(i,seed)-.5)*26),Math.round(-u*13),2,2)}}
   else{let x=-20,y=0;ctx.globalAlpha=1;for(let i=0;i<10;i++){const X=x+4,Y=-1-Math.round(v2h(seed,i)*4);ctx.fillStyle='#07090f';ctx.fillRect(x,Math.min(y,Y)-1,5,5);ctx.fillStyle=f>.4?'#ff6420':'#b3300f';ctx.fillRect(x,Math.round((y+Y)/2),4,2);x=X;y=Y}
     for(let i=0;i<6;i++){const u=(time*.9+v2h(seed,i+20))%1;ctx.fillStyle=i%2?'#6d717b':'#ff8a3c';ctx.globalAlpha=1-u;ctx.fillRect(Math.round((v2h(i,seed+3)-.5)*34),Math.round(-u*(i%2?9:26)),2,2)}}
-  // who's coming, big enough to read from across the map (30 Dec, Jarred: "unless we make it clearer what's going to appear where")
-  const g=rzGlyph(rzKind(o)),q=Math.max(1.5,3/z),y=-34/q-g.height/2-Math.round(f*2)/q;ctx.scale(q,q);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=.82;ctx.fillStyle='#04050a';ctx.fillRect(-g.width/2-2,y-2,g.width+4,g.height+4);ctx.globalAlpha=1;ctx.drawImage(g,-g.width/2,y);ctx.restore();return true}
+  omenPeer(o,wet);ctx.restore();return true}
 
 /* ==== 6. tags ==== rank and file: a sign and their HP in tens. The Prior, the Bellwarden and your own squad keep their names */
 const RZSIGN={penitent:['...x.x...','.x.....x.','x.......x','...xxx...','.xxxxxx..','xxxxxxxxx','xx....xxx','.........','.........'],

@@ -23,7 +23,8 @@ function facDrown(t){if(!relOn()||t.team!==GT.foe||!roseMine(t,GT.me))return;// 
 function facPing(t){if(!GT||!GT.fl||GT.fl.ping)return;GT.fl.ping=1;let e=$('#facPing');if(!e){e=document.createElement('div');e.id='facPing';e.setAttribute('role','status');document.body.append(e)}
   e.style.setProperty('--fc',TEAM[GT.me].col);e.replaceChildren(Object.assign(document.createElement('small'),{textContent:TEAM[GT.me].name}),Object.assign(document.createElement('b'),{textContent:TRAITS[GT.me].n}));e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
   if(t){flashes.push({x:t.x,y:t.y-16,r:150,c:TEAM[GT.me].rgb,life:.8,max:.8,i:1.2});for(let i=0;i<24;i++)parts.push({k:'mote',x:t.x+(RR()-.5)*18,y:t.y-RR()*32,vx:(RR()-.5)*34,vy:-12-RR()*52,life:.6+RR()*.8,max:1.4,col:i%3?TEAM[GT.me].col:'#ffffff'})}sfx('relbell')}
-function facStand(t){if(!facIs(0)||t.team!==GT.me||!GT.fl||GT.fl.stand||S.esc)return false;GT.fl.stand=1;t.hp=1;texts.push({x:t.x,y:t.y-62,txt:'Last Stand',life:2,col:'#e6d3a0',small:true});flashes.push({x:t.x,y:t.y-14,r:70,c:TEAM[t.team].rgb,life:.4,max:.4,i:.9});facPing(t);return true}
+/* (30 Dec, Jarred: "Last Stand shouldn't trigger from sump ticks; it gets wasted") nor on anybody in the water, whatever finished them: they'd only drown on 1 health */
+function facStand(t){if(!facIs(0)||t.team!==GT.me||!GT.fl||GT.fl.stand||S.esc||t.wet||t.y>=sump-2||wAt(t.x,t.y-13))return false;GT.fl.stand=1;t.hp=1;texts.push({x:t.x,y:t.y-62,txt:'Last Stand',life:2,col:'#e6d3a0',small:true});flashes.push({x:t.x,y:t.y-14,r:70,c:TEAM[t.team].rgb,life:.4,max:.4,i:.9});facPing(t);return true}
 /* Subvert (30 Dec, Jarred: "How do we limit it so it's not OP, while making it as good as Last Stand?"): once a floor, any of them but the Bellwarden. The Lancet marks the mind
    (the Mortar, for a Gunner, who hasn't got one). A gunner takes the next shot, at its own side. One that rushes goes for the nearest of them instead of you, and stays yours until it
    lands one. A Thurifer goes off in the middle of them. A Chorister sings to your squad */
@@ -40,7 +41,7 @@ function facTurn(a){if(!a||!a.gtSub||!a.alive||risenRusher(a)||risenStill(a))ret
 
 /* ---- 2. the screens ---- */
 const FLOW={back:null,all:/(^#|&)unlock\b/.test(location.hash),last:0,cv:null,bk:''};
-function flowScreen(on,back){const P=$('#gtPick');P.classList.remove('glz','hasb','wayP');P.classList.toggle('scr',!!on);FLOW.back=back||null;$('#gtBuild').hidden=true;const b=$('#gtBackB');b.hidden=!back;if(on)flowBack();P.scrollTop=0}
+function flowScreen(on,back){const P=$('#gtPick');P.classList.remove('glz','hasb','wayP','clP');P.classList.toggle('scr',!!on);FLOW.back=back||null;$('#gtBuild').hidden=true;const b=$('#gtBackB');b.hidden=!back;if(on)flowBack();P.scrollTop=0}
 $('#gtBackB').addEventListener('click',()=>{const f=FLOW.back;if(f)f()});
 function flowStart(){const t=S.phase==='title'&&!$('#ov').hidden&&!ftCalm();flowDive(1);clearTimeout(FLOW.to);FLOW.to=setTimeout(flowFactions,t?1050:0)}
 function flowOut(){$('#gtPick').hidden=true;flowDive(0);const b=$('#goAscent');if(b)b.focus({preventScroll:true})}
