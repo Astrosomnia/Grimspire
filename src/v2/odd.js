@@ -71,6 +71,7 @@ function oddGlass(n){GT.glass=(GT.glass||0)+n;const H=GT.heap||(GT.heap={});H.op
 const oddAll=/(^#|&)odd\b/.test(location.hash);
 // who's about: somebody you haven't met this climb, one a climb
 function oddList(){return GT.odd&&!oddAll?[]:Object.keys(ODD).filter(k=>k!==GT.odd&&(oddAll||ODD[k].ok()))}
+const oddPick=()=>{const L=oddList(),w=k=>ODD[k].w?ODD[k].w():1;let n=L.reduce((a,k)=>a+w(k),0)*Math.random();return L.find(k=>(n-=w(k))<0)||L[0]};
 ROOMW.odd={w:ODDW.w};ROOMS.odd={n:'Somebody',sub:'There\u2019s a light on, and it isn\u2019t the Glazier\u2019s',glow:'#b9a4ff',ok:()=>oddList().length>0};
 /* ---- what the Borrower owes ---- after a later floor of this climb, or as the next one starts. Whatever he brings, he brings at the doors */
 function oddOwed(){const L=GT.lent,o=oddRec('lend'),H=GT.hand,due=q=>GT.floor>q.at&&(Math.random()<ODDW.lend.soon||GT.floor>=GT_STAGES-1);
@@ -80,7 +81,7 @@ function oddOwed(){const L=GT.lent,o=oddRec('lend'),H=GT.hand,due=q=>GT.floor>q.
 // a hand on the step. It goes back on whoever lent it, or whoever it fits
 function oddHandBack(who,n){const own=GT.roster.find(q=>q.name===who),q=own||GT.roster.slice().sort((a,b)=>a.hp-b.hp)[0];if(!q)return'';q.hp=Math.min(Math.max(q.hp,150),q.hp+n);return own?`There\u2019s a hand on the step for ${q.name}. It\u2019s still warm. `:`There\u2019s a hand on the step. It fits ${q.name}. `}
 /* ---- inside ---- */
-ROOM_IN.odd=(box,sc,st,no,go,leave)=>{const k=st.who,O=ODD[k],old=oddRec(k),r=st.again!==undefined?Object.assign({},old,{n:1,b:+st.again,mean:0}):old,at=oddBeat(r);if(st.again&&k==='priest'&&at===3&&!r.pew)r.pew=GT.roster[0].name;/* the test panel, straight to the pews */
+ROOM_IN.odd=(box,sc,st,no,go,leave)=>{const k=st.who,O=ODD[k];if(O.room){O.room(box,sc,st,no,go,leave);return}const old=oddRec(k),r=st.again!==undefined?Object.assign({},old,{n:1,b:+st.again,mean:0}):old,at=oddBeat(r);if(st.again&&k==='priest'&&at===3&&!r.pew)r.pew=GT.roster[0].name;/* the test panel, straight to the pews */
   const B=r.mean&&O.mean?O.mean(r):O.beats[Math.min(at,O.beats.length-1)](r),cards=glzEl('div','rcards'),talk=glzEl('div','rtalk'),sq=glzEl('div'),kind=B.kind,lines=[].concat(B.say);let done='',ask=null;GT.odd=k;gtL().odd=k;$('#gtPickH').textContent=O.n;
   oddSave(k,{n:(old.n||0)+1,mean:0,b:Math.min(O.beats.length-1,at+(r.mean?0:1))});st.beat=at;
   if(kind==='meet'){let i=0;const next=()=>{sc.talk(lines[i]);go.textContent=i<lines.length-1?'Go on':'Back up'};go.addEventListener('click',e=>{if(i<lines.length-1){e.stopImmediatePropagation();i++;sfx('clink');next()}},true);st.free=1;next();return}

@@ -2,7 +2,7 @@
    A Relic bends a rule for the rest of the run (three at most). Three are known from the start; a Deed puts each of the
    others in the pool for good. EVERY NUMBER IS IN RELW. State: GT.relics (ids, carried and restored with the run), GT.tally
    (this run's counts, for Deeds), GT.fl (this floor). What's unlocked lives in the browser with the run record. */
-const RELW={max:3,tollR:300,firstK:2,firstMax:50,firstMin:20,lantern:60,psalter:1.75,halo:4,tithePanes:1,titheHeal:15,charterHp:15,nail:.25,censer:3,forge:5,coin:5,clear:8,tooth:30,toothFall:25,ropes:2,bare:1/3,bareAt:4,tally:200};
+const RELW={max:3,tollR:300,firstK:2,firstMax:50,firstMin:20,lantern:60,psalter:1.75,halo:4,tithePanes:1,titheHeal:15,charterHp:15,nail:.25,censer:3,forge:5,coin:5,clear:8,tooth:30,toothFall:25,ropes:2,bare:1/3,bareAt:4,tally:200,stub:280};
 const RELICS={
   first:{n:'First Blood',s:'Your first hit of 20 or more on each floor does double, up to 50 extra.',open:1},
   tithe:{n:'Tithe Box',s:'Every crate lights a pane and heals whoever opens it for 15.',open:1},
@@ -20,14 +20,19 @@ const RELICS={
   rope:{n:'Bellringer\u2019s Rope',s:'Two Tolling Bells at the start of every floor.',deed:'Drop three chandeliers on somebody',k:'chand',at:3,all:1},
   hood:{n:'Headsman\u2019s Hood',s:'Every Mortar shell can drop like a Guillotine, and a long drop does twice as much.',deed:'Kill three with a falling Guillotine in one run',k:'blade',at:3},
   paneless:{n:'Paneless',s:'Anyone without a Pane takes a third less damage.',deed:'Start the fourth floor with no Panes on anybody, and clear it',k:'bare',at:1},
-  tally:{n:'Tally Stick',s:'Every 200 damage your squad does lights a pane.',deed:'Do 10,000 damage',k:'dmg',at:10000,all:1}};
+  tally:{n:'Tally Stick',s:'Every 200 damage your squad does lights a pane.',deed:'Do 10,000 damage',k:'dmg',at:10000,all:1},
+  stub:{n:'Candle End',s:'When one of the Risen dies Burning, the nearest one catches fire.',deed:'Let an old man see the rain',k:'wax',at:1}};
 const relOn=()=>!!(S.cfg&&S.cfg.gaunt&&GT);
 const relHas=id=>relOn()&&!!GT.relics&&GT.relics.includes(id);
 function relRec(){try{return typeof v2Run==='function'?v2Run():JSON.parse(localStorage.getItem('gs2-run')||'{}')||{}}catch(e){return{}}}
 function relSave(o){try{if(typeof v2RunSave==='function')v2RunSave(o);else localStorage.setItem('gs2-run',JSON.stringify(o))}catch(e){}}
 const relOpen=id=>!!RELICS[id].open||id==='charter'&&(relRec().relics||[]).includes('coin')/* the Ferryman's Coin went into the Charter (30 Dec) */||(relRec().relics||[]).includes(id)||(GT&&GT.newRel||[]).includes(id);
-function relOffer(skip){const ids=Object.keys(RELICS).filter(r=>relOpen(r)&&!(GT.relics||[]).includes(r)&&!skip.includes('rel'+r)&&(r!=='paneless'||relBare())&&(r!=='rope'||GT.oath!=='gunner')&&(r!=='lantern'||GT.me!==3));/* the Halo Guard already kneel for nearly as much */if(!ids.length||(GT.relics||[]).length>=RELW.max)return null;const r=ids[Math.floor(Math.random()*ids.length)],R=RELICS[r];
+function relOffer(skip){const ids=Object.keys(RELICS).filter(r=>relOpen(r)&&!(GT.relics||[]).includes(r)&&!skip.includes('rel'+r)&&(r!=='paneless'||relBare())&&(r!=='rope'||GT.oath!=='gunner')&&(r!=='lantern'||GT.me!==3)&&(r!=='stub'||stubOk()));/* the Halo Guard already kneel for nearly as much */if(!ids.length||(GT.relics||[]).length>=RELW.max)return null;const r=ids[Math.floor(Math.random()*ids.length)],R=RELICS[r];
   return{id:'rel'+r,kind:'relic',relic:r,tag:'Relic',col:'#e6d3a0',name:R.n,sub:R.s,go:()=>{(GT.relics||(GT.relics=[])).push(r)}}}
+/* Candle End (30 Dec), the Votive's. Only offered to a squad that sets things alight. Whoever dies with a flame on them, or of it, hands it to whoever's nearest, once */
+const stubOk=()=>GT.oath==='pyre'||!!GT.lit||(GT.relics||[]).includes('censer')||Object.values(GT.mods||{}).some(L=>L.some(m=>m.id==='fire'));
+function runStub(t){if(!relHas('stub')||t.team!==GT.foe||!(t.gtBurn>0||t.gtLit===S.turnN))return;let o=null,d=RELW.stub;for(const q of troopers)if(q!==t&&q.alive&&q.hp>0&&q.team===GT.foe&&!(q.gin<1)&&!(q.gtBurn>0)){const e=Math.hypot(q.x-t.x,q.y-t.y);if(e<d){d=e;o=q}}
+  if(!o)return;gtIgnite(o,t.gtBurnD||GT_STATUS.burn.dmg);tracers.push({x0:t.x,y0:t.y-12,x1:o.x,y1:o.y-12,life:.5,max:.5,col:[255,150,60],w:2.2,vo:1});for(let i=0;i<8;i++)parts.push({k:'fire',x:o.x+rnd(-6,6),y:o.y-rnd(4,22),vx:rnd(-20,20),vy:rnd(-90,-30),life:rnd(.3,.6),max:.7,s:rnd(2,4)})}
 /* Paneless (27 Dec, Jarred): the other way to play it. A white Pane is a Pane; a broken one isn't. Never dealt to a squad that's all in glass */
 const bareOf=t=>!t.clr&&!(t.pane&&t.pane.st!=='broken');
 const relBare=()=>PANEW.on&&!!(GT.roster||[]).some(t=>!(GT.clear||{})[t.name]&&!((GT.panes||{})[t.name]&&GT.panes[t.name].st!=='broken'));
@@ -109,6 +114,7 @@ censer:['..k..............k..','..klk..........klk..','...klk........klk...','..
 shard:['....................','..........kk........','.........kmmk.......','........kmmmk.......','.......kmmbmmk......','......kmmbbmmk......','.....kmmbbmmmmk.....','.....kmbbmmmvvk.....','....kmmbmmmvvvvk....','....kmmmmmvvvvvk....','...kkkkkkvvvvcck....','...kcckkkkkkccck....','...kcccccckkkkkk....','....kccbbcccCCk.....','....kcbbccccCk......','.....kbcccCCk.......','.....kccCCkk........','......kCkk..........','.......k............','....................']};
 /* the later ones, in strokes rather than rows */
 const RELFN={
+stub:R=>{R(3,16,14,2,'#2a303e');R(4,15,12,1,'#59647a');R(4,15,5,1,'#9aa6b8');R(6,9,8,6,'#e6dcc2');R(6,9,2,6,'#fff6dc');R(12,9,2,6,'#a99a78');R(5,12,1,3,'#e6dcc2');R(14,11,1,4,'#a99a78');R(5,8,9,1,'#fff6dc');R(8,8,3,1,'#c9b98f');R(9,6,1,2,'#07090f');R(8,3,3,3,'#ff8a1e');R(9,1,1,2,'#ff8a1e');R(8,4,2,2,'#ffd27a');R(9,5,1,1,'#fff6dc')},
 tooth:R=>{for(let i=0;i<15;i++){const w=Math.max(1,Math.round(8-i*.52)),x=4+Math.round(i*i*.035);R(x,2+i,w,1,'#c9cedb');R(x,2+i,Math.max(1,w>>2),1,'#f4efe2');R(x+w-Math.max(1,w>>2),2+i,Math.max(1,w>>2),1,'#59647a')}R(3,1,10,3,'#59647a');R(3,1,10,1,'#9aa6b8');R(5,4,2,1,'#2a303e');R(9,4,2,1,'#2a303e')},
 vane:R=>{R(9,7,2,12,'#59647a');R(9,7,1,12,'#9aa6b8');R(6,18,8,1,'#2a303e');R(3,10,14,1,'#8a5f1e');R(2,9,2,3,'#e2b04a');R(16,9,2,3,'#e2b04a');R(5,3,7,4,'#e2b04a');R(11,1,3,4,'#e2b04a');R(14,2,2,1,'#ff8a3c');R(11,0,2,1,'#c8234a');R(3,1,2,5,'#ffe08a');R(4,2,2,4,'#e2b04a');R(12,2,1,1,'#07090f');R(6,6,5,1,'#8a5f1e')},
 hourglass:R=>{R(4,1,12,2,'#e2b04a');R(4,1,12,1,'#ffe08a');R(4,17,12,2,'#e2b04a');R(4,18,12,1,'#8a5f1e');for(let i=0;i<7;i++){const h=5-Math.round(i*.62);R(10-h,3+i,h*2,1,i<3?'#17727f':'#ffe08a');R(10-h,16-i,h*2,1,i>3?'#17727f':'#e2b04a')}R(9,9,2,3,'#ffe08a');R(12,4,1,2,'#e6e4de');R(13,5,1,2,'#07090f');R(12,7,1,1,'#07090f')},

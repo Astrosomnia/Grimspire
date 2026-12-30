@@ -1,57 +1,40 @@
-/* the way up (way.js): every button is laid out here, and the canvas behind paints the glass to suit */
+/* the way up (way.js): one window. wayPlan() puts every button where its picture is, and the canvas behind paints the glass to suit. Only how things look is in here */
 #gtPick.scr:has(.way) .apanel{display:block!important;max-width:none!important;width:auto!important;padding:0!important}
 #gtPick.scr:has(.way) .ahead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
 #gtPick.scr:has(.way) .apanel>.pbtns{margin:0;padding:0}
 body #gtPick.scr:has(.way) #gtPickL{display:block!important;margin:0 auto!important;padding:0;width:var(--wayw)!important;max-width:none!important}
 #gtPick.scr.scr:has(.way){padding-left:6px!important;padding-right:6px!important}
-#gtPick.scr:has(.way){--wayw:min(400px,calc(100vw - 12px));--wayh:min(780px,calc(100dvh - 116px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}
-.way{position:relative;overflow:clip;box-sizing:border-box;width:100%;height:var(--wayh);color:#f0ece0;display:grid;justify-items:center;text-shadow:0 0 4px #04050a,0 1px 0 #04050a,1px 0 0 #04050a,-1px 0 0 #04050a,0 -1px 0 #04050a}
+#gtPick.scr:has(.way){--wayh:min(860px,calc(100dvh - 116px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));--wayw:min(calc(var(--wayh)*.82),700px,calc(100vw - 12px))}
+.way{position:relative;overflow:clip;box-sizing:border-box;width:100%;height:var(--wayh);color:#f0ece0;text-shadow:0 0 4px #04050a,0 1px 0 #04050a,1px 0 0 #04050a,-1px 0 0 #04050a,0 -1px 0 #04050a}
 .wcv{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none;z-index:0}
-.way>:not(.wcv){position:relative;z-index:1}
-body #gtPickL .way button{font:inherit;color:inherit;background:none;border:0;box-shadow:none;padding:0;margin:0;cursor:pointer;min-width:0;min-height:0;letter-spacing:0;text-transform:none;text-shadow:inherit;border-image:none}
-.wn{display:block;flex:none}
+.way :is(.wtop,.wpast,.gtroads,.wl){position:static;display:block;margin:0}
+body #gtPickL .way button{position:absolute;box-sizing:border-box;font:inherit;color:inherit;background:none;border:0;box-shadow:none;padding:0;margin:0;cursor:pointer;min-width:0;min-height:0;max-width:none;letter-spacing:0;text-transform:none;text-shadow:inherit;border-image:none;z-index:2}
+body #gtPickL .way button[hidden]{display:none}
+.wn{position:absolute;display:block}
 body #gtPickL .way button:focus{outline:none}body.kb #gtPickL .way button:focus,body #gtPickL .way button:focus-visible{outline:2px solid #fff3cf!important;outline-offset:2px}
-.way .wtop{display:flex;flex-direction:column;align-items:center;gap:3px}
-.way .wrose .wn{width:104px;height:104px}.way .wunk .wn{width:26px;height:26px}
-/* what you're touching, written in the dark glass */
-.way .wsay{margin:0;text-align:center;font:400 14px/1.35 var(--rd);color:#e6e4de;text-wrap:balance;overflow:hidden;align-self:center;max-width:36ch}
-.way .wsay b{display:block;font:400 27px/1 var(--gs);color:#fff;margin-bottom:5px}.way .wsay span{display:block}.way .wsay span.om{color:#ff8a94}
+body.kb #gtPickL .way .road:focus,body #gtPickL .way .road:focus-visible{outline:none!important}.way .road:focus-visible .wn,body.kb .way .road:focus .wn{outline:2px solid #fff3cf;outline-offset:3px;border-radius:50%}.way.one .wname{display:none}
+body #gtPickL .way .road.road{z-index:1;display:block;width:auto;flex:none}
+/* what a road is called, under its fight */
+.wname{position:absolute;display:grid;justify-items:center;gap:1px;text-align:center}
+body #gtPickL .way .road.road b{font:400 34px/.9 var(--gs);color:#fff;letter-spacing:0;text-transform:none}body #gtPickL .way .road.road small{font:600 13px/1.15 var(--rd);color:#f0ece0!important;letter-spacing:0}
+/* and what's on it. The fight's reward is named towards the middle, the room under its door */
+.wyc span{position:absolute;font:600 13px/1.05 var(--rd);white-space:nowrap}
+.wyc.rw span{left:calc(100% + 1px);top:50%;transform:translateY(-50%)}.wyc.rw:not(.lt) span{left:auto;right:calc(100% + 1px)}
+.wyc.rw.lt.out span{left:auto;right:calc(100% + 1px)}.wyc.rw.out:not(.lt) span{right:auto;left:calc(100% + 1px)}.way.low .wyc.rw span,.way.low .wyc.rw:not(.lt) span{left:50%;right:auto;top:calc(100% - 3px);transform:translateX(-50%)}
+.wyc.dr span{top:calc(100% + 2px);left:50%;transform:translateX(-50%);color:color-mix(in srgb,var(--dg) 45%,#fff)}
+.wyc.on span,.wyc:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.wyc.hush span{visibility:hidden}
+.wl.off :is(.wname,.wyc span){opacity:.5}
+/* the panel at the foot: what you've just touched */
+.way .wsay{position:absolute;margin:0;display:block;align-content:center;text-align:center;font:400 14px/1.3 var(--rd);color:#e6e4de;text-wrap:balance;overflow:hidden;z-index:1}
+.way .wsay b{display:block;font:400 25px/1 var(--gs);color:#fff;margin-bottom:3px}.way .wsay span+span::before{content:' '}.way .wsay span.om{display:block}.way .wsay span.om{color:#ff8a94}
 .way .wsay.in{animation:wsay .22s steps(4)}@keyframes wsay{from{opacity:0}to{opacity:1}}
-body #gtPickL .way .gtroads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;width:100%;box-sizing:border-box}
-.way .wl{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-width:0;box-sizing:border-box}
-body #gtPickL .way .road.road{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;flex:none;max-width:none;background:none;border:0}
-.way .road .wn{width:74px;height:74px}.way .road>span{display:grid;justify-items:center;gap:2px}
-body #gtPickL .way .road.road b{font:400 38px/.9 var(--gs);color:#fff;letter-spacing:0;text-transform:none}body #gtPickL .way .road.road small{font:600 13px/1.2 var(--rd);color:#f0ece0!important;letter-spacing:0}
-.way .wycs{display:grid;gap:3px;margin-top:9px;justify-items:start}
-body #gtPickL .way .wyc{display:flex;align-items:center;gap:7px;min-height:36px;font:600 15px/1.1 var(--rd);text-align:left}
-.way .wyc .wn{width:30px;height:30px}body #gtPickL .way .wyc.om{color:#ff98a0}body #gtPickL .way .wyc.dr{color:color-mix(in srgb,var(--dg) 45%,#fff)}
-.way .wyc.on span,.way .wyc:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
-.way .wl.off{opacity:.62}
-.way .wpast{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;width:100%;row-gap:5px}.way .whe{display:block;width:12px;height:12px;margin-bottom:9px}
-.way .wd{align-self:start;transform:translateY(-58%)}body #gtPickL .way .wd.rt{justify-self:start}body #gtPickL .way .wd.lt{justify-self:end}
-.way .wf .wn{width:46px;height:46px}.way .wd .wn{width:30px;height:42px}body #gtPickL .way .wpast .wb{padding:2px 3px}
-.way .wb.on:not(.wyc) .wn{filter:none}
+/* setting: the words get out of the way */
+.way.form :is(.wname,.wyc span){visibility:hidden}.way.form button{pointer-events:none}
 body #gtPick.wayP #gtPickL>button.go{display:block;width:100%;margin:-2px 0 0;font-size:34px;min-height:56px;padding-block:7px 11px}
-/* tall: one lancet */
-.way.tall{grid-template-rows:auto minmax(0,1fr) auto auto;padding:44px 32px 14px;row-gap:6px}
-.way.tall .wl{padding:16px 6px 12px}.way.tall .wpast{margin-top:14px}
-.way.tall.one{grid-template-rows:0 auto minmax(0,1fr) auto;}
-body #gtPickL .way.tall.one .gtroads{grid-row:2;grid-template-columns:minmax(0,1fr)}.way.tall.one .wsay{grid-row:3}.way.tall.one .wtop{display:none}.way.tall.one .wpast{grid-row:4}.way.tall.one .road .wn{width:150px;height:150px}.way.tall.one .wl{padding-top:30px}
-@media (max-height:720px){.way.tall{padding-top:36px;row-gap:2px}.way.tall:not(.one) .wrose .wn{width:66px;height:66px}.way.tall .wunk .wn{width:22px;height:22px}.way.tall .road .wn{width:52px;height:52px}body #gtPickL .way.tall .road.road b{font-size:28px}.way.tall .wycs{margin-top:3px}body #gtPickL .way.tall .wyc{min-height:28px;font-size:13px}.way.tall .wyc .wn{width:24px;height:24px}.way.tall .wl{padding:12px 4px 8px}.way.tall .wsay{font-size:13px}.way.tall .wsay b{font-size:24px;margin-bottom:2px}.way.tall .wpast{margin-top:8px;row-gap:1px}.way.tall .wf .wn{width:36px;height:36px}.way.tall .wd .wn{width:22px;height:31px}}
-/* wide: three, with a road either side */
-@media (min-width:740px){#gtPick.scr:has(.way:not(.one)){--wayw:min(1080px,calc(100vw - 24px));--wayh:min(760px,calc(100dvh - 118px))}}
-.way.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:18px;padding:40px 18px 16px}
-.way.wide .wtop{grid-area:1/2;width:100%}.way.wide .wsay{grid-area:2/2;padding:0 26px}.way.wide .wpast{grid-area:3/2}
-body #gtPickL .way.wide .gtroads{display:contents}.way.wide .wl{grid-row:1/4;grid-column:1;align-self:center;padding-top:15%}.way.wide .wl:last-child{grid-column:3}
-.way.wide .wrose .wn{width:128px;height:128px}.way.wide .wunk .wn{width:34px;height:34px}.way.wide .road .wn{width:104px;height:104px}
-body #gtPickL .way.wide .road.road b{font-size:56px}body #gtPickL .way.wide .road.road small{font-size:16px}.way.wide .wsay{font-size:17px}.way.wide .wsay b{font-size:38px;margin-bottom:8px}
-.way.wide .wycs{margin-top:18px;gap:6px}body #gtPickL .way.wide .wyc{font-size:18px;gap:11px;min-height:40px}.way.wide .wyc .wn{width:36px;height:36px}.way.wide .wf .wn{width:54px;height:54px}.way.wide .wd .wn{width:34px;height:48px}
-/* phones on their side */
-@media (max-height:480px){#gtPick.scr:has(.way:not(.one)){--wayw:min(800px,calc(100vw - 24px))}#gtPick.scr:has(.way){--wayh:calc(100dvh - 78px)}body #gtPick.wayP #gtPickL>button.go{min-height:42px;font-size:26px;padding-block:3px 7px}
-  .way.wide{padding:20px 18px 8px}.way.wide .wrose .wn{width:64px;height:64px}.way.wide .wtop{gap:1px}.way.wide .wunk{display:none}.way.wide .wl{padding-top:22px}.way.wide .road .wn{width:54px;height:54px}body #gtPickL .way.wide .road.road{gap:2px}body #gtPickL .way.wide .road.road b{font-size:32px}body #gtPickL .way.wide .road.road small{font-size:13px}
-  .way.wide .wycs{margin-top:4px;gap:0}body #gtPickL .way.wide .wyc{font-size:14px;min-height:30px;gap:8px}.way.wide .wyc .wn{width:26px;height:26px}.way.wide .wsay{font-size:13px;padding:0 18px}.way.wide .wsay b{font-size:25px;margin-bottom:3px}.way.wide .wf .wn{width:32px;height:32px}.way.wide .wd .wn{width:18px;height:25px}.way .whe{margin-bottom:0}.way .wpast{row-gap:0}
-  #gtPick.scr:has(.way.one){--wayw:min(400px,calc(100vw - 24px))}.way.tall.one{padding:14px 32px 6px;row-gap:0}.way.tall.one .wl{padding:0}.way.tall.one .road .wn{width:88px;height:88px}.way.tall.one .wf .wn{width:24px;height:24px}.way.tall.one .wd .wn{width:16px;height:22px}body #gtPickL .way.tall.one .wb{padding:1px 3px}.way.tall.one .wpast{margin-top:4px}}
+.way.big .wsay{font-size:16px}.way.big .wsay b{font-size:32px;margin-bottom:5px}body #gtPickL .way.big .road.road b{font-size:46px}body #gtPickL .way.big .road.road small{font-size:15px}.way.big .wyc span{font-size:16px}
+.way.tight .wsay.long b{font-size:17px;margin:0}.way.tight .wsay{font-size:12.5px;line-height:1.18}.way.tight .wsay b{font-size:21px;margin-bottom:1px}body #gtPickL .way.tight .road.road b{font-size:26px}body #gtPickL .way.tight .road.road small{font-size:12px}.way.tight .wyc span{font-size:12px}
+/* phones on their side: wider than it's tall, with a round head */
+@media (max-height:480px){#gtPick.scr:has(.way){--wayh:calc(100dvh - 78px);--wayw:min(720px,calc(100vw - 24px))}body #gtPick.wayP #gtPickL>button.go{min-height:42px;font-size:26px;padding-block:3px 7px}
+  .way.low .wsay{font-size:12.5px;line-height:1.2}.way.low .wsay{display:block;align-content:center}.way.low .wsay b{display:inline;font-size:19px;margin:0 .45em 0 0}.way.low .wsay span.om{display:inline}body #gtPickL .way.low .road.road b{font-size:27px}body #gtPickL .way.low .road.road small{font-size:12px}.way.low .wyc span{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.way .wsay.in{animation:none}}
-
-@media (max-width:350px){.way.tall{padding-inline:26px}body #gtPickL .way.tall .road.road b{font-size:25px}body #gtPickL .way.tall .wyc{font-size:12px;gap:4px}.way.tall .wyc .wn{width:20px;height:20px}.way.tall:not(.one) .wrose .wn{width:48px;height:48px}.way.tall .road .wn{width:42px;height:42px}.way.tall .wunk{display:none}.way.tall .wsay{font-size:12px}.way.tall .wsay b{font-size:21px}.way.tall .wl{padding-top:9px}.way.tall .wpast .wf .wn{width:32px;height:32px}.way.tall .wpast .wd .wn{width:20px;height:28px}}
-@media (max-width:759px) and (max-height:600px) and (min-height:481px){body #gtPickL .way.tall .wyc{min-height:24px}.way.tall{padding-top:30px}.way.tall .wpast{margin-top:9px}}
