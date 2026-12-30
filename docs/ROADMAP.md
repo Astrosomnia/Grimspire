@@ -5,12 +5,12 @@ What's live, what's next, what's waiting. Rewritten 30 Dec 2026. How we work is 
 **Keeping it honest:** when something ships, move it to Done in one line. When Jarred drops something, delete it. The old roadmap, with its full Done list, is in [`archive/ROADMAP-to-2026-12-30.md`](archive/ROADMAP-to-2026-12-30.md).
 
 ## Where we are
-- **Live:** 2.0 and most of what was planned as 2.1 to 2.5 (GV 246). A five-floor climb with the Rose, the Risen, Panes and the Glazier, rooms (the Armoury and the Bell Rope newest), the Collection, three strangers, omens, Rivals, the Mosaic, and the 30 Dec balance pass.
-- **On the test branch** (`claude/rooms`): GV 247. Delvers at 45, a tumble can't finish an unhurt one, and the orange crack for arrivals. Waiting on Jarred's push.
+- **Live:** 2.0 and most of what was planned as 2.1 to 2.5 (GV 247). A five-floor climb with the Rose, the Risen, Panes and the Glazier, rooms (the Armoury and the Bell Rope newest), the Collection, three strangers, omens, Rivals, the Mosaic, and the 30 Dec balance pass.
+- **On the test branch** (`claude/rooms`): nothing that isn't live.
 
 ## Now
 1. **The strangers' lines are placeholders,** and live. Jarred to rewrite them.
-2. **Play it by hand.** GV 240 to 246 has mostly been played by machines, and not on a real phone.
+2. **Play it by hand.** GV 240 to 247 has mostly been played by machines, and not on a real phone.
 
 ## Next
 - **More strangers,** from Jarred's drafts. Not all the same kind: some meet, some ask, some trade, and one is a fork in the road.
@@ -88,7 +88,8 @@ Find the fun here first, then rebuild: the rules, numbers and feel carry over, t
 ## Done
 One line each, newest first. Detail is in the log.
 
-- **30 Dec, GV 246:** the Armoury, the Bell Rope, the Collection, three strangers, maps mended, Risen looking out of the hole they'll come up from.
+- **30 Dec, GV 247:** Delvers at 45, a tumble can't finish an unhurt one, the orange crack back for arrivals.
+- **30 Dec, GV 246:** the Armoury, the Bell Rope, the Collection, three strangers, maps mended.
 - **30 Dec, GV 240 to 243:** the balance pass. Kill credit, harder Relics, the Oath of the Bore, Close shave, Subvert once a floor, the Bellwarden's second half.
 - **29 Dec, GV 237:** omens, the Mosaic and Tessera, the masked Risen, lit rooms and doors, one deed per person, the way up as one window.
 - **27 Dec, GV 220 to 226:** five floors, all fourteen portraits, White Panes, Rivals, the first rooms, two Oaths, Save and Continue, invite links, a much smaller download.
