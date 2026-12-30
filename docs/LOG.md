@@ -6,9 +6,9 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-30 · Claude · The strangers have stories (branch claude/rooms, GV 250, NOT live)
+## 2026-12-30 · Claude · LIVE: the strangers have stories (GV 250)
 
-Jarred: "happy to keep yours for now. If you have second or third encounters, feel free to extrapolate them. The reference I gave was Elden Ring; like weird slightly unnerving oddballs who live in this religio-fantasy world and have strange little interactions."
+Jarred: "happy to keep yours for now. If you have second or third encounters, feel free to extrapolate them. The reference I gave was Elden Ring; like weird slightly unnerving oddballs who live in this religio-fantasy world and have strange little interactions." And, once he'd read them: "The Strangers are good! I'm happy to push them."
 
 - **Each has a story, a meeting a climb** (`ODD.*.beats`, `rec.odd[k].b`). Do them wrong and the next meeting is about that; the one after picks up where you were.
 - **The Priest (6):** he only talks; kneel, candle or plate; he's kept you a seat; somebody never got up; the service, which is the first fork (stay and lose 20 health each for a Relic, or slip out with 15 glass); after.
