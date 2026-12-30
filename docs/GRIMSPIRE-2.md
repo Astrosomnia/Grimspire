@@ -123,7 +123,8 @@ Works in every mode with turns: Skirmish, Pass and play, Online, the Ascent. Eac
 | Sent flying | Thrown 300 px or more | 1 | 1 |
 | Up close | A melee kill | 1 | 2 |
 | Overkill | 35 more damage than they had left | 1 | 1 |
-| Last one standing | A kill with your last trooper | 1 | 3 |
+| Hang time | A kill with a shell you fired that's been up 2.5 seconds | 1 | 1 |
+| Last one standing (bonus, white) | A kill with your last trooper | 1 | 3 |
 | Amen | A consecrated shell that hits | 1 | 1 |
 | Bring it down, Shieldbreaker, Chain reaction | Chandelier, Pavise's shield, a censer that takes a friend | 2, 1, 1 | 1, 2, 3 |
 | Fratricide | Kill one of your own | -2 | 3 |
@@ -139,9 +140,9 @@ Works in every mode with turns: Skirmish, Pass and play, Online, the Ascent. Eac
 | Pale blue | Baptised: the Diver | Clear the pews: the Ferryman |
 | Pink | Overkill: the Glutton | Chain reaction: the Martyr |
 | Purple | Bowled over: the Anchor | Sent flying: **nobody yet** |
-| Gold | Amen: the Saint | Last one standing: **nobody yet** |
+| Gold | Amen: the Saint | Hang time: **nobody yet** |
 
-Bring it down (a chandelier) belongs to nobody and pays white, since only the Nave has any. Chain reaction counts braziers, Thurifers and Wrath crates (30 Dec).
+Three bonus Feats belong to nobody and pay white, because not every floor gives you the chance: Bring it down (a chandelier), Shieldbreaker (a Pavise's door) and Last one standing. White fills the Rose but recharges no Pane. Chain reaction counts braziers, Thurifers and Wrath crates (30 Dec).
 
 **Anchor and Banner Bearer** (29 Dec). The banner holds everyone near its bearer, never the bearer. The Anchor holds only themselves, and any Risen thrown into them is Bowled over.
 
