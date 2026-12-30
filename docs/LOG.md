@@ -6,9 +6,9 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-30 · Claude · Every earned pane comes home (branch claude/rose-economy, test build, GV 248 there)
+## 2026-12-30 · Claude · LIVE: every earned pane comes home (GV 248)
 
-Jarred's proposal: "Every earned pane comes home. The decision to break glass during combat is purely tactical." Replaces "you have to shatter" (26 Dec) and the final-shot rule (27 Dec). Not on `main`.
+Jarred's proposal: "Every earned pane comes home. The decision to break glass during combat is purely tactical." Replaces "you have to shatter" (26 Dec) and the final-shot rule (27 Dec). Jarred: "Yeah, glass let's go."
 
 - **The Rose holds 12,** or 8 under the Oath of the Glass. The four that waited behind it are gone, in every mode (`RW.cap`, `roseCap`, `#glassMore`).
 - **No room:** the pane breaks on the rim and goes in the purse. In the climb only; a skirmish has no purse.
@@ -20,7 +20,7 @@ Jarred's proposal: "Every earned pane comes home. The decision to break glass du
 - **Why those:** 162 machine-won fights. A squad that Consecrates whenever it can went from 8.6 glass a floor to 10.5, now and then 7.3 to 10.4, Miracles only 4.3 to 9.6.
 - **Tests:** `tools/test/purse.py` (new), with sixty fights of random Feats, Fratricides, Consecrates and Miracles adding up exactly. panes, rooms, dec30 updated for the new numbers. feats, floors, dec28, dec30b, dec30c, reported, trades, ascent, risen, v2det, netplay, dsim, dsim2, dsimart and climb pass. `rooms.py` failed once in six runs on "do nothing and you keep nothing" (the Collection) and passed the rest. **Not checked:** by hand, on a real phone, or by ear.
 
-**When it goes live:** update the Balance Sheet (`armsPrice`).
+- **`ascent.py` was flaky and isn't now:** it didn't wait for the glass to finish breaking, and it couldn't close the Collection's end screen (that one failed on the live game too, 3 runs in 8). Fourteen runs in fourteen pass. The game itself was right both times.
 
 ---
 
