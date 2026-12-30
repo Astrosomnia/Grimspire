@@ -50,6 +50,7 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `rivals.py`: any other faction, under its own name and colours, and the Risen again after.
 - `tide.py`: how high each rise comes and who it catches, sixty floors.
 - `hook.py [old.html new.html]`: 768 throws of the Grapnel and the Steeplejack's; two files compares them.
+- `workshop.py`: the coded Glazier and the rooms that move, on three screens, and that they end in solid black.
 - `votive.py`: the Votive on four screens (when he turns up, warming his boots, staying, the arrow, his back) and Candle End in a fight.
 - `strangers.py [folder]`: all sixteen meetings with the Priest, the Maskmaker and the Borrower, climb by climb, on both screens. A folder gets pictures.
 - `purse.py`: where every pane you earn ends up: a full window, Miracles, Consecrates, Fratricide, the last of the glass, panes you were given, and what the dish says.

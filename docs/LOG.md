@@ -6,6 +6,23 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-31 · Claude · on `claude/rooms-art`, waiting on Jarred: rooms you peer into, and people with real arms
+
+From ChatGPT's six room studies ("there's probably some ideas we can take") and Jarred's notes on the first go. Looks only, still GV 254.
+
+- **Edges** (`raEdge`, `roomart.js`). A room goes dark, breaks up unevenly and ends in solid black inside the frame. Jarred: "contained in black ... the contents of the frame should bleed out so it feels like we're peering into a room." The edge follows whatever crop a phone uses. The Glazier's painted pictures get the same edge from `raMask`.
+- **`R.flesh`** melts any number of rounded pieces into one form and lights it as one, with creases between fingers. Jarred: "the arms look like a puppets arms made of segments." Use it for anything alive. `kin` layers a piece in front with no line where it joins.
+- **Frames.** A room can have several (`R.frames`, `R.frame(t)`), drawn one by one after the door opens, so opening never waits.
+- **The Maskmaker,** redrawn from ChatGPT's study: the desk lamp, the apron, two candles, one hook empty. He carves your face without looking down, and now and then tilts his head.
+- **The Borrower,** rebuilt far too big for his room, with the same face. His fingers ask. He blinks one eye at a time.
+- **The Priest:** one hanging robe, real hands, and a third arm a long way out with the candle in it. One seat in the pews is empty.
+- **The Glazier in code** (`workshop.js`), for the "home" picture only. He sets the last piece in a window the colour of the first Pane he's selling. The other nine pictures are still painted. On the test page he's always at home (`GS_TEST` in `glzRoom`).
+- **On a phone,** what people say hangs off the bottom of the picture instead of covering their hands.
+- **The map's brief** fits on a small phone when a cursed hunt has a Tessera as well. It could lose half a line: the smaller heading for long briefs only worked on one screen size. The Tessera's sentence is shorter too: "Its panel only breaks to the Feat of its colour."
+- **Tests:** `workshop.py` is new. `votive.py` waits for him to turn round instead of guessing how long he takes.
+
+---
+
 ## 2026-12-31 · Claude · LIVE: GV 251 to 254, and the last notes before the flight
 
 Jarred: "Push all of this live when you're done. Everything so far." The four entries below went live with this one. The Minefield stays on its own branch.

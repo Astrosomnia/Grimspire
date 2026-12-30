@@ -47,7 +47,7 @@ function mosBreak(t,c){if(!t||!t.mos)return;const i=t.mos.indexOf(c);if(i<0)retu
 function mosKill(t){if(!t.tess||!t.mos0||!t.mos0.length)return;const a=S.active,c=RC.indexOf(t.mos0[0]);roseLight(a.team,1,c,clamp(t.x,20,W-20),Math.min(t.y-19,sump-12),roseSay('Tessera',1,c,a.team))}
 function mosPay(){if(troopers.some(t=>t.mosaic&&!t.alive&&t.team===GT.foe))GT.mosWon=1}
 function mosHow(r,st){if(!mosOk(r))return;if(st===MOSW.floor)r.how=(r.how||[]).concat(['The Mosaic is here. Each coloured panel breaks only to the Feat of its colour. Down it and every starter takes one more mod.']);
-  else if(MOSW.tess.includes(st))r.how=(r.how||[]).concat(['A Tessera is here. You\u2019ll barely scratch it until its panel breaks to the Feat of its colour.'])}
+  else if(MOSW.tess.includes(st))r.how=(r.how||[]).concat(['A Tessera is here. Its panel only breaks to the Feat of its colour.'])}
 // the light the glass throws, over the figure and the air round it: one soft bloom to a panel, brighter for a beat when one goes
 const MOGLOW={};function moGlow(c){if(MOGLOW[c])return MOGLOW[c];const o=MOGLOW[c]=mk(33,33),g=o.getContext('2d'),q=g.createRadialGradient(16.5,16.5,0,16.5,16.5,16),C=(PNC[c]||PNC.gold)[3].join();q.addColorStop(0,`rgba(${C},.5)`);q.addColorStop(.35,`rgba(${C},.2)`);q.addColorStop(1,`rgba(${C},0)`);g.fillStyle=q;g.fillRect(0,0,33,33);return o}
 // where panel i sits, in world px from its feet
