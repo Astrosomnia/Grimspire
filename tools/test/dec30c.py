@@ -32,6 +32,8 @@ with G(w=1000, h=600) as g:
     r = js("GO('marksman');const a=S.active=M[0],f=F[0],O=[];for(const[dx,up]of[[0,205],[195,205],[230,205],[60,190],[-300,320],[-340,320]]){f.x=a.x+dx;f.y=a.y-up;f.alive=true;f.hp=40;roseMark();O.push(f.upT===S.turnN)}return O")
     say(r == [True, True, False, False, True, False], 'Uphill: 200 up at least, and never flatter than 45 degrees', r)
     # ---- the Abyss
+    r = js("GO('marksman');const f=F.find(x=>x.gk==='peon')||F[0];f.gk='peon';S.active=M[0];S.team=GT.me;S.phase='resolve';const z=(h,l)=>{f.gtMax=45;f.alive=true;f.hp=h;roseMark();hurt(f,41);if(f.hp>0)gtLand(f,l);return f.hp};const a=z(45,8),b=z(45,30);f.gtMax=45;f.alive=true;f.hp=6;roseMark();gtLand(f,8);const c=f.hp;f.alive=true;f.hp=45;roseMark();hurt(f,48);return [KH(),a,b,c,f.hp]".replace('KH()',"GT_FOES.peon.hp"))
+    say(r == [45, 1, 0, 0, 0], 'a Delver has 45: a near miss and a tumble leave it standing; a real drop, a second go or a direct hit do not', r)
     r = js("GO('abyss');const f=F.find(x=>x.gk==='peon')||F[0];S.active=M[0];S.team=GT.me;S.phase='resolve';f.gtMax=f.hp=40;roseMark();hurt(f,48);const a=f.hp;gtLand(f,60);const b=[f.hp,f.alive];f.hp=20;roseMark();gtLand(f,60);const c=f.hp;GT.oath='marksman';f.hp=40;f.alive=true;roseMark();gtLand(f,60);return [a,...b,c,f.hp]")
     say(r == [4, 1, True, 0, 0], 'the Abyss: a landing never finishes one that was unhurt. One that was hurt already, or without the Oath, it does', r)
     # ---- the lift

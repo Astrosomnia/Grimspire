@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · Delvers at 45, and the orange crack is back (GV 247, `claude/rooms` only, NOT live)
+
+- **Delver health 45**, was 40. Jarred: "that way only a direct hit from the Mortar gets them." The number alone didn't do it: a near miss left one on 2 to 10, and the tumble took the rest.
+- **So, new rule (Claude's, for Jarred to say yes or no to):** a tumble worth less than a third of a Delver's health can't finish one that was unhurt when the shot left (`gtSpared`, `TUMBLE`). A real drop still does, and so do the water and a second shot. Mortar shells that land on or near a Delver without drowning it: 37 of 57 killed at 40, 28 of 58 at 45, 19 of 58 with the rule. On the feet it's 9 of 15 throughout. From 8 to 18 px away it goes from 28 of 42 to 10 of 43.
+- **Arrivals:** nobody half out of the hole any more (`omenPeer` is gone). It's the orange crack from before, wider, hotter in the middle, with a glow and more embers over it. It follows the stone and stops at the edge of a ledge (`risenOmen`).
+- **Health pips** are all full at full health, whatever the number (45 would have shown half a pip missing).
+- **Tests:** new line in `dec30c.py`. dec30c, dec30b, dec30, dec28, rooms, feats, trades, reported, ascent, floors, panes, way, risen, guillotine, v2det, netplay, dsim, dsim2, dsimart pass. Not checked by hand or on a phone.
+
+---
+
 ## 2026-12-30 · Claude · LIVE: the rooms, the Collection, the strangers, mended maps, and Jarred's notes (GV 246)
 
 Everything on `claude/rooms` is on `main`. Jarred: "You can push all of them, as well as the strangers and everything in test, pending the below." The entries below for GV 241 to 245 are in it. New in GV 246, tests in `tools/test/dec30c.py`:
