@@ -10,7 +10,8 @@ const RISEN={col:'#ff7a4a',rgb:[255,108,54],
     sp:.72,run:1.4, // rush speed and time against a Peon's
     tuck:2,near:92,free:62}, // Peons that walk behind it, how near they must start, and how near their prey is when they break out
   pontifex:{hp:45,light:1,sp:.9,run:1.1, // the bridge-builder: lays a girder where the others can't get across
-    hit:8,push:150,look:230},  // what its hammer does; how far ahead of itself it will look for the gap
+    hit:8,push:150,look:260, // what its hammer does; how far it can throw a girder
+    gap:164,lost:14,worth:2.2,think:16,most:14}, // the widest gap one girder and a jump can beat; what being stuck counts as, in seconds; what a short cut has to save between them; how many it tries; when it stops
   thurifer:{hp:30,light:1.6,sp:1.3,run:.85,
     fuse:.3,r:34,dmg:28,shove:.5,fires:4,cap:6}}; // the censer: a beat before it bursts, radius, damage, fires spilled, most bursts in one turn
 Object.assign(GT_FOES,{
@@ -63,18 +64,66 @@ function risenSink(e,a){const p=a.p;if(!p.alive||p.hp<=0||p.air||p.wet||p.gtFros
   if((p.gtLost=(p.gtLost||0)+1)<RZSINK.after)return;const L=e.M.N.filter(n=>n.d>RZSINK.near&&n.d<RZSINK.far&&n.y<sump-20&&Math.abs(n.x-W/2)<W/2-30&&!troopers.some(o=>o.alive&&Math.abs(o.x-n.x)<(o.team===GT.me?90:16)&&Math.abs(o.y-n.y)<30));if(!L.length)return;
   const q=L[Math.floor(Math.random()*L.length)];const dig=p.gk==='peon'&&!p.mos;risenGhost(p,dig);if(dig)for(let i=0;i<16;i++)debris(p.x,p.y-4,.8);risenSfx(dig?'splinter':'fall');texts.push({x:p.x,y:p.y-46,txt:p.name+(dig?' digs out of sight':' sinks out of sight'),life:1.8,col:'#ff786a',small:true});
   p.gtLost=0;p.x=q.x;p.y=q.y;p.vx=p.vy=0;p.gin=0;p.sx=undefined;const t=gtPrey(p);if(t)p.face=Math.sign(t.x-p.x)||p.face}
-/* the Pontifex: when somebody in the rush has no way to you, it throws a girder across the gap, or up the face that's in the way.
-   One a rush. The bridge is an ordinary girder: walk it, shoot it out from under them */
-function risenSpan(M,wave){const stuck=wave.some(a=>{const n=gtNavAt(M,a.p);return!n||n.d>=1e9});if(!stuck)return false;
-  for(const a of wave){const p=a.p;if(p.gk!=='pontifex'||p.air||p.wet||p.gtFrost||p.stag||p.down>0)continue;const t=a.target,d0=Math.sign(t.x-p.x)||p.face;let b=null;
-    for(const d of[d0,-d0]){b=pontSpot(p,d,t);if(b)break}if(!b)continue;
-    p.face=Math.sign(b.x-p.x)||p.face;builds.push({x:b.x,y:b.y,rot:b.rot,len:1,t:0});Object.assign(S.ev,{st:'span',at:0,focus:p});p.gtClaw=time;sfx('assemble');banner('The Pontifex',b.rot?'It raises a ramp':'It lays a bridge','#ff786a');return true}
+/* ---- the Pontifex ---- (rewritten 30 Dec. Jarred: "let's try and give some AI intelligence where they don't just put bridges randomly; they try to read the scene and either help
+   themselves OR their allies. Like if an ally is stuck somewhere, he should build them a bridge. Even proactively. It should always look like there's a plan in place")
+   It reads the same map of footholds the rush walks by (gtNavBuild). For everybody in the rush, itself included: where can they get to, and where could they get to you from? A girder goes
+   wherever joins the two best. Every one it thinks of is tried on a scrap of the map first, so it never lays one that nobody can use:
+     1 somebody has no way to you, and one girder gives them one           "A bridge for Peon II"
+     2 nobody's stuck, but a girder would save them real time              "A short cut for the others"
+     3 somebody's stuck and it'd take two: it lays the first, and carries on from the end of it next time
+   Too far off to throw? It walks to where it can, and lays it when it gets there. One girder a rush. It's an ordinary girder: walk it, or shoot it out from under them.
+   Numbers in RISEN.pontifex */
+const pontAt=(M,p)=>{let best=null,bd=1e9;const i=Math.round(p.x/GTN.c);for(let k=-1;k<=1;k++)for(const n of M.col[i+k]||[]){const d=Math.abs(n.x-p.x)+Math.abs(n.y-p.y)*1.5;if(Math.abs(n.y-p.y)<13&&d<bd){bd=d;best=n}}return best};
+// how long from these footholds to everywhere else. L: the links to follow, D: where to write it
+function pontFlow(L,D,seeds){const B=[],push=i=>{const k=Math.floor(D[i]*20);(B[k]||(B[k]=[])).push(i)};for(const[i,d]of seeds)if(d<D[i]){D[i]=d;push(i)}
+  for(let k=0;k<B.length&&k<1200;k++){const q=B[k];if(!q)continue;for(let h=0;h<q.length;h++){const i=q[h];if(Math.floor(D[i]*20)!==k)continue;for(const[j,w]of L[i]){const d=D[i]+w;if(d<D[j]-1e-6){D[j]=d;push(j)}}}}return D}
+const pontBack=M=>M.N.map(n=>n.r.map(l=>[l[0].i,l[1]])),pontFore=M=>{const L=M.N.map(()=>[]);for(const n of M.N)for(const[a,w,k]of n.r)L[a.i].push([n.i,w,k]);return L};
+// room for it: on the map, out of the water, not through anybody, not on top of another, and mostly across open air
+function pontFits(g){const c=Math.cos(g.rot),s=Math.sin(g.rot);if(g.x<50||g.x>W-50||g.y<40||g.y+Math.abs(s)*48>sump-8||girders.some(q=>Math.hypot(q.x-g.x,q.y-g.y)<30))return false;
+  for(const o of troopers)if(o.alive)for(const up of[4,12,22]){const dx=o.x-g.x,dy=o.y-up-g.y;if(Math.abs(dx*c+dy*s)<52&&Math.abs(-dx*s+dy*c)<8)return false}
+  let air=0;for(let k=-4;k<=4;k++)if(!isSolid(Math.round(g.x+c*k*11),Math.round(g.y+s*k*11)))air++;return air>=5}
+// try it: put it in the stone, map the footholds round it, take it out again
+function pontTry(g){const c=Math.cos(g.rot),s=Math.sin(g.rot),ex=Math.abs(c)*48+Math.abs(s)*5,ey=Math.abs(s)*48+Math.abs(c)*5,was=[];
+  for(let y=Math.max(0,g.y-ey|0);y<=Math.min(H-1,g.y+ey|0);y++)for(let x=Math.max(0,g.x-ex|0);x<=Math.min(W-1,g.x+ex|0);x++){const dx=x-g.x,dy=y-g.y;if(Math.abs(dx*c+dy*s)<=48&&Math.abs(-dx*s+dy*c)<=5&&!solid[y*W+x]){solid[y*W+x]=1;was.push(y*W+x)}}
+  try{return gtNavBuild(Math.floor((g.x-150)/GTN.c),Math.ceil((g.x+150)/GTN.c))}finally{for(const i of was)solid[i]=0}}
+function pontSees(p,g){const y=p.y-26,n=Math.ceil(Math.hypot(g.x-p.x,g.y-y)/8);let k=0;for(let i=2;i<n;i++)if(isSolid(Math.round(p.x+(g.x-p.x)*i/n),Math.round(y+(g.y-y)*i/n)))k++;return k<=n*.4}
+function pontPlan(M,wave,p){const Q=RISEN.pontifex,fore=pontFore(M),K=[];
+  for(const a of wave){const q=a.p;if(!q.alive||q.hp<=0||q.air||q.wet||q.gtSub||q.thief)continue;const n=pontAt(M,q);if(!n)continue;K.push({q,was:n.d,f:pontFlow(fore,new Float64Array(M.N.length).fill(1e9),[[n.i,0]])})}
+  if(!K.length)return null;const cut=k=>k.was>=1e9,cost=k=>Math.min(k.was,Q.lost),stuck=K.filter(cut),tries=[];
+  const gain=(i,t)=>{let v=0;for(const k of K){const d=cost(k)-(k.f[i]+t);if(d>0&&(cut(k)||d>.8))v+=d*(cut(k)?2:1)}return v};
+  // every edge they can walk to, and what's across from it
+  for(const a of M.N){if(!K.some(k=>k.f[a.i]<Q.lost))continue;for(const s of[-1,1]){if(fore[a.i].some(([j,,e])=>e==='w'&&(M.N[j].x-a.x)*s>0))continue;const i=Math.round(a.x/GTN.c);let best=null,far=null;
+      for(let k=2;k*GTN.c<=Q.gap*2;k++)for(const b of M.col[i+s*k]||[]){if(b.d>=1e9)continue;const dx=k*GTN.c,dy=b.y-a.y;if(dy<-150||dy>130)continue;
+        if(dx<=Q.gap){const v=gain(a.i,b.d+dx/98+Math.abs(dy)/90+.2)-dx/400;if(v>0&&(!best||v>best.v))best={a,b,s,v}}
+        else if(stuck.some(k=>k.f[a.i]<Q.lost)&&(!far||dx+Math.abs(dy)<far.w))far={a,b,s,w:dx+Math.abs(dy),half:1,v:2-(dx+Math.abs(dy))/400}}
+      if(best)tries.push(best);if(far)tries.push(far)}}
+  tries.sort((x,y)=>(x.half||0)-(y.half||0)||y.v-x.v);
+  let near=null,away=null,n=0;const R=pontAt(M,p),mine=(K.find(k=>k.q===p)||{}).f;
+  for(const t of tries){if(n>=Q.think||t.half&&(near||away))break;const{a,b,s}=t,at=Math.atan2(b.y-a.y,Math.abs(b.x-a.x)),lean=clamp(at,-.8,.7),
+      // from their side, from yours, level, or propped against the face in the way
+      G=[[a,lean,1],[a,0,1],[b,lean,-1],[a,-.62,1],[a,-.8,1]];const seen=[];
+    for(const[o,r,w]of t.half?G.slice(0,2):G){if((r===-.62||r===-.8)&&b.y>a.y-60)continue;const g={x:Math.round(o.x+s*w*42*Math.cos(r)),y:Math.round(o.y+6+w*42*Math.sin(r)),rot:s*r};if(seen.some(q=>Math.abs(q.x-g.x)+Math.abs(q.y-g.y)<8))continue;seen.push(g);if(!pontFits(g))continue;
+      const reach=Math.hypot(g.x-p.x,g.y-p.y+26)<=Q.look&&pontSees(p,g);if(!reach&&(t.half||!mine))continue;n++;
+      const m=pontTry(g),old=new Map();for(const q of m.N){const o=(M.col[Math.round(q.x/GTN.c)]||[]).find(z=>Math.abs(z.y-q.y)<2);if(o)old.set(q.i,o)}
+      if(t.half){// does it at least carry them out over the gap?
+        const st=[...old].find(([,o])=>o===a);if(!st)continue;const f=pontFlow(pontFore(m),new Float64Array(m.N.length).fill(1e9),[[st[0],0]]);if(!m.N.some(q=>f[q.i]<1e9&&(q.x-a.x)*s>60&&!old.has(q.i)))continue;
+        near={g,half:1,v:t.v,who:stuck.filter(k=>k.f[a.i]<Q.lost).map(k=>k.q),freed:[]};break}
+      const d=pontFlow(pontBack(m),new Float64Array(m.N.length).fill(1e9),[...old].filter(([,o])=>o.d<1e9).map(([i,o])=>[i,o.d]));
+      let v=0;const freed=[],who=[];for(const k of K){let t2=1e9;for(const[i,o]of old)if(k.f[o.i]+d[i]<t2)t2=k.f[o.i]+d[i];const save=cost(k)-t2;if(cut(k)?t2<1e9:save>.8&&save>k.was*.2){v+=Math.max(save,cut(k)?3:0)*(cut(k)?2:1);who.push(k.q);if(cut(k))freed.push(k.q)}}
+      if(!freed.length&&v<Q.worth)continue;const plan={g,v,freed,who};if(reach){if(!near||near.half||v>near.v)near=plan}else if(freed.length&&(!away||v>away.v))away=plan}}
+  // it would rather lay the good one now. If the only one that frees somebody is out of reach, it goes there
+  if(near&&(near.freed.length||!away))return near;
+  if(away&&R&&mine){const go=M.N.filter(q=>mine[q.i]<1e9&&Math.hypot(away.g.x-q.x,away.g.y-q.y+26)<Q.look*.8&&pontSees(q,away.g));if(go.length){go.sort((x,y)=>mine[x.i]-mine[y.i]);return{walk:go[0],...away}}}
+  return near}
+const pontReady=p=>p.gk==='pontifex'&&p.alive&&p.hp>0&&!p.air&&!p.wet&&!p.gtFrost&&!p.stag&&!p.gtSub&&!(p.down>0);
+function pontSay(p,P){const n=P.freed.length?P.freed:P.who,up=Math.abs(P.g.rot)>.45,it=up?'A ramp':'A bridge';if(P.half)return girders.some(q=>q.pont&&Math.hypot(q.x-P.g.x,q.y-P.g.y)<115)?'The bridge goes on':'It starts a bridge';if(!P.freed.length)return n.length===1&&n[0]===p?'It lays itself a short cut':'A short cut for '+(n.length===1?n[0].name:'the others');
+  const o=n.filter(q=>q!==p);return!o.length?(up?'It raises its own way up':'It bridges its own way across'):it+' for '+(o.length===1?o[0].name:'the others')}
+// late: they've done their running. It'll see to whoever got left behind before your turn
+function risenSpan(M,wave,late){if(girders.length>=RISEN.pontifex.most)return false;for(const a of wave){const p=a.p;if(!pontReady(p))continue;const P=pontPlan(M,wave,p);if(!P)continue;
+    if(P.walk){if(late)continue;const N=gtNavBuild(),n=pontAt(N,P.walk);if(!n)continue;const D=pontFlow(pontBack(N),new Float64Array(N.N.length).fill(1e9),[[n.i,0]]);
+      for(const q of N.N)q.d=D[q.i];for(const q of N.N)for(const[z,w,e]of q.r)if(z.d<1e9&&Math.abs(q.d+w-z.d)<1e-6&&!z.nx&&z!==n){z.nx=q;z.e=e}a.M=N;a.site=1;continue}
+    const g=P.g;p.face=Math.sign(g.x-p.x)||p.face;for(const q of P.who)if(q!==p)q.face=Math.sign(g.x-q.x)||q.face;builds.push({x:g.x,y:g.y,rot:g.rot,len:1,t:0,pont:1});Object.assign(S.ev,{st:'span',at:0,focus:p,spun:1,then:late?'next':''});p.gtClaw=time;sfx('assemble');banner('The Pontifex',pontSay(p,P),'#ff786a');return true}
   return false}
-function pontSpot(p,d,t){let x=p.x,y=p.y;for(let i=0;i*2<RISEN.pontifex.look;i++){const nx=x+d*2;if(nx<30||nx>W-30)return null;let up=0;while(up<12&&isSolid(nx,y-up))up++;
-    if(up>=12){const gx=x+d*34,gy=y-27;if(t.y>y-30||gy<40)return null;return pontOk(gx,gy)?{x:gx,y:gy,rot:-d*.62}:null}// a face: a ramp up it
-    y-=up;let k=0;while(k<40&&!isSolid(nx,y+1+k))k++;
-    if(k>=40){const gx=nx+d*44,gy=y+3;return gy<sump-8&&pontOk(gx,gy)?{x:gx,y:gy,rot:0}:null}y+=k;x=nx}return null}
-const pontOk=(x,y)=>x>50&&x<W-50&&!girders.some(g=>Math.hypot(g.x-x,g.y-y)<40)&&!troopers.some(o=>o.alive&&Math.abs(o.x-x)<50&&o.y>y-2&&o.y-(o.bh||BH)<y+6);
 
 /* ---- the rush ---- */
 // it squares up to whoever is nearest as the enemy phase starts, and never during your turn
@@ -438,7 +487,7 @@ function risenLight(L,t){if(!risenOn(t))return false;if(t.gin<=0)return true;con
   return true}
 // in the Ascent the side you fight wears the ember, not some faction's colour
 let RZTEAM=null;
-function risenSkin(starting){const f=S.cfg&&S.cfg.gaunt&&GT&&(starting||S.phase!=='title')&&!S.train?GT.foe:-1;if(RZTEAM&&RZTEAM.f!==f){Object.assign(TEAM[RZTEAM.f],{col:RZTEAM.col,rgb:RZTEAM.rgb});RZTEAM=null}
+function risenSkin(starting){const f=S.cfg&&S.cfg.gaunt&&GT&&(starting||S.phase!=='title')&&!S.train&&!gtRival()?GT.foe:-1;if(RZTEAM&&RZTEAM.f!==f){Object.assign(TEAM[RZTEAM.f],{col:RZTEAM.col,rgb:RZTEAM.rgb});RZTEAM=null}
   if(f>=0&&!RZTEAM){RZTEAM={f,col:TEAM[f].col,rgb:TEAM[f].rgb};Object.assign(TEAM[f],{col:RISEN.col,rgb:RISEN.rgb})}}
 // the ember down the hole lights the stone round it, so you can find it from across the map
 function omenLights(L){if(!GT||!GT.shimmer||GT.hush||!(S.cfg&&S.cfg.gaunt))return;for(const o of GT.pend)if(risenOn(o))L.push({x:o.x,y:o.y-10,r:92+Math.sin(time*5+o.x)*10,c:RISEN.rgb,i:.5+.14*Math.sin(time*5+o.x),h:.05})}

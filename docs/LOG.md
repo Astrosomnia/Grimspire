@@ -6,7 +6,26 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-30 · Claude · TEST BRANCH `claude/window`: Panes you can read, cursed floors, bonus Feats (GV 253)
+## 2026-12-31 · Claude · LIVE: GV 251 to 254, and the last notes before the flight
+
+Jarred: "Push all of this live when you're done. Everything so far." The four entries below went live with this one. The Minefield stays on its own branch.
+
+- **The Pontifex plans** (`risen.js`, `pontPlan`). Jarred: "they try to read the scene and either help themselves OR their allies ... It should always look like there's a plan in place." It uses the rush's own map of footholds to see who's cut off, itself included, tries each girder on a scrap of that map, and only lays one somebody can use. It ramps people out of pits, lays a wide gap in two goes, and walks to where it's needed if it's too far to throw. Says who it's for ("A bridge for Delver II"). It can also act after the rush, for next turn. On 36 real floors the old one laid 8 girders and none helped anybody; every one of the new one's did.
+- **Rivals are a real squad** (`rivals.js`). Any of the other three factions, rolled with the road, named in the brief, under its own name and colours. They were labelled and painted as the Risen, and were always the same faction.
+- **The hook bites on the way back** (`hookLip`, `GRAPNEL.grab`). It feels for any edge it could really haul you up to. One that flies off the map or into the water is reeled in, not lost. The Steeplejack's used to give up after 5 seconds, which was most long throws. 768 identical throws: Grapnel holds 29%, was 15%; Steeplejack 48%, was 14%. Nothing that held before was lost.
+- **The Tide threatens the same everywhere** (`gtTide`, `TIDEW`). Jarred: "I just did a Nave Flood, and after 6 turns the sump barely rose ... Sometimes I feel like it absolutely terrorises you, others it just trickles." It was measured from your highest trooper and shared out evenly: 34 px a rise in the Nave, up to 111 on open ground. Now: one big surge that stops just short of your lowest, then at their boots, then three even rises (22 to 84 px) that end over your highest wherever there's somewhere for them to go. The machine survives 6 of 24, was 8, so it's about as hard and far more even. `tide.py` is new.
+- **The Bellwarden's return:** the banner only says "The bell tolls". The marker for where it's coming is still there.
+- **The Saint** takes ten Amens, was three. Anyone who already has the drawing keeps it.
+- **Ash and motes** no longer slide when you zoom (`v2Fall`). Same fault as the birds: placed from the corner of the screen.
+- **Voices** (`voice.js`): the Neon Choir are half process now (convergence, faults, "we"), with a little of the music kept, and their words arrive garbled. The Hollow look forward to the end. Every line is Claude's draft.
+- **Strangers' buttons** fade once you've answered. What you chose lingers, then dims.
+- **The Great Window** is ready for sixteen: rows of 6 and 10, or 2, 4, 4, 6 on a phone, which never split a colour's pair.
+- **Ask (ChatGPT, through Jarred):** two portraits. Hang time (gold) and Sent flying (purple). Claude's suggestions are the Dovekeeper and the Castaway.
+- **Tests:** `pontifex.py`, `rivals.py`, `hook.py` and `tide.py` are new. `curse.py` fails one check (a Moonfall jump), and did on the last live build too: not looked into yet. `ascent.py` now waits for the last glass to break before it reads the ending; it used to fail now and then for that reason. Not played by hand or on a real phone.
+
+---
+
+## 2026-12-30 · Claude · LIVE since 31 Dec: Panes you can read, cursed floors, bonus Feats (GV 253)
 
 **Panes.** Jarred: "it's not clear that they're charged, then flat, and can also be broken. So. I think we need to raise them up off their back again, and maybe give them a little more glow (like an aura) when they're lit."
 
@@ -23,7 +42,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 - Last one standing joins Bring it down and Shieldbreaker: white glass, up to three a turn as before, no person, recharges no Pane. Gold is Amen and Hang time now, so it's two a colour again.
 
-## 2026-12-30 · Claude · TEST BRANCH `claude/window`: a new Feat, Hang time (GV 252)
+## 2026-12-30 · Claude · LIVE since 31 Dec: a new Feat, Hang time (GV 252)
 
 Jarred: "Another Feat option: Hang Time. Killed an enemy with a shot that was in the air for longer than, say 3.5s."
 
@@ -33,7 +52,7 @@ Jarred: "Another Feat option: Hang Time. Killed an enemy with a shot that was in
 - **The Doctrine called Hang Time is now Long Way Down**, so there aren't two. Same rule.
 - It took over gold from Last one standing in GV 253.
 
-## 2026-12-30 · Claude · TEST BRANCH `claude/window`: one window for the climb, and the Votive (GV 251)
+## 2026-12-30 · Claude · LIVE since 31 Dec: one window for the climb, and the Votive (GV 251)
 
 **The window map.** Jarred: "I don't like how we have two windows to the side to explain what's in the middle. It's poor use of space ... I see a branching path going up a central glass pane. At the end of each battle you choose one route or the other. At that moment, the options collapse in and form the central "true" journey, which crystallises into glass ... The "rooms" in between should be present on the path itself as well."
 

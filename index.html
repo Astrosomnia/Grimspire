@@ -1285,6 +1285,12 @@ body #gtPick .rpic .gsay.nar{position:static;display:flex;align-items:center;jus
 @media (min-width:600px) and (max-height:800px){.rpic:has(.nar) canvas{max-height:34vh}}
 @media (max-width:599px) and (max-height:700px){.rpic:has(.nar) canvas{height:180px}}
 @media (max-height:480px) and (min-width:600px){.rpic:has(.nar) canvas{max-height:44vh}body #gtPick .rpic .gsay.nar{min-height:32px}}
+/* (30 Dec, Jarred: "once you've clicked a response button, they should fade out or something, rather than just staying and looking active still") what you didn't say goes; what you
+   did stays a moment, then settles into the dark. The room they took up stays, so nothing jumps */
+.rcard.unsaid,.rtalk .unsaid{pointer-events:none;animation:rgone .45s steps(6) forwards}.rtalk .went{visibility:hidden}
+body #gtPickL .rcard.picked{pointer-events:none;border-image-source:var(--v2-chipHi);animation:rpicked 1.6s steps(8) forwards}
+@keyframes rgone{to{opacity:0;visibility:hidden}}@keyframes rpicked{0%,55%{opacity:1}to{opacity:.38}}
+@media (prefers-reduced-motion:reduce){.rcard.unsaid,.rtalk .unsaid,body #gtPickL .rcard.picked{animation-duration:.01s}}
 /* END V2CSS:rooms */
 /* BEGIN V2CSS:tale */
 /* the tale: a few lines over the clouds and the rain (tale.js) */
@@ -4386,7 +4392,7 @@ function carveLine(x0,y0,x1,y1,r,col){
   wDirty(Math.min(x0,x1)-r,Math.min(y0,y1)-r,Math.max(x0,x1)+r,Math.max(y0,y1)+r);despeck(Math.min(x0,x1)-r-6,Math.min(y0,y1)-r-6,Math.max(x0,x1)+r+6,Math.max(y0,y1)+r+6);
 }
 let girders=[];
-function stampGirder(b){girders.push({x:b.x,y:b.y,rot:b.rot,len:b.len||1});wDirty(b.x-110,b.y-30,b.x+110,b.y+30);
+function stampGirder(b){girders.push(b.pont?{x:b.x,y:b.y,rot:b.rot,len:b.len||1,pont:1}:{x:b.x,y:b.y,rot:b.rot,len:b.len||1});wDirty(b.x-110,b.y-30,b.x+110,b.y+30);
   const L=96*(b.len||1),T=10,c=Math.cos(b.rot),s=Math.sin(b.rot),ex=Math.abs(c)*L/2+Math.abs(s)*T/2,ey=Math.abs(s)*L/2+Math.abs(c)*T/2;
   for(let y=Math.max(0,b.y-ey|0);y<=Math.min(H-1,b.y+ey|0);y++)for(let x=Math.max(0,b.x-ex|0);x<=Math.min(W-1,b.x+ex|0);x++){
     const dx=x-b.x,dy=y-b.y,lx=dx*c+dy*s,ly=-dx*s+dy*c;if(Math.abs(lx)<=L/2&&Math.abs(ly)<=T/2)solid[y*W+x]=1}
@@ -5631,7 +5637,11 @@ function drawMothAt(x,y,h,anim,sc){{const ma=relicArt('p_moth');if(ma){ctx.save(
 // is hooked over. You're then hauled along the line, corner to corner, as a reeling pendulum that never puts your
 // body inside stone; at the top you climb over. If the haul can't get you there, it counts as a miss: the hook comes
 // back and the charge is not spent.
-const GRAPNEL={drag:300,haul:190,len:300,lip:12,face:24};
+/* (31 Dec, Jarred: the Steeplejack "almost always" misses "when you shoot it a long way, even though you're trying to get it to curve down on top of something and grab onto anything as it
+   reels in", and "the regular grappler needs to grab a little bit better as it reels in if you overshoot. At the moment it's not great at clamping as it comes back") Coming back, it feels for
+   edges: any lip within grab px that you could really be hauled up to, it bites (hookLip). One that flies off the map or into the water is reeled in from there, not lost. An edge that
+   leads nowhere is passed over and not counted as a miss. air: seconds it may fly; the Steeplejack's outlasts any throw */
+const GRAPNEL={drag:300,haul:190,len:300,lip:12,face:24,grab:11,air:6,far:{grab:28,air:9,back:8}};
 const hand=t=>[t.x+t.face*1.5,t.y-18];
 function segClear(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/1.5);for(let i=1;i<n;i++){const f=i/n;if(isSolid(ax+(bx-ax)*f,ay+(by-ay)*f))return false}return true}
 const crs=(ax,ay,bx,by,cx,cy)=>(bx-ax)*(cy-by)-(by-ay)*(cx-bx);
@@ -5672,26 +5682,35 @@ function hookFly(h,dt,ox,oy){h.vy=Math.min(h.vy+G*dt*(h.far?PANEW.steeple.g:1),9
     const A=hookAnchor(h,ox,oy),R=Math.max(4,(h.Lc??hookLen(h))-lineLen(h,ox,oy)),dx=h.x-A.x,dy=h.y-A.y,D=Math.hypot(dx,dy);
     if(D>R){const ux=dx/D,uy=dy/D,px=A.x+ux*R,py=A.y+uy*R;if(!isSolid(px,py)){h.x=px;h.y=py}const vr=h.vx*ux+h.vy*uy;if(vr>0){h.vx-=vr*ux;h.vy-=vr*uy}h.taut=true}else h.taut=false}
   return null}
+// can it hold here, and get you up here? never down, and never somewhere your body won't go
+function hookHolds(t,h,x,y){if(y>t.y-24)return false;const N=h.no||(h.no=new Set()),k=(x>>2)*4096+(y>>2);if(N.has(k))return false;const[ox,oy]=hand(t),q={far:h.far,x,y,pv:h.pv.map(p=>({...p})),Lc:h.Lc};rewrap(q,ox,oy,h.x,h.y);
+  const A=hookAnchor(q,ox,oy);if(segClear(A.x,A.y,x,y)&&haulWorks(t,q.pv.map(p=>({x:Math.round(p.x),y:Math.round(p.y)})).concat([{x,y}]),h.far?PANEW.steeple.haul:0)){h.pv=q.pv;h.x=x;h.y=y;return true}N.add(k);return false}
+// the nearest edge it could bite: the top of some stone, with open air beside it
+function hookLip(t,h,r){const X=Math.round(h.x),Y=Math.round(h.y),L=[];for(let dy=-r;dy<=r;dy++){const y=Y+dy;if(y<6||y>t.y-24)continue;for(let dx=-r;dx<=r;dx++){const x=X+dx,d=dx*dx+dy*dy;if(d>r*r||x<4||x>W-4||!isSolid(x,y+1)||isSolid(x,y)||isSolid(x,y-5))continue;
+      if(!isSolid(x-2,y+1)&&!isSolid(x-2,y+8)||!isSolid(x+2,y+1)&&!isSolid(x+2,y+8))L.push([d,x,y])}}
+  L.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);for(const[,x,y]of L.slice(0,6))if(hookHolds(t,h,x,y))return true;return false}
 function hookMiss(t,txt){S.hook=null;texts.push({x:t.x,y:t.y-50,txt:txt||'Nothing to bite',life:1.3,col:BONE,small:true});sfx('clink')}
 function updHook(dt){const h=S.hook;if(!h)return;const t=h.owner;if(!t.alive||t.knocked||t.rope){S.hook=null;return}/* (24 Dec, Jarred) it works from the water too: a hook over a ledge is the way out */
-  const[ox,oy]=hand(t);h.age+=dt;if(h.age>5){hookMiss(t);return}
+  const[ox,oy]=hand(t);const near=h.far?GRAPNEL.far.grab:GRAPNEL.grab;h.age+=dt;if(h.st==='fly'&&h.age>(h.far?GRAPNEL.far.air:GRAPNEL.air)){h.st='drag';h.dt=0;h.vx=h.vy=0;h.reel=true}
   if(h.st==='fly'){const x0=h.x,y0=h.y,r=hookFly(h,dt,ox,oy);
-    if(r==='out'){hookMiss(t);return}
+    if(r==='out'){h.x=clamp(h.x,3,W-3);h.y=Math.min(h.y,sump-1);h.st='drag';h.dt=0;h.vx=h.vy=0;h.reel=true;return}
     if(r==='grab'){vowHaul(t,h.prey);return}
     if(r==='hit'){const nx=h.x+h.vx*dt,ny=h.y+h.vy*dt;
       // struck a wall just under its top: the prongs go over the lip
       if(isSolid(nx,h.y)&&!isSolid(h.x,ny)){const sx=Math.sign(h.vx)||1;for(let up=1;up<=GRAPNEL.lip;up++)if(!isSolid(nx+sx*2,h.y-up)&&!isSolid(h.x,h.y-up)){h.x=Math.round(nx+sx*2);h.y=Math.round(h.y-up);rewrap(h,ox,oy,x0,y0);hookCatch(t,h);return}}
+      if(hookLip(t,h,near)){hookCatch(t,h);return}
       h.st='drag';h.dt=0;h.vx=h.vy=0;h.reel=false;sparks(h.x,h.y,4);sfx('clink');return}
     // hanging off the end of the line, barely moving: it gets reeled in
     if(h.taut&&Math.hypot(h.vx,h.vy)<40){h.hang=(h.hang||0)+dt;if(h.hang>.35){h.st='drag';h.dt=0;h.vx=h.vy=0;h.reel=true}}else h.hang=0;
     return}
   // dragged back along the line toward the last corner (or you)
-  h.dt+=dt;if(h.dt>3.5){hookMiss(t);return}
+  h.dt+=dt;if(h.dt>(h.far?GRAPNEL.far.back:3.5)){hookMiss(t);return}
   const steps=Math.max(1,Math.round(GRAPNEL.drag*(h.far?3:1)*dt/1.5));
-  for(let i=0;i<steps;i++){const A=hookAnchor(h,ox,oy),dx=A.x-h.x,dy=A.y-h.y,D=Math.hypot(dx,dy);
+  for(let i=0;i<steps;i++){if((h.n=(h.n||0)+1)%4===0&&hookLip(t,h,near)){hookCatch(t,h);return}
+    const A=hookAnchor(h,ox,oy),dx=A.x-h.x,dy=A.y-h.y,D=Math.hypot(dx,dy);
     if(D<(h.pv.length?3:20)){if(!h.pv.length){hookMiss(t);return}
       // reached the corner: held if the corner has stone under it to hook over, otherwise it slips round
-      if(isSolid(A.x,A.y+3)||isSolid(A.x-2,A.y+3)||isSolid(A.x+2,A.y+3)){h.x=A.x;h.y=A.y;h.pv.pop();hookCatch(t,h);return}
+      if(isSolid(A.x,A.y+3)||isSolid(A.x-2,A.y+3)||isSolid(A.x+2,A.y+3)){const x=Math.round(A.x),y=Math.round(A.y);h.x=A.x;h.y=A.y;h.pv.pop();if(hookHolds(t,h,x,y)||hookLip(t,h,near)){hookCatch(t,h);return}continue}
       h.pv.pop();continue}
     const ux=dx/D*1.5,uy=dy/D*1.5,x0=h.x,y0=h.y;
     // off the edge with nothing under it: it falls and swings on the line again
@@ -5701,7 +5720,7 @@ function updHook(dt){const h=S.hook;if(!h)return;const t=h.owner;if(!t.alive||t.
     if(!isSolid(h.x+ux,h.y+uy)){h.x+=ux;h.y+=uy;rewrap(h,ox,oy,x0,y0);continue}
     if(up&&!isSolid(h.x,h.y-1.5)){h.y-=1.5;if(!isSolid(h.x+ux,h.y))h.x+=ux;rewrap(h,ox,oy,x0,y0);continue}
     {const sx=Math.sign(dx)*1.5;if(!isSolid(h.x+sx,h.y-3)&&!isSolid(h.x,h.y-3)){h.x+=sx;h.y-=3;rewrap(h,ox,oy,x0,y0);continue}}
-    hookCatch(t,h);return}}                                                                                   // a lip: the prongs bite
+    if(hookLip(t,h,near*2)){hookCatch(t,h);return}hookCatch(t,h);return}}                                      // a lip: the prongs bite
 // ---- the haul: a reeling pendulum hung from the next corner of the line ----
 const nearSolid=(x,y,r)=>isSolid(x,y+r)||isSolid(x,y-r)||isSolid(x+r,y)||isSolid(x-r,y)||isSolid(x+r,y+r)||isSolid(x-r,y+r);
 const haulPos=(A,a,L)=>[A.x+L*Math.sin(a),A.y+L*Math.cos(a)+18];
@@ -6133,7 +6152,7 @@ function walkReach(t,maxD=260,canRope=false){const res=[{x:t.x,y:t.y,dist:0,crat
 /* (25 Nov, Jarred) sudden death foresight: where the sump will be by this trooper's next turn (one more rise), or null */
 function nextFlood(){
   if((S.rnd||0)<SD_ROUND)return null;
-  return S.cfg?.gaunt&&GT?.tide ? Math.max(60,sump-GT.tide.step) : sump-13*S.order.length
+  return S.cfg?.gaunt&&GT?.tide ? gtTideNext() : sump-13*S.order.length
 }
 const drowns=(P,fl)=>fl!==null&&P.y>fl-8;
 function spotRisk(P){let r=0;for(const z of zones)if(Math.hypot(P.x-z.x,P.y-8-z.y)<zoneR(z))r+=30;
@@ -7161,7 +7180,7 @@ function wdClimb(t){let b=null,bs=-1e9;for(let x=48;x<W-48;x+=8)for(let y=60;y<s
     const s=Math.min(700,Math.abs(x-t.wdSunk))-(sump-y)*.35+Math.min(near,220)*.4;if(s>bs){bs=s;b=[x,y]}}
   if(b)return b;const L=tplStands(40,W-40,40,sump-14,true);return L.length?L.reduce((a,p)=>Math.abs(p[0]-t.wdSunk)>Math.abs(a[0]-t.wdSunk)?p:a):[W/2,sump-40]}
 // as your next turn starts, the toll says where
-function wdToll(){const b=gtBoss();if(!b||!b.podded||!b.warden||GT.myTurns<=b.wdOut)return;b.wdAt=wdClimb(b);banner('The bell tolls','It climbs out after this turn','#ff3b2b');sfx('relbell')}
+function wdToll(){const b=gtBoss();if(!b||!b.podded||!b.warden||GT.myTurns<=b.wdOut)return;b.wdAt=wdClimb(b);banner('The bell tolls','','#ff3b2b')/* (31 Dec, Jarred: "Just have the bell tolls headline. Keep it a surprise") */;sfx('relbell')}
 // and as that turn ends, up it comes. If you've dug the spot away it finds another
 function wdRise(){const b=gtBoss();if(!b||!b.podded||!b.warden||GT.myTurns<=b.wdOut)return;const g=b.wdAt&&wdGround(b.wdAt[0],b.wdAt[1]);const p=g!=null&&!troopers.some(o=>o!==b&&o.alive&&Math.hypot(o.x-b.wdAt[0],o.y-g)<40)?[b.wdAt[0],g]:wdClimb(b);
   Object.assign(b,{podded:false,x:p[0],y:p[1],vx:0,vy:0,gin:0,sx:undefined,wdAt:null,home:p[0]});const n=troopers.find(o=>o.team===GT.me&&o.alive);if(n)b.face=Math.sign(n.x-b.x)||1;banner('It climbs out','Faster, and with no armour left','#ff3b2b');sfx('relbell')}
@@ -7350,7 +7369,7 @@ function gtStart(test){const me=test?(FLOW.all?FLOW.last:0):facOpen(FLOW.last)?F
 function gtFloor(){
   if(typeof mosJump==='function')mosJump();// #mosaic / #tessera (test build)
   WD.fall=[];
-  const L=gtL(),cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});
+  const L=gtL();GT.foe=rivalOf(L);const cfg=Object.assign(mkCfg('cpu',[GT.me,GT.foe],false),{mode:'cpu',gaunt:true,diff:L.diff});
   cfg.squad=4;GT.tpl=L.tpl;
   L.seed??=GT.test?GT_DEV.seed+GT.floor:(RR()*2147483647)|0;
   const {mods,docs,fallen,perks,picks,inv,kills,lost,n,found,roster,cursed,panes,clear}=GT;
@@ -7385,16 +7404,26 @@ function gtSetup(){const me=GT.me,fo=GT.foe,L=gtL();
   if(L.type==='siege')vgSetup();
   runFloor();omenStart(L);
   if(!S.prep)S.team=fo;GT.mark=null;GT.floorT0=time}// you always move first
-// Plan from the actual skyline, so the same Tide is meaningful on a high Keep or a low Climb.
-// Leave a choice of dry footholds. One unusually high spawn must not pull the flood up to the sky.
+/* How high the Tide comes. (31 Dec, Jarred: "I just did a Nave Flood, and after 6 turns the sump barely rose ... Sometimes I feel like it absolutely terrorises you, others it just trickles")
+   It used to stop 50 px over your highest trooper and share that out evenly, so a squad on one floor (the Nave) got a trickle, and a squad spread up a hill got a wall of water.
+   Now it's planned by who it threatens, the same on any map:
+     the first is the big one, and stops TIDEW.short under your lowest
+     the second is at their boots. By then two of yours have had a turn, and nobody's drowned for want of one
+     the last stands TIDEW.over above the middle of your squad, and over the head of your highest: do nothing and everybody drowns, unless one of you started on the very roof. The ones
+     between are even
+   At least three of you have somewhere dry you could get to with a Grapnel (reach), or it comes less high. No single rise is under least, or over most once it has reached you. Numbers in TIDEW */
+const TIDEW={over:135,short:40,lap:8,least:22,most:84,reach:290,wide:320};
 function gtTide(squad,rounds){
-  const heights=squad.map(t=>t.y).sort((a,b)=>a-b);
-  const goal=Math.max(heights[0]-50,(heights[1]??heights[0])-145);
-  const roofs=tplStands(36,W-36,40,sump-15,true).map(p=>p[1]).sort((a,b)=>a-b);
-  const safe=(roofs[Math.floor(roofs.length*.18)]??heights[0])+28;
-  const target=Math.min(sump,Math.max(70,safe,goal));
-  return {step:Math.max(1,Math.floor((sump-target)/(rounds-1)))}
-}
+  const ys=squad.map(t=>t.y).sort((a,b)=>b-a),n=rounds-1,low=ys[0]??sump-60,mid=ys[Math.floor(ys.length/2)]??low;
+  const dry=tplStands(36,W-36,40,sump-15).filter(p=>p[0]%2===0||p[0]%5===0);
+  const ways=y=>squad.filter(t=>dry.some(p=>p[1]<y-14&&Math.abs(p[0]-t.x)<TIDEW.wide&&t.y-p[1]<TIDEW.reach)).length>=Math.min(3,squad.length);
+  const first=clamp(low+TIDEW.short,120,sump-TIDEW.least),boots=Math.min(first-TIDEW.least,low+TIDEW.lap);
+  let end=Math.max(70,Math.min(mid-TIDEW.over,ys[ys.length-1]-26,boots-TIDEW.least*(n-2)));while(end<mid-40&&!ways(end))end+=12;
+  end=Math.max(end,boots-TIDEW.most*(n-2));
+  const lv=[first];for(let k=0;k<n-1;k++)lv.push(Math.round(boots+(end-boots)*k/(n-2)));
+  return{lv,step:sump-lv[0]}}
+// where the next rise takes it
+const gtTideNext=()=>{const y=GT.tide.lv&&GT.tide.lv.find(y=>y<sump-2);return Math.max(60,y??sump-TIDEW.least)};
 // (21 Dec, Jarred: only if it looks diegetic) no line, no label. A cold mist hangs at the height the water reaches next,
 // with spray glinting along its edge, and the air below it shimmers faintly down to the surface. Draw-only: no sim randomness.
 let TIDE_IN=0;
@@ -7503,7 +7532,7 @@ const GTN={c:6};
 function gtStand(x,y){for(let j=1;j<BH;j+=2)if(isSolid(x,y-j))return false;for(let j=11;j<BH;j+=3)if(isSolid(x-3,y-j)||isSolid(x+3,y-j))return false;return true}
 function gtLeapAt(L,u){const top=Math.min(L.y0,L.y1)-(14+Math.abs(L.x1-L.x0)*.34),b=(1-u)*(1-u),m=2*u*(1-u),e=u*u;return[L.x0+(L.x1-L.x0)*u,b*L.y0+m*(2*top-(L.y0+L.y1)/2)+e*L.y1]}
 function gtLeapClear(a,b){const L={x0:a.x,y0:a.y,x1:b.x,y1:b.y};for(let k=1;k<9;k++){const[x,y]=gtLeapAt(L,k/9);if(!bodyClear(Math.round(x),Math.round(y)-1))return false}return true}
-function gtNavBuild(){const c=GTN.c,N=[],col=[];for(let i=0;i*c<W;i++){col[i]=[];const x=i*c;if(x<6||x>W-6)continue;for(let y=30;y<Math.min(H-2,sump-10);y++)if(isSolid(x,y+1)&&!isSolid(x,y)&&gtStand(x,y)){const n={i:N.length,x,y,r:[],d:1e9,nx:null};N.push(n);col[i].push(n)}}
+function gtNavBuild(i0=0,i1=1e9){/* i0, i1: only these columns (the Pontifex, trying things) */const c=GTN.c,N=[],col=[];for(let i=0;i*c<W;i++){col[i]=[];if(i<i0||i>i1)continue;const x=i*c;if(x<6||x>W-6)continue;for(let y=30;y<Math.min(H-2,sump-10);y++)if(isSolid(x,y+1)&&!isSolid(x,y)&&gtStand(x,y)){const n={i:N.length,x,y,r:[],d:1e9,nx:null};N.push(n);col[i].push(n)}}
   const link=(a,b,w,k)=>b.r.push([a,w+(a.f||0)+(b.f||0),k]);
   for(const f of fires)for(let k=-2;k<=2;k++)for(const n of col[Math.round(f.x/c)+k]||[])if(Math.abs(n.y-f.y)<12)n.f=.4;// they'd rather go round a fire; if there's no way round they go through it
   for(let i=0;i<col.length;i++)for(const a of col[i])for(const s of[-1,1]){let flat=false;
@@ -7542,7 +7571,7 @@ function gtPeonMove(a,dt){const p=a.p,R=GT_RUSH;p.moving=false;
   a.run-=dt;const t=a.target=a.target&&a.target.alive&&a.target.hp>0?a.target:gtPrey(p);if(!t)return false;
   if(a.tuck&&risenTucked(a,t))return true;const spd=R.speed*(a.sp||1)*trLurch(p);
   if(gtInReach(p,t)||p.gk==='penitent'&&Math.abs(t.x-p.x)<TRADE.penitent.lunge*.8&&trCan(p,t))return false;
-  const M=a.M||S.ev.M,n=p.gtFrost?null:gtNavAt(M,p);
+  const M=a.M||S.ev.M,n=p.gtFrost?null:gtNavAt(M,p);if(a.site&&(!n||n.d<=.05))return false;/* the Pontifex, where it was going */
   if(n&&n.d>0&&n.nx){// follow the route
     const b=n.nx,far=n.d>.9;a.nav=true;p.gtRound=0;
     if(n.e==='j'){p.face=Math.sign(b.x-n.x)||p.face;if(Math.abs(p.x-n.x)<4){a.leap={x0:p.x,y0:p.y,x1:b.x,y1:b.y,u:0,dur:.34+Math.hypot(b.x-p.x,b.y-p.y)/230};a.run-=.12;p.gtClimb=p.gtLeap=1;sfx('jump');return true}p.x+=Math.sign(n.x-p.x)*Math.min(Math.abs(n.x-p.x),90*dt);p.moving=true;return true}
@@ -7580,12 +7609,13 @@ function gtPeonClaw(a){const p=a.p,moved=Math.hypot(p.x-a.x0,p.y-a.y0),t=gtPrey(
   texts.push({x:p.x,y:p.y-46,txt:p.name+' claws through',life:1.6,col:'#ff786a',small:true});return true}
 function gtRush(e,dt){
   e.t+=dt;
-  if(e.st==='span'){if((e.at+=dt)<1.35)return;e.M=gtNavBuild();gtNavFrom(e.M,true);e.focus=e.wave[0].p;e.st='move';e.t=0;e.at=0}
+  if(e.st==='span'){if((e.at+=dt)<1.35)return;if(e.then==='next'){e.st='next';e.at=0;return}e.M=gtNavBuild();gtNavFrom(e.M,true);e.focus=e.wave[0].p;e.st='move';e.t=0;e.at=0}
   if(e.st==='move'){let busy=false;
     for(const a of e.wave)if(gtPeonMove(a,dt))busy=true;
     const far=e.wave.find(a=>a.p.alive&&!gtPeonHeld(a.p)&&a.p.moving);if(far&&!(e.focus.alive&&e.focus.moving))e.focus=far.p;
     if((busy&&e.t<GT_RUSH.cap)||e.wave.some(a=>a.leap&&a.p.alive)||!settled())return;
     for(const a of e.wave){a.p.moving=false;a.climb=a.leap=null;a.p.gtClimb=a.p.gtLeap=0;if(a.p.alive&&!isSolid(a.p.x,a.p.y+1)&&!a.p.air&&!a.p.wet)a.p.air=true;if(!gtPeonClaw(a))risenSink(e,a)}if(clOn())clAfter();
+    if(!e.spun&&!clOn()&&e.wave.some(a=>pontReady(a.p))){const M=gtNavBuild();gtNavFrom(M,true);if(risenSpan(M,e.wave,1))return}
     e.st='next';e.at=0;return}
   if(e.st==='next'){// whoever is left and can reach someone, one at a time
     if(troopers.some(t=>t.alive&&t.hp<=0)&&gtEventDeath())return;// a kill plays out before the next one strikes
@@ -9505,7 +9535,7 @@ function buildHud(){const L=$('#tl'),R=$('#tr');L.innerHTML='';R.innerHTML='';co
   $('#hud').classList.toggle('many',sm);for(const el of[L,R]){el.classList.toggle('allied',al);if(al){const g=document.createElement('div');g.className='allytag';g.textContent='Allies';el.append(g)}}
   for(const k in hc)if(/^(hp|c|o|n)\d/.test(k))delete hc[k];
   o.forEach((f,i)=>{const T=TEAM[f],b=document.createElement('div');b.className='team'+(sm?' sm':'');b.style.color=T.col;
-    b.innerHTML=`<div class="tname" >${S.cfg.gaunt&&f===GT.foe?"The Risen":T.name}</div><div class="lans" role="img"></div><div class="tcount"></div>`;
+    b.innerHTML=`<div class="tname" >${S.cfg.gaunt&&f===GT.foe&&!gtRival()?"The Risen":T.name}</div><div class="lans" role="img"></div><div class="tcount"></div>`;
     const left=S.cfg&&S.cfg.teams?S.ally[f]===S.ally[o[0]]:i<Math.ceil(n/2);(left?L:R).append(b);
     hudEls['hp'+f]=b.querySelector('.lans');hudEls['c'+f]=b.querySelector('.tcount');hudEls['b'+f]=b});requestAnimationFrame(fitNames)}
 function updHud(){netHud();{const tc=S.phase==='aim'||S.phase==='retreat'?TEAM[S.team].col:'';if(hc.tc!==tc){hc.tc=tc;hudEls.turn.style.color=tc}}
@@ -10001,7 +10031,8 @@ const RISEN={col:'#ff7a4a',rgb:[255,108,54],
     sp:.72,run:1.4, // rush speed and time against a Peon's
     tuck:2,near:92,free:62}, // Peons that walk behind it, how near they must start, and how near their prey is when they break out
   pontifex:{hp:45,light:1,sp:.9,run:1.1, // the bridge-builder: lays a girder where the others can't get across
-    hit:8,push:150,look:230},  // what its hammer does; how far ahead of itself it will look for the gap
+    hit:8,push:150,look:260, // what its hammer does; how far it can throw a girder
+    gap:164,lost:14,worth:2.2,think:16,most:14}, // the widest gap one girder and a jump can beat; what being stuck counts as, in seconds; what a short cut has to save between them; how many it tries; when it stops
   thurifer:{hp:30,light:1.6,sp:1.3,run:.85,
     fuse:.3,r:34,dmg:28,shove:.5,fires:4,cap:6}}; // the censer: a beat before it bursts, radius, damage, fires spilled, most bursts in one turn
 Object.assign(GT_FOES,{
@@ -10054,18 +10085,66 @@ function risenSink(e,a){const p=a.p;if(!p.alive||p.hp<=0||p.air||p.wet||p.gtFros
   if((p.gtLost=(p.gtLost||0)+1)<RZSINK.after)return;const L=e.M.N.filter(n=>n.d>RZSINK.near&&n.d<RZSINK.far&&n.y<sump-20&&Math.abs(n.x-W/2)<W/2-30&&!troopers.some(o=>o.alive&&Math.abs(o.x-n.x)<(o.team===GT.me?90:16)&&Math.abs(o.y-n.y)<30));if(!L.length)return;
   const q=L[Math.floor(Math.random()*L.length)];const dig=p.gk==='peon'&&!p.mos;risenGhost(p,dig);if(dig)for(let i=0;i<16;i++)debris(p.x,p.y-4,.8);risenSfx(dig?'splinter':'fall');texts.push({x:p.x,y:p.y-46,txt:p.name+(dig?' digs out of sight':' sinks out of sight'),life:1.8,col:'#ff786a',small:true});
   p.gtLost=0;p.x=q.x;p.y=q.y;p.vx=p.vy=0;p.gin=0;p.sx=undefined;const t=gtPrey(p);if(t)p.face=Math.sign(t.x-p.x)||p.face}
-/* the Pontifex: when somebody in the rush has no way to you, it throws a girder across the gap, or up the face that's in the way.
-   One a rush. The bridge is an ordinary girder: walk it, shoot it out from under them */
-function risenSpan(M,wave){const stuck=wave.some(a=>{const n=gtNavAt(M,a.p);return!n||n.d>=1e9});if(!stuck)return false;
-  for(const a of wave){const p=a.p;if(p.gk!=='pontifex'||p.air||p.wet||p.gtFrost||p.stag||p.down>0)continue;const t=a.target,d0=Math.sign(t.x-p.x)||p.face;let b=null;
-    for(const d of[d0,-d0]){b=pontSpot(p,d,t);if(b)break}if(!b)continue;
-    p.face=Math.sign(b.x-p.x)||p.face;builds.push({x:b.x,y:b.y,rot:b.rot,len:1,t:0});Object.assign(S.ev,{st:'span',at:0,focus:p});p.gtClaw=time;sfx('assemble');banner('The Pontifex',b.rot?'It raises a ramp':'It lays a bridge','#ff786a');return true}
+/* ---- the Pontifex ---- (rewritten 30 Dec. Jarred: "let's try and give some AI intelligence where they don't just put bridges randomly; they try to read the scene and either help
+   themselves OR their allies. Like if an ally is stuck somewhere, he should build them a bridge. Even proactively. It should always look like there's a plan in place")
+   It reads the same map of footholds the rush walks by (gtNavBuild). For everybody in the rush, itself included: where can they get to, and where could they get to you from? A girder goes
+   wherever joins the two best. Every one it thinks of is tried on a scrap of the map first, so it never lays one that nobody can use:
+     1 somebody has no way to you, and one girder gives them one           "A bridge for Peon II"
+     2 nobody's stuck, but a girder would save them real time              "A short cut for the others"
+     3 somebody's stuck and it'd take two: it lays the first, and carries on from the end of it next time
+   Too far off to throw? It walks to where it can, and lays it when it gets there. One girder a rush. It's an ordinary girder: walk it, or shoot it out from under them.
+   Numbers in RISEN.pontifex */
+const pontAt=(M,p)=>{let best=null,bd=1e9;const i=Math.round(p.x/GTN.c);for(let k=-1;k<=1;k++)for(const n of M.col[i+k]||[]){const d=Math.abs(n.x-p.x)+Math.abs(n.y-p.y)*1.5;if(Math.abs(n.y-p.y)<13&&d<bd){bd=d;best=n}}return best};
+// how long from these footholds to everywhere else. L: the links to follow, D: where to write it
+function pontFlow(L,D,seeds){const B=[],push=i=>{const k=Math.floor(D[i]*20);(B[k]||(B[k]=[])).push(i)};for(const[i,d]of seeds)if(d<D[i]){D[i]=d;push(i)}
+  for(let k=0;k<B.length&&k<1200;k++){const q=B[k];if(!q)continue;for(let h=0;h<q.length;h++){const i=q[h];if(Math.floor(D[i]*20)!==k)continue;for(const[j,w]of L[i]){const d=D[i]+w;if(d<D[j]-1e-6){D[j]=d;push(j)}}}}return D}
+const pontBack=M=>M.N.map(n=>n.r.map(l=>[l[0].i,l[1]])),pontFore=M=>{const L=M.N.map(()=>[]);for(const n of M.N)for(const[a,w,k]of n.r)L[a.i].push([n.i,w,k]);return L};
+// room for it: on the map, out of the water, not through anybody, not on top of another, and mostly across open air
+function pontFits(g){const c=Math.cos(g.rot),s=Math.sin(g.rot);if(g.x<50||g.x>W-50||g.y<40||g.y+Math.abs(s)*48>sump-8||girders.some(q=>Math.hypot(q.x-g.x,q.y-g.y)<30))return false;
+  for(const o of troopers)if(o.alive)for(const up of[4,12,22]){const dx=o.x-g.x,dy=o.y-up-g.y;if(Math.abs(dx*c+dy*s)<52&&Math.abs(-dx*s+dy*c)<8)return false}
+  let air=0;for(let k=-4;k<=4;k++)if(!isSolid(Math.round(g.x+c*k*11),Math.round(g.y+s*k*11)))air++;return air>=5}
+// try it: put it in the stone, map the footholds round it, take it out again
+function pontTry(g){const c=Math.cos(g.rot),s=Math.sin(g.rot),ex=Math.abs(c)*48+Math.abs(s)*5,ey=Math.abs(s)*48+Math.abs(c)*5,was=[];
+  for(let y=Math.max(0,g.y-ey|0);y<=Math.min(H-1,g.y+ey|0);y++)for(let x=Math.max(0,g.x-ex|0);x<=Math.min(W-1,g.x+ex|0);x++){const dx=x-g.x,dy=y-g.y;if(Math.abs(dx*c+dy*s)<=48&&Math.abs(-dx*s+dy*c)<=5&&!solid[y*W+x]){solid[y*W+x]=1;was.push(y*W+x)}}
+  try{return gtNavBuild(Math.floor((g.x-150)/GTN.c),Math.ceil((g.x+150)/GTN.c))}finally{for(const i of was)solid[i]=0}}
+function pontSees(p,g){const y=p.y-26,n=Math.ceil(Math.hypot(g.x-p.x,g.y-y)/8);let k=0;for(let i=2;i<n;i++)if(isSolid(Math.round(p.x+(g.x-p.x)*i/n),Math.round(y+(g.y-y)*i/n)))k++;return k<=n*.4}
+function pontPlan(M,wave,p){const Q=RISEN.pontifex,fore=pontFore(M),K=[];
+  for(const a of wave){const q=a.p;if(!q.alive||q.hp<=0||q.air||q.wet||q.gtSub||q.thief)continue;const n=pontAt(M,q);if(!n)continue;K.push({q,was:n.d,f:pontFlow(fore,new Float64Array(M.N.length).fill(1e9),[[n.i,0]])})}
+  if(!K.length)return null;const cut=k=>k.was>=1e9,cost=k=>Math.min(k.was,Q.lost),stuck=K.filter(cut),tries=[];
+  const gain=(i,t)=>{let v=0;for(const k of K){const d=cost(k)-(k.f[i]+t);if(d>0&&(cut(k)||d>.8))v+=d*(cut(k)?2:1)}return v};
+  // every edge they can walk to, and what's across from it
+  for(const a of M.N){if(!K.some(k=>k.f[a.i]<Q.lost))continue;for(const s of[-1,1]){if(fore[a.i].some(([j,,e])=>e==='w'&&(M.N[j].x-a.x)*s>0))continue;const i=Math.round(a.x/GTN.c);let best=null,far=null;
+      for(let k=2;k*GTN.c<=Q.gap*2;k++)for(const b of M.col[i+s*k]||[]){if(b.d>=1e9)continue;const dx=k*GTN.c,dy=b.y-a.y;if(dy<-150||dy>130)continue;
+        if(dx<=Q.gap){const v=gain(a.i,b.d+dx/98+Math.abs(dy)/90+.2)-dx/400;if(v>0&&(!best||v>best.v))best={a,b,s,v}}
+        else if(stuck.some(k=>k.f[a.i]<Q.lost)&&(!far||dx+Math.abs(dy)<far.w))far={a,b,s,w:dx+Math.abs(dy),half:1,v:2-(dx+Math.abs(dy))/400}}
+      if(best)tries.push(best);if(far)tries.push(far)}}
+  tries.sort((x,y)=>(x.half||0)-(y.half||0)||y.v-x.v);
+  let near=null,away=null,n=0;const R=pontAt(M,p),mine=(K.find(k=>k.q===p)||{}).f;
+  for(const t of tries){if(n>=Q.think||t.half&&(near||away))break;const{a,b,s}=t,at=Math.atan2(b.y-a.y,Math.abs(b.x-a.x)),lean=clamp(at,-.8,.7),
+      // from their side, from yours, level, or propped against the face in the way
+      G=[[a,lean,1],[a,0,1],[b,lean,-1],[a,-.62,1],[a,-.8,1]];const seen=[];
+    for(const[o,r,w]of t.half?G.slice(0,2):G){if((r===-.62||r===-.8)&&b.y>a.y-60)continue;const g={x:Math.round(o.x+s*w*42*Math.cos(r)),y:Math.round(o.y+6+w*42*Math.sin(r)),rot:s*r};if(seen.some(q=>Math.abs(q.x-g.x)+Math.abs(q.y-g.y)<8))continue;seen.push(g);if(!pontFits(g))continue;
+      const reach=Math.hypot(g.x-p.x,g.y-p.y+26)<=Q.look&&pontSees(p,g);if(!reach&&(t.half||!mine))continue;n++;
+      const m=pontTry(g),old=new Map();for(const q of m.N){const o=(M.col[Math.round(q.x/GTN.c)]||[]).find(z=>Math.abs(z.y-q.y)<2);if(o)old.set(q.i,o)}
+      if(t.half){// does it at least carry them out over the gap?
+        const st=[...old].find(([,o])=>o===a);if(!st)continue;const f=pontFlow(pontFore(m),new Float64Array(m.N.length).fill(1e9),[[st[0],0]]);if(!m.N.some(q=>f[q.i]<1e9&&(q.x-a.x)*s>60&&!old.has(q.i)))continue;
+        near={g,half:1,v:t.v,who:stuck.filter(k=>k.f[a.i]<Q.lost).map(k=>k.q),freed:[]};break}
+      const d=pontFlow(pontBack(m),new Float64Array(m.N.length).fill(1e9),[...old].filter(([,o])=>o.d<1e9).map(([i,o])=>[i,o.d]));
+      let v=0;const freed=[],who=[];for(const k of K){let t2=1e9;for(const[i,o]of old)if(k.f[o.i]+d[i]<t2)t2=k.f[o.i]+d[i];const save=cost(k)-t2;if(cut(k)?t2<1e9:save>.8&&save>k.was*.2){v+=Math.max(save,cut(k)?3:0)*(cut(k)?2:1);who.push(k.q);if(cut(k))freed.push(k.q)}}
+      if(!freed.length&&v<Q.worth)continue;const plan={g,v,freed,who};if(reach){if(!near||near.half||v>near.v)near=plan}else if(freed.length&&(!away||v>away.v))away=plan}}
+  // it would rather lay the good one now. If the only one that frees somebody is out of reach, it goes there
+  if(near&&(near.freed.length||!away))return near;
+  if(away&&R&&mine){const go=M.N.filter(q=>mine[q.i]<1e9&&Math.hypot(away.g.x-q.x,away.g.y-q.y+26)<Q.look*.8&&pontSees(q,away.g));if(go.length){go.sort((x,y)=>mine[x.i]-mine[y.i]);return{walk:go[0],...away}}}
+  return near}
+const pontReady=p=>p.gk==='pontifex'&&p.alive&&p.hp>0&&!p.air&&!p.wet&&!p.gtFrost&&!p.stag&&!p.gtSub&&!(p.down>0);
+function pontSay(p,P){const n=P.freed.length?P.freed:P.who,up=Math.abs(P.g.rot)>.45,it=up?'A ramp':'A bridge';if(P.half)return girders.some(q=>q.pont&&Math.hypot(q.x-P.g.x,q.y-P.g.y)<115)?'The bridge goes on':'It starts a bridge';if(!P.freed.length)return n.length===1&&n[0]===p?'It lays itself a short cut':'A short cut for '+(n.length===1?n[0].name:'the others');
+  const o=n.filter(q=>q!==p);return!o.length?(up?'It raises its own way up':'It bridges its own way across'):it+' for '+(o.length===1?o[0].name:'the others')}
+// late: they've done their running. It'll see to whoever got left behind before your turn
+function risenSpan(M,wave,late){if(girders.length>=RISEN.pontifex.most)return false;for(const a of wave){const p=a.p;if(!pontReady(p))continue;const P=pontPlan(M,wave,p);if(!P)continue;
+    if(P.walk){if(late)continue;const N=gtNavBuild(),n=pontAt(N,P.walk);if(!n)continue;const D=pontFlow(pontBack(N),new Float64Array(N.N.length).fill(1e9),[[n.i,0]]);
+      for(const q of N.N)q.d=D[q.i];for(const q of N.N)for(const[z,w,e]of q.r)if(z.d<1e9&&Math.abs(q.d+w-z.d)<1e-6&&!z.nx&&z!==n){z.nx=q;z.e=e}a.M=N;a.site=1;continue}
+    const g=P.g;p.face=Math.sign(g.x-p.x)||p.face;for(const q of P.who)if(q!==p)q.face=Math.sign(g.x-q.x)||q.face;builds.push({x:g.x,y:g.y,rot:g.rot,len:1,t:0,pont:1});Object.assign(S.ev,{st:'span',at:0,focus:p,spun:1,then:late?'next':''});p.gtClaw=time;sfx('assemble');banner('The Pontifex',pontSay(p,P),'#ff786a');return true}
   return false}
-function pontSpot(p,d,t){let x=p.x,y=p.y;for(let i=0;i*2<RISEN.pontifex.look;i++){const nx=x+d*2;if(nx<30||nx>W-30)return null;let up=0;while(up<12&&isSolid(nx,y-up))up++;
-    if(up>=12){const gx=x+d*34,gy=y-27;if(t.y>y-30||gy<40)return null;return pontOk(gx,gy)?{x:gx,y:gy,rot:-d*.62}:null}// a face: a ramp up it
-    y-=up;let k=0;while(k<40&&!isSolid(nx,y+1+k))k++;
-    if(k>=40){const gx=nx+d*44,gy=y+3;return gy<sump-8&&pontOk(gx,gy)?{x:gx,y:gy,rot:0}:null}y+=k;x=nx}return null}
-const pontOk=(x,y)=>x>50&&x<W-50&&!girders.some(g=>Math.hypot(g.x-x,g.y-y)<40)&&!troopers.some(o=>o.alive&&Math.abs(o.x-x)<50&&o.y>y-2&&o.y-(o.bh||BH)<y+6);
 
 /* ---- the rush ---- */
 // it squares up to whoever is nearest as the enemy phase starts, and never during your turn
@@ -10429,7 +10508,7 @@ function risenLight(L,t){if(!risenOn(t))return false;if(t.gin<=0)return true;con
   return true}
 // in the Ascent the side you fight wears the ember, not some faction's colour
 let RZTEAM=null;
-function risenSkin(starting){const f=S.cfg&&S.cfg.gaunt&&GT&&(starting||S.phase!=='title')&&!S.train?GT.foe:-1;if(RZTEAM&&RZTEAM.f!==f){Object.assign(TEAM[RZTEAM.f],{col:RZTEAM.col,rgb:RZTEAM.rgb});RZTEAM=null}
+function risenSkin(starting){const f=S.cfg&&S.cfg.gaunt&&GT&&(starting||S.phase!=='title')&&!S.train&&!gtRival()?GT.foe:-1;if(RZTEAM&&RZTEAM.f!==f){Object.assign(TEAM[RZTEAM.f],{col:RZTEAM.col,rgb:RZTEAM.rgb});RZTEAM=null}
   if(f>=0&&!RZTEAM){RZTEAM={f,col:TEAM[f].col,rgb:TEAM[f].rgb};Object.assign(TEAM[f],{col:RISEN.col,rgb:RISEN.rgb})}}
 // the ember down the hole lights the stone round it, so you can find it from across the map
 function omenLights(L){if(!GT||!GT.shimmer||GT.hush||!(S.cfg&&S.cfg.gaunt))return;for(const o of GT.pend)if(risenOn(o))L.push({x:o.x,y:o.y-10,r:92+Math.sin(time*5+o.x)*10,c:RISEN.rgb,i:.5+.14*Math.sin(time*5+o.x),h:.05})}
@@ -11808,7 +11887,7 @@ const FOES=[
   {id:'acolyte',was:'Lit the lamps at dusk and put them out at dawn. It still carries the pole.',is:'The gunner.',does:'Stands back and shoots: Mortar, Lancet or Frag. Only one of them fires each turn.',beat:'Kill it first. The others have to reach you.',gun:['gun',{a:-.2}]},
   {id:'pavise',was:'Kept the door of a church. The church has gone. Nobody has said anything about the door.',is:'Hides behind a church door.',does:'The door stops most of what hits it from the front, and Delvers walk behind it. Up close it shoves you off ledges.',beat:'Go over it, get behind it, or knock it off its feet. Three hard hits break the door.',hits:()=>RISEN.pavise.bash,pose:{d:0,up:1}},
   {id:'thurifer',was:'Walked in front of the coffins with the incense, so the street would smell of something else.',is:'Runs at you with a lit censer.',does:'The censer bursts when it dies, or when it gets to you.',beat:'Kill it next to other Risen. The burst hurts them too.',hits:()=>RISEN.thurifer.dmg},
-  {id:'pontifex',was:'Every bridge in the city was carried out there on somebody\u2019s back.',is:'Builds bridges.',does:'When the others can\u2019t get to you, it lays a girder so they can.',beat:'Shoot the girder out from under them, or kill it while they\u2019re still cut off.',hits:()=>RISEN.pontifex.hit},
+  {id:'pontifex',was:'Every bridge in the city was carried out there on somebody\u2019s back.',is:'Builds bridges.',does:'Reads the ground. If anybody\u2019s cut off from you, itself included, it lays a girder to get them across.',beat:'Shoot the girder out from under them, or kill it while they\u2019re still cut off.',hits:()=>RISEN.pontifex.hit},
   {id:'chorister',was:'Some choirs sang for centuries without stopping. Nobody in them needed to breathe.',is:'Sings the others stronger.',does:'It never attacks. When your turn ends, every Risen inside its ring gains health, even past full. Then the ring grows.',beat:'Kill it early. Or knock it off its feet: the hymn stops until you\u2019ve had another turn, and the ring starts small again.',pose:{n:1,o:3}},
   {id:'penitent',was:'If you could afford it, you could have somebody else be sorry for you. This one is still working through the list.',is:'Crawls at you.',does:'Shots glance off its back and keep going. A blast beside it does less than half. Once it\u2019s close it rears up and leaps.',beat:'Shoot high, so the shell comes down on its spine. Mind where the others go: a shot off its back can hit anybody, on either side.',hits:()=>TRADE.penitent.dmg,pose:{s:9},at:[.68,.52]},
   {id:'prior',was:'For most of them it was a sentence, or a debt. He asked.',is:'Leads the Hunt.',does:'Fires a Lancet, and puts up a wall between you and him when you get close. While he lives, more of them climb up every second turn.',beat:'Go straight for him. The floor ends when he dies.',gun:['cannon',{a:.1}]},
@@ -11929,7 +12008,10 @@ const LINES={
   full:['Look up.','It\u2019s whole again.'],
   cons:['Make it count.','Worth the glass.']};
 /* and what only they would say. Three times in four a trooper reaches for one of their own.
-   Ash Legion: old soldiers, tired, dry. Neon Choir: everything is music. The Hollow: already dead, unbothered. Halo Guard: proud, sorry, both at once */
+   Ash Legion: old soldiers, tired, dry. Halo Guard: proud, sorry, both at once
+   Neon Choir (31 Dec, Jarred: "isn't a literal Choir. They're seeking convergence with the machine ... tech, unity, glitches, doesn't compute, system crash"): half person, half process, says we. A little
+   of the music stays. Their words come through garbled at the end (voiceDraw)
+   The Hollow (31 Dec, Jarred: "more morbid ... They're believers in bringing about the end, so they should welcome it in some weird way"): delighted, polite, looking forward to it */
 const FLINES=[
  {miss:['Drop two. Again.','Barrel\u2019s cold.','In my day that hit.','Check the sights. Check them again.'],
   kill:['Carry on.','That\u2019s how it\u2019s done.','Wipe that down after.','Forty years of practice.'],
@@ -11941,26 +12023,32 @@ const FLINES=[
   last:['The Legion is still here.','One\u2019s enough to hold a door.'],
   floor:['My father fought on this stair.','Same mud. Higher up.','Boots dry? Good. Won\u2019t last.','They used to ring this bell for us.'],
   idle:['Orders?','Knees are going, sir.'],back:['Did I miss roll call?','Put me back on the wall.'],full:['Now they\u2019ll hear it in the ward.','Steady. Then all of it.'],cons:['Bless it and load it.']},
- {miss:['Flat.','Half a tone wide.','From the top.','Rest. Two. Three.'],
-  kill:['And hold.','That was the low note.','Encore.','Resolved.'],
-  drown:['They went under on the beat.','Listen to the bubbles. In key.','Fade out.'],
-  multi:['Harmony.','That\u2019s a chord.','Everyone came in together.'],
-  fell:['We\u2019re missing a tenor.','Leave a rest where {n} was.','{n} never could hold a note. I\u2019ll hold this one.'],
-  ff:['Wrong page. Sorry, {n}.','{n} was standing on my cue.'],
-  hurt:['I can still sing.','Something\u2019s out of tune in here.','Ringing. Lovely ringing.'],
-  last:['Solo, then.','I know everyone\u2019s parts.'],
-  floor:['Hear that? Three seconds of echo.','The whole stair is humming.','Who\u2019s singing upstairs?','Good room. Wasted on them.'],
-  idle:['On your breath.','I\u2019m holding this note for you.'],back:['It\u2019s very quiet down there.','I kept the tune.'],full:['Every pane is singing.','Full voice.'],cons:['Bring it up a fifth.']},
- {miss:['It will get there.','I saw it land. Yesterday.','Close enough to be cold.','They have so little time to dodge.'],
-  kill:['Welcome.','See? It\u2019s nothing.','You\u2019ll like it here.','That one was already gone.'],
-  drown:['I left something down there. Say hello.','Breathe in. It\u2019s easier.','Home, for some.'],
-  multi:['Bring your friends.','A full pew.','They\u2019ll have company.'],
-  fell:['{n} again.','{n} will be back. Or won\u2019t notice.','Save {n} a place. Any place.'],
-  ff:['{n} didn\u2019t mind.','We were going to lose {n} anyway.'],
-  hurt:['Is that mine? Keep it.','Nothing important was in there.','I don\u2019t bleed. I leak.'],
-  last:['It was always going to be me.','Finally. Quiet.'],
-  floor:['I died on this floor.','The stairs remember me.','Somebody is counting us. Backwards.','They\u2019re not upstairs. They\u2019re under the stairs.'],
-  idle:['We have forever. They don\u2019t.','Is it still today?'],back:['Oh. This again.','It was just getting comfortable.'],full:['It\u2019s looking at us.','Everything goes back in.'],cons:['Give it a little of us.']},
+ {miss:['Recalculating.','That does not compute.','Rounding error.','Half a tone wide.','Again. Again. Again.','The wind isn\u2019t in the model.'],
+  kill:['Process ended.','Signal lost.','Disconnected.','Resolved.','One less thing out of sync.','Deleted. We\u2019ll keep the good parts.'],
+  drown:['Water damage.','Short circuit.','They went under on the beat.','Not rated for that depth.'],
+  multi:['Batch complete.','Everyone came in together.','Running in parallel.','See how easy it is, together?'],
+  fell:['{n} has stopped responding.','I still have {n}. Most of {n}.','We felt that. All of us.','{n} is on the network now. Say hello.','Leave a rest where {n} was.'],
+  ff:['Friendly fire. Known issue.','Sorry, {n}. We did that to us.','{n} was standing in our path.'],
+  hurt:['Warning light. Ignoring it.','Pain is only data. So much data.','Some of that was original.','Ringing. Lovely ringing.','E-e-everything\u2019s fine.'],
+  last:['Hello? Hello? No other signals.','I know everyone\u2019s parts.','We are one. Not like this.'],
+  floor:['The signal\u2019s cleaner up here.','Listen. Under the static.','We had the same dream again.','Old wiring. It still wants to work.','Good room. Three seconds of echo.','Soon there won\u2019t be an \u2018I\u2019 about it.','Somebody upstairs is still transmitting.'],
+  idle:['Waiting for input.','Are you still there?','We\u2019re buffering.','I\u2019m holding this note for you.'],
+  back:['Restored from backup.','Did you turn me off and on again?','For a second I was everyone.','I kept the tune.'],
+  full:['Every pane is online.','All channels. Full voice.','It\u2019s nearly one thing.'],
+  cons:['Overclock it.','All of it. Then crash.']},
+ {miss:['No matter. Everything lands in the end.','Let it dig. It all has to go.','The water will finish it.','They have so little time to dodge.'],
+  kill:['Welcome.','You\u2019re early. Well done.','Lucky. You get to miss the queue.','That was a kindness.','One less to carry down.','See? It\u2019s nothing.'],
+  drown:['It\u2019s patient, the water. I love that about it.','Say hello to the city.','Home, for some.','That\u2019s how the rest of us are going, too.'],
+  multi:['Look at it all coming true.','Everybody at once. Lovely.','A full pew.','And they said it wouldn\u2019t happen in our lifetime.'],
+  fell:['{n} got there first. Typical.','{n} always did like to be early.','One day nobody will miss {n}. Nobody at all.','Save {n} a place. Any place.','{n} again.'],
+  ff:['{n} didn\u2019t mind.','It counts. They all count.','We were going to lose {n} anyway.'],
+  hurt:['Oh good. It\u2019s started.','I don\u2019t bleed. I leak.','That bit was on its way out.','Is that mine? Keep it.'],
+  last:['Somebody has to stay and watch.','Finally. Quiet.','Just me and the end, then.'],
+  floor:['He started this. He only stopped for a rest.','Forty days, and then He lost his nerve.','Every stair is one stair less.','It\u2019s holding up beautifully. We\u2019ll see to that.','Hear it settling? It wants to come down.','Nice view. Enjoy it.','I died on this floor.','It\u2019s been raining all my life. I took it as a compliment.','They\u2019re not upstairs. They\u2019re under the stairs.'],
+  idle:['Take your time. There\u2019s only so much left.','It\u2019s getting late. Isn\u2019t it wonderful?','The world won\u2019t end itself.'],
+  back:['Oh. It\u2019s still going.','I\u2019d hate to have missed it.','There\u2019s plenty of room down there. We\u2019ve been clearing it.','It was just getting comfortable.'],
+  full:['Oh, it\u2019s beautiful. Break it.','Everything goes back in.','It\u2019s looking at us. Wave.'],
+  cons:['A small end. For practice.','Give it a little of us.']},
  {miss:['I am ashamed of that.','The light was in my eyes.','Forgive the wall.','Pride. That was pride.'],
   kill:['Go clean.','I\u2019ll light one for them.','Kneel next time.','Beautifully done, if I say so.'],
   drown:['Baptism. Late, but valid.','The water takes all kinds.','May they float better than they fought.'],
@@ -11989,7 +12077,7 @@ function voiceDraw(s){if(S.phase==='aim'&&!S.armed&&!isCPU()&&S.active){VOX.idle
     ctx.globalAlpha=f;const bx=x-w/2,by=y-h,B=(c,o)=>{ctx.fillStyle=c;ctx.fillRect(bx-o+q,by-o,w+o*2-q*2,h+o*2);ctx.fillRect(bx-o,by-o+q,w+o*2,h+o*2-q*2)};B('#07090f',q);
     const tq=clamp(tx,bx+10*s,bx+w-10*s),tail=(c,o)=>{ctx.fillStyle=c;if(side)for(let i=0;i<4;i++)ctx.fillRect((side>0?bx-(i+1)*q:bx+w+i*q),y-h/2-(4-i)*q/2-o,q,(4-i)*q+o*2);else for(let i=0;i<4;i++)ctx.fillRect(tq-(4-i)*q-o,y+i*q,(4-i)*2*q+o*2,q+o)};tail('#07090f',q);B('#e9e5da',0);tail('#e9e5da',0);
     ctx.fillStyle=TEAM[v.t.team].col;ctx.fillRect(bx+q,by+h-q*1.5,w-q*2,q*.75);
-    ctx.fillStyle='#10131b';ctx.textAlign='left';ctx.fillText(v.s.slice(0,n),bx+9*s,y-h/2+4.4*s);ctx.textAlign='center';ctx.globalAlpha=1}}
+    ctx.fillStyle='#10131b';ctx.textAlign='left';ctx.fillText(v.t.team===1&&n<v.s.length&&n>1&&!reduce?v.s.slice(0,n-1)+'#/01_|%=+'[(time*30|0)%9]:v.s.slice(0,n),bx+9*s,y-h/2+4.4*s);ctx.textAlign='center';ctx.globalAlpha=1}}
 // END V2:voice
 
 
@@ -13988,9 +14076,12 @@ function v2Fall(dt){const L=LIT.v2;if(!L||!L.m||!LIT.ok)return false;const F=L.f
     for(let q=0;q<2;q++){ctx.strokeStyle=`rgba(${c},${F.a*(q?1:.55)})`;ctx.beginPath();for(let i=q;i<n;i+=2){const r=rain[i%rain.length],o=i>=rain.length?.37:0,sp=q?1:.62;if(!o){r.y+=dt*r.s*1.4*F.fast*sp;r.x+=dt*wx*.4*F.fast;if(r.y>1)r.y-=1;if(r.x>1)r.x-=1;if(r.x<0)r.x+=1}
         const x=(r.x+o)%1*cw,y=(r.y+o*1.7)%1*ch,l=r.l*kl*(q?1:.6);ctx.moveTo(x,y);ctx.lineTo(x+wx*l,y+l)}ctx.stroke()}
     return true}
-  const M=F.kind==='mote',fl=L.fl||(L.fl=Array.from({length:120},(_,i)=>({x:v2h(i,1,2),y:v2h(i,3,4),d:.35+.65*v2h(i,5,6),p:v2h(i,7,8)*6.28,e:v2h(i,9,10)}))),n=F.n*thin|0,px=Math.max(1,Math.round(cw>=1900?2:1.5));
+  const M=F.kind==='mote',fl=L.fl||(L.fl=Array.from({length:200},(_,i)=>({x:v2h(i,1,2),y:v2h(i,3,4),d:.35+.65*v2h(i,5,6),p:v2h(i,7,8)*6.28,e:v2h(i,9,10)}))),n=Math.min(200,F.n*thin*1.3|0),px=Math.max(1,Math.round(cw>=1900?2:1.5));
+  /* (30 Dec, Jarred: "similar to what those birds did ... zooming in makes them whizz around weirdly. I love those particles, btw") they were placed by the camera's corner times the zoom.
+     Now they drift with the view's middle as it pans, and zooming only opens them out from there, the near ones a little more than the far. z is never under 1, so they always fill the screen */
+  const mx=cam.x+cw/scale/2,my=cam.y+ch/scale/2,V=L.fv||(L.fv={x:mx,y:my,s:scale,ox:0,oy:0});if(Math.abs(scale/V.s-1)<1e-4&&Math.abs(mx-V.x)*scale<cw&&Math.abs(my-V.y)*scale<ch){V.ox+=(mx-V.x)*scale*.35/cw;V.oy+=(my-V.y)*scale*.35/ch}V.x=mx;V.y=my;V.s=scale;const zm=Math.max(1,scale/(baseScale*.55));
   for(let i=0;i<n;i++){const f=fl[i];f.y+=dt*(M?-.012:.035)*f.d*(1+.4*Math.sin(time*.5+f.p));f.x+=dt*(wind*.09+.012*Math.sin(time*.37+f.p*2))*f.d;f.y-=Math.floor(f.y);f.x-=Math.floor(f.x);
-    let x=f.x-cam.x*scale*.35*f.d/cw,y=f.y-cam.y*scale*.35*f.d/ch;x-=Math.floor(x);y-=Math.floor(y);const hot=f.e<(M?.6:L.name==='bloodmoon'?.45:.3),pal=M?V2_ASH.mote:hot?V2_ASH.ember:L.name==='bloodmoon'?V2_ASH.soot:V2_ASH.ash,s=px*(f.d>.8&&!M?2:1);
+    let x=f.x-V.ox*f.d,y=f.y-V.oy*f.d;x-=Math.floor(x);y-=Math.floor(y);const z=Math.pow(zm,.3*f.d);x=.5+(x-.5)*z;y=.5+(y-.5)*z;if(x<0||x>1||y<0||y>1)continue;const hot=f.e<(M?.6:L.name==='bloodmoon'?.45:.3),pal=M?V2_ASH.mote:hot?V2_ASH.ember:L.name==='bloodmoon'?V2_ASH.soot:V2_ASH.ash,s=px*(f.d>.8&&!M?2:1);
     ctx.globalAlpha=F.a*f.d*(hot?.7+.3*Math.sin(time*1.3+f.p):.55)*Math.min(1,y*6,(1-y)*6);ctx.fillStyle=pal[i%pal.length];ctx.fillRect(Math.round(x*cw),Math.round(y*ch),s,s)}
   ctx.globalAlpha=1;return true}
 function v2Splash(){const L=LIT.v2;return L&&L.fall&&LIT.ok?L.fall.splash|0:3}
@@ -14361,7 +14452,7 @@ var PANES={
   redhand:{n:'The Red Hand',c:'ruby',feat:'paid',go:'Take it',lit:'Kill somebody up close and take the health they had',brk:'Break it to take their health',now:'Take the health they had',deed:1},
   martyr:{n:'The Martyr',c:'magenta',feat:'censer',go:'Go off',lit:'Blow up where you stand. It doesn\u2019t hurt you',brk:'Break it to go off',deed:1},
   glutton:{n:'The Glutton',c:'magenta',feat:'over',go:'Swallow it',lit:'Swallow the next 40 damage before your next turn',brk:'Break it to swallow 40',deed:3},
-  saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',brk:'Break it: kneel and keep your shot',deed:3},
+  saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',brk:'Break it: kneel and keep your shot',deed:10/* (31 Dec, Jarred, of three: "That's nothin'. Let's do 10 times total") */},
   ghost:{n:'The Ghost',c:'cobalt',feat:'long',go:'Vanish',lit:'The Risen can\u2019t find you until your next turn',brk:'Break it to vanish',deed:3},
   steeplejack:{n:'The Steeplejack',c:'cobalt',feat:'high',go:'Climb',lit:'Your next Grapnel reaches anywhere',brk:'Break it: a Grapnel that reaches anywhere',deed:3},
   mason:{n:'The Mason',c:'viridian',feat:'steep',go:'Raise it',lit:'Raise a wall in front of you',brk:'Break it to raise a wall',deed:3},
@@ -14651,7 +14742,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=253;// bump on every release that changes the sim
+const GV=254;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -15991,10 +16082,10 @@ ROOM_IN.odd=(box,sc,st,no,go,leave)=>{const k=st.who,O=ODD[k];if(O.room){O.room(
   oddSave(k,{n:(old.n||0)+1,mean:0,b:Math.min(O.beats.length-1,at+(r.mean?0:1))});st.beat=at;
   if(kind==='meet'){let i=0;const next=()=>{sc.talk(lines[i]);go.textContent=i<lines.length-1?'Go on':'Back up'};go.addEventListener('click',e=>{if(i<lines.length-1){e.stopImmediatePropagation();i++;sfx('clink');next()}},true);st.free=1;next();return}
   const all=B.opts.filter(o=>!o.if||o.if()),L=all.filter(o=>!o.talk),T=all.filter(o=>o.talk);cards.classList.toggle('two',L.length===2);cards.classList.toggle('one',L.length===1);
-  const take=(o,q)=>{let t=o.go(q);if(t&&t.gift){st.gift=t.gift;t=t.t}done=o.n;ask=null;if(o.mean){oddSave(k,{mean:1});st.mean=1;sfx('clink')}else sfx('relbell');st.done=1;sc.talk(t);GT.picks.push(O.n+': '+o.n.toLowerCase());draw();sc.draw()};
-  const draw=()=>{cards.replaceChildren(...L.map(o=>{const b=glzEl('button','rcard'+(o.mean?' wr':'')+(done===o.n?' up':'')),d=glzEl('span');b.type='button';if(!done)o.txt=roomTxt(o.s);d.append(glzEl('b','',o.n),glzEl('small','',o.txt));b.append(d);b.disabled=!!done;b.addEventListener('click',()=>{if(done)return;if(o.who){ask=ask===o?null:o;draw();return}take(o)});return b}));
+  const take=(o,q)=>{let t=o.go(q);if(t&&t.gift){st.gift=t.gift;t=t.t}done=o.n;ask=null;if(o.mean){oddSave(k,{mean:1});st.mean=1;sfx('clink')}else sfx('relbell');st.done=1;sc.talk(t);GT.picks.push(O.n+': '+o.n.toLowerCase());draw();sc.draw();if(!coarse)go.focus({preventScroll:true})};
+  const draw=()=>{cards.replaceChildren(...L.map(o=>{const b=glzEl('button','rcard'+(o.mean?' wr':'')+(done===o.n?' picked':done?' unsaid':'')),d=glzEl('span');b.type='button';if(!done)o.txt=roomTxt(o.s);d.append(glzEl('b','',o.n),glzEl('small','',o.txt));b.append(d);b.disabled=!!done;b.addEventListener('click',()=>{if(done)return;if(o.who){ask=ask===o?null:o;draw();return}take(o)});return b}));
     // something to ask them. It costs nothing, and greys out once it's been answered
-    talk.replaceChildren(...(T.map(o=>{const b=glzEl('button','',o.n);b.type='button';b.disabled=!!(o.said||done);b.addEventListener('click',()=>{o.said=1;sfx('clink');sc.talk(o.go());draw();if(!coarse){const f=cards.querySelector('button:not(:disabled)')||go;f.focus({preventScroll:true})}});return b})));
+    talk.replaceChildren(...(T.map(o=>{const b=glzEl('button','',o.n);b.type='button';b.disabled=!!(o.said||done);if(done)b.className=o.said?'went':'unsaid';else if(o.said){b.className=o.said>1?'went':'unsaid';o.said=2}b.addEventListener('click',()=>{o.said=1;sfx('clink');sc.talk(o.go());draw();if(!coarse){const f=cards.querySelector('button:not(:disabled)')||go;f.focus({preventScroll:true})}});return b})));
     sq.replaceChildren(...(ask?[glzEl('small','rhint',ask.ask||'Who?'),roomSquad('',(q,b)=>{if(ask.can&&!ask.can(q)){no(b);sc.talk(q.name+' can\u2019t spare it.');return}take(ask,q)},q=>q.hp+' health')]:[]));go.textContent=done?st.gift?'Go on':'Back up':kind==='ask'?'No':'Leave'};
   // a Relic, once you've heard what they had to say
   go.addEventListener('click',e=>{if(!st.gift)return;e.stopImmediatePropagation();const g=st.gift;st.gift=null;$('#gtPick').classList.remove('rm');roomGift(leave,g[0],g[1])},true);
@@ -16201,8 +16292,8 @@ $('#eSee').addEventListener('click',()=>{const id=(GT.cut||[]).map(c=>c.id).pop(
 /* ==== THE GREAT WINDOW ==== (27 Dec, Jarred: "a more interesting version of 'The Window' than a linear row... seemingly in-situ")
    The Reliquary's first page. A pointed window in a stone wall, somebody standing under it. Each person has their own light; the rose over them has a petal
    for each, in their glass. Whoever is lit throws their colour on the wall and the floor. Everything is drawn from GLZ_ART, so more people only means more
-   numbers in WINROWS (top row first). Looks only. */
-const WINROWS={wide:{12:[5,7],14:[6,8]},tall:{12:[3,4,5],14:[4,5,5]}};
+   numbers in WINROWS (top row first). Looks only. (30 Dec) Sixteen is ready for the last two: those rows never split a colour's pair, as long as the pair sit together in GLZ_ART */
+const WINROWS={wide:{12:[5,7],14:[6,8],16:[6,10]},tall:{12:[3,4,5],14:[4,5,5],16:[2,4,4,6]}};
 // (30 Dec, Jarred) "First carried by Hadrin on the first ascent." Windows bought before this was written down just have the name
 const WINTH=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'];
 const winTh=n=>WINTH[n-1]||n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
@@ -16269,8 +16360,9 @@ addEventListener('resize',()=>{if(!$('#relM').hidden&&!$('#winL').hidden)winShow
 // END V2:grip
 // BEGIN V2:rivals
 /* ==== RIVALS (27 Dec, Jarred on the 2.4 doc: "Yes, of course. Immediate add. I don't think we need extra glass - just the regular amount")
-   A floor where the enemy is another squad climbing the same spire: the machine opponent from Skirmish, four troopers of the faction across from you
-   (GT.foe), in its own colours and with its own weapons. Kill all four. It pays like any floor: the reward you picked on the road, and glass only for
+   (30 Dec, Jarred: "let's not make them Risen. Have them be the actual team. And it could be anyone you're not") The road says who (r.rival), rolled from the other three.
+   A floor where the enemy is another squad climbing the same spire: the machine opponent from Skirmish, four troopers of that faction
+   (GT.foe, for this floor only), under its own name, in its own colours and with its own weapons. Kill all four. It pays like any floor: the reward you picked on the road, and glass only for
    panes you broke. Offered on the roads from floor 2. Hooks in index.html: gtSetup keeps that squad instead of swapping it for Risen, gtWon,
    pickNext (their own turn order, not the Risen gunner's), risenSkin (they keep their colours), gtRoutes and GT_OBJ, all through gtRival().
    Not yet: Panes for them (the Pane rules are written for your squad only). */
@@ -16279,6 +16371,8 @@ GT_FIGHTS.rivals={type:'rivals',name:'Rivals',foes:()=>[],sub:'Rivals. Another s
 WAY.FIGHT.rivals=[120,124,170];GT_RNAME.rivals='Rivals';
 WAY.SYM.rivals=(c,x,y,r)=>{for(const s of[-1,1]){c.beginPath();c.arc(x+s*r*.3,y-r*.3,r*.16,0,7);c.stroke();c.beginPath();c.moveTo(x+s*r*.3,y-r*.12);c.lineTo(x+s*r*.3,y+r*.35);c.moveTo(x+s*r*.3,y+r*.35);c.lineTo(x+s*r*.12,y+r*.66);c.moveTo(x+s*r*.3,y+r*.35);c.lineTo(x+s*r*.48,y+r*.66);c.moveTo(x+s*r*.3,y);c.lineTo(x-s*r*.08,y-r*.12);c.stroke()}};
 if(typeof TALEND!=='undefined'&&TALEND.road)TALEND.road.rivals='Rivals';
+const rivalOf=L=>L&&L.type==='rivals'&&L.rival!==undefined&&L.rival!==GT.me?L.rival:(GT.me+2)%4,rivalName=i=>'the '+TEAM[i].name.replace(/^The /,'');
+{const g=gtRoute;gtRoute=function(...a){const r=g(...a);if(r.type==='rivals'){r.rival=gtRoll([0,1,2,3].filter(i=>i!==GT.me),1)[0];r.how=[`Kill all four of ${rivalName(r.rival)}. They fight like you do.`]}return r}}
 // END V2:rivals
 // BEGIN V2:collect
 /* ==== THE COLLECTION (30 Dec, Jarred: "We talked about a level where Peons were stealing glass, and you had to stop them, so it wasn't gain glass from fight, it was retain glass and keep

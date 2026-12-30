@@ -5,20 +5,20 @@ What's live, what's next, what's waiting. Rewritten 30 Dec 2026. How we work is 
 **Keeping it honest:** when something ships, move it to Done in one line. When Jarred drops something, delete it. The old roadmap, with its full Done list, is in [`archive/ROADMAP-to-2026-12-30.md`](archive/ROADMAP-to-2026-12-30.md).
 
 ## Where we are
-- **Live:** 2.0 and most of what was planned as 2.1 to 2.5 (GV 250). A five-floor climb with the Rose, the Risen, Panes and the Glazier, rooms (the Armoury and the Bell Rope newest), the Collection, three strangers, omens, Rivals, the Mosaic, and the 30 Dec balance pass.
-- **On the test branch** (`claude/window`, GV 253): one window for the climb map, the Votive with his Relic, Candle End, a new Feat, Hang time, Panes redrawn so you can tell charged, used and broken apart, and CURSED FLOOR on the window. Waiting for Jarred's push. **An experiment** (`claude/minefield`): the Minefield.
+- **Live:** 2.0 and most of what was planned as 2.1 to 2.5 (GV 254). A five-floor climb with the Rose, the Risen, Panes and the Glazier, rooms (the Armoury and the Bell Rope newest), the Collection, three strangers, omens, Rivals, the Mosaic, and the 30 Dec balance pass.
+- **On the test branch** (`claude/minefield`): the Minefield, an experiment.
 
 ## Now
 1. **The strangers' lines are Claude's,** and Jarred's happy to keep them for now (30 Dec). ChatGPT had a go; he wasn't sure about where they ended up.
-2. **Play it by hand.** GV 240 to 250 has mostly been played by machines, and not on a real phone.
+2. **Play it by hand.** GV 240 to 254 has mostly been played by machines, and not on a real phone.
 
 ## Next
 - **More strangers,** from Jarred's drafts. Not all the same kind: some meet, some ask, some trade, and one is a fork in the road.
 - **Peons need new rules.** The Delver took their old ones. Jarred: still "the weakest average guys ... aides to the church". The Collection gives them a job.
 - **More Risen:** the Font, Anchorite, Ringer and Pallbearers are next on Jarred's list.
 - **Two more fights:** the Procession (stop the Risen carrying something across the map), and another go at Vigil once it's clear how it works.
-- **Minefield (Jarred's idea, 30 Dec, still a seed):** dread, not a brawl. "Just a mass minefield and you have to figure out how to get across. ... Maybe you just need one guy to get to the other side." Not sold on following in footsteps, so that's dropped. His open question: how do you stop people shooting everything at the start? Claude's suggestions, not agreed: the field is a thin crust over the sump, so every blast takes away ground you need; and Risen asleep in it, woken by noise, which he's interested in. **A rough one is built to try** (30 Dec, `claude/minefield`, GV 249): crust and mines, no Risen yet.
-- **Two portraits short:** Sent flying (purple) and Last one standing (gold) have nobody yet. ChatGPT, when Jarred's ready.
+- **Minefield (Jarred's idea, 30 Dec, still a seed):** dread, not a brawl. "Just a mass minefield and you have to figure out how to get across. ... Maybe you just need one guy to get to the other side." Not sold on following in footsteps, so that's dropped. His open question: how do you stop people shooting everything at the start? Claude's suggestions, not agreed: the field is a thin crust over the sump, so every blast takes away ground you need; and Risen asleep in it, woken by noise, which he's interested in.
+- **Two portraits short:** Sent flying (purple) and Hang time (gold) have nobody yet. The brief's written and the Great Window has room.
 
 ## Version plan
 A general order Jarred is happy with (26 Dec), not a promise. Each step still needs its own go.
@@ -92,6 +92,7 @@ One line each, newest first. Detail is in the log.
 
 - **30 Dec, GV 250:** the strangers have stories, sixteen meetings, a fork, and things to ask them.
 - **30 Dec, GV 248:** every earned pane comes home: a 12-pane Rose, overflow and the last of the glass pay, the purse on chains, new prices.
+- **31 Dec, GV 251 to 254:** one window for the climb map, the Votive and Candle End, Hang time, Panes you can read, CURSED FLOOR, a Pontifex with a plan, real Rivals, an even Tide, a hook that bites on the way back, new voices for the Choir and the Hollow.
 - **30 Dec, GV 247:** Delvers at 45, a tumble can't finish an unhurt one, the orange crack back for arrivals.
 - **30 Dec, GV 246:** the Armoury, the Bell Rope, the Collection, three strangers, maps mended.
 - **30 Dec, GV 240 to 243:** the balance pass. Kill credit, harder Relics, the Oath of the Bore, Close shave, Subvert once a floor, the Bellwarden's second half.

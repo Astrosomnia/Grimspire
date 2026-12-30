@@ -265,6 +265,7 @@ def regression(pg):
         check(el('#gtPick').classList.contains('glz')&&(el('#gtPickL').querySelectorAll('.gcard').length>0||!!el('#gtPickL .shut')),'glazier');el('#gtPickL>button.go').click()
         check(el('#gtPickL').querySelectorAll('.gtroads .road').length===(floor===a.GT_STAGES-1?1:2),'routes');pick()
       }
+      /* (31 Dec) glass still in the window breaks before the win is told, so let it */for(let i=0;i<600&&el('#eKick').textContent!=='The Bellwarden falls';i++){g.render(.05);__GTROSE(.05)}
       check(el('#eKick').textContent==='The Bellwarden falls','victory');
       el('#gtPickL').replaceChildren();el('#eAgain').click()}""")
     pg.wait_for_selector('#gtPickL .faccard', state='attached')

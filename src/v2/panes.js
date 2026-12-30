@@ -44,7 +44,7 @@ var PANES={
   redhand:{n:'The Red Hand',c:'ruby',feat:'paid',go:'Take it',lit:'Kill somebody up close and take the health they had',brk:'Break it to take their health',now:'Take the health they had',deed:1},
   martyr:{n:'The Martyr',c:'magenta',feat:'censer',go:'Go off',lit:'Blow up where you stand. It doesn\u2019t hurt you',brk:'Break it to go off',deed:1},
   glutton:{n:'The Glutton',c:'magenta',feat:'over',go:'Swallow it',lit:'Swallow the next 40 damage before your next turn',brk:'Break it to swallow 40',deed:3},
-  saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',brk:'Break it: kneel and keep your shot',deed:3},
+  saint:{n:'The Saint',c:'gold',feat:'amen',go:'Kneel, keep your shot',now:'Bring them back and still fire',lit:'Kneel for someone and keep your shot',brk:'Break it: kneel and keep your shot',deed:10/* (31 Dec, Jarred, of three: "That's nothin'. Let's do 10 times total") */},
   ghost:{n:'The Ghost',c:'cobalt',feat:'long',go:'Vanish',lit:'The Risen can\u2019t find you until your next turn',brk:'Break it to vanish',deed:3},
   steeplejack:{n:'The Steeplejack',c:'cobalt',feat:'high',go:'Climb',lit:'Your next Grapnel reaches anywhere',brk:'Break it: a Grapnel that reaches anywhere',deed:3},
   mason:{n:'The Mason',c:'viridian',feat:'steep',go:'Raise it',lit:'Raise a wall in front of you',brk:'Break it to raise a wall',deed:3},
