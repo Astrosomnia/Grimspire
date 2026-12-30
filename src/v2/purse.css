@@ -1,0 +1,9 @@
+/* the purse (purse.js): an iron dish on chains beside the Rose. Up out of sight until glass is on its way to it */
+#purse{position:fixed;left:0;top:0;z-index:6;pointer-events:none;display:grid;justify-items:center;transform:translate(var(--px,0),-240px);visibility:hidden;transition:transform .34s steps(8),visibility 0s .34s}
+#purse.on{transform:translate(var(--px,0),0);visibility:visible;transition:transform .34s steps(8)}
+#purse canvas{image-rendering:pixelated;display:block}
+#purse b{font:400 38px/1 var(--gs);color:#f4f7ff;margin-top:-2px;text-shadow:0 2px 0 #05060a,2px 0 0 #05060a,-2px 0 0 #05060a,0 -2px 0 #05060a,0 4px 0 #05060a}
+#purse.hit canvas{transform:translateY(2px)}
+@media (max-width:640px),(max-height:480px){#purse b{font-size:28px}}
+@media (prefers-reduced-motion:reduce){#purse,#purse.on{transition:none}}
+body:is(.esc,.prep,.labgod,.intitle) #purse{display:none}

@@ -13,13 +13,13 @@ for w, h, ph in ((1366, 768, False), (390, 844, True)):
             if OUT: g.shot(f'{OUT}/{n}_{w}.png')
         g.frames(2); g.p.wait_for_timeout(500); g.ev(RUN); t = f'{w}: '
         # ---- the Armoury
-        r = js("RUN({glass:0});const a=ROOMS.arms.ok(1),b=ROOMS.arms.ok();GT.glass=4;const c=ROOMS.arms.ok();GT.oath='gunner';return [a,b,c,ROOMS.arms.ok(1)]")
+        r = js("RUN({glass:0});const a=ROOMS.arms.ok(1),b=ROOMS.arms.ok();GT.glass=5;const c=ROOMS.arms.ok();GT.oath='gunner';return [a,b,c,ROOMS.arms.ok(1)]")
         say(r == [False, False, True, False], t + 'Armoury: never a door you cannot afford, and never for a Gunner', r)
-        g.ev("RUN({glass:30,had:{bolter:1,mine:1,nuke:1},inv:{mine:1}});OPEN('arms')"); shot('arms')
+        g.ev("RUN({glass:36,had:{bolter:1,mine:1,nuke:1},inv:{mine:1}});OPEN('arms')"); shot('arms')
         r = js("const c=CARDS();return [c.length,CARDS('.garms.small .rcard').length,c.every(b=>b.getBoundingClientRect().right<=innerWidth),document.querySelectorAll('.wgun .lit').length]")
         say(r[:3] == [6, 2, True], t + 'three guns, one in the cage, and more for the two you carried', r)
         r = js("const c=()=>CARDS('.garms:not(.small) .rcard'),m=()=>CARDS('.garms.small .rcard'),O=[];c()[0].click();O.push(GT.glass,Object.keys(GT.inv).length,c()[0].disabled);m()[0].click();O.push(GT.glass,GT.inv.bolter);m()[0].click();O.push(GT.glass,GT.inv.bolter);c()[3].click();O.push(GT.glass);c()[1].click();O.push(GT.glass,c()[1].classList.contains('no'));return O")
-        say(r == [24, 2, True, 20, 2, 16, 4, 2, 2, True], t + 'prices, one of each off the wall, as much ammo as you can pay for, and nothing you cannot', r)
+        say(r == [29, 2, True, 24, 2, 19, 4, 2, 2, True], t + 'prices, one of each off the wall, as much ammo as you can pay for, and nothing you cannot', r)
         shot('arms2')
         g.ev("[...document.querySelectorAll('#gtPickL>button.go')].pop().click()"); say(g.ev('window.DONE') == 1, t + 'and back up')
         # ---- a gun you've run dry
