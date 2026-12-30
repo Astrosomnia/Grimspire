@@ -29,7 +29,7 @@ For new ChatGPT project chats, [`CHAT-CONTEXT.md`](CHAT-CONTEXT.md) provides pas
 | Balance sheet, field reports board | Claude artifacts on claude.ai (Claude keeps them in sync and reports changes in `LOG.md`) |
 | Online backend | Firebase project `grimspire-9cf6a` (free tier): anonymous auth, Firestore `matches` and `reports` |
 
-Branches that matter: `main` (game, docs, tools), `art/weapon-lab` (Forge app and art data) and `claude/rooms` (the test build: new work waits here until Jarred says it goes live). Parked work is on `horde`, `codex/threejs-rebuild` and `codex/last-light-multiplayer`. Most of the rest are merged or finished. Delete short-lived branches once they're merged.
+Branches that matter: `main` (game, docs, tools), `art/weapon-lab` (Forge app and art data) and `claude/rooms` (the test build: new work waits here until Jarred says it goes live). Parked work is on `horde`, `codex/threejs-rebuild` and `codex/last-light-multiplayer`. Finished and abandoned ones are kept on [`archive`](https://github.com/Astrosomnia/Grimspire/tree/archive), which lists what each was and how to bring it back: never delete that one. Delete short-lived branches once they're merged.
 
 ## How work flows
 **Code (Claude):** edit `index.html` on `main`, run `python3 tools/build.py debug`, test, bump `const GV` if the sim changed, commit, push. GitHub Pages deploys `main`. Log it.

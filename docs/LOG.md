@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · Old branches gathered up (no game change)
+
+- **Jarred:** "consolidate anything out of date on branches that isn't relevant."
+- **New branch `archive`:** the full history of 24 old branches that never merged, with a README saying what each was, its commit and how to bring it back. Never delete it.
+- **61 old branches can go:** those 24, and 37 that are fully in `main`. This session isn't allowed to delete branches, so Jarred has a script that does it.
+- **Staying:** `main`, `art/weapon-lab`, `claude/rooms`, `archive`, and the parked `horde`, `codex/threejs-rebuild` and `codex/last-light-multiplayer`.
+- **Pull requests 7, 9 and 15** close when their branches go. 15 is in the game; 7 and 9 were overtaken. 14 stays open.
+
+---
+
 ## 2026-12-30 · Claude · Delvers at 45, and the orange crack is back (GV 247, LIVE)
 
 - **Delver health 45**, was 40. Jarred: "that way only a direct hit from the Mortar gets them." The number alone didn't do it: a near miss left one on 2 to 10, and the tumble took the rest.
