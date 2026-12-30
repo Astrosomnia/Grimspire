@@ -5,12 +5,12 @@ What's live, what's next, what's waiting. Rewritten 30 Dec 2026. How we work is 
 **Keeping it honest:** when something ships, move it to Done in one line. When Jarred drops something, delete it. The old roadmap, with its full Done list, is in [`archive/ROADMAP-to-2026-12-30.md`](archive/ROADMAP-to-2026-12-30.md).
 
 ## Where we are
-- **Live:** 2.0 and most of what was planned as 2.1 to 2.5 (GV 247). A five-floor climb with the Rose, the Risen, Panes and the Glazier, rooms (the Armoury and the Bell Rope newest), the Collection, three strangers, omens, Rivals, the Mosaic, and the 30 Dec balance pass.
-- **On the test branch** (`claude/rooms`): nothing that isn't live.
+- **Live:** 2.0 and most of what was planned as 2.1 to 2.5 (GV 248). A five-floor climb with the Rose, the Risen, Panes and the Glazier, rooms (the Armoury and the Bell Rope newest), the Collection, three strangers, omens, Rivals, the Mosaic, and the 30 Dec balance pass.
+- **On the test branch** (`claude/rooms`): GV 250. The strangers' later meetings, sixteen in all. Waiting on Jarred's push.
 
 ## Now
-1. **The strangers' lines are placeholders,** and live. Jarred to rewrite them.
-2. **Play it by hand.** GV 240 to 247 has mostly been played by machines, and not on a real phone.
+1. **The strangers' lines are Claude's,** and Jarred's happy to keep them for now (30 Dec). ChatGPT had a go; he wasn't sure about where they ended up.
+2. **Play it by hand.** GV 240 to 248 has mostly been played by machines, and not on a real phone.
 
 ## Next
 - **More strangers,** from Jarred's drafts. Not all the same kind: some meet, some ask, some trade, and one is a fork in the road.
@@ -90,6 +90,7 @@ Find the fun here first, then rebuild: the rules, numbers and feel carry over, t
 ## Done
 One line each, newest first. Detail is in the log.
 
+- **30 Dec, GV 248:** every earned pane comes home: a 12-pane Rose, overflow and the last of the glass pay, the purse on chains, new prices.
 - **30 Dec, GV 247:** Delvers at 45, a tumble can't finish an unhurt one, the orange crack back for arrivals.
 - **30 Dec, GV 246:** the Armoury, the Bell Rope, the Collection, three strangers, maps mended.
 - **30 Dec, GV 240 to 243:** the balance pass. Kill credit, harder Relics, the Oath of the Bore, Close shave, Subvert once a floor, the Bellwarden's second half.
