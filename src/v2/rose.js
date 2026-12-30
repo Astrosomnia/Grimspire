@@ -11,6 +11,7 @@ const RW={n:12,solid:55,// damage in one turn that lights a plain pane (27 Dec, 
   long:560,// px ACROSS, not down (28 Dec, Jarred: a grenade dropped from a height isn't a long shot)
   own:['lance','rapture','moth','cherub','pod'],// these find their own way there, so they never count as one
   steep:3.73,// Straight down: falling this many times faster than it travels, about 15 degrees off plumb
+  hang:2.5,// Hang time: seconds in the air. (30 Dec, Jarred: "longer than, say 3.5s") A Mortar at full power tops out at 2.9 on level ground, so 3.5 could hardly happen; 2.5 needs near enough full power, aimed about 60 degrees or steeper
   high:200,highA:1,// Uphill: how far above you they were when the shot left, in px, and how steep: at least this many up for one across, so 45 degrees (30 Dec, Jarred: "way more uphill... nothing less than a 45º angle?")
   shave:90,// Close shave: how near another of your own they have to be when it lands, in px. A Mortar's blast still stings at 72, so this is about as near as you dare
   paid:3,// Paid back: how many of your turns you have to settle it (30 Dec, Jarred: "3 turns? Otherwise it might never hit")
@@ -22,11 +23,12 @@ const RC=['cyan','amber','cobalt','viridian','violet','magenta','ruby','opal','g
    have a really nice closed loop". Two still have nobody: Sent flying (violet) and Last one standing (gold). Orange had five of the sixteen, so four moved: Clear the pews to
    pale blue, Bring it down to blue, Shieldbreaker to green, Chain reaction to pink.
    Off the wall went the same day ("It's too random to get"), and so did Over the wall, which was half of all kills. Straight down (29 Dec) is roseSteep. Uphill (30 Dec) took over blue from Bring it down, which is a bonus now: only the Nave has chandeliers.
+   Hang time (30 Dec) is a third gold one, with nobody of its own yet, while Jarred decides whether it takes over from Last one standing.
    Close shave took over green from Shieldbreaker the same way: not every floor has a Pavise on it */
 const FEATS={drown:{n:'Baptised',p:1,c:0,max:3},two:{n:'Two at once',p:1,c:1},three:{n:'Three at once',p:2,c:1},many:{n:'Clear the pews',p:2,c:0},
   long:{n:'Long shot',p:1,c:2},steep:{n:'Straight down',p:1,c:3},bowl:{n:'Bowled over',p:1,c:4,max:2},fling:{n:'Sent flying',p:1,c:4},
   close:{n:'Up close',p:1,c:6,max:2},over:{n:'Overkill',p:1,c:5},paid:{n:'Paid back',p:2,c:6,max:2},last:{n:'Last one standing',p:1,c:8,max:3},
-  amen:{n:'Amen',p:1,c:8},high:{n:'Uphill',p:1,c:2,max:2},chandelier:{n:'Bring it down',p:1,c:7},shave:{n:'Close shave',p:1,c:3,max:2},shieldbreak:{n:'Shieldbreaker',p:1,c:7,max:2},censer:{n:'Chain reaction',p:1,c:5,max:3},
+  amen:{n:'Amen',p:1,c:8},aloft:{n:'Hang time',p:1,c:8},high:{n:'Uphill',p:1,c:2,max:2},chandelier:{n:'Bring it down',p:1,c:7},shave:{n:'Close shave',p:1,c:3,max:2},shieldbreak:{n:'Shieldbreaker',p:1,c:7,max:2},censer:{n:'Chain reaction',p:1,c:5,max:3},
   sin:{n:'Fratricide',p:-2,c:5,max:RW.sin}};
 const MIR=[
   {name:'Pillar of Fire',kind:'target',c:[255,176,70],desc:'Fire from heaven. Walk it left and right while it burns.'},
@@ -42,9 +44,10 @@ const RISE={hp:80,heal:40,R:120,end:1.5};
   ARS.push(w);WP.miracle=w}
 function roseFull(team){const R=S.rose&&S.rose[team];return!!R&&R.length>=roseNeed(team)}
 const roseOn=team=>!!(S.rose&&S.rose[team]&&!S.train&&!S.esc&&!(S.cfg&&S.cfg.gaunt&&GT&&team!==GT.me));
-function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;PLM=0;HBY='';V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.view=null;V2R.turn=null;V2R.pop=[];V2R.held=0;V2R.rite=null;if(V2R.pur)purReset();if(V2R.fe)V2R.fe.replaceChildren();FXL.length=0;FXM.length=0}
+function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;PLM=0;HNG=0;HBY='';V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.view=null;V2R.turn=null;V2R.pop=[];V2R.held=0;V2R.rite=null;if(V2R.pur)purReset();if(V2R.fe)V2R.fe.replaceChildren();FXL.length=0;FXM.length=0}
 function roseCarry(){}// (24 Dec, Jarred) no glass goes forward between floors: worth spending, not hoarding
 let HBY='';// what is doing the hurting when it isn't somebody's shot: 'fire', 'mine'
+let HNG=0;// set while a shell that was up a long time is going off
 let PLM=0;// set while a shell that came straight down is going off
 let AMK=0;// set while a consecrated shell is going off, so the damage it does knows where it came from
 const V2R={shards:[],feats:[],brk:[],pop:[],view:null,turn:null,held:0,flash:0,cv:null,ov:null,pulse:0};
@@ -72,6 +75,9 @@ function roseEvent(k,o={}){const a=S.active;if(!a||!S.rose||S.phase==='event'||(
 // who nobody could have shot straight at: stone in the way of their feet, their middle and their head. Taken as the shot leaves (finish), before it changes anything
 /* Straight down (29 Dec, Jarred, of Over the wall: "still too standard. It's basically what the aim of the game is"): the shell you fired yourself, landing within about
    15 degrees of plumb. Not what splits off it or rains after it, and not the two that turn themselves nose-down (Breacher, Guillotine) */
+/* Hang time (30 Dec, Jarred: "Killed an enemy with a shot that was in the air for longer than, say 3.5s"). The shell you fired yourself, so not what splits off it, not a grenade
+   sitting out its fuse, and not a Breacher, which spends its time in stone */
+const roseHang=p=>!!(p.shot&&p.w.kind==='shell'&&!p.w.bore&&p.age>=RW.hang);
 const roseSteep=p=>!!(p.shot&&p.w.kind==='shell'&&!p.w.bore&&!p.gl&&!p.gd&&p.vy>Math.abs(p.vx)*RW.steep);
 /* Uphill (30 Dec, Jarred: "all feats should be achievable on all levels") took over from Bring it down as the Steeplejack's: only the Nave has chandeliers. Who's above you is
    settled as the shot leaves, so blowing somebody into the air doesn't make it one */
@@ -82,6 +88,7 @@ function roseHurt(t,d,raw){if(d>0)t.hurtN=S.turnN;voiceHurt(t,d);const a=S.activ
   if(hit>=10&&roseFar(a,t)&&!F.mir)roseFeat('long',t.x,t.y-14);
   if(AMK&&hit>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}
 F.sx=t.x;F.sy=t.y-14;
+  if(t.hp===0&&HNG&&!F.mir)roseFeat('aloft',t.x,t.y-14);
   if(t.hp===0&&PLM&&!F.mir)roseFeat('steep',t.x,t.y-14);
   if(t.hp===0&&raw-d>=RW.over&&!F.mir)roseFeat('over',t.x,t.y-14)}
 /* (28 Dec, Jarred: 8 glass from one Mortar was "exciting, but probably a little generous") a turn that kills is paid for the kills instead. (29 Dec) Paid once everything's
@@ -359,7 +366,10 @@ function mirAim(col){const T=S.target,k=S.team,c=MIR[k].c,x=T.x,s=1/scale;let y=
   if(k===2){ctx.globalAlpha=.45;const R=MAW.R*.7,n=44;for(let i=0;i<n;i++)if(i%2)pxArc(x,y,R,R,i/n*6.283+time*.2,(i+.8)/n*6.283+time*.2,z,C);ctx.globalAlpha=1}
   pxArc(x,y,12,12,0,6.283,z,C);for(const[u,v]of[[-1,0],[1,0],[0,-1],[0,1]])pxLine(x+u*8,y+v*8,x+u*17,y+v*17,z,C);ctx.restore()}
 /* the ring that closes on the shell as it reaches the top of its arc */
-function amenDraw(){for(const p of projs){if(p.am===0&&!isCPU()){const u=Math.abs(p.vy)/G,inW=amenIn(p)===0&&p.age>.08,r=5.5+Math.min(46,u*62),a=u>.75?0:Math.min(.95,(1-u/.75)*1.1);if(a<=0)continue;
+function amenDraw(){for(const p of projs){
+    // it's been up long enough: one gold glint, so you know before it lands
+    if(roseHang(p)&&S.active&&roseOn(S.active.team)){if(!p.hgS){p.hgS=1;sfx('clink')}const u=(p.age-RW.hang)/.45;if(u<1){const r=5+20*u,C=`rgba(255,233,168,${(1-u).toFixed(2)})`;for(let i=0;i<4;i++){const q=i*1.571;pxLine(p.x+Math.cos(q)*r*.4,p.y+Math.sin(q)*r*.4,p.x+Math.cos(q)*r,p.y+Math.sin(q)*r,u<.4?2:1,C)}}}
+if(p.am===0&&!isCPU()){const u=Math.abs(p.vy)/G,inW=amenIn(p)===0&&p.age>.08,r=5.5+Math.min(46,u*62),a=u>.75?0:Math.min(.95,(1-u/.75)*1.1);if(a<=0)continue;
       ctx.globalAlpha=inW?1:a*.85;pxArc(p.x,p.y,r,r,0,6.283,inW?2:1,inW?'#fff3cf':'#e2b04a');ctx.globalAlpha=1;
       if(!coarse&&amenLearnt()<3){const k=keyName(KEYS.fire&&KEYS.fire[0]||'Space'),s=1/scale;ctx.font=`600 ${12*s}px "Chakra Petch",monospace`;const w=ctx.measureText(k).width+12*s,y=p.y+(r+18*s);ctx.fillStyle='#07090f';ctx.fillRect(p.x-w/2-1.5*s,y-13*s,w+3*s,20*s);ctx.fillStyle=inW?'#ffe9a8':'#c9cedb';ctx.fillRect(p.x-w/2,y-11.5*s,w,17*s);ctx.fillStyle='#10131b';ctx.textAlign='center';ctx.fillText(k,p.x,y+1.5*s)}}
     if(p.bl){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.85;ctx.drawImage(roseGlowSprite('255,205,110'),p.x-17,p.y-17,34,34);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';pxArc(p.x,p.y-9,6.5,2.1,0,6.283,1,'#ffe9a8')}}
@@ -386,7 +396,7 @@ let MAWC=null;function mawDraw(x,y,a){const Z=1.5,N=150,c=MAWC||(MAWC=mk(N,N)),g
 /* ---- the list in the pause menu ---- written from FEATS and RW, so the numbers can't go stale */
 const FEATHOW={drown:'One of them drowns',two:'Your second kill of the turn',three:'Your third kill of the turn',many:'Your fourth kill of the turn',long:'Hit somebody from most of a screen across',steep:'Kill with a shell that comes straight down on them',
   bowl:'Throw one of them into another who\u2019s still standing',fling:'Throw one of them a long way',close:'Kill with a melee weapon',over:`Kill somebody with ${RW.over} damage to spare`,paid:'Kill whoever recently killed one of yours',last:'Kill somebody with the only trooper you have left',
-  amen:'Press fire again at the top of the shell\u2019s arc, then hit',high:'Kill somebody well above you',chandelier:'Drop a chandelier on somebody',shave:'Kill one of them close to another of yours, without hurting your own',shieldbreak:'Break a Pavise\u2019s door',censer:'Something else\u2019s blast catches one of them: a brazier, a Thurifer, a Wrath crate',sin:'Kill one of your own'};
+  amen:'Press fire again at the top of the shell\u2019s arc, then hit',aloft:`Kill with a shell that\u2019s been in the air ${RW.hang} seconds`,high:'Kill somebody well above you',chandelier:'Drop a chandelier on somebody',shave:'Kill one of them close to another of yours, without hurting your own',shieldbreak:'Break a Pavise\u2019s door',censer:'Something else\u2019s blast catches one of them: a brazier, a Thurifer, a Wrath crate',sin:'Kill one of your own'};
 // by colour (30 Dec, Jarred: "ordered oddly. I'd group by colour?"), whites first and the one that costs you last. In a colour, the everyday one before the rare one
 const FEATLIST=()=>{const C=['opal','ruby','amber','gold','viridian','cyan','cobalt','violet','magenta'],at=k=>FEATS[k].p<0?99:C.indexOf(RC[FEATS[k].c]),own=k=>{const p=Object.values(PANES).find(p=>p.feat===k);return p?p.deed:0};return Object.keys(FEATHOW).filter(k=>FEATS[k]).sort((a,b)=>at(a)-at(b)||own(b)-own(a))};
 function glassList(){const row=(col,n,how,p,max)=>{const l=document.createElement('li'),i=document.createElement('i'),d=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small'),e=document.createElement('em');

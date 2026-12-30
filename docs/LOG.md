@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · TEST BRANCH `claude/window`: a new Feat, Hang time (GV 252)
+
+Jarred: "Another Feat option: Hang Time. Killed an enemy with a shot that was in the air for longer than, say 3.5s."
+
+- **Hang time** (`FEATS.aloft`, `roseHang`, `RW.hang`): kill with the shell you fired yourself, 2.5 seconds or more after it left. Gold, one pane. Not grenades (they'd get it for sitting out the fuse), not what splits off a shell, not the Breacher.
+- **Why 2.5 and not 3.5:** a Mortar at full power tops out at 2.9 seconds on level ground. 2.5 is near enough full power, aimed about 60 degrees or steeper. On 57 machine-played floors, 9 Mortar shots stayed up that long and 2 killed; both were also Straight down.
+- **The tell:** a small gold glint and a clink as it passes 2.5 seconds.
+- **The Doctrine called Hang Time is now Long Way Down**, so there aren't two. Same rule.
+- **Ask (Jarred):** gold has three now and the rest have two. Claude suggests it takes over from Last one standing, which can't happen on most floors.
+
 ## 2026-12-30 · Claude · TEST BRANCH `claude/window`: one window for the climb, and the Votive (GV 251)
 
 **The window map.** Jarred: "I don't like how we have two windows to the side to explain what's in the middle. It's poor use of space ... I see a branching path going up a central glass pane. At the end of each battle you choose one route or the other. At that moment, the options collapse in and form the central "true" journey, which crystallises into glass ... The "rooms" in between should be present on the path itself as well."
