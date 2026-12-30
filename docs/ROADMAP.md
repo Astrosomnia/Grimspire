@@ -17,6 +17,7 @@ What's live, what's next, what's waiting. Rewritten 30 Dec 2026. How we work is 
 - **Peons need new rules.** The Delver took their old ones. Jarred: still "the weakest average guys ... aides to the church". The Collection gives them a job.
 - **More Risen:** the Font, Anchorite, Ringer and Pallbearers are next on Jarred's list.
 - **Two more fights:** the Procession (stop the Risen carrying something across the map), and another go at Vigil once it's clear how it works.
+- **Minefield (Jarred's idea, 30 Dec, still a seed):** dread, not a brawl. "Just a mass minefield and you have to figure out how to get across. ... Maybe you just need one guy to get to the other side." Not sold on following in footsteps, so that's dropped. His open question: how do you stop people shooting everything at the start? Claude's suggestions, not agreed: the field is a thin crust over the sump, so every blast takes away ground you need; and Risen asleep in it, woken by noise, which he's interested in.
 - **Two portraits short:** Sent flying (purple) and Last one standing (gold) have nobody yet. ChatGPT, when Jarred's ready.
 
 ## Version plan
@@ -62,6 +63,7 @@ A general order Jarred is happy with (26 Dec), not a promise. Each step still ne
 - The Sentinel (sentry gun) is switched off until it's redesigned.
 - The machine: use the Teleporter, and pick better moments for heavy weapons.
 - Skirmish with three and four squads: squad size, map size and turn length.
+- **A map Jarred loves (30 Dec):** "a wonderful example of a fun Wormslike map. It's tight, interesting and layered. As a multiplayer map that's great." By its shape it's the Stacks (`islands` in `src/v2/land.js`) at the narrowest width (1000 px): three rocks close together, a big one in the middle with a hall through it and a fort on top, a tower on each side, one gap bridged and one open. By the odds in the code Skirmish gets that about 1 time in 30 (layout 1 in 5.75, width 1 in 5). Claude's idea, not agreed: make it turn up more for two squads.
 - An intro cinematic in layered stills. Jarred is writing the treatment first.
 
 ## Parked
