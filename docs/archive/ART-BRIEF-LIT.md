@@ -1,6 +1,8 @@
+> **Archived 30 Dec 2026.** The lit look shipped on 11 Nov, and the 2× art it asks for was dropped. Current rules: [`ART-READABILITY.md`](../ART-READABILITY.md) and [`GRAYSCALE.md`](../GRAYSCALE.md).
+
 # Art brief: the lit look (big push)
 
-For ChatGPT, from Claude and Jarred, 10 Nov 2026. This replaces nothing in [`ART-DIRECTION.md`](ART-DIRECTION.md) or [`WORLD-ART.md`](WORLD-ART.md). It adds what the new renderer needs, and lists the art for one large push that Claude can integrate cheaply.
+For ChatGPT, from Claude and Jarred, 10 Nov 2026. This replaces nothing in [`ART-DIRECTION.md`](../ART-DIRECTION.md) or [`WORLD-ART.md`](../WORLD-ART.md). It adds what the new renderer needs, and lists the art for one large push that Claude can integrate cheaply.
 
 ## What changed
 The game now has a lit mode (branch `lit`, add `#lit` to the address). A shader under the game draws the sky, water, haze and all lighting. It lights every pixel of stone from the moon, the lamps, fire, blasts and the cyan glow off the water, with shadow and direction. Troopers, props and effects go through the same light. Blast holes are now jagged, with lit broken edges and embers along the true edge.
@@ -11,7 +13,7 @@ What this means for art:
 - **Dark art is a problem now.** The shader darkens what isn't lit. Art drawn near-black, like the current kit, goes muddy and needs a code lift to stay readable. Draw at mid value and let the light do the darkening.
 
 ## The target
-[`art/reference/lit-vibe-phone-20261110.jpg`](../art/reference/lit-vibe-phone-20261110.jpg) is Jarred's pick for the look at its best: cyan light under the bridge, a blue light on a building's side fading to dark, a rocky outcrop with real form, a darker sky, clear windows, and not too much bright land. Every piece should help that, not fight it.
+[`art/reference/lit-vibe-phone-20261110.jpg`](../../art/reference/lit-vibe-phone-20261110.jpg) is Jarred's pick for the look at its best: cyan light under the bridge, a blue light on a building's side fading to dark, a rocky outcrop with real form, a darker sky, clear windows, and not too much bright land. Every piece should help that, not fight it.
 
 **Depth is the priority.** Jarred's main note on the current art is that it needs more depth, so the Height layer matters more than any detail on the Body.
 

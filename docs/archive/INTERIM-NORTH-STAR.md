@@ -1,6 +1,8 @@
+> **Archived 30 Dec 2026.** Its work plan was for Phase 3, which is finished. The look has since moved to [`GRAYSCALE.md`](../GRAYSCALE.md).
+
 # Interim world-art North Star — 2 November 2026
 
-![Approved visual direction](../art/reference/phase3-interim-north-star-20261102.png)
+![Approved visual direction](../../art/reference/phase3-interim-north-star-20261102.png)
 
 Jarred's response to this concept sheet: “Background is incredible. Water is dope. That's a wonderful, achievable interim North Star imo.” He asked for it to be added to the art folder and for an update for Claude. This approves the visual direction, including the environment and water; it does not approve unmade production sprites or authorise a game release.
 

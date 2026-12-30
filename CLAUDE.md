@@ -9,13 +9,13 @@ Read [`AGENTS.md`](AGENTS.md), [`docs/HANDOVER.md`](docs/HANDOVER.md) and the to
 4. Open with a short state of play: what's on `main`, new `LOG.md` entries since last time (including Forge saves and releases), pending sheet edits, Go reports, and the one or two things worth doing. Don't pull reports or build until Jarred says so.
 
 ## Shipping code
-- Edit `index.html`, then `python3 tools/build.py debug`. Commit and push to `main` when Jarred says "push" (standing approval for visual quick wins toward the north star still applies, tested first). `git fetch` first: a chat can disconnect mid-push.
+- Edit `index.html` (code since 2.0: edit `src/v2/`, then `python3 tools/v2.py`), then `python3 tools/build.py debug`. Commit and push to `main` when Jarred says "push" (standing approval for visual quick wins toward the north star still applies, tested first). `git fetch` first: a chat can disconnect mid-push.
 - Test locally with the debug build (`debug/index.html` has the TEST panel). For Jarred to try something before it's on `main`, push a branch and share a test link, or publish a private test artifact.
 - Bump `const GV` on any sim change, including changes to grip or muzzle points that ship from the Forge.
 - The heavy blocks live beside the page in `assets/game/` (`art.js`, `statues.js`, `sprites.js`). `tools/build.py debug` rewrites their tags, so run it after touching any of them. `tools/build.py single out.html` gives the whole game in one file, which the older tests that open `/home/claude/work/grimspire.html` need. `tools/gamefiles.py` and the Forge's `model.mjs` must split a page identically: change both.
 - Never touch the `LAB_PAYLOAD` block (`assets/game/art.js`) by hand; it's the Forge's. `tools/build.py debug` squashes any PNGs left in it (`tools/squash.py`). If a code change needs the art runtime changed, change it between the `GRIMSPIRE_ART_RUNTIME` markers and run `tools/test/art/`.
 - Before pushing a Forge app change to `art/weapon-lab`, run `node --test art/lab/hosted/test.mjs`. Every push there redeploys the Forge.
-- Log every change in `docs/LOG.md`, move finished items into `docs/ROADMAP.md` Done, and keep the Balance Sheet in sync with number changes.
+- Log every change in `docs/LOG.md`, move finished items into `docs/ROADMAP.md` Done as one line, and keep the Balance Sheet in sync with number changes.
 
 ## Tests (`tools/test/`, see its README)
 - Sim changes: `dsim.py`, `dsim2.py`, `dsimart.py` (two runs must be identical), plus a GV bump. Visual changes: `det.py` (map hashes must match).
@@ -37,4 +37,4 @@ Jarred locks lots in the **Building lab** artifact (https://claude.ai/artifact/C
 The **Building parts** artifact (https://claude.ai/artifact/FLfkRp2H2bEEsvzs3a11rK, page `experiments/building-parts.html`) shows every BK part by category: drawn parts (latest Forge version, from `art/experiments/bay-kit/`) and briefed parts awaiting art (`catalogue.json`, from `tools/bk_catalogue.py`, which `bk_import.py` runs). Jarred flags variants (Keep / Fix / Redo / Cut) and comments; each variant is a document `notes/<code><letter>` (`notes/BK120` for a part with no art) with `flag` and `log` [{by, t, at}]. At the start of a session, and on "check parts", `db_list` `notes`: report new flags and comments, turn Fix/Redo into asks for ChatGPT in `docs/LOG.md`, and reply in the item's `log` with `by:'claude'` (write the whole document back). After every import, republish the library with the new images, `parts.json` and `catalogue.json`.
 
 ## Retired (1 Nov 2026)
-Claude's artifact Forge, the Grimspire / Grimspire Test artifacts as build sources, the `forge-pipeline` tools, Forge hot-load and the artifact-only Proving ground (still to port; see the roadmap).
+Claude's artifact Forge, the Grimspire / Grimspire Test artifacts as build sources, the `forge-pipeline` tools, Forge hot-load and the artifact-only Proving ground (Training Grounds took its place).

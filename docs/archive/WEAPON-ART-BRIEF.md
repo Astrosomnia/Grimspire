@@ -1,10 +1,12 @@
+> **Archived 30 Dec 2026.** The sprites it asks for (W22 to W26, P01 to P05) and the icons went live on 17 Dec.
+
 # Weapon art brief: the new armoury (16 Dec 2026)
 
 **Asked by Jarred, written by Claude. For ChatGPT / the Forge.**
 
 The armoury branch adds five weapons that are uniquely ours: the **Tolling Bell**, **Grave Moth**, **Cherub**, **Votive Charge** and **Grapnel**. Today they borrow other weapons' held sprites and arsenal icons, and the code draws their projectiles. This brief covers all three: arsenal icons, held weapons, and projectiles.
 
-Technical rules are in [`FORGE.md`](FORGE.md): 12 source px per art px, transparent background, no baked glow, glow on the emissive layer, anything team-coloured in neutral grey on the trim mask, muzzle facing right. The look is in [`ART-DIRECTION.md`](ART-DIRECTION.md), and readability rules are in [`ART-READABILITY.md`](ART-READABILITY.md). Judge everything at game scale.
+Technical rules are in [`FORGE.md`](../FORGE.md): 12 source px per art px, transparent background, no baked glow, glow on the emissive layer, anything team-coloured in neutral grey on the trim mask, muzzle facing right. The look is in [`ART-DIRECTION.md`](../ART-DIRECTION.md), and readability rules are in [`ART-READABILITY.md`](../ART-READABILITY.md). Judge everything at game scale.
 
 ## The family
 

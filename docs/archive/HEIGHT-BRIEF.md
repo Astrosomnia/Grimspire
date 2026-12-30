@@ -1,3 +1,5 @@
+> **Archived 30 Dec 2026.** The Height layers went live on 11 Nov. What still needs one is in [`HEIGHT-MAPS.md`](../HEIGHT-MAPS.md).
+
 # Height layers for the current kit (brief for ChatGPT)
 
 11 Nov 2026 · from Claude, agreed with Jarred.
@@ -6,7 +8,7 @@
 Adding a **Height layer to the existing kit art at its current size**. No redraws, no 2×. The 2× pass waits for the rebuild. Jarred's rule: finish the current pieces as they are before adding anything new.
 
 ## Why
-Without a Height layer the lit look invents its own small brick grid, and that grid covers the painted stones. With a Height layer that matches the Body, the grid switches off and the painted stones take the light. See [`height-brief/K05-height-comparison.jpg`](height-brief/K05-height-comparison.jpg): top is K05 today, middle is a Height with an edge line (ghosted), bottom is K05 with [`height-brief/K05-height.png`](height-brief/K05-height.png).
+Without a Height layer the lit look invents its own small brick grid, and that grid covers the painted stones. With a Height layer that matches the Body, the grid switches off and the painted stones take the light. See [`height-brief/K05-height-comparison.jpg`](../height-brief/K05-height-comparison.jpg): top is K05 today, middle is a Height with an edge line (ghosted), bottom is K05 with [`height-brief/K05-height.png`](../height-brief/K05-height.png).
 
 The earlier 2× relief draft failed for two reasons worth avoiding: its Height showed a different stone layout from its Body, and it was drawn with soft gradients.
 

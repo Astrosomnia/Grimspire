@@ -1,6 +1,6 @@
 # Grimspire 2.0: the Glass
 
-*22 Dec 2026. Jarred's brief to Claude ("The Visionary"): tear it down and build it back better; nothing is off the table; it should look and feel different, for all the best reasons. On `main` since 24 Dec (GV 205).*
+*22 Dec 2026. Jarred's brief to Claude ("The Visionary"): tear it down and build it back better; nothing is off the table; it should look and feel different, for all the best reasons. On `main` since 24 Dec (GV 205). The rules and numbers below are kept up to date; the read at the top is how things stood on 22 Dec.*
 
 ## The read
 
@@ -84,6 +84,21 @@ A rendered frame costs about a second here (software GL), and several people sha
 | `colossus` | The statue battlefields and the big stone pieces |
 | `land` | The plans for the three rock maps |
 | `curse` | Cursed crates: the catalogue (`CU`), every number (`CUW`), the sigil and its cards. `#curse` curses every crate and lists them all in the pause menu; `#curse=<id>` picks one (never online) |
+| `citadel` | The Spire on the title |
+| `flow` | The walk into a climb: squads, traits, unlocks, the screens between floors |
+| `vows` | The Oaths of the Glass and the Gunner (the other nine are in `GT_OATHS`) |
+| `glazier`, `window`, `tale` | The Glazier's bench, the Great Window, and the lines when you first meet him |
+| `panes` | The fourteen Panes and White Panes |
+| `rooms`, `roomart` | Blood Altar, Clone Vat, Confessional, and the lit pixel art for rooms and doors |
+| `way` | The way up: one window you touch |
+| `omens` | Curses a road can carry for a whole floor |
+| `rivals` | Floors against another squad |
+| `mosaic`, `prior`, `trades` | The Mosaic and Tessera; the Prior's walls; the Delver, Penitent and Chorister |
+| `arms`, `grip`, `wheel` | Weapons in hand, where shots leave the barrel, the touch weapon wheel |
+| `fx`, `volt` | Pixel effects; lightning |
+| `ground`, `dress` | The stone, set dressing, the wind dial and the pointer |
+| `lite` | The painted sky for phones and weak machines |
+| `voice` | What the squad says |
 
 ### Shared palette (`V2.C`)
 Ink `#07090f`, iron `#1b202b`, iron light `#3a4252`, bone `#e6e4de`, ash `#9aa0ab`, gold leaf `#e2b04a`; glass: ruby `#e0274f`, magenta `#ff2e88`, cobalt `#2f5bff`, cyan `#3ff3ff`, amber `#ffb21e`, viridian `#21c78a`, violet `#8b5cff`, opal `#e8f4ff`.
@@ -180,7 +195,7 @@ Test: `python3 tools/test/risen.py`.
 ## The run (`src/v2/run.js`)
 
 - **Before the climb (`src/v2/flow.js`):** choose a squad, take an Oath, go. Escape or Back steps out. Each squad has one trait in the Ascent only (`TRAITS`); three are locked behind a feat (`FACLOCK`).
-- **Relics:** a fifth reward, three a run at most. Three are known from the start; sixteen in all. **Deeds** put the rest in the pool for good, and the Reliquary on the title shows what each one takes. Numbers in `RELW`.
+- **Relics:** a fifth reward, three a run at most. Three are known from the start; seventeen in all. **Deeds** put the rest in the pool for good, and the Reliquary on the title shows what each one takes. Numbers in `RELW`.
 - **A brilliant turn pays:** the first turn on each floor that lights five panes drops a Forge crate beside you (this is Feats paying Forge).
 - **Kneeling** brings a trooper back on 35, not 20 (roadmap item 7).
 

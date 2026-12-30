@@ -1,5 +1,7 @@
 # World art and props
 
+> **Colour has moved on (24 Dec).** The world is grey now and colour is an event: see [`GRAYSCALE.md`](GRAYSCALE.md). Scale, depth bands, layers, placement and the checklist here still apply.
+
 How Grimspire's world is built: the north star, the rules every piece follows, and the process from idea to live. For Jarred, ChatGPT and Claude. The faction and character look is in [`ART-DIRECTION.md`](ART-DIRECTION.md); the Forge's technical rules are in [`FORGE.md`](FORGE.md).
 
 ## North star
@@ -12,7 +14,7 @@ Three tests every piece must pass:
 
 ## Approved interim target — 2 November 2026
 
-Jarred chose the [Phase 3 concept sheet](../art/reference/phase3-interim-north-star-20261102.png) as an achievable interim North Star, explicitly including its cathedral background and black water/neon reflections. Keep the original north star as the broader mood anchor. The [implementation handoff](INTERIM-NORTH-STAR.md) separates native art from Claude’s rendering work and proposes one staged map first. Draw **both** normal (~100 art px) and colossal (~200 art px) fallen heads at scale 1, retaining the studies’ design identity. This approves direction, not production sprites or a live release.
+Jarred chose the [Phase 3 concept sheet](../art/reference/phase3-interim-north-star-20261102.png) as an achievable interim North Star, explicitly including its cathedral background and black water/neon reflections. Keep the original north star as the broader mood anchor. The [implementation handoff](archive/INTERIM-NORTH-STAR.md) separates native art from Claude’s rendering work and proposes one staged map first. Draw **both** normal (~100 art px) and colossal (~200 art px) fallen heads at scale 1, retaining the studies’ design identity. This approves direction, not production sprites or a live release.
 
 ## What the references show
 Two images set the look: `art/reference/north-star.jpg` (the world) and `og.jpg` (the mood and the trooper). Concretely:
@@ -167,7 +169,7 @@ Blasts should break the world the way the art is drawn: in pixels and chunks, no
 - **Fresh damage reads.** Scorched, dithered rims; embers glowing in the cut for a few seconds; the guts layer showing inside.
 - **Collapse.** Pieces with nothing holding them up break off and fall as rigid chunks.
 
-**In the Godot rebuild:** a pixel-material simulation in the spirit of Noita: every pixel knows what it is (stone, rubble, iron, water, fire), stone breaks into rigid chunks with real physics, rubble pours, water flows into craters, fire spreads by material, and normal-mapped tiles let fresh cracks catch the light. That's the 2D equivalent of voxel destruction and suits a side-on artillery game better than true 3D voxels.
+**In the engine rebuild:** a pixel-material simulation in the spirit of Noita: every pixel knows what it is (stone, rubble, iron, water, fire), stone breaks into rigid chunks with real physics, rubble pours, water flows into craters, fire spreads by material, and normal-mapped tiles let fresh cracks catch the light. That's the 2D equivalent of voxel destruction and suits a side-on artillery game better than true 3D voxels.
 
 ## Process: idea to live
 1. **Pick from the backlog** (below), or add to it. Name the band, size tier and placement first.

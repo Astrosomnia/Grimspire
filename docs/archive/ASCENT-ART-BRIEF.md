@@ -1,6 +1,8 @@
+> **Archived 30 Dec 2026.** The art was delivered on 21 Dec. The Risen have since replaced the red Effigies in the Ascent: see [`GRIMSPIRE-2.md`](../GRIMSPIRE-2.md).
+
 # Ascent art brief: Effigy roles and reward cards (21 Dec 2026)
 
-For ChatGPT, from Jarred and Claude. Two jobs, Effigies first. References are in [`img/ascent-brief/`](img/ascent-brief/).
+For ChatGPT, from Jarred and Claude. Two jobs, Effigies first. References are in [`img/ascent-brief/`](../img/ascent-brief).
 
 Out of scope for now: world art, sky, the Bellwarden repaint and new Effigy types. Those come later.
 
@@ -12,8 +14,8 @@ Out of scope for now: world art, sky, the Bellwarden repaint and new Effigy type
 
 All three Effigies are the same figure. The game draws an ordinary trooper, fills its silhouette red at low opacity, outlines it and runs scanlines over it. A Peon, an Acolyte and the Prior differ only by the name on the tag, and the Ascent's briefs say things like "take out the gunner".
 
-- [`effigies-now-zoom1.png`](img/ascent-brief/effigies-now-zoom1.png): a trooper, then Peon, Acolyte and Prior at normal zoom. They're indistinguishable.
-- [`effigies-now-close.png`](img/ascent-brief/effigies-now-close.png): zoomed in. Still the same shape.
+- [`effigies-now-zoom1.png`](../img/ascent-brief/effigies-now-zoom1.png): a trooper, then Peon, Acolyte and Prior at normal zoom. They're indistinguishable.
+- [`effigies-now-close.png`](../img/ascent-brief/effigies-now-close.png): zoomed in. Still the same shape.
 
 **The key constraint: the silhouette does the work for now.** The hologram fill erases interior detail, so each role must read from its outline alone, at 1× and on a phone.
 
@@ -21,7 +23,7 @@ All three Effigies are the same figure. The game draws an ordinary trooper, fill
 
 ### The three roles
 
-See [`effigy-scale-guide.png`](img/ascent-brief/effigy-scale-guide.png) for rough shapes and scale. It isn't a style reference.
+See [`effigy-scale-guide.png`](../img/ascent-brief/effigy-scale-guide.png) for rough shapes and scale. It isn't a style reference.
 
 | Role | Size | Silhouette | What it does in play |
 |---|---|---|---|
@@ -33,7 +35,7 @@ Make the difference big. A player glancing across the map should spot the gunner
 
 ### How to deliver
 
-Use the same rig as the [trooper parts brief](TROOPER-PARTS-BRIEF.md): separate, **unposed** parts, plus a JSON of pivots, in the 41×58 art-pixel cell with origin (20,54). All the rules there apply: drawn straight, rounded overlapping joints, thick simple shapes, no painted light. The game poses and rotates the parts.
+Use the same rig as the [trooper parts brief](../TROOPER-PARTS-BRIEF.md): separate, **unposed** parts, plus a JSON of pivots, in the 41×58 art-pixel cell with origin (20,54). All the rules there apply: drawn straight, rounded overlapping joints, thick simple shapes, no painted light. The game poses and rotates the parts.
 
 - **Peon:** draw the hunch into the torso part (the torso barely rotates, so a forward lean baked in is fine). Make the arms long, and draw the claws as a hand part: three thick hooked talons, not fine lines.
 - **Acolyte:** no weapon art needed. The game holds the Effigy's real gun. A heavier forearm and pauldron help sell "gunner".
@@ -50,18 +52,18 @@ Use the same rig as the [trooper parts brief](TROOPER-PARTS-BRIEF.md): separate,
 
 ### The problem
 
-See [`cards-now.png`](img/ascent-brief/cards-now.png). Cards are flat dark boxes, and both type and rarity are shown by colour. The colours collide: Relic is exactly Epic purple, Rare sits next to Neon Choir cyan, and Legendary sits next to the Mod orange. Rarity is a 9 px word in the corner.
+See [`cards-now.png`](../img/ascent-brief/cards-now.png). Cards are flat dark boxes, and both type and rarity are shown by colour. The colours collide: Relic is exactly Epic purple, Rare sits next to Neon Choir cyan, and Legendary sits next to the Mod orange. Rarity is a 9 px word in the corner.
 
 ### The direction
 
 **Type by shape, rarity by colour.** Each card is a small **reliquary plaque**: dark iron, with one narrow stained-glass lancet window down the left edge. The window carries the rarity colour. Everything else stays iron and bone.
 
-- **Frame shape shows rarity** (see [`card-frames-wireframe.png`](img/ascent-brief/card-frames-wireframe.png), a rough guide):
+- **Frame shape shows rarity** (see [`card-frames-wireframe.png`](../img/ascent-brief/card-frames-wireframe.png), a rough guide):
   - **Common:** a plain iron border.
   - **Rare:** notched (chamfered) corners.
   - **Epic:** a double border.
   - **Legendary:** a double border with corner studs. The game adds a slow foil sweep in code, so don't paint it in.
-- **Type badge by shape** (see [`type-badges-wireframe.png`](img/ascent-brief/type-badges-wireframe.png)):
+- **Type badge by shape** (see [`type-badges-wireframe.png`](../img/ascent-brief/type-badges-wireframe.png)):
   - **Mod:** hex.
   - **Doctrine:** lozenge.
   - **Oath:** shield.
@@ -69,7 +71,7 @@ See [`cards-now.png`](img/ascent-brief/cards-now.png). Cards are flat dark boxes
   - **Arms:** crossed blades.
 
   The badges are iron and bone only, with no colour. They should be readable at 12×12 art px.
-- **Lancet window:** take the shape and tracery from the K08 cathedral windows, the game's north-star art. See [`k08-windows.png`](img/ascent-brief/k08-windows.png): the pointed arch with two lights, plus the rose window as a possible Legendary detail. Draw the **lead lines** in dark iron and the **glass as a greyscale mask**, so the game can tint it per rarity:
+- **Lancet window:** take the shape and tracery from the K08 cathedral windows, the game's north-star art. See [`k08-windows.png`](../img/ascent-brief/k08-windows.png): the pointed arch with two lights, plus the rose window as a possible Legendary detail. Draw the **lead lines** in dark iron and the **glass as a greyscale mask**, so the game can tint it per rarity:
   - Common: bone `#d8d0bc`.
   - Rare: lapis `#5b8cff` (moved off cyan).
   - Epic: violet `#b06cff`.
