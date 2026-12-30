@@ -6,10 +6,10 @@ What's live, what's next, what's waiting. Rewritten 30 Dec 2026. How we work is 
 
 ## Where we are
 - **Live:** 2.0 and most of what was planned as 2.1 to 2.5 (GV 248). A five-floor climb with the Rose, the Risen, Panes and the Glazier, rooms (the Armoury and the Bell Rope newest), the Collection, three strangers, omens, Rivals, the Mosaic, and the 30 Dec balance pass.
-- **On the test branch** (`claude/rooms`): nothing that isn't live.
+- **On the test branch** (`claude/rooms`): GV 250. The strangers' later meetings, sixteen in all. Waiting on Jarred's push.
 
 ## Now
-1. **The strangers' lines are placeholders,** and live. Jarred to rewrite them.
+1. **The strangers' lines are Claude's,** and Jarred's happy to keep them for now (30 Dec). ChatGPT had a go; he wasn't sure about where they ended up.
 2. **Play it by hand.** GV 240 to 248 has mostly been played by machines, and not on a real phone.
 
 ## Next

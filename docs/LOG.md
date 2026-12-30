@@ -6,6 +6,22 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · The strangers have stories (branch claude/rooms, GV 250, NOT live)
+
+Jarred: "happy to keep yours for now. If you have second or third encounters, feel free to extrapolate them. The reference I gave was Elden Ring; like weird slightly unnerving oddballs who live in this religio-fantasy world and have strange little interactions."
+
+- **Each has a story, a meeting a climb** (`ODD.*.beats`, `rec.odd[k].b`). Do them wrong and the next meeting is about that; the one after picks up where you were.
+- **The Priest (6):** he only talks; kneel, candle or plate; he's kept you a seat; somebody never got up; the service, which is the first fork (stay and lose 20 health each for a Relic, or slip out with 15 glass); after.
+- **The Maskmaker (5):** hold still; yours is ready; he's never done his own, and asks what's there (tell him and masks are free from then on, or say something kind for 8 glass); he can't find it on the wall; you've changed.
+- **The Borrower (5):** glass; whose was it; a hand (40 health, and it comes back as 80, possibly on somebody else); a Wrath weapon that isn't his, and two Delvers who want it back; anything you're not using.
+- **Something to ask them:** one question a meeting from the second on. It costs nothing. Ask the Borrower about the gun and the card tells you what it'll cost.
+- **They know names:** the last one you lost, and whoever sat down in the pew.
+- People you'd already met pick up at their second meeting. The test panel lists all sixteen.
+- **Every line is Claude's draft.** Numbers are first guesses (`ODDW`).
+- **Tests:** `tools/test/strangers.py` (new). rooms, ascent, purse, panes, floors, v2det, risen, dec30c, netplay, dsim, trades pass. Not checked by hand or on a real phone.
+
+---
+
 ## 2026-12-30 · Claude · LIVE: every earned pane comes home (GV 248)
 
 Jarred's proposal: "Every earned pane comes home. The decision to break glass during combat is purely tactical." Replaces "you have to shatter" (26 Dec) and the final-shot rule (27 Dec). Jarred: "Yeah, glass let's go."
