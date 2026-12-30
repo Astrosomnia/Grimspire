@@ -163,7 +163,7 @@ Squad-wide, picked between floors, chosen to pull in opposite directions.
 | Martyrdom | your fallen detonate (not if drowned) | sacrifice |
 | Undertaker | drowning an Effigy heals the squad | the sump as a weapon |
 | Quartermaster | every crate offers one more choice | scavenging |
-| Hang Time | shells hit harder the longer they're in the air | the beautiful arc |
+| Long Way Down (was Hang Time) | shells hit harder the longer they're in the air | the beautiful arc |
 
 What we're looking for: which ones make stories, which make you laugh, which change your plan mid-turn, which you immediately want to combine.
 
@@ -172,7 +172,7 @@ What we're looking for: which ones make stories, which make you laugh, which cha
 | Build | Pieces | Plays like |
 |---|---|---|
 | **The Demolitionist** | Cluster, Concussion, (Deep Impact), (Structural Failure) | Bring the map down |
-| **The Executioner** | Piercing, Ricochet, Death From Above, Hang Time | Sniper's nest, absurd multi-kills |
+| **The Executioner** | Piercing, Ricochet, Death From Above, Long Way Down | Sniper's nest, absurd multi-kills |
 | **The Drowned** | Undertow, Undertaker, (Ballast), (Waterline) | Hold the low ground, drown everyone |
 | **The Kineticist** | Concussion, Battering Ram, Blast Riding, (Pinball) | A pool table made of cathedral |
 | **The Martyr** | Martyrdom, kneeling, (Vengeance), (Last Stand) | Lives as a resource |
