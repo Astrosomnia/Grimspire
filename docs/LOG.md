@@ -6,7 +6,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-31 · Claude · on `claude/rooms-art`, waiting on Jarred: rooms you peer into, and people with real arms
+## 2026-12-31 · Claude · LIVE: rooms you peer into, and people with real arms
 
 From ChatGPT's six room studies ("there's probably some ideas we can take") and Jarred's notes on the first go. Looks only, still GV 254.
 
@@ -15,7 +15,7 @@ From ChatGPT's six room studies ("there's probably some ideas we can take") and 
 - **Frames.** A room can have several (`R.frames`, `R.frame(t)`), drawn one by one after the door opens, so opening never waits.
 - **The Maskmaker,** redrawn from ChatGPT's study: the desk lamp, the apron, two candles, one hook empty. He carves your face without looking down, and now and then tilts his head.
 - **The Borrower,** rebuilt far too big for his room, with the same face. His fingers ask. He blinks one eye at a time.
-- **The Priest:** one hanging robe, real hands, and a third arm a long way out with the candle in it. One seat in the pews is empty.
+- **The Priest:** one hanging robe, real hands, and a third arm with the candle in it, coming from behind his back (Jarred: "put it behind his robe"). All three are drawn before the robe, so nothing joins on top of it. One seat in the pews is empty.
 - **The Glazier in code** (`workshop.js`), for the "home" picture only. He sets the last piece in a window the colour of the first Pane he's selling. The other nine pictures are still painted. On the test page he's always at home (`GS_TEST` in `glzRoom`).
 - **On a phone,** what people say hangs off the bottom of the picture instead of covering their hands.
 - **The map's brief** fits on a small phone when a cursed hunt has a Tessera as well. It could lose half a line: the smaller heading for long briefs only worked on one screen size. The Tessera's sentence is shorter too: "Its panel only breaks to the Feat of its colour."
