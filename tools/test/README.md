@@ -46,6 +46,10 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `store.py`: save data that's blocked, full or rubbish.
 - `deluge.py [index.html] [picture.png]`: nobody can get stuck in the Deluge (crates, slabs that grow back, girders, what each trooper goes in with), a cutter every turn, and the clock and feet stopping while the wheel is open.
 - `panes.py [folder]`: the four Panes: lit, dim, broken, what relights them, and that they stay with their trooper between floors. A folder gets screenshots on both screens.
+- `pontifex.py [floors] [folder]`: built scenes (a gap, a pit, a wall, too wide, too far), then real floors: every girder has to be of use to somebody.
+- `rivals.py`: any other faction, under its own name and colours, and the Risen again after.
+- `tide.py`: how high each rise comes and who it catches, sixty floors.
+- `hook.py [old.html new.html]`: 768 throws of the Grapnel and the Steeplejack's; two files compares them.
 - `votive.py`: the Votive on four screens (when he turns up, warming his boots, staying, the arrow, his back) and Candle End in a fight.
 - `strangers.py [folder]`: all sixteen meetings with the Priest, the Maskmaker and the Borrower, climb by climb, on both screens. A folder gets pictures.
 - `purse.py`: where every pane you earn ends up: a full window, Miracles, Consecrates, Fratricide, the last of the glass, panes you were given, and what the dish says.

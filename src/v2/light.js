@@ -427,9 +427,12 @@ function v2Fall(dt){const L=LIT.v2;if(!L||!L.m||!LIT.ok)return false;const F=L.f
     for(let q=0;q<2;q++){ctx.strokeStyle=`rgba(${c},${F.a*(q?1:.55)})`;ctx.beginPath();for(let i=q;i<n;i+=2){const r=rain[i%rain.length],o=i>=rain.length?.37:0,sp=q?1:.62;if(!o){r.y+=dt*r.s*1.4*F.fast*sp;r.x+=dt*wx*.4*F.fast;if(r.y>1)r.y-=1;if(r.x>1)r.x-=1;if(r.x<0)r.x+=1}
         const x=(r.x+o)%1*cw,y=(r.y+o*1.7)%1*ch,l=r.l*kl*(q?1:.6);ctx.moveTo(x,y);ctx.lineTo(x+wx*l,y+l)}ctx.stroke()}
     return true}
-  const M=F.kind==='mote',fl=L.fl||(L.fl=Array.from({length:120},(_,i)=>({x:v2h(i,1,2),y:v2h(i,3,4),d:.35+.65*v2h(i,5,6),p:v2h(i,7,8)*6.28,e:v2h(i,9,10)}))),n=F.n*thin|0,px=Math.max(1,Math.round(cw>=1900?2:1.5));
+  const M=F.kind==='mote',fl=L.fl||(L.fl=Array.from({length:200},(_,i)=>({x:v2h(i,1,2),y:v2h(i,3,4),d:.35+.65*v2h(i,5,6),p:v2h(i,7,8)*6.28,e:v2h(i,9,10)}))),n=Math.min(200,F.n*thin*1.3|0),px=Math.max(1,Math.round(cw>=1900?2:1.5));
+  /* (30 Dec, Jarred: "similar to what those birds did ... zooming in makes them whizz around weirdly. I love those particles, btw") they were placed by the camera's corner times the zoom.
+     Now they drift with the view's middle as it pans, and zooming only opens them out from there, the near ones a little more than the far. z is never under 1, so they always fill the screen */
+  const mx=cam.x+cw/scale/2,my=cam.y+ch/scale/2,V=L.fv||(L.fv={x:mx,y:my,s:scale,ox:0,oy:0});if(Math.abs(scale/V.s-1)<1e-4&&Math.abs(mx-V.x)*scale<cw&&Math.abs(my-V.y)*scale<ch){V.ox+=(mx-V.x)*scale*.35/cw;V.oy+=(my-V.y)*scale*.35/ch}V.x=mx;V.y=my;V.s=scale;const zm=Math.max(1,scale/(baseScale*.55));
   for(let i=0;i<n;i++){const f=fl[i];f.y+=dt*(M?-.012:.035)*f.d*(1+.4*Math.sin(time*.5+f.p));f.x+=dt*(wind*.09+.012*Math.sin(time*.37+f.p*2))*f.d;f.y-=Math.floor(f.y);f.x-=Math.floor(f.x);
-    let x=f.x-cam.x*scale*.35*f.d/cw,y=f.y-cam.y*scale*.35*f.d/ch;x-=Math.floor(x);y-=Math.floor(y);const hot=f.e<(M?.6:L.name==='bloodmoon'?.45:.3),pal=M?V2_ASH.mote:hot?V2_ASH.ember:L.name==='bloodmoon'?V2_ASH.soot:V2_ASH.ash,s=px*(f.d>.8&&!M?2:1);
+    let x=f.x-V.ox*f.d,y=f.y-V.oy*f.d;x-=Math.floor(x);y-=Math.floor(y);const z=Math.pow(zm,.3*f.d);x=.5+(x-.5)*z;y=.5+(y-.5)*z;if(x<0||x>1||y<0||y>1)continue;const hot=f.e<(M?.6:L.name==='bloodmoon'?.45:.3),pal=M?V2_ASH.mote:hot?V2_ASH.ember:L.name==='bloodmoon'?V2_ASH.soot:V2_ASH.ash,s=px*(f.d>.8&&!M?2:1);
     ctx.globalAlpha=F.a*f.d*(hot?.7+.3*Math.sin(time*1.3+f.p):.55)*Math.min(1,y*6,(1-y)*6);ctx.fillStyle=pal[i%pal.length];ctx.fillRect(Math.round(x*cw),Math.round(y*ch),s,s)}
   ctx.globalAlpha=1;return true}
 function v2Splash(){const L=LIT.v2;return L&&L.fall&&LIT.ok?L.fall.splash|0:3}

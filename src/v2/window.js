@@ -1,8 +1,8 @@
 /* ==== THE GREAT WINDOW ==== (27 Dec, Jarred: "a more interesting version of 'The Window' than a linear row... seemingly in-situ")
    The Reliquary's first page. A pointed window in a stone wall, somebody standing under it. Each person has their own light; the rose over them has a petal
    for each, in their glass. Whoever is lit throws their colour on the wall and the floor. Everything is drawn from GLZ_ART, so more people only means more
-   numbers in WINROWS (top row first). Looks only. */
-const WINROWS={wide:{12:[5,7],14:[6,8]},tall:{12:[3,4,5],14:[4,5,5]}};
+   numbers in WINROWS (top row first). Looks only. (30 Dec) Sixteen is ready for the last two: those rows never split a colour's pair, as long as the pair sit together in GLZ_ART */
+const WINROWS={wide:{12:[5,7],14:[6,8],16:[6,10]},tall:{12:[3,4,5],14:[4,5,5],16:[2,4,4,6]}};
 // (30 Dec, Jarred) "First carried by Hadrin on the first ascent." Windows bought before this was written down just have the name
 const WINTH=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'];
 const winTh=n=>WINTH[n-1]||n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
