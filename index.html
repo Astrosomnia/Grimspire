@@ -1279,6 +1279,12 @@ body #gtPick.clP #gtPickL>button.go{margin-top:12px;width:100%}
 /* something to ask a stranger: a line of their own, not a card */
 .rtalk{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin:10px 0 0}.rtalk:empty{display:none}body #gtPickL .rtalk button{background:none;border:0;border-bottom:1px solid #5b6275;box-shadow:none;padding:8px 2px 5px;min-height:40px;width:auto;font:400 15px/1.2 var(--rd);color:#c3cad6;text-align:center;border-image:none}body #gtPickL .rtalk button:is(:hover,:focus-visible){color:#fff;border-bottom-color:#fff;outline:none}
 body #gtPickL .rtalk button:disabled{opacity:.4;cursor:default;border-bottom-color:transparent}
+/* what somebody does, for the ones who don't talk: a caption under the picture, so it never sits on them */
+body #gtPick .rpic .gsay.nar{position:static;display:flex;align-items:center;justify-content:center;max-width:none;min-height:46px;padding:6px 14px;background:#0b0d14;color:#d7dae2;font-weight:400;text-align:center;text-wrap:balance;box-shadow:0 -2px 0 #2a303e}
+.rcard.wxr{display:flex;align-items:center;gap:14px;cursor:default}.rcard.wxr canvas{flex:none;image-rendering:pixelated;width:60px;height:60px}.rcard .wxn{color:#9aa0ab}
+@media (min-width:600px) and (max-height:800px){.rpic:has(.nar) canvas{max-height:34vh}}
+@media (max-width:599px) and (max-height:700px){.rpic:has(.nar) canvas{height:180px}}
+@media (max-height:480px) and (min-width:600px){.rpic:has(.nar) canvas{max-height:44vh}body #gtPick .rpic .gsay.nar{min-height:32px}}
 /* END V2CSS:rooms */
 /* BEGIN V2CSS:tale */
 /* the tale: a few lines over the clouds and the rain (tale.js) */
@@ -1451,63 +1457,46 @@ html.mono #rose .rptr{border-color:#e6e4de}
 html.mono.punched .ag2 .tile[aria-pressed="true"]{border-color:#e6e4de}
 /* END V2CSS:mono */
 /* BEGIN V2CSS:way */
-/* the way up (way.js): every button is laid out here, and the canvas behind paints the glass to suit */
+/* the way up (way.js): one window. wayPlan() puts every button where its picture is, and the canvas behind paints the glass to suit. Only how things look is in here */
 #gtPick.scr:has(.way) .apanel{display:block!important;max-width:none!important;width:auto!important;padding:0!important}
 #gtPick.scr:has(.way) .ahead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
 #gtPick.scr:has(.way) .apanel>.pbtns{margin:0;padding:0}
 body #gtPick.scr:has(.way) #gtPickL{display:block!important;margin:0 auto!important;padding:0;width:var(--wayw)!important;max-width:none!important}
 #gtPick.scr.scr:has(.way){padding-left:6px!important;padding-right:6px!important}
-#gtPick.scr:has(.way){--wayw:min(400px,calc(100vw - 12px));--wayh:min(780px,calc(100dvh - 116px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}
-.way{position:relative;overflow:clip;box-sizing:border-box;width:100%;height:var(--wayh);color:#f0ece0;display:grid;justify-items:center;text-shadow:0 0 4px #04050a,0 1px 0 #04050a,1px 0 0 #04050a,-1px 0 0 #04050a,0 -1px 0 #04050a}
+#gtPick.scr:has(.way){--wayh:min(860px,calc(100dvh - 116px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));--wayw:min(calc(var(--wayh)*.82),700px,calc(100vw - 12px))}
+.way{position:relative;overflow:clip;box-sizing:border-box;width:100%;height:var(--wayh);color:#f0ece0;text-shadow:0 0 4px #04050a,0 1px 0 #04050a,1px 0 0 #04050a,-1px 0 0 #04050a,0 -1px 0 #04050a}
 .wcv{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none;z-index:0}
-.way>:not(.wcv){position:relative;z-index:1}
-body #gtPickL .way button{font:inherit;color:inherit;background:none;border:0;box-shadow:none;padding:0;margin:0;cursor:pointer;min-width:0;min-height:0;letter-spacing:0;text-transform:none;text-shadow:inherit;border-image:none}
-.wn{display:block;flex:none}
+.way :is(.wtop,.wpast,.gtroads,.wl){position:static;display:block;margin:0}
+body #gtPickL .way button{position:absolute;box-sizing:border-box;font:inherit;color:inherit;background:none;border:0;box-shadow:none;padding:0;margin:0;cursor:pointer;min-width:0;min-height:0;max-width:none;letter-spacing:0;text-transform:none;text-shadow:inherit;border-image:none;z-index:2}
+body #gtPickL .way button[hidden]{display:none}
+.wn{position:absolute;display:block}
 body #gtPickL .way button:focus{outline:none}body.kb #gtPickL .way button:focus,body #gtPickL .way button:focus-visible{outline:2px solid #fff3cf!important;outline-offset:2px}
-.way .wtop{display:flex;flex-direction:column;align-items:center;gap:3px}
-.way .wrose .wn{width:104px;height:104px}.way .wunk .wn{width:26px;height:26px}
-/* what you're touching, written in the dark glass */
-.way .wsay{margin:0;text-align:center;font:400 14px/1.35 var(--rd);color:#e6e4de;text-wrap:balance;overflow:hidden;align-self:center;max-width:36ch}
-.way .wsay b{display:block;font:400 27px/1 var(--gs);color:#fff;margin-bottom:5px}.way .wsay span{display:block}.way .wsay span.om{color:#ff8a94}
+body.kb #gtPickL .way .road:focus,body #gtPickL .way .road:focus-visible{outline:none!important}.way .road:focus-visible .wn,body.kb .way .road:focus .wn{outline:2px solid #fff3cf;outline-offset:3px;border-radius:50%}.way.one .wname{display:none}
+body #gtPickL .way .road.road{z-index:1;display:block;width:auto;flex:none}
+/* what a road is called, under its fight */
+.wname{position:absolute;display:grid;justify-items:center;gap:1px;text-align:center}
+body #gtPickL .way .road.road b{font:400 34px/.9 var(--gs);color:#fff;letter-spacing:0;text-transform:none}body #gtPickL .way .road.road small{font:600 13px/1.15 var(--rd);color:#f0ece0!important;letter-spacing:0}
+/* and what's on it. The fight's reward is named towards the middle, the room under its door */
+.wyc span{position:absolute;font:600 13px/1.05 var(--rd);white-space:nowrap}
+.wyc.rw span{left:calc(100% + 1px);top:50%;transform:translateY(-50%)}.wyc.rw:not(.lt) span{left:auto;right:calc(100% + 1px)}
+.wyc.rw.lt.out span{left:auto;right:calc(100% + 1px)}.wyc.rw.out:not(.lt) span{right:auto;left:calc(100% + 1px)}.way.low .wyc.rw span,.way.low .wyc.rw:not(.lt) span{left:50%;right:auto;top:calc(100% - 3px);transform:translateX(-50%)}
+.wyc.dr span{top:calc(100% + 2px);left:50%;transform:translateX(-50%);color:color-mix(in srgb,var(--dg) 45%,#fff)}
+.wyc.on span,.wyc:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.wyc.hush span{visibility:hidden}
+.wl.off :is(.wname,.wyc span){opacity:.5}
+/* the panel at the foot: what you've just touched */
+.way .wsay{position:absolute;margin:0;display:block;align-content:center;text-align:center;font:400 14px/1.3 var(--rd);color:#e6e4de;text-wrap:balance;overflow:hidden;z-index:1}
+.way .wsay b{display:block;font:400 25px/1 var(--gs);color:#fff;margin-bottom:3px}.way .wsay span+span::before{content:' '}.way .wsay span.om{display:block}.way .wsay span.om{color:#ff8a94}
 .way .wsay.in{animation:wsay .22s steps(4)}@keyframes wsay{from{opacity:0}to{opacity:1}}
-body #gtPickL .way .gtroads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;width:100%;box-sizing:border-box}
-.way .wl{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-width:0;box-sizing:border-box}
-body #gtPickL .way .road.road{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;flex:none;max-width:none;background:none;border:0}
-.way .road .wn{width:74px;height:74px}.way .road>span{display:grid;justify-items:center;gap:2px}
-body #gtPickL .way .road.road b{font:400 38px/.9 var(--gs);color:#fff;letter-spacing:0;text-transform:none}body #gtPickL .way .road.road small{font:600 13px/1.2 var(--rd);color:#f0ece0!important;letter-spacing:0}
-.way .wycs{display:grid;gap:3px;margin-top:9px;justify-items:start}
-body #gtPickL .way .wyc{display:flex;align-items:center;gap:7px;min-height:36px;font:600 15px/1.1 var(--rd);text-align:left}
-.way .wyc .wn{width:30px;height:30px}body #gtPickL .way .wyc.om{color:#ff98a0}body #gtPickL .way .wyc.dr{color:color-mix(in srgb,var(--dg) 45%,#fff)}
-.way .wyc.on span,.way .wyc:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
-.way .wl.off{opacity:.62}
-.way .wpast{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;width:100%;row-gap:5px}.way .whe{display:block;width:12px;height:12px;margin-bottom:9px}
-.way .wd{align-self:start;transform:translateY(-58%)}body #gtPickL .way .wd.rt{justify-self:start}body #gtPickL .way .wd.lt{justify-self:end}
-.way .wf .wn{width:46px;height:46px}.way .wd .wn{width:30px;height:42px}body #gtPickL .way .wpast .wb{padding:2px 3px}
-.way .wb.on:not(.wyc) .wn{filter:none}
+/* setting: the words get out of the way */
+.way.form :is(.wname,.wyc span){visibility:hidden}.way.form button{pointer-events:none}
 body #gtPick.wayP #gtPickL>button.go{display:block;width:100%;margin:-2px 0 0;font-size:34px;min-height:56px;padding-block:7px 11px}
-/* tall: one lancet */
-.way.tall{grid-template-rows:auto minmax(0,1fr) auto auto;padding:44px 32px 14px;row-gap:6px}
-.way.tall .wl{padding:16px 6px 12px}.way.tall .wpast{margin-top:14px}
-.way.tall.one{grid-template-rows:0 auto minmax(0,1fr) auto;}
-body #gtPickL .way.tall.one .gtroads{grid-row:2;grid-template-columns:minmax(0,1fr)}.way.tall.one .wsay{grid-row:3}.way.tall.one .wtop{display:none}.way.tall.one .wpast{grid-row:4}.way.tall.one .road .wn{width:150px;height:150px}.way.tall.one .wl{padding-top:30px}
-@media (max-height:720px){.way.tall{padding-top:36px;row-gap:2px}.way.tall:not(.one) .wrose .wn{width:66px;height:66px}.way.tall .wunk .wn{width:22px;height:22px}.way.tall .road .wn{width:52px;height:52px}body #gtPickL .way.tall .road.road b{font-size:28px}.way.tall .wycs{margin-top:3px}body #gtPickL .way.tall .wyc{min-height:28px;font-size:13px}.way.tall .wyc .wn{width:24px;height:24px}.way.tall .wl{padding:12px 4px 8px}.way.tall .wsay{font-size:13px}.way.tall .wsay b{font-size:24px;margin-bottom:2px}.way.tall .wpast{margin-top:8px;row-gap:1px}.way.tall .wf .wn{width:36px;height:36px}.way.tall .wd .wn{width:22px;height:31px}}
-/* wide: three, with a road either side */
-@media (min-width:740px){#gtPick.scr:has(.way:not(.one)){--wayw:min(1080px,calc(100vw - 24px));--wayh:min(760px,calc(100dvh - 118px))}}
-.way.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:18px;padding:40px 18px 16px}
-.way.wide .wtop{grid-area:1/2;width:100%}.way.wide .wsay{grid-area:2/2;padding:0 26px}.way.wide .wpast{grid-area:3/2}
-body #gtPickL .way.wide .gtroads{display:contents}.way.wide .wl{grid-row:1/4;grid-column:1;align-self:center;padding-top:15%}.way.wide .wl:last-child{grid-column:3}
-.way.wide .wrose .wn{width:128px;height:128px}.way.wide .wunk .wn{width:34px;height:34px}.way.wide .road .wn{width:104px;height:104px}
-body #gtPickL .way.wide .road.road b{font-size:56px}body #gtPickL .way.wide .road.road small{font-size:16px}.way.wide .wsay{font-size:17px}.way.wide .wsay b{font-size:38px;margin-bottom:8px}
-.way.wide .wycs{margin-top:18px;gap:6px}body #gtPickL .way.wide .wyc{font-size:18px;gap:11px;min-height:40px}.way.wide .wyc .wn{width:36px;height:36px}.way.wide .wf .wn{width:54px;height:54px}.way.wide .wd .wn{width:34px;height:48px}
-/* phones on their side */
-@media (max-height:480px){#gtPick.scr:has(.way:not(.one)){--wayw:min(800px,calc(100vw - 24px))}#gtPick.scr:has(.way){--wayh:calc(100dvh - 78px)}body #gtPick.wayP #gtPickL>button.go{min-height:42px;font-size:26px;padding-block:3px 7px}
-  .way.wide{padding:20px 18px 8px}.way.wide .wrose .wn{width:64px;height:64px}.way.wide .wtop{gap:1px}.way.wide .wunk{display:none}.way.wide .wl{padding-top:22px}.way.wide .road .wn{width:54px;height:54px}body #gtPickL .way.wide .road.road{gap:2px}body #gtPickL .way.wide .road.road b{font-size:32px}body #gtPickL .way.wide .road.road small{font-size:13px}
-  .way.wide .wycs{margin-top:4px;gap:0}body #gtPickL .way.wide .wyc{font-size:14px;min-height:30px;gap:8px}.way.wide .wyc .wn{width:26px;height:26px}.way.wide .wsay{font-size:13px;padding:0 18px}.way.wide .wsay b{font-size:25px;margin-bottom:3px}.way.wide .wf .wn{width:32px;height:32px}.way.wide .wd .wn{width:18px;height:25px}.way .whe{margin-bottom:0}.way .wpast{row-gap:0}
-  #gtPick.scr:has(.way.one){--wayw:min(400px,calc(100vw - 24px))}.way.tall.one{padding:14px 32px 6px;row-gap:0}.way.tall.one .wl{padding:0}.way.tall.one .road .wn{width:88px;height:88px}.way.tall.one .wf .wn{width:24px;height:24px}.way.tall.one .wd .wn{width:16px;height:22px}body #gtPickL .way.tall.one .wb{padding:1px 3px}.way.tall.one .wpast{margin-top:4px}}
+.way.big .wsay{font-size:16px}.way.big .wsay b{font-size:32px;margin-bottom:5px}body #gtPickL .way.big .road.road b{font-size:46px}body #gtPickL .way.big .road.road small{font-size:15px}.way.big .wyc span{font-size:16px}
+.way.tight .wsay.long b{font-size:17px;margin:0}.way.tight .wsay{font-size:12.5px;line-height:1.18}.way.tight .wsay b{font-size:21px;margin-bottom:1px}body #gtPickL .way.tight .road.road b{font-size:26px}body #gtPickL .way.tight .road.road small{font-size:12px}.way.tight .wyc span{font-size:12px}
+/* phones on their side: wider than it's tall, with a round head */
+@media (max-height:480px){#gtPick.scr:has(.way){--wayh:calc(100dvh - 78px);--wayw:min(720px,calc(100vw - 24px))}body #gtPick.wayP #gtPickL>button.go{min-height:42px;font-size:26px;padding-block:3px 7px}
+  .way.low .wsay{font-size:12.5px;line-height:1.2}.way.low .wsay{display:block;align-content:center}.way.low .wsay b{display:inline;font-size:19px;margin:0 .45em 0 0}.way.low .wsay span.om{display:inline}body #gtPickL .way.low .road.road b{font-size:27px}body #gtPickL .way.low .road.road small{font-size:12px}.way.low .wyc span{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.way .wsay.in{animation:none}}
-
-@media (max-width:350px){.way.tall{padding-inline:26px}body #gtPickL .way.tall .road.road b{font-size:25px}body #gtPickL .way.tall .wyc{font-size:12px;gap:4px}.way.tall .wyc .wn{width:20px;height:20px}.way.tall:not(.one) .wrose .wn{width:48px;height:48px}.way.tall .road .wn{width:42px;height:42px}.way.tall .wunk{display:none}.way.tall .wsay{font-size:12px}.way.tall .wsay b{font-size:21px}.way.tall .wl{padding-top:9px}.way.tall .wpast .wf .wn{width:32px;height:32px}.way.tall .wpast .wd .wn{width:20px;height:28px}}
-@media (max-width:759px) and (max-height:600px) and (min-height:481px){body #gtPickL .way.tall .wyc{min-height:24px}.way.tall{padding-top:30px}.way.tall .wpast{margin-top:9px}}
 /* END V2CSS:way */
 
 
@@ -1608,7 +1597,7 @@ body #gtPickL .way.wide .road.road b{font-size:56px}body #gtPickL .way.wide .roa
           <label>Floor <select id="gtDevFloor"><option value="1">1 · Purge</option><option value="2">2 · Hunt</option><option value="3">3 · Tide</option><option value="4">4 · Purge</option><option value="5">5 · The Bellwarden</option></select></label>
           <label>Oath <select id="gtDevOath"><option value="">None</option><option value="blade">Blade</option><option value="abyss">Abyss</option><option value="marksman">Marksman</option><option value="pyre">Pyre</option><option value="breach">Bore</option><option value="judgement">Judgement</option><option value="rabble">Rabble</option><option value="ruin">Ruin</option><option value="sanctity">Sanctity</option></select></label>
           <label>Fight <select id="gtDevFight"><option value="">The floor's own</option><option value="escape">Deluge (flooding tower)</option><option value="siege">Vigil (dig in and hold)</option></select></label>
-          <label>Go straight to <select id="gtDevRoom"><option value="">The fight</option><option value="collect">The Collection</option><option value="arms">Armoury</option><option value="bell">Bell Rope</option><option value="odd:priest:0">The Priest 1: he only talks</option><option value="odd:priest:1">The Priest 2: kneel, candle, plate</option><option value="odd:priest:2">The Priest 3: the seat</option><option value="odd:priest:3">The Priest 4: the pews</option><option value="odd:priest:4">The Priest 5: the service</option><option value="odd:priest:5">The Priest 6: after it</option><option value="odd:mask:0">The Maskmaker 1: hold still</option><option value="odd:mask:1">The Maskmaker 2: yours is ready</option><option value="odd:mask:2">The Maskmaker 3: his own face</option><option value="odd:mask:3">The Maskmaker 4: he can’t find it</option><option value="odd:mask:4">The Maskmaker 5: you’ve changed</option><option value="odd:lend:0">The Borrower 1: a bit of glass</option><option value="odd:lend:1">The Borrower 2: whose was it</option><option value="odd:lend:2">The Borrower 3: a hand</option><option value="odd:lend:3">The Borrower 4: somebody’s gun</option><option value="odd:lend:4">The Borrower 5: anything you’re not using</option><option value="altar">Blood Altar</option><option value="vat">Clone Vat</option><option value="confess">Confessional</option></select></label>
+          <label>Go straight to <select id="gtDevRoom"><option value="">The fight</option><option value="collect">The Collection</option><option value="arms">Armoury</option><option value="bell">Bell Rope</option><option value="odd:priest:0">The Priest 1: he only talks</option><option value="odd:priest:1">The Priest 2: kneel, candle, plate</option><option value="odd:priest:2">The Priest 3: the seat</option><option value="odd:priest:3">The Priest 4: the pews</option><option value="odd:priest:4">The Priest 5: the service</option><option value="odd:priest:5">The Priest 6: after it</option><option value="odd:mask:0">The Maskmaker 1: hold still</option><option value="odd:mask:1">The Maskmaker 2: yours is ready</option><option value="odd:mask:2">The Maskmaker 3: his own face</option><option value="odd:mask:3">The Maskmaker 4: he can’t find it</option><option value="odd:mask:4">The Maskmaker 5: you’ve changed</option><option value="odd:wax:0">The Votive: no Flamer</option><option value="odd:wax:1">The Votive: with a Flamer</option><option value="odd:wax:2">The Votive: you left him last time</option><option value="odd:wax:3">The Votive: after</option><option value="odd:lend:0">The Borrower 1: a bit of glass</option><option value="odd:lend:1">The Borrower 2: whose was it</option><option value="odd:lend:2">The Borrower 3: a hand</option><option value="odd:lend:3">The Borrower 4: somebody’s gun</option><option value="odd:lend:4">The Borrower 5: anything you’re not using</option><option value="altar">Blood Altar</option><option value="vat">Clone Vat</option><option value="confess">Confessional</option></select></label>
           <label>Template <select id="gtDevTpl"><option value="">Random</option><option value="bridge">The Bridge</option><option value="climb">The Climb</option><option value="room">The Keep</option><option value="nave">The Nave</option><option value="colossus">The Colossus</option><option value="open">Open (normal map)</option></select></label>
           <label><input type="checkbox" id="gtDevGroup" checked> Group the Risen (2–3 together, near something to exploit)</label>
           <label><input type="checkbox" id="gtDevFac"> Unlock every squad on this device</label>
@@ -5109,7 +5098,7 @@ let corpses=[],zones=[],sentries=[];
 const FALLOUT={dmg:8,tick:3,turns:10},RAD=[150,255,60];
 const LAST=[['kneel',.3],['stagger',.25],['salute',.2],['martyr',.25]];
 const gtDeathDelay=t=>t.gk&&!t.boss?.28:2.9;
-function killTrooper(t){if(labSave(t))return;if(t.load)clDrop(t);t.alive=false;if(S.cfg&&S.cfg.gaunt&&GT)t.fellN=GT.fellN=(GT.fellN||0)+1;pnDeath(t);t.rope=null;deathCam(t.x,t.y,t.gk&&!t.boss?.35:DEATH_LINGER);if(S.cfg&&S.cfg.gaunt&&GT)gtEmit('death',{t});cuDeath(t);
+function killTrooper(t){if(labSave(t))return;if(t.load)clDrop(t);t.alive=false;if(S.cfg&&S.cfg.gaunt&&GT)t.fellN=GT.fellN=(GT.fellN||0)+1;pnDeath(t);t.rope=null;deathCam(t.x,t.y,t.gk&&!t.boss?.35:DEATH_LINGER);if(S.cfg&&S.cfg.gaunt&&GT)gtEmit('death',{t});runStub(t);cuDeath(t);
   /* (20 Dec, Jarred) the Risen leave no body and no grave: they come apart into motes (graves may get a rebirth use later) */
   if(t.gk||t.warden)foeDown(t);
   if(t.warden){wardenDown(t);return}
@@ -7309,10 +7298,10 @@ function gtJudge(){if(!gtOath('judgement'))return;if(GT.judgedOn===GT.floor)retu
   const t=c[Math.floor(Math.random()*c.length)],w=['mortar','frag','rail','chain','fist'][Math.floor(Math.random()*5)];GT.judged={t,w};GT.judgedOn=GT.floor;texts.push({x:t.x,y:t.y-62,txt:'Judged · '+WP[w].name,life:2.6,col:'#e6d3a0',small:true})}
 // statuses
 // (28 Dec, Jarred: "do we have 'burning' as a status? It's not super clear when it's on, nor what it does") one status, with a word as it starts and a flame under them for each round left. Pyre's alone
-function gtIgnite(t,d=GT_STATUS.burn.dmg,n=GT_STATUS.burn.turns){if(!(S.cfg&&S.cfg.gaunt&&GT)||!t.alive||t.team!==GT.foe||t.warden&&d<=GT_STATUS.burn.dmg&&t.gtBurn>0)return;if(!(t.gtBurn>0)){t.gtBurnD=d;texts.push({x:t.x,y:t.y-(t.bh||BH)-30,txt:'Burning',life:1.5,col:'#ff9a4a',small:true})}
+function gtIgnite(t,d=GT_STATUS.burn.dmg,n=GT_STATUS.burn.turns){if(!(S.cfg&&S.cfg.gaunt&&GT)||!t.alive||t.team!==GT.foe||t.warden&&d<=GT_STATUS.burn.dmg&&t.gtBurn>0)return;GT.lit=1;if(!(t.gtBurn>0)){t.gtBurnD=d;texts.push({x:t.x,y:t.y-(t.bh||BH)-30,txt:'Burning',life:1.5,col:'#ff9a4a',small:true})}
   t.gtBurnD=Math.max(t.gtBurnD||0,d);t.gtBurn=Math.max(t.gtBurn||0,n)}
 const gtBurnDmg=t=>Math.round((t.gtBurnD||GT_STATUS.burn.dmg)*(gtOath('pyre')?GT_OATHW.pyre.burnK:1)),gtBurning=()=>troopers.filter(t=>t.alive&&t.team===GT.foe&&t.gtBurn>0&&!(t.gin<1));
-function gtBurnOne(t){const a=S.active,d=gtBurnDmg(t);S.active=null;try{hurt(t,d)}finally{S.active=a}t.gtBurn--;texts.push({x:t.x,y:t.y-50,txt:'Burning −'+d,life:1.4,col:'#ff9a4a',small:true});
+function gtBurnOne(t){const a=S.active,d=gtBurnDmg(t);S.active=null;try{hurt(t,d)}finally{S.active=a}t.gtBurn--;t.gtLit=S.turnN;texts.push({x:t.x,y:t.y-50,txt:'Burning −'+d,life:1.4,col:'#ff9a4a',small:true});
   for(let i=0;i<6;i++)parts.push({k:'fire',x:t.x+rnd(-6,6),y:t.y-rnd(4,22),vx:rnd(-20,20),vy:rnd(-90,-30),life:rnd(.3,.6),max:.7,s:rnd(2,4)})}
 /* (30 Dec, Jarred: "Enemies that die to burning ticks aren't shown") whoever it won't finish burns at once, as before. Whoever it will gets looked at first, one after another:
    GT_BURNW.look seconds, then the tick, then .fall before it goes down and .hold to watch it */
@@ -8130,14 +8119,16 @@ function gtRoutes(){const st=GT.floor+1;
   const seen=[],opts=types.map((ty,i)=>{const r=gtRoute(st,ty,ty==='collect'?null:rws[i],seen);seen.push(r.tpl);omenRoll(r,st);mosHow(r,st);wayDoor(r,st,i&&seen.room);seen.room=r.room;return{r,go:()=>{if(r.knell)GT.knell=0;GT.plan[st-1]=r;GT.floor=st}}});
   gtSpire(st,opts)}
 // BEGIN V2:way
-/* ==== THE WAY UP: one window ==== (29 Dec, Jarred: "make sure the map feels congruent with the rooms and levels; like the circles and any rooms or curses along the way
-   are represented, and maybe clickable on the map... Maybe we remove that side bar entirely, and all the info takes place on the glass")
-   A pixel window you read and choose on. Up the middle is the climb so far, from the water (30 Dec, Jarred: "I see no reason for it to go horizontal... If its vertical, they can meet in the middle"): a medallion
-   for each floor, a little door to one side for whichever room you went through after it, a crack across any floor that carried an omen. Both roads leave from the lamp at the top of it. Each road ahead is a light of glass in its fight's colour with what's on it set in the glass: what it pays, its omen, and the door that comes after.
-   Touch anything and it says what it is, in the glass above. The Bellwarden's rose is at the top.
-   Every button is ordinary HTML laid out in way.css; the canvas behind measures where they ended up and paints the glass, lead and stone to suit (WAY.paint).
-   Two shapes: 'tall' (phones held upright, and the last road) one lancet; 'wide' three, a road either side. The door after a floor is rolled with the road (wayDoor), so what the
-   window shows is what you get (roomFork reads it). Looks only, but for that roll, which is between floors. */
+/* ==== THE WAY UP: one window ==== (30 Dec, evening, Jarred: "I don't like how we have two windows to the side to explain what's in the middle... our very first one was closer conceptually...
+   I see a branching path going up a central glass pane. At the end of each battle you choose one route or the other. At that moment, the options collapse in and form the central 'true'
+   journey, which crystallises into glass... the choices taking place on the pane itself. The 'rooms' in between should be present on the path itself as well")
+   One pointed window on every screen. Up the middle, from the water, is the climb so far: a medallion a floor and, on the path between them, the door you went through after it. From the lamp at
+   the top of it two roads fork, one up each side, and come back together under the next floor. A road is what happens in the order it happens: the fight, what it pays, the room after. The glass
+   round it takes the fight's colour, and an omen cracks its medallion. The Bellwarden's rose is at the top. What you've touched is written in the panel at the foot of the window, where a donor's
+   name would go.
+   Climb, and the road you didn't take breaks, the one you did slides into the middle, and the window sets round it (wayForm).
+   wayPlan() decides where everything goes, in one place for every size; the buttons are put there and the canvas paints the glass behind them (WAY.paint).
+   The door after a floor is rolled with the road (wayDoor), so what the window shows is what you get (roomFork reads it). Looks only, but for that roll, which is between floors. */
 const GT_ROMAN=['I','II','III','IV','V'],GT_RNAME={siege:'Vigil',escape:'Deluge',purge:'Purge',hunt:'Hunt',tide:'Tide',boss:'The Bellwarden'};
 const WAY={px:2,FIGHT:{siege:[96,120,40],escape:[24,140,140],purge:[190,24,44],hunt:[222,150,30],tide:[34,96,206],boss:[186,16,32]},
   REW:{doc:[236,192,60],mod:[230,104,40],arms:[134,168,216],rites:[112,204,74],relic:[222,206,164]},
@@ -8156,9 +8147,9 @@ const WAY={px:2,FIGHT:{siege:[96,120,40],escape:[24,140,140],purge:[190,24,44],h
 const wayMix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 const wayGlow=k=>k==='glz'?[255,198,74]:v2rgb(ROOMS[k].glow);
 // how far (px,py) is inside a pointed opening. Less than nothing is outside it
-function wayIn(L,px,py){const a=L.w/2,u=py-L.y,x=Math.abs(px+.5-L.x-a),rr=(a*a+L.rise*L.rise)/(2*a);return Math.min(u>=L.rise?a-x:rr-Math.hypot(x+rr-a,L.rise-u),L.y+L.h-1-py)}
+function wayIn(L,px,py){const a=L.w/2,u=py-L.y,x=Math.abs(px+.5-L.x-a);if(L.rise<a&&u<L.rise)return Math.min(L.rise-Math.hypot(x*L.rise/a,L.rise-u),L.y+L.h-1-py);/* wider than it's tall: a round head */const rr=(a*a+L.rise*L.rise)/(2*a);return Math.min(u>=L.rise?a-x:rr-Math.hypot(x+rr-a,L.rise-u),L.y+L.h-1-py)}
 
-/* the glass. lights: openings in the stone {x,y,w,h,rise,road}; panes: roads set inside one of them; nodes: [{g,k,x,y,r,lit,om}]; ribbons */
+/* the glass. light: the opening in the stone {x,y,w,h,rise}; tints: [{pts,r,type,lit,om}] the pieces near a path take its colour; panel: {x,y,w,h}; nodes: [{g,k,x,y,r,lit,om}]; ribbons: [{pts,w,c,lit}] */
 WAY.paint=function(cv,W,H,o){cv.width=W;cv.height=H;const g=cv.getContext('2d'),im=g.createImageData(W,H),d=im.data,LEAD=[9,10,15],T=8;
   const set=(x,y,c,k=1)=>{x|=0;y|=0;if(x<0||y<0||x>=W||y>=H)return;const i=(y*W+x)*4;d[i]=c[0]*k;d[i+1]=c[1]*k;d[i+2]=c[2]*k;d[i+3]=255},onGlass=new Uint8Array(W*H);
   const q=o.q||9,BL=[[24,50,150],[32,68,174],[18,38,118],[44,82,186],[28,58,136]],ACC=[[150,22,44],[104,34,132],[150,22,44]],SEA=[[26,136,148],[18,104,128],[14,76,108],[34,158,160]];
@@ -8167,22 +8158,26 @@ WAY.paint=function(cv,W,H,o){cv.width=W;cv.height=H;const g=cv.getContext('2d'),
   const piece=(x,y)=>{const I=Math.floor(x/q),J=Math.floor(y/q);let a=1e9,b=1e9,pi=0,pj=0,ax=0,ay=0;for(let j=J-1;j<=J+1;j++)for(let i=I-1;i<=I+1;i++){const s=seed(i,j),e=Math.hypot(s[0]-x,s[1]-y);if(e<a){b=a;a=e;pi=i;pj=j;ax=s[0];ay=s[1]}else if(e<b)b=e}return[pi,pj,b-a,(ax-x)+(ay-y)]};
   const glass=(x,y,pal,lit,acc)=>{const p=piece(x,y),h=v2h(p[0],p[1],6);if(p[2]<1.15)return wayMix(LEAD,[26,28,36],lit*.5);let c=h<(acc||0)?ACC[h/(acc||1)*3|0]:pal[h*97%pal.length|0];const k=lit*(.74+.46*v2h(p[0],p[1],8))*(.95+.1*v2h(x,y,2))*(p[2]<2.4&&p[3]>0?1.32:1);return[Math.min(255,c[0]*k+4),Math.min(255,c[1]*k+4),Math.min(255,c[2]*k+6)]};
   const roadPal=t=>BL.slice(0,4).map((b,i)=>wayMix(b,WAY.FIGHT[t]||[150,150,160],[.72,.86,.6,.95][i]));
-  const lampY=o.lampY,fall=y=>Math.max(.3,Math.min(1,1-(lampY-y)/(H*.62)*.85));
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let L=null,e=-1e9;for(const l of o.lights){const v=wayIn(l,x,y);if(v>e){e=v;L=l}}
+  const lampY=o.lampY,fall=y=>Math.max(.26,Math.min(1,1-(lampY-y)/(H*.62)*.85)),L=o.light,PB=o.panel;
+  const near=(x,y,P)=>{let m=1e9;for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l)):0;m=Math.min(m,Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t))}return m};
+  // whole pieces take a road's colour, never part of one
+  const TC=new Map(),tint=(i,j)=>{const k=i*997+j;let v=TC.get(k);if(v===undefined){const s=seed(i,j);v=null;let e=1;for(const t of o.tints||[]){const u=near(s[0],s[1],t.pts)/(t.r*(.72+.56*v2h(i,j,13)));if(u<e){e=u;v=t}}TC.set(k,v)}return v},PAL={};
+  const ground=(x,y)=>{const p=piece(x,y),t=tint(p[0],p[1]),lit=fall(y);if(!t)return glass(x,y,BL,lit*.62,.05);return glass(x,y,PAL[t.type]||(PAL[t.type]=roadPal(t.type)),Math.max(t.lit,lit*.3),t.om?.2:.03)};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=wayIn(L,x,y);
     if(e<-T)continue;
     if(e<0){// stone: a chamfer going in, coursed, worn, and lit a little by the glass
       const dd=-e,c=(Math.floor(y/13)+(x<L.x+L.w/2?0:3)),jo=y%13===0&&dd>2.2,k=(dd<1.3?.12:dd<2.6?.4:dd<4.2?.62:dd<6.8?.5:.3)*(.82+.3*v2h(c,1,5))*(.86+.24*v2h(x,y,7))*(jo?.45:1),u=(x-L.x)/L.w;set(x,y,[150,152,162],k*(.62+.5*(u<.5?1-u:.5)));continue}
-    onGlass[y*W+x]=1;const lit=fall(y),R=L.road;
+    onGlass[y*W+x]=1;const lit=fall(y);
     if(e<1){set(x,y,LEAD);continue}
-    if(e<4){const v=L.y+L.h-1-y<5?x-L.x:y<L.y+L.rise?Math.abs(x-L.x-L.w/2)*.8+y:y,s=Math.floor(v/6),j=(v|0)%6===0;set(x,y,j?LEAD:s%2?[170,24,44]:[214,164,46],j?1:(R?R.lit:lit)*(.8+.3*v2h(s,x>L.x?1:2)));continue}
+    if(e<4){const v=L.y+L.h-1-y<5?x-L.x:y<L.y+L.rise?Math.abs(x-L.x-L.w/2)*.8+y:y,s=Math.floor(v/6),j=(v|0)%6===0;set(x,y,j?LEAD:s%2?[170,24,44]:[214,164,46],j?1:lit*(.8+.3*v2h(s,x>L.x?1:2)));continue}
     if(e<5){set(x,y,LEAD);continue}
-    if(o.sea&&y>o.sea+Math.sin(x*.13)*2.2&&!R){const w=Math.sin(x*.11+Math.floor((y-o.sea)/7)*1.9)*1.8,r=((y-o.sea+w)%7+7)%7;set(x,y,r<1?LEAD:SEA[Math.min(3,((y-o.sea+w)/7|0)%4)],r<1?1:r<2.2?1.12:.8);continue}
-    set(x,y,R?glass(x,y,roadPal(R.type),R.lit,R.om?.16:0):glass(x,y,BL,lit*.62,.05))}
-  // roads set in the one big window: their own opening, leaded round in gold
-  for(const p of o.panes||[])for(let y=p.y|0;y<p.y+p.h;y++)for(let x=p.x|0;x<=p.x+p.w;x++){const e=wayIn(p,x,y);if(e<0)continue;set(x,y,...(e<1?[LEAD]:e<2.6?[p.road.sel?[255,226,140]:[196,150,52],p.road.sel?1:.35+p.road.lit*.6]:e<3.6?[LEAD]:[glass(x,y,roadPal(p.road.type),p.road.lit,p.road.om?.16:0)]))}
+    // the panel at the foot: dark glass in a gold lead, for the words
+    if(PB&&y>=PB.y&&e>=5){const u=y-PB.y;if(u<1||u>=2&&u<3){set(x,y,LEAD);continue}if(u<2){set(x,y,[196,150,52],.9);continue}const p=piece(x,y);set(x,y,p[2]<1.1?[7,8,14]:[17,20,36],p[2]<1.1?1:.8+.35*v2h(p[0],p[1],8));continue}
+    if(o.sea&&y>o.sea+Math.sin(x*.13)*2.2){const w=Math.sin(x*.11+Math.floor((y-o.sea)/7)*1.9)*1.8,r=((y-o.sea+w)%7+7)%7;set(x,y,r<1?LEAD:SEA[Math.min(3,((y-o.sea+w)/7|0)%4)],r<1?1:r<2.2?1.12:.8);continue}
+    set(x,y,ground(x,y))}
   const disc=(cx,cy,r,f)=>{for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){const e=Math.hypot(x+.5-cx,y+.5-cy);if(e<=r){const c=f(x,y,e);if(c)set(x,y,c)}}};
   // the path: glass between leads, only ever on the glass
-  for(const b of o.ribbons||[])for(const[w,c]of[[b.w+1.3,LEAD],[b.w,b.c]]){const n=Math.ceil(Math.hypot(b.b[0]-b.a[0],b.b[1]-b.a[1])*1.5);for(let i=0;i<=n;i++){const t=i/n,x=b.a[0]+(b.b[0]-b.a[0])*(b.curve===2?t**7:b.curve?t*t*(3-2*t):t),y=b.a[1]+(b.b[1]-b.a[1])*(b.curve===2?1-(1-t)**1.6:b.curve?Math.sin(t*1.5708):t);for(let j=-Math.ceil(w);j<=w;j++)for(let k=-Math.ceil(w);k<=w;k++)if(j*j+k*k<=w*w){const X=x+k|0,Y=y+j|0;if(onGlass[Y*W+X])set(X,Y,c===LEAD?LEAD:(i/3|0)%4===0?wayMix(c,LEAD,.6):c,c===LEAD?1:(b.lit||1)*(j<0?1.1:.85))}}}
+  for(const b of o.ribbons||[])for(const[w,c]of[[b.w+1.3,LEAD],[b.w,b.c]]){let i=0;for(let q=1;q<b.pts.length;q++){const A=b.pts[q-1],B=b.pts[q],n=Math.max(1,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])*1.5));for(let v=0;v<=n;v++,i++){const t=v/n,x=A[0]+(B[0]-A[0])*t,y=A[1]+(B[1]-A[1])*t;if(b.dash&&(i/9|0)%2)continue;for(let j=-Math.ceil(w);j<=w;j++)for(let k=-Math.ceil(w);k<=w;k++)if(j*j+k*k<=w*w){const X=x+k|0,Y=y+j|0;if(X>=0&&Y>=0&&X<W&&Y<H&&onGlass[Y*W+X])set(X,Y,c===LEAD?LEAD:(i/3|0)%4===0?wayMix(c,LEAD,.6):c,c===LEAD?1:(b.lit||1)*(j<0?1.1:.85))}}}}
   const inked=(fn,r)=>{const n=Math.ceil(r*2)+2,c=mk(n,n),q=c.getContext('2d');q.strokeStyle=q.fillStyle='#fff';q.lineWidth=Math.max(1.5,r*.2);q.lineCap='square';fn(q,n/2,n/2,r);const a=q.getImageData(0,0,n,n).data;return(x,y)=>{const X=Math.floor(x+n/2),Y=Math.floor(y+n/2);return X>=0&&Y>=0&&X<n&&Y<n&&a[(Y*n+X)*4+3]>118}};
   const medal=(cx,cy,r,type,lit,om)=>{const col=WAY.FIGHT[type]||[160,160,170],ri=Math.round(r*.72),n=r>14?14:10,ink=inked(WAY.SYM[type]||WAY.SYM.purge,ri-1),A=om?[210,24,44]:type==='hunt'?[48,84,180]:[214,168,60],B=om?[96,10,24]:type==='hunt'?[150,176,220]:[52,96,176];
     disc(cx,cy,r+1,()=>LEAD);disc(cx,cy,r,(x,y,e)=>{const k=lit*(1.12-(x-cx+y-cy)/r*.2);if(e>r-.9||Math.abs(e-ri)<.62)return LEAD;if(e>ri){const a=(Math.atan2(y+.5-cy,x+.5-cx)/6.28318+1)*n,s=Math.floor(a);return(a-s)*6.28*e/n<1?LEAD:(s%2?A:B).map(v=>Math.min(255,v*k))}
@@ -8212,50 +8207,123 @@ const wayWent=p=>p.k==='glz'?'The Glazier':p.k==='odd'&&p.L.odd?ODD[p.L.odd].n:R
 function wayPast(){const O=[];for(let f=1;f<=GT.floor;f++){const L=GT.plan[f-1]||{type:'purge'};O.push({g:'fight',k:L.type,f,L});if(L.went)O.push({g:'door',k:L.went,f,L})}return O}
 const wayPlace=r=>GT_TPLN[r.tpl]?GT_TPLN[r.tpl]:'';
 const wayLow=s=>s.replace(/^The /,'the ').replace(/^Open/,'open');
+/* ---- where everything goes ---- in CSS px, inside a window w by h. From the foot: the panel, the climb so far, the fork, the two roads, the floors to come, the rose.
+   Everything's a size at full height and shrinks together when there isn't the room. P: how many floors behind you, D: which of them have a door after, U: floors ahead you can't see */
+function wayPlan(w,h,P,D,U,one){const low=h<400,big=w>=480&&h>=560,cx=w/2,head=low?34:big?30:28,foot=low?58:big?112:h<600?102:108,base=h-14-foot;
+  const Z={rose:low?62:big?118:96,unk:low?0:big?30:26,past:low?26:big?60:50,door:low?18:big?40:34,med:low?64:big?116:84,rew:low?26:big?44:34,room:low?30:big?52:42,gap:low?3:big?8:6,name:low?46:big?66:52};
+  if(one){Z.rose=low?110:big?210:170;Z.unk=0}
+  // on its side there's no height for it all: the water's over everything but the last floor
+  const skip=low?Math.max(0,P-1):0;P-=skip;D=D.slice(skip);
+  const doors=D.filter(Boolean).length,need=k=>(P*Z.past+doors*Z.door*1.36+(P+doors)*Z.gap+Z.rose+U*(Z.unk+Z.gap)+(one?30:low?Z.med*.62+18:Z.med*.62+Z.rew+Z.room*1.36+Z.gap*3))*k,fit=()=>Math.min(1,(base-head-10)/need(1));if(fit()<1){Z.past*=.84;Z.door*=.84}const k=fit();for(const q in Z)Z[q]*=k;Z.name=Math.max(Z.name,low?32:38);
+  const N={past:[],up:[],roads:[]},O={w,h,cx,low,big,head,foot,base,Z,N,skip};let y=base-Z.gap*1.5;
+  for(let f=0;f<P;f++){y-=Z.past/2;N.past.push({f:f+skip,g:'fight',x:cx,y,s:Z.past});y-=Z.past/2+Z.gap;if(D[f]){y-=Z.door*.68;N.past.push({f:f+skip,g:'door',x:cx,y,s:Z.door});y-=Z.door*.68+Z.gap}}
+  O.fork=[cx,y-4];let t=head+Z.rose/2;N.rose={x:cx,y:t,s:Z.rose};t+=Z.rose/2+Z.gap;for(let i=0;i<U;i++)if(Z.unk){t+=Z.unk/2;N.up.unshift({x:cx,y:t,s:Z.unk});t+=Z.unk/2+Z.gap}
+  O.join=[cx,t-Z.gap];if(one)return O;
+  // the roads: up the outside, and in again under whatever's next
+  const side=low?w*.31:Math.min(w*.265,Z.med*1.45),my=Math.min(O.fork[1]-(low?4:Z.med*.16),base-Z.med*.5-Z.name),jy=O.join[1]+(low?4:6),top=low?my-Z.med*.1:my-Z.med*.5-Z.gap;
+  for(const d of[-1,1]){const x=cx+d*side,q=u=>[x+(cx-x)*u*u,top+(jy-top)*(2*u-u*u)],b=low?u=>[x-d*Z.med*.4+(cx-x+d*Z.med*.4)*u,my-8+(jy-my+8)*Math.sin(u*1.5708)]:q,R=b(low?.36:top-jy<130?.19:.27),G=b(low?.72:.76);
+    N.roads.push({d,med:{x,y:my,s:Z.med},rew:{x:R[0],y:R[1],s:Z.rew},room:{x:G[0],y:G[1],s:Z.room},in:[O.fork,[cx+d*side*.34,O.fork[1]-Z.gap],[x-d*Z.med*.4,my+Z.med*(low?.3:.12)]],out:Array.from({length:13},(_,i)=>b(i/12)),name:{x,y:my+Z.med*.5+2}})}
+  return O}
+
 function gtSpire(st,opts){const N=GT_STAGES,P=$('#gtPick'),one=opts.length<2,wrap=glzEl('div','way gtwin'),cv=document.createElement('canvas'),top=glzEl('div','wtop'),say=glzEl('p','wsay'),roads=glzEl('div','gtroads'),past=glzEl('div','wpast'),go=glzEl('button','go','Climb');
   go.type='button';go.disabled=true;say.setAttribute('aria-live','polite');cv.setAttribute('aria-hidden','true');cv.className='wcv';
   const cur=gtL();if(cur&&!cur.got){cur.got=(GT.picks||[]).slice(GT.pickN||0);GT.pickN=(GT.picks||[]).length}
-  let sel=null,on=null,geo=null,raf=0,last=0;
-  const tell=(t,x,red)=>{say.replaceChildren(glzEl('b','',t),...[].concat(x||[]).filter(Boolean).map(s=>glzEl('span',/^Omen\./.test(s)||red?'om':'',s.replace(/^Omen\. /,''))));say.classList.remove('in');void say.offsetWidth;say.classList.add('in')};
+  let sel=null,on=null,geo=null,raf=0,last=0,form=null,ready=null,rt=0;
+  const tell=(t,x,red)=>{say.replaceChildren(glzEl('b','',t),...[].concat(x||[]).filter(Boolean).map(s=>glzEl('span',/^Omen\./.test(s)||red?'om':'',s.replace(/^Omen\. /,''))));fitSay();say.classList.remove('in');void say.offsetWidth;say.classList.add('in')};
+  // as big as it can be and still fit the panel
+  const fitSay=()=>{say.style.fontSize='';say.classList.remove('long');if(!say.clientHeight)return;if(say.scrollHeight>say.clientHeight+16)say.classList.add('long');for(let z=parseFloat(getComputedStyle(say).fontSize);z>10.5&&say.scrollHeight>say.clientHeight;)say.style.fontSize=(z-=.5)+'px'};
   // anything set in the glass: a button with a hole the size of its picture, which the canvas fills
   const node=(g,k,cls,label,act)=>{const b=glzEl('button','wb '+(cls||'')),i=glzEl('i','wn');b.type='button';i.dataset.g=g;i.dataset.k=k||'';b.append(i);if(label)b.setAttribute('aria-label',label);b.addEventListener('click',()=>{mark(b);act()});return b};
   const mark=b=>{if(on)on.classList.remove('on');on=b;b.classList.add('on')};
-  const pick=(i,quiet)=>{const was=sel;sel=i;const r=opts[i].r;[...roads.children].forEach((e,j)=>{e.classList.toggle('sel',j===i);e.classList.toggle('off',j!==i);e.querySelector('.road').setAttribute('aria-pressed',String(j===i))});go.disabled=false;if(!quiet){mark(roads.children[i].querySelector('.road'));tell(one?'The last floor':(GT_RNAME[r.type]||r.name)+(wayPlace(r)?', '+wayLow(wayPlace(r)):''),r.how);if(!coarse&&!document.body.classList.contains('kb'))go.focus({preventScroll:true})}if(was!==i){sfx('clink');paint()}};
+  const title=r=>(GT_RNAME[r.type]||r.name)+(wayPlace(r)?', '+wayLow(wayPlace(r)):'');
+  const pick=(i,quiet)=>{const was=sel;sel=i;const r=opts[i].r;[...roads.children].forEach((e,j)=>{e.classList.toggle('sel',j===i);e.classList.toggle('off',j!==i);e.querySelector('.road').setAttribute('aria-pressed',String(j===i))});go.disabled=false;if(!quiet){mark(roads.children[i].querySelector('.road'));tell(one?'The last floor':title(r),r.how);if(!coarse&&!document.body.classList.contains('kb'))go.focus({preventScroll:true})}if(was!==i){sfx('clink');paint();clearTimeout(rt);if(!one&&!reduce)rt=setTimeout(()=>{if(!form&&geo&&sel===i&&wrap.isConnected&&!P.hidden)ready=[geo,i,wayForm(cv,geo,i,opts[i].r,leave)]},220)}};
   // the top: the rose, and the floors you can't see yet
   if(!one){top.append(node('boss','','wrose','The Bellwarden, floor '+N,()=>tell('The Bellwarden','He\u2019s on the last floor. Floor '+N+'.')));for(let f=N-1;f>st;f--)top.append(node('unk','','wunk','Floor '+f,()=>tell('Floor '+f,'Too high to see from here.')))}
-  opts.forEach((o,i)=>{const r=o.r,b=glzEl('div','wl'),m=glzEl('button','road'),ic=glzEl('i','wn'),chips=glzEl('div','wycs'),nm=glzEl('span');m.type='button';m.setAttribute('aria-pressed','false');ic.dataset.g=one?'boss':'fight';ic.dataset.k=r.type;
-    nm.append(glzEl('b','',GT_RNAME[r.type]||r.name),glzEl('small','',wayPlace(r)));m.append(ic,nm);m.addEventListener('click',()=>pick(i));b.append(m);
-    const chip=(g,k,cls,t,sub,act)=>{const c=node(g,k,'wyc '+cls,'',()=>{pick(i,1);act()}),s=glzEl('span','',t);if(t)c.append(s);else c.setAttribute('aria-label',g==='omen'?'An omen':k);chips.append(c);return c};
-    if(r.reward)chip('rew',r.reward,'',GT_REWARDS[r.reward].name,'',()=>tell(GT_REWARDS[r.reward].name,WAY.PAYS[r.reward]));else if(r.type==='collect')chip('rew','glass','','Whatever you save','',()=>tell('Whatever you save',WAY.PAYS.glass));
-    if(r.omen&&CU[r.omen]){b.classList.add('omen');chip('omen',r.omen,'om','','',()=>tell('Omen: '+CU[r.omen].n,[OMEN_SAY[r.omen]+'.',omenPays(r)],1))}
-    if(r.room)chip('door',r.room,'dr',ROOMS[r.room].n,'',()=>tell(ROOMS[r.room].n,['After this floor: the Glazier\u2019s door or this one.',roomTxt(ROOMS[r.room].sub)+'.'])).style.setProperty('--dg',ROOMS[r.room].glow);
-    if(chips.children.length)b.append(chips);roads.append(b)});
-  const seat=p=>{const e=past.lastChild,row=GT.floor-p.f+2;e.style.gridRow=row;e.style.gridColumn=p.g==='fight'?2:p.f%2?3:1;if(p.g==='door')e.classList.add(p.f%2?'rt':'lt')};
-  const here=glzEl('i','whe');here.style.gridRow=1;here.style.gridColumn=2;past.append(here);
-  wayPast().forEach(p=>{const L=p.L;past.append(p.g==='fight'?node('fight',p.k,'wf','Floor '+p.f+', '+(GT_RNAME[p.k]||p.k),()=>tell('Floor '+p.f+': '+(GT_RNAME[p.k]||p.k)+(wayPlace(L)?', '+wayLow(wayPlace(L)):''),[L.omen&&CU[L.omen]?'Omen. Under '+CU[L.omen].n+'.':'',L.got&&L.got.length?'You came away with '+L.got.slice(0,4).join(', ')+(L.got.length>4?' and more':'')+'.':'Cleared.'])):node('door',p.k,'wd',wayWent(p),()=>tell(wayWent(p),'The door you took after floor '+p.f+'.')));if(L.omen&&p.g==='fight')past.lastChild.dataset.om=1;seat(p)});
-  wrap.append(cv,top,say,roads,past);wrap.classList.toggle('one',one);
-  const paint=()=>{if(!wrap.isConnected)return;const w=innerWidth,h=innerHeight,wide=!one&&w>=740,low=h<480;wrap.className=wrap.className.replace(/ ?\b(wide|tall|low)\b/g,'')+(wide?' wide':' tall')+(low?' low':'');
-    const s=WAY.px,B=wrap.getBoundingClientRect(),W=Math.floor(B.width/s),H=Math.floor(B.height/s),T=9;if(W<40||H<40)return;const at=e=>{const r=e.getBoundingClientRect();return{x:(r.left-B.left)/s,y:(r.top-B.top)/s,w:r.width/s,h:r.height/s}};cv.style.width=W*s+'px';cv.style.height=H*s+'px';
-    const RL=opts.map((o,i)=>({type:o.r.type,om:!!o.r.omen,sel:sel===i,lit:sel===i?.6:sel==null?.42:.2})),els=[...roads.children].map(at),lights=[],panes=[];
-    if(wide){const c=at(top),x0=Math.round(c.x),x1=Math.round(c.x+c.w),a=els[0],b=els[1],sy=Math.round(low?H*.06:H*.2);
-      lights.push({x:T,y:sy,w:x0-T-T,h:H-T-sy+T-1,rise:Math.round((x0-T*2)*.6),road:RL[0]},{x:x0,y:T,w:x1-x0,h:H-T,rise:Math.round((x1-x0)*.72)},{x:x1+T,y:sy,w:W-T-x1-T,h:H-T-sy+T-1,rise:Math.round((W-T*2-x1)*.6),road:RL[1]})}
-    else{lights.push({x:T,y:T,w:W-T*2,h:H-T,rise:Math.round((W-T*2)*(low?.54:.62))});if(!one)els.forEach((e,i)=>panes.push({x:Math.round(e.x),y:Math.round(e.y),w:Math.round(e.w),h:Math.round(e.h),rise:Math.round(e.w*.42),road:RL[i]}))}
-    const nodes=[...wrap.querySelectorAll('.wn')].map(e=>{const r=at(e),q=e.closest('.wl'),i=q?[...roads.children].indexOf(q):-1,f=e.closest('.wf,.wd'),n={g:e.dataset.g,k:e.dataset.k,x:r.x+r.w/2,y:r.y+r.h/2,r:Math.max(5,Math.round(Math.min(r.w,r.h)/2)-1),el:e};n.lit=i>=0?(sel===i?1.1:sel==null?.9:.45):f?.92:n.g==='boss'?.5:.4;if(one&&n.g==='boss')n.lit=1.05;n.om=f?!!f.dataset.om:i>=0&&n.g==='fight'&&!!opts[i].r.omen;return n});
-    const F=nodes.filter(n=>n.el.closest('.wpast')),fac=v2rgb(TEAM[GT.me].col),rb=[],ends=[],end=(r=>({x:r.x+r.w/2,y:r.y+r.h/2}))(at(here)),foot=F.length?F[0].y:H*.9,up=nodes.filter(n=>n.el.closest('.wtop'));
-    for(let i=1;i<=F.length;i++){const q=F[i]||end;rb.push({a:[F[i-1].x,F[i-1].y],b:[q.x,q.y],w:1.6,c:fac})}ends.push([end.x,end.y,[255,240,200]]);for(let i=1;i<up.length;i++)rb.push({a:[up[i-1].x,up[i-1].y],b:[up[i].x,up[i].y],w:1,c:[70,78,104],lit:.8});
-    if(end)els.forEach((e,i)=>{const to=wide?[i?lights[2].x+(low?9:16):lights[0].x+lights[0].w-(low?9:16),end.y-(low?8:20)]:one?null:[e.x+e.w/2,e.y+e.h-1];if(to&&wide)ends.push([...to,sel!=null&&sel!==i?[110,90,50]:[255,214,110]]);if(to)rb.push({a:[end.x,end.y],b:to,w:1.8,c:[255,206,92],lit:RL[i].sel?1:sel==null?.8:.32,curve:1})});
-    if(one&&end){const m=nodes.find(n=>n.g==='boss');rb.push({a:[end.x,end.y],b:[m.x,m.y],w:1.8,c:[255,206,92],lit:.55,curve:2})}
-    rb.sort((a,b)=>(a.lit||1)-(b.lit||1));const by=document.createElement('canvas');WAY.paint(by,W,H,{lights,panes,nodes,ends,ribbons:rb,q:W>300?11:9,lampY:end.y,sea:GT.floor>1?foot+3:0,fac});geo={by,nodes,W,H,glint:Array.from({length:16},(_,i)=>[v2h(i,1,21),v2h(i,2,21),v2h(i,3,21)*9])};frame(0)};
-  const frame=t=>{if(!geo)return;const g=cv.getContext('2d');if(cv.width!==geo.W||cv.height!==geo.H){cv.width=geo.W;cv.height=geo.H}g.clearRect(0,0,geo.W,geo.H);g.drawImage(geo.by,0,0);g.save();g.globalCompositeOperation='source-atop';
+  opts.forEach((o,i)=>{const r=o.r,b=glzEl('div','wl'),m=glzEl('button','road'),ic=glzEl('i','wn'),nm=glzEl('span','wname');m.type='button';m.setAttribute('aria-pressed','false');ic.dataset.g=one?'boss':'fight';ic.dataset.k=r.type;
+    nm.append(glzEl('b','',(GT_RNAME[r.type]||r.name).replace(/^The (?!B)/,'')),glzEl('small','',wayPlace(r)));m.append(ic,nm);m.addEventListener('click',()=>pick(i));b.append(m);
+    const chip=(g,k,cls,t,act)=>{const c=node(g,k,'wyc '+cls,'',()=>{pick(i,1);act()});if(t)c.append(glzEl('span','',t));else c.setAttribute('aria-label',g==='omen'?'An omen':k);b.append(c);return c};
+    if(r.reward)chip('rew',r.reward,'rw',GT_REWARDS[r.reward].name,()=>tell(GT_REWARDS[r.reward].name,WAY.PAYS[r.reward]));else if(r.type==='collect')chip('rew','glass','rw','Glass',()=>tell('Whatever you save',WAY.PAYS.glass));
+    if(r.omen&&CU[r.omen]){b.classList.add('omen');chip('omen',r.omen,'om','',()=>tell('Omen: '+CU[r.omen].n,[OMEN_SAY[r.omen]+'.',omenPays(r)],1))}
+    if(r.room)chip('door',r.room,'dr',ROOMS[r.room].n,()=>tell(ROOMS[r.room].n,['After this floor: the Glazier\u2019s door or this one.',roomTxt(ROOMS[r.room].sub)+'.'])).style.setProperty('--dg',ROOMS[r.room].glow);
+    roads.append(b)});
+  const W0=wayPast();W0.forEach(p=>{const L=p.L;past.append(p.g==='fight'?node('fight',p.k,'wf','Floor '+p.f+', '+(GT_RNAME[p.k]||p.k),()=>tell('Floor '+p.f+': '+title(Object.assign({type:p.k},L)),[L.omen&&CU[L.omen]?'Omen. Under '+CU[L.omen].n+'.':'',L.got&&L.got.length?'You came away with '+L.got.slice(0,4).join(', ')+(L.got.length>4?' and more':'')+'.':'Cleared.'])):node('door',p.k,'wd',wayWent(p),()=>tell(wayWent(p),'The door you took after floor '+p.f+'.')));if(L.omen&&p.g==='fight')past.lastChild.dataset.om=1});
+  wrap.append(cv,top,past,roads,say);wrap.classList.toggle('one',one);
+  const paint=()=>{if(!wrap.isConnected||form)return;const s=WAY.px,B=wrap.getBoundingClientRect(),w=B.width,h=B.height,W=Math.floor(w/s),H=Math.floor(h/s),T=9;if(W<40||H<40)return;
+    const D=Array.from({length:GT.floor},(_,f)=>W0.some(p=>p.g==='door'&&p.f===f+1)),G=wayPlan(w,h,GT.floor,D,Math.max(0,N-1-st),one),nodes=[];
+    wrap.classList.toggle('low',G.low);wrap.classList.toggle('big',G.big);wrap.classList.toggle('tight',!G.low&&!one&&G.Z.med<70);cv.style.width=W*s+'px';cv.style.height=H*s+'px';
+    const V=(p)=>[p[0]/s,p[1]/s],lit=i=>sel===i?1.1:sel==null?.92:.42;
+    // a button centred on its picture, never smaller than a fingertip
+    const seat=(b,n,o,min=40)=>{const i=b.querySelector('.wn'),z=n.s,g=i.dataset.g,hh=g==='door'?z*1.36:z,bw=Math.max(z,min),bh=Math.max(hh,min);b.style.cssText+=`;left:${n.x-bw/2}px;top:${n.y-bh/2}px;width:${bw}px;height:${bh}px`;i.style.cssText=`left:${(bw-z)/2}px;top:${(bh-hh)/2}px;width:${z}px;height:${hh}px`;
+      const q=Object.assign({g,k:i.dataset.k,x:n.x/s,y:n.y/s,r:Math.max(5,Math.round(z/s/2)-1),el:b},o);nodes.push(q);return q};
+    {const kids=[...past.children],off=kids.length-G.N.past.length;kids.forEach((b,j)=>{b.hidden=j<off;if(j>=off)seat(b,G.N.past[j-off],{lit:.98,om:!!b.dataset.om},34)})}
+    if(!one)[...top.children].forEach((b,j)=>{const n=j?G.N.up[G.N.up.length-j]:G.N.rose;b.hidden=!n;if(n)seat(b,n,{lit:j?.42:.52},30)});
+    const tints=[],rb=[],fac=v2rgb(TEAM[GT.me].col),F=G.N.past,col=[255,206,92];
+    F.forEach(n=>{if(n.g==='fight')tints.push({pts:[V([n.x,n.y])],r:n.s/s*.95,type:GT.plan[n.f]&&GT.plan[n.f].type,lit:.72,om:GT.plan[n.f]&&GT.plan[n.f].omen})});
+    if(F.length)rb.push({pts:[...F.map(n=>V([n.x,n.y])),V(G.fork)],w:2,c:fac});
+    if(!one&&G.N.up.length)rb.push({pts:[...G.N.up.map(n=>V([n.x,n.y])),V([G.N.rose.x,G.N.rose.y])],w:1,c:[70,78,104],lit:.8});
+    opts.forEach((o,i)=>{const b=roads.children[i],m=b.querySelector('.road'),ic=m.querySelector('.wn'),nm=m.querySelector('.wname');
+      if(one){const n=G.N.rose,z=n.s;m.style.cssText=`left:${n.x-z/2}px;top:${n.y-z/2}px;width:${z}px;height:${z}px`;ic.style.cssText=`left:0;top:0;width:${z}px;height:${z}px`;nodes.push({g:'boss',k:'boss',x:n.x/s,y:n.y/s,r:Math.round(z/s/2)-1,lit:1.05,el:m});rb.push({pts:[V(G.fork),V([n.x,n.y])],w:2,c:col,lit:.9});tints.push({pts:[V([n.x,n.y])],r:z/s*.8,type:'boss',lit:.4});return}
+      const R=G.N.roads[i],M=R.med,x0=R.d<0?22:w/2+6,x1=R.d<0?w/2-6:w-22,y0=R.room.y-R.room.s*.7,y1=R.name.y+G.Z.name;
+      // the road itself is one big button: its half of the glass, from the room down to the name
+      m.style.cssText=`left:${x0}px;top:${y0}px;width:${x1-x0}px;height:${y1-y0}px`;ic.style.cssText=`left:${M.x-x0-M.s/2}px;top:${M.y-y0-M.s/2}px;width:${M.s}px;height:${M.s}px`;const nw=Math.min(w*.46,(R.d<0?M.x-14:w-14-M.x)*2);nm.style.cssText=`left:${M.x-x0-nw/2}px;top:${R.name.y-y0}px;width:${nw}px`;
+      nodes.push({g:'fight',k:o.r.type,x:M.x/s,y:M.y/s,r:Math.round(M.s/s/2)-1,lit:lit(i),om:!!o.r.omen,el:m,road:i});
+      for(const[c,n]of[['.rw',R.rew],['.dr',R.room]]){const e=b.querySelector(c);if(e){seat(e,n,{lit:lit(i),road:i});e.classList.toggle('lt',R.d<0);
+        // its name goes on the inside, unless the door's name is already there
+        if(c==='.rw')e.classList.toggle('out',!G.low&&!!o.r.room&&R.rew.y-R.room.y-R.room.s*.68-16<13)}}
+      const e=b.querySelector('.om');if(e)seat(e,{x:M.x+R.d*M.s*.52,y:M.y-M.s*.4,s:M.s*.36},{lit:lit(i),road:i},34);
+      const L=sel===i?1:sel==null?.85:.3;rb.push({pts:[...R.in,[M.x,M.y]].map(V),w:2.2,c:col,lit:L},{pts:[[M.x,M.y],...R.out].map(V),w:2.2,c:col,lit:L});
+      tints.push({pts:[[M.x,M.y],...R.out.slice(0,10)].map(V),r:M.s/s*.8,type:o.r.type,lit:sel===i?.92:sel==null?.6:.2,om:o.r.omen})});
+    // on a very small screen a name with nowhere to go is left to the picture (touch it and it still says), and two long room names shrink to miss each other
+    if(!one){for(const e of roads.querySelectorAll('.rw')){e.classList.remove('hush');const q=e.querySelector('span').getBoundingClientRect();e.classList.toggle('hush',q.left<B.left+27||q.right>B.right-27)}
+      const Q=[...roads.querySelectorAll('.dr span')];Q.forEach(e=>e.style.fontSize='');if(Q.length===2)for(let z=parseFloat(getComputedStyle(Q[0]).fontSize);z>9.5&&Q[0].getBoundingClientRect().right+4>Q[1].getBoundingClientRect().left;){z-=.5;Q.forEach(e=>e.style.fontSize=z+'px')}}
+    rb.sort((a,b)=>(a.lit||1)-(b.lit||1));
+    say.style.cssText=`left:26px;right:26px;top:${G.base+7}px;height:${G.foot-12}px`;fitSay();
+    const rise=Math.round(G.low?H*.34:(W-T*2)*(H>W*1.5?.62:.56)),op={light:{x:T,y:T,w:W-T*2,h:H-T,rise},panel:{y:Math.round(G.base/s)},nodes,ends:[[...V(G.fork),[255,240,200]]],ribbons:rb,tints,q:W>220?11:9,lampY:G.fork[1]/s,sea:GT.floor>1&&F.length?F[0].y/s+4:0};
+    const by=document.createElement('canvas');WAY.paint(by,W,H,op);geo={by,nodes,W,H,G,op,s,glint:Array.from({length:16},(_,i)=>[v2h(i,1,21),v2h(i,2,21),v2h(i,3,21)*9])};frame(0)};
+  const frame=t=>{if(!geo||form)return;const g=cv.getContext('2d');if(cv.width!==geo.W||cv.height!==geo.H){cv.width=geo.W;cv.height=geo.H}g.clearRect(0,0,geo.W,geo.H);g.drawImage(geo.by,0,0);g.save();g.globalCompositeOperation='source-atop';
     // glints going over the glass, and the omens smouldering
-    for(const[a,b,c]of geo.glint){const u=(t*.22+c)%3;if(u>.5)continue;const x=12+a*(geo.W-24)|0,y=14+b*(geo.H-28)|0,k=Math.sin(u/.5*3.1416);g.fillStyle=`rgba(255,250,236,${(.5*k).toFixed(2)})`;g.fillRect(x,y,1,1);if(k>.6){g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}}
+    for(const[a,b,c]of geo.glint){const u=(t*.22+c)%3;if(u>.5)continue;const x=12+a*(geo.W-24)|0,y=14+b*(geo.op.panel.y-20)|0,k=Math.sin(u/.5*3.1416);g.fillStyle=`rgba(255,250,236,${(.5*k).toFixed(2)})`;g.fillRect(x,y,1,1);if(k>.6){g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}}
     for(const n of geo.nodes)if(n.g==='omen'||n.om){const k=.1+.1*Math.sin(t*5+n.x)+.07*Math.sin(t*13);g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,30,50,${Math.max(0,k*n.lit).toFixed(2)})`;for(let j=-n.r;j<=n.r;j++){const w=Math.sqrt(n.r*n.r-j*j)|0;g.fillRect(n.x-w|0,n.y+j|0,w*2,1)}g.globalCompositeOperation='source-atop'}
     g.restore()};
-  const loop=ms=>{if(P.hidden||!wrap.isConnected){removeEventListener('resize',re);return}if(ms-last>110){last=ms;frame(ms/1000)}raf=requestAnimationFrame(loop)},re=()=>{clearTimeout(re.t);re.t=setTimeout(()=>{paint();paint()},60)};
-  go.addEventListener('click',()=>{if(sel==null)return;cancelAnimationFrame(raf);removeEventListener('resize',re);P.hidden=true;opts[sel].go();gtFloor()});
+  const loop=ms=>{if(P.hidden||!wrap.isConnected){removeEventListener('resize',re);return}if(form){if(form(ms))return;raf=requestAnimationFrame(loop);return}if(ms-last>110){last=ms;frame(ms/1000)}raf=requestAnimationFrame(loop)},re=()=>{clearTimeout(re.t);re.t=setTimeout(()=>{paint();paint()},60)};
+  const leave=()=>{cancelAnimationFrame(raf);clearTimeout(rt);removeEventListener('resize',re);form=null;P.hidden=true;opts[sel].go();gtFloor()};
+  go.addEventListener('click',()=>{if(sel==null)return;if(form){leave();return}
+    // nothing to watch: somebody who's asked for less movement, the last road, or a test
+    if(reduce||one||!geo||window.__GTLIFTA!=null||window.__GTQUICK||document.hidden){leave();return}
+    form=ready&&ready[0]===geo&&ready[1]===sel?ready[2]:wayForm(cv,geo,sel,opts[sel].r,leave);ready=null;wrap.classList.add('form');tell('Floor '+st+': '+title(opts[sel].r),'');sfx('rosebreak')});
+  wrap.addEventListener('click',e=>{if(form){e.stopPropagation();leave()}},true);
   $('#gtPickH').textContent='The way up';$('#gtPickTxt').hidden=true;$('#gtPickL').replaceChildren(wrap,go);P.classList.remove('crate');P.hidden=false;flowScreen(1);P.classList.add('wayP');
   if(one)pick(0);else tell('Floor '+st+' of '+N,'Two roads. Touch anything in the glass.');paint();paint();if(!reduce)raf=requestAnimationFrame(loop);addEventListener('resize',re);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>paint());
   if(!one&&!coarse){const f=roads.querySelector('.road');if(f)f.focus({preventScroll:true})}}
+
+/* ---- the road you took becomes the way you came ---- (30 Dec, Jarred: "the options collapse in and form the central 'true' journey, which crystallises into glass. It can be clear and large in
+   the centre of the window") Three pictures of the same window, swapped a piece of glass at a time: as it was, with neither road in it, and with the one you took up the middle.
+     the other road goes dark, piece by piece, and drops   the fight, what it pays and the room slide in along with their path   the window sets round them, outward from the middle
+   Returns what the loop calls every frame; true once it's over */
+const WAYF={breakT:.42,slide:[.2,.72],set:[.68,1.18],end:1.95};
+function wayForm(cv,geo,sel,r,done){const{W,H,G,op,s,by}=geo,q=op.q,cx=G.cx/s,mine=geo.nodes.filter(n=>n.road===sel&&n.g!=='omen'),other=geo.nodes.filter(n=>n.road!==undefined&&n.road!==sel),rest=geo.nodes.filter(n=>n.road===undefined),col=[255,206,92],B=c=>{const o=document.createElement('canvas');WAY.paint(o,W,H,c);return o};
+  const past=op.ribbons.filter(b=>b.c!==col&&!(b.c[0]===255&&b.c[1]===206)),mid=op.tints.filter(t=>t.pts.length===1);
+  const C=B(Object.assign({},op,{nodes:rest,ribbons:past,tints:mid}));
+  // up the middle, as big as there's room for
+  const F=G.fork[1]/s,J=G.join[1]/s,room=F-J-8,tall=n=>n.g==='door'?n.r*2.4:n.r*2,big=Math.min(1.35,room*(mine.length>1?.6:.9)/tall(mine[0])),sum=mine.slice(1).reduce((a,n)=>a+tall(n)+3,0),small=sum?Math.min(1.25,(room-tall(mine[0])*big)/sum):1;let y=F-3;
+  const to=mine.map((n,i)=>{const z=i?small:big,hh=tall(n)*z;y-=hh/2;const o=Object.assign({},n,{x:cx,y,r:Math.max(4,Math.round(n.r*z)),lit:1.12});y-=hh/2+3*z;return o}),pts=[[cx,F],[cx,J]];
+  const D=B(Object.assign({},op,{nodes:[...rest,...to],ribbons:[...past,{pts,w:2.4,c:col}],tints:[{pts:[[cx,to[0].y],[cx,to[to.length-1].y]],r:Math.max(to[0].r*2.1,W*.2),type:r.type,lit:1,om:r.omen},...mid]}));
+  // which piece of glass each pixel is in
+  const T1=new Float32Array(W*H),T2=new Float32Array(W*H),FL=new Uint8Array(W*H),TC=new Map(),px=c=>c.getContext('2d').getImageData(0,0,W,H).data,A=px(by),E=px(C),K=px(D),seed=(i,j)=>[(i+.5+(v2h(i,j,3)-.5)*.86)*q,(j+.5+(v2h(i,j,4)-.5)*.86)*q],far=Math.hypot(W/2,H*.7);
+  for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){const I=Math.floor(X/q),Q=Math.floor(Y/q);let a=1e9,pi=0,pj=0,sx=0,sy=0;for(let j=Q-1;j<=Q+1;j++)for(let i=I-1;i<=I+1;i++){const p=seed(i,j),e=(p[0]-X)**2+(p[1]-Y)**2;if(e<a){a=e;pi=i;pj=j;sx=p[0];sy=p[1]}}
+    const h=v2h(pi,pj,17),k=(pi+9)*9973+pj;let f=TC.get(k);if(f===undefined){const u=(Math.max(0,Math.min(H-1,sy|0))*W+Math.max(0,Math.min(W-1,sx|0)))*4,df=(p,q)=>Math.abs(p[u]-q[u])+Math.abs(p[u+1]-q[u+1])+Math.abs(p[u+2]-q[u+2])>40;TC.set(k,f=sy>op.panel.y||wayIn(op.light,sx,sy)<4?0:(df(A,E)?1:0)|(df(E,K)?2:0))}FL[Y*W+X]=f;const gone=(sx<cx)===(G.N.roads[sel].d<0);T1[Y*W+X]=gone?WAYF.slide[0]+h*.22:h*WAYF.breakT;T2[Y*W+X]=WAYF.set[0]+(WAYF.set[1]-WAYF.set[0])*Math.min(1,Math.hypot(sx-cx,sy-to[0].y)/far)+h*.09}
+  const g=cv.getContext('2d'),im=g.createImageData(W,H),d=im.data;
+  // the road you didn't take, coming down in bits
+  const bits=other.flatMap((n,i)=>Array.from({length:n.g==='fight'?22:9},(_,j)=>{const a=v2h(i,j,31)*6.283,u=v2h(i,j,32)*n.r,c=WAY.FIGHT[n.k]||WAY.REW[n.k]||[180,150,90];return{x:n.x+Math.cos(a)*u,y:n.y+Math.sin(a)*u,vx:Math.cos(a)*14*v2h(i,j,33),vy:-10-26*v2h(i,j,34),t:v2h(i,j,35)*.3,c:j%4?c:[255,230,190],z:1+(j%3>0)}}));
+  const cut=mine.map(n=>{const dr=n.g==='door',w=dr?(Math.max(9,Math.round(n.r*1.5))|1)/2+2:n.r+1,R=dr?Math.round(n.r*2.1)/2+2:n.r+1,CW=Math.ceil(w)*2+1,CH=Math.ceil(R)*2+1,mx=CW/2,my=CH/2,c=mk(CW,CH),x=c.getContext('2d');x.drawImage(by,Math.round(n.x)-(CW>>1),Math.round(n.y)-(CH>>1),CW,CH,0,0,CW,CH);x.globalCompositeOperation='destination-in';x.beginPath();
+    if(dr){x.moveTo(mx-w,my+R);x.lineTo(mx-w,my-R*.3);x.quadraticCurveTo(mx-w*.8,my-R*.75,mx,my-R);x.quadraticCurveTo(mx+w*.8,my-R*.75,mx+w,my-R*.3);x.lineTo(mx+w,my+R)}else if(n.g==='rew')for(const[a,b]of[[0,-1],[1,0],[0,1],[-1,0]]){x.moveTo(mx,my);x.arc(mx+a*n.r*.52,my+b*n.r*.52,n.r*.52+1.2,0,7)}else x.arc(mx,my,n.r+.6,0,7);x.fill();return{c,n}});
+  let t0=0,said=0;return ms=>{if(!t0)t0=ms;const t=(ms-t0)/1000*(window.__GTSLOW||1);if(t>=WAYF.end){done();return true}
+    for(let i=0;i<W*H;i++){const o=i*4,b=t>=T2[i]?K:t>=T1[i]?E:A,f=b===K?FL[i]&2?Math.max(0,1-(t-T2[i])/.24)**2*.75:0:b===E&&FL[i]&1?Math.max(0,1-(t-T1[i])/.09)*.4:0;d[o]=b[o]+(255-b[o])*f;d[o+1]=b[o+1]+(250-b[o+1])*f;d[o+2]=b[o+2]+(236-b[o+2])*f;d[o+3]=b[o+3]}g.putImageData(im,0,0);
+    if(t<WAYF.set[0]+.12){const u=clamp((t-WAYF.slide[0])/(WAYF.slide[1]-WAYF.slide[0]),0,1),e=u*u*(3-2*u);if(t>WAYF.slide[0]*.6){g.imageSmoothingEnabled=false;const at=cut.map(({c,n},i)=>{const o=to[i],k=1+(o.r/n.r-1)*e;return[n.x+(o.x-n.x)*e,n.y+(o.y-n.y)*e,c.width*k,c.height*k,c]});
+        for(const[w,c]of[[7,'#090a0f'],[4,'#ffce5c']]){g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.beginPath();g.moveTo(cx,F);for(const p of at)g.lineTo(Math.round(p[0]),Math.round(p[1]));g.lineTo(cx,J);g.stroke()}
+        for(const[x,Y,w,h,c]of at)g.drawImage(c,Math.round(x-w/2),Math.round(Y-h/2),Math.round(w),Math.round(h))}}
+    for(const b of bits){const u=t-b.t;if(u<0||u>1.1)continue;const X=b.x+b.vx*u|0,Y=b.y+b.vy*u+150*u*u|0;if(X<9||X>W-9||Y>op.panel.y)continue;g.fillStyle=`rgba(${b.c.map(v=>v|0).join()},${(1-u/1.1).toFixed(2)})`;g.fillRect(X,Y,b.z,b.z)}
+    if(!said&&t>=WAYF.set[0]){said=1;sfx('assemble');buzz(18)}return false}}
 // END V2:way
 // (21 Dec, Jarred) every choice says what it is at a glance: a solid type badge (and colour) per kind, a chip for detail
 const GT_KINDS={relic:{n:'Relic',g:'✢',c:'#e6d3a0'},oath:{n:'Oath',g:'✠',c:'#e6d3a0'},doc:{n:'Doctrine',g:'◆',c:'#ffd76a'},mod:{n:'Mod',g:'⬢',c:'#ff7a3d'},arms:{n:'Weapon',g:'✦',c:'#8fb3dc'},
@@ -11561,7 +11629,7 @@ function v2Front(){v2Skin();const ov=$('#ov'),menu=$('#ftMenu');
    A Relic bends a rule for the rest of the run (three at most). Three are known from the start; a Deed puts each of the
    others in the pool for good. EVERY NUMBER IS IN RELW. State: GT.relics (ids, carried and restored with the run), GT.tally
    (this run's counts, for Deeds), GT.fl (this floor). What's unlocked lives in the browser with the run record. */
-const RELW={max:3,tollR:300,firstK:2,firstMax:50,firstMin:20,lantern:60,psalter:1.75,halo:4,tithePanes:1,titheHeal:15,charterHp:15,nail:.25,censer:3,forge:5,coin:5,clear:8,tooth:30,toothFall:25,ropes:2,bare:1/3,bareAt:4,tally:200};
+const RELW={max:3,tollR:300,firstK:2,firstMax:50,firstMin:20,lantern:60,psalter:1.75,halo:4,tithePanes:1,titheHeal:15,charterHp:15,nail:.25,censer:3,forge:5,coin:5,clear:8,tooth:30,toothFall:25,ropes:2,bare:1/3,bareAt:4,tally:200,stub:280};
 const RELICS={
   first:{n:'First Blood',s:'Your first hit of 20 or more on each floor does double, up to 50 extra.',open:1},
   tithe:{n:'Tithe Box',s:'Every crate lights a pane and heals whoever opens it for 15.',open:1},
@@ -11579,14 +11647,19 @@ const RELICS={
   rope:{n:'Bellringer\u2019s Rope',s:'Two Tolling Bells at the start of every floor.',deed:'Drop three chandeliers on somebody',k:'chand',at:3,all:1},
   hood:{n:'Headsman\u2019s Hood',s:'Every Mortar shell can drop like a Guillotine, and a long drop does twice as much.',deed:'Kill three with a falling Guillotine in one run',k:'blade',at:3},
   paneless:{n:'Paneless',s:'Anyone without a Pane takes a third less damage.',deed:'Start the fourth floor with no Panes on anybody, and clear it',k:'bare',at:1},
-  tally:{n:'Tally Stick',s:'Every 200 damage your squad does lights a pane.',deed:'Do 10,000 damage',k:'dmg',at:10000,all:1}};
+  tally:{n:'Tally Stick',s:'Every 200 damage your squad does lights a pane.',deed:'Do 10,000 damage',k:'dmg',at:10000,all:1},
+  stub:{n:'Candle End',s:'When one of the Risen dies Burning, the nearest one catches fire.',deed:'Let an old man see the rain',k:'wax',at:1}};
 const relOn=()=>!!(S.cfg&&S.cfg.gaunt&&GT);
 const relHas=id=>relOn()&&!!GT.relics&&GT.relics.includes(id);
 function relRec(){try{return typeof v2Run==='function'?v2Run():JSON.parse(localStorage.getItem('gs2-run')||'{}')||{}}catch(e){return{}}}
 function relSave(o){try{if(typeof v2RunSave==='function')v2RunSave(o);else localStorage.setItem('gs2-run',JSON.stringify(o))}catch(e){}}
 const relOpen=id=>!!RELICS[id].open||id==='charter'&&(relRec().relics||[]).includes('coin')/* the Ferryman's Coin went into the Charter (30 Dec) */||(relRec().relics||[]).includes(id)||(GT&&GT.newRel||[]).includes(id);
-function relOffer(skip){const ids=Object.keys(RELICS).filter(r=>relOpen(r)&&!(GT.relics||[]).includes(r)&&!skip.includes('rel'+r)&&(r!=='paneless'||relBare())&&(r!=='rope'||GT.oath!=='gunner')&&(r!=='lantern'||GT.me!==3));/* the Halo Guard already kneel for nearly as much */if(!ids.length||(GT.relics||[]).length>=RELW.max)return null;const r=ids[Math.floor(Math.random()*ids.length)],R=RELICS[r];
+function relOffer(skip){const ids=Object.keys(RELICS).filter(r=>relOpen(r)&&!(GT.relics||[]).includes(r)&&!skip.includes('rel'+r)&&(r!=='paneless'||relBare())&&(r!=='rope'||GT.oath!=='gunner')&&(r!=='lantern'||GT.me!==3)&&(r!=='stub'||stubOk()));/* the Halo Guard already kneel for nearly as much */if(!ids.length||(GT.relics||[]).length>=RELW.max)return null;const r=ids[Math.floor(Math.random()*ids.length)],R=RELICS[r];
   return{id:'rel'+r,kind:'relic',relic:r,tag:'Relic',col:'#e6d3a0',name:R.n,sub:R.s,go:()=>{(GT.relics||(GT.relics=[])).push(r)}}}
+/* Candle End (30 Dec), the Votive's. Only offered to a squad that sets things alight. Whoever dies with a flame on them, or of it, hands it to whoever's nearest, once */
+const stubOk=()=>GT.oath==='pyre'||!!GT.lit||(GT.relics||[]).includes('censer')||Object.values(GT.mods||{}).some(L=>L.some(m=>m.id==='fire'));
+function runStub(t){if(!relHas('stub')||t.team!==GT.foe||!(t.gtBurn>0||t.gtLit===S.turnN))return;let o=null,d=RELW.stub;for(const q of troopers)if(q!==t&&q.alive&&q.hp>0&&q.team===GT.foe&&!(q.gin<1)&&!(q.gtBurn>0)){const e=Math.hypot(q.x-t.x,q.y-t.y);if(e<d){d=e;o=q}}
+  if(!o)return;gtIgnite(o,t.gtBurnD||GT_STATUS.burn.dmg);tracers.push({x0:t.x,y0:t.y-12,x1:o.x,y1:o.y-12,life:.5,max:.5,col:[255,150,60],w:2.2,vo:1});for(let i=0;i<8;i++)parts.push({k:'fire',x:o.x+rnd(-6,6),y:o.y-rnd(4,22),vx:rnd(-20,20),vy:rnd(-90,-30),life:rnd(.3,.6),max:.7,s:rnd(2,4)})}
 /* Paneless (27 Dec, Jarred): the other way to play it. A white Pane is a Pane; a broken one isn't. Never dealt to a squad that's all in glass */
 const bareOf=t=>!t.clr&&!(t.pane&&t.pane.st!=='broken');
 const relBare=()=>PANEW.on&&!!(GT.roster||[]).some(t=>!(GT.clear||{})[t.name]&&!((GT.panes||{})[t.name]&&GT.panes[t.name].st!=='broken'));
@@ -11668,6 +11741,7 @@ censer:['..k..............k..','..klk..........klk..','...klk........klk...','..
 shard:['....................','..........kk........','.........kmmk.......','........kmmmk.......','.......kmmbmmk......','......kmmbbmmk......','.....kmmbbmmmmk.....','.....kmbbmmmvvk.....','....kmmbmmmvvvvk....','....kmmmmmvvvvvk....','...kkkkkkvvvvcck....','...kcckkkkkkccck....','...kcccccckkkkkk....','....kccbbcccCCk.....','....kcbbccccCk......','.....kbcccCCk.......','.....kccCCkk........','......kCkk..........','.......k............','....................']};
 /* the later ones, in strokes rather than rows */
 const RELFN={
+stub:R=>{R(3,16,14,2,'#2a303e');R(4,15,12,1,'#59647a');R(4,15,5,1,'#9aa6b8');R(6,9,8,6,'#e6dcc2');R(6,9,2,6,'#fff6dc');R(12,9,2,6,'#a99a78');R(5,12,1,3,'#e6dcc2');R(14,11,1,4,'#a99a78');R(5,8,9,1,'#fff6dc');R(8,8,3,1,'#c9b98f');R(9,6,1,2,'#07090f');R(8,3,3,3,'#ff8a1e');R(9,1,1,2,'#ff8a1e');R(8,4,2,2,'#ffd27a');R(9,5,1,1,'#fff6dc')},
 tooth:R=>{for(let i=0;i<15;i++){const w=Math.max(1,Math.round(8-i*.52)),x=4+Math.round(i*i*.035);R(x,2+i,w,1,'#c9cedb');R(x,2+i,Math.max(1,w>>2),1,'#f4efe2');R(x+w-Math.max(1,w>>2),2+i,Math.max(1,w>>2),1,'#59647a')}R(3,1,10,3,'#59647a');R(3,1,10,1,'#9aa6b8');R(5,4,2,1,'#2a303e');R(9,4,2,1,'#2a303e')},
 vane:R=>{R(9,7,2,12,'#59647a');R(9,7,1,12,'#9aa6b8');R(6,18,8,1,'#2a303e');R(3,10,14,1,'#8a5f1e');R(2,9,2,3,'#e2b04a');R(16,9,2,3,'#e2b04a');R(5,3,7,4,'#e2b04a');R(11,1,3,4,'#e2b04a');R(14,2,2,1,'#ff8a3c');R(11,0,2,1,'#c8234a');R(3,1,2,5,'#ffe08a');R(4,2,2,4,'#e2b04a');R(12,2,1,1,'#07090f');R(6,6,5,1,'#8a5f1e')},
 hourglass:R=>{R(4,1,12,2,'#e2b04a');R(4,1,12,1,'#ffe08a');R(4,17,12,2,'#e2b04a');R(4,18,12,1,'#8a5f1e');for(let i=0;i<7;i++){const h=5-Math.round(i*.62);R(10-h,3+i,h*2,1,i<3?'#17727f':'#ffe08a');R(10-h,16-i,h*2,1,i>3?'#17727f':'#e2b04a')}R(9,9,2,3,'#ffe08a');R(12,4,1,2,'#e6e4de');R(13,5,1,2,'#07090f');R(12,7,1,1,'#07090f')},
@@ -14555,7 +14629,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=250;// bump on every release that changes the sim
+const GV=251;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -15732,7 +15806,7 @@ function roomScene(k,st){const wrap=glzEl('div','rpic'),cv=document.createElemen
 
 /* ---- inside ---- */
 function roomOpen(k,then,who){glzShardUrl();const P=$('#gtPick'),L=$('#gtPickL'),st={},sc=roomScene(k,st),box=glzEl('div','rmB'),go=glzEl('button','go','Back up');go.type='button';
-  if(k==='odd'){const[a,b]=(who||gtRoll(oddList(),1)[0]||'priest').split(':');st.who=a;st.again=b}$('#gtPickH').textContent=ROOMS[k].n;$('#gtPickTxt').hidden=true;P.classList.remove('crate');box.append(sc.el);
+  if(k==='odd'){const[a,b]=(who||oddPick()||'priest').split(':');st.who=a;st.again=b}$('#gtPickH').textContent=ROOMS[k].n;$('#gtPickTxt').hidden=true;P.classList.remove('crate');box.append(sc.el);
   const leave=()=>{P.classList.remove('rm');P.hidden=true;if(st.free){st.free=0;GT.door='';gtL().went='';roomFork(then)}else then()};/* somebody who only talked to you hasn't cost you a door */
   const no=b=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('clink')};
   ROOM_IN[k](box,sc,st,no,go,leave);go.addEventListener('click',leave);L.replaceChildren(box,go);P.hidden=false;flowScreen(1);P.classList.add('rm');sc.go();if(!coarse){const f=box.querySelector('button:not(:disabled)')||go;f.focus({preventScroll:true})}}
@@ -15880,6 +15954,7 @@ function oddGlass(n){GT.glass=(GT.glass||0)+n;const H=GT.heap||(GT.heap={});H.op
 const oddAll=/(^#|&)odd\b/.test(location.hash);
 // who's about: somebody you haven't met this climb, one a climb
 function oddList(){return GT.odd&&!oddAll?[]:Object.keys(ODD).filter(k=>k!==GT.odd&&(oddAll||ODD[k].ok()))}
+const oddPick=()=>{const L=oddList(),w=k=>ODD[k].w?ODD[k].w():1;let n=L.reduce((a,k)=>a+w(k),0)*Math.random();return L.find(k=>(n-=w(k))<0)||L[0]};
 ROOMW.odd={w:ODDW.w};ROOMS.odd={n:'Somebody',sub:'There\u2019s a light on, and it isn\u2019t the Glazier\u2019s',glow:'#b9a4ff',ok:()=>oddList().length>0};
 /* ---- what the Borrower owes ---- after a later floor of this climb, or as the next one starts. Whatever he brings, he brings at the doors */
 function oddOwed(){const L=GT.lent,o=oddRec('lend'),H=GT.hand,due=q=>GT.floor>q.at&&(Math.random()<ODDW.lend.soon||GT.floor>=GT_STAGES-1);
@@ -15889,7 +15964,7 @@ function oddOwed(){const L=GT.lent,o=oddRec('lend'),H=GT.hand,due=q=>GT.floor>q.
 // a hand on the step. It goes back on whoever lent it, or whoever it fits
 function oddHandBack(who,n){const own=GT.roster.find(q=>q.name===who),q=own||GT.roster.slice().sort((a,b)=>a.hp-b.hp)[0];if(!q)return'';q.hp=Math.min(Math.max(q.hp,150),q.hp+n);return own?`There\u2019s a hand on the step for ${q.name}. It\u2019s still warm. `:`There\u2019s a hand on the step. It fits ${q.name}. `}
 /* ---- inside ---- */
-ROOM_IN.odd=(box,sc,st,no,go,leave)=>{const k=st.who,O=ODD[k],old=oddRec(k),r=st.again!==undefined?Object.assign({},old,{n:1,b:+st.again,mean:0}):old,at=oddBeat(r);if(st.again&&k==='priest'&&at===3&&!r.pew)r.pew=GT.roster[0].name;/* the test panel, straight to the pews */
+ROOM_IN.odd=(box,sc,st,no,go,leave)=>{const k=st.who,O=ODD[k];if(O.room){O.room(box,sc,st,no,go,leave);return}const old=oddRec(k),r=st.again!==undefined?Object.assign({},old,{n:1,b:+st.again,mean:0}):old,at=oddBeat(r);if(st.again&&k==='priest'&&at===3&&!r.pew)r.pew=GT.roster[0].name;/* the test panel, straight to the pews */
   const B=r.mean&&O.mean?O.mean(r):O.beats[Math.min(at,O.beats.length-1)](r),cards=glzEl('div','rcards'),talk=glzEl('div','rtalk'),sq=glzEl('div'),kind=B.kind,lines=[].concat(B.say);let done='',ask=null;GT.odd=k;gtL().odd=k;$('#gtPickH').textContent=O.n;
   oddSave(k,{n:(old.n||0)+1,mean:0,b:Math.min(O.beats.length-1,at+(r.mean?0:1))});st.beat=at;
   if(kind==='meet'){let i=0;const next=()=>{sc.talk(lines[i]);go.textContent=i<lines.length-1?'Go on':'Back up'};go.addEventListener('click',e=>{if(i<lines.length-1){e.stopImmediatePropagation();i++;sfx('clink');next()}},true);st.free=1;next();return}
@@ -15965,6 +16040,74 @@ const ODD_ART={
     R.S=[{x:cx-52,y:98,z:24,r:112,c:[.62,.95,.82],i:1.35,air:.06},{x:cx-77,y:106,z:18,r:70,c:[1,.84,.6],i:.95,air:.03},{x:cx+84,y:108,z:20,r:66,c:[.62,.9,1],i:.75},{x:cx-20,y:-40,z:60,r:200,c:[.8,.88,1],i:1.15,sq:.8}];
     R.fl=t=>{const f=1+.08*Math.sin(t*8.3)+.07*Math.sin(t*12.9);return[.93+.07*Math.sin(t*1.1),f,1,1]};R.live=()=>{};return R}};
 // END V2:odd
+// BEGIN V2:wax
+/* ==== THE VOTIVE ==== (30 Dec, ChatGPT's stranger, the one Jarred liked: "A cheerful old man, two boots and several tons of cold wax. He's been facing the wrong way for years."
+   Jarred: "The question is what it does for a run. I say it gives a relic unlock.")
+   He never says a word, so what's written is what he does. He turns up, not often, once you've set somebody alight; oftener if you've a Flamer with a charge in it, because that's what he needs.
+   Warm his boots and the wax lets go: he rocks, gets up, shuffles half a turn and sits down again facing the window. That's for good. After that you might come across the back of him.
+     what it does for a run   Candle End, his Relic, which can't be had any other way: you leave with it if you've room, and it can turn up on every climb after
+     walk away                and next time he's scraped an arrow in the wax with his heel
+   It never costs you a door: both are there again after, whatever you did. rec.odd.wax {n, turned, drops}. The camera never moves, and the window's in view from the start. EVERY NUMBER IS IN WAXW. */
+var WAXW={odds:.4,after:.15,x:168,step:[.75,.55,.35,.55,.35,1,.8,.8,.9,1.1]};
+const waxHas=()=>(GT.inv&&GT.inv.flamer)||0;
+ODD.wax={n:'The Votive',glow:'#ffb060',w:()=>waxHas()?1.4:.5,ok:()=>{if(!(GT.lit||GT.had&&GT.had.flamer))return false;if(GT.waxR===undefined)GT.waxR=Math.random();const r=oddRec('wax');return GT.waxR<(r.turned?WAXW.after:waxHas()?1:WAXW.odds)},
+  room:(box,sc,st,no,go)=>{const t=st.again!==undefined?+st.again:-1,r=t>=0?{n:t>1?1:0,turned:t===3,drops:3}:oddRec('wax');if(t>=1&&t<3&&!waxHas())GT.inv.flamer=1;GT.odd='wax';gtL().odd='wax';$('#gtPickH').textContent='The Votive';st.free=1;
+    const cards=glzEl('div','rcards one'),talk=glzEl('div','rtalk'),bub=sc.el.querySelector('.gsay'),say=x=>sc.talk(x);bub.classList.add('nar');st.pose=r.turned?'back':'front';st.arrow=!r.turned&&(r.n||0)>0;st.drops=r.drops||0;st.brow=!r.turned&&waxHas()>0;oddSave('wax',{n:(r.n||0)+1});
+    if(r.turned){st.drops=Math.min(9,(r.drops||2)+1);oddSave('wax',{drops:st.drops});go.textContent='Back up';say('He\u2019s still watching the rain.');return}
+    let armed=0,on=0;
+    const warm=()=>{GT.inv.flamer--;if(GT.inv.flamer<1)delete GT.inv.flamer;on=1;oddSave('wax',{turned:1,drops:1});GT.picks.push('The Votive: warmed his boots');const room=(GT.relics||[]).length<RELW.max&&!(GT.relics||[]).includes('stub');deed('wax');if(room)(GT.relics||(GT.relics=[])).push('stub');
+      draw();sfx('flame');
+      // the wax lets go; he rocks, once, twice; he's up; round he goes; and down
+      const S_=[[{seam:1},'The wax lets go.'],[{tilt:-1},'He rocks once.'],[{tilt:0}],[{tilt:1},'Twice.'],[{tilt:0}],[{up:1},'He gets up.'],[{pose:'side',tilt:.4}],[{pose:'side',tilt:-.4},'He takes his time.'],[{pose:'back',tilt:0}],[{up:0},'He sits back down.']];
+      let i=0;const go1=()=>{if(!sc.el.isConnected)return;if(i<S_.length){const[o,x]=S_[i];Object.assign(st,o);sc.draw();if(x)say(x);if(i===5||i===9)noise(.12,180,.16,'lowpass');else if(i)noise(.05,420,.06,'lowpass');setTimeout(go1,(reduce?.25:1)*WAXW.step[i++]*1000);return}
+        say('He can see the rain.');st.dropAt=performance.now()/1000+.9;end(room)};go1()};
+    const end=room=>{const b=glzEl('div','rcard up wxr'),d=glzEl('span'),R=RELICS.stub;b.append(relIcon('stub',3));d.append(glzEl('em','','Relic'),glzEl('b','',R.n),glzEl('small','',R.s),glzEl('small','wxn',room?'He\u2019d been sitting on it. It\u2019s yours, and it can turn up on every climb from now on.':'He\u2019d been sitting on it. You\u2019ve no room for it this time, but it can turn up on every climb from now on.'));b.append(d);cards.replaceChildren(b);sfx('relbell');
+      // the first drop's his. You can stay for the second
+      let stay=0;go.disabled=false;go.textContent='Stay a while';go.addEventListener('click',e=>{if(stay===2)return;e.stopImmediatePropagation();if(stay)return;stay=1;go.disabled=true;st.drops=1;st.dropAt=performance.now()/1000+1.6;say('');setTimeout(()=>{if(!sc.el.isConnected)return;st.drops=2;oddSave('wax',{drops:2});stay=2;go.disabled=false;go.textContent='Back up';say('He doesn\u2019t look round.')},reduce?300:3200)},true)};
+    const draw=()=>{if(on){cards.replaceChildren();talk.replaceChildren();go.disabled=true;go.textContent='Back up';return}const n=waxHas(),b=glzEl('button','rcard'),d=glzEl('span');b.type='button';
+      d.append(glzEl('b','',armed?'Go on, then?':'Warm his boots'),glzEl('small','',!n?'You\u2019d need a Brimstone Flamer. One charge would do it':armed?'Touch again. That\u2019s one charge of the Flamer gone':`One charge of the Brimstone Flamer. You have ${n}`));b.append(d);b.classList.toggle('short',!n);
+      b.addEventListener('click',()=>{if(!waxHas()){no(b);say('He looks where a Flamer would be.');return}if(!armed){armed=1;sfx('clink');draw();return}warm()});cards.replaceChildren(b);
+      const q=glzEl('button','','What\u2019s behind you?');q.type='button';q.disabled=!!st.asked;q.addEventListener('click',()=>{st.asked=1;sfx('clink');say('He can\u2019t turn his head that far.');draw()});talk.replaceChildren(q)};
+    go.textContent='Leave him';box.append(cards,talk);draw();say(st.arrow&&st.brow?'He\u2019s scraped an arrow in the wax, pointing at his boots. Then he sees the Flamer, and both his eyebrows go up.':st.arrow?'He\u2019s scraped an arrow in the wax with his heel. It points at his boots.':st.brow?'Both his eyebrows go up. He looks at the Flamer, then at his boots.':'He\u2019s very pleased to see you. He doesn\u2019t get up.')}};
+/* ---- the picture ---- a stand of candles, what's run off it, and somebody underneath */
+ODD_ART.wax=st=>{const R=raNew(RAW,RAH),cx=RAW/2,X=WAXW.x,B=RAF+11,up=st.up?7:0,tl=(st.tilt||0),pose=st.pose||'front',back=pose==='back',side=pose==='side',wx=238,ww=64,wy=16,wh=98;raChamber(R,{s:23,wet:.75,bays:[],pier:136});
+  // the window: no glass left in it, and the rain
+  R.arch(wx,wy,ww,wh,.6,3,{d:4,vou:8});R.n++;R.lan(wx,wy,ww,wh,(x,y,e)=>{if(e<1.4){R.put(x,y,.2);return}const v=(y-wy)/wh,m=Math.hypot(x-wx-44,y-wy-34),k=.15+.24*v+(m<8?.62:m<20?.16*(1-(m-8)/12):0),city=y>wy+wh-14-10*v2h(x>>3,3,7)-(x>>3)%3*5;R.glow(x,y,1,1,city?[.07,.085,.12]:[k*.86,k*.94,k*1.12])},{rise:62});
+  R.n++;for(let y=wy+20;y<wy+wh;y++)for(const x of[wx+ww/3|0,wx+ww*2/3|0]){R.put(x,y,.42,-.5,0);R.put(x+1,y,.3,.5,0)}for(const y of[wy+50,wy+78])for(let x=wx+2;x<wx+ww-2;x++)R.put(x,y,.36,0,-.5);R.box(wx-10,wy+wh-1,ww+20,6,.68,{b:1});
+  // the stand: two iron shelves of candles, and years of what's come off them
+  for(const x of[X-46,X+44]){R.box(x,28,3,B-34,.3,{b:1});R.box(x-5,B-7,13,4,.34,{b:1})}R.box(X-52,38,107,4,.4,{b:1});R.box(X-40,20,83,4,.4,{b:1});for(let i=0;i<9;i++)R.box(X-48+i*12,42,1,4,.3,{b:0});
+  for(let i=0;i<17;i++){const x=X-50+i*6+(v2h(i,1,5)*3|0),l=5+v2h(i,2,5)*17,w=1.4+v2h(i,3,5)*1.8;R.poly([[x-w,40],[x+w,40],[x+.6,42+l],[x-.6,42+l]],.86,0,0,{rnd:.8})}for(let i=0;i<9;i++){const x=X-36+i*9,l=4+v2h(i,4,5)*9;R.poly([[x-1.6,23],[x+1.6,23],[x,25+l]],.84,0,0,{rnd:.8})}
+  for(let i=0;i<11;i++)R.candle(X-49+i*10,37,4+v2h(i,6,5)*7|0);for(let i=0;i<8;i++)R.candle(X-36+i*10,19,4+v2h(i,7,5)*8|0);
+  // the pool he's set in, with the shape of him left in it once he's up
+  R.ball(X,B+3,60,8,.95);R.ball(X-22,B+6,34,6,1.02);R.ball(X+26,B+5,30,6,1);if(st.up)R.ball(X,B+2,37,4,.2);
+  if(st.arrow){R.n++;const ax=X-49,ay=B+4;for(let i=0;i<24;i++)for(let j=0;j<2;j++)R.put(ax+i,ay+j,.05);for(let i=0;i<6;i++)for(let j=0;j<2;j++){R.put(ax+23-i-j,ay-i,.05);R.put(ax+23-i-j,ay+1+i,.05)}}
+  // boots
+  const by=B+1,boot=(x,w,f)=>{if(f>0){R.box(x,by-6,w-5,7,.3,{b:1});R.box(x,by-1,w,5,.36,{b:1,r:1});R.box(x-1,by+4,w+2,2,.12,{b:0})}else{R.ball(x+w/2,by,w/2,7,.36);R.box(x,by+4,w,3,.12,{b:0});R.n++;for(let i=0;i<4;i++)R.put(x+3+i,by-4+(i>1?1:0),.95,-.3,-.6);for(let j=0;j<3;j++)for(let i=0;i<4;i++)if((i+j)%2===0)R.put(x+w/2-2+i,by-1+j,.75)}};
+  if(back&&!st.up);else if(side){boot(X-8,15,1);boot(X+3,15,1)}
+  // him: one lump of wax with a head on it. Leaning's done by the foot
+  const T=B-68-up,b0=B+1-up,sh=y=>X+tl*5*(b0-y)/68,W=st.seam||back||side?[16,24,31,35,36]:[16,24,32,38,44],Y=[T+4,T+20,T+40,b0-8,b0],pts=[];W.forEach((w,i)=>pts.push([sh(Y[i])+w,Y[i]]));for(let i=W.length-1;i>=0;i--)pts.push([sh(Y[i])-W[i],Y[i]]);R.poly(pts,1.12,0,0,{rnd:.9,fold:.42});
+  for(let i=0;i<13;i++){const u=(i/12-.5)*1.8,y0=T+10+v2h(i,8,5)*22,l=16+v2h(i,9,5)*30,y1=Math.min(b0-1,y0+l),xa=sh(y0)+u*18,xb=sh(y1)+u*(18+(y1-y0)*.34);R.poly([[xa-1.6,y0],[xa+1.6,y0],[xb+2.3,y1-2],[xb,y1],[xb-2.3,y1-2]],1.3,u*.5,0,{rnd:.8})}
+  if(st.seam&&!st.up&&!back){R.n++;for(let i=-35;i<=35;i++){R.put(X+i,b0,.03);if(v2h(i,4,3)<.6)R.glow(X+i,b0-1,1,1,[1,.55,.16])}}
+  if(!back&&!side){boot(X-18,15,-1);boot(X+4,15,-1);for(const s of[-1,1]){R.ball(sh(b0-24)+s*17,b0-24,5,4,.74);R.n++;for(let f=0;f<3;f++)R.put(sh(b0-24)+s*17-2+f*2,b0-22,.3)}}else if(back&&!st.up){R.box(X-13,by+1,9,3,.15,{b:0});R.box(X+4,by+1,9,3,.15,{b:0})}else if(back){boot(X-13,11,1);boot(X+4,11,1)}
+  // the head. Bald, delighted, and with a few candles of its own
+  const hx=Math.round(sh(T)),hy=T-5;R.ball(hx,hy,14,14,.84);R.poly((back?[[hx-14,hy-3],[hx-10,hy-12],[hx,hy-15],[hx+10,hy-12],[hx+14,hy-3],[hx+11,hy+8],[hx+7,hy-1],[hx+2,hy+10],[hx-3,hy-1],[hx-8,hy+7]]:[[hx-14,hy-4],[hx-10,hy-12],[hx,hy-15],[hx+10,hy-12],[hx+14,hy-4],[hx+12,hy-3],[hx+8,hy-10],[hx+3,hy-8],[hx-2,hy-11],[hx-7,hy-8],[hx-11,hy-3]]),1.2,0,-.2,{rnd:.8});for(const[a,h]of[[-6,5],[0,7],[5,4]])R.candle(hx+a,hy-13+Math.abs(a)*.3|0,h);
+  if(pose==='front'){const q=st.brow?3:0;R.n++;for(const s of[-1,1]){for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)if(i*i+j*j<11)R.put(hx+s*6+i,hy+j,.04);
+      R.n++;for(let i=-4;i<=4;i++)for(let j=0;j<2;j++)R.put(hx+s*6+i,hy-5-q-(Math.abs(i)<3?1:0)+j,1.5,0,j?.2:-.4)}
+    R.poly([[hx-13,hy+4],[hx-8,hy+7],[hx,hy+6],[hx+8,hy+7],[hx+13,hy+4],[hx+11,hy+15],[hx+6,hy+19],[hx+3,hy+28],[hx-1,hy+22],[hx-5,hy+24],[hx-9,hy+15]],1.3,0,0,{rnd:.6,fold:.9});R.ball(hx,hy+4,3.6,3.2,1.15);
+    R.n++;for(let i=-6;i<=6;i++){const y=hy+11-Math.round(i*i*.09);R.put(hx+i,y,.04);if(Math.abs(i)<5)R.put(hx+i,y-1,.04);if(Math.abs(i)<4)R.put(hx+i,y-2,1.4)}}
+  else if(side){R.poly([[hx+1,hy+5],[hx+13,hy+6],[hx+16,hy+13],[hx+10,hy+24],[hx+6,hy+17],[hx+2,hy+14]],1.3,.2,0,{rnd:.6,fold:.9});R.ball(hx+14,hy+3,3.6,3.2,1.15);R.n++;for(let j=-2;j<=2;j++)for(let i=0;i<4;i++)R.put(hx+7+i,hy+j,.04);R.n++;for(let i=0;i<8;i++)R.put(hx+5+i,hy-5-(i>1&&i<6?1:0),1.5,0,-.4);R.ball(hx-2,hy+2,2.5,3.6,.8)}
+  else for(const s of[-1,1])R.ball(hx+s*14,hy+2,2.4,3.6,.95);
+  for(const[a,h]of[[-17,7],[18,5]])R.candle(sh(T+8)+a|0,T+10,h);
+  // what's landed on his shoulder since
+  R.n++;for(let i=0;i<Math.min(9,st.drops||0);i++){const x=hx+17+v2h(i,3,9)*6|0,y=T+11+(i>>1);R.put(x,y,1,0,-.7);R.put(x+1,y,.95,.3,-.6);R.put(x,y+1,.9,0,0)}
+  raTrooper(R,cx-102,RAH-3,2);
+  R.S=[{x:X-6,y:B-46,z:62,r:96,c:[1,.86,.62],i:.42},{x:X,y:26,z:26,r:118,c:[1,.78,.46],i:1.35,air:.05},{x:wx+ww/2,y:66,z:22,r:120,c:[.66,.78,1],i:back?1.25:.9,air:.045},{x:X-10,y:B-4,z:26,r:56,c:st.seam?[1,.5,.14]:[1,.74,.44],i:st.seam&&!back?1.1:.32},{x:cx-60,y:-40,z:60,r:210,c:[.8,.88,1],i:.8,sq:.8}];
+  R.fl=t=>{const f=n=>1+.07*Math.sin(t*8.3+n)+.05*Math.sin(t*12.9+n*2);return[f(1),f(0),1,f(3),1]};
+  R.live=(g,t)=>{// rain, only in the opening; his eyes; and one drop of wax at a time
+    const a=ww/2,rise=62,rr=(a*a+rise*rise)/(2*a);for(let i=0;i<44;i++){const x=wx+3+v2h(i,1,61)*(ww-6)|0,sp=90+v2h(i,2,61)*70,y=(t*sp+v2h(i,3,61)*200)%(wh+8)-4|0,L=3+(i%3),h=y>=rise?a:Math.sqrt(Math.max(0,rr*rr-(rise-y)**2))-(rr-a);if(Math.abs(x-wx-a)>h-3||y<2||y+L>wh-3)continue;g.fillStyle=i%3?'rgba(170,188,220,.42)':'rgba(220,232,255,.7)';g.fillRect(x,wy+y,1,L)}
+    if(pose==='front'){const look=st.brow&&t%5<2.2?[0,1]:[-1,0],bl=t%6.3<.14;g.fillStyle='#fff3d6';if(!bl)for(const s of[-1,1])g.fillRect(hx+s*6+look[0]-(s<0?0:1),hy+look[1]-1,2,3)}
+    if(st.dropAt){const u=t-st.dropAt,y0=46,y1=T+9;if(u>0){const y=y0+150*u*u;g.fillStyle='#fff6e0';if(y<y1)g.fillRect(hx+18,y|0,1,3);else g.fillRect(hx+17,y1+2,3,1)}}};return R};
+// END V2:wax
 // BEGIN V2:tale
 /* ==== THE TALE ==== (26 Dec, Jarred: "rather than this just popping up apropos of nothing... couple of lines that fade in, over a dark background")
    A few lines over the rain and nothing else (Jarred: "no image fading in"), then whatever comes next. Two uses:

@@ -6,6 +6,24 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-30 · Claude · TEST BRANCH `claude/window`: one window for the climb, and the Votive (GV 251)
+
+**The window map.** Jarred: "I don't like how we have two windows to the side to explain what's in the middle. It's poor use of space ... I see a branching path going up a central glass pane. At the end of each battle you choose one route or the other. At that moment, the options collapse in and form the central "true" journey, which crystallises into glass ... The "rooms" in between should be present on the path itself as well."
+
+- One pane, no side windows (`src/v2/way.js`, `way.css`). The climb so far runs up the middle with its doors on it. Two roads fork off it, each a fight, a reward and a room, and meet again under the next floor. The Bellwarden's rose is at the top.
+- You choose on the glass: touch either half. What it says is in the foot of the same window.
+- On Climb, the other road breaks, yours slides into the middle and the glass sets round it (about 2 seconds; a touch skips it; off for reduced motion). Numbers in `WAYF`.
+- Late in a climb the new fight can't grow much in the middle, because the climb so far has the room.
+- More pictographic is still to come: Jarred, "More on that later."
+
+**The Votive** (`src/v2/wax.js`, numbers in `WAXW`). ChatGPT's stranger, the one Jarred liked: "The question is what it does for a run. I say it gives a relic unlock."
+
+- An old man set in candle wax, facing the wrong way. He never speaks; a caption says what he does. He can turn up once you've set somebody alight: 40% of climbs without a Flamer, always in the running with a charge, and likelier to be picked.
+- Warm his boots: one Flamer charge, asked twice. He gets up, turns round, sits down and watches the rain. You can stay for the second drop. He stays turned for good, and now and then you find the back of him.
+- **Candle End**, a new Relic: when one of the Risen dies Burning, the nearest one within 280 catches fire. Only he unlocks it. You leave with it if you've room, and after that it can turn up on any climb that burns things.
+- Leave him and next time there's an arrow scraped in the wax. Either way both doors are still there.
+- Test panel: Rooms, "The Votive" (four versions). Tests: `votive.py`; `way.py` and `floors.py` updated.
+
 ## 2026-12-30 · Claude · LIVE: the strangers have stories (GV 250)
 
 Jarred: "happy to keep yours for now. If you have second or third encounters, feel free to extrapolate them. The reference I gave was Elden Ring; like weird slightly unnerving oddballs who live in this religio-fantasy world and have strange little interactions." And, once he'd read them: "The Strangers are good! I'm happy to push them."

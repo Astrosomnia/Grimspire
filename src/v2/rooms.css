@@ -64,3 +64,9 @@ body #gtPick.clP #gtPickL>button.go{margin-top:12px;width:100%}
 /* something to ask a stranger: a line of their own, not a card */
 .rtalk{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin:10px 0 0}.rtalk:empty{display:none}body #gtPickL .rtalk button{background:none;border:0;border-bottom:1px solid #5b6275;box-shadow:none;padding:8px 2px 5px;min-height:40px;width:auto;font:400 15px/1.2 var(--rd);color:#c3cad6;text-align:center;border-image:none}body #gtPickL .rtalk button:is(:hover,:focus-visible){color:#fff;border-bottom-color:#fff;outline:none}
 body #gtPickL .rtalk button:disabled{opacity:.4;cursor:default;border-bottom-color:transparent}
+/* what somebody does, for the ones who don't talk: a caption under the picture, so it never sits on them */
+body #gtPick .rpic .gsay.nar{position:static;display:flex;align-items:center;justify-content:center;max-width:none;min-height:46px;padding:6px 14px;background:#0b0d14;color:#d7dae2;font-weight:400;text-align:center;text-wrap:balance;box-shadow:0 -2px 0 #2a303e}
+.rcard.wxr{display:flex;align-items:center;gap:14px;cursor:default}.rcard.wxr canvas{flex:none;image-rendering:pixelated;width:60px;height:60px}.rcard .wxn{color:#9aa0ab}
+@media (min-width:600px) and (max-height:800px){.rpic:has(.nar) canvas{max-height:34vh}}
+@media (max-width:599px) and (max-height:700px){.rpic:has(.nar) canvas{height:180px}}
+@media (max-height:480px) and (min-width:600px){.rpic:has(.nar) canvas{max-height:44vh}body #gtPick .rpic .gsay.nar{min-height:32px}}
