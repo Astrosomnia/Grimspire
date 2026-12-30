@@ -62,6 +62,7 @@ A general order Jarred is happy with (26 Dec), not a promise. Each step still ne
 - The Sentinel (sentry gun) is switched off until it's redesigned.
 - The machine: use the Teleporter, and pick better moments for heavy weapons.
 - Skirmish with three and four squads: squad size, map size and turn length.
+- **A map Jarred loves (30 Dec):** "a wonderful example of a fun Wormslike map. It's tight, interesting and layered. As a multiplayer map that's great." By its shape it's the Stacks (`islands` in `src/v2/land.js`) at the narrowest width (1000 px): three rocks close together, a big one in the middle with a hall through it and a fort on top, a tower on each side, one gap bridged and one open. By the odds in the code Skirmish gets that about 1 time in 30 (layout 1 in 5.75, width 1 in 5). Claude's idea, not agreed: make it turn up more for two squads.
 - An intro cinematic in layered stills. Jarred is writing the treatment first.
 
 ## Parked
