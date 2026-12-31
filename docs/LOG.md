@@ -6,7 +6,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2027-01-01 · Claude · on `claude/glazier-layers`, waiting on Jarred: the room holds still behind the Glazier
+## 2027-01-01 · Claude · LIVE: the room holds still behind the Glazier
 
 Jarred: "when the glazier moves his hand and gestures ... the background distorts too ... build the background layer separately". He was right: every gesture pushed an oval of the whole painting. Looks only, still GV 254.
 
