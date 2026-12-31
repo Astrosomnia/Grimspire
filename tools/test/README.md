@@ -50,6 +50,7 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `rivals.py`: any other faction, under its own name and colours, and the Risen again after.
 - `tide.py`: how high each rise comes and who it catches, sixty floors.
 - `hook.py [old.html new.html]`: 768 throws of the Grapnel and the Steeplejack's; two files compares them.
+- `winlight.py`: light moving through the Great Window, its floor and an opened window, and that it stops when they're shut.
 - `workshop.py`: the coded Glazier and the rooms that move, on three screens, and that they end in solid black.
 - `votive.py`: the Votive on four screens (when he turns up, warming his boots, staying, the arrow, his back) and Candle End in a fight.
 - `field.py`: the Minefield, thirty fields: what can be hopped, the arches, the water, winning and losing.
