@@ -6,6 +6,20 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · on `claude/glazier-layers`, waiting on Jarred: the room holds still behind the Glazier
+
+Jarred: "when the glazier moves his hand and gestures ... the background distorts too ... build the background layer separately". He was right: every gesture pushed an oval of the whole painting. Looks only, still GV 254.
+
+- **Pieces.** Each painting is cut into his coat, his head, the busy hand and one other small thing (the bird, the resting fingers). `cut-<name>.webp` says which piece each spot is, and `back-<name>.webp` is what's behind them. All eighteen files come to about 64 KB.
+- **What's behind him is the real room** where it can be: all ten were painted over the same one, and "Out" is that room empty. Elsewhere it's filled from his coat, the paper or the window frame.
+- **`GLP` frames** now name the piece they move. Hands turn at the wrist or the elbow instead of sliding. His eyelid and the glow of his lenses go with his head.
+- **"Out"** no longer sways its steam by bending the wall.
+- **If the pieces can't be read,** he's shown holding still.
+- **Making them:** `tools/glazier/` (`polys.py` rough outlines, `mask.py`, `bake.py`). The other rooms' redraws can go the same way.
+- **Test:** `workshop.py` checks that nothing outside him changes between frames, in all nine.
+
+---
+
 ## 2026-12-31 · Claude · LIVE: light moving through the windows
 
 Jarred: "we could probably do the same for the windows?" Looks only, still GV 254. No new art.
