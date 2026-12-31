@@ -92,6 +92,9 @@ body #gtPickL .gwht{min-height:66px}.gwht>span:not(.purse)>b{font-size:27px;colo
 @media (max-height:480px){.gwht>.wpc{width:26px;height:36px}body #gtPickL .gwht{min-height:44px}}
 @media (max-height:480px){.gheap .gnx{display:none}}
 /* the coded picture fills the same frame. On a phone what he says hangs off the bottom, clear of his hands */
-.gpic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;image-rendering:pixelated}.gpic.own::before{display:none}
+.gpic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;image-rendering:pixelated}.gpic.own::before{display:none}.gpic:not(.own) canvas{display:none}
 @media (max-width:599px){.gpic{margin-bottom:26px}body #gtPick .gpic .gsay{bottom:-26px;left:auto;right:8px;max-width:66%}body #gtPick .gpic .gsay::before{display:none}.gpic.own{height:190px}}
 @media (max-height:480px) and (min-width:600px){body #gtPick .gpic .gsay{font-size:12px;line-height:1.25;padding:5px 9px;max-width:44%}}
+/* he talks over the frame, not over his hands */
+@media (min-width:600px){body #gtPick .gpic .gsay{left:auto;right:10px;bottom:-9px;max-width:66%}body #gtPick .gpic.l .gsay{left:10px;right:auto}body #gtPick .gpic .gsay::before{display:none}}
+@media (max-height:480px) and (min-width:600px){body #gtPick .gpic .gsay,body #gtPick .gpic.l .gsay{left:auto;right:6px;bottom:-9px;max-width:42%}body #gtPick .gpic{height:96px}}

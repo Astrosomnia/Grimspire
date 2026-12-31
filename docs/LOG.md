@@ -6,6 +6,21 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-31 · Claude · on `claude/glazier-poses`, waiting on Jarred: all ten Glazier pictures, moving
+
+Jarred: "do more Glazier poses ... or revert them all", and "he looks a tiny bit goofy". Looks only, still GV 254.
+
+- **How** (`workshop.js`, `glzPic`). The first go built him out of shapes. Now the painting itself is redrawn in the rooms' pixels in the browser: 384 x 176, fifteen steps of shade, the same black edge. Then it's lit live and moved a frame at a time. No new picture files. If a painting can't be read, it's shown as it was.
+- **`GLP`** has one entry a picture. `f` is its frames: each push moves everything in an oval and eases to nothing at the rim. `q` is the order and how long. Then where he blinks, which lenses glow, which mug steams.
+- **What moves.** He beckons, sets the glass, tilts the red so it catches, carves, turns a screw until the hand on the bench twitches, draws and leans back, watches the sparrow hop, breathes in his sleep, drinks at the porthole. There's rain, dust, and lightning now and then.
+- **Colour.** Where the glass isn't somebody in particular, it's the colour of the first Pane he's selling, and it lights whatever's near.
+- **Speech** sits on the frame's bottom edge on a desktop. A sideways phone gets a taller picture.
+- **Test panel:** "Go straight to" lists all ten.
+- **Next** (Jarred: "we can do the same for the other ones"): he's having ChatGPT tighten the other rooms from our own, and `glzPic` can take those the same way. The windows want light moving through them, sample sent.
+- **Test:** `workshop.py` covers all ten.
+
+---
+
 ## 2026-12-31 · Claude · LIVE: rooms you peer into, and people with real arms
 
 From ChatGPT's six room studies ("there's probably some ideas we can take") and Jarred's notes on the first go. Looks only, still GV 254.
