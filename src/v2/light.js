@@ -247,14 +247,21 @@ function v2Shader(kind,src){
        float light=max(dot(c,vec3(.30,.59,.11)),.001);
        float white=smoothstep(.18,.86,light);
        c*=1.-.31*white*clamp(light/max(.001,peak),0.,1.);
-       // Wet coping. Keep exposed horizontal edges clear in fog or shadow.
-       float lip=1.-step(.5,alb(q-vec2(0.,2.35)).a);
-       float gleam=.84+.16*step(.32,h1(floor(q/8.)));
-       c=max(c,lip*gleam*(uEdge*.54+vec3(.46,.49,.53)));
-     }else if(P<.5&&uNave<.5){
-       // Air remains visible through a blind arcade and around a distant roof.
-       float haze=smoothstep(.07,.46,e);
-       c+=vec3(.047,.056,.072)*haze*(1.-smoothstep(.10,.36,lum(c)));
+       // Keep the keyline on the stone itself. Wet coping picks up more light
+       // against a dark sky. Against bright mist the ink runs to the outside.
+       float night=1.-smoothstep(.045,.16,skyL);
+       float edgeK=1.-smoothstep(.50,.87,e);
+       float gleam=.87+.13*step(.32,h1(floor(q/8.)));
+       float lip=1.-step(.5,alb(q-vec2(0.,mix(1.,3.,night))).a);
+       if(uNave<.5){
+         float ink=edgeK*(1.-night)*(1.-smoothstep(.18,.68,peak-light));
+         c*=1.-.68*ink;
+         // Diffuse light from the water catches the broad planes inside the keyline.
+         float bounce=(1.-edgeK)*(1.-smoothstep(.05,.24,light))*smoothstep(.22,.61,lum(A.rgb));
+         c+=vec3(.028,.033,.04)*bounce;
+         c+=edgeK*night*vec3(.09,.112,.14);
+       }
+       c=max(c,lip*gleam*(uEdge*.53+vec3(.52,.55,.58))*(.4+night*.65));
      }
      vec2 sp=(w-uCam)*uScale/uRes;
   if(sp.x>0.`],
@@ -262,7 +269,7 @@ function v2Shader(kind,src){
     ['base=(vec3(.07,.1,.155)*(.7+.6*up)+vec3(.03,.02,.04))*(1.-.25*sh);','base=(uAmb*(.7+.6*up)+uAmb2)*(1.-.25*sh);'],
     ['base+=vec3(.05,.07,.11)*edge+vec3(.17,.19,.27)*edge*step(td,2.6);','base+=uAmb*.7*edge+uEdge*edge*step(td,2.6);base+=MOONC*uWx.x*(1.-step(.5,alb(q+ML*1.25).a))*(1.-.7*sh);'],
     ['base+=vec3(.012,.07,.085)*dn','base+=CYA*.115*dn'],
-    ['if(P>.5)c=stone*(base+lit)+add+air*.3;','if(P>.5)c=stone*uStT*(base+lit)+add+air*.3;'],
+    ['if(P>.5)c=stone*(base+lit)+add+air*.3;','float skyL=lum(c);if(P>.5)c=stone*uStT*(base+lit)+add+air*.3;'],
     ['vec3 bl=vec3(.055,.075,.115)+','vec3 bl=uAmb*.76+'],
     ['HOR=mix(vec3(.17,.25,.36),vec3(.62,.05,.06),uBleed);MOONC=mix(vec3(.58,.68,.86),vec3(1.,.2,.14),uBleed);','HOR=uHorC;MOONC=uMoonC;'],
     // troopers, shots and props: lit by the same moon, from the same side
