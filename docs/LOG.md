@@ -6,7 +6,7 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-31 · Claude · on `claude/glazier-poses`, waiting on Jarred: all ten Glazier pictures, moving
+## 2026-12-31 · Claude · LIVE: all ten Glazier pictures, moving
 
 Jarred: "do more Glazier poses ... or revert them all", and "he looks a tiny bit goofy". Looks only, still GV 254.
 
