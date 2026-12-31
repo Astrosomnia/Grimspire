@@ -123,12 +123,12 @@ function nvRose(rad,o,R){const w=rad*2+4,q=nvGlass(w,w),c=w/2,N=12,K=nvK;
     q.r[i]=k||K('night');if(L)q.l[i]=1;if(L===2)q.r[i]=0}
   const S=nvLeadUp(q,(x,y)=>{const dx=x+.5-c,dy=y+.5-c;return dx*dx+dy*dy<=rad*rad},R);S.stone=q.r;return S}
 /* ---- stone: a tone and a height for every texel, then one pass of edges so every top is pale, every side has a keyline ---- */
-const NVS=['#000','#2b3448','#42506a','#5a6b88','#6d80a0','#7f94b6','#93a9ca','#a9bfdd','#b9cde4','#cbddf0','#39404f','#8b98b2','#6b5a34','#b89a55'].map(v2rgb);// 10,11 iron; 12,13 old gold
+const NVS=['#000','#282e3b','#414b5d','#546073','#697589','#828ea1','#9aa6b5','#b1bac5','#c6cdd2','#ede9dd','#39404f','#8b98b2','#6b5a34','#b89a55'].map(v2rgb);// 10,11 iron; 12,13 old gold
 // blocks laid in courses: calls put(i, tone offset 0..2, joint 0|1, edge -1|0|1) over a texel rect
 function nvBlocks(r,x0,y0,x1,y1,o){const{ch=16,bw=42,lo=4,z=124,seed=0,ins,oy=0}=o,w=r.w;x0=Math.max(0,x0|0);x1=Math.min(w,x1|0);y0=Math.max(0,y0|0);y1=Math.min(r.h,y1|0);
   for(let y=y0;y<y1;y++){const row=Math.floor((y+oy)/ch),fy=y+oy-row*ch,b=Math.round(bw*(.78+.5*v2h(row,seed,3))),off=Math.floor(v2h(row,seed,5)*b);let id=-1e9,tn=0,zz=z;
-    for(let x=x0;x<x1;x++){if(ins&&!ins(x,y))continue;const k=Math.floor((x+off)/b),fx=x+off-k*b;if(k!==id){id=k;const h=v2h(k,row,seed+7);tn=h<.16?-1:h<.62?0:h<.9?1:2;zz=z+tn*7}
-      const i=y*w+x;if(fy===0||fx===0){r.t[i]=2;r.z[i]=z-46}else{r.t[i]=lo+tn+(fy===1&&lo<8?1:0)-(fy===ch-1?1:0);r.z[i]=zz}}}}
+    for(let x=x0;x<x1;x++){if(ins&&!ins(x,y))continue;const k=Math.floor((x+off)/b),fx=x+off-k*b;if(k!==id){id=k;const h=v2h(k,row,seed+7);tn=h<.12?-1:h<.74?0:1;zz=z+tn*7}
+      const i=y*w+x;if(fy===0||fx===0){r.t[i]=2;r.z[i]=z-32}else{r.t[i]=lo+tn+(fy===1&&lo<8?1:0)-(fy===ch-1?1:0);r.z[i]=zz}}}}
 function nvRect(r,x0,y0,x1,y1,t,z){x0=Math.max(0,Math.round(x0));x1=Math.min(r.w,Math.round(x1));y0=Math.max(0,Math.round(y0));y1=Math.min(r.h,Math.round(y1));if(x1<=x0)return;for(let y=y0;y<y1;y++){r.t.fill(t,y*r.w+x0,y*r.w+x1);if(r.z)r.z.fill(z,y*r.w+x0,y*r.w+x1)}}
 // a ring of voussoirs round a pointed arch: [A] from nvArch, th texels deep
 function nvRing(r,A,cx,ys,a,rise,x0,y0,x1,y1,th,t,z,len=30){const Rr=(a*a+rise*rise)/(2*a),c=Rr-a;for(let y=Math.max(0,y0|0);y<Math.min(r.h,y1);y++)for(let x=Math.max(0,x0|0);x<Math.min(r.w,x1);x++){const d=A(x,y);if(d<=0||d>th)continue;
@@ -220,7 +220,7 @@ function naveBones(R){const B=NVC.bay,F=NVC.floor,G=NVC.gal,C=NVC.ledge,n=Math.f
 function nvDisc(r,cx,cy,rad,t,z){for(let y=Math.floor(cy-rad);y<=cy+rad;y++)for(let x=Math.floor(cx-rad);x<=cx+rad;x++)if((x+.5-cx)**2+(y+.5-cy)**2<=rad*rad&&x>=0&&y>=0&&x<r.w&&y<r.h){r.t[y*r.w+x]=t;if(r.z)r.z[y*r.w+x]=z}}
 function nvMirror(r){for(const a of[r.t,r.z])for(let y=0;y<r.h;y++)a.subarray(y*r.w,(y+1)*r.w).reverse()}
 /* ---- the far wall. Everything here is behind you: cooler and much darker than anything you can stand on ---- */
-const NVB=['#000','#04060a','#080b13','#0d121d','#131a29','#1a2336','#232e45','#2f3c57','#41516f','#3c2f16','#6b5428','#a98a48','#2a0f1a','#10263a','#1a4a5c'].map((h,i)=>v2rgb(h).map(v=>i>2&&i<9?Math.round(v*(i>5?.74:.84)):v));// 9-11 dull gold, 12 dark cloth, 13-14 far glass
+const NVB=['#000','#05070b','#090e15','#101720','#171e2a','#202935','#293343','#354253','#485668','#3c2f16','#6b5428','#a98a48','#2a0f1a','#10263a','#1a4a5c'].map((h,i)=>v2rgb(h).map(v=>i>2&&i<9?Math.round(v*(i>5?.74:.84)):v));// 9-11 dull gold, 12 dark cloth, 13-14 far glass
 const nvW=y=>(y-NVY)*2;// world y to a wall texel row
 function nvShaft(r,x,y0,y1,ws){// a cluster of rolls: ws = [half width, tone] from the outside in
   for(const[hw,t]of ws){nvRect(r,x-hw,y0,x+hw,y1,Math.max(1,t-2));nvRect(r,x-hw+1.5,y0,x+hw-1.5,y1,t);nvRect(r,x-hw+2,y0,x-hw+4,y1,t+1);nvRect(r,x+hw-5,y0,x+hw-1,y1,Math.max(1,t-1))}}
