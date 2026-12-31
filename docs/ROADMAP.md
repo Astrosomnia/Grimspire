@@ -7,6 +7,7 @@ What's live, what's next, what's waiting. Rewritten 30 Dec 2026. How we work is 
 ## Where we are
 - **Live:** 2.0 and most of what was planned as 2.1 to 2.5 (GV 254). A five-floor climb with the Rose, the Risen, Panes and the Glazier, rooms (the Armoury and the Bell Rope newest), the Collection, three strangers, omens, Rivals, the Mosaic, and the 30 Dec balance pass.
 - **On the test branch** (`claude/minefield`): the Minefield, an experiment.
+- **On `claude/glazier-poses`,** waiting on Jarred: the Glazier's ten pictures in the rooms' pixels, moving. Then the other rooms from ChatGPT's redraws, and light moving through the windows.
 
 ## Now
 1. **The strangers' lines are Claude's,** and Jarred's happy to keep them for now (30 Dec). ChatGPT had a go; he wasn't sure about where they ended up.
