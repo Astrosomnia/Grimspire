@@ -7,7 +7,7 @@ What's live, what's next, what's waiting. Rewritten 30 Dec 2026. How we work is 
 ## Where we are
 - **Live:** 2.0 and most of what was planned as 2.1 to 2.5 (GV 254). A five-floor climb with the Rose, the Risen, Panes and the Glazier, rooms (the Armoury and the Bell Rope newest), the Collection, three strangers, omens, Rivals, the Mosaic, and the 30 Dec balance pass.
 - **On the test branch** (`claude/minefield`): the Minefield, an experiment.
-- **Next for the rooms:** the other nine from ChatGPT's redraws, put through `glzPic` like the Glazier. Light moving through the windows is on `claude/window-light`, waiting on Jarred.
+- **Next for the rooms:** the other nine from ChatGPT's redraws, put through `glzPic` like the Glazier.
 
 ## Now
 1. **The strangers' lines are Claude's,** and Jarred's happy to keep them for now (30 Dec). ChatGPT had a go; he wasn't sure about where they ended up.
@@ -91,6 +91,7 @@ Find the fun here first, then rebuild: the rules, numbers and feel carry over, t
 ## Done
 One line each, newest first. Detail is in the log.
 
+- 31 Dec: light moving through the Great Window and an opened window, and the two orange windows matched.
 - 31 Dec: the Glazier's ten paintings in the rooms' pixels, lit and moving.
 - 31 Dec: rooms that end in black, the Maskmaker, Borrower and Priest redrawn and moving, and the Glazier's "home" picture in code.
 - **30 Dec, GV 250:** the strangers have stories, sixteen meetings, a fork, and things to ask them.

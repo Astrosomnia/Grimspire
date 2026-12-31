@@ -61,11 +61,16 @@ function glzPay(){if(!pnOn())return;const H=GT.heap||(GT.heap={});GT.paid=0;for(
 /* ---- pictures ---- one cell of the sheet, as an element that fits whatever box it's given */
 /* It's drawn on a grid of its own: one of its pixels to one CSS pixel, always a whole number of the screen's. A phone has two or three to spare and used them all, and the
    glass came out finer than the wall it hung in (27 Dec, Jarred: "a bit weirdly sharp on mobile"). Coarser than this and the faces go. The whole painting is winBig (window.js) */
+/* (31 Dec, Jarred: "more closely align the orange ones") Two people who share a colour should share it. The Banner was painted 8 degrees redder than the Unresting, and darker; every other pair is within 4.
+   [degrees round the wheel, brightness], on the coloured glass only, wherever a window's drawn */
+const GLZ_TINT={banner:[5.5,1.1],unresting:[-2.5,.95]};
+function glzTint(d,id){const T=GLZ_TINT[id];if(!T)return d;for(let j=0;j<d.length;j+=4){const r=d[j],g=d[j+1],b=d[j+2],M=Math.max(r,g,b),m=Math.min(r,g,b),c=M-m,k=Math.min(1,Math.max(0,(c-40)/45));if(!k)continue;let h=M===r?((g-b)/c+6)%6:M===g?(b-r)/c+2:(r-g)/c+4;if(h>1.2&&h<5.5)continue;h=(h+T[0]/60+6)%6;
+  const f=n=>{const q=(n+h)%6;return M-c*Math.max(0,Math.min(q,4-q,1))},v=1+(T[1]-1)*k;/* the usual wheel, back to red, green and blue */const o=[f(5),f(3),f(1)];for(let i=0;i<3;i++)d[j+i]=Math.min(255,(d[j+i]+(o[i]-d[j+i])*k)*v)}return d}
 const GLZ_IM=new Image();let GLZ_RO=null;
 function glzGrid(e){const w0=e.offsetWidth;if(!w0||!GLZ_IM.naturalWidth||e.closest('.gap'))return;const d=window.devicePixelRatio||1,w=Math.max(8,Math.round(w0*d/Math.max(1,Math.round(d)))),n=GLZ_ART.length,sw=GLZ_IM.naturalWidth/n,sh=GLZ_IM.naturalHeight/2,h=Math.round(w*sh/sw);let c=e.firstChild;if(c&&c.width===w)return;if(!c){c=document.createElement('canvas');e.append(c)}c.width=w;c.height=h;
   // halved until it's close: one big step down would skip pixels and sparkle
   let s=GLZ_IM,x=GLZ_ART.indexOf(e._id)*sw,y=e._lit?0:sh,W=sw,H=sh;while(W>w*2){const q=mk(Math.round(W/2),Math.round(H/2));q.getContext('2d').drawImage(s,x,y,W,H,0,0,q.width,q.height);s=q;x=y=0;W=q.width;H=q.height}
-  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,x,y,W,H,0,0,w,h);e.style.backgroundImage='none'}
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,x,y,W,H,0,0,w,h);if(e._lit&&GLZ_TINT[e._id])try{const q=g.getImageData(0,0,w,h);glzTint(q.data,e._id);g.putImageData(q,0,0)}catch(e){}e.style.backgroundImage='none'}
 GLZ_IM.onload=()=>document.querySelectorAll('.port').forEach(e=>e._id&&glzGrid(e));
 function glzPort(id,lit){const e=document.createElement('i');e._id=id;e._lit=!!lit;if(!GLZ_IM.src)GLZ_IM.src='assets/glass/portraits-14c.webp';if(!GLZ_RO&&window.ResizeObserver)GLZ_RO=new ResizeObserver(L=>{for(const r of L)glzGrid(r.target)});if(GLZ_RO)GLZ_RO.observe(e);e.className='port'+(lit?' lit':'');e.style.backgroundPosition=`${GLZ_ART.indexOf(id)/(GLZ_ART.length-1)*100}% ${lit?0:100}%`;e.setAttribute('aria-hidden','true');return e}
 function glzEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}

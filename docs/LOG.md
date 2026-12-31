@@ -6,14 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2026-12-31 · Claude · on `claude/window-light`, waiting on Jarred: light moving through the windows
+## 2026-12-31 · Claude · LIVE: light moving through the windows
 
 Jarred: "we could probably do the same for the windows?" Looks only, still GV 254. No new art.
 
 - **The Great Window** (`winGlow`, `window.js`). Cloud goes past behind the whole wall, so each lit pane brightens in its turn and its colour on the floor brightens with it. Lightning about twice a minute. `winSky` is the weather. Panes nobody's bought stay dark and still.
 - **An opened window** (`winPaint`) is in the rooms' pixels now, with the same weather behind it and rain running down the glass. If the painting can't be read, it's shown as it was.
 - **It only runs while you're looking,** and it holds still for anyone who's asked for less motion.
-- **Small cards** are left alone.
+- **The two oranges match** (`GLZ_TINT`, `glazier.js`). The Banner was painted 8 degrees redder than the Unresting, and darker. Both now sit near 24 degrees, wherever they're drawn. Every other pair was within 4 and is as painted. The art files aren't touched.
+- **Small cards** otherwise stay as they were.
 - **Test:** `winlight.py` is new.
 
 ---
