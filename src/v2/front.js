@@ -14,7 +14,7 @@ function ftNoise(sd){const T=new Float32Array(4096);for(let i=0;i<4096;i++)T[i]=
 // a pixel buffer: B(col,x,y) sets one opaque or css-alpha pixel, done() hands back the canvas
 function ftBuf(w,h){const c=mk(w,h),g=c.getContext('2d'),d=g.createImageData(w,h),p=new Uint32Array(d.data.buffer),K={},key=k=>{if(k[0]==='#'){const[r,G,b]=v2rgb(k);return(255<<24|b<<16|G<<8|r)>>>0}const m=k.match(/[\d.]+/g).map(Number);return(Math.round(m[3]*255)<<24|m[2]<<16|m[1]<<8|m[0])>>>0};return{w,h,p,B:(k,x,y)=>{p[y*w+x]=K[k]||(K[k]=key(k))},done:()=>{g.putImageData(d,0,0);return c}}}
 // half-width of a pointed arch of width w, t rows above its springing line
-const ftArch=(w,t)=>Math.sqrt(Math.max(0,w*w-t*t))-w/2;
+function ftArch(w,t){return Math.sqrt(Math.max(0,w*w-t*t))-w/2}
 // a solid lancet: x is the left edge, y the point, w and h whole pixels
 function ftLan(g,c,x,y,w,h){const ah=Math.round(w*.87);g.fillStyle=c;for(let r=0;r<h;r++){let hw=w/2;if(r<ah)hw=Math.max(w%2?.5:1,Math.round(ftArch(w,ah-r)*2)/2);const a=Math.round(x+w/2-hw);g.fillRect(a,y+r,Math.max(1,Math.round(hw*2)),1)}}
 // a glazed lancet: iron surround, coloured glass in three flat tones, a mullion when it's wide enough
@@ -113,11 +113,33 @@ function ftSkyBake(W,Hh,mx,my,mr,hz,up){const c=mk(W,Hh),f=mk(W,Hh),g=c.getConte
   const pal=k=>FT_SKY.map(h=>{const[r,G,b]=v2rgb(k?ftMix(h,'#9fb4ff',k):h);return(255<<24|b<<16|G<<8|r)>>>0}),A=pal(0),F=pal(.42);
   for(let y=0;y<Hh;y++){const v=Math.pow(Math.max(0,(y-up)/hz),2.1)*7.2;for(let x=0;x<W;x++){
       const cl=n1(x/150+9,y/26)*.55+n2(x/62,y/11)*.32+n3(x/27,y/6)*.13,dm=Math.hypot(x-mx,(y-my)*1.06)/mr,halo=dm<1?3:Math.max(0,3.1-(dm-1)*1.75);
-      const t=v+halo*(.55+.4*cl)+(cl-.5)*4.4,k=Math.max(0,Math.min(N-1,Math.floor(t))),i=y*W+x;p[i]=A[k];q[i]=F[Math.min(N-1,k+(cl>.56?1:0))]}}
+      const t=v+halo*(.8+.56*cl)+(cl-.5)*4.4+1.15*Math.max(0,1-Math.abs(x-mx)/W*2),k=Math.max(0,Math.min(N-1,Math.floor(t))),i=y*W+x;p[i]=A[k];q[i]=F[Math.min(N-1,k+(cl>.56?1:0))]}}
   g.putImageData(d,0,0);h.putImageData(e,0,0);const r=ftRnd(3);for(let i=0;i<W/6;i++){const x=r()*W|0,y=r()*Hh*.34|0;if(p[y*W+x]===A[0]||p[y*W+x]===A[1])ftR(g,r()<.25?'#aab4d6':'#3e4a70',x,y,1,1)}return[c,f]}
-function ftMoonBake(r){const c=ftBuf(r*2+2,r*2+2),n=ftNoise(5),n2=ftNoise(8);const T=['#e9e6f2','#d5d0e4','#b9b2cf','#9a92b8'];
-  for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){const dx=x-r-.5,dy=y-r-.5,d=Math.hypot(dx,dy);if(d>r)continue;const m=n(x/r*2.3+4,y/r*2.3)*.7+n2(x/r*5,y/r*5)*.3;let k=m>.62?2:m>.5?1:0;
-      if((dx*.75+dy*.6)/r>.62)k=Math.min(3,k+1);c.B(T[k],x,y)}return c.done()}
+// The moon is another broken window. Its lead is interrupted at an angle
+// shared with the broken saints' halos. One art pixel per step, baked once.
+function ftMoonBake(r){
+  const m=Math.ceil(r*1.5),c=ftBuf(m*2+1,m*2+1),n=ftNoise(5),n2=ftNoise(81);
+  const T=['#fff8eb','#eee6d8','#d7d3ce','#c6c0be','#a19ba1','#898599'];
+  for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){
+    const dx=x-m,dy=y-m,d=Math.hypot(dx,dy),z=d/r;
+    if(d<=r){
+      const q=n(dx/23+8,dy/19)*.55+n2(dx/12,dy/9)*.28+n(dx/5,dy/4)*.17;
+      const t=q+(dx*.07+dy*.045)/r;
+      let j=t<.39?0:t<.5?1:t<.57?2:t<.64?3:4;
+      if(d>r-1.5)j=0;else if(z>.8&&dx+dy>r*.75)j++;
+      c.B(T[j],x,y);continue
+    }
+    const a=(Math.atan2(dy,dx)+Math.PI)*8/Math.PI,sector=Math.floor(a+.5);
+    const arc=Math.abs(a-sector)*r*Math.PI/8;
+    if((a>5.1&&a<5.55)||(a>10.9&&a<12.25)||(a>14.4&&a<14.6))continue;
+    const ring=Math.abs(d-r*1.14),ray=sector%4===0?1.43:sector%2===0?1.28:1.19;
+    if(arc<.78&&z<ray&&z>1.045)c.B('#c9bda9',x,y);
+    else if(arc+ring<3.3)c.B(arc+ring<1.7?'#514953':'#ddd2c1',x,y);
+    else if(ring<.55||Math.abs(d-r*1.065)<.55)c.B('#857f84',x,y);
+    else if(Math.abs(d-r*1.23)<.6&&a%1<.6)c.B('#4a4953',x,y)
+  }
+  return c.done()
+}
 // a bank of cloud with a flat lit top: thresholded noise, three tones
 function ftCloudBake(W,h,sd,cols,th=.5,sx=70,sy=9,ceil){const c=ftBuf(W,h),n=ftNoise(sd),n2=ftNoise(sd+1),per=W/sx;const f=(x,y)=>{// wraps at W
     const u=x/W,a=n(u*per,y/sy)*.68+n2(u*per*2.6,y/sy*2)*.32,b=n((u+1)*per,y/sy)*.68+n2((u+1)*per*2.6,y/sy*2)*.32,k=Math.max(0,(u-.8)/.2);return a*(1-k)+(k?n((u-1)*per,y/sy)*.68+n2((u-1)*per*2.6,y/sy*2)*.32:0)*k};
@@ -172,11 +194,11 @@ function ftGrave(g,x,y,z,kind){const P=FT_GR[z],[w,h]=FT_GS[z],L=Math.round(x-w/
   b(P.o,L-2,y-1,w+4,2)}
 
 /* the whole scene for one size of canvas. o: {best, graves, art(code) -> image or null, port} */
-function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz):Math.round(H*.765),scx=port?W/2|0:Math.round(W*(o.sx||.735)),EX=o.ex||0,rnd=ftRnd(9);
-  const mr=port?Math.round(W*.27):Math.round(Math.min(74,H*.19)),mx=port?scx-W*.17|0:scx-236,my=port?Math.round(hz*.44):Math.round(hz*.47);
+function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz):Math.round(H*.765),scx=port?W/2|0:Math.round(W*(o.sx||.78)),EX=o.ex||0,rnd=ftRnd(9);
+  const mr=port?Math.round(W*.27):Math.round(Math.min(72,H*.16)),mx=port?scx-W*.17|0:Math.round(W*.39),my=port?Math.round(hz*.44):Math.round(hz*.575),pad=Math.ceil(mr*1.5);
   const S={W,H,hz,scx,t0:null,L:{}},L=S.L;
   [L.sky,L.hot]=ftSkyBake(WW,H+Math.ceil(EX*.3),mx+M,my+Math.ceil(EX*.3),mr,hz,Math.ceil(EX*.3));S.skyUp=Math.ceil(EX*.3);
-  L.moon=ftMoonBake(mr);L.cA=ftCloudBake(WW,Math.round(mr*.95),41,['#6a4a72','#2c2450','#1a1a38'],.46);S.cAy=my+mr*.02|0;
+  L.moon=ftMoonBake(mr);L.cA=ftCloudBake(WW,Math.round(mr*.95),41,['#6a4a72','#2c2450','#1a1a38'],.46);S.cAy=my+mr*.27|0;
   L.cB=ftCloudBake(WW,Math.round((o.ceil||78)*1.5),57,['#2b3658','#141b32','#090d1b'],.3,58,15,1);
   L.far=ftCity(WW,120,port?21:35,'#4a2a58','#6d3e68',{s:.5});
   L.near=ftCity(WW,150,port?14:52,'#1c1936','#4a3563',{s:.86,lit:['#ffb21e','#3ff3ff','#ffb21e','#ff2e88'],nl:3});
@@ -184,7 +206,7 @@ function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz
   // glow: the lit glass shrunk and blown back up, blocky on purpose
   {const k=6,a=mk(Math.ceil(sp.gl.width/k),Math.ceil(sp.gl.height/k)),q=a.getContext('2d');q.imageSmoothingEnabled=true;q.drawImage(sp.gl,0,0,a.width,a.height);const b=mk(sp.gl.width,sp.gl.height),r=b.getContext('2d');r.imageSmoothingEnabled=true;r.drawImage(a,0,0,b.width,b.height);L.bloom=b}
   // a still of everything above the water, to mirror
-  const st=mk(W,hz),sg=st.getContext('2d');sg.drawImage(L.sky,-M,-S.skyUp);sg.drawImage(L.moon,mx-mr,my-mr);sg.drawImage(L.cA,-M,S.cAy);sg.drawImage(L.far,-M,hz-120);sg.drawImage(L.near,-M,hz-150);sg.drawImage(L.sp,S.spx,S.spy);sg.globalCompositeOperation='lighter';sg.globalAlpha=.7;sg.drawImage(L.gl,S.spx,S.spy);
+  const st=mk(W,hz),sg=st.getContext('2d');sg.drawImage(L.sky,-M,-S.skyUp);sg.drawImage(L.moon,mx-pad,my-pad);sg.drawImage(L.cA,-M,S.cAy);sg.drawImage(L.far,-M,hz-120);sg.drawImage(L.near,-M,hz-150);sg.drawImage(L.sp,S.spx,S.spy);sg.globalCompositeOperation='lighter';sg.globalAlpha=.7;sg.drawImage(L.gl,S.spx,S.spy);
   S.wh=Math.min(H-hz,port?150:120);S.water=ftWaterBake(st,W,S.wh,hz,o.lite?4:6);
   // mist along the waterline: cyan off the water, flat steps
   L.mist=ftCloudBake(WW,26,71,['rgba(94,190,205,.16)','rgba(52,130,155,.18)','rgba(40,104,134,.22)'],.3,60,9);
@@ -211,7 +233,7 @@ function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz
   L.ship=v2px(['........aaaaaaa.........','.....aaabbbbbbbaaa......','..aaabbbbbbbbbbbbbaaaa..','aabbbccbbccbbccbbbbbbbaa','.aaabbbbbbbbbbbbbbbbaaa.','...aa.aaaaaaaaaaaa.aa...','..r....aaa....aaa....r..'],{a:'#05070d',b:'#151b2c',c:'#ffb21e',r:'#ff2e88'});
   {const c=L.beam=mk(60,150),q=c.getContext('2d');for(let y=0;y<150;y++){const w=3+y*.3;ftR(q,'rgba(150,220,235,.07)',30-w-y*.08,y,w*2,1);ftR(q,'rgba(170,235,245,.09)',30-w*.5-y*.08,y,w,1)}}
   L.boat=v2px(['......l.....','......a.....','.....aa..h..','.....a..aa..','.....a..aa..','rrrrrrrrrrrr','.aaaaaaaaaa.'],{a:'#04060c',r:'#4f7f9a',l:'#ffe2a0',h:'#04060c'});
-  S.M=M;S.mx=mx-mr;S.my=my-mr;S.port=port;S.bx=port?W*.7:scx+W*.07;S.by=hz+(port?20:15);S.rm=o.still;S.fl=0;S.nf=0;S.sh=-1;S.ns=0;return S}
+  S.M=M;S.mx=mx-pad;S.my=my-pad;S.port=port;S.bx=port?W*.7:scx+W*.07;S.by=hz+(port?20:15);S.rm=o.still;S.fl=0;S.nf=0;S.sh=-1;S.ns=0;return S}
 
 /* one frame. t in seconds, cam: how far the view is tilted up (art px), px: pointer drift -1..1 */
 function ftDraw(g,S,t,cam=0,px=0){const{W,H,hz,M,L}=S,wrap=(im,x,y)=>{const w=im.width;x=((x%w)+w)%w;g.drawImage(im,x-w|0,y|0);if(x<W)g.drawImage(im,x|0,y|0)};
@@ -460,3 +482,61 @@ function v2Front(){v2Skin();const ov=$('#ov'),menu=$('#ftMenu');
   ftSel($('#goAscent'));
   // the squad chips hang under the left column, whatever it holds
   const tl=$('#tl');new ResizeObserver(()=>{document.documentElement.style.setProperty('--tlh',Math.round(tl.getBoundingClientRect().bottom)+'px')}).observe(tl)}
+
+// Trooper pennants. The active squad member gets first pick of the air above
+// them. Small overlaps move up by one line, with a leader back to the owner.
+function fieldNames(s){
+  const taken=[];
+  const active=S.active,turn=S.phase==='aim'||S.phase==='retreat';
+  const many=document.getElementById('hud').classList.contains('many'),short=ch<=480;
+  ctx.save();
+  ctx.font=`700 ${11*s}px "Chakra Petch",monospace`;
+  ctx.textAlign='center';
+  for(const t of active&&troopers.includes(active)?[active,...troopers.filter(q=>q!==active)]:troopers){
+    if(!t.alive||t.podded&&(S.esc||t.warden)||(t.gin!==undefined&&t.gin<1)||t.gtLift>.02||risenTag(t,s))continue;
+    const hot=t===active&&turn,colour=t.risen?'#ff5a6a':TEAM[t.team].col;
+    const left=(t.x-cam.x)/s,top=(t.y-cam.y-(t.bh?t.bh+12:30))/s;
+    if(left<-5||left>cw+5||top>ch+24||top<-28)continue;
+    const name=t.name.toUpperCase(),hp=String(t.hp);
+    const nw=Math.ceil(ctx.measureText(name).width/s),hw=Math.ceil(ctx.measureText(hp).width/s);
+    const w=nw+hw+18+(t.clr?12:0);
+    const x=Math.round(clamp(left-w/2,3,cw-w-3));
+    let y=Math.round(top-21);
+    const corner=x<112||x+w>cw-112;
+    const margin=Math.max(corner?(many?(coarse?134:145):coarse?62:78):4,
+      Math.abs(x+w/2-cw/2)<w/2+78?(short?102:coarse?111:160):4,
+      coarse&&x+w>cw-58?102:0);
+    const blocked=()=>taken.some(a=>y<a.y+20&&y+20>a.y&&x<a.x+a.w+3&&x+w+3>a.x);
+    let tries=0;
+    while(blocked()&&tries++<3)y-=20;
+    if(y<margin&&top+36/s+20<ch){
+      y=Math.max(margin,Math.round(top+34/s+3));
+      while(blocked()&&tries++<6)y+=20
+    }
+    // Keep the labels clear of the thumb pads on short landscape screens.
+    if(coarse&&short&&y>ch-144&&(x<126||x+w>cw-196)&&top-24>margin)y=Math.round(top-24);
+    taken.push({x,y,w});
+    ctx.save();ctx.translate(cam.x+x*s,cam.y+y*s);ctx.scale(s,s);
+    if(top-y>24||y>top){
+      const a=clamp(Math.round(left-x),4,w-4);
+      ctx.fillStyle=colour;ctx.fillRect(a,y>top?-4:17,1,4)
+    }
+    ctx.fillStyle=hot?'#111319':'rgba(4,5,9,.88)';ctx.fillRect(0,0,w,17);
+    ctx.fillStyle=colour;ctx.fillRect(0,0,hot?3:2,17);
+    if(hot){ctx.fillRect(0,0,w,1);ctx.fillRect(0,16,w,1)}
+    ctx.restore();
+    const X=cam.x+x*s,Y=cam.y+(y+12)*s;
+    ctx.fillStyle=colour;ctx.fillText(name,X+(7+nw/2)*s,Y);
+    ctx.fillStyle='#f2eee2';ctx.fillText(hp,X+(13+nw+hw/2)*s,Y);
+    if(t.clr){
+      const a=X+(w-8)*s;
+      ctx.fillRect(a-3*s,Y-6*s,6*s,7*s);ctx.fillRect(a-2*s,Y-8*s,4*s,2*s);
+      ctx.fillRect(a-s,Y-9*s,2*s,s)
+    }
+    if(hot){
+      const a=t.x,b=cam.y+(y+(y>top?-4:22))*s;
+      ctx.fillStyle=colour;ctx.beginPath();ctx.moveTo(a-4*s,b);ctx.lineTo(a+4*s,b);ctx.lineTo(a,b+(y>top?-4:4)*s);ctx.fill()
+    }
+  }
+  ctx.restore()
+}

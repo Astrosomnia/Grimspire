@@ -27,3 +27,43 @@ function groundRock(){if(!GRK||!ROCKS||GEN_TPL==='shaft'||typeof labArt==='undef
   for(const G of[g,q]){G.globalCompositeOperation='destination-in';G.drawImage(m,0,0);G.globalCompositeOperation='destination-out';
     for(const k of NS.kit||[]){if(!k.body)continue;G.save();if(k.clip){G.beginPath();G.rect(...k.clip);G.clip()}if(k.flip){G.translate(k.x+k.w,k.y);G.scale(-1,1)}else G.translate(k.x,k.y);G.drawImage(k.body,0,0,k.w,k.h);G.restore()}}
   tctx.save();tctx.globalCompositeOperation='source-atop';tctx.drawImage(c,0,0);tctx.restore();(NS.carvH||(NS.carvH=[])).unshift({x:0,y:0,c:h})}
+
+// The foundations. A drowned gallery of blind lancets cut into the blocks.
+// Painted before the mask, carvings, kit and graffiti. Its joints never become
+// platforms. Every byte of relief is cosmetic, including the wear at the sill.
+function groundGallery(g){
+  const tile=mk(384,240),q=tile.getContext('2d');
+  const C=['#32363e','#464952','#535865','#656976','#727886','#818793','#99a0ab'];
+  const r=(v,x,y,w,h)=>{q.fillStyle=C[v];q.fillRect(x,y,w,h)};
+  const arch=(v,x,y,w,h)=>ftLan(q,C[v],x,y,w,h);
+  r(2,0,0,384,240);
+  for(let y=0;y<240;y+=15)for(let x=-(y%30?16:0);x<384;x+=32){
+    const u=v2h(x,y,8);
+    r(u>.85?5:u>.17?4:3,x+1,y+1,31,14);
+    if(u>.69)r(5,x+2,y+1,17,2);
+    if(u<.22)r(2,x+1,y+1,4,2)
+  }
+  for(let x=0;x<384;x+=96){
+    const bay=x/96;
+    // Vertical ribs and a recessed tympanum. Most of the stone stays quiet.
+    for(const p of [x,x+92]){r(1,p,0,4,240);r(5,p+1,0,2,240)}
+    arch(5,x+11,17,74,197);arch(1,x+12,19,72,194);
+    arch(4,x+15,24,66,186);arch(2,x+18,29,60,180);
+    for(const col of [x+23,x+51]){
+      arch(3,col-2,70,26,137);arch(1,col,74,22,131);arch(0,col+3,81,16,122);
+      for(let y=100;y<204;y+=32)r(1,col+3,y,16,2);
+      if(bay===1||bay===3)r(1,col+10,87,2,117)
+    }
+    for(let j=-10;j<=10;j++){
+      const w=10-Math.abs(j);r(w>6?2:4,x+48-w,56+j,1+2*w,1)
+    }
+    r(1,x+44,52,9,9);r(4,x+47,54,3,5);
+    for(const p of [x+8,x+78]){
+      r(2,p,86,10,129);r(5,p+1,86,3,129);
+      for(const y of [84,90,163,201]){r(1,p-2,y,14,5);r(4,p-2,y,14,2)}
+    }
+    if(bay===2)for(let j=0;j<8;j++)r(2,x+18+j*5,192-j*3,7,16+j*3)
+  }
+  for(let y of [0,212,221]){r(1,0,y,384,8);r(5,0,y,384,2);r(3,0,y+2,384,3)}
+  g.save();g.fillStyle=g.createPattern(tile,'repeat');g.fillRect(0,0,W,H);g.restore()
+}

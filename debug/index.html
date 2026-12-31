@@ -1512,6 +1512,115 @@ body #gtPick.wayP #gtPickL>button.go{display:block;width:100%;margin:-2px 0 0;fo
 @media (prefers-reduced-motion:reduce){.way .wsay.in{animation:none}}
 #gtIntroL .cur{color:#ff8a94}#gtIntroL .cur strong{font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ff3b4c}
 /* END V2CSS:way */
+/* BEGIN V2CSS:vespers */
+/* A quiet column on the shore. Only the active lancet burns. */
+#ov::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#030508ee 0%,#030508af 21%,#03050800 40%),linear-gradient(0deg,#03050883,transparent 24%);
+}
+#ov .card{z-index:1}
+#ov #ftMenu button{color:#a9acb6}
+#ov #ftMenu button.sel,#ov #ftMenu button:focus-visible{color:#fff5e4}
+#ov #ftMenu button.sel::before{filter:drop-shadow(0 0 8px #ff8b3159)}
+#ov #ftMenu button span{color:#c6c6cb}
+#ov #goRelics{min-height:40px;padding-inline:7px 12px;gap:10px}
+#ov #goRelics b{font-size:26px}
+@media (orientation:landscape) and (min-height:520px){
+  #ov .card{left:max(6.5vw,env(safe-area-inset-left));padding-bottom:3vh;width:min(35vw,590px)}
+  #ov .logo{margin-bottom:clamp(24px,6vh,80px);width:100%}
+  #ov #ftMenu{padding-left:clamp(16px,2vw,36px);position:relative}
+  #ov #ftMenu::before{content:"";position:absolute;left:0;top:2%;bottom:1%;width:1px;background:linear-gradient(transparent,#867354 16%,#51483b 75%,transparent)}
+  #ov #ftMenu button{font-size:clamp(34px,4.9vh,56px);min-height:clamp(46px,7vh,86px)}
+  #ov #ftMenu button#goAscent{font-size:min(6vw,9vh,108px);min-height:clamp(62px,10vh,112px);margin-bottom:clamp(14px,2.7vh,40px)}
+  #ov #ftMenu button#goAscent span{margin-top:-6px;font-size:clamp(14px,1.95vh,19px)}
+  #ov #ftMenu button::before,#ov #ftMenu #goAscent::before{margin-right:calc(clamp(16px,2vw,36px) - 11px);width:22px;height:40px;margin-top:-20px}
+  #ov #ftFoot{margin-top:clamp(16px,4vh,50px)}
+}
+@media (orientation:portrait){
+  #ov::after{background:linear-gradient(#030508c9,transparent 23%,transparent 44%,#030508db 63%,#030508af 84%,#03050845)}
+  #ov .logo{max-width:min(82vw,490px)}
+  #ov #ftMenu button span{color:#e6dfd0}
+  #ov #ftMenu button#goAscent::before{margin-right:15px}
+  #ov #goRelics{min-height:34px}
+  #ov #goRelics b{font-size:22px}
+}
+@media (max-height:430px) and (orientation:landscape){
+  #ov #goRelics{min-height:30px;height:32px}
+  #ov #goRelics b{font-size:21px}
+  #ov .card{padding-bottom:6px}
+}
+@media (max-height:360px) and (orientation:landscape){
+  #ov .logo{max-width:48%}
+  #ov #ftMenu button{font-size:28px;min-height:32px}
+  #ov #ftMenu #goAscent{font-size:43px;min-height:46px}
+}
+@media (prefers-reduced-motion:reduce){
+  #ov #ftMenu button,#ov .card,#ov #copy,#ftCv.on{transition:none}
+}
+/* Keep the heraldry clear. The seal sits at the sill of the window. */
+#gtPickL .faccard.shut .fwin{filter:grayscale(1) brightness(.53)}
+#gtPickL .faccard .v2pic canvas.flock{top:auto;bottom:0;left:50%;transform:translate(-50%,0);width:16px!important;height:20px!important;filter:grayscale(.7);background:#0b0b10;box-shadow:0 0 0 3px #0b0b10}
+body #gtPickL .gtopt.v2card.faccard.shut .gtn{color:#b5bac6!important}
+body #gtPickL .faccard .fdesc{color:#c9cdd5}
+body #gtPickL .faccard .fdesc small{color:#adb3bf}
+body #gtPickL .gtopt.v2card.faccard:is(:focus,:hover){outline:2px solid var(--gc);outline-offset:0}
+body #gtPickL .faccard.shut:is(:hover,:focus){outline-color:#a7a7b5!important}
+@media (min-width:760px) and (min-height:600px){
+  #gtPick.scr:has(.faccard) .ahead h2{font-size:clamp(52px,9vh,84px)}
+  #gtPick.scr:has(.faccard) .ahead{padding-bottom:clamp(12px,3vh,36px)}
+  body #gtPick.scr #gtPickL .gtopt.faccard{padding:12px clamp(8px,1vw,16px) 16px;gap:9px;background:linear-gradient(#0a0b11,#12141a)!important}
+  #gtPickL .faccard .v2pic canvas.flock{width:24px!important;height:30px!important}
+  body #gtPickL .faccard .fdesc{gap:10px;width:100%;text-wrap:pretty}
+  body #gtPickL .faccard .fdesc>span+span{padding-top:9px;border-top:1px solid #ffffff1f}
+  body #gtPickL .faccard .fdesc>span:first-child{min-height:4.2em}
+  body #gtPickL .faccard .gtn{font-size:clamp(30px,3.2vw,44px);padding-top:3px}
+  .faccard .fwin{height:clamp(178px,min(33vh,23vw),322px)}
+}
+@media (min-width:640px) and (max-height:599px){
+  body #gtPickL .gtopt.v2card.faccard{grid-template-rows:90px 0 auto;align-content:start}
+  body #gtPickL .faccard .gtn{align-self:center}
+  #gtPick.scr:has(.faccard) .ahead{padding-bottom:4px}
+  .faccard .fdesc{gap:6px}
+}
+/* Controls and ammunition. Keep the open field free. */
+#timer.idle{opacity:.83}
+#timer.warn{color:#ffb572}
+#pauseBtn{font-size:0}
+#pauseBtn::before{inset:7px;background:#090b10dc;border:1px solid #777a84}
+#pauseBtn::after{content:"";position:absolute;inset:16px 17px;border-inline:3px solid #e0dedc}
+#pauseBtn:is(:hover,:focus-visible)::before{background:#292d36;border-color:#fff3d4}
+#keyHint{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 17px;opacity:1;color:#d3d5dd;font:600 13px/1.5 var(--rd)}
+#keyHint span{white-space:nowrap}
+#keyHint kbd{font:700 12px/1.25 var(--rd);color:#f5eddc;padding:1px 5px 2px;margin-right:2px;background:#0a0a10e8;border:1px solid #474851;border-bottom-width:2px}
+#keyHint:not([data-pin="1"]) .aux{display:none}
+#desk{background:linear-gradient(transparent,#030406aa 74%,#030406ec)}
+#desk:has(.faded){background:none}
+#dArs .ui-weapon-ammo,#bArs .ui-weapon-ammo{text-shadow:0 2px 2px #000,1px 0 3px #000}
+#agrid.ag2{scroll-padding:8px;scrollbar-color:#71695b #111219;scrollbar-width:thin}
+.punched #agrid .tile i{padding:1px 3px;background:#040609e6;min-width:15px;text-align:center}
+.punched #agrid .tile[aria-disabled=true]{filter:brightness(.55) grayscale(1)}
+.punched #agrid .tile[aria-pressed=true]{outline:2px solid var(--c);outline-offset:0}
+@media (min-width:641px) and (min-height:481px){
+  #arsenal #adet{padding:4px 0 0 18px;border-left:1px solid #34353c}
+  #arsenal #adet p{min-height:0}
+  #arsenal #adet dl{margin-top:5px}
+}
+@media (max-width:640px) and (min-height:481px){
+  #arsenal .apanel.ars2{height:calc(100dvh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:840px}
+  #agrid.ag2 .agrid{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+  #agrid.ag2 .agrid .tile{max-width:82px}
+  .punched #agrid.ag2 .pico{--pu:min(var(--pub),calc((100vw - 114px)/170))}
+  #arsenal #adet{border-top:1px solid #42444d}
+  #arsenal #adet:not(.asc){height:188px}
+  #arsenal #adet h3{font-size:28px}
+}
+@media (max-height:480px){
+  #arsenal{padding-block:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-bottom))}
+  #arsenal .apanel.ars2{height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:none}
+  #arsenal .ahead{min-height:34px;padding-bottom:4px}
+  #arsenal #adet{min-height:0;overflow-y:auto}
+}
+/* END V2CSS:vespers */
 
 
 </style>
@@ -1811,7 +1920,7 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
 <!-- The game's art and statues are files of their own, so they stay in the browser when only the code changes (tools/gamefiles.py) -->
 <script>function gsLost(){if(document.getElementById('gsLost'))return;var d=document.createElement('div');d.id='gsLost';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;background:#06070a;color:#e6e4de;font:16px/1.5 system-ui,sans-serif;text-align:center';d.innerHTML='<p style="margin:0;max-width:34ch">Part of the game didn\u2019t arrive. Check your connection and try again.</p><button type="button" style="font:inherit;padding:12px 24px;color:#06070a;background:#e6e4de;border:0">Try again</button>';d.lastChild.onclick=function(){location.reload()};document.body.appendChild(d)}</script>
 <!-- BEGIN GAME FILES -->
-<script src="../assets/game/art.js?v=bc04dcaec6" integrity="sha256-vATcrsapXDOsVr+QS4KYM2B4AlKK6sl4daDnDo3ZcCs=" onerror="gsLost()"></script>
+<script src="../assets/game/art.js?v=ee4eaad538" integrity="sha256-7k6q1TgU2jo+2UZ1j+v5H9T+E0zQaT14cYEV8PNEfwc=" onerror="gsLost()"></script>
 <script src="../assets/game/statues.js?v=11e038c3f6" integrity="sha256-EeA4w/bj9ur0dfdZzTZYAQitOuxs3qnHJe6kkxA684g=" onerror="gsLost()"></script>
 <script src="../assets/game/sprites.js?v=5843f241a4" integrity="sha256-WEPyQaQ7M8Ey+lIn3jvnF0NEZugjaq2HMaIRCrT0oBE=" onerror="gsLost()"></script>
 <!-- END GAME FILES -->
@@ -2136,7 +2245,13 @@ function genTerrain(){genTerrain.n=(genTerrain.n||0)+1;NS.tpl=null;toplAll=true;
   // the open X-frame shaft, X-truss span and scaffold cloister read as shipyard, not gothic: kept rare
   const KW_CAP={K01c:.06,K05c:.08,K07c:.2,K01d:.35};
   const kW=n=>{const m=String(kD(n).notes||'').match(/^\s*weight\s*:\s*([\d.]+)/im),w=m?Math.max(0,+m[1]):1;return n in KW_CAP?Math.min(w,KW_CAP[n]):w};
-  const pickK=k=>{const v=[...labArt.keys()].filter(n=>n===k||(n.length===4&&n.startsWith(k)&&/[a-z]$/.test(n)));let sum=0;for(const n of v)sum+=kW(n);let u=Math.random()*sum;for(const n of v){u-=kW(n);if(u<=0)return n}return v[0]};
+  // Freeze the GV254 deal. Map iteration used to depend on which PNGs finished
+  // decoding first, so even adding a cosmetic Back could move a spawn.
+  const legacyKit=['K01c','K01','K01a','K01b','K01d','K02','K02b','K02a','K05','K05a','K05b','K05c','K05d','K07c','K07','K07a','K07b','K07d'];
+  const kitOrder=new Map(legacyKit.map((name,i)=>[name,i]));
+  const orderedKit=(kitReady?[...labArt.keys()]:[]).sort((a,b)=>
+    (kitOrder.get(a)??99)-(kitOrder.get(b)??99)||(a<b?-1:a>b?1:0));
+  const pickK=k=>{const v=orderedKit.filter(n=>n===k||(n.length===4&&n.startsWith(k)&&/[a-z]$/.test(n)));let sum=0;for(const n of v)sum+=kW(n);let u=Math.random()*sum;for(const n of v){u-=kW(n);if(u<=0)return n}return v[0]};
   const put=(k,x,yb,flip,vid)=>{const id=vid||pickK(k),a=labArt.get(id),d=kD(id),f=a.frames[0],w=d.w*z,h=d.h*z,y=yb-((Number.isFinite(d.base)?d.base:d.h-1)+1)*z;
     const draw=(c,img)=>{if(!img)return;c.save();c.imageSmoothingEnabled=false;if(flip){c.translate(x+w,y);c.scale(-1,1);c.drawImage(img,0,0,w,h)}else c.drawImage(img,x,y,w,h);c.restore()};
     // stacked tower shafts would make columns of glass: only some windows are lit, and only the big glass casts light
@@ -3002,6 +3117,8 @@ function paintTerrain(){
   g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();
   for(let i=0;i<8000;i++){const x=rnd(0,W),y=rnd(0,H),L=rnd(3,9);g.moveTo(x,y);g.lineTo(x+L,y-L)}g.stroke();
   for(let i=0;i<9000;i++){g.fillStyle=Math.random()<.7?'rgba(0,0,0,.35)':'rgba(255,255,255,.25)';g.fillRect(rnd(0,W),rnd(0,H),1.3,1.3)}
+  // Keep the original seeded draws above so the next placement is identical.
+  if(!ROCKS&&GEN_TPL!=='shaft'&&!NS.drowned)groundGallery(g);
   // masonry on structures
   const tmp=mk(W,H),tg=tmp.getContext('2d');tg.fillStyle='#9a9ea8';tg.fillRect(0,0,W,H);tg.strokeStyle='rgba(0,0,0,.45)';tg.lineWidth=1;tg.beginPath();
   for(let y=0,r=0;y<H;y+=9,r++){tg.moveTo(0,y+.5);tg.lineTo(W,y+.5);for(let x=(r%2)*11;x<W;x+=22){tg.moveTo(x+.5,y);tg.lineTo(x+.5,y+9)}}tg.stroke();
@@ -3017,7 +3134,7 @@ function paintTerrain(){
       if(b.fin==='bronze')for(let i=0;i<w*h/14;i++){q.fillStyle=R()<.5?'rgba(130,190,168,.5)':'rgba(20,30,30,.4)';q.fillRect(R()*w,R()*h,1,1+R()*2)}
       else for(let i=0;i<w*h/30;i++){q.fillStyle='rgba(60,62,72,.35)';q.fillRect(R()*w,R()*h,1,1)}
       q.globalCompositeOperation='destination-in';q.drawImage(carv,-x0,-y0);g.drawImage(t,x0,y0)}}
-  const gr=g.createLinearGradient(0,H*.45,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.9)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  const gr=g.createLinearGradient(0,H*.45,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.58)');g.fillStyle=gr;g.fillRect(0,0,W,H);
   g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0);g.globalCompositeOperation='source-over';
 }
 function rebuildRim(){
@@ -3822,14 +3939,14 @@ const MONO_K={
   bleed:{dur:3.4,r0:70,r1:230,i:1.05},           // a death: seconds, reach at first and at full, brightness
   wash:{min:70,k:.5,fade:.32,max:.55},           // a big blast (flash radius from min) tints the frame by up to max, gone in about fade s
   reveal:.8,                 // how much of the true colour lightning gives back
-  edge:1.4,dynRim:1.6,rim:1.25,                  // lifted in grey: stone edges, the rim on troopers, the city's rim, so value does what hue did
+  edge:1.23,dynRim:1.6,rim:1.05,                  // lifted in grey: stone edges, the rim on troopers, the city's rim, so value does what hue did
   pip:[170,.5],              // a skin or title pixel keeps its colour if its brightest channel is at least this and its saturation at least this
   allGrey:['fire'],          // skin pieces that go fully grey (the Fire button only lights up when it's used)
   // levels, layer by layer (24 Dec, second pass: the stone and what stood behind it were the same grey)
-  stone:[.62,1.5,.05,.40],   // the battlefield's own curve: its darks times this, its lights times this, and the brightnesses it turns between
+  stone:[.59,1.33,.075,.46],   // the battlefield's own curve: its darks times this, its lights times this, and the brightnesses it turns between
   deep:[.3,.11],                // a trace of light on stone nothing reaches, so a big hill keeps its courses (brick) or its strata (rock) instead of going to a black hole
   fire:.5,                   // how much of its own warmth a fire's light keeps on the stone (the flames themselves keep all of it)
-  halo:.42,                  // how strongly haze gathers behind the battlefield's edges, so a dark wall never meets a dark sky
+  halo:.62,                  // how strongly haze gathers behind the battlefield's edges, so a dark wall never meets a dark sky
   glow:[1.05,1.62],          // a squad's lit parts: saturation and brightness, so the colour doesn't burn out to white
   squad:[.74,1.15]           // a trooper's own light on the world: tighter and a little stronger, a pool at their feet, not a wash
 };
@@ -3975,6 +4092,7 @@ function monoPatches(kind){
     ['base=vec3(.06,.085,.13)+MOONC*','base=MG(vec3(.06,.085,.13))+MOONC*'],
     // the back wall, and the Nave's far wall and glass. The glass goes to grey leading and pale panes, and takes the colour of whatever light falls near it
     ['vec3 bc=mix(bw.rgb*','vec3 bc=mix(MG(bw.rgb)*'],
+    ['c=mix(c,bc,min(1.,bw.a/', 'bc+=uMono*(.075+.055*ba)*uMH;c=mix(c,bc,min(1.,bw.a/'],
     ['vec3 nl=vec3(.26,.35,.53)','vec3 nl=MG(vec3(.26,.35,.53))'],
     ['vec3 gl=v.rgb*v.rgb*(1.7+.12*sin(uTime*.5+w.x*.013+w.y*.007));na+=v.a>.993?gl:v.a>.5?v.rgb*nl:c;',
      'vec3 gl=MN(v.rgb*v.rgb)*(1.7+.12*sin(uTime*.5+w.x*.013+w.y*.007));gl+=flt*uMono*(.3+1.8*dot(gl,vec3(.333)));na+=v.a>.993?gl:v.a>.5?MG(v.rgb)*nl:c;'],
@@ -6427,8 +6545,24 @@ const KEYACTS=[['left','Walk left'],['right','Walk right'],['up','Aim up'],['dow
 let KEYS=(()=>{try{const k=JSON.parse(localStorage.getItem('gs-keys')||'null');if(k&&typeof k==='object'){const o={};for(const a in DEFKEYS)o[a]=Array.isArray(k[a])?[k[a][0]||'',k[a][1]||'']:DEFKEYS[a].slice();return o}}catch(e){}const o={};for(const a in DEFKEYS)o[a]=DEFKEYS[a].slice();return o})();
 let KEYMAP={};
 function keysChanged(save){KEYMAP={};for(const a in KEYS)for(const c of KEYS[a])if(c)KEYMAP[c]=a;if(save)try{localStorage.setItem('gs-keys',JSON.stringify(KEYS))}catch(e){}
-  const el=document.getElementById('keyHint');if(el){const k=a=>KEYS[a].filter(Boolean).map(keyName).join('/')||'—';
-    el.innerHTML=`<b>${k('left')} ${k('right')}</b> move · <b>${k('up')} ${k('down')}</b> aim · hold <b>${k('fire')}</b> to charge · <b>${k('jump')}</b> jump · <b>${k('rotl')} ${k('rotr')}</b> weapon · <b>${k('arsenal')}</b> arsenal · <b>${k('swap')}</b> switch trooper · <b>1–5</b> fuse · mouse to the edge pans · <b>${k('zoomIn')} ${k('zoomOut')}</b> or scroll to zoom · <b>${k('center')}</b> recentre · <b>Esc</b> pause · <b>?</b> show or hide this`}}
+  const el=document.getElementById('keyHint');
+  if(el){
+    // Keep remapped controls readable, including punctuation keys. The secondary
+    // row is available on demand and stays in sync with the keyboard editor.
+    const key=a=>KEYS[a].filter(Boolean).map(k=>k.startsWith('Arrow')?k.slice(5):keyName(k)).join('/')||'—';
+    const add=(label,keys,extra=false)=>{
+      const row=document.createElement('span'),cap=document.createElement('kbd');
+      cap.textContent=keys;row.className=extra?'aux':'';row.append(cap,' '+label);el.append(row)
+    };
+    el.replaceChildren();
+    add('Move',key('left')+' '+key('right'));add('Aim',key('up')+' '+key('down'));
+    add('Hold to charge',key('fire'));add('Jump',key('jump'));add('Arsenal',key('arsenal'));
+    add('Switch',key('swap'));add('Weapons',key('rotl')+' '+key('rotr'),true);
+    add('Fuse','1–5',true);add('Zoom',key('zoomIn')+' '+key('zoomOut')+' / Scroll',true);
+    add('Pan','Edge',true);add('Recentre',key('center'),true);add('Pause','Esc',true);
+    add('Keys','?')
+  }
+}
 
 const held=new Set(),press=new Set(),stick={x:0,y:0};      // what the simulation sees this step
 const LH=new Set(),LP=new Set(),LS={x:0,y:0},LA=[];         // what this device's player is doing
@@ -9471,13 +9605,8 @@ function render(dt){if(LIT.v2&&LIT.v2.rsz){LIT.v2.rsz=false;resize()}if(S.phase=
   cuShade(lights,WT);if(S.phase!=='title'&&S.phase!=='over'){ctx.setTransform(...WT);cuDraw(s)}
   // ---- UI in world ----
   if(S.phase!=='title'&&S.phase!=='over'){amenDraw();voiceDraw(s);
-    ctx.textAlign='center';
-    for(const t of troopers){if(!t.alive||t.podded&&(S.esc||t.warden)||(t.gin!==undefined&&t.gin<1)||t.gtLift>.02||risenTag(t,s))continue;ctx.font=`600 ${11*s}px "Chakra Petch",monospace`;
-      const txt=`${t.name.toUpperCase()} ${t.hp}`,w=ctx.measureText(txt).width+8*s,y=t.y-(t.bh?t.bh+12:30)-6*s;
-      ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(t.x-w/2,y-11*s,w,14.5*s);ctx.fillStyle=t.risen?'#ff5a6a':TEAM[t.team].col;ctx.fillText(txt,t.x,y);if(t.clr){const X=t.x+w/2+6*s,Y=y-4*s;ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(t.x+w/2,y-11*s,12*s,14.5*s);ctx.fillStyle='#e8f4ff';ctx.beginPath();ctx.moveTo(X,Y-5*s);ctx.lineTo(X+3*s,Y-1*s);ctx.lineTo(X+3*s,Y+4.5*s);ctx.lineTo(X-3*s,Y+4.5*s);ctx.lineTo(X-3*s,Y-1*s);ctx.fill()}/* a white Pane, where you look for their health */}
+    fieldNames(s);
     const t=S.active,w=curW();
-    if(t&&t.alive&&(S.phase==='aim'||S.phase==='retreat')){const col=TEAM[t.team].col,y=t.y-(t.bh?t.bh+12:30)-22*s+Math.sin(time*6)*2*s;
-      ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(t.x-5*s,y-6*s);ctx.lineTo(t.x+5*s,y-6*s);ctx.lineTo(t.x,y);ctx.fill()}
     if(t&&t.alive&&S.phase==='aim'&&!S.jet&&!S.cherub&&!S.drone&&!S.moth&&!t.haul&&!S.hook&&curW().id!=='moth'){const col=TEAM[t.team].col;
       if(w.id==='miracle'){if(S.target)mirAim(col)}
       else if(w.kind==='target'&&S.target){const gy=surf(S.target.x);ctx.strokeStyle='rgba(255,60,60,.8)';ctx.lineWidth=1.2;ctx.setLineDash([5,7]);ctx.beginPath();ctx.moveTo(S.target.x,cam.y);ctx.lineTo(S.target.x,gy);ctx.stroke();ctx.setLineDash([]);
@@ -11273,7 +11402,7 @@ function ftNoise(sd){const T=new Float32Array(4096);for(let i=0;i<4096;i++)T[i]=
 // a pixel buffer: B(col,x,y) sets one opaque or css-alpha pixel, done() hands back the canvas
 function ftBuf(w,h){const c=mk(w,h),g=c.getContext('2d'),d=g.createImageData(w,h),p=new Uint32Array(d.data.buffer),K={},key=k=>{if(k[0]==='#'){const[r,G,b]=v2rgb(k);return(255<<24|b<<16|G<<8|r)>>>0}const m=k.match(/[\d.]+/g).map(Number);return(Math.round(m[3]*255)<<24|m[2]<<16|m[1]<<8|m[0])>>>0};return{w,h,p,B:(k,x,y)=>{p[y*w+x]=K[k]||(K[k]=key(k))},done:()=>{g.putImageData(d,0,0);return c}}}
 // half-width of a pointed arch of width w, t rows above its springing line
-const ftArch=(w,t)=>Math.sqrt(Math.max(0,w*w-t*t))-w/2;
+function ftArch(w,t){return Math.sqrt(Math.max(0,w*w-t*t))-w/2}
 // a solid lancet: x is the left edge, y the point, w and h whole pixels
 function ftLan(g,c,x,y,w,h){const ah=Math.round(w*.87);g.fillStyle=c;for(let r=0;r<h;r++){let hw=w/2;if(r<ah)hw=Math.max(w%2?.5:1,Math.round(ftArch(w,ah-r)*2)/2);const a=Math.round(x+w/2-hw);g.fillRect(a,y+r,Math.max(1,Math.round(hw*2)),1)}}
 // a glazed lancet: iron surround, coloured glass in three flat tones, a mullion when it's wide enough
@@ -11372,11 +11501,33 @@ function ftSkyBake(W,Hh,mx,my,mr,hz,up){const c=mk(W,Hh),f=mk(W,Hh),g=c.getConte
   const pal=k=>FT_SKY.map(h=>{const[r,G,b]=v2rgb(k?ftMix(h,'#9fb4ff',k):h);return(255<<24|b<<16|G<<8|r)>>>0}),A=pal(0),F=pal(.42);
   for(let y=0;y<Hh;y++){const v=Math.pow(Math.max(0,(y-up)/hz),2.1)*7.2;for(let x=0;x<W;x++){
       const cl=n1(x/150+9,y/26)*.55+n2(x/62,y/11)*.32+n3(x/27,y/6)*.13,dm=Math.hypot(x-mx,(y-my)*1.06)/mr,halo=dm<1?3:Math.max(0,3.1-(dm-1)*1.75);
-      const t=v+halo*(.55+.4*cl)+(cl-.5)*4.4,k=Math.max(0,Math.min(N-1,Math.floor(t))),i=y*W+x;p[i]=A[k];q[i]=F[Math.min(N-1,k+(cl>.56?1:0))]}}
+      const t=v+halo*(.8+.56*cl)+(cl-.5)*4.4+1.15*Math.max(0,1-Math.abs(x-mx)/W*2),k=Math.max(0,Math.min(N-1,Math.floor(t))),i=y*W+x;p[i]=A[k];q[i]=F[Math.min(N-1,k+(cl>.56?1:0))]}}
   g.putImageData(d,0,0);h.putImageData(e,0,0);const r=ftRnd(3);for(let i=0;i<W/6;i++){const x=r()*W|0,y=r()*Hh*.34|0;if(p[y*W+x]===A[0]||p[y*W+x]===A[1])ftR(g,r()<.25?'#aab4d6':'#3e4a70',x,y,1,1)}return[c,f]}
-function ftMoonBake(r){const c=ftBuf(r*2+2,r*2+2),n=ftNoise(5),n2=ftNoise(8);const T=['#e9e6f2','#d5d0e4','#b9b2cf','#9a92b8'];
-  for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){const dx=x-r-.5,dy=y-r-.5,d=Math.hypot(dx,dy);if(d>r)continue;const m=n(x/r*2.3+4,y/r*2.3)*.7+n2(x/r*5,y/r*5)*.3;let k=m>.62?2:m>.5?1:0;
-      if((dx*.75+dy*.6)/r>.62)k=Math.min(3,k+1);c.B(T[k],x,y)}return c.done()}
+// The moon is another broken window. Its lead is interrupted at an angle
+// shared with the broken saints' halos. One art pixel per step, baked once.
+function ftMoonBake(r){
+  const m=Math.ceil(r*1.5),c=ftBuf(m*2+1,m*2+1),n=ftNoise(5),n2=ftNoise(81);
+  const T=['#fff8eb','#eee6d8','#d7d3ce','#c6c0be','#a19ba1','#898599'];
+  for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){
+    const dx=x-m,dy=y-m,d=Math.hypot(dx,dy),z=d/r;
+    if(d<=r){
+      const q=n(dx/23+8,dy/19)*.55+n2(dx/12,dy/9)*.28+n(dx/5,dy/4)*.17;
+      const t=q+(dx*.07+dy*.045)/r;
+      let j=t<.39?0:t<.5?1:t<.57?2:t<.64?3:4;
+      if(d>r-1.5)j=0;else if(z>.8&&dx+dy>r*.75)j++;
+      c.B(T[j],x,y);continue
+    }
+    const a=(Math.atan2(dy,dx)+Math.PI)*8/Math.PI,sector=Math.floor(a+.5);
+    const arc=Math.abs(a-sector)*r*Math.PI/8;
+    if((a>5.1&&a<5.55)||(a>10.9&&a<12.25)||(a>14.4&&a<14.6))continue;
+    const ring=Math.abs(d-r*1.14),ray=sector%4===0?1.43:sector%2===0?1.28:1.19;
+    if(arc<.78&&z<ray&&z>1.045)c.B('#c9bda9',x,y);
+    else if(arc+ring<3.3)c.B(arc+ring<1.7?'#514953':'#ddd2c1',x,y);
+    else if(ring<.55||Math.abs(d-r*1.065)<.55)c.B('#857f84',x,y);
+    else if(Math.abs(d-r*1.23)<.6&&a%1<.6)c.B('#4a4953',x,y)
+  }
+  return c.done()
+}
 // a bank of cloud with a flat lit top: thresholded noise, three tones
 function ftCloudBake(W,h,sd,cols,th=.5,sx=70,sy=9,ceil){const c=ftBuf(W,h),n=ftNoise(sd),n2=ftNoise(sd+1),per=W/sx;const f=(x,y)=>{// wraps at W
     const u=x/W,a=n(u*per,y/sy)*.68+n2(u*per*2.6,y/sy*2)*.32,b=n((u+1)*per,y/sy)*.68+n2((u+1)*per*2.6,y/sy*2)*.32,k=Math.max(0,(u-.8)/.2);return a*(1-k)+(k?n((u-1)*per,y/sy)*.68+n2((u-1)*per*2.6,y/sy*2)*.32:0)*k};
@@ -11431,11 +11582,11 @@ function ftGrave(g,x,y,z,kind){const P=FT_GR[z],[w,h]=FT_GS[z],L=Math.round(x-w/
   b(P.o,L-2,y-1,w+4,2)}
 
 /* the whole scene for one size of canvas. o: {best, graves, art(code) -> image or null, port} */
-function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz):Math.round(H*.765),scx=port?W/2|0:Math.round(W*(o.sx||.735)),EX=o.ex||0,rnd=ftRnd(9);
-  const mr=port?Math.round(W*.27):Math.round(Math.min(74,H*.19)),mx=port?scx-W*.17|0:scx-236,my=port?Math.round(hz*.44):Math.round(hz*.47);
+function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz):Math.round(H*.765),scx=port?W/2|0:Math.round(W*(o.sx||.78)),EX=o.ex||0,rnd=ftRnd(9);
+  const mr=port?Math.round(W*.27):Math.round(Math.min(72,H*.16)),mx=port?scx-W*.17|0:Math.round(W*.39),my=port?Math.round(hz*.44):Math.round(hz*.575),pad=Math.ceil(mr*1.5);
   const S={W,H,hz,scx,t0:null,L:{}},L=S.L;
   [L.sky,L.hot]=ftSkyBake(WW,H+Math.ceil(EX*.3),mx+M,my+Math.ceil(EX*.3),mr,hz,Math.ceil(EX*.3));S.skyUp=Math.ceil(EX*.3);
-  L.moon=ftMoonBake(mr);L.cA=ftCloudBake(WW,Math.round(mr*.95),41,['#6a4a72','#2c2450','#1a1a38'],.46);S.cAy=my+mr*.02|0;
+  L.moon=ftMoonBake(mr);L.cA=ftCloudBake(WW,Math.round(mr*.95),41,['#6a4a72','#2c2450','#1a1a38'],.46);S.cAy=my+mr*.27|0;
   L.cB=ftCloudBake(WW,Math.round((o.ceil||78)*1.5),57,['#2b3658','#141b32','#090d1b'],.3,58,15,1);
   L.far=ftCity(WW,120,port?21:35,'#4a2a58','#6d3e68',{s:.5});
   L.near=ftCity(WW,150,port?14:52,'#1c1936','#4a3563',{s:.86,lit:['#ffb21e','#3ff3ff','#ffb21e','#ff2e88'],nl:3});
@@ -11443,7 +11594,7 @@ function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz
   // glow: the lit glass shrunk and blown back up, blocky on purpose
   {const k=6,a=mk(Math.ceil(sp.gl.width/k),Math.ceil(sp.gl.height/k)),q=a.getContext('2d');q.imageSmoothingEnabled=true;q.drawImage(sp.gl,0,0,a.width,a.height);const b=mk(sp.gl.width,sp.gl.height),r=b.getContext('2d');r.imageSmoothingEnabled=true;r.drawImage(a,0,0,b.width,b.height);L.bloom=b}
   // a still of everything above the water, to mirror
-  const st=mk(W,hz),sg=st.getContext('2d');sg.drawImage(L.sky,-M,-S.skyUp);sg.drawImage(L.moon,mx-mr,my-mr);sg.drawImage(L.cA,-M,S.cAy);sg.drawImage(L.far,-M,hz-120);sg.drawImage(L.near,-M,hz-150);sg.drawImage(L.sp,S.spx,S.spy);sg.globalCompositeOperation='lighter';sg.globalAlpha=.7;sg.drawImage(L.gl,S.spx,S.spy);
+  const st=mk(W,hz),sg=st.getContext('2d');sg.drawImage(L.sky,-M,-S.skyUp);sg.drawImage(L.moon,mx-pad,my-pad);sg.drawImage(L.cA,-M,S.cAy);sg.drawImage(L.far,-M,hz-120);sg.drawImage(L.near,-M,hz-150);sg.drawImage(L.sp,S.spx,S.spy);sg.globalCompositeOperation='lighter';sg.globalAlpha=.7;sg.drawImage(L.gl,S.spx,S.spy);
   S.wh=Math.min(H-hz,port?150:120);S.water=ftWaterBake(st,W,S.wh,hz,o.lite?4:6);
   // mist along the waterline: cyan off the water, flat steps
   L.mist=ftCloudBake(WW,26,71,['rgba(94,190,205,.16)','rgba(52,130,155,.18)','rgba(40,104,134,.22)'],.3,60,9);
@@ -11470,7 +11621,7 @@ function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz
   L.ship=v2px(['........aaaaaaa.........','.....aaabbbbbbbaaa......','..aaabbbbbbbbbbbbbaaaa..','aabbbccbbccbbccbbbbbbbaa','.aaabbbbbbbbbbbbbbbbaaa.','...aa.aaaaaaaaaaaa.aa...','..r....aaa....aaa....r..'],{a:'#05070d',b:'#151b2c',c:'#ffb21e',r:'#ff2e88'});
   {const c=L.beam=mk(60,150),q=c.getContext('2d');for(let y=0;y<150;y++){const w=3+y*.3;ftR(q,'rgba(150,220,235,.07)',30-w-y*.08,y,w*2,1);ftR(q,'rgba(170,235,245,.09)',30-w*.5-y*.08,y,w,1)}}
   L.boat=v2px(['......l.....','......a.....','.....aa..h..','.....a..aa..','.....a..aa..','rrrrrrrrrrrr','.aaaaaaaaaa.'],{a:'#04060c',r:'#4f7f9a',l:'#ffe2a0',h:'#04060c'});
-  S.M=M;S.mx=mx-mr;S.my=my-mr;S.port=port;S.bx=port?W*.7:scx+W*.07;S.by=hz+(port?20:15);S.rm=o.still;S.fl=0;S.nf=0;S.sh=-1;S.ns=0;return S}
+  S.M=M;S.mx=mx-pad;S.my=my-pad;S.port=port;S.bx=port?W*.7:scx+W*.07;S.by=hz+(port?20:15);S.rm=o.still;S.fl=0;S.nf=0;S.sh=-1;S.ns=0;return S}
 
 /* one frame. t in seconds, cam: how far the view is tilted up (art px), px: pointer drift -1..1 */
 function ftDraw(g,S,t,cam=0,px=0){const{W,H,hz,M,L}=S,wrap=(im,x,y)=>{const w=im.width;x=((x%w)+w)%w;g.drawImage(im,x-w|0,y|0);if(x<W)g.drawImage(im,x|0,y|0)};
@@ -11719,6 +11870,64 @@ function v2Front(){v2Skin();const ov=$('#ov'),menu=$('#ftMenu');
   ftSel($('#goAscent'));
   // the squad chips hang under the left column, whatever it holds
   const tl=$('#tl');new ResizeObserver(()=>{document.documentElement.style.setProperty('--tlh',Math.round(tl.getBoundingClientRect().bottom)+'px')}).observe(tl)}
+
+// Trooper pennants. The active squad member gets first pick of the air above
+// them. Small overlaps move up by one line, with a leader back to the owner.
+function fieldNames(s){
+  const taken=[];
+  const active=S.active,turn=S.phase==='aim'||S.phase==='retreat';
+  const many=document.getElementById('hud').classList.contains('many'),short=ch<=480;
+  ctx.save();
+  ctx.font=`700 ${11*s}px "Chakra Petch",monospace`;
+  ctx.textAlign='center';
+  for(const t of active&&troopers.includes(active)?[active,...troopers.filter(q=>q!==active)]:troopers){
+    if(!t.alive||t.podded&&(S.esc||t.warden)||(t.gin!==undefined&&t.gin<1)||t.gtLift>.02||risenTag(t,s))continue;
+    const hot=t===active&&turn,colour=t.risen?'#ff5a6a':TEAM[t.team].col;
+    const left=(t.x-cam.x)/s,top=(t.y-cam.y-(t.bh?t.bh+12:30))/s;
+    if(left<-5||left>cw+5||top>ch+24||top<-28)continue;
+    const name=t.name.toUpperCase(),hp=String(t.hp);
+    const nw=Math.ceil(ctx.measureText(name).width/s),hw=Math.ceil(ctx.measureText(hp).width/s);
+    const w=nw+hw+18+(t.clr?12:0);
+    const x=Math.round(clamp(left-w/2,3,cw-w-3));
+    let y=Math.round(top-21);
+    const corner=x<112||x+w>cw-112;
+    const margin=Math.max(corner?(many?(coarse?134:145):coarse?62:78):4,
+      Math.abs(x+w/2-cw/2)<w/2+78?(short?102:coarse?111:160):4,
+      coarse&&x+w>cw-58?102:0);
+    const blocked=()=>taken.some(a=>y<a.y+20&&y+20>a.y&&x<a.x+a.w+3&&x+w+3>a.x);
+    let tries=0;
+    while(blocked()&&tries++<3)y-=20;
+    if(y<margin&&top+36/s+20<ch){
+      y=Math.max(margin,Math.round(top+34/s+3));
+      while(blocked()&&tries++<6)y+=20
+    }
+    // Keep the labels clear of the thumb pads on short landscape screens.
+    if(coarse&&short&&y>ch-144&&(x<126||x+w>cw-196)&&top-24>margin)y=Math.round(top-24);
+    taken.push({x,y,w});
+    ctx.save();ctx.translate(cam.x+x*s,cam.y+y*s);ctx.scale(s,s);
+    if(top-y>24||y>top){
+      const a=clamp(Math.round(left-x),4,w-4);
+      ctx.fillStyle=colour;ctx.fillRect(a,y>top?-4:17,1,4)
+    }
+    ctx.fillStyle=hot?'#111319':'rgba(4,5,9,.88)';ctx.fillRect(0,0,w,17);
+    ctx.fillStyle=colour;ctx.fillRect(0,0,hot?3:2,17);
+    if(hot){ctx.fillRect(0,0,w,1);ctx.fillRect(0,16,w,1)}
+    ctx.restore();
+    const X=cam.x+x*s,Y=cam.y+(y+12)*s;
+    ctx.fillStyle=colour;ctx.fillText(name,X+(7+nw/2)*s,Y);
+    ctx.fillStyle='#f2eee2';ctx.fillText(hp,X+(13+nw+hw/2)*s,Y);
+    if(t.clr){
+      const a=X+(w-8)*s;
+      ctx.fillRect(a-3*s,Y-6*s,6*s,7*s);ctx.fillRect(a-2*s,Y-8*s,4*s,2*s);
+      ctx.fillRect(a-s,Y-9*s,2*s,s)
+    }
+    if(hot){
+      const a=t.x,b=cam.y+(y+(y>top?-4:22))*s;
+      ctx.fillStyle=colour;ctx.beginPath();ctx.moveTo(a-4*s,b);ctx.lineTo(a+4*s,b);ctx.lineTo(a,b+(y>top?-4:4)*s);ctx.fill()
+    }
+  }
+  ctx.restore()
+}
 // END V2:front
 
 
@@ -12172,6 +12381,46 @@ function groundRock(){if(!GRK||!ROCKS||GEN_TPL==='shaft'||typeof labArt==='undef
   for(const G of[g,q]){G.globalCompositeOperation='destination-in';G.drawImage(m,0,0);G.globalCompositeOperation='destination-out';
     for(const k of NS.kit||[]){if(!k.body)continue;G.save();if(k.clip){G.beginPath();G.rect(...k.clip);G.clip()}if(k.flip){G.translate(k.x+k.w,k.y);G.scale(-1,1)}else G.translate(k.x,k.y);G.drawImage(k.body,0,0,k.w,k.h);G.restore()}}
   tctx.save();tctx.globalCompositeOperation='source-atop';tctx.drawImage(c,0,0);tctx.restore();(NS.carvH||(NS.carvH=[])).unshift({x:0,y:0,c:h})}
+
+// The foundations. A drowned gallery of blind lancets cut into the blocks.
+// Painted before the mask, carvings, kit and graffiti. Its joints never become
+// platforms. Every byte of relief is cosmetic, including the wear at the sill.
+function groundGallery(g){
+  const tile=mk(384,240),q=tile.getContext('2d');
+  const C=['#32363e','#464952','#535865','#656976','#727886','#818793','#99a0ab'];
+  const r=(v,x,y,w,h)=>{q.fillStyle=C[v];q.fillRect(x,y,w,h)};
+  const arch=(v,x,y,w,h)=>ftLan(q,C[v],x,y,w,h);
+  r(2,0,0,384,240);
+  for(let y=0;y<240;y+=15)for(let x=-(y%30?16:0);x<384;x+=32){
+    const u=v2h(x,y,8);
+    r(u>.85?5:u>.17?4:3,x+1,y+1,31,14);
+    if(u>.69)r(5,x+2,y+1,17,2);
+    if(u<.22)r(2,x+1,y+1,4,2)
+  }
+  for(let x=0;x<384;x+=96){
+    const bay=x/96;
+    // Vertical ribs and a recessed tympanum. Most of the stone stays quiet.
+    for(const p of [x,x+92]){r(1,p,0,4,240);r(5,p+1,0,2,240)}
+    arch(5,x+11,17,74,197);arch(1,x+12,19,72,194);
+    arch(4,x+15,24,66,186);arch(2,x+18,29,60,180);
+    for(const col of [x+23,x+51]){
+      arch(3,col-2,70,26,137);arch(1,col,74,22,131);arch(0,col+3,81,16,122);
+      for(let y=100;y<204;y+=32)r(1,col+3,y,16,2);
+      if(bay===1||bay===3)r(1,col+10,87,2,117)
+    }
+    for(let j=-10;j<=10;j++){
+      const w=10-Math.abs(j);r(w>6?2:4,x+48-w,56+j,1+2*w,1)
+    }
+    r(1,x+44,52,9,9);r(4,x+47,54,3,5);
+    for(const p of [x+8,x+78]){
+      r(2,p,86,10,129);r(5,p+1,86,3,129);
+      for(const y of [84,90,163,201]){r(1,p-2,y,14,5);r(4,p-2,y,14,2)}
+    }
+    if(bay===2)for(let j=0;j<8;j++)r(2,x+18+j*5,192-j*3,7,16+j*3)
+  }
+  for(let y of [0,212,221]){r(1,0,y,384,8);r(5,0,y,384,2);r(3,0,y+2,384,3)}
+  g.save();g.fillStyle=g.createPattern(tile,'repeat');g.fillRect(0,0,W,H);g.restore()
+}
 // END V2:ground
 // BEGIN V2:dress
 /* ==== DRESSING ==== drawing only: birds and barges in the far sky, rings on the water, candle stands, the wind dial, the pointer */
@@ -13383,7 +13632,7 @@ function liteFlat(dt,shx,shy){const L=LITE.L||(LITE.L={q:3});v2MoodTick(L);liteB
 /* ==== THE CITADEL: the Spire on the title, and the city stacked up its sides ====
    One canvas, painted once: ten storeys of cathedral on top of each other, a crown, five lesser spires roped to it by bridges.
    Same art grid and helpers as front.js. gl = lit glass only, for the glow and the reflection. s.best (floors climbed) lights it from the bottom up. */
-const CIT={HW:216,n:10,pan:17,crown:236};// half width; storeys; seconds for the opening shot to come down it
+const CIT={HW:216,n:10,pan:9,crown:236};// half width; storeys; seconds for the opening shot to come down it
 function ftCitadel(s){const n=CIT.n,HW=CIT.HW,hs=[],ws=[];let tot=0;for(let i=0;i<n;i++){const u=i/(n-1);ws.push(Math.round(76-50*Math.pow(u,.92)));hs.push(Math.round(110-38*u));tot+=hs[i]}
   const Hh=tot+CIT.crown+40,c=mk(HW*2,Hh),g=c.getContext('2d'),gc=mk(HW*2,Hh),e=gc.getContext('2d'),cx=HW,B=Hh,rnd=ftRnd(77),E=[g,e],G=V2.C;
   const GC=[[G.cobalt,G.cyan,G.amber],[G.ruby,G.amber,G.magenta],[G.amber,G.ruby,G.opal],[G.cobalt,G.violet,G.opal],[G.magenta,G.ruby,G.amber],[G.cyan,G.cobalt,G.opal],[G.amber,G.magenta,G.opal],[G.violet,G.cobalt,G.cyan],[G.ruby,G.magenta,G.amber],[G.opal,G.cyan,G.magenta]];
@@ -13799,6 +14048,17 @@ void main(){
     c=mix(uLo,uHi,tone/4.)*(.9+.32*tone/4.)*uMoon.w;}
   float glow=r<1.?0.:uCor.x*exp(-(r-1.)*7.)+uCor.y*exp(-(r-1.)*2.3*uCx.w);float gIn=r<1.?(uCor.x+uCor.y)*dot(uHi,vec3(.333)):0.;
   float ga=(r-1.75)*6.,gb=(r-2.6)*4.5;glow+=uCor.z*(exp(-ga*ga)+.55*exp(-gb*gb));/* not pow(): of a negative it's undefined, and some phones answer with nothing at all */
+  // The same broken halo as the title. Twelve lead joints, obscured by the clouds.
+  if(r>1.04&&r<1.48){
+    float a=atan(q.y,q.x)*1.9098593;
+    float joint=abs(fract(a+.5)-.5)*.64;
+    float arc=step(abs(r-1.21)*uMoon.z,.56)*step(.044,joint);
+    float inner=step(abs(r-1.13)*uMoon.z,.43)*step(joint,.32);
+    float gem=abs(r-1.21)+joint;
+    float ray=step(joint*uMoon.z,.56)*step(1.18,r)*step(r,1.30+.14*step(.95,cos(a*1.5708)));
+    float lead=max(arc*.52,max(inner*.31,ray*.65));
+    c=mix(c,uHi,lead);c=mix(c,uHi,step(gem,.067)*(.87-.54*step(gem,.033)));
+  }
   // cloud: flat tones, bright where it's thin or turned toward the moon
   vec2 ca=cq+uP,cn=cloud(ca);float br=N(cq*vec2(.8,9.)+.3).g-.5+(N(cq*vec2(2.6,17.)+.1).r-.5)*.6;float n=cn.x+br*.024,low=uCx.z*smoothstep(.55,.0,h);
   float cov=1.-uCl.x-low;float d=clamp((n-cov*.62-.14)/.055,0.,1.),deep=clamp((n-cov*.62-.14)/.26,0.,1.);
@@ -13828,7 +14088,9 @@ void band(inout vec3 c,inout float open,sampler2D t,int i,vec2 w,vec2 sp){
     vec4 T=plate(t,vec2((X+jx)/B.z,row),B.w,ppt);float a=T.a;
     if(a>.004){float k=v<0.?1.:.78*exp(-v/60.)*step(.18,h1(vec2(floor(v/B.z),floor(X/B.z/9.)+floor(uT*1.7))));
       float L=T.r/a,body=min(L,.45),rim=smoothstep(.5,.95,L);
-      vec3 s=uStone[i]*K.x+(1.-K.x)*body*(uStone[i]*1.1+.22);s+=uLt*rim*uEx.x*(.17-.035*fi);
+      // A little aerial perspective even at the very tops of the nearest roofs.
+      vec3 s=uStone[i]*K.x+(1.-K.x)*body*(uStone[i]*1.1+.22);
+      s=mix(s,uMist[i],.18+.16*smoothstep(-260.,-45.,v));s+=uLt*rim*uEx.x*(.115-.026*fi);
       c=c*(1.-a*k)+s*a*k+(uWarm*T.g+uCool*T.b)*K.y*k;open*=1.-a*(v<0.?1.:0.);}}
   // mist: low on the water, its top edge torn into slow patches; a thinner haze stands above it
   float n=N(vec2(X*.0013+uT*(.0016+.0012*fi),.21+fi*.29+v*.0011)).r,n2=N(vec2(X*.0041-uT*.003,.55+fi*.2+v*.005)).g;
@@ -13877,6 +14139,31 @@ function v2Shader(kind,src){
   const cut=(s,a,b,x)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0){console.warn('v2 light: patch missed',kind,a.slice(0,40));return s}return s.slice(0,i)+x+s.slice(j)};
   const P={bake:[['const vec2 ML=vec2(-.409,-.913);','uniform vec2 ML;']],
   scene:[['const vec2 ML=vec2(-.409,-.913);','uniform vec2 ML;'],['const vec3 MOOND=vec3(-.39,-.87,.3);','uniform vec3 MOOND;'],['const vec3 CYA=vec3(.08,.62,.72);','uniform vec3 CYA;uniform vec3 uMoonC,uHorC,uAmb,uAmb2,uEdge,uDynA,uDynR,uWatC,uWatT,uWM,uStT;uniform vec4 uWat,uWx;\n#define uN uAtlas\nvec4 NT(vec2 p){return textureLod(uN,p,0.);}'],
+    // Vespers. Broad staggered courses on procedural land. The painted kit brings
+    // its own joints and relief. A narrow lip catches sky only on open tops.
+    ['float row=floor(w.y/7.);vec2 p=vec2(w.x+mod(row,2.)*7.,w.y);vec2 id=floor(p/vec2(14.,7.));vec2 f=p-id*vec2(14.,7.);tone=h1(id+.5);return step(.75,f.x)*step(.75,f.y);',
+     'float row=floor(w.y/13.);vec2 p=vec2(w.x+mod(row,2.)*15.,w.y);vec2 id=floor(p/vec2(30.,13.));vec2 f=p-id*vec2(30.,13.);tone=.22+.56*h1(id+.5);return .35+.65*step(1.,f.x)*step(1.,f.y);'],
+    ['c=mix(c,bc,min(1.,bw.a/mix(1.,.98,ba)))','c=mix(c,bc,min(1.,bw.a/mix(1.,.98,ba))*(1.-ba*.56))'],
+    ['gd*mix(2.6,4.,au)+ge*mix(3.4,2.05,au)+gb*.5*fw','gd*mix(1.9,2.45,au)+ge*mix(3.25,1.9,au)+gb*.34*fw'],
+    ['.82+.36*h1(floor(q/2.)+3.)','.96+.08*h1(floor(q/7.)+3.)'],
+    ['stone*=1.-.5*step(.5,h1(vec2(gp.x,7.)))','stone*=1.-.27*step(.66,h1(vec2(floor(gp.x*.33),7.)))'],
+    ['vec2 sp=(w-uCam)*uScale/uRes;\n  if(sp.x>0.',`if(P>.5 && A.a>.5){
+       // Roll off hot masonry without clipping the colour cast from a squad.
+       float peak=max(c.r,max(c.g,c.b));
+       float light=max(dot(c,vec3(.30,.59,.11)),.001);
+       float white=smoothstep(.18,.86,light);
+       c*=1.-.31*white*clamp(light/max(.001,peak),0.,1.);
+       // Wet coping. Keep exposed horizontal edges clear in fog or shadow.
+       float lip=1.-step(.5,alb(q-vec2(0.,2.35)).a);
+       float gleam=.84+.16*step(.32,h1(floor(q/8.)));
+       c=max(c,lip*gleam*(uEdge*.54+vec3(.46,.49,.53)));
+     }else if(P<.5&&uNave<.5){
+       // Air remains visible through a blind arcade and around a distant roof.
+       float haze=smoothstep(.07,.46,e);
+       c+=vec3(.047,.056,.072)*haze*(1.-smoothstep(.10,.36,lum(c)));
+     }
+     vec2 sp=(w-uCam)*uScale/uRes;
+  if(sp.x>0.`],
     // the stone: ambient, edge and moon from the mood, and a crisp lit texel on every edge that faces the moon
     ['base=(vec3(.07,.1,.155)*(.7+.6*up)+vec3(.03,.02,.04))*(1.-.25*sh);','base=(uAmb*(.7+.6*up)+uAmb2)*(1.-.25*sh);'],
     ['base+=vec3(.05,.07,.11)*edge+vec3(.17,.19,.27)*edge*step(td,2.6);','base+=uAmb*.7*edge+uEdge*edge*step(td,2.6);base+=MOONC*uWx.x*(1.-step(.5,alb(q+ML*1.25).a))*(1.-.7*sh);'],
@@ -13889,7 +14176,7 @@ function v2Shader(kind,src){
     ['float au=textureLod(uDyn,sp-vec2(0.,1.6/uRes.y),0.).a;dc+=mix(MOONC,vec3(.5,.6,.8),.5)*.3*step(.6,d.a)','float au=textureLod(uDyn,sp+ML*1.8/uRes,0.).a;dc+=(MOONC*.2+uDynR)*step(.6,d.a)'],
     // the water: roughness, colour, a longer and more broken fall of light under each lamp, the moon's road, rain rings
     ['(1.5+d*.05)+sin(d*.55+uTime*1.7+w.x*.035)*(.6+d*.02);','(1.5+d*.05)*uWat.x+sin(d*.55+uTime*1.7+w.x*.035)*(.6+d*.02)*min(uWat.x,1.4);'],
-    ['vec3 r=world(m)*vec3(.82,.94,1.08);','vec3 r=world(m)*uWatT;'],['c=vec3(.006,.015,.032)+r*k*brk;','c=uWatC+r*k*brk;float rw=floor(d*.42),tt=uTime*.55+h1(vec2(rw,3.))*7.,tq=floor(tt),tf=smoothstep(0.,1.,fract(tt)),bA=mix(h1(vec2(rw,tq)),h1(vec2(rw,tq+1.)),tf),bB=mix(h1(vec2(rw*1.7+9.,tq)),h1(vec2(rw*1.7+9.,tq+1.)),tf);'],
+    ['vec3 r=world(m)*vec3(.82,.94,1.08);','vec3 r=world(m)*uWatT;'],['c=vec3(.006,.015,.032)+r*k*brk;','c=uWatC+r*k*brk*(.8+.2*step(.28,h1(vec2(floor(w.x/16.),floor(d/2.)))));float rw=floor(d*.42),tt=uTime*.55+h1(vec2(rw,3.))*7.,tq=floor(tt),tf=smoothstep(0.,1.,fract(tt)),bA=mix(h1(vec2(rw,tq)),h1(vec2(rw,tq+1.)),tf),bB=mix(h1(vec2(rw*1.7+9.,tq)),h1(vec2(rw*1.7+9.,tq+1.)),tf);'],
     ['float hgt=uSump-ly;c+=','float qx=(uL[i].x-w.x+(bB-.5)*(3.+d*.07))/((8.+d*.12)*(.55+.75*bA));if(abs(qx)>2.6)continue;float hgt=uSump-ly;c+='],
     ['exp(-dx/(6.+d*.12))*exp(-d/(70.+hgt*.2))*exp(-hgt/260.)*.6*brk;','exp(-qx*qx-d/(105.+hgt*.35)-hgt/260.)*(.30+.34*bB);'],
     ['float mx_=uCam.x+.3*uRes.x/uScale;c+=MOONC*exp(-abs(w.x-mx_)/(30.+d*.7))*step(.55,','float mx_=uCam.x+uWx.y*uRes.x/uScale;float qm=(w.x-mx_+(bB-.5)*(10.+d*.22))/((12.+d*.17)*(.3+1.2*bA));c+=MOONC*uWat.y*2.6*exp(-qm*qm)*step(.3,bB)*step(-1.,'],
@@ -14750,7 +15037,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=254;// bump on every release that changes the sim
+const GV=255;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;

@@ -1,0 +1,107 @@
+/* A quiet column on the shore. Only the active lancet burns. */
+#ov::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#030508ee 0%,#030508af 21%,#03050800 40%),linear-gradient(0deg,#03050883,transparent 24%);
+}
+#ov .card{z-index:1}
+#ov #ftMenu button{color:#a9acb6}
+#ov #ftMenu button.sel,#ov #ftMenu button:focus-visible{color:#fff5e4}
+#ov #ftMenu button.sel::before{filter:drop-shadow(0 0 8px #ff8b3159)}
+#ov #ftMenu button span{color:#c6c6cb}
+#ov #goRelics{min-height:40px;padding-inline:7px 12px;gap:10px}
+#ov #goRelics b{font-size:26px}
+@media (orientation:landscape) and (min-height:520px){
+  #ov .card{left:max(6.5vw,env(safe-area-inset-left));padding-bottom:3vh;width:min(35vw,590px)}
+  #ov .logo{margin-bottom:clamp(24px,6vh,80px);width:100%}
+  #ov #ftMenu{padding-left:clamp(16px,2vw,36px);position:relative}
+  #ov #ftMenu::before{content:"";position:absolute;left:0;top:2%;bottom:1%;width:1px;background:linear-gradient(transparent,#867354 16%,#51483b 75%,transparent)}
+  #ov #ftMenu button{font-size:clamp(34px,4.9vh,56px);min-height:clamp(46px,7vh,86px)}
+  #ov #ftMenu button#goAscent{font-size:min(6vw,9vh,108px);min-height:clamp(62px,10vh,112px);margin-bottom:clamp(14px,2.7vh,40px)}
+  #ov #ftMenu button#goAscent span{margin-top:-6px;font-size:clamp(14px,1.95vh,19px)}
+  #ov #ftMenu button::before,#ov #ftMenu #goAscent::before{margin-right:calc(clamp(16px,2vw,36px) - 11px);width:22px;height:40px;margin-top:-20px}
+  #ov #ftFoot{margin-top:clamp(16px,4vh,50px)}
+}
+@media (orientation:portrait){
+  #ov::after{background:linear-gradient(#030508c9,transparent 23%,transparent 44%,#030508db 63%,#030508af 84%,#03050845)}
+  #ov .logo{max-width:min(82vw,490px)}
+  #ov #ftMenu button span{color:#e6dfd0}
+  #ov #ftMenu button#goAscent::before{margin-right:15px}
+  #ov #goRelics{min-height:34px}
+  #ov #goRelics b{font-size:22px}
+}
+@media (max-height:430px) and (orientation:landscape){
+  #ov #goRelics{min-height:30px;height:32px}
+  #ov #goRelics b{font-size:21px}
+  #ov .card{padding-bottom:6px}
+}
+@media (max-height:360px) and (orientation:landscape){
+  #ov .logo{max-width:48%}
+  #ov #ftMenu button{font-size:28px;min-height:32px}
+  #ov #ftMenu #goAscent{font-size:43px;min-height:46px}
+}
+@media (prefers-reduced-motion:reduce){
+  #ov #ftMenu button,#ov .card,#ov #copy,#ftCv.on{transition:none}
+}
+/* Keep the heraldry clear. The seal sits at the sill of the window. */
+#gtPickL .faccard.shut .fwin{filter:grayscale(1) brightness(.53)}
+#gtPickL .faccard .v2pic canvas.flock{top:auto;bottom:0;left:50%;transform:translate(-50%,0);width:16px!important;height:20px!important;filter:grayscale(.7);background:#0b0b10;box-shadow:0 0 0 3px #0b0b10}
+body #gtPickL .gtopt.v2card.faccard.shut .gtn{color:#b5bac6!important}
+body #gtPickL .faccard .fdesc{color:#c9cdd5}
+body #gtPickL .faccard .fdesc small{color:#adb3bf}
+body #gtPickL .gtopt.v2card.faccard:is(:focus,:hover){outline:2px solid var(--gc);outline-offset:0}
+body #gtPickL .faccard.shut:is(:hover,:focus){outline-color:#a7a7b5!important}
+@media (min-width:760px) and (min-height:600px){
+  #gtPick.scr:has(.faccard) .ahead h2{font-size:clamp(52px,9vh,84px)}
+  #gtPick.scr:has(.faccard) .ahead{padding-bottom:clamp(12px,3vh,36px)}
+  body #gtPick.scr #gtPickL .gtopt.faccard{padding:12px clamp(8px,1vw,16px) 16px;gap:9px;background:linear-gradient(#0a0b11,#12141a)!important}
+  #gtPickL .faccard .v2pic canvas.flock{width:24px!important;height:30px!important}
+  body #gtPickL .faccard .fdesc{gap:10px;width:100%;text-wrap:pretty}
+  body #gtPickL .faccard .fdesc>span+span{padding-top:9px;border-top:1px solid #ffffff1f}
+  body #gtPickL .faccard .fdesc>span:first-child{min-height:4.2em}
+  body #gtPickL .faccard .gtn{font-size:clamp(30px,3.2vw,44px);padding-top:3px}
+  .faccard .fwin{height:clamp(178px,min(33vh,23vw),322px)}
+}
+@media (min-width:640px) and (max-height:599px){
+  body #gtPickL .gtopt.v2card.faccard{grid-template-rows:90px 0 auto;align-content:start}
+  body #gtPickL .faccard .gtn{align-self:center}
+  #gtPick.scr:has(.faccard) .ahead{padding-bottom:4px}
+  .faccard .fdesc{gap:6px}
+}
+/* Controls and ammunition. Keep the open field free. */
+#timer.idle{opacity:.83}
+#timer.warn{color:#ffb572}
+#pauseBtn{font-size:0}
+#pauseBtn::before{inset:7px;background:#090b10dc;border:1px solid #777a84}
+#pauseBtn::after{content:"";position:absolute;inset:16px 17px;border-inline:3px solid #e0dedc}
+#pauseBtn:is(:hover,:focus-visible)::before{background:#292d36;border-color:#fff3d4}
+#keyHint{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 17px;opacity:1;color:#d3d5dd;font:600 13px/1.5 var(--rd)}
+#keyHint span{white-space:nowrap}
+#keyHint kbd{font:700 12px/1.25 var(--rd);color:#f5eddc;padding:1px 5px 2px;margin-right:2px;background:#0a0a10e8;border:1px solid #474851;border-bottom-width:2px}
+#keyHint:not([data-pin="1"]) .aux{display:none}
+#desk{background:linear-gradient(transparent,#030406aa 74%,#030406ec)}
+#desk:has(.faded){background:none}
+#dArs .ui-weapon-ammo,#bArs .ui-weapon-ammo{text-shadow:0 2px 2px #000,1px 0 3px #000}
+#agrid.ag2{scroll-padding:8px;scrollbar-color:#71695b #111219;scrollbar-width:thin}
+.punched #agrid .tile i{padding:1px 3px;background:#040609e6;min-width:15px;text-align:center}
+.punched #agrid .tile[aria-disabled=true]{filter:brightness(.55) grayscale(1)}
+.punched #agrid .tile[aria-pressed=true]{outline:2px solid var(--c);outline-offset:0}
+@media (min-width:641px) and (min-height:481px){
+  #arsenal #adet{padding:4px 0 0 18px;border-left:1px solid #34353c}
+  #arsenal #adet p{min-height:0}
+  #arsenal #adet dl{margin-top:5px}
+}
+@media (max-width:640px) and (min-height:481px){
+  #arsenal .apanel.ars2{height:calc(100dvh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:840px}
+  #agrid.ag2 .agrid{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+  #agrid.ag2 .agrid .tile{max-width:82px}
+  .punched #agrid.ag2 .pico{--pu:min(var(--pub),calc((100vw - 114px)/170))}
+  #arsenal #adet{border-top:1px solid #42444d}
+  #arsenal #adet:not(.asc){height:188px}
+  #arsenal #adet h3{font-size:28px}
+}
+@media (max-height:480px){
+  #arsenal{padding-block:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-bottom))}
+  #arsenal .apanel.ars2{height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:none}
+  #arsenal .ahead{min-height:34px;padding-bottom:4px}
+  #arsenal #adet{min-height:0;overflow-y:auto}
+}
