@@ -18,4 +18,14 @@ for w, h, ph in ((1366, 768, False), (390, 844, True), (844, 390, True)):
             for i in range(16): g.frames(1, 330); S[i] = g.ev(SEE)
             say(len({s[1] for s in S}) >= 4, f'{w}: the {name} moves', S[:3]); say(all(s[0] == 384 and s[2] == 0 and s[3] == 0 for s in S), f'{w}: the {name} ends in solid black, with nothing showing through', S[:3])
         say(not g.err, f'{w}: no errors', g.err[:3])
+with G(w=1366, h=768) as g:
+    # (1 Jan) only he moves: outside his own pieces, and what they can reach, not a pixel of the room changes from one frame to the next
+    g.frames(2); g.p.wait_for_timeout(400)
+    for k in POSES[:-1]:
+        g.ev("(()=>{window.CV=glzPic('%s','',()=>{});document.body.append(CV);window.CUT_=null;const m=new Image();m.onload=()=>{const c=document.createElement('canvas');c.width=384;c.height=176;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const w=m.naturalWidth,H=w*176/384;x.drawImage(m,0,(m.naturalHeight-H)*.35,w,H,0,0,384,176);window.CUT_=x.getImageData(0,0,384,176).data};m.src=glzRoomSrc('cut-%s')})()" % (k, k))
+        for _ in range(80):
+            g.p.wait_for_timeout(200)
+            if g.ev("!!(CUT_&&CV.raw(GLP['%s'].f.length-1))" % k): break
+        r = g.ev("(()=>{const W=384,H=176,m=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if((CUT_[(y*W+x)*4]+4>>3)&15)for(let j=-9;j<=9;j++)for(let i=-9;i<=9;i++)if(i*i+j*j<82&&x+i>=0&&x+i<W&&y+j>=0&&y+j<H)m[(y+j)*W+x+i]=1;const a=CV.raw(0);let out=0,own=0;for(let f=1;f<GLP['%s'].f.length;f++){const b=CV.raw(f);for(let i=0;i<W*H;i++){const d=Math.max(Math.abs(a[i*3]-b[i*3]),Math.abs(a[i*3+1]-b[i*3+1]),Math.abs(a[i*3+2]-b[i*3+2]));if(d>.02)m[i]?own++:out++}}return [out,own]})()" % k)
+        say(r[0] == 0 and r[1] > 200, f'{k}: he moves and the room behind him doesn\'t', r); g.ev("CV.remove()")
 print('all good' if not bad else f'{bad} FAILED'); raise SystemExit(bool(bad))
