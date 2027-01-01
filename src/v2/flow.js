@@ -45,7 +45,7 @@ function flowScreen(on,back){const P=$('#gtPick');P.classList.remove('glz','hasb
 $('#gtBackB').addEventListener('click',()=>{const f=FLOW.back;if(f)f()});
 function flowStart(){const t=S.phase==='title'&&!$('#ov').hidden&&!ftCalm();flowDive(1);clearTimeout(FLOW.to);FLOW.to=setTimeout(flowFactions,t?1050:0)}
 function flowOut(){$('#gtPick').hidden=true;flowDive(0);const b=$('#goAscent');if(b)b.focus({preventScroll:true})}
-function flowFactions(){if(!GT)return;const o=relRec(),L=$('#gtPickL');$('#gtPickH').textContent='Choose your squad';$('#gtPickTxt').hidden=true;
+function flowFactions(){if(!GT)return;const o=relRec(),L=$('#gtPickL');$('#gtPickH').textContent=ARK.home==='ascent'?'Confirm your faction':'Choose your squad'/* on the Ark you chose it at the vats (Jarred) */;$('#gtPickTxt').hidden=true;
   L.replaceChildren(...TEAM.map((T,i)=>{const open=facOpen(i),b=document.createElement('button');b.type='button';b.className='go alt gtopt v2card faccard'+(open?'':' shut');b.style.setProperty('--gc',T.col);b.setAttribute('aria-disabled',String(!open));
     const pic=document.createElement('span');pic.className='v2pic';pic.setAttribute('aria-hidden','true');const w=document.createElement('i');w.className='fwin';w.style.setProperty('--i',i);pic.append(w);if(!open)pic.append(flowLock());
     const n=document.createElement('b');n.className='gtn';n.textContent=T.name;const d=document.createElement('span');d.className='fdesc';

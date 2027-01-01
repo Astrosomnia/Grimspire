@@ -9,21 +9,26 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 ## 2027-01-01 · Claude · The Ark you can walk (test space, branch `claude/ark`)
 
 - ChatGPT's layered kit, walked with the real trooper, legs, jump and controls. `#ark` in the address opens it, and a test build has it on the title. Nobody finds it in the live game. Sim untouched.
-- **Second pass, on Jarred's notes:**
-  - **A bigger trooper**, about 82 of the picture's pixels tall, so the longest walk is 10.8 seconds.
-  - **The Gunsmith and the Glazier are through doors**, in the moving rooms they already have on a climb. Nobody stands about in the room itself.
-  - **The Gunsmith has the weapon wall.** It's out of the Reliquary, which is Relics and Enemies on the Ark. In his Armoury on a climb there's a "His wall" button. Until the Ark is everybody's, the live Reliquary keeps its four tabs.
-  - **The Great Window isn't a screen any more.** Press it and the room comes closer, each light can be pressed, and a card says who it is. Buying one on a climb ends there.
+- **Second and third passes, on Jarred's notes:**
+  - **A bigger trooper**, about 82 of the picture's pixels tall, so the longest walk is 10.5 seconds.
+  - **The Gunsmith and the Glazier are through doors**, a third bigger than the ones on a climb, in the moving rooms they already have. Nobody stands about in the room itself.
+  - **The range has slid 58 left**, so the Gunsmith's door has its own wall. Right of it: his rifles on a framed rack of shelves, and two military chests. They used to be one painted board with the door on top of it.
+  - **Going through a door, or up to the window,** the picture breaks into squares and goes dark for a moment (`arkWipe`, under half a second). Not for anyone who's asked for less motion.
+  - **The stairs come three steps lower,** and still stop short of the deck. Their last steps only hold you once you're over them (`arkLow`), so you walk past in front and a hop puts you on.
+  - **The ship rolls,** about a third of a degree, and lifts a little (`arkSwell`). Lamps, lanterns, the cherub and the Glazier's frames hang straight, so they swing, and the sea outside leans the other way. The test bar has off, small and bigger.
+  - **The sea comes at the ship now:** ridges that form in the mist, grow, whiten, lose their tops to the wind and go under the rail. Now and then one hits the hull and comes up as spray.
+  - **The Great Window** works like the one at the end of a climb: point at somebody and they light up and say who found them and when, and the one you've picked has a cream line round it and its portrait on the card. The same ragged strips of colour lie on the wall and the wet floor, one to each person.
+  - **Its gaps were only four fifths solid, so rain showed through the black.** They're leaded glass now, and the waves are mosaic. Both stay dark until the person beside them is lit, and then they take that colour.
   - **No grey windows.** One you've seen but not bought hangs over the Glazier as an empty iron frame with a few bits of its glass in (`frames` in `ark.json`).
-  - **The vats** have a dark shape bobbing in the murk, drawn in code.
-  - **Sea, rain and candles all move**, drawn in code. The painted rain is taken out of the views so the two never double up.
+  - **You choose your faction at the vats,** and the hatch asks you to "Confirm your faction".
+  - **The Gunsmith has the weapon wall.** It's out of the Reliquary, which is Relics and Enemies on the Ark. In his Armoury on a climb there's a "His wall" button. Until the Ark is everybody's, the live Reliquary keeps its four tabs.
+  - **The vats** have a dark shape bobbing in the murk, drawn in code. Rain, candles and his kettle all move too, and the painted rain and steam are gone.
   - **Lived-in corners** cut from ChatGPT's fully open painting, with the people painted out. Stand-ins.
-  - The glow on whatever you're beside is stronger.
 - **Fixed, and in the live game too:** the Reliquary's Weapons tab ran off the bottom and wouldn't scroll (`window.css`, `smith.css`).
 - **The vats.** Whoever you are, your vat is lit and empty. Walk up to another faction you've grown and swap places: the squad at the hatch and the picker follow.
 - **"Your save"** fills the room from your own game. When the squad, the Reliquary and the stores turn up is Claude's guess (`arkSave`).
 - **The art** is `assets/ark`, built by `tools/ark/dress.py` from the kit and the two paintings. New art means running it again; the game only reads `ark.json`.
-- **Ask (ChatGPT), once Jarred says so:** both outside views with no rain in them (window 716 × 707, hatch 180 × 276, and no railing or sea in the hatch one); more lived-in corners as cut-out PNGs, at the scale where a trooper is 82 tall, with no people and no flames on the candles.
+- **Ask (ChatGPT), once Jarred says so:** both outside views with no rain in them, and 20 spare all round because they move behind the opening (window 756 × 747, hatch 220 × 316, no railing or sea in the hatch one); the Gunsmith's gallery redrawn to the new layout (range 0 to 210, his door at 270, rack 340 to 484, chests 326 to 402, floor at 476); more lived-in corners as cut-out PNGs, at the scale where a trooper is 82 tall, with no people and no flames on the candles.
 - **Code:** `src/v2/ark.js`, `ark.css`. Four one-line hooks: `update`, `render`, `newGame`, `quitToTitle`. **Test:** `tools/test/ark.py` (new). **Not checked:** on a real phone.
 
 ---
