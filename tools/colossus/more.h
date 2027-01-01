@@ -49,6 +49,7 @@ static float sleeper(V p,int*mo){float d=1e9;int m=STONE;float side=p.x>0;
 static float hand(V p,int*mo){float d=1e9;int m=SKIN;V q=ry(sub(p,VV(0,0,0)),.35f);q=rz(q,.07f);
   float w=cap(q,VV(6,-60,0),VV(0,62,0),44,36);w=smin(w,box(q,VV(-2,112,0),VV(55,50,22),20),16);float L[4]={96,116,104,40},A[4]={-.20f,-.05f,.08f,.27f},X[4]={-43,-15,13,40};
   for(int i=0;i<4;i++){V a=VV(X[i],150-(i==3?8:0)-(i==0?6:0),0);float c=cosf(A[i]),s=sinf(A[i]),l=L[i];V b=VV(a.x+s*l*.46f,a.y+c*l*.46f,9),e=VV(a.x+s*l*.78f,a.y+c*l*.76f,24),t=VV(a.x+s*l*.98f,a.y+c*l*.9f,42);float f=cap(q,a,b,15.5f,13.8f);if(i!=3){f=smin(f,cap(q,b,e,13.8f,12.4f),3);f=smin(f,cap(q,e,t,12.4f,9),3);}else f=smax(f,q.y-(186+7*vn(mul(q,.09f))-q.x*.18f),1);w=smin(w,f,4);}
+  w=smin(w,box(q,VV(-33,172,-9),VV(19,36,4),3),1.5f);w=smin(w,box(q,VV(-3,190,-9),VV(15,50,4),2),1.5f);// stone left standing behind the fingers, as a carver would: high enough that nobody's wedged between them (tools/test/hand.py)
   {V a=VV(-44,84,10),b=VV(-88,120,30),e=VV(-104,158,44);w=smin(w,cap(q,a,b,20,17),9);w=smin(w,cap(q,b,e,16.5f,11),4);}
   // palm: the pads and lines
   w=smin(w,ell(q,VV(-30,92,18),VV(26,34,13)),8);w=smin(w,ell(q,VV(32,96,17),VV(20,34,11)),8);w=smax(w,-cap(q,VV(-46,128,33),VV(18,112,31),2.2f,1.6f),2);w=smax(w,-cap(q,VV(-10,134,33),VV(44,122,29),2,1.4f),2);w=smax(w,-cap(q,VV(-20,126,34),VV(-4,72,33),2.2f,1.4f),2);

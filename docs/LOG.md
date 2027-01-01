@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-31 · Claude · Nobody gets wedged in the stone hand (GV 257, test branch `claude/hand-gap`)
+
+- Jarred: "it's really easy to get stuck in this part of the hand ... and the CPU does it often". The gap between the middle and ring fingers narrowed to 1 px with sheer sides, so every jump hit stone. Eleven places in it had no way out.
+- The sculpt now has stone left standing behind the fingers, as a carver would leave it (`hand` in `tools/colossus/more.h`), in that gap and the one beside it. The fingers haven't moved. Between middle and ring it comes nearly up to the ring fingertip, because the CPU plans walks and never jumps.
+- Jumping, walking and the CPU's code are unchanged. GV goes up because the collision changed.
+- **Test:** `tools/test/hand.py` (new) tries every standing place on the hand, both ways round. hand, dsim, dsim2, dsimart, v2det, split, maps, floors and netplay pass. **Not checked:** by hand, or on a real phone.
+- **Waiting on Jarred** to go on `main`. **Ask (ChatGPT):** #17 needs GV 258 or later if this lands first.
+
+---
+
 ## 2027-01-01 · Claude · A kill by water or fire is whoever's put them there (GV 256)
 
 - Jarred: "a drown or a flame tick should still count as your kill, assuming your action did it to them". Credit used to go only to the squad whose turn it was, so an enemy finishing in the shallows on their own turn counted for nobody (or as their own side's Sin), and a burn death between turns paid nothing.

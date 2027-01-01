@@ -1811,7 +1811,7 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
 <script>function gsLost(){if(document.getElementById('gsLost'))return;var d=document.createElement('div');d.id='gsLost';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;background:#06070a;color:#e6e4de;font:16px/1.5 system-ui,sans-serif;text-align:center';d.innerHTML='<p style="margin:0;max-width:34ch">Part of the game didn\u2019t arrive. Check your connection and try again.</p><button type="button" style="font:inherit;padding:12px 24px;color:#06070a;background:#e6e4de;border:0">Try again</button>';d.lastChild.onclick=function(){location.reload()};document.body.appendChild(d)}</script>
 <!-- BEGIN GAME FILES -->
 <script src="assets/game/art.js?v=bc04dcaec6" integrity="sha256-vATcrsapXDOsVr+QS4KYM2B4AlKK6sl4daDnDo3ZcCs=" onerror="gsLost()"></script>
-<script src="assets/game/statues.js?v=11e038c3f6" integrity="sha256-EeA4w/bj9ur0dfdZzTZYAQitOuxs3qnHJe6kkxA684g=" onerror="gsLost()"></script>
+<script src="assets/game/statues.js?v=ee4b443989" integrity="sha256-7ktEOYmNhKiODTC/wcGxyumBGj4f8s8wwUwETXrjbgk=" onerror="gsLost()"></script>
 <script src="assets/game/sprites.js?v=5843f241a4" integrity="sha256-WEPyQaQ7M8Ey+lIn3jvnF0NEZugjaq2HMaIRCrT0oBE=" onerror="gsLost()"></script>
 <!-- END GAME FILES -->
 <script>
@@ -14767,7 +14767,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=256;// bump on every release that changes the sim
+const GV=257;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
