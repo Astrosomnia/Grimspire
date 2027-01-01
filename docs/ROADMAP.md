@@ -91,6 +91,7 @@ Find the fun here first, then rebuild: the rules, numbers and feel carry over, t
 ## Done
 One line each, newest first. Detail is in the log.
 
+- 1 Jan: nobody, CPU included, gets wedged between the fingers of the stone hand.
 - 1 Jan: a kill by water or fire goes to whoever caused it, on any turn; Baptised is for deep water only.
 - 1 Jan: the Glazier cut out from his room, so only he moves.
 - 31 Dec: light moving through the Great Window and an opened window, and the two orange windows matched.
