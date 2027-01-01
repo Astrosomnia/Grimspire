@@ -90,7 +90,7 @@ const ROOM_IN={
       d.append(glzEl('b','',w.name+(o.n>1?' \u00d7'+o.n:'')),glzEl('small','',o.more?`You have ${GT.inv[o.id]||0}`:w.desc||''));if(o.sold)d.append(glzEl('u','','Yours'));else{pr.append(glzEl('i'),glzEl('b','',String(o.cost)));d.append(pr)}if(o.wrath)b.classList.add('wr');b.append(pic,d);b.disabled=!!o.sold;if(gap>0&&!o.sold)b.classList.add('short');
       b.addEventListener('click',()=>{if((GT.glass||0)<o.cost){no(b);talk(SMITH.short);return}glzSpend(o.cost);gtAdd(o.id,o.n);sfx('assemble');if(!o.more){o.sold=1;GT.picks.push(w.name)}talk(o.more?SMITH.more(w.name,GT.inv[o.id]):smithLine(o.id,w.name));draw();sc.draw()});return b};
     const draw=()=>{purse.replaceChildren(glzEl('i'),glzEl('b','',String(GT.glass||0)));wall.replaceChildren(...st.wall.map(card),card(st.cage));mine.replaceChildren(...had.map(id=>card({id,n:amt(id),cost:C.ammo,more:1})))};
-    box.append(bar,wall);if(had.length)box.append(h,mine);sc.talk(hi.say[0]);draw();if(hi.say[1])then=setTimeout(()=>{if(box.isConnected)sc.talk(hi.say[1])},2800)}};
+    box.append(bar,wall);if(had.length)box.append(h,mine);{const b=glzEl('button','gwallb','His wall');b.type='button';b.addEventListener('click',()=>gunOpen());box.append(b)}sc.talk(hi.say[0]);draw();if(hi.say[1])then=setTimeout(()=>{if(box.isConnected)sc.talk(hi.say[1])},2800)}};
 // what the bell brings
 function bellPrize(){const C=ROOMW.bell;if(Math.random()<C.relic){const o=relOffer([]);if(o){o.go();GT.picks.push(o.name);return{tag:'Relic',name:o.name,sub:o.sub}}}
   const hurt=GT.roster.some(r=>r.hp<100),L=['glass','mod'].concat(hurt?['heal']:[],GT.oath!=='gunner'?['gun']:[]),k=L[Math.random()*L.length|0];

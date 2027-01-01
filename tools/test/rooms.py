@@ -16,6 +16,8 @@ for w, h, ph in ((1366, 768, False), (390, 844, True)):
         r = js("RUN({glass:0});const a=ROOMS.arms.ok(1),b=ROOMS.arms.ok();GT.glass=5;const c=ROOMS.arms.ok();GT.oath='gunner';return [a,b,c,ROOMS.arms.ok(1)]")
         say(r == [False, False, True, False], t + 'Armoury: never a door you cannot afford, and never for a Gunner', r)
         g.ev("RUN({glass:36,had:{bolter:1,mine:1,nuke:1},inv:{mine:1}});OPEN('arms')"); shot('arms')
+        r = js("FLOW.deal&&FLOW.deal.end();document.querySelector('.gwallb').click();const e=document.elementFromPoint(innerWidth/2,innerHeight/2).closest('.modal');return [e&&e.id,$('#gunL').hidden,[...document.querySelectorAll('#gunL button')].some(b=>/range/.test(b.textContent))]"); g.p.keyboard.press('Escape')
+        say(r == ['relM', False, False] and g.ev("$('#relM').hidden&&!$('#gtPick').hidden&&!DONE"), t + 'His wall opens over the Armoury, with no way off to the range, and Escape comes back', r)
         r = js("const c=CARDS();return [c.length,CARDS('.garms.small .rcard').length,c.every(b=>b.getBoundingClientRect().right<=innerWidth),document.querySelectorAll('.wgun .lit').length]")
         say(r[:3] == [6, 2, True], t + 'three guns, one in the cage, and more for the two you carried', r)
         r = js("const c=()=>CARDS('.garms:not(.small) .rcard'),m=()=>CARDS('.garms.small .rcard'),O=[];c()[0].click();O.push(GT.glass,Object.keys(GT.inv).length,c()[0].disabled);m()[0].click();O.push(GT.glass,GT.inv.bolter);m()[0].click();O.push(GT.glass,GT.inv.bolter);c()[3].click();O.push(GT.glass);c()[1].click();O.push(GT.glass,c()[1].classList.contains('no'));return O")

@@ -5,7 +5,7 @@
      2 he makes strange new weapons out of what's left of the Risen      not built. The thing under the sheet is the first of them
      4 the range out the back: take a gun off the wall and try it, then trials      only the trying is here, in Free Fire
    He's half deaf, which is the job. He has ear defenders on, he lifts one off when you come in, and a pilot light got one side of his beard. Not a word of it is explained.
-   THE WALL is the Reliquary's Weapons tab. Finding a weapon puts it up: nothing's unlocked by it and nothing's sold for it (Jarred wasn't sure what "collecting a weapon" ought to mean. This is all it means).
+   THE WALL is behind his door on the Ark and in the Armoury on a climb (Jarred, 1 Jan: "should be in the Gunsmith/Armoury, not on the Reliquary"). Until the Ark is everybody's, it's still the Reliquary's Weapons tab too. Finding a weapon puts it up: nothing's unlocked by it and nothing's sold for it (Jarred wasn't sure what "collecting a weapon" ought to mean. This is all it means).
    It lives in the run record: rec.guns[id] = { c: the climb you found it on, f: the floor, n: times fired, k: downed, d: damage, new: not looked at yet, sm: he's seen it }. Counted from 1 Jan 2027 on; there's nothing
    to go back to from before. Hooks in index.html, one line each: gunFire (useAmmo), gunKill (statKill), gunFind (gtHad), gunTry (trainStart). Damage comes from runHurt and it's written down in runCount (run.js).
    None of it is in the sim: nothing here is read by a fight, and it only counts in the Ascent.
@@ -48,15 +48,15 @@ function gunFind(id){if(!relOn()||GT.test||!gunSort(id)||gunSort(id)==='own')ret
 /* ---- the wall ---- three boards of them, and a pair of empty pegs for what you haven't found */
 function gunPic(id){const c=mk(48,32),q=v2IconC(id);if(q)c.getContext('2d').drawImage(q.c,0,0,48,32);c.className='gunpic';return c}
 const gunUp=(o,id)=>gunSort(id)==='own'||!!(o.guns&&o.guns[id]&&o.guns[id].c);
-function gunShow(pick){const o=relRec(),G=o.guns||{},L=$('#gunL'),all=gunWall(),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};let sel=null;const card=E('div','guncard');card.setAttribute('aria-live','polite');
+function gunShow(pick){const o=relRec(),G=o.guns||{},L=$('#gunL')||ARK.gunL,all=gunWall(),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};let sel=null;const card=E('div','guncard');card.setAttribute('aria-live','polite');
   const show=(id,b)=>{const g=G[id]||{},w=WP[id],t=E('div'),dl=E('dl');if(sel)sel.setAttribute('aria-pressed','false');sel=b;b.setAttribute('aria-pressed','true');t.append(E('b','',w.name),E('p','',w.desc||''));
     for(const[h,v]of[['First found',g.c?`Climb ${g.c}, floor ${g.f||1}`:''],['Fired',(g.n|0).toLocaleString('en')],['Downed',(g.k|0).toLocaleString('en')],['Damage',(g.d|0).toLocaleString('en')]]){if(!v)continue;const q=E('div');q.append(E('dt','',h),E('dd','',v));dl.append(q)}t.append(dl);
     // only from the title: there's no leaving a climb to go and play on the range
-    if(S.phase==='title'){const a=E('button','','Try it on the range');a.type='button';a.addEventListener('click',()=>{GUNX.go=id;$('#relM').hidden=true;initAudio();goTrain('free')});t.append(a)}
+    if(S.phase==='title'){const a=E('button','','Try it on the range');a.type='button';a.addEventListener('click',()=>{GUNX.go=id;$('#relM').hidden=true;if($('#gunM'))$('#gunM').hidden=true;initAudio();goTrain('free')});t.append(a)}
     card.replaceChildren(gunPic(id),t);if(g.new){const r=relRec();if(r.guns&&r.guns[id]){delete r.guns[id].new;relSave(r)}delete g.new;const i=b.querySelector('i');if(i)i.remove()}};
   let n=0,N=0,go=null;const kids=all.map(([k,ids])=>{const s=E('section','gunwall '+k);s.append(E('h3','',{own:'Always with you',arms:'Arms',wrath:'Wrath'}[k]));const P=E('div','gunpegs');P.append(...ids.map(id=>{N++;const up=gunUp(o,id),b=E('button','gunpeg'+(up?'':' shut'));b.type='button';b.disabled=!up;
       if(!up){b.setAttribute('aria-label','Not found yet');b.append(E('span','pegs'));return b}n++;b.append(gunPic(id),E('span','',WP[id].name));b.setAttribute('aria-pressed','false');if(G[id]&&G[id].new)b.append(E('i','','New'));b.addEventListener('click',()=>{show(id,b);card.scrollIntoView({block:'nearest'})});if(id===pick||!go)go=[id,b];return b}));s.append(P);return s});
-  L.replaceChildren(card,...kids);show(...go);$('#relN').textContent=`${n} of ${N} found`}
+  L.replaceChildren(card,...kids);show(...go);($('#gunMN')||$('#relN')).textContent=`${n} of ${N} found`}
 const gunNews=()=>{const G=relRec().guns||{};return Object.keys(G).some(id=>G[id].new&&gunSort(id))};
 // off the wall and onto the range: Free Fire with it already in your hands
 function gunTry(){const id=GUNX.go;GUNX.go='';if(id&&WP[id]){selectWeapon(id);updWeapUI()}}

@@ -15,7 +15,7 @@ def ready(g):
     g.frames(4)
 def go(g,a,b=None,n=1600):
     """put them at stop a, press b, and step until they've arrived. Returns (seconds, x, y)"""
-    return g.ev("""(()=>{arkOpen('%s');for(const s of ARKS)s._go=s._go||s.go||0;const s=ARKS.find(q=>q.id==='%s');let hit=0;const keep=s.go;s.go=()=>{hit=1};try{arkTo(s);let i=0;while(!hit&&i++<%d)simStep([0,0,0,0,[]]);return[hit?i/60:-1,Math.round(ARK.t.x),Math.round(ARK.t.y)]}finally{s.go=keep}})()"""%(a,b or a,n))
+    return g.ev("""(()=>{arkOpen('%s');for(const s of ARKS)s._go=s._go||s.go||0;const s=ARKS.find(q=>q.id==='%s');let hit=0;const keep=s.go;s.go=()=>{hit=1};try{arkTo(s);let i=0;while(!hit&&!ARK.knock&&i++<%d)simStep([0,0,0,0,[]]);if(ARK.knock===s)hit=1;/* a door takes a beat to open */ARK.knock=null;return[hit?i/60:-1,Math.round(ARK.t.x),Math.round(ARK.t.y)]}finally{s.go=keep}})()"""%(a,b or a,n))
 with G(hash='#ark') as g:
     ready(g);ok(g.ev('S.ark&&S.phase')=='title','#ark opens straight into the room')
     g.ev("arkMode('open')");ids=g.ev('ARKS.map(s=>s.id)');worst=(0,'')
@@ -30,18 +30,27 @@ with G(hash='#ark') as g:
     stuck=g.ev("(()=>{const o=[];for(let x=6;x<W-6;x+=2)for(const d of[-1,1]){arkOpen();const t=ARK.t;t.x=x;t.y=Math.round(ARKF.deck*ARK.k)-1;if(isSolid(x,t.y)||isSolid(x,t.y-20))continue;const x0=t.x;for(let i=0;i<40;i++)simStep([1<<KBIT.indexOf(d<0?'left':'right'),0,0,0,[]]);if(Math.abs(t.x-x0)<3&&x>12&&x<W-12)o.push([x,d])}return o})()")
     ok(not stuck,f'nowhere on the deck holds them ({stuck[:4]})')
     # you can see whoever's on a gallery through its railings: the gaps in front of them are clear, and so are the bars there
-    ok(g.ev("(()=>{const d=ARK.front.getContext('2d').getImageData(0,0,ARKW,60).data,a=(x,y)=>d[((y-420)*ARKW+x)*4+3];return a(80,440)===0&&a(80,472)===0&&a(1430,472)===0&&a(80,450)>200&&a(1430,450)>200&&a(54,465)>200})()"),'the railings are only bars, and waist high')
+    ok(g.ev("(()=>{const d=ARK.front.getContext('2d').getImageData(0,0,ARKW,60).data,a=(x,y)=>d[((y-420)*ARKW+x)*4+3];return a(80,445)===0&&a(80,465)===0&&a(1430,465)===0&&a(80,430)>200&&a(1430,430)>200&&a(54,445)>200})()"),'the railings are only bars')
     # the vats: whoever's been grown can take your place, and nobody else can
     g.ev("arkMode('first');arkOpen('vat2');arkEnter(ARKS.find(s=>s.id==='vat2'))");ok(g.ev('ARK.team')==0,'an empty vat does nothing')
     g.ev("arkMode('open');arkOpen('vat2');arkEnter(ARKS.find(s=>s.id==='vat2'))");ok(g.ev('ARK.team===2&&ARK.t.team===2&&S.active===ARK.t&&FLOW.last===2&&ARK.crew.every(t=>t.team===2)'),'the Hollow step out, the squad at the hatch is theirs, and the picker starts on them')
     g.ev("arkMode('first')");ok(g.ev('ARK.team')==0,'and a room without them hands it back to the Legion')
     # the room is your save
     g.ev("localStorage.setItem('gs2-run',JSON.stringify({runs:3,best:2,wins:0,met:1,win:['diver'],panes:['diver','ghost'],fac:[1],smith:{met:1}}));arkMode('save')")
-    ok(g.ev("['diver.lit','ghost.drawn','ghost.hung','vat.1.occupied','smith','glazier','squad','reliquary'].every(k=>ARK.has.has(k))&&!ARK.has.has('dressing')&&!ARK.has.has('saint.hung')&&!ARK.has.has('vat.2.occupied')"),'the room fills from the save')
+    ok(g.ev("['diver.lit','ghost.drawn','vat.1.occupied','smith','glazier','squad','reliquary'].every(k=>ARK.has.has(k))&&ARK.has.has('stores')&&ARK.hung.length===1&&ARK.hung[0].id==='ghost'&&!ARK.has.has('vat.2.occupied')"),'the room fills from the save')
     if out:g.ev('arkOpen()');g.frames(6);g.shot(f'{out}/ark-save.png')
     g.ev("localStorage.removeItem('gs2-run');arkMode('open')")
-    for id,sel in(('range','#trainM'),('smith','#relM'),('window','#relM'),('relics','#relM')):
-        g.ev(f"arkOpen('{id}');arkEnter(ARKS.find(s=>s.id==='{id}'))");up=g.ev(f"!$('{sel}').hidden");g.p.keyboard.press('Escape');ok(up and g.ev(f"$('{sel}').hidden&&S.ark"),f'{id} opens its screen, and Escape comes back to the room')
+    for id,sel in(('range','#trainM'),('smith','#gunM'),('glazier','#glzM'),('relics','#relM')):
+        g.ev(f"arkOpen('{id}');arkEnter(ARKS.find(s=>s.id==='{id}'))");g.p.wait_for_timeout(600);up=g.ev(f"!!$('{sel}')&&!$('{sel}').hidden");g.p.keyboard.press('Escape');ok(up and g.ev(f"$('{sel}').hidden&&S.ark"),f'{id} opens its screen, and Escape comes back to the room')
+    # the window isn't a screen: you look closer, and each light is somebody
+    g.ev("arkMode('returning');arkOpen('window');arkEnter(ARKS.find(s=>s.id==='window'))");g.frames(40);ok(g.ev("ARK.look&&ARK.see===1&&!$('#arkC').hidden&&!flowTop()"),'the window comes closer, and it is still the room')
+    g.p.click('.arkw[data-id=diver]');a=g.ev("$('#arkCt b').textContent");g.p.keyboard.press('ArrowRight');b=g.ev("$('#arkCt b').textContent");ok(a=='The Diver' and b!=a,f'pressing a light says who it is, and the arrows go along ({a}, {b})')
+    g.ev("arkPane('anchor')");ok(g.ev("/hooks/.test($('#arkCt').textContent)"),"somebody the Glazier's still working on says so, and isn't in the window");ok(g.ev("!ARK.D.layers.some(l=>/drawn/.test(l.path))&&ARK.hung.map(o=>o.id).join()==='redhand,martyr,anchor'"),'their frames are on his hooks instead')
+    g.p.keyboard.press('Escape');g.frames(40);ok(g.ev('!ARK.look&&ARK.see===0&&S.ark'),'Escape steps back from it')
+    g.ev('relShow()');ok(g.ev("$('#relT2').hidden&&$('#relT3').hidden&&!$('#relL').hidden"),'the Reliquary is Relics and Enemies');g.ev("$('#relM').hidden=true")
+    # off his wall, onto the range, and back to his door
+    g.ev("arkOpen('smith');arkEnter(ARKS.find(s=>s.id==='smith'))");g.p.wait_for_timeout(600);ok(g.ev("(()=>{const e=$('#gunM .arkb');e.scrollTop=1e5;const b=[...e.querySelectorAll('.gunpeg')].pop().getBoundingClientRect(),r=e.getBoundingClientRect();return b.bottom<=r.bottom+2&&r.bottom<innerHeight})()"),'every weapon on the wall can be scrolled to')
+    g.ev("[...document.querySelectorAll('#gunM button')].find(b=>/range/.test(b.textContent)).click()");ok(g.ev("S.train==='free'&&!S.ark&&$('#gunM').hidden"),'a gun off the wall starts the range');g.ev('quitToTitle()');ok(g.ev("S.ark&&(ARK.near||ARKS[1]).id==='smith'"),'and you come back to his door')
     g.ev("arkOpen('range');arkEnter(ARKS[0]);goTrain('free')");g.ev("for(let i=0;i<20;i++)simStep([0,0,0,0,[]])")
     ok(g.ev("!S.ark&&S.train==='free'&&W>900&&document.querySelector('#ark').hidden"),'the range starts a real one')
     g.ev('quitToTitle()');ok(g.ev("S.ark&&ARK.near===null||ARK.near.id==='range'&&$('#ov').hidden"),'and leaving it puts you back at its door')
@@ -52,7 +61,10 @@ with G(hash='#ark') as g:
             g.ev(f"ARK.team=0;arkMode('{n}');arkOpen();ARK.t.x=(ARK.mode==='first'?410:620)*ARK.k");g.frames(6);g.shot(f'{out}/ark-{n}.png')
         g.ev("ARK.lines=ARK.names=true;ARK.team=1;arkBuild();arkOpen('smith')");g.frames(8);g.shot(f'{out}/ark-lines.png');g.ev("ARK.lines=ARK.names=false;arkOpen('ascent')");g.frames(90);g.shot(f'{out}/ark-hatch.png')
     ok(not g.err,f'no errors {g.err[:3]}')
-with G(hash='') as g:ok(g.ev("!document.querySelector('#goArk')&&!S.ark"),'nobody finds it in the live game')
+with G(hash='') as g:
+    ok(g.ev("!document.querySelector('#goArk')&&!S.ark"),'nobody finds it in the live game');g.ev("relShow('guns')");ok(g.ev("!$('#relT2').hidden&&!$('#relT3').hidden&&!$('#gunL').hidden"),'where the window and the weapons are still in the Reliquary')
+    ok(g.ev("(()=>{const e=$('#gunL');e.scrollTop=1e5;const b=[...e.querySelectorAll('.gunpeg')].pop().getBoundingClientRect();return b.bottom<=$('#relM .apanel').getBoundingClientRect().bottom+2})()"),'and the weapons scroll there too')
+with G(390,844,phone=True,hash='') as g:g.ev("relShow('guns')");ok(g.ev("(()=>{const c=$('#gunL .guncard');return c.scrollHeight<=c.clientHeight+1&&c.getBoundingClientRect().bottom<=c.nextElementSibling.getBoundingClientRect().top})()"),'on a phone as well, with the card whole')
 if out:
     for n,w,h in(('tall',390,844),('wide',844,390)):
         with G(w,h,phone=True,hash='#ark',dpr=2) as g:

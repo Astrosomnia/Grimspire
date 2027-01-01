@@ -1,15 +1,42 @@
 /* the Ark test space */
 #ark{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}#ark[hidden]{display:none}
 #arkIn{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.arks{position:absolute;padding:0;border:0;background:radial-gradient(closest-side,rgba(205,220,255,.17),transparent);background-color:transparent;mix-blend-mode:normal;opacity:0;cursor:pointer;pointer-events:auto;transition:opacity .16s;outline:none}
-.arks[hidden]{display:none}.arks.on,.arks:hover,.arks:focus-visible{opacity:1}
+/* (1 Jan, Jarred: "make that like 15% stronger so you can't miss it") the light on whatever you're pointing at or standing by: was .17 */
+.arks{position:absolute;padding:0;border:0;background:radial-gradient(closest-side,rgba(210,224,255,.32),rgba(205,220,255,.13) 62%,transparent);opacity:0;cursor:pointer;pointer-events:auto;transition:opacity .16s;outline:none}
+.arks[hidden]{display:none}.arks.on,.arks:hover,.arks:focus-visible{opacity:1;z-index:1}
 .arks>span{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:block;padding:5px 15px 7px;background:#06080eee;border:1px solid #6d7484;box-shadow:0 0 0 2px #06080e;text-align:center;white-space:nowrap;color:#f4efe2}
 .arks b{display:block;font:400 27px/1 var(--gs)}.arks small{display:block;margin-top:3px;font:500 12px/1.2 'Chakra Petch',monospace;color:#aeb6c6}.arks small:empty{display:none}
 .arks.near>span{border-color:var(--gold)}.arks:focus-visible>span{border-color:#fff}
+.arkhg{background:none}.arkhg>span{top:auto;bottom:-10px}.arkhg b{font-size:22px}
 #arkT{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:max(10px,env(safe-area-inset-top,0px));display:flex;gap:6px;align-items:flex-start;pointer-events:auto}
 #arkT button{min-height:32px;padding:0 10px;border:1px solid #333a49;background:#0a0d14e8;color:#c9d0dd;font:600 12px/1 'Chakra Petch',monospace;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 #arkT button:hover,#arkT button:focus-visible{border-color:#8a93a6;outline:none}#arkT button[aria-pressed=true]{background:#e6e1d4;color:#0b0d13;border-color:#e6e1d4}
 .arkp{display:flex;flex-wrap:wrap;gap:6px 14px}.arkp[hidden]{display:none}.arkp>div{display:flex;flex-wrap:wrap;gap:4px}
 body.ark.coarse #touch{display:block!important}body.ark #touch>:not(#sWalk):not(#bJump){display:none!important}body.ark #copy{display:none}
 #arkG{width:80px;height:80px;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 22px);pointer-events:auto;background-image:var(--v2-fire);color:#1c0c02;font:400 27px/1 var(--gs);padding-bottom:4px}#arkG[hidden]{display:none}
+/* at the window: the names and the test bar step back, the panes can be pressed, and a card says who */
+.arkw{position:absolute;padding:0;border:0;background:none;visibility:hidden;cursor:pointer;outline:none}body.arklook .arkw{visibility:visible;pointer-events:auto}
+body.arklook :is(.arks,#arkT,#arkG){visibility:hidden;pointer-events:none}body.arklook.coarse #touch{display:none!important}
+.arkw .port{width:100%;height:100%;aspect-ratio:auto}.arkw:hover{box-shadow:0 0 0 2px #8a95aa,0 0 22px color-mix(in srgb,var(--pc) 45%,transparent)}
+.arkw[aria-pressed=true]{box-shadow:0 0 0 3px #f4e3b4,0 0 26px var(--pc)}.arkw:focus-visible{box-shadow:0 0 0 3px #ffc23f}
+#arkC{position:absolute;right:max(18px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);width:300px;max-height:calc(100% - 36px);overflow:auto;box-sizing:border-box;padding:16px 18px;background:#080a11f2;box-shadow:inset 0 0 0 2px #3a4252,0 0 0 3px #04050a;pointer-events:auto;color:#c3c8d0}#arkC[hidden]{display:none}
+#arkCn{display:block;margin-bottom:12px;font:600 13px/1 var(--rd);color:#98a1b2}#arkCt{min-height:150px}#arkCt>*{display:block}#arkCt .gwp{display:none}
+#arkCt b{font:400 36px/1 var(--gs);color:#f4efe2}#arkCt u{margin-top:6px;text-decoration:none;font:400 24px/1 var(--gs);color:color-mix(in srgb,var(--pc) 70%,#fff)}#arkCt p{margin:10px 0 0;font:400 15px/1.45 var(--rd);text-wrap:pretty}#arkCt small{margin-top:10px;font:400 13px/1.4 var(--rd);color:#98a1b2}
+#arkC button{min-height:44px;margin-top:14px;padding:0 18px;border:0;background:#1b202c;box-shadow:inset 0 0 0 2px #5a6780,inset 0 0 0 4px #07090f;color:#f4efe2;font:600 14px/1 var(--rd);cursor:pointer}#arkC button:is(:hover,:focus-visible){color:#ffd98a;box-shadow:inset 0 0 0 2px #ffd98a,inset 0 0 0 4px #07090f;outline:none}
+@media(orientation:portrait){#arkC{left:10px;right:10px;top:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));transform:none;width:auto;height:244px}#arkCt{min-height:0}#arkCt b{font-size:30px}#arkC button{position:absolute;right:16px;top:12px;margin:0;min-height:38px}}
+@media(max-height:480px) and (orientation:landscape){#arkC{width:236px;padding:12px 14px}#arkCt{min-height:0}#arkCt b{font-size:28px}#arkCt p{font-size:14px;margin-top:6px}}
+/* through the doors: the room they have on a climb, moving, and then what's in it. Only the bottom half scrolls */
+.arkm{z-index:8}#gtPick:not([hidden])~:is(#relM,.arkm){z-index:13}/* opened from the Armoury on a climb, it goes over the top */.arkm .apanel{display:flex;flex-direction:column;box-sizing:border-box;max-width:1080px;height:min(900px,calc(100vh - 60px));height:min(900px,calc(100dvh - 60px));max-height:none;overflow:visible}
+.arkm .apanel>*{flex:none}.arkm .arkb{flex:1 1 0;min-height:0;overflow:hidden auto;scrollbar-gutter:stable;overscroll-behavior:contain;padding-right:4px}
+body .arkm .arkpic{margin:0 auto;width:100%;height:clamp(120px,31vh,300px);box-sizing:border-box;overflow:hidden}body .arkm .arkpic canvas{width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:cover;object-position:50% 40%}
+body .arkm .arkpic .gsay{bottom:14px;left:auto;right:16px;max-width:46%}body .arkm .arkpic.l .gsay{left:16px;right:auto}body .arkm .arkpic .gsay::before{display:none}
+.arkh{margin:0 0 10px;font:400 28px/1 var(--gs);color:#cdc4b2}.arkn{margin:14px 0 4px;font:400 14px/1.4 var(--rd);color:#98a1b2}
+.arkf{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}.arkfr{display:flex;gap:16px;align-items:center;padding:10px 14px;background:#0b0e16;box-shadow:inset 0 0 0 2px #1b202b}.arkfr canvas{flex:none;width:66px;height:180px;image-rendering:pixelated}
+.arkfr b{display:block;font:400 28px/1 var(--gs);color:#f4efe2}.arkfr u{display:block;margin-top:5px;text-decoration:none;font:400 20px/1 var(--gs);color:color-mix(in srgb,var(--pc) 70%,#fff)}.arkfr p{margin:8px 0 0;font:400 14px/1.4 var(--rd);color:#c3c8d0;text-wrap:pretty}
+.gwallb{justify-self:start;min-height:44px;padding:0 16px;border:0;background:#1b202c;box-shadow:inset 0 0 0 2px #5a6780,inset 0 0 0 4px #07090f;color:#f4efe2;font:600 14px/1 var(--rd);cursor:pointer}.gwallb:is(:hover,:focus-visible){color:#ffd98a;box-shadow:inset 0 0 0 2px #ffd98a,inset 0 0 0 4px #07090f;outline:none}
 @media(max-width:700px){#arkT button{min-height:38px}.arks b{font-size:23px}.arkp{gap:6px}}
+/* room to spare across: they're on the left, and the list's beside them */
+@media(min-width:900px),(max-height:480px) and (min-width:600px){.arkm .apanel:has(.arkpic){display:grid;grid-template:"h h" auto "p b" minmax(0,1fr)/minmax(0,41fr) minmax(0,59fr);gap:14px 20px}.arkm .ahead{grid-area:h}body .arkm .arkpic{grid-area:p;height:auto;min-height:0;margin:0}.arkm .apanel:has(.arkpic) .arkb{grid-area:b}body .arkm .arkpic.arkpic .gsay{left:16px;right:auto;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}.arkm .guncard{grid-template-columns:150px minmax(0,1fr);gap:14px;padding:12px 14px}.arkm .guncard .gunpic{width:144px;height:96px}.arkf{grid-template-columns:minmax(0,1fr)}}
+/* five across to four down is the shape that has the Glazier's face in all seven of his pictures */
+@media(min-width:900px) and (min-height:481px){.arkm .apanel:has(.arkpic){height:min(606px,calc(100dvh - 60px));grid-template-columns:minmax(0,57fr) minmax(0,43fr)}body .arkm .arkpic{align-self:start;aspect-ratio:5/4}.arkm .gunpegs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-height:480px){.arkm .apanel{height:calc(100dvh - 36px)}.arkh{font-size:23px;margin-bottom:6px}}

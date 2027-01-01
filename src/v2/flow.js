@@ -155,7 +155,7 @@ const flowBtns=m=>[...m.querySelectorAll('button,a[href],select,input[type=range
 addEventListener('keydown',e=>{const m=flowTop();if(!m||$('#winBig')||m.id==='arsenal'||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement,typing=a&&(/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='range'||a.isContentEditable);if(typing&&e.code!=='Escape')return;
   if(m.querySelector('.kslot.on'))return;// waiting for a key to bind
   const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]}[e.code];
-  if(e.code==='Escape'){const b=m.id==='gtPick'&&FLOW.back?$('#gtBackB'):null;if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}return}
+  if(e.code==='Escape'){const b=m.id==='gtPick'?FLOW.back?$('#gtBackB'):null:m.matches('#relM,.arkm')&&!$('#gtPick').hidden?m.querySelector('.ahead button'):null;/* his wall, over the Armoury */if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}return}
   if(!D)return;if(a&&a.type==='range'&&D[0])return;const L=flowBtns(m);if(!L.length)return;e.preventDefault();e.stopImmediatePropagation();document.body.classList.add('kb');
   if(!L.includes(a)){L[0].focus();return}const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
   for(const b of L){if(b===a)continue;const q=b.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,f=D[0]?(D[0]>0?q.left-r.right+8:r.left-q.right+8):(D[1]>0?q.top-r.bottom+8:r.top-q.bottom+8);if(f<0)continue;

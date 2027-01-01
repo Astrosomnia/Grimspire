@@ -62,4 +62,4 @@ function taleEnd(won){const E=$('#end'),met=glzMet()&&PANEW.on,cut=GT.cut||[],fr
   if(met){const n=GLZ_ART.filter(glzBought).length,h=glzEl('p','ewh'),w=glzEl('div','gwin'),draw=(GT.newPane||[]).filter(k=>!glzBought(k));h.append(glzEl('b','','The Great Window'),glzEl('span','',`${n} of ${GLZ_ART.length}`));
     w.append(...GLZ_ART.map(id=>{const lit=glzBought(id),e=glzEl('span',lit?'lit':glzDrawn(id)?'drawn':'gap');e.style.setProperty('--pc',V2.C[PANES[id].c]);e.append(glzPort(id,lit&&!fresh.includes(id)));if(fresh.includes(id)){const p=glzPort(id,true);p.classList.add('set');step(e,2);e.classList.add('fresh');e.append(p)}return e}));W.append(step(h),w);
     if(draw.length)W.append(step(glzEl('p','ewn',`The Glazier has ${draw.length>1?'drawings':'a drawing'} of ${taleAnd(draw.map(taleThe))} now.`)))}}
-$('#eSee').addEventListener('click',()=>{const id=(GT.cut||[]).map(c=>c.id).pop();if(id)WINSEL=id;relShow('win')});
+$('#eSee').addEventListener('click',()=>{const id=(GT.cut||[]).map(c=>c.id).pop();if(arkShow(id))return;if(id)WINSEL=id;relShow('win')});

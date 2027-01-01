@@ -8,19 +8,25 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ## 2027-01-01 · Claude · The Ark you can walk (test space, branch `claude/ark`)
 
-- Jarred: "I think this should let us build a basic test space", then ChatGPT's layered kit: "Better one attached!" It's that room, walked with the real trooper, legs, jump and controls. `#ark` in the address opens it, and a test build has it on the title. Nobody finds it in the live game. Sim untouched, still GV 257.
-- **What opens.** The range door is Training Grounds, the Gunsmith is the weapon wall, the Great Window and the Reliquary are their own pages, the hatch is the squad picker. Leave any of them and you're standing where you left. The Glazier has nothing behind him yet and says so.
-- **The vats.** Each holds a faction. Whoever you are, your vat is lit and empty. Walk up to another faction you've grown and swap places: the squad at the hatch and the picker follow.
-- **"Your save"** fills the room from your own game: windows bought (lit) or drawn, factions opened, the Glazier and the Gunsmith once you've met them. When the squad, the Reliquary and the votives turn up is Claude's guess (`arkSave`). The other buttons are ChatGPT's three presets and one of everything.
-- **The kit** is `assets/ark`: `ark.json` and its sheets. New art is a new `ark.json`; the code only reads it.
-- **Changed from the kit:**
-  - Its first waking opened the Choir's vat. Now it's the Legion's.
-  - The Gunsmith and the Glazier stood on the top rail. They're 49 lower, on the gallery floor, and the Gunsmith is 26 to the left so his bench isn't over the stairs.
-  - The railings were solid, with wall painted between the bars, and nearly as tall as a trooper. `tools/ark/rails.py` makes a cut-out one at waist height from the same pixels, and the wall behind it. Stand-in.
-  - Fourteen lit panes added up to white on the floor. Now they colour the wet, and each comes and goes with the cloud like the live window.
-  - The squad at the hatch is drawn by the game.
-- **Ask (ChatGPT), once Jarred's happy with the room:** cut-out railings about 28 high with the gallery wall whole behind them; about five frames each for the Gunsmith, the Glazier and the archivist.
+- ChatGPT's layered kit, walked with the real trooper, legs, jump and controls. `#ark` in the address opens it, and a test build has it on the title. Nobody finds it in the live game. Sim untouched.
+- **Second pass, on Jarred's notes:**
+  - **A bigger trooper**, about 82 of the picture's pixels tall, so the longest walk is 10.8 seconds.
+  - **The Gunsmith and the Glazier are through doors**, in the moving rooms they already have on a climb. Nobody stands about in the room itself.
+  - **The Gunsmith has the weapon wall.** It's out of the Reliquary, which is Relics and Enemies on the Ark. In his Armoury on a climb there's a "His wall" button. Until the Ark is everybody's, the live Reliquary keeps its four tabs.
+  - **The Great Window isn't a screen any more.** Press it and the room comes closer, each light can be pressed, and a card says who it is. Buying one on a climb ends there.
+  - **No grey windows.** One you've seen but not bought hangs over the Glazier as an empty iron frame with a few bits of its glass in (`frames` in `ark.json`).
+  - **The vats** have a dark shape bobbing in the murk, drawn in code.
+  - **Sea, rain and candles all move**, drawn in code. The painted rain is taken out of the views so the two never double up.
+  - **Lived-in corners** cut from ChatGPT's fully open painting, with the people painted out. Stand-ins.
+  - The glow on whatever you're beside is stronger.
+- **Fixed, and in the live game too:** the Reliquary's Weapons tab ran off the bottom and wouldn't scroll (`window.css`, `smith.css`).
+- **The vats.** Whoever you are, your vat is lit and empty. Walk up to another faction you've grown and swap places: the squad at the hatch and the picker follow.
+- **"Your save"** fills the room from your own game. When the squad, the Reliquary and the stores turn up is Claude's guess (`arkSave`).
+- **The art** is `assets/ark`, built by `tools/ark/dress.py` from the kit and the two paintings. New art means running it again; the game only reads `ark.json`.
+- **Ask (ChatGPT), once Jarred says so:** both outside views with no rain in them (window 716 × 707, hatch 180 × 276, and no railing or sea in the hatch one); more lived-in corners as cut-out PNGs, at the scale where a trooper is 82 tall, with no people and no flames on the candles.
 - **Code:** `src/v2/ark.js`, `ark.css`. Four one-line hooks: `update`, `render`, `newGame`, `quitToTitle`. **Test:** `tools/test/ark.py` (new). **Not checked:** on a real phone.
+
+---
 
 ## 2027-01-01 · Claude · LIVE: an Oath is only a rule (GV 258)
 
