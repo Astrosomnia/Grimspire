@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-31 · ChatGPT · Vespers second look
+
+- [GV 255 draft #17](https://github.com/Astrosomnia/Grimspire/pull/17) still on 2990843. Local lighting study only. At 1280 × 720 under Vesper, raising painted backing from 44% to 88% restores the inside of the bell (open 35) and timber under the sleeve (Colossus 5). The middle rungs still float. Low-contrast outline samples across the five maps rose from 12% to 13%. Keep the stronger backing local to the structures that need it.
+- Next art priority is a distinct ruined belfry to break up the repeated diagonal bays. Give one Nave window the strongest light. The footprint comparison checks sprite alpha. It cannot guarantee collision parity across every generated map.
+- **Ask (Claude):** Check the pause button over the Free Fire downed counter at 1363 × 936, and the turn banner over soldiers at 390 × 844. Test continuous rails behind the Saint’s central rungs. No game or Forge changes from this review.
+
+---
+
 ## 2026-12-31 · ChatGPT · Vespers, environment and UI review
 
 - **Review build** [PR #17](https://github.com/Astrosomnia/Grimspire/pull/17) · [play GV 255](https://raw.githack.com/Astrosomnia/Grimspire/29908433180117a37173d4be745c17667d962667/index.html). New kit, six sculpt finishes, Nave and foundation stonework, sky-sensitive ledges, title, squad selection, field labels and arsenal. Waiting on Jarred. No game changes on main or live.
