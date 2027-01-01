@@ -1261,7 +1261,7 @@ body #gtPickL .rdoor{display:flex;flex-direction:column;align-items:center;gap:1
 @media (max-height:480px){.rpic canvas{max-height:50vh}}
 /* the Vat: how much you've got, first and big (30 Dec, Jarred: "I entered but couldn't afford anything") */
 .gbar.vbar.vbar{display:flex;flex-direction:row;justify-content:flex-start;margin-bottom:8px}.vbar .purse{gap:9px}.vbar .purse i{width:26px;height:34px}.vbar .purse b{font:400 44px/.8 var(--gs)}.vbar .rhint{margin:0;font-size:15px;color:#c3cad6}
-/* the Armoury (30 Dec): a picture of the gun, what it does, and the price */
+/* what the Gunsmith sells (30 Dec): a picture of the gun, what it does, and the price */
 .rcards.garms{grid-template-columns:repeat(2,minmax(0,1fr))}.garms .rcard{gap:12px}.garms .wgun{flex:none;width:72px;align-self:center}.garms .wgun .ico,.garms .wgun img{display:block;width:72px;height:48px;image-rendering:pixelated;object-fit:contain}
 body #gtPickL .garms .rcard>span:last-child{flex:1}.garms.small .wgun,.garms.small .wgun .ico,.garms.small .wgun img{width:48px;height:32px}body #gtPickL .garms.small .rcard{min-height:0}.garms.small .rcard b{font-size:20px}
 .garms .wr>span>b:first-child{color:#ff8a7a}.garms .rcard.gone{opacity:.45}.garms .rcard.gone u{font-size:18px}
@@ -1302,6 +1302,26 @@ body #gtPickL .rcard.picked{pointer-events:none;border-image-source:var(--v2-chi
 /* on a phone what they say hangs off the bottom of the picture instead of covering their hands */
 @media (max-width:599px){.rpic:not(:has(.nar)){margin-bottom:30px}body #gtPick .rpic .gsay:not(.nar){bottom:-24px;max-width:62%}}
 /* END V2CSS:rooms */
+/* BEGIN V2CSS:smith */
+/* the Gunsmith's wall: the Reliquary's Weapons tab (smith.js). Tarred boards, a gun on each pair of pegs, and a card for the one you've taken down */
+#gunL{display:grid;gap:18px}#gunL[hidden]{display:none}
+.gunwall h3{margin:0 0 8px;font:400 26px/1 var(--gs);color:#cdc4b2}.gunwall.wrath h3{color:#ff8a7a}
+.gunpegs{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:4px;padding:10px;background:repeating-linear-gradient(90deg,#05070c 0 2px,#141922 2px 24px,#10141c 24px 46px);box-shadow:inset 0 0 0 2px #3a4252,inset 0 0 0 4px #07090f,inset 0 18px 26px -10px #04050a}
+#gunL .gunpeg{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;min-height:104px;padding:8px 4px 6px;background:none;border:0;box-shadow:none;color:#c3c8d0;cursor:pointer;min-width:0}
+#gunL .gunpeg>span:not(.pegs){font:600 13px/1.15 var(--rd);text-align:center;text-shadow:0 0 4px #04050a,1px 1px 0 #04050a}
+#gunL .gunpeg:is(:hover,:focus-visible):not(:disabled){color:#ffd98a;outline:none}#gunL .gunpeg:focus-visible{box-shadow:inset 0 0 0 2px #ffd98a}
+#gunL .gunpeg[aria-pressed="true"]{color:#f4efe2;box-shadow:inset 0 0 0 2px #8a95aa}#gunL .gunpeg[aria-pressed="true"] .gunpic{filter:brightness(1.25) drop-shadow(0 4px 0 #04050a)}
+#gunL .gunpeg>i{position:absolute;top:6px;right:8px;font:600 13px/1 var(--rd);font-style:normal;color:#e2b04a}
+.gunpic{display:block;width:96px;height:64px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #04050a)}
+/* nothing on them yet: two pegs, and a tag with no name */
+#gunL .gunpeg.shut{cursor:default}.pegs{position:relative;display:block;width:96px;height:64px;background:linear-gradient(#5f6b82,#5f6b82) 24px 42px/6px 10px no-repeat,linear-gradient(#8a96ae,#8a96ae) 22px 50px/10px 4px no-repeat,linear-gradient(#5f6b82,#5f6b82) 66px 42px/6px 10px no-repeat,linear-gradient(#8a96ae,#8a96ae) 64px 50px/10px 4px no-repeat}
+.guncard{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;align-items:center;padding:14px 18px;min-height:176px;background:#0b0e16;box-shadow:inset 0 0 0 2px #5a6780,inset 0 0 0 4px #07090f}
+.guncard .gunpic{width:192px;height:128px;justify-self:center}
+.guncard b{display:block;font:400 32px/1 var(--gs);color:#f4efe2;margin-bottom:6px}.guncard p{margin:0;font:400 15px/1.4 var(--rd);color:#c3c8d0;text-wrap:pretty}
+.guncard dl{display:flex;flex-wrap:wrap;gap:8px 26px;margin:12px 0 0;padding-top:10px;border-top:2px solid #1b202b}.guncard dt{font:400 13px/1.2 var(--rd);color:#98a1b2}.guncard dd{margin:2px 0 0;font:600 15px/1.2 var(--rd);color:#f4efe2}
+#gunL .guncard button{margin-top:12px;padding:9px 14px;min-height:44px;width:auto;font:600 14px/1 var(--rd);color:#f4efe2;background:#1b202c;border:0;box-shadow:inset 0 0 0 2px #5a6780,inset 0 0 0 4px #07090f;cursor:pointer}#gunL .guncard button:is(:hover,:focus-visible){color:#ffd98a;box-shadow:inset 0 0 0 2px #ffd98a,inset 0 0 0 4px #07090f;outline:none}
+@media (max-width:640px){.reltabs{gap:4px}.reltabs button{font-size:21px}.gunpegs{grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 6px}.guncard{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 14px}.guncard .gunpic{width:144px;height:96px}#gunL .gunpeg>span:not(.pegs){font-size:12px}#gunL .guncard button{width:100%}.guncard dl{gap:8px 20px}}
+/* END V2CSS:smith */
 /* BEGIN V2CSS:tale */
 /* the tale: a few lines over the clouds and the rain (tale.js) */
 #tale{z-index:9;background:#04050a;padding:24px;overflow:hidden auto;cursor:pointer;transition:opacity .55s}#tale[hidden]{display:none}
@@ -1611,7 +1631,7 @@ body #gtPick.wayP #gtPickL>button.go{display:block;width:100%;margin:-2px 0 0;fo
           <label>Floor <select id="gtDevFloor"><option value="1">1 · Purge</option><option value="2">2 · Hunt</option><option value="3">3 · Tide</option><option value="4">4 · Purge</option><option value="5">5 · The Bellwarden</option></select></label>
           <label>Oath <select id="gtDevOath"><option value="">None</option><option value="blade">Blade</option><option value="abyss">Abyss</option><option value="marksman">Marksman</option><option value="pyre">Pyre</option><option value="breach">Bore</option><option value="judgement">Judgement</option><option value="rabble">Rabble</option><option value="ruin">Ruin</option><option value="sanctity">Sanctity</option></select></label>
           <label>Fight <select id="gtDevFight"><option value="">The floor's own</option><option value="escape">Deluge (flooding tower)</option><option value="siege">Vigil (dig in and hold)</option></select></label>
-          <label>Go straight to <select id="gtDevRoom"><option value="">The fight</option><optgroup label="The Glazier"><option value="glz:waits">Waiting for you</option><option value="glz:home">Setting a window</option><option value="glz:ruby">Red glass</option><option value="glz:diver">Carving the Diver</option><option value="glz:hand">Mending his hand</option><option value="glz:sketch">Drawing</option><option value="glz:sparrow">The sparrow</option><option value="glz:nap">Asleep</option><option value="glz:city">At the porthole</option><option value="glz:out">Out</option></optgroup><option value="collect">The Collection</option><option value="arms">Armoury</option><option value="bell">Bell Rope</option><option value="odd:priest:0">The Priest 1: he only talks</option><option value="odd:priest:1">The Priest 2: kneel, candle, plate</option><option value="odd:priest:2">The Priest 3: the seat</option><option value="odd:priest:3">The Priest 4: the pews</option><option value="odd:priest:4">The Priest 5: the service</option><option value="odd:priest:5">The Priest 6: after it</option><option value="odd:mask:0">The Maskmaker 1: hold still</option><option value="odd:mask:1">The Maskmaker 2: yours is ready</option><option value="odd:mask:2">The Maskmaker 3: his own face</option><option value="odd:mask:3">The Maskmaker 4: he can’t find it</option><option value="odd:mask:4">The Maskmaker 5: you’ve changed</option><option value="odd:wax:0">The Votive: no Flamer</option><option value="odd:wax:1">The Votive: with a Flamer</option><option value="odd:wax:2">The Votive: you left him last time</option><option value="odd:wax:3">The Votive: after</option><option value="odd:lend:0">The Borrower 1: a bit of glass</option><option value="odd:lend:1">The Borrower 2: whose was it</option><option value="odd:lend:2">The Borrower 3: a hand</option><option value="odd:lend:3">The Borrower 4: somebody’s gun</option><option value="odd:lend:4">The Borrower 5: anything you’re not using</option><option value="altar">Blood Altar</option><option value="vat">Clone Vat</option><option value="confess">Confessional</option></select></label>
+          <label>Go straight to <select id="gtDevRoom"><option value="">The fight</option><optgroup label="The Glazier"><option value="glz:waits">Waiting for you</option><option value="glz:home">Setting a window</option><option value="glz:ruby">Red glass</option><option value="glz:diver">Carving the Diver</option><option value="glz:hand">Mending his hand</option><option value="glz:sketch">Drawing</option><option value="glz:sparrow">The sparrow</option><option value="glz:nap">Asleep</option><option value="glz:city">At the porthole</option><option value="glz:out">Out</option></optgroup><option value="collect">The Collection</option><option value="arms">The Gunsmith</option><option value="bell">Bell Rope</option><option value="odd:priest:0">The Priest 1: he only talks</option><option value="odd:priest:1">The Priest 2: kneel, candle, plate</option><option value="odd:priest:2">The Priest 3: the seat</option><option value="odd:priest:3">The Priest 4: the pews</option><option value="odd:priest:4">The Priest 5: the service</option><option value="odd:priest:5">The Priest 6: after it</option><option value="odd:mask:0">The Maskmaker 1: hold still</option><option value="odd:mask:1">The Maskmaker 2: yours is ready</option><option value="odd:mask:2">The Maskmaker 3: his own face</option><option value="odd:mask:3">The Maskmaker 4: he can’t find it</option><option value="odd:mask:4">The Maskmaker 5: you’ve changed</option><option value="odd:wax:0">The Votive: no Flamer</option><option value="odd:wax:1">The Votive: with a Flamer</option><option value="odd:wax:2">The Votive: you left him last time</option><option value="odd:wax:3">The Votive: after</option><option value="odd:lend:0">The Borrower 1: a bit of glass</option><option value="odd:lend:1">The Borrower 2: whose was it</option><option value="odd:lend:2">The Borrower 3: a hand</option><option value="odd:lend:3">The Borrower 4: somebody’s gun</option><option value="odd:lend:4">The Borrower 5: anything you’re not using</option><option value="altar">Blood Altar</option><option value="vat">Clone Vat</option><option value="confess">Confessional</option></select></label>
           <label>Template <select id="gtDevTpl"><option value="">Random</option><option value="bridge">The Bridge</option><option value="climb">The Climb</option><option value="room">The Keep</option><option value="nave">The Nave</option><option value="colossus">The Colossus</option><option value="open">Open (normal map)</option></select></label>
           <label><input type="checkbox" id="gtDevGroup" checked> Group the Risen (2–3 together, near something to exploit)</label>
           <label><input type="checkbox" id="gtDevFac"> Unlock every squad on this device</label>
@@ -1789,9 +1809,10 @@ body.prep :is(#touch,#desk,#uiContext,.ui-wind-slot,.ui-clock-frame,#timer){visi
 <div class="modal" id="relM" hidden>
   <div class="apanel" role="dialog" aria-labelledby="relH">
     <div class="ahead"><h2 id="relH">Reliquary</h2><span id="relN"></span><button id="relClose" type="button">Close</button></div>
-    <div class="reltabs" role="tablist"><button type="button" role="tab" id="relT2" aria-controls="winL">Window</button><button type="button" role="tab" id="relT0" aria-controls="relL">Relics</button><button type="button" role="tab" id="relT1" aria-controls="foeL">Enemies</button></div>
+    <div class="reltabs" role="tablist"><button type="button" role="tab" id="relT2" aria-controls="winL">Window</button><button type="button" role="tab" id="relT0" aria-controls="relL">Relics</button><button type="button" role="tab" id="relT3" aria-controls="gunL">Weapons</button><button type="button" role="tab" id="relT1" aria-controls="foeL">Enemies</button></div>
     <div id="winL" role="tabpanel" aria-labelledby="relT2"></div>
     <div id="relL" role="tabpanel" aria-labelledby="relT0"></div>
+    <div id="gunL" role="tabpanel" aria-labelledby="relT3" hidden></div>
     <div id="foeL" role="tabpanel" aria-labelledby="relT1" hidden></div>
   </div>
 </div>
@@ -2031,7 +2052,7 @@ const curW=()=>WP[S.weapon[S.team]];
 const ammoOf=(team,w)=>{if(cuLocked(team,w)||pnLocked(team,w)||gtGunLock(team,w)||w.cat!=='Tools'&&team===S.team&&hgOn())return 0;if(w.id==='miracle')return roseFull(team)?1:0;if(S.esc&&!ESC_KIT.has(w.id))return 0;const k=S.cfg&&S.cfg.gaunt&&gtKit(team);if(k)return k.includes(w.id)?Infinity:0;return w.ammo<0?Infinity:(S.ammo[team][w.id]||0)};
 const hasAmmo=w=>ammoOf(S.team,w)>0||(w.kind==='votive'&&!!votiveOf(S.team));
 const votiveOf=team=>votives.find(v=>v.team===team);
-const useAmmo=w=>{if(w.ammo>=0){S.ammo[S.team][w.id]--;if(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me)gtHad(w.id)}};
+const useAmmo=w=>{if(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me)gunFire(w);if(w.ammo>=0){S.ammo[S.team][w.id]--;if(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me)gtHad(w.id)}};
 
 /* ================= terrain generation ================= */
 function poly(g,pts){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();g.fill()}
@@ -4814,7 +4835,7 @@ function statHurt(t,d){const st=S.stats;if(!st||d<=0)return;st.taken[t.team]+=d;
   // (14 Nov, Jarred) own fire: any damage your own squad (or an ally) takes on your turn, the trooper who fired included
   else if(a&&!foe(a.team,t.team)){if(!Array.isArray(st.ff))st.ff=[0,0,0,0];st.ff[a.team]+=d}}
 function statKill(t,abyssal){const st=S.stats;if(!st||t.kc)return;const w=slowKill(t),on=S.active;t.kc=1;t.kLate=w?1:0;if(w){S.active=w;LATE=w}/* as if it were their turn, for as long as it takes to pay them */
-  try{roseKill(t,abyssal);if(abyssal){st.abyss++;if(st.drown)st.drown[t.team]++}const a=S.active;if(a&&a!==t&&foe(a.team,t.team)&&(w||roseMine(t,a.team)))st.kills[a.team]++}finally{if(w){S.active=on;LATE=null}}}
+  try{roseKill(t,abyssal);if(abyssal){st.abyss++;if(st.drown)st.drown[t.team]++}const a=S.active;if(a&&a!==t&&foe(a.team,t.team)&&(w||roseMine(t,a.team))){st.kills[a.team]++;gunKill(t)}}finally{if(w){S.active=on;LATE=null}}}
 // Longest fling: from the moment a knocked trooper leaves the ground to where it lands or hits the water
 function statFlings(){const st=S.stats;if(!st)return;for(let i=0;i<troopers.length;i++){const t=troopers[i];
   if(t.alive&&t.knocked&&t.air&&!t.wet){if(!t._fl)t._fl=[t.x,t.y,S.active?troopers.indexOf(S.active):-1];continue}
@@ -6695,7 +6716,7 @@ function trainStart(kind){S.train=kind;S.trainT0=time;S.tk=0;S.effN=0;S.td=0;S.c
   const me=trainMe();NS.trainSpawn=[me.x,me.y];for(const w of ARS)if(w.ammo>=0&&!w.off)S.ammo[me.team][w.id]=99;
   const ft=S.cfg.trainFoe,roll=TEAM[ft].names.slice();
   for(let i=0;i<TRAIN.foes;i++){const p=trainSpot(troopers);if(!p)break;troopers.push({team:ft,name:effigyName(),x:p[0],y:p[1],vx:0,vy:0,hp:100,alive:true,face:p[0]<me.x?1:-1,aim:-.3,air:false,anim:0,moving:false,lastPow:{},risen:true,rcd:rnd(2,4)})}
-  trainEdges();updWeapUI()}
+  trainEdges();updWeapUI();gunTry()}
 // every stone edge, for the load-in: points 3 px apart, each with the distance from you (it builds outward from you)
 let TRE=null;
 function trainEdges(){const me=trainMe(),xs=[],ys=[],ds=[],st=3;for(let y=0;y<Math.min(H,sump+6);y+=st)for(let x=0;x<W;x+=st){if(!isSolid(x,y))continue;
@@ -7816,8 +7837,8 @@ function gtOver(w){statTurnEnd();cuClear();S.phase='over';const st=S.stats||{};G
   gtLift(()=>forge(ab,'Oath of the Abyss',`${GT.abyssN} lost to the water. A Forge pick for it`,()=>forge(gtOath('judgement')?GT.judgeN||0:0,'Judgement','You carried it out. A Forge pick for it',()=>(done.type==='collect'?(_,f)=>clEnd(f):gtReward)(done.reward,()=>{const k=two==='relic'&&!relAny()?'mod':two;k?gtReward(k,on,0,'Oath of Ruin · your second reward'):on()},extra,note))))}
 const gtAdd=(id,n)=>{GT.inv[id]=(GT.inv[id]||0)+n;gtHad(id)};
 /* (30 Dec, Jarred: "if you pick up a weapon, use it, and have no ammo, it just greys out instead of disappearing, so you get the idea that you can buy more ammo for it") every gun you've
-   carried this climb: the arsenal keeps it, grey, the Armoury sells more for it, and crates are likelier to have some */
-function gtHad(id){const w=WP[id];if(GT&&w&&w.ammo>=0&&w.cat!=='Tools'&&id!=='miracle')(GT.had||(GT.had={}))[id]=1}
+   carried this climb: the arsenal keeps it, grey, the Gunsmith sells more for it, and crates are likelier to have some */
+function gtHad(id){const w=WP[id];if(GT&&w&&w.ammo>=0&&w.cat!=='Tools'&&id!=='miracle'){(GT.had||(GT.had={}))[id]=1;gunFind(id)}}
 const gtDry=id=>!!(GT&&GT.had&&GT.had[id]&&!(S.ammo[GT.me][id]>0));
 
 /* ---- (20 Dec, Jarred + ChatGPT, see docs/ASCENT.md) mods, properties, events, doctrines ----
@@ -11838,8 +11859,8 @@ function runPanes(team,n,x,y){if(!relOn()||team!==GT.me||S.esc||n<=0||!GT.fl||RU
 /* Shard of the Rose: the turn carries on after a Miracle */
 function runAgain(t){const F=S.feat;if(!relHas('shard')||!F||!F.mir||F.again||!t||!t.alive||t.wet||t.team!==GT.me||!troopers.some(o=>o.alive&&o.team===GT.foe))return false;F.again=1;S.phase='aim';S.fired=false;S.locked=false;S.second=false;S.mobile=false;S.shots=gtShots(curW());S.timer=Math.max(S.timer,15);S.armed=true;S.camSnap=true;S.camFree=false;updWeapUI();return true}
 // the Tally Stick: what your squad has done to them. The glass comes as you earn it, the count is written down once a turn
-function runHurt(t,d){if(!relOn()||t.team!==GT.foe)return;GT.dmgN=(GT.dmgN||0)+d;const F=roseTally();if(!relHas('tally')||F.mir||pnMute(GT.me))return;GT.notch=(GT.notch||0)+d;const n=Math.floor(GT.notch/RELW.tally);if(n<1)return;GT.notch-=n*RELW.tally;roseLight(GT.me,n,8,t.x,t.y-14,roseSay(RELICS.tally.n,n,8,GT.me))}
-function runCount(){if(relOn()&&GT.dmgN>0){const n=GT.dmgN;GT.dmgN=0;deed('dmg',n)}}
+function runHurt(t,d){if(!relOn()||t.team!==GT.foe)return;gunHurt(t,d);GT.dmgN=(GT.dmgN||0)+d;const F=roseTally();if(!relHas('tally')||F.mir||pnMute(GT.me))return;GT.notch=(GT.notch||0)+d;const n=Math.floor(GT.notch/RELW.tally);if(n<1)return;GT.notch-=n*RELW.tally;roseLight(GT.me,n,8,t.x,t.y-14,roseSay(RELICS.tally.n,n,8,GT.me))}
+function runCount(){gunCount();if(relOn()&&GT.dmgN>0){const n=GT.dmgN;GT.dmgN=0;deed('dmg',n)}}
 function runOver(won){if(!relOn())return;runCount();if(won&&GT.myTurns<=4&&gtL().type!=='boss'&&gtL().type!=='escape')deed('quick');if(troopers.filter(t=>t.team===GT.me&&t.alive).length===1&&won)deed('lone');if(won&&PANEW.on&&GT.floor>=RELW.bareAt&&GT.fl&&GT.fl.bare)deed('bare')}
 
 /* ---- the ten, drawn on a 20 x 20 grid ---- */
@@ -11870,13 +11891,13 @@ paneless:R=>{for(let y=0;y<18;y++){const h=y<6?Math.round(Math.sqrt(49-(6.5-y)**
 function relIcon(id,k=2,dark){const key='rel'+id+(dark?'d':'');let c=V2.img[key];if(!c){c=V2.img[key]=RELFN[id]?v2art(20,20,RELFN[id]):v2px(RELPX[id],RELPAL);if(dark){const g=c.getContext('2d');g.globalCompositeOperation='source-in';g.fillStyle='#2f3a50';g.fillRect(0,0,c.width,c.height)}}
   const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);o.className='relico';o.style.width=c.width*k+'px';o.style.height=c.height*k+'px';return o}
 /* the Reliquary: every relic, and the deed that earns the ones you don't have */
-function relShow(tab='win'){const foes=tab==='foes',win=tab==='win'&&PANEW.on;$('#relT2').hidden=!PANEW.on;$('#relT2').setAttribute('aria-selected',String(win));$('#winL').hidden=!win;$('#relM').hidden=false;$('#relT0').setAttribute('aria-selected',String(!foes&&!win));$('#relT1').setAttribute('aria-selected',String(foes));$('#relL').hidden=foes||win;$('#foeL').hidden=!foes;
-  {const o=foeRec(),b=$('#relT1');b.textContent='Enemies';if(!foes&&FOES.some(F=>o.foes[F.id]&&!o.foes[F.id].seen))b.append(document.createElement('i'))}for(const q of['#winL','#relL','#foeL'])$(q).scrollTop=0;if(win)winShow();else if(foes)foeShow();else relList();if(!coarse)$(win?'#relT2':foes?'#relT1':'#relT0').focus({preventScroll:true})}
+function relShow(tab='win'){const foes=tab==='foes',guns=tab==='guns',win=tab==='win'&&PANEW.on;$('#relT3').setAttribute('aria-selected',String(guns));$('#gunL').hidden=!guns;$('#relT2').hidden=!PANEW.on;$('#relT2').setAttribute('aria-selected',String(win));$('#winL').hidden=!win;$('#relM').hidden=false;$('#relT0').setAttribute('aria-selected',String(!foes&&!win&&!guns));$('#relT1').setAttribute('aria-selected',String(foes));$('#relL').hidden=foes||win||guns;$('#foeL').hidden=!foes;
+  {const o=foeRec(),b=$('#relT1');b.textContent='Enemies';if(!foes&&FOES.some(F=>o.foes[F.id]&&!o.foes[F.id].seen))b.append(document.createElement('i'));const g=$('#relT3');g.textContent='Weapons';if(!guns&&gunNews())g.append(document.createElement('i'))}for(const q of['#winL','#relL','#foeL','#gunL'])$(q).scrollTop=0;if(win)winShow();else if(foes)foeShow();else if(guns)gunShow();else relList();if(!coarse)$(win?'#relT2':foes?'#relT1':guns?'#relT3':'#relT0').focus({preventScroll:true})}
 function relList(){const L=$('#relL');L.replaceChildren(...Object.keys(RELICS).map(id=>{const R=RELICS[id],open=relOpen(id),d=document.createElement('div');d.className='niche'+(open?'':' shut');d.append(relIcon(id,3,!open));const t=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');b.textContent=R.n;p.textContent=open?R.s:R.deed;t.append(b,p);if(!open&&R.all){const q=document.createElement('small'),n=((relRec().tot||{})[R.k]|0);q.className='reln';q.textContent=n.toLocaleString('en')+' of '+R.at.toLocaleString('en');t.append(q)}d.append(t);return d}));
   const n=Object.keys(RELICS).filter(relOpen).length;$('#relN').textContent=`${n} of ${Object.keys(RELICS).length}`}
 const relOut=()=>{$('#relM').hidden=true;$('#pause').hidden=!S.paused;if(S.paused)$('#pResume').focus()};
 $('#relClose').addEventListener('click',relOut);$('#relM').addEventListener('click',e=>{if(e.target===$('#relM'))relOut()});
-$('#relT0').addEventListener('click',()=>relShow('rel'));$('#relT2').addEventListener('click',()=>relShow('win'));$('#relT1').addEventListener('click',()=>relShow('foes'));
+$('#relT0').addEventListener('click',()=>relShow('rel'));$('#relT2').addEventListener('click',()=>relShow('win'));$('#relT1').addEventListener('click',()=>relShow('foes'));$('#relT3').addEventListener('click',()=>relShow('guns'));
 /* its plate on the title: a little gabled shrine with a light in it, and how much of it you've filled */
 {const b=document.getElementById('goRelics');if(b){b.hidden=false;b.addEventListener('click',()=>relShow());
   v2Var('relq',v2px(['.....gg.....','....gggg....','.....gg.....','....aaaa....','...abbbba...','..abbbbbba..','.abbbccbbba.','aaaaaaaaaaaa','.ab.wyyw.ba.','.ab.yyyy.ba.','.ab.yYYy.ba.','.ab.yYYy.ba.','.aaaaaaaaaa.','aabbbbbbbbaa'],{a:'#c8973d',b:'#7a5320',c:'#e23a5a',g:'#ffd98a',w:'#fff3cf',y:'#ffb84a',Y:'#fff0c0'}));}}
@@ -15849,30 +15870,7 @@ const RA_ROOM={
     raTrooper(R,cx-30,RAH-4,2);
     const c=red?[1,.22,.16]:[.72,.82,1];R.S=[{x:cx-96,y:66,z:20,r:104,c,i:1.25,air:.07},{x:cx+96,y:66,z:20,r:104,c,i:1.25,air:.07},{x:cx,y:RAF+6,z:30,r:120,c:[1,.84,.6],i:1.05,air:.03},{x:cx,y:-40,z:70,r:200,c:[.8,.88,1],i:.95,sq:.8},{x:cx+14,y:62,z:16,r:44,c:[1,.2,.14],i:red?1.5:0,air:red?.12:0}];
     R.fl=t=>{const f=1+.07*Math.sin(t*8.3)+.06*Math.sin(t*12.9+2);return[.95+.05*Math.sin(t*.8),.95+.05*Math.sin(t*.8+1),f,1,.85+.2*Math.sin(t*2.6)]};
-    R.live=(g,t)=>{for(let i=0;i<10;i++){const q=(t*(.03+v2h(i,3)*.03)+v2h(i,1))%1,s=i%2?1:-1;g.fillStyle=red?'rgba(255,120,100,.5)':'rgba(220,230,255,.45)';g.fillRect(cx+s*(60+v2h(i,2)*50)-s*q*30|0,50+q*70|0,1,1)}};return R},
-  arms(st){const R=raNew(RAW,RAH),cx=RAW/2,G='#8fd2ff';raChamber(R,{s:9,wet:.8,bays:[],pier:142});
-    // the wall they hang on: tarred boards in an iron frame
-    const X=cx-116,W=162,Y=36,H=62;R.box(X-5,Y-5,W+10,H+10,.6,{b:3});R.n++;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=Math.floor(x/11),v=x%11;R.put(X+x,Y+y,v===0?.05:(.24+.1*v2h(p,3))*(.85+.3*v2h(X+x,(Y+y)>>3,6)),v===1?-.5:v===10?.5:0,0)}for(const a of[X-3,X+W+1])for(const b of[Y-3,Y+H/2,Y+H+1])R.ball(a+.5,b+.5,1.6,1.6,.95);
-    // three guns on their pegs, with a tag on each. A pair of pegs and a paler patch where one's been taken
-    (st.wall||[]).forEach((o,i)=>{const x=X+3+i*54,y=Y+13;for(const d of[10,36]){R.box(x+d,y+19,3,5,.75,{b:1});R.box(x+d-1,y+23,5,2,.85,{b:0})}if(o.sold){R.n++;for(let b=4;b<22;b++)for(let a=2;a<46;a++)if(v2h(a,b,i)>.25)R.put(x+a,y+b,.5+.1*v2h(a>>2,b>>1,2))}else raHang(R,o.id,x,y-4)
-      R.n++;for(let q=0;q<7;q++)R.put(x+40,y+22+q,.4);R.box(x+36,y+29,9,6,o.sold?.3:.95,{b:1});if(!o.sold){R.put(x+38,y+31,.1);R.put(x+40,y+31,.1);R.put(x+39,y+33,.1);R.put(x+41,y+33,.1)}});
-    // the cage: what's in it lights itself
-    const gx=cx+60,gw=62,gy=34,gh=72;R.box(gx-5,gy-6,gw+10,gh+12,.62,{b:3});R.n++;for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)R.put(gx+x,gy+y,.16+.06*v2h(x>>2,y>>2,4));const cg=st.cage||{};R.box(gx+4,gy+50,gw-8,5,.6,{b:1});if(!cg.sold&&cg.id)raHang(R,cg.id,gx+7,gy+18);
-    R.n++;for(let x=3;x<gw;x+=9)if(!(cg.sold&&x>18&&x<44))for(let y=0;y<gh;y++){R.put(gx+x,gy+y,.8,-.7,0);R.put(gx+x+1,gy+y,.55,.7,0)}for(const y of[12,gh-14])R.box(gx,gy+y,gw,3,.7,{b:1});if(!cg.sold){R.box(gx+gw/2-6,gy+30,12,14,.85,{b:2});R.n++;R.glow(gx+gw/2-1,gy+35,2,4,'#ff5a4a')}
-    // the bench: a slab of a thing, with a vice, a shell being filled, and what's under it
-    const bx=cx-124,bw=178,by=112;R.box(bx+6,by+7,bw-12,RAF-by+4,.2,{b:0});for(const x of[bx+3,bx+bw/2-5,bx+bw-13])R.box(x,by+7,10,RAF-by+5,.5,{b:2});R.box(bx-3,by,bw+6,8,.66,{b:2});R.dark(bx,by+7,bw,3,.5);
-    for(const[a,b,w,h]of[[18,17,30,13],[22,8,24,9],[52,18,26,12],[102,16,28,14],[134,18,24,12],[106,8,20,8]]){R.box(bx+a,by+b+1,w,h,.5,{b:2});R.box(bx+a+w/2-3,by+b+4,6,3,.85,{b:0})}
-    R.box(bx+22,by-9,14,9,.62,{b:2});R.box(bx+18,by-14,22,6,.75,{b:2});R.box(bx+27,by-19,3,5,.8,{b:0});R.box(bx+16,by-11,4,2,.9,{b:0});
-    for(const[a,h]of[[62,17],[70,17],[78,17],[88,13],[95,13]]){R.cyl(bx+a,by-h+5,6,h-5,.7,{});R.ball(bx+a+3,by-h+5,3,5,.85,{top:1});R.box(bx+a-.5|0,by-4,7,2,.95,{b:0})}
-    R.box(bx+116,by-3,44,3,.8,{b:1});R.box(bx+122,by-6,8,3,.9,{b:1});R.poly([[bx+140,by-4],[bx+158,by-8],[bx+159,by-6],[bx+141,by-2]],.9,0,-.5);
-    // a suit nobody came back for
-    const sx=cx-150;R.box(sx-1,84,3,RAF-80,.45,{b:1});R.box(sx-10,RAF+1,21,4,.5,{b:1});R.ball(sx,74,7,8,.5);R.n++;for(let i=-4;i<=4;i++){R.put(sx+i,74,.04);R.put(sx+i,75,.04)}R.poly([[sx-13,85],[sx+13,85],[sx+10,108],[sx-10,108]],.5,0,0,{rnd:.8});R.ball(sx-13,88,6,5,.62);R.ball(sx+13,88,6,5,.62);R.poly([[sx-9,109],[sx+9,109],[sx+12,124],[sx-12,124]],.42,0,.1,{rnd:.6});
-    // shells racked on the floor by the cage, and the lamp over the lot
-    for(let i=0;i<4;i++){const x=gx+4+i*15,h=26-(i%2)*5;R.cyl(x,RAF+6-h,11,h,.6,{band:9});R.ball(x+5.5,RAF+6-h,5.5,9,.72,{top:1})}
-    for(const x of[cx-66,cx-6])R.chain(x,0,17);R.box(cx-74,16,78,6,.7,{b:2});R.n++;R.glow(cx-70,21,70,2,'#e6f6ff');
-    raTrooper(R,cx-22,RAH-3,2);R.candle(bx+168,by-1,7);R.candle(bx+173,by-1,4);
-    R.S=[{x:cx-35,y:26,z:20,r:150,c:[.55,.8,1],i:1.95,air:.09},{x:gx+gw/2,y:gy+34,z:15,r:48,c:[1,.3,.24],i:cg.sold?.12:1.15,air:cg.sold?0:.1},{x:bx+171,y:by-12,z:16,r:64,c:[1,.8,.52],i:.95,air:.04},{x:cx-40,y:RAF+16,z:24,r:140,c:[.5,.74,1],i:.7},{x:cx-128,y:70,z:26,r:60,c:[.5,.74,1],i:.7},{x:cx+20,y:-50,z:70,r:210,c:[.78,.86,1],i:.8,sq:.8}];
-    R.fl=t=>{const f=1+.08*Math.sin(t*8.3)+.07*Math.sin(t*12.9),z=Math.sin(t*.7)>.97&&(t*14|0)%2?.55:1;return[z,.85+.2*Math.sin(t*1.7),f,z,z,1]};R.live=()=>{};return R}};
+    R.live=(g,t)=>{for(let i=0;i<10;i++){const q=(t*(.03+v2h(i,3)*.03)+v2h(i,1))%1,s=i%2?1:-1;g.fillStyle=red?'rgba(255,120,100,.5)':'rgba(220,230,255,.45)';g.fillRect(cx+s*(60+v2h(i,2)*50)-s*q*30|0,50+q*70|0,1,1)}};return R}};
 // a real gun on a wall: the arsenal's own picture of it, turned into metal and lit like the rest
 function raHang(R,id,x,y){let i=null;try{i=v2IconC(id)}catch(e){}if(!i)return;const d=i.c.getContext('2d').getImageData(0,0,48,32).data,A=(a,b)=>a>=0&&b>=0&&a<48&&b<32&&d[(b*48+a)*4+3]>120;
   R.n++;for(let b=0;b<32;b++)for(let a=0;a<48;a++)if(A(a,b)&&!A(a-1,b-2)===false)R.put(x+a+1,y+b+2,.05);// its shadow on the boards
@@ -15928,7 +15926,7 @@ function flowRelic(o,w,h){const big=h>90,R=raNew(w,h),cx=w>>1,fy=Math.round(h*(b
      Clone Vat    only if you've lost somebody (and have room for them): glass grows them back on half health. Their Pane stayed with the dead
      Confessional only with an Oath, and rarer: recant it, lose its rule and its starting gift, and take another of three. Then a Relic of your choice
                   (one of three), or a Rare-or-better Forge pick when no Relic is left to give (27 Dec, Jarred: "Give it up and get an Oath plus something. Need to make it tempting")
-     Armoury      glass for guns (30 Dec, Jarred: "Yes please, Armoury, perfect"): three off the wall, a Wrath weapon out of the cage, and more for any gun you've carried this climb
+     The Gunsmith glass for guns (30 Dec, as the Armoury: "Yes please, Armoury, perfect"): three off the wall, a Wrath weapon out of the cage, and more for any gun you've carried this climb. He's in smith.js
      Bell Rope    (30 Dec) pull it, up to three times. The odds are on the card: two in three it's good, then one in two, then one in three. Pull it badly and it snaps, and whatever
                   road you take next carries an omen that pays nothing (GT.knell, omens.js). Not before the Bellwarden's floor, which carries none
    The very first time you meet the Glazier there's no fork, so his first visit stays as it is. Not built yet: blowing up the altar for a free card
@@ -15943,9 +15941,9 @@ const ROOMS={
   confess:{n:'Confessional',sub:()=>`Recant the ${GT_OATHS[GT.oath].name}. Swear another and take a Relic`,glow:'#ffc23f',ok:()=>!!GT.oath&&!!GT_OATHS[GT.oath]},
   bell:{n:'Bell Rope',sub:'Pull it. It\u2019s good two times in three',glow:'#dfe6ff',ok:plan=>(plan||GT.floor)+1<GT_STAGES&&!GT.knell},
   // not for a Gunner, who can't fire any of it, and only once you've the glass for something: the map promises the door, and glass is never spent between the map and the door
-  arms:{n:'Armoury',sub:()=>`Spend glass on guns and ammo. You have ${GT.glass||0}`,glow:'#6fc3ff',ok:()=>GT.oath!=='gunner'&&(GT.glass||0)>=ROOMW.arms.ammo}};
+  arms:{n:'The Gunsmith',sub:()=>`Spend glass on guns and ammo. You have ${GT.glass||0}`,glow:'#6fc3ff',ok:()=>GT.oath!=='gunner'&&(GT.glass||0)>=ROOMW.arms.ammo}};
 const ROOM_SAY={altar:'Blood. The next always costs more than the last.',altarNone:'Nobody here can spare the blood.',vat:'Something still floats in there.',vatShort:'That\u2019s not enough glass. Break more next time.',vatFull:'There\u2019s no room for anyone else.',
-  confess:'Say it, and it\u2019s gone.',confessDone:'Then swear something else.',nothing:'Nothing. It drinks anyway.',bell:'Nobody\u2019s left to come when it rings.',bellBad:'Something heard that.',bellLast:'That\u2019s all it had.',arms:'Somebody still oils these.',armsShort:'That\u2019s not enough glass.',armsWrath:'They kept that one locked up for a reason.'};
+  confess:'Say it, and it\u2019s gone.',confessDone:'Then swear something else.',nothing:'Nothing. It drinks anyway.',bell:'Nobody\u2019s left to come when it rings.',bellBad:'Something heard that.',bellLast:'That\u2019s all it had.'};
 const roomTxt=v=>typeof v==='function'?v():v;
 function roomList(plan){if(!pnOn()||!GT||GT.test||!GT.roster||!GT.roster.length||!glzMet()&&!/rooms/.test(location.hash))return[];return Object.keys(ROOMS).filter(k=>ROOMS[k].ok(plan))}
 function roomRoll(L){const not=L.length>1?L.filter(k=>k!==GT.roomLast):L,W=not.flatMap(k=>Array(ROOMW[k].w).fill(k));return W[Math.random()*W.length|0]}
@@ -16006,13 +16004,14 @@ const ROOM_IN={
             else{const p=bellPrize();got.push(p);sc.talk(got.length>=C.bad.length?ROOM_SAY.bellLast:p.name+'.');sfx('assemble');if(p.swap)bellSwap(p,draw,sc)}draw();sc.draw()})});return b}));go.textContent=got.length?'Back up':'Leave it'};
     box.append(cards);sc.talk(ROOM_SAY.bell);draw()},
   arms:(box,sc,st,no,go)=>{const C=ROOMW.arms,bar=glzEl('div','gbar vbar'),purse=glzEl('span','purse'),wall=glzEl('div','rcards garms'),mine=glzEl('div','rcards garms small'),h=glzEl('small','rhint','More for the ones you\u2019ve carried');bar.append(purse,glzEl('small','rhint','glass to spend'));
-    const had=Object.keys(GT.had||{}).filter(id=>WP[id]&&!WP[id].off&&!GT_WRATH.includes(id)),amt=id=>(GT_ARMS.find(a=>a[0]===id)||[0,1])[1];
+    const hi=smithSay();st.t0=performance.now()/1000;st.hark=hi.hark;const had=Object.keys(GT.had||{}).filter(id=>WP[id]&&!WP[id].off&&!GT_WRATH.includes(id)),amt=id=>(GT_ARMS.find(a=>a[0]===id)||[0,1])[1];
     st.wall=gtRoll(GT_ARMS.filter(a=>!had.includes(a[0])&&a[0]!=='cutter'),C.show).map(([id,n])=>({id,n,cost:C.gun}));st.cage={id:gtRoll(GT_WRATH,1)[0],n:1,cost:C.wrath,wrath:1};
+    let then=0;const talk=t=>{clearTimeout(then);sc.talk(t)};/* buy something and he forgets what he was going to say */
     const card=o=>{const w=WP[o.id],b=glzEl('button','rcard'+(o.sold?' gone':'')),pic=glzEl('span','wgun'),d=glzEl('span'),pr=glzEl('span','purse'),gap=o.cost-(GT.glass||0);b.type='button';pic.innerHTML=icon(o.id);pic.setAttribute('aria-hidden','true');
       d.append(glzEl('b','',w.name+(o.n>1?' \u00d7'+o.n:'')),glzEl('small','',o.more?`You have ${GT.inv[o.id]||0}`:w.desc||''));if(o.sold)d.append(glzEl('u','','Yours'));else{pr.append(glzEl('i'),glzEl('b','',String(o.cost)));d.append(pr)}if(o.wrath)b.classList.add('wr');b.append(pic,d);b.disabled=!!o.sold;if(gap>0&&!o.sold)b.classList.add('short');
-      b.addEventListener('click',()=>{if((GT.glass||0)<o.cost){no(b);sc.talk(ROOM_SAY.armsShort);return}glzSpend(o.cost);gtAdd(o.id,o.n);sfx('assemble');if(!o.more){o.sold=1;GT.picks.push(w.name)}sc.talk(o.wrath?ROOM_SAY.armsWrath:o.more?`${w.name}. That\u2019s ${GT.inv[o.id]} now.`:`${w.name}. Mind the kick.`);draw();sc.draw()});return b};
+      b.addEventListener('click',()=>{if((GT.glass||0)<o.cost){no(b);talk(SMITH.short);return}glzSpend(o.cost);gtAdd(o.id,o.n);sfx('assemble');if(!o.more){o.sold=1;GT.picks.push(w.name)}talk(o.more?SMITH.more(w.name,GT.inv[o.id]):smithLine(o.id,w.name));draw();sc.draw()});return b};
     const draw=()=>{purse.replaceChildren(glzEl('i'),glzEl('b','',String(GT.glass||0)));wall.replaceChildren(...st.wall.map(card),card(st.cage));mine.replaceChildren(...had.map(id=>card({id,n:amt(id),cost:C.ammo,more:1})))};
-    box.append(bar,wall);if(had.length)box.append(h,mine);sc.talk(ROOM_SAY.arms);draw()}};
+    box.append(bar,wall);if(had.length)box.append(h,mine);sc.talk(hi.say[0]);draw();if(hi.say[1])then=setTimeout(()=>{if(box.isConnected)sc.talk(hi.say[1])},2800)}};
 // what the bell brings
 function bellPrize(){const C=ROOMW.bell;if(Math.random()<C.relic){const o=relOffer([]);if(o){o.go();GT.picks.push(o.name);return{tag:'Relic',name:o.name,sub:o.sub}}}
   const hurt=GT.roster.some(r=>r.hp<100),L=['glass','mod'].concat(hurt?['heal']:[],GT.oath!=='gunner'?['gun']:[]),k=L[Math.random()*L.length|0];
@@ -16407,6 +16406,136 @@ ODD_ART.wax=st=>{const R=raNew(RAW,RAH),cx=RAW/2,X=WAXW.x,B=RAF+11,up=st.up?7:0,
     if(pose==='front'){const look=st.brow&&t%5<2.2?[0,1]:[-1,0],bl=t%6.3<.14;g.fillStyle='#fff3d6';if(!bl)for(const s of[-1,1])g.fillRect(hx+s*6+look[0]-(s<0?0:1),hy+look[1]-1,2,3)}
     if(st.dropAt){const u=t-st.dropAt,y0=46,y1=T+9;if(u>0){const y=y0+150*u*u;g.fillStyle='#fff6e0';if(y<y1)g.fillRect(hx+18,y|0,1,3);else g.fillRect(hx+17,y1+2,3,1)}}};return R};
 // END V2:wax
+// BEGIN V2:smith
+/* ==== THE GUNSMITH ==== (1 Jan 2027, Jarred: "Gunsmith is basically ChatGPT's 1, 2, and 4 combined. I'm happy with this")
+   The Armoury had everything but somebody in it. This is him: he's behind the bench, he talks (loudly), and he keeps a wall of every weapon you've ever found and what you've done with it.
+   What he sells, what it costs and how crates work are exactly as they were (ROOMW.arms and ROOM_IN.arms in rooms.js). Jarred: "That's fine for now."
+     1 he runs the Armoury on a climb      here
+     2 he makes strange new weapons out of what's left of the Risen      not built. The thing under the sheet is the first of them
+     4 the range out the back: take a gun off the wall and try it, then trials      only the trying is here, in Free Fire
+   He's half deaf, which is the job. He has ear defenders on, he lifts one off when you come in, and a pilot light got one side of his beard. Not a word of it is explained.
+   THE WALL is the Reliquary's Weapons tab. Finding a weapon puts it up: nothing's unlocked by it and nothing's sold for it (Jarred wasn't sure what "collecting a weapon" ought to mean. This is all it means).
+   It lives in the run record: rec.guns[id] = { c: the climb you found it on, f: the floor, n: times fired, k: downed, d: damage, new: not looked at yet, sm: he's seen it }. Counted from 1 Jan 2027 on; there's nothing
+   to go back to from before. Hooks in index.html, one line each: gunFire (useAmmo), gunKill (statKill), gunFind (gtHad), gunTry (trainStart). Damage comes from runHurt and it's written down in runCount (run.js).
+   None of it is in the sim: nothing here is read by a fight, and it only counts in the Ascent.
+   EVERY WORD HE SAYS IS CLAUDE'S DRAFT, FOR JARRED TO CHANGE */
+const SMITH={
+  first:['You\u2019ll have to speak up.','Guns, is it? Mind that one. It\u2019s loaded.'],
+  // you've come in with something he's never had his hands on
+  found:['Where\u2019d you get that?','There\u2019ll be one of those on my wall by morning.'],
+  // what he says when there's nothing in particular to say. None of them twice until he's been through the lot
+  any:['Still raining, is it? I can\u2019t hear it any more.','I had eyebrows this morning.','That\u2019s not the kettle. Stand back.','Don\u2019t mind the sheet. It\u2019s not finished.','Somebody\u2019s had my good file.','What?'],
+  // or something's the matter, and he can see what
+  fewer:'There were more of you last time.',dry:n=>`The ${n}\u2019s empty. I can tell by your face.`,wrath:'Who let you have one of those?',rich:'You\u2019ve been breaking things.',
+  // as he hands it over. Each of them is worth knowing
+  sell:{scatter:'Get close. Closer than you\u2019d like.',bolter:'Keep it on them. It\u2019ll want to wander.',las:'It goes through walls. Mind who\u2019s behind them.',flamer:'Not indoors.',moth:'She finds her own way. Give her room.',bell:'I used to have good hearing.',mine:'Three seconds. Then it stops knowing you.',sun:'Don\u2019t look in it.',votive:'It sticks. So don\u2019t sneeze.',buster:'It goes in first. Then it goes off.',warp:'Count your fingers after.',
+    lance:'Pick a spot. Then don\u2019t be in it.',nuke:'Climb first. The water comes up after.',rapture:'Check who\u2019s hurt. It doesn\u2019t ask whose side.',minigun:'It climbs. Lean on it.',cherub:'He giggles. I can\u2019t find what\u2019s doing it.',pod:'You\u2019ll be inside. I\u2019d hold on.'},
+  more:(w,n)=>`${w}. That\u2019s ${n} now.`,short:'That\u2019s not enough glass.'};
+const smithLine=(id,w)=>SMITH.sell[id]||`${w}. Mind the kick.`;
+/* his first words: one line, or two with a breath between them. Something he can see comes before something to say. A test build remembers him until you reload, and no longer */
+function smithSay(){const o=relRec(),q=GT.test?GUNX.q||(GUNX.q={}):o.smith&&typeof o.smith==='object'?o.smith:{},had=Object.keys(GT.had||{}).filter(id=>WP[id]&&gunSort(id)),G=o.guns||{},odd=had.filter(id=>G[id]&&!G[id].sm),inv=GT.inv||{},up=GT.roster.length;let say;
+  const dry=had.find(id=>!GT_WRATH.includes(id)&&!(inv[id]>0)),fewer=GT.smithN>up;
+  if(!q.met)say=odd.length?[SMITH.first[0],SMITH.found[0]]:SMITH.first;else if(odd.length)say=SMITH.found;else{const L=[fewer&&SMITH.fewer,dry&&SMITH.dry(WP[dry].name),GT_WRATH.some(id=>inv[id]>0)&&SMITH.wrath,(GT.glass||0)>=30&&SMITH.rich].filter(Boolean);
+    if(L.length&&(fewer||Math.random()<.6))say=[L[0]];else{let seen=Array.isArray(q.s)?q.s:[],P=SMITH.any.map((_,i)=>i).filter(i=>!seen.includes(i));if(!P.length){P=SMITH.any.map((_,i)=>i).filter(i=>i!==seen[seen.length-1]);seen=[]}const i=P[Math.random()*P.length|0];q.s=seen.concat(i);say=[SMITH.any[i]]}}
+  const hark=!q.met;GT.smithN=up;q.met=1;if(!GT.test){for(const id of odd)G[id].sm=1;o.smith=q;relSave(o)}return{say,hark}}
+
+/* ---- what you've done with each of them ---- */
+const GUN_OWN=['mortar','frag','rail','chain','fist'],GUNX={w:'',p:{}};
+const gunSort=id=>GUN_OWN.includes(id)?'own':GT_WRATH.includes(id)?'wrath':GT_ARMS.some(a=>a[0]===id)&&WP[id]&&WP[id].cat!=='Tools'?'arms':'';
+const gunWall=()=>[['own',GUN_OWN],['arms',GT_ARMS.map(a=>a[0])],['wrath',GT_WRATH]].map(([k,L])=>[k,L.filter(id=>WP[id]&&!WP[id].off&&gunSort(id)===k)]);
+const gunAdd=(id,k,n)=>{if(!gunSort(id)||!GT||GT.test)return;const q=GUNX.p[id]||(GUNX.p[id]={n:0,k:0,d:0});q[k]+=n};
+const gunHit=new WeakMap();// the last weapon of yours to touch somebody, for when it's the water or the flames that finish them
+function gunFire(w){if(!gunSort(w.id))return;GUNX.w=w.id;gunAdd(w.id,'n',1)}
+// which weapon is doing this. A mine and a Votive go off on some later turn, and a Miracle or somebody else's censer is nobody's gun
+function gunNow(t,late){if(S.mir)return'';if(late||SLOWK||HBY==='fire')return gunHit.get(t)||'';if(HBY==='mine')return'mine';if(HBY)return'';return GUNX.w||(gunSort(curW().id)?curW().id:'')}
+function gunHurt(t,d){const id=gunNow(t);if(!id)return;gunHit.set(t,id);gunAdd(id,'d',d)}
+function gunKill(t){if(!GT||!relOn()||t.team!==GT.foe||!S.active||S.active.team!==GT.me)return;const id=gunNow(t,t.kLate);if(id)gunAdd(id,'k',1)}
+// written down once a turn
+function gunCount(){GUNX.w='';if(!Object.keys(GUNX.p).length)return;const P=GUNX.p;GUNX.p={};if(!relOn()||GT.test)return;const o=relRec(),G=o.guns&&typeof o.guns==='object'?o.guns:(o.guns={});for(const id in P){const g=G[id]||(G[id]={});for(const k of['n','k','d'])g[k]=Math.min(1e7,(g[k]|0)+Math.round(P[id][k]))}relSave(o)}
+function gunFind(id){if(!relOn()||GT.test||!gunSort(id)||gunSort(id)==='own')return;const o=relRec(),G=o.guns&&typeof o.guns==='object'?o.guns:(o.guns={}),g=G[id]||(G[id]={});if(g.c)return;g.c=GT.v2id&&o.cur===GT.v2id?Math.max(1,o.runs|0):(o.runs|0)+1;g.f=GT.floor||1;g.new=1;relSave(o)}
+
+/* ---- the wall ---- three boards of them, and a pair of empty pegs for what you haven't found */
+function gunPic(id){const c=mk(48,32),q=v2IconC(id);if(q)c.getContext('2d').drawImage(q.c,0,0,48,32);c.className='gunpic';return c}
+const gunUp=(o,id)=>gunSort(id)==='own'||!!(o.guns&&o.guns[id]&&o.guns[id].c);
+function gunShow(pick){const o=relRec(),G=o.guns||{},L=$('#gunL'),all=gunWall(),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};let sel=null;const card=E('div','guncard');card.setAttribute('aria-live','polite');
+  const show=(id,b)=>{const g=G[id]||{},w=WP[id],t=E('div'),dl=E('dl');if(sel)sel.setAttribute('aria-pressed','false');sel=b;b.setAttribute('aria-pressed','true');t.append(E('b','',w.name),E('p','',w.desc||''));
+    for(const[h,v]of[['First found',g.c?`Climb ${g.c}, floor ${g.f||1}`:''],['Fired',(g.n|0).toLocaleString('en')],['Downed',(g.k|0).toLocaleString('en')],['Damage',(g.d|0).toLocaleString('en')]]){if(!v)continue;const q=E('div');q.append(E('dt','',h),E('dd','',v));dl.append(q)}t.append(dl);
+    // only from the title: there's no leaving a climb to go and play on the range
+    if(S.phase==='title'){const a=E('button','','Try it on the range');a.type='button';a.addEventListener('click',()=>{GUNX.go=id;$('#relM').hidden=true;initAudio();goTrain('free')});t.append(a)}
+    card.replaceChildren(gunPic(id),t);if(g.new){const r=relRec();if(r.guns&&r.guns[id]){delete r.guns[id].new;relSave(r)}delete g.new;const i=b.querySelector('i');if(i)i.remove()}};
+  let n=0,N=0,go=null;const kids=all.map(([k,ids])=>{const s=E('section','gunwall '+k);s.append(E('h3','',{own:'Always with you',arms:'Arms',wrath:'Wrath'}[k]));const P=E('div','gunpegs');P.append(...ids.map(id=>{N++;const up=gunUp(o,id),b=E('button','gunpeg'+(up?'':' shut'));b.type='button';b.disabled=!up;
+      if(!up){b.setAttribute('aria-label','Not found yet');b.append(E('span','pegs'));return b}n++;b.append(gunPic(id),E('span','',WP[id].name));b.setAttribute('aria-pressed','false');if(G[id]&&G[id].new)b.append(E('i','','New'));b.addEventListener('click',()=>{show(id,b);card.scrollIntoView({block:'nearest'})});if(id===pick||!go)go=[id,b];return b}));s.append(P);return s});
+  L.replaceChildren(card,...kids);show(...go);$('#relN').textContent=`${n} of ${N} found`}
+const gunNews=()=>{const G=relRec().guns||{};return Object.keys(G).some(id=>G[id].new&&gunSort(id))};
+// off the wall and onto the range: Free Fire with it already in your hands
+function gunTry(){const id=GUNX.go;GUNX.go='';if(id&&WP[id]){selectWeapon(id);updWeapUI()}}
+
+/* ---- his workshop ---- in the rooms' lit pixels (roomart.js). Five frames: 0 looking at you, 1 to 3 filing, 4 one ear out from under the defenders. st.t0 is when the door opened */
+RA_ROOM.arms=st=>{const R=raNew(RAW,RAH),cx=RAW/2,Q=st.hark?[4,1,2,3,0]:[0,1,2,3,4],fr=Q[st.fr||0],by=113,hark=fr===4,[ox,oy]=[[0,0],[-7,2],[0,0],[7,-2],[0,0]][fr],nod=fr&&!hark?1:0;raChamber(R,{s:9,wet:.8,bays:[],pier:150});/* the wall's well back from the lamp, so he stands out from it */R.dark(0,0,RAW,RAF,(x,y)=>.42+.25*Math.min(1,Math.abs(x-cx)/150));
+    const L=(a,b,w0,c,d,w1,k)=>R.flesh([[a,b,w0,c,d,w1]],k,{});
+    // the boards they hang on, in an iron frame: three guns, one over the other, each with its tag. A pair of pegs and a paler patch where one's been taken
+    const X=cx-127,W=66,Y=27,H=78;R.box(X-4,Y-4,W+8,H+8,.6,{b:3});R.n++;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=Math.floor(x/11),v=x%11;R.put(X+x,Y+y,v===0?.05:(.24+.1*v2h(p,3))*(.85+.3*v2h(X+x,(Y+y)>>3,6)),v===1?-.5:v===10?.5:0,0)}for(const a of[X-2,X+W+1])for(const b of[Y-2,Y+H/2,Y+H+1])R.ball(a+.5,b+.5,1.5,1.5,.95);
+    (st.wall||[]).forEach((o,i)=>{const x=X+2,y=Y+1+i*25;for(const d of[12,36]){R.box(x+d,y+19,3,4,.75,{b:1});R.box(x+d-1,y+22,5,2,.85,{b:0})}if(o.sold)R.dark(x+3,y+2,43,17,1.75);else raHang(R,o.id,x,y-5);
+      R.box(x+52,y+13,9,6,o.sold?.3:.95,{b:1});if(!o.sold){R.put(x+54,y+15,.1);R.put(x+56,y+15,.1);R.put(x+55,y+17,.1);R.put(x+57,y+17,.1)}R.n++;for(let q=0;q<5;q++)R.put(x+56,y+8+q,.4)});
+    // a rail of his own tools over his head, and the one he can never find
+    R.box(cx-46,18,92,3,.5,{b:1});[[-40,0],[-30,1],[-19,2],[22,1],[32,0],[41,3]].forEach(([d,k])=>{const x=cx+d;R.box(x,20,1,4,.7,{b:0});if(k===3)return;R.box(x-1,24,3,k===2?20:15,.6,{b:1});if(k===0){R.ball(x+.5,41,4,3.4,.75);R.n++;R.put(x,42,.05);R.put(x+1,42,.05);R.put(x,43,.05);R.put(x+1,43,.05)}else if(k===1)R.box(x-4,38,9,6,.72,{b:1});else R.poly([[x-3,44],[x+4,44],[x+6,52],[x+1,49],[x-4,52]],.72,0,0,{rnd:.6})});
+    // the cage: what's in it lights itself
+    const gx=cx+59,gw=62,gy=34,gh=72;R.box(gx-5,gy-6,gw+10,gh+12,.62,{b:3});R.n++;for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)R.put(gx+x,gy+y,.16+.06*v2h(x>>2,y>>2,4));const cg=st.cage||{};R.box(gx+4,gy+50,gw-8,5,.6,{b:1});if(!cg.sold&&cg.id)raHang(R,cg.id,gx+7,gy+18);
+    R.n++;for(let x=3;x<gw;x+=9)if(!(cg.sold&&x>18&&x<44))for(let y=0;y<gh;y++){R.put(gx+x,gy+y,.8,-.7,0);R.put(gx+x+1,gy+y,.55,.7,0)}for(const y of[12,gh-14])R.box(gx,gy+y,gw,3,.7,{b:1});if(!cg.sold){R.box(gx+gw/2-6,gy+30,12,14,.85,{b:2});R.n++;R.glow(gx+gw/2-1,gy+35,2,4,'#ff5a4a')}
+    // ---- him ---- wide, square on, and mostly beard. He has ear defenders on, which is the whole trouble
+    const hx=cx-3,hy=57+nod,gX=cx+21+ox,gY=by-15+oy;
+    const BODY=[[cx-22,86,21,cx+18,86,21,0,'b'],[cx-26,104,23,cx+22,104,23,0,'b']],ARM=[[cx-38,84,16,cx-51,100,13,0,'b'],[cx-51,100,12.5,cx-49,by-9,9.5,0,'f'],[cx-49,by-9,9.5,cx-29,by-10,7,0,'f'],[cx-29,by-10,7,cx-25,by-11,7,0,'f']];
+    if(hark)ARM.push([cx+36,84,16,cx+55,92,13,0,'b'],[cx+55,92,12.5,cx+50,76,8.5,0,'f'],[cx+50,76,8.5,hx+24,hy+7,5.4,0,'f'],[hx+24,hy+7,5.4,hx+21,hy+1,5.2,0,'f']);
+    else ARM.push([cx+36,84,16,cx+53,100,13,0,'b'],[cx+53,100,12.5,cx+48,by-12,9.5,0,'f'],[cx+48,by-12,9.5,gX+7,gY,6.6,0,'f'],[gX+7,gY,6.6,gX+2,gY,6.6,0,'f']);
+    // the hand that holds the work: two fingers and a thumb. The other two went years ago
+    for(const[f,a]of[[1,cx-26],[2,cx-20]])ARM.push([a,by-17,3.3,a+2.5,by-11,3,f,'f'],[a+2.5,by-11,3,a+2,by-5.5,2.4,f,'f']);ARM.push([cx-33,by-15,3.6,cx-35,by-7,2.7,4,'f'],[cx-15,by-15,3,cx-13.6,by-13.6,2.6,5,'f'],[cx-15.5,by-9.5,2.7,cx-14,by-8.6,2.3,6,'f']);
+    if(hark)for(let f=0;f<4;f++)ARM.push([hx+21+f*.6,hy+4-f*3.3,2.5,hx+17-f*.2,hy-1-f*3.5,2.2,f+7,'f']);
+    else{for(let f=0;f<4;f++)ARM.push([gX+1-f*.3,gY-5+f*3.5,2.7,gX-5,gY-4.4+f*3.3,2.3,f+7,'f']);ARM.push([gX+4,gY-7,3,gX-5,gY-8.6,2.3,11,'f'])}
+    // rolled sleeves, and forearms with a lot of old burns on them
+    const skin=(x,y,t)=>{if(t==='f'){const q=hark&&x>cx?84-y+(x-cx-50)*.2:45-Math.abs(x-cx+(x<cx?2:0));if(q<-1)return .24;if(q<1.4)return .13;if(q<4)return .34;return v2h(x>>2,y>>1,21)>.88?.44:.68}return .24*(1+.12*Math.sin(Math.abs(x-cx)*.2-y*.34))},body=R.flesh(BODY.concat(ARM.filter(p=>p[7]!=='f')),skin,{s:11});
+    for(const s of[-1,1])for(const[a,b,c,d,q]of[[22,80,44,76,-4],[26,90,50,94,-5],[28,98,46,104,-4]])for(let u=0;u<=1;u+=.03){const x=cx-2+s*(a+(c-a)*u),y=b+(d-b)*u+Math.sin(u*Math.PI)*q;R.n=body;R.put(x,y,.08,0,.5);if(u<.8)R.put(x,y-1,.3,-s*.3,-.7)}R.n=body+1;
+    // the apron: hide, scorched, with a pocket full of bits
+    R.poly([[cx-19,80],[cx+14,80],[cx+25,100],[cx+29,by+2],[cx-33,by+2],[cx-29,100]],.5,0,-.1,{rnd:.55,fold:.16});R.n++;for(let i=0;i<12;i++)R.dark(cx-26+v2h(i,1,5)*50|0,86+v2h(i,2,5)*24|0,2+v2h(i,3,5)*7|0,1+v2h(i,4,5)*3|0,.5);
+    // head: a thick neck, a broken nose, no eyebrows
+    const FK=(x,y)=>{const u=x-hx,v=y-hy;let k=.84;for(const s of[-1,1]){const d=Math.hypot(u-s*5.2,(v-.5)*1.2);if(d<4.8)k*=.34+.13*d}if(Math.abs(u+.3)<1.2&&v>-2&&v<7)k*=1.3;if(v>=7&&v<8.4&&Math.abs(u)<4)k*=.5;if(Math.abs(v+5)<.6&&Math.abs(u)<8)k*=.7;if(v>7&&Math.abs(u)>4&&Math.abs(Math.abs(u)-v*.7)<.8)k*=.6;if(v2h(x,y,33)>.94)k*=.72;return k};
+    R.flesh([[hx,hy+12,10,hx,hy+20,12]],.5,{});const F=R.flesh([[hx,hy-5,12.6,hx,hy+1,12.4],[hx,hy+3,11.5,hx,hy+10,10],[hx,hy-1,2,hx+.8,hy+5,3.6,0,0,9],[hx-6.5,hy+6,4,hx-7,hy+7,4,0,0,4],[hx+6.5,hy+6,4,hx+7,hy+7,4,0,0,4]],FK,{s:4});R.kin=R.kin||{};
+    // eyes: small, pale and straight at you, or down on the work
+    R.n++;R.kin[R.n]=F;R.eyes=[hx-5,hx+5];for(const x of R.eyes){R.put(x-1,hy+1,.95);R.put(x,hy+1,.95);R.put(x+1,hy+1,.7);if(nod)for(let i=-2;i<3;i++)R.put(x+i,hy,.5,0,-.6);else{R.put(x,hy,.9);R.put(x-1,hy,.8)}R.put(x,hy+1,.02)}
+    // the beard. One side of it met a pilot light
+    const sing=x=>x>hx+4?-(x-hx-4)*.95-v2h(x>>1,3,9)*3:0;R.n++;const B=R.n;for(let y=Math.round(hy+6);y<hy+44;y++)for(let x=Math.round(hx-20);x<=hx+20;x++){const u=x-hx,v=y-hy,hw=v<14?12.5+Math.min(5,(v-6)*.75):17.5-Math.pow((v-14)/27,1.6)*13,end=41+sing(x)-Math.abs(u)*.35;if(Math.abs(u)>hw+Math.sin(y*.9+u)*.9||v>end+Math.sin(x*1.3)*1.6)continue;if(v<11.5&&Math.abs(u)<9.5-(v-6)*.2&&!(v>8.6&&Math.abs(u)<8.5))continue;
+      const s=Math.sin(u*1.05+Math.sin(v*.22)*1.4+u*v*.006),burnt=u>6&&v>end-7?.35:1;R.put(x,y,(.72+.26*s)*burnt*(v>30?.85:1)*(.86+.28*v2h(x,y>>2,11)),u/hw*.7+Math.cos(u*1.05)*.3,v<10?-.4:v/90)}
+    // moustache, and a mouth somewhere under it
+    for(const s of[-1,1])R.flesh([[hx+s*1.5,hy+9.5,2.6,hx+s*8,hy+11,2.4],[hx+s*8,hy+11,2.4,hx+s*12,hy+15,1.2]],(x,y)=>.9*(.82+.25*Math.sin(x*1.5+y)),{s:3});R.n++;for(let i=-3;i<=3;i++)R.put(hx+i,hy+13,.05);
+    for(const[a,b]of[[9,33],[11,30],[7,35]]){R.n++;R.put(hx+a,hy+b+sing(hx+a)*.4,.9)}
+    // ear defenders, and the visor pushed up off his face
+    R.n++;for(let a=-1.45;a<=1.45;a+=.02)for(let q=0;q<2;q++)R.put(hx+Math.sin(a)*(16+q),hy-1-Math.cos(a)*(19+q),.55,Math.sin(a)*.6,-.6);
+    const cup=(s,dx,dy)=>{R.ball(hx+s*15+dx,hy+1+dy,4.6,7.6,.34);R.ball(hx+s*17+dx,hy+1+dy,3,5.6,.62);R.box(hx+s*17+dx-1,hy-1+dy,2,4,.9,{b:0})};cup(-1,0,0);if(!hark)cup(1,0,0);else{R.flesh([[hx+14,hy-2,3,hx+14.5,hy+4,2.3]],(x,y)=>Math.hypot(x-hx-14.5,y-hy-1)<1.6?.3:.8,{})}
+    R.poly([[hx-14,hy-10],[hx+14,hy-10],[hx+16,hy-22],[hx+12,hy-31],[hx-12,hy-31],[hx-16,hy-22]],.4,0,-.45,{rnd:.75});R.box(hx-15,hy-12,31,3,.7,{b:1});R.box(hx-10,hy-25,21,9,.66,{b:1});R.n++;for(let y=0;y<6;y++)for(let x=0;x<17;x++)R.put(hx-8+x,hy-23+y,.06+(x-y>4&&x-y<8?.3:0),0,-.5);for(const s of[-1,1])R.ball(hx+s*14,hy-11,2.4,2.4,.85);
+    // ---- the bench ---- in front of all that
+    const bx=cx-126,bw=180;R.box(bx+6,by+7,bw-12,RAF-by+4,.2,{b:0});for(const x of[bx+3,bx+bw/2-5,bx+bw-13])R.box(x,by+7,10,RAF-by+5,.5,{b:2});R.box(bx-3,by,bw+6,8,.66,{b:2});R.n++;for(let i=0;i<30;i++)R.dark(bx+4+v2h(i,1,6)*(bw-12)|0,by+1+v2h(i,2,6)*5|0,4+v2h(i,3,6)*10|0,1,.55);R.dark(bx,by+7,bw,3,.5);
+    for(const[a,b,w,h]of[[18,15,30,13],[52,16,26,12],[104,14,28,14],[136,16,24,12],[22,8,24,7]]){R.box(bx+a,by+b+1,w,h,.5,{b:2});R.box(bx+a+w/2-3,by+b+4,6,3,.85,{b:0})}
+    // what he's on with: a barrel as long as he is, in the vice
+    const vy=by-9;R.box(cx-10,by-5,15,5,.5,{b:2});R.box(cx-12,by-13,5,9,.62,{b:1});R.box(cx+3,by-13,5,9,.62,{b:1});R.box(cx+8,by-9,7,2,.85,{b:0});R.box(cx+14,by-12,2,8,.9,{b:0});
+    R.n++;for(let x=cx-66;x<cx+13;x++){const q=x<cx-58?4:x<cx-54?5:3.4;for(let y=-6;y<=6;y++)if(Math.abs(y)<=q)R.put(x,vy-3+y,(x-cx+70)%17<2?.95:.68,0,y/q*.95)}R.n++;for(let y=-2;y<=2;y++)R.put(cx-66,vy-3+y,.03);
+    // the same arms again from the elbow down, in front of it
+    if(!hark){R.n++;for(let i=-4;i<30;i++){const x=gX-i,y=gY+3-i*.12;for(let q=0;q<3;q++)R.put(x,y+q,i<5?.3:(i%2?.95:.6),0,q-1)}}
+    R.flesh(ARM,skin,{s:9,only:['f'],kin:body});R.tip=[gX-27|0,gY|0];if(hark){cup(1,3.5,-15)}
+    if(hark){R.n++;for(let i=0;i<34;i++)for(let q=0;q<3;q++)R.put(cx+17+i,by-3+q,i>26?.3:(i%2?.95:.6),0,q-1)}
+    // shells he's filled and a mug he shouldn't have put there
+    for(const[a,h]of[[12,15],[20,15],[28,11]]){R.cyl(bx+a,by-h+5,6,h-5,.7,{});R.ball(bx+a+3,by-h+5,3,5,.85,{top:1});R.box(bx+a-.5|0,by-4,7,2,.95,{b:0})}
+    R.cyl(bx+154,by-8,8,8,.75,{});R.box(bx+162,by-6,3,4,.6,{b:1});R.mug=[bx+157,by-9];
+    // something big under a sheet, with its feet sticking out
+    R.poly([[gx+2,RAF+22],[gx+6,RAF-2],[gx+14,RAF-16],[gx+27,RAF-21],[gx+44,RAF-15],[gx+55,RAF-17],[gx+62,RAF+2],[gx+66,RAF+22]],.5,0,-.25,{rnd:.6,fold:.24});R.box(gx+10,RAF+19,9,5,.6,{b:1});R.box(gx+48,RAF+19,9,5,.6,{b:1});R.cyl(gx+52,RAF-22,8,6,.75,{band:3});
+    for(const x of[cx-64,cx+46])R.chain(x,0,12);R.box(cx-72,10,126,5,.7,{b:2});R.n++;R.glow(cx-66,14,114,2,'#e6f6ff');
+    raTrooper(R,cx-92,RAH-4,2);R.candle(bx+172,by-1,8);R.candle(bx+177,by-1,5);
+    R.S=[{x:cx-8,y:22,z:30,r:140,c:[.66,.86,1],i:1.75,air:.07},{x:gx+gw/2,y:gy+34,z:15,r:48,c:[1,.3,.24],i:cg.sold?.12:1.15,air:cg.sold?0:.1},{x:bx+175,y:by-13,z:20,r:74,c:[1,.78,.48],i:1.05,air:.04},{x:cx-6,y:by-26,z:30,r:80,c:[.86,.93,1],i:.85},{x:cx-60,y:RAF+18,z:26,r:130,c:[.6,.8,1],i:.6},{x:X+34,y:16,z:22,r:110,c:[.6,.82,1],i:1.05},{x:cx,y:-50,z:70,r:210,c:[.78,.86,1],i:.75,sq:.8}];
+    R.fl=t=>{const f=1+.08*Math.sin(t*8.3)+.07*Math.sin(t*12.9),z=Math.sin(t*.7)>.97&&(t*14|0)%2?.55:1;return[z,.85+.2*Math.sin(t*1.7),f,z,z,z,1]};
+    // he looks up when you come in, works, then wants it said again. st.hark: the first time you meet, he wants it said again straight away, so that's the pose that's drawn first
+    R.frames=5;R.frame=t=>{const T=Math.max(0,t-(st.t0||0)),u=T%15;return Q.indexOf(st.hark&&T<2.8?4:u<3?0:u<11?[1,2,3,2][(t*4.5|0)%4]:u<13?4:0)};
+    R.live=(g,t)=>{if((t%4.7)<.16&&!nod){g.fillStyle='#8b93a0';for(const x of R.eyes)g.fillRect(x-2,hy,5,2)}
+      if(fr===1||fr===2)for(let i=0;i<5;i++){const q=(t*3.1+v2h(i,1))%1;g.fillStyle=q<.3?'#fff2c8':q<.6?'#ffb04a':'#b8501c';g.fillRect(R.tip[0]+3-q*(6+i*3)|0,R.tip[1]+2+q*q*12-i*q*1.5|0,1,1)}
+      g.fillStyle='#8b919a';for(let i=0;i<8;i++){const q=(t*.28+i/8)%1;if(((i*5+(t*9|0))&3)<4-q*4)g.fillRect(Math.round(R.mug[0]+Math.sin(q*7+t*1.2)*(1+q*3)),Math.round(R.mug[1]-q*18),1,1)}};return R}
+// END V2:smith
 // BEGIN V2:tale
 /* ==== THE TALE ==== (26 Dec, Jarred: "rather than this just popping up apropos of nothing... couple of lines that fade in, over a dark background")
    A few lines over the rain and nothing else (Jarred: "no image fading in"), then whatever comes next. Two uses:

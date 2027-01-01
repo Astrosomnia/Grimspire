@@ -5,7 +5,7 @@ What's live, what's next, what's waiting. Rewritten 30 Dec 2026. How we work is 
 **Keeping it honest:** when something ships, move it to Done in one line. When Jarred drops something, delete it. The old roadmap, with its full Done list, is in [`archive/ROADMAP-to-2026-12-30.md`](archive/ROADMAP-to-2026-12-30.md).
 
 ## Where we are
-- **Live:** 2.0 and most of what was planned as 2.1 to 2.5 (GV 254). A five-floor climb with the Rose, the Risen, Panes and the Glazier, rooms (the Armoury and the Bell Rope newest), the Collection, three strangers, omens, Rivals, the Mosaic, and the 30 Dec balance pass.
+- **Live:** 2.0 and most of what was planned as 2.1 to 2.5 (GV 254). A five-floor climb with the Rose, the Risen, Panes and the Glazier, rooms (the Gunsmith and the Bell Rope newest), the Collection, three strangers, omens, Rivals, the Mosaic, and the 30 Dec balance pass.
 - **On the test branch** (`claude/minefield`): the Minefield, an experiment.
 - **Next for the rooms:** the other nine from ChatGPT's redraws, put through `glzPic` like the Glazier.
 
@@ -16,6 +16,7 @@ What's live, what's next, what's waiting. Rewritten 30 Dec 2026. How we work is 
 ## Next
 - **More strangers,** from Jarred's drafts. Not all the same kind: some meet, some ask, some trade, and one is a fork in the road.
 - **Peons need new rules.** The Delver took their old ones. Jarred: still "the weakest average guys ... aides to the church". The Collection gives them a job.
+- **The rest of the Gunsmith** (Jarred, 1 Jan): weapons he makes out of the Risen, a test out the back when one's finished, and named trials on the range.
 - **More Risen:** the Font, Anchorite, Ringer and Pallbearers are next on Jarred's list.
 - **Two more fights:** the Procession (stop the Risen carrying something across the map), and another go at Vigil once it's clear how it works.
 - **Minefield (Jarred's idea, 30 Dec, still a seed):** dread, not a brawl. "Just a mass minefield and you have to figure out how to get across. ... Maybe you just need one guy to get to the other side." Not sold on following in footsteps, so that's dropped. His open question: how do you stop people shooting everything at the start? Claude's suggestions, not agreed: the field is a thin crust over the sump, so every blast takes away ground you need; and Risen asleep in it, woken by noise, which he's interested in.
@@ -30,7 +31,7 @@ A general order Jarred is happy with (26 Dec), not a promise. Each step still ne
 | 2.1 | Panes | Live |
 | 2.2 | New enemies and a miniboss | Live: Mosaic, Tessera, Delver, Penitent, Chorister |
 | 2.3 | The Glazier, the window map | Live, as a menu |
-| 2.4 | Other rooms between floors | Live: Blood Altar, Clone Vat, Confessional, Armoury, Bell Rope |
+| 2.4 | Other rooms between floors | Live: Blood Altar, Clone Vat, Confessional, the Gunsmith (was the Armoury), Bell Rope |
 | 2.5 | The Ark as a level you walk around | Not started |
 | 2.6 | A longer climb, six to eight floors | Not started |
 | 3.0 | The top of the spire | Not started |
@@ -91,6 +92,7 @@ Find the fun here first, then rebuild: the rules, numbers and feel carry over, t
 ## Done
 One line each, newest first. Detail is in the log.
 
+- 1 Jan: the Gunsmith, in what was the Armoury, and a wall of the weapons you've found.
 - 1 Jan: nobody, CPU included, gets wedged between the fingers of the stone hand.
 - 1 Jan: a kill by water or fire goes to whoever caused it, on any turn; Baptised is for deep water only.
 - 1 Jan: the Glazier cut out from his room, so only he moves.

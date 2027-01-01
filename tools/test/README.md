@@ -56,7 +56,8 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `votive.py`: the Votive on four screens (when he turns up, warming his boots, staying, the arrow, his back) and Candle End in a fight.
 - `strangers.py [folder]`: all sixteen meetings with the Priest, the Maskmaker and the Borrower, climb by climb, on both screens. A folder gets pictures.
 - `purse.py`: where every pane you earn ends up: a full window, Miracles, Consecrates, Fratricide, the last of the glass, panes you were given, and what the dish says.
-- `rooms.py [folder]`: the Armoury, the Bell Rope, the three strangers and the Collection, each rule played out. A folder gets pictures.
+- `smith.py [folder]`: the Gunsmith. What he says and when, the wall, that its counts agree with the game's own over eight machine-played fights, and the range. A folder gets pictures.
+- `rooms.py [folder]`: what the Gunsmith sells, the Bell Rope, the three strangers and the Collection, each rule played out. A folder gets pictures.
 - `climb.py [runs]`: whole climbs through the real screens, Glazier included. Skips the Deluge, which the machine can't play.
 - `floors.py`: the climb floor by floor. Every per-floor table is long enough, every floor loads, the Bellwarden is last, and winning there ends the climb.
 - `trades.py`: what glances off the Penitent, its leap, the Chorister's ring and the mask, each rule played out.

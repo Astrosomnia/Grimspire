@@ -5,7 +5,7 @@
      Clone Vat    only if you've lost somebody (and have room for them): glass grows them back on half health. Their Pane stayed with the dead
      Confessional only with an Oath, and rarer: recant it, lose its rule and its starting gift, and take another of three. Then a Relic of your choice
                   (one of three), or a Rare-or-better Forge pick when no Relic is left to give (27 Dec, Jarred: "Give it up and get an Oath plus something. Need to make it tempting")
-     Armoury      glass for guns (30 Dec, Jarred: "Yes please, Armoury, perfect"): three off the wall, a Wrath weapon out of the cage, and more for any gun you've carried this climb
+     The Gunsmith glass for guns (30 Dec, as the Armoury: "Yes please, Armoury, perfect"): three off the wall, a Wrath weapon out of the cage, and more for any gun you've carried this climb. He's in smith.js
      Bell Rope    (30 Dec) pull it, up to three times. The odds are on the card: two in three it's good, then one in two, then one in three. Pull it badly and it snaps, and whatever
                   road you take next carries an omen that pays nothing (GT.knell, omens.js). Not before the Bellwarden's floor, which carries none
    The very first time you meet the Glazier there's no fork, so his first visit stays as it is. Not built yet: blowing up the altar for a free card
@@ -20,9 +20,9 @@ const ROOMS={
   confess:{n:'Confessional',sub:()=>`Recant the ${GT_OATHS[GT.oath].name}. Swear another and take a Relic`,glow:'#ffc23f',ok:()=>!!GT.oath&&!!GT_OATHS[GT.oath]},
   bell:{n:'Bell Rope',sub:'Pull it. It\u2019s good two times in three',glow:'#dfe6ff',ok:plan=>(plan||GT.floor)+1<GT_STAGES&&!GT.knell},
   // not for a Gunner, who can't fire any of it, and only once you've the glass for something: the map promises the door, and glass is never spent between the map and the door
-  arms:{n:'Armoury',sub:()=>`Spend glass on guns and ammo. You have ${GT.glass||0}`,glow:'#6fc3ff',ok:()=>GT.oath!=='gunner'&&(GT.glass||0)>=ROOMW.arms.ammo}};
+  arms:{n:'The Gunsmith',sub:()=>`Spend glass on guns and ammo. You have ${GT.glass||0}`,glow:'#6fc3ff',ok:()=>GT.oath!=='gunner'&&(GT.glass||0)>=ROOMW.arms.ammo}};
 const ROOM_SAY={altar:'Blood. The next always costs more than the last.',altarNone:'Nobody here can spare the blood.',vat:'Something still floats in there.',vatShort:'That\u2019s not enough glass. Break more next time.',vatFull:'There\u2019s no room for anyone else.',
-  confess:'Say it, and it\u2019s gone.',confessDone:'Then swear something else.',nothing:'Nothing. It drinks anyway.',bell:'Nobody\u2019s left to come when it rings.',bellBad:'Something heard that.',bellLast:'That\u2019s all it had.',arms:'Somebody still oils these.',armsShort:'That\u2019s not enough glass.',armsWrath:'They kept that one locked up for a reason.'};
+  confess:'Say it, and it\u2019s gone.',confessDone:'Then swear something else.',nothing:'Nothing. It drinks anyway.',bell:'Nobody\u2019s left to come when it rings.',bellBad:'Something heard that.',bellLast:'That\u2019s all it had.'};
 const roomTxt=v=>typeof v==='function'?v():v;
 function roomList(plan){if(!pnOn()||!GT||GT.test||!GT.roster||!GT.roster.length||!glzMet()&&!/rooms/.test(location.hash))return[];return Object.keys(ROOMS).filter(k=>ROOMS[k].ok(plan))}
 function roomRoll(L){const not=L.length>1?L.filter(k=>k!==GT.roomLast):L,W=not.flatMap(k=>Array(ROOMW[k].w).fill(k));return W[Math.random()*W.length|0]}
@@ -83,13 +83,14 @@ const ROOM_IN={
             else{const p=bellPrize();got.push(p);sc.talk(got.length>=C.bad.length?ROOM_SAY.bellLast:p.name+'.');sfx('assemble');if(p.swap)bellSwap(p,draw,sc)}draw();sc.draw()})});return b}));go.textContent=got.length?'Back up':'Leave it'};
     box.append(cards);sc.talk(ROOM_SAY.bell);draw()},
   arms:(box,sc,st,no,go)=>{const C=ROOMW.arms,bar=glzEl('div','gbar vbar'),purse=glzEl('span','purse'),wall=glzEl('div','rcards garms'),mine=glzEl('div','rcards garms small'),h=glzEl('small','rhint','More for the ones you\u2019ve carried');bar.append(purse,glzEl('small','rhint','glass to spend'));
-    const had=Object.keys(GT.had||{}).filter(id=>WP[id]&&!WP[id].off&&!GT_WRATH.includes(id)),amt=id=>(GT_ARMS.find(a=>a[0]===id)||[0,1])[1];
+    const hi=smithSay();st.t0=performance.now()/1000;st.hark=hi.hark;const had=Object.keys(GT.had||{}).filter(id=>WP[id]&&!WP[id].off&&!GT_WRATH.includes(id)),amt=id=>(GT_ARMS.find(a=>a[0]===id)||[0,1])[1];
     st.wall=gtRoll(GT_ARMS.filter(a=>!had.includes(a[0])&&a[0]!=='cutter'),C.show).map(([id,n])=>({id,n,cost:C.gun}));st.cage={id:gtRoll(GT_WRATH,1)[0],n:1,cost:C.wrath,wrath:1};
+    let then=0;const talk=t=>{clearTimeout(then);sc.talk(t)};/* buy something and he forgets what he was going to say */
     const card=o=>{const w=WP[o.id],b=glzEl('button','rcard'+(o.sold?' gone':'')),pic=glzEl('span','wgun'),d=glzEl('span'),pr=glzEl('span','purse'),gap=o.cost-(GT.glass||0);b.type='button';pic.innerHTML=icon(o.id);pic.setAttribute('aria-hidden','true');
       d.append(glzEl('b','',w.name+(o.n>1?' \u00d7'+o.n:'')),glzEl('small','',o.more?`You have ${GT.inv[o.id]||0}`:w.desc||''));if(o.sold)d.append(glzEl('u','','Yours'));else{pr.append(glzEl('i'),glzEl('b','',String(o.cost)));d.append(pr)}if(o.wrath)b.classList.add('wr');b.append(pic,d);b.disabled=!!o.sold;if(gap>0&&!o.sold)b.classList.add('short');
-      b.addEventListener('click',()=>{if((GT.glass||0)<o.cost){no(b);sc.talk(ROOM_SAY.armsShort);return}glzSpend(o.cost);gtAdd(o.id,o.n);sfx('assemble');if(!o.more){o.sold=1;GT.picks.push(w.name)}sc.talk(o.wrath?ROOM_SAY.armsWrath:o.more?`${w.name}. That\u2019s ${GT.inv[o.id]} now.`:`${w.name}. Mind the kick.`);draw();sc.draw()});return b};
+      b.addEventListener('click',()=>{if((GT.glass||0)<o.cost){no(b);talk(SMITH.short);return}glzSpend(o.cost);gtAdd(o.id,o.n);sfx('assemble');if(!o.more){o.sold=1;GT.picks.push(w.name)}talk(o.more?SMITH.more(w.name,GT.inv[o.id]):smithLine(o.id,w.name));draw();sc.draw()});return b};
     const draw=()=>{purse.replaceChildren(glzEl('i'),glzEl('b','',String(GT.glass||0)));wall.replaceChildren(...st.wall.map(card),card(st.cage));mine.replaceChildren(...had.map(id=>card({id,n:amt(id),cost:C.ammo,more:1})))};
-    box.append(bar,wall);if(had.length)box.append(h,mine);sc.talk(ROOM_SAY.arms);draw()}};
+    box.append(bar,wall);if(had.length)box.append(h,mine);sc.talk(hi.say[0]);draw();if(hi.say[1])then=setTimeout(()=>{if(box.isConnected)sc.talk(hi.say[1])},2800)}};
 // what the bell brings
 function bellPrize(){const C=ROOMW.bell;if(Math.random()<C.relic){const o=relOffer([]);if(o){o.go();GT.picks.push(o.name);return{tag:'Relic',name:o.name,sub:o.sub}}}
   const hurt=GT.roster.some(r=>r.hp<100),L=['glass','mod'].concat(hurt?['heal']:[],GT.oath!=='gunner'?['gun']:[]),k=L[Math.random()*L.length|0];

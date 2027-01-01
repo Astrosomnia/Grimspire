@@ -168,30 +168,7 @@ const RA_ROOM={
     raTrooper(R,cx-30,RAH-4,2);
     const c=red?[1,.22,.16]:[.72,.82,1];R.S=[{x:cx-96,y:66,z:20,r:104,c,i:1.25,air:.07},{x:cx+96,y:66,z:20,r:104,c,i:1.25,air:.07},{x:cx,y:RAF+6,z:30,r:120,c:[1,.84,.6],i:1.05,air:.03},{x:cx,y:-40,z:70,r:200,c:[.8,.88,1],i:.95,sq:.8},{x:cx+14,y:62,z:16,r:44,c:[1,.2,.14],i:red?1.5:0,air:red?.12:0}];
     R.fl=t=>{const f=1+.07*Math.sin(t*8.3)+.06*Math.sin(t*12.9+2);return[.95+.05*Math.sin(t*.8),.95+.05*Math.sin(t*.8+1),f,1,.85+.2*Math.sin(t*2.6)]};
-    R.live=(g,t)=>{for(let i=0;i<10;i++){const q=(t*(.03+v2h(i,3)*.03)+v2h(i,1))%1,s=i%2?1:-1;g.fillStyle=red?'rgba(255,120,100,.5)':'rgba(220,230,255,.45)';g.fillRect(cx+s*(60+v2h(i,2)*50)-s*q*30|0,50+q*70|0,1,1)}};return R},
-  arms(st){const R=raNew(RAW,RAH),cx=RAW/2,G='#8fd2ff';raChamber(R,{s:9,wet:.8,bays:[],pier:142});
-    // the wall they hang on: tarred boards in an iron frame
-    const X=cx-116,W=162,Y=36,H=62;R.box(X-5,Y-5,W+10,H+10,.6,{b:3});R.n++;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=Math.floor(x/11),v=x%11;R.put(X+x,Y+y,v===0?.05:(.24+.1*v2h(p,3))*(.85+.3*v2h(X+x,(Y+y)>>3,6)),v===1?-.5:v===10?.5:0,0)}for(const a of[X-3,X+W+1])for(const b of[Y-3,Y+H/2,Y+H+1])R.ball(a+.5,b+.5,1.6,1.6,.95);
-    // three guns on their pegs, with a tag on each. A pair of pegs and a paler patch where one's been taken
-    (st.wall||[]).forEach((o,i)=>{const x=X+3+i*54,y=Y+13;for(const d of[10,36]){R.box(x+d,y+19,3,5,.75,{b:1});R.box(x+d-1,y+23,5,2,.85,{b:0})}if(o.sold){R.n++;for(let b=4;b<22;b++)for(let a=2;a<46;a++)if(v2h(a,b,i)>.25)R.put(x+a,y+b,.5+.1*v2h(a>>2,b>>1,2))}else raHang(R,o.id,x,y-4)
-      R.n++;for(let q=0;q<7;q++)R.put(x+40,y+22+q,.4);R.box(x+36,y+29,9,6,o.sold?.3:.95,{b:1});if(!o.sold){R.put(x+38,y+31,.1);R.put(x+40,y+31,.1);R.put(x+39,y+33,.1);R.put(x+41,y+33,.1)}});
-    // the cage: what's in it lights itself
-    const gx=cx+60,gw=62,gy=34,gh=72;R.box(gx-5,gy-6,gw+10,gh+12,.62,{b:3});R.n++;for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)R.put(gx+x,gy+y,.16+.06*v2h(x>>2,y>>2,4));const cg=st.cage||{};R.box(gx+4,gy+50,gw-8,5,.6,{b:1});if(!cg.sold&&cg.id)raHang(R,cg.id,gx+7,gy+18);
-    R.n++;for(let x=3;x<gw;x+=9)if(!(cg.sold&&x>18&&x<44))for(let y=0;y<gh;y++){R.put(gx+x,gy+y,.8,-.7,0);R.put(gx+x+1,gy+y,.55,.7,0)}for(const y of[12,gh-14])R.box(gx,gy+y,gw,3,.7,{b:1});if(!cg.sold){R.box(gx+gw/2-6,gy+30,12,14,.85,{b:2});R.n++;R.glow(gx+gw/2-1,gy+35,2,4,'#ff5a4a')}
-    // the bench: a slab of a thing, with a vice, a shell being filled, and what's under it
-    const bx=cx-124,bw=178,by=112;R.box(bx+6,by+7,bw-12,RAF-by+4,.2,{b:0});for(const x of[bx+3,bx+bw/2-5,bx+bw-13])R.box(x,by+7,10,RAF-by+5,.5,{b:2});R.box(bx-3,by,bw+6,8,.66,{b:2});R.dark(bx,by+7,bw,3,.5);
-    for(const[a,b,w,h]of[[18,17,30,13],[22,8,24,9],[52,18,26,12],[102,16,28,14],[134,18,24,12],[106,8,20,8]]){R.box(bx+a,by+b+1,w,h,.5,{b:2});R.box(bx+a+w/2-3,by+b+4,6,3,.85,{b:0})}
-    R.box(bx+22,by-9,14,9,.62,{b:2});R.box(bx+18,by-14,22,6,.75,{b:2});R.box(bx+27,by-19,3,5,.8,{b:0});R.box(bx+16,by-11,4,2,.9,{b:0});
-    for(const[a,h]of[[62,17],[70,17],[78,17],[88,13],[95,13]]){R.cyl(bx+a,by-h+5,6,h-5,.7,{});R.ball(bx+a+3,by-h+5,3,5,.85,{top:1});R.box(bx+a-.5|0,by-4,7,2,.95,{b:0})}
-    R.box(bx+116,by-3,44,3,.8,{b:1});R.box(bx+122,by-6,8,3,.9,{b:1});R.poly([[bx+140,by-4],[bx+158,by-8],[bx+159,by-6],[bx+141,by-2]],.9,0,-.5);
-    // a suit nobody came back for
-    const sx=cx-150;R.box(sx-1,84,3,RAF-80,.45,{b:1});R.box(sx-10,RAF+1,21,4,.5,{b:1});R.ball(sx,74,7,8,.5);R.n++;for(let i=-4;i<=4;i++){R.put(sx+i,74,.04);R.put(sx+i,75,.04)}R.poly([[sx-13,85],[sx+13,85],[sx+10,108],[sx-10,108]],.5,0,0,{rnd:.8});R.ball(sx-13,88,6,5,.62);R.ball(sx+13,88,6,5,.62);R.poly([[sx-9,109],[sx+9,109],[sx+12,124],[sx-12,124]],.42,0,.1,{rnd:.6});
-    // shells racked on the floor by the cage, and the lamp over the lot
-    for(let i=0;i<4;i++){const x=gx+4+i*15,h=26-(i%2)*5;R.cyl(x,RAF+6-h,11,h,.6,{band:9});R.ball(x+5.5,RAF+6-h,5.5,9,.72,{top:1})}
-    for(const x of[cx-66,cx-6])R.chain(x,0,17);R.box(cx-74,16,78,6,.7,{b:2});R.n++;R.glow(cx-70,21,70,2,'#e6f6ff');
-    raTrooper(R,cx-22,RAH-3,2);R.candle(bx+168,by-1,7);R.candle(bx+173,by-1,4);
-    R.S=[{x:cx-35,y:26,z:20,r:150,c:[.55,.8,1],i:1.95,air:.09},{x:gx+gw/2,y:gy+34,z:15,r:48,c:[1,.3,.24],i:cg.sold?.12:1.15,air:cg.sold?0:.1},{x:bx+171,y:by-12,z:16,r:64,c:[1,.8,.52],i:.95,air:.04},{x:cx-40,y:RAF+16,z:24,r:140,c:[.5,.74,1],i:.7},{x:cx-128,y:70,z:26,r:60,c:[.5,.74,1],i:.7},{x:cx+20,y:-50,z:70,r:210,c:[.78,.86,1],i:.8,sq:.8}];
-    R.fl=t=>{const f=1+.08*Math.sin(t*8.3)+.07*Math.sin(t*12.9),z=Math.sin(t*.7)>.97&&(t*14|0)%2?.55:1;return[z,.85+.2*Math.sin(t*1.7),f,z,z,1]};R.live=()=>{};return R}};
+    R.live=(g,t)=>{for(let i=0;i<10;i++){const q=(t*(.03+v2h(i,3)*.03)+v2h(i,1))%1,s=i%2?1:-1;g.fillStyle=red?'rgba(255,120,100,.5)':'rgba(220,230,255,.45)';g.fillRect(cx+s*(60+v2h(i,2)*50)-s*q*30|0,50+q*70|0,1,1)}};return R}};
 // a real gun on a wall: the arsenal's own picture of it, turned into metal and lit like the rest
 function raHang(R,id,x,y){let i=null;try{i=v2IconC(id)}catch(e){}if(!i)return;const d=i.c.getContext('2d').getImageData(0,0,48,32).data,A=(a,b)=>a>=0&&b>=0&&a<48&&b<32&&d[(b*48+a)*4+3]>120;
   R.n++;for(let b=0;b<32;b++)for(let a=0;a<48;a++)if(A(a,b)&&!A(a-1,b-2)===false)R.put(x+a+1,y+b+2,.05);// its shadow on the boards

@@ -6,6 +6,20 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · LIVE: the Gunsmith
+
+- Jarred: "Gunsmith is basically ChatGPT's 1, 2, and 4 combined. I'm happy with this", and of what the Armoury sells, "That's fine for now". The Armoury never had anybody in it. Now it does, and the door, the map and the room say **The Gunsmith**.
+- **Him:** drawn in code in the rooms' lit pixels, five poses. Files a barrel, looks up when you come in, lifts one ear defender off when he wants it said again. The guns for sale hang on his left, one over the other. There's something under a sheet.
+- **What he says:** a first meeting, a line for a gun he's never seen, for somebody missing since last time, for one you've run dry, and a line for every gun as he sells it. All of it is Claude's draft, in `SMITH` at the top of `src/v2/smith.js`.
+- **The wall:** a Weapons tab in the Reliquary. Find a weapon and it goes up, with the climb and floor you found it on, times fired, downed and damage. 21 pegs: your five, ten Arms, six Wrath. It unlocks nothing and costs nothing. Counting starts now, so everybody's wall starts with just the five.
+- **The range:** from the title, any weapon on the wall has "Try it on the range", which is Free Fire with it in your hands.
+- **Unchanged:** prices, stock, crates, the odds of his door, and the sim (still GV 257).
+- **Not built:** weapons made from the Risen, the test he gives you when one's finished, and the trials. Those go with the Ark.
+- **Hooks:** one call each in `useAmmo`, `statKill`, `gtHad` and `trainStart`. Damage comes through `runHurt`.
+- **Test:** `tools/test/smith.py` (new), including eight machine-played fights where the wall's totals are checked against the game's own. smith, rooms, workshop, way, purse, dec30, v2det, floors, ascent, credit and strangers pass, and dsim2 and dsimart give exactly what the live game gave before. **Not checked:** by hand, or on a real phone.
+
+---
+
 ## 2026-12-31 · Claude · Nobody gets wedged in the stone hand (GV 257, on `main`)
 
 - Jarred: "it's really easy to get stuck in this part of the hand ... and the CPU does it often". The gap between the middle and ring fingers narrowed to 1 px with sheer sides, so every jump hit stone. Eleven places in it had no way out.

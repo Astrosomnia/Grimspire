@@ -1,0 +1,18 @@
+/* the Gunsmith's wall: the Reliquary's Weapons tab (smith.js). Tarred boards, a gun on each pair of pegs, and a card for the one you've taken down */
+#gunL{display:grid;gap:18px}#gunL[hidden]{display:none}
+.gunwall h3{margin:0 0 8px;font:400 26px/1 var(--gs);color:#cdc4b2}.gunwall.wrath h3{color:#ff8a7a}
+.gunpegs{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:4px;padding:10px;background:repeating-linear-gradient(90deg,#05070c 0 2px,#141922 2px 24px,#10141c 24px 46px);box-shadow:inset 0 0 0 2px #3a4252,inset 0 0 0 4px #07090f,inset 0 18px 26px -10px #04050a}
+#gunL .gunpeg{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;min-height:104px;padding:8px 4px 6px;background:none;border:0;box-shadow:none;color:#c3c8d0;cursor:pointer;min-width:0}
+#gunL .gunpeg>span:not(.pegs){font:600 13px/1.15 var(--rd);text-align:center;text-shadow:0 0 4px #04050a,1px 1px 0 #04050a}
+#gunL .gunpeg:is(:hover,:focus-visible):not(:disabled){color:#ffd98a;outline:none}#gunL .gunpeg:focus-visible{box-shadow:inset 0 0 0 2px #ffd98a}
+#gunL .gunpeg[aria-pressed="true"]{color:#f4efe2;box-shadow:inset 0 0 0 2px #8a95aa}#gunL .gunpeg[aria-pressed="true"] .gunpic{filter:brightness(1.25) drop-shadow(0 4px 0 #04050a)}
+#gunL .gunpeg>i{position:absolute;top:6px;right:8px;font:600 13px/1 var(--rd);font-style:normal;color:#e2b04a}
+.gunpic{display:block;width:96px;height:64px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #04050a)}
+/* nothing on them yet: two pegs, and a tag with no name */
+#gunL .gunpeg.shut{cursor:default}.pegs{position:relative;display:block;width:96px;height:64px;background:linear-gradient(#5f6b82,#5f6b82) 24px 42px/6px 10px no-repeat,linear-gradient(#8a96ae,#8a96ae) 22px 50px/10px 4px no-repeat,linear-gradient(#5f6b82,#5f6b82) 66px 42px/6px 10px no-repeat,linear-gradient(#8a96ae,#8a96ae) 64px 50px/10px 4px no-repeat}
+.guncard{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;align-items:center;padding:14px 18px;min-height:176px;background:#0b0e16;box-shadow:inset 0 0 0 2px #5a6780,inset 0 0 0 4px #07090f}
+.guncard .gunpic{width:192px;height:128px;justify-self:center}
+.guncard b{display:block;font:400 32px/1 var(--gs);color:#f4efe2;margin-bottom:6px}.guncard p{margin:0;font:400 15px/1.4 var(--rd);color:#c3c8d0;text-wrap:pretty}
+.guncard dl{display:flex;flex-wrap:wrap;gap:8px 26px;margin:12px 0 0;padding-top:10px;border-top:2px solid #1b202b}.guncard dt{font:400 13px/1.2 var(--rd);color:#98a1b2}.guncard dd{margin:2px 0 0;font:600 15px/1.2 var(--rd);color:#f4efe2}
+#gunL .guncard button{margin-top:12px;padding:9px 14px;min-height:44px;width:auto;font:600 14px/1 var(--rd);color:#f4efe2;background:#1b202c;border:0;box-shadow:inset 0 0 0 2px #5a6780,inset 0 0 0 4px #07090f;cursor:pointer}#gunL .guncard button:is(:hover,:focus-visible){color:#ffd98a;box-shadow:inset 0 0 0 2px #ffd98a,inset 0 0 0 4px #07090f;outline:none}
+@media (max-width:640px){.reltabs{gap:4px}.reltabs button{font-size:21px}.gunpegs{grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 6px}.guncard{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 14px}.guncard .gunpic{width:144px;height:96px}#gunL .gunpeg>span:not(.pegs){font-size:12px}#gunL .guncard button{width:100%}.guncard dl{gap:8px 20px}}
