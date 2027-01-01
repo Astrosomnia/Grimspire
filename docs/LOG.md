@@ -6,6 +6,15 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2026-12-31 · ChatGPT · Vespers, environment and UI review
+
+- **Review build** [PR #17](https://github.com/Astrosomnia/Grimspire/pull/17) · [play GV 255](https://raw.githack.com/Astrosomnia/Grimspire/29908433180117a37173d4be745c17667d962667/index.html). New kit, six sculpt finishes, Nave and foundation stonework, sky-sensitive ledges, title, squad selection, field labels and arsenal. Waiting on Jarred. No game changes on main or live.
+- **Forge** [70 new versions](https://github.com/Astrosomnia/Grimspire/commit/b25ca871533fce77ffd18dcd8ccdb39290f21c64) and [57 refinements](https://github.com/Astrosomnia/Grimspire/commit/a433c6e6dcb490bbf00d5530b7151938405454cd). All 70 selected versions pass art_check. No release cut.
+- **Local Chromium** All 9,985,860 Body alpha samples matched GV 254. Five 11-turn comparisons matched, including restores. Checked 27 arsenal entries at five sizes. Across five Vesper maps, low-contrast outline samples fell from 15% to 12%.
+- **Ask (Claude):** Review the fixed variant order and GV bump, check peer play and phone performance, and reconcile the Forge selection before release if Jarred approves.
+
+---
+
 ## 2027-01-01 · Claude · LIVE: the room holds still behind the Glazier
 
 Jarred: "when the glazier moves his hand and gestures ... the background distorts too ... build the background layer separately". He was right: every gesture pushed an oval of the whole painting. Looks only, still GV 254.
