@@ -14,7 +14,7 @@ Are we building a game where you collect stronger weapons, or one where you keep
 
 Five floors, turn-based, your squad of four. HP and inventory carry over; the dead stay dead unless someone kneels at their grave.
 
-- **Before floor 1:** take an Oath (it brings its own start). Floor 1 is always a Purge that pays a Doctrine.
+- **Before floor 1:** take an Oath. It's a rule, not a loadout: only Pyre's comes with a mod. Floor 1 is always a Purge that pays a Doctrine.
 - **Each floor opens with a brief** (fight, template, how to win, what it pays) that fades to the line top left.
 - **Clearing a floor:** the squad is lifted out by a dropship and the camera rides up with it. Then you **claim the reward that floor's route promised** (1 of 3).
 - **Then choose the way up:** two routes, each a fight type on a template, each showing what it pays (Doctrine, Forge (mods), Arms, Rites). Floor 5 is always the Bellwarden.
@@ -30,7 +30,7 @@ Five floors, turn-based, your squad of four. HP and inventory carry over; the de
 | **Vigil** (on ice, 22 Dec) | Digging in (place the squad, spend 7 points on works), then holding six turns against five waves |
 | **The Bellwarden** | Bringing it down (stomps, rotary gun or rocket volley; its toll falls where it marked; shoot off its pods and gun and it leaps and slams); escorts don't need clearing |
 
-In-fight: crates in risky spots (Arms, Medicae, Wrath; Forge only placed on floors 2–3 and in 5% of drops). **Tools never take your turn** (Grapnel, Seraph Pack, Fabricator, Plasma Cutter, Teleporter), in every mode.
+In-fight: crates in risky spots (Arms, Medicae, Wrath; one Forge crate waiting on each of floors 1 to 4, and 5% of drops on 2 to 4). **Tools never take your turn** (Grapnel, Seraph Pack, Fabricator, Plasma Cutter, Teleporter), in every mode.
 
 **Cursed crates** (25 Dec, live in GV 210): about one crate in six from floor 2 carries a curse, with no tell. One random curse lands on your squad, then the crate pays out as normal. One a floor at most, never the same one twice in a climb. The list and every number: `src/v2/curse.js`.
 
@@ -40,7 +40,7 @@ In-fight: crates in risky spots (Arms, Medicae, Wrath; Forge only placed on floo
 
 ### Oaths (the run's one opening choice: 1 of 3; `GT_OATHS`, numbers in `GT_OATHW`)
 
-The Oath replaced the starting mod pick (Jarred, 21 Dec: one choice up front, not two). Each brings its own start (`GT_OATH_GIFT`, all Common): Blade +2 Seraph Packs a floor and ×1.5 fuel; Abyss Undertow on the Mortar; Marksman Third Round on the Lancet; Pyre Pyre on the Frag; the Bore (id `breach`) 2 Breachers; the Gunner nothing but 20% more damage; Judgement a random mod; Rabble Shrapnel on the Frag; Ruin Wide Shells on the Mortar; Sanctity Galvanic Shells on the Mortar. One Oath a run; Oaths never appear in later rewards.
+The Oath replaced the starting mod pick (Jarred, 21 Dec: one choice up front, not two). For a while most also handed you a Common mod. Since 1 Jan (GV 258, Jarred) an Oath is only a rule: a given mod filled one of a gun's two sockets before you'd fired. What still comes with one (`GT_OATH_GIFT`, `gtTakeOath`): **Pyre** keeps Pyre on the Frag (Common), because next to nothing else sets them Burning; **the Bore** (id `breach`) 2 Breachers; **Blade** +2 Seraph Packs a floor and ×1.5 fuel; **the Gunner** 20% more damage and a third socket. Everybody gets a Forge crate waiting on floor one instead (`GT_PLACED`). One Oath a run; Oaths never appear in later rewards.
 
 | Oath | Does | Numbers (`GT_OATHW`) | Status |
 |---|---|---|---|
@@ -51,10 +51,10 @@ The Oath replaced the starting mod pick (Jarred, 21 Dec: one choice up front, no
 | Bore (was Breach, 30 Dec; the id is still `breach`) | A Mortar shell or Frag that would have caught nobody punches through the stone if one of the Risen is behind it, on its way. Anyone in the blast where it hits and it goes off as normal; start with Breachers | `breach.depth` 96 px, `breach.hole` 9, `breach.keep` .92, `breach.start` 2 (`gtBore`) | Built |
 | Judgement | One Effigy a floor is judged with one of your five starters; kill it with that weapon and a Forge crate falls. One judged Effigy a floor (GV 106) | none | Built |
 | Rabble | Peons die to any hit; tougher Effigies take less | `rabble.tough` ×0.85 | Built |
-| Ruin | Destroy a share of the floor's stone for extra reward choices. Live % on the objective line and in the Arsenal | `ruin.t1` 6% → +1, `ruin.t2` 12% → +2 | Built |
+| Ruin | Your blasts dig deeper (1 Jan; damage and throw are unchanged). Destroy a share of the floor's stone for an extra choice, then a second reward. Live % on the objective line and in the Arsenal | `ruin.carve` ×1.25 radius, `ruin.t1` 8% → +1 choice, `ruin.t2` 12% → second reward | Built |
 | Sanctity | Your blasts carve less; Lancet and melee up; leave the floor nearly whole for +1 choice | `sanctity.carve` ×0.5 radius, `sanctity.direct` ×1.3, `sanctity.max` 2.5% | Built |
 
-Ruin and Sanctity measure solid pixels against the count when the floor starts (after caves are opened). Machine runs destroyed 2–12% of a floor, most 4–7%; thresholds set from that.
+Ruin and Sanctity measure solid pixels against the count when the floor starts (after caves are opened). Machine runs destroyed 2–12% of a floor, most 4–7%; thresholds set from that. With ×1.25 (1 Jan, 28 first floors each): half of won floors lose 7.2% or more, the same as Wide Shells used to give; ×1.5 passed 8% two times in three without trying.
 
 ### Statuses (`GT_STATUS`)
 

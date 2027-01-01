@@ -3,7 +3,7 @@
    After a floor's reward you get two doors: the Glazier, and one room. Go through one and the other stays shut, so a full purse is never a sure thing.
      Blood Altar  give one trooper's health to turn a face-down card: a Relic, a Forge mod, or nothing. Each card costs more than the last and is likelier to be a Relic (30 Dec, Jarred: "35/45/55")
      Clone Vat    only if you've lost somebody (and have room for them): glass grows them back on half health. Their Pane stayed with the dead
-     Confessional only with an Oath, and rarer: recant it, lose its rule and its starting gift, and take another of three. Then a Relic of your choice
+     Confessional only with an Oath, and rarer: recant it, lose its rule (and Pyre's Mod or the Bore's Breachers, which came with it), and take another of three. Then a Relic of your choice
                   (one of three), or a Rare-or-better Forge pick when no Relic is left to give (27 Dec, Jarred: "Give it up and get an Oath plus something. Need to make it tempting")
      The Gunsmith glass for guns (30 Dec, as the Armoury: "Yes please, Armoury, perfect"): three off the wall, a Wrath weapon out of the cage, and more for any gun you've carried this climb. He's in smith.js
      Bell Rope    (30 Dec) pull it, up to three times. The odds are on the card: two in three it's good, then one in two, then one in three. Pull it badly and it snaps, and whatever
@@ -107,7 +107,7 @@ function roomAltarCard(n=0){const C=ROOMW.altar,r=Math.random(),rel=C.relic[Math
   if(r<rel){const o=relOffer([]);if(o){o.go();GT.picks.push(o.name);return{tag:'Relic',name:o.name,sub:o.sub}}}
   if(r<rel+C.mod){const c=roomMod();if(c)return c}
   return{tag:'Nothing',name:'Nothing',sub:''}}
-// recanting: the rule goes now (GT.oath), and so does the starting gift, where it can be told apart from what you've earned since
+// recanting: the rule goes now (GT.oath), and so does what came with it, where it can be told apart from what you've earned since. (1 Jan) Of the Mods that's only Pyre's now
 function roomUnswear(k){GT.oath=null;const g=GT_OATH_GIFT[k];if(g){const[s,id]=g,L=GT.mods[s]||[],i=L.findIndex(m=>m.id===id&&!m.tier);if(i>=0)L.splice(i,1)}
   if(k==='breach')GT.inv.buster=Math.max(0,(GT.inv.buster||0)-GT_OATHW.breach.start)}
 /* (28 Dec, Jarred: "When I recant my oath, what happens to the starting mod if I already have a fully modded weapon?") The old Oath's gift goes only if it's still the Common it came as:

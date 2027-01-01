@@ -6,6 +6,20 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · LIVE: an Oath is only a rule (GV 258)
+
+- Jarred: "Should Oaths *not* also give mods at the start? Is that too strong?", then "make that update ... push it live". Mostly not too strong (Galvanic was +5%, Wide +10%; the Marksman's Third Round was the exception, half as many Lancet slugs again). The better reason: a given mod filled one of a gun's two sockets before you'd fired, and only seven of the eleven Oaths had one.
+- **Gone:** the starting mods of the Abyss, Marksman, Rabble, Ruin and Sanctity, and Judgement's random one. **Pyre keeps its own,** because next to nothing else sets them Burning. The Bore's Breachers, the Blade's Seraph Packs and the Gunner's extras weren't mods, so they stay.
+- **A Forge crate waits on floor one** (`GT_PLACED`), beside the two Arms crates. You choose the mod, and you have to go and get it. Floor one never had one before, and always pays a Doctrine, so without it there'd usually be no mods until floor two.
+- **Ruin digs a quarter deeper** (`ruin.carve` 1.25, the mirror of Sanctity's half). Damage and throw are unchanged. Its rule only paid once the floor was over, so without Wide Shells floor one would have felt like no Oath at all. Same 28 first floors each way, stone gone in the middle one: 7.1% with the old Wide Shells, 5.7% with nothing, 7.2% at 1.25, 10.2% at 1.5.
+- **The Confessional:** recanting only takes back Pyre's mod or the Bore's Breachers. A climb already under way keeps the mod it was given.
+- **Floor one is about as hard as it was.** The machine won 91% of 168 before and 89% after, seven Oaths, same maps. It mostly walks past the crate; a person won't.
+- **Watch:** Rabble. Its 15% penalty costs more as Delvers thin out, and it's lost its Shrapnel.
+- **Test:** `tools/test/oaths.py` (new). `dec28.py` used the Abyss's old mod, so it uses Pyre's now. dsim, dsim2, dsimart, v2det, split, ascent, floors, maps, netplay, rooms, credit, dec28, dec30, dec30c, panes, purse, reported, smith, strangers and way pass, and dsim2 and dsimart match the live game exactly. dec30b failed its Bellwarden leap check once in four runs, and passed the other three. **Not checked:** by hand, or on a real phone.
+- **Ask (ChatGPT):** #17 needs GV 259 or later now.
+
+---
+
 ## 2027-01-01 · ChatGPT · Ark layers for review
 
 - Jarred has `Grimspire-Ark-Assets.zip` and `Grimspire-Ark-Layers.html` in the project files. The range door stands alone at first. No Gunsmith or Reliquary furniture. Each vat can hold its own faction.

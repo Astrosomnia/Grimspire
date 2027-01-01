@@ -66,3 +66,4 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `maps.py [first] [last]`: first-floor maps by seed. Nothing cut out of a tower while loading, statues' feet buried, piers touching, no loose pieces in the air. Run after any change to the map generator.
 - `dec30c.py`: burn deaths, Last Stand in water, Judgement by drowning, Uphill's angle, the Abyss and Delvers, the lift's camera, the Collection's end screen.
 - `credit.py`: whose kill it is when water or fire finishes somebody on a later turn.
+- `oaths.py [folder]`: what each Oath starts you with, the Forge crate on floor one, how deep Ruin and Sanctity dig, and recanting. A folder gets a picture of the Oath cards, wide and on a phone.

@@ -5340,7 +5340,7 @@ function explode(x,y,r,dmg,o={}){
   if(S.esc)escCrack(x,y,r);
   if(S.cfg&&S.cfg.gaunt&&gtBlessed()&&HBY!=='censer'){r*=GT_W.blessed;dmg=Math.round(dmg*GT_W.blessed)}
   if(GT_SHOT){r*=GT_SHOT.r;dmg=Math.round(dmg*GT_SHOT.d)}
-  if(!(GT_SHOT&&GT_SHOT.nocarve))carve(x,y,cuDig(S.cfg&&S.cfg.gaunt&&GT&&GT.oath==='sanctity'&&S.active&&S.active.team===GT.me?r*GT_OATHW.sanctity.carve:r),true,true);
+  if(!(GT_SHOT&&GT_SHOT.nocarve))carve(x,y,cuDig(r*gtDigK()),true,true);
   // blast: full damage inside ~1.2r. Shockwave: shoves out to ~2.6r, with a sting of damage just past the blast edge
   const R=r*1.2,SW=r*3.1,STING=r*.6;let bigHits=0,bigTotal=0;
   for(const q of sentries){const d=Math.hypot(q.x-x,q.y-8-y);if(d<r*1.2)hurtSentry(q,Math.round(dmg*Math.min(1,(1-d/(r*1.2))*1.3)))}
@@ -7286,25 +7286,27 @@ const GT_OATHW={
   breach:{depth:96,hole:9,keep:.92,start:2}, // the Bore (its id is still breach): the most stone a Mortar shell or Frag punches through, how wide the hole is, the speed it keeps, and starting Breachers
   judgement:{},                            // one Effigy marked with one of your starters; kill it with that and a Forge crate drops
   rabble:{tough:.85},                      // Peons die to any hit; everything tougher takes ×
-  ruin:{t1:.08,t2:.12},                    // share of the floor's stone destroyed for +1 choice, and for a second reward
+  ruin:{carve:1.25,t1:.08,t2:.12},         // (1 Jan) your blasts carve × radius; share of the floor's stone destroyed for +1 choice, and for a second reward
   sanctity:{carve:.5,direct:1.3,max:.025}};// your blasts carve × radius; Lancet and melee ×; destroy no more than this share for +1 choice
 const GT_OATHS={
   blade:{name:'Oath of the Blade',sub:'Kill up close and a health crate drops, with more time to get clear. You carry two more Seraph Packs a floor, and they burn half as long again'},
-  abyss:{name:'Oath of the Abyss',sub:'You hit 25% softer and throw 40% harder, and the throw itself never finishes one that was unhurt. Drown one and clear the floor for an extra Forge pick, once a floor. Start with Undertow on the Mortar'},
-  marksman:{name:'Oath of the Marksman',sub:'A Lancet hit marks its target. Your next shell bends toward it and does half as much again. Kill with the Lancet and you get one slug back, once a turn. Start with Third Round on the Lancet'},
+  abyss:{name:'Oath of the Abyss',sub:'You hit 25% softer and throw 40% harder, and the throw itself never finishes one that was unhurt. Drown one and clear the floor for an extra Forge pick, once a floor'},
+  marksman:{name:'Oath of the Marksman',sub:'A Lancet hit marks its target. Your next shell bends toward it and does half as much again. Kill with the Lancet and you get one slug back, once a turn'},
   pyre:{name:'Oath of the Pyre',sub:'Risen that are Burning take 40% more from everything. Start with Pyre on the Frag Charge'},
   breach:{name:'Oath of the Bore',sub:'If a Mortar shell or Frag hits a wall and would catch nobody, it punches through to one of the Risen on the other side. Start with two Breachers'},
-  judgement:{name:'Oath of Judgement',sub:'Each floor, one of the Risen is judged and a weapon is named. Kill it with that weapon, or put it in the water with it, then clear the floor for an extra Forge pick. Start with a random Mod'},
-  rabble:{name:'Oath of the Rabble',sub:'Delvers and Thurifers die to any hit. Anything tougher takes 15% less damage. Start with Shrapnel on the Frag Charge'},
-  ruin:{name:'Oath of Ruin',sub:'Bring the place down. Destroy 8% of a floor and you get one more thing to choose from. Destroy 12% and you get a second reward as well. Start with Wide Shells on the Mortar'},
-  sanctity:{name:'Oath of Sanctity',sub:'Your blasts dig half as deep, and the Lancet and melee weapons hit 30% harder. Leave a floor nearly whole and you get one more thing to choose from. Start with Galvanic Shells on the Mortar'}};
+  judgement:{name:'Oath of Judgement',sub:'Each floor, one of the Risen is judged and a weapon is named. Kill it with that weapon, or put it in the water with it, then clear the floor for an extra Forge pick'},
+  rabble:{name:'Oath of the Rabble',sub:'Delvers and Thurifers die to any hit. Anything tougher takes 15% less damage'},
+  ruin:{name:'Oath of Ruin',sub:'Bring the place down. Your blasts dig a quarter deeper. Destroy 8% of a floor and you get one more thing to choose from. Destroy 12% and you get a second reward as well'},
+  sanctity:{name:'Oath of Sanctity',sub:'Your blasts dig half as deep, and the Lancet and melee weapons hit 30% harder. Leave a floor nearly whole and you get one more thing to choose from'}};
 const gtOath=id=>!!(S.cfg&&S.cfg.gaunt&&GT&&GT.oath===id);
-// (21 Dec, Jarred) the Oath IS the opening choice: one pick, and each Oath brings its own starting gift (Common mods)
-const GT_OATH_GIFT={abyss:['mortar','pull'],marksman:['rail','extra'],pyre:['frag','fire'],rabble:['frag','split'],ruin:['mortar','wide'],sanctity:['mortar','galvanic']};
+// how wide your blasts dig: less under Sanctity, more under Ruin. What they hurt and throw is unchanged
+const gtDigK=()=>S.active&&GT&&S.active.team===GT.me&&(gtOath('sanctity')||gtOath('ruin'))?GT_OATHW[GT.oath].carve:1;
+// (21 Dec, Jarred) the Oath IS the opening choice: one pick. (1 Jan, Jarred: "Should Oaths *not* also give mods at the start?") It's a rule, not a rule and a Mod that fills a socket for
+// you. Only Pyre keeps its Common, because next to nothing else sets them Burning. What replaces the rest is a Forge crate waiting on floor one (GT_PLACED)
+const GT_OATH_GIFT={pyre:['frag','fire']};
 function gtTakeOath(k){GT.oath=k;const g=GT_OATH_GIFT[k];
   if(g){const[st,id]=g;GT.mods[st]=GT.mods[st]||[];if(!gtGet(st,id)&&GT.mods[st].length<gtSock(st))GT.mods[st].push({id,tier:0})}/* (28 Dec) sockets full, as after a recant: the Confessional asks what goes (roomGiftFit) */
-  if(k==='breach')gtAdd('buster',GT_OATHW.breach.start);
-  if(k==='judgement'){const o=gtModOffer([],0);if(o&&!o.swap)o.go()}}
+  if(k==='breach')gtAdd('buster',GT_OATHW.breach.start)}
 function gtOathOffer(){return gtRoll(Object.keys(GT_OATHS),3).map(k=>({id:'oath'+k,name:GT_OATHS[k].name,sub:GT_OATHS[k].sub,go:()=>gtTakeOath(k)}))}
 const gtOathKit=id=>id==='jet'&&GT&&GT.oath==='blade'?GT_OATHW.blade.jet:0;
 /* the Oath of the Bore (30 Dec, Jarred: "I do like the idea of shit going through walls more", then "As long as Bore isn't just net negative annoying"). So it only ever helps: anyone in the
@@ -8047,7 +8049,7 @@ const GT_KIT={grapnel:5,jet:2,fab:3};// plus the unlimited ones: Pyre Mortar, Fr
 const GT_ARMS=[['scatter',2],['bolter',2],['las',2],['flamer',2],['moth',1],['bell',2],['mine',2],['sun',1],['votive',1],['buster',1],['cutter',3],['warp',1]];
 const GT_DRY=.5;// how often an arms crate has more for a gun you've run dry, when it wouldn't have by itself
 const GT_WRATH=['lance','nuke','rapture','minigun','cherub','pod'];
-const GT_PLACED=[['arms','arms'],['arms','forge','med'],['forge','arms','med'],['forge','arms','med'],['heavy','arms','med']];// crates waiting on each floor. One row a floor, GT_STAGES of them (tools/test/floors.py checks)
+const GT_PLACED=[['arms','forge','arms'],['arms','forge','med'],['forge','arms','med'],['forge','arms','med'],['heavy','arms','med']];// crates waiting on each floor. One row a floor, GT_STAGES of them (tools/test/floors.py checks)
 const GT_MIX=[{arms:65,med:35,heavy:0,forge:0},{arms:56,med:31,heavy:8,forge:5},{arms:53,med:30,heavy:12,forge:5},{arms:53,med:30,heavy:12,forge:5},{arms:51,med:31,heavy:18,forge:0}];// drops by floor (%)
 // (28 Dec) the Gunner can't fire what's in an Arms or a Wrath crate, so it's never one: health mostly, the Forge sometimes, always the Forge for Wrath
 const gtCrateFor=k=>!gtOath('gunner')||k!=='arms'&&k!=='heavy'?k:k==='heavy'||Math.random()<.25?'forge':'med';
@@ -14789,7 +14791,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=257;// bump on every release that changes the sim
+const GV=258;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -15924,7 +15926,7 @@ function flowRelic(o,w,h){const big=h>90,R=raNew(w,h),cx=w>>1,fy=Math.round(h*(b
    After a floor's reward you get two doors: the Glazier, and one room. Go through one and the other stays shut, so a full purse is never a sure thing.
      Blood Altar  give one trooper's health to turn a face-down card: a Relic, a Forge mod, or nothing. Each card costs more than the last and is likelier to be a Relic (30 Dec, Jarred: "35/45/55")
      Clone Vat    only if you've lost somebody (and have room for them): glass grows them back on half health. Their Pane stayed with the dead
-     Confessional only with an Oath, and rarer: recant it, lose its rule and its starting gift, and take another of three. Then a Relic of your choice
+     Confessional only with an Oath, and rarer: recant it, lose its rule (and Pyre's Mod or the Bore's Breachers, which came with it), and take another of three. Then a Relic of your choice
                   (one of three), or a Rare-or-better Forge pick when no Relic is left to give (27 Dec, Jarred: "Give it up and get an Oath plus something. Need to make it tempting")
      The Gunsmith glass for guns (30 Dec, as the Armoury: "Yes please, Armoury, perfect"): three off the wall, a Wrath weapon out of the cage, and more for any gun you've carried this climb. He's in smith.js
      Bell Rope    (30 Dec) pull it, up to three times. The odds are on the card: two in three it's good, then one in two, then one in three. Pull it badly and it snaps, and whatever
@@ -16028,7 +16030,7 @@ function roomAltarCard(n=0){const C=ROOMW.altar,r=Math.random(),rel=C.relic[Math
   if(r<rel){const o=relOffer([]);if(o){o.go();GT.picks.push(o.name);return{tag:'Relic',name:o.name,sub:o.sub}}}
   if(r<rel+C.mod){const c=roomMod();if(c)return c}
   return{tag:'Nothing',name:'Nothing',sub:''}}
-// recanting: the rule goes now (GT.oath), and so does the starting gift, where it can be told apart from what you've earned since
+// recanting: the rule goes now (GT.oath), and so does what came with it, where it can be told apart from what you've earned since. (1 Jan) Of the Mods that's only Pyre's now
 function roomUnswear(k){GT.oath=null;const g=GT_OATH_GIFT[k];if(g){const[s,id]=g,L=GT.mods[s]||[],i=L.findIndex(m=>m.id===id&&!m.tier);if(i>=0)L.splice(i,1)}
   if(k==='breach')GT.inv.buster=Math.max(0,(GT.inv.buster||0)-GT_OATHW.breach.start)}
 /* (28 Dec, Jarred: "When I recant my oath, what happens to the starting mod if I already have a fully modded weapon?") The old Oath's gift goes only if it's still the Common it came as:

@@ -92,6 +92,7 @@ Find the fun here first, then rebuild: the rules, numbers and feel carry over, t
 ## Done
 One line each, newest first. Detail is in the log.
 
+- 1 Jan, GV 258: Oaths are only a rule. No starting mods but Pyre's, Ruin digs deeper, and a Forge crate waits on floor one.
 - 1 Jan: the Gunsmith, in what was the Armoury, and a wall of the weapons you've found.
 - 1 Jan: nobody, CPU included, gets wedged between the fingers of the stone hand.
 - 1 Jan: a kill by water or fire goes to whoever caused it, on any turn; Baptised is for deep water only.
