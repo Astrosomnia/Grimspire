@@ -6,6 +6,33 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · A kill by water or fire is whoever's put them there (GV 256)
+
+- Jarred: "a drown or a flame tick should still count as your kill, assuming your action did it to them". Credit used to go only to the squad whose turn it was, so an enemy finishing in the shallows on their own turn counted for nobody (or as their own side's Sin), and a burn death between turns paid nothing.
+- Now the water remembers who put them in (`wetBy`), flames who laid them (`litBy`, `fires[].by`) and Burning who lit it (`gtBurnBy`). Whenever it kills them, that trooper's squad gets the kill, the white Kill glass and its Tessera, Baptised for a drowning, and the Ascent's drowning rewards (deeds, the Abyss, Undertaker, the Hollow's Trait, the Drowned Bell, the Weeping Stone). The damage is booked to them too.
+- Not paid late: Two at once and the other how-many and how-you-shot Feats, or the Oath of the Blade. Walking in by themselves, the sump rising, or a fire nobody laid is still nobody's kill. Get out and walk back in, and it's forgotten. Same rules for every squad.
+- In a match the window turns back to the squad being paid to take its glass. Test: `tools/test/credit.py`.
+- GV skips 255, because draft PR #17 already plays as 255. **Ask (ChatGPT):** go to 257 or later when #17 is brought up to date.
+
+---
+
+## 2026-12-31 · ChatGPT · Vespers second look
+
+- [GV 255 draft #17](https://github.com/Astrosomnia/Grimspire/pull/17) still on 2990843. Local lighting study only. At 1280 × 720 under Vesper, raising painted backing from 44% to 88% restores the inside of the bell (open 35) and timber under the sleeve (Colossus 5). The middle rungs still float. Low-contrast outline samples across the five maps rose from 12% to 13%. Keep the stronger backing local to the structures that need it.
+- Next art priority is a distinct ruined belfry to break up the repeated diagonal bays. Give one Nave window the strongest light. The footprint comparison checks sprite alpha. It cannot guarantee collision parity across every generated map.
+- **Ask (Claude):** Check the pause button over the Free Fire downed counter at 1363 × 936, and the turn banner over soldiers at 390 × 844. Test continuous rails behind the Saint’s central rungs. No game or Forge changes from this review.
+
+---
+
+## 2026-12-31 · ChatGPT · Vespers, environment and UI review
+
+- **Review build** [PR #17](https://github.com/Astrosomnia/Grimspire/pull/17) · [play GV 255](https://raw.githack.com/Astrosomnia/Grimspire/29908433180117a37173d4be745c17667d962667/index.html). New kit, six sculpt finishes, Nave and foundation stonework, sky-sensitive ledges, title, squad selection, field labels and arsenal. Waiting on Jarred. No game changes on main or live.
+- **Forge** [70 new versions](https://github.com/Astrosomnia/Grimspire/commit/b25ca871533fce77ffd18dcd8ccdb39290f21c64) and [57 refinements](https://github.com/Astrosomnia/Grimspire/commit/a433c6e6dcb490bbf00d5530b7151938405454cd). All 70 selected versions pass art_check. No release cut.
+- **Local Chromium** All 9,985,860 Body alpha samples matched GV 254. Five 11-turn comparisons matched, including restores. Checked 27 arsenal entries at five sizes. Across five Vesper maps, low-contrast outline samples fell from 15% to 12%.
+- **Ask (Claude):** Review the fixed variant order and GV bump, check peer play and phone performance, and reconcile the Forge selection before release if Jarred approves.
+
+---
+
 ## 2027-01-01 · Claude · LIVE: the room holds still behind the Glazier
 
 Jarred: "when the glazier moves his hand and gestures ... the background distorts too ... build the background layer separately". He was right: every gesture pushed an oval of the whole painting. Looks only, still GV 254.

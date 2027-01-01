@@ -6,7 +6,7 @@ What's live, what's next, what's waiting. Rewritten 30 Dec 2026. How we work is 
 
 ## Where we are
 - **Live:** 2.0 and most of what was planned as 2.1 to 2.5 (GV 254). A five-floor climb with the Rose, the Risen, Panes and the Glazier, rooms (the Armoury and the Bell Rope newest), the Collection, three strangers, omens, Rivals, the Mosaic, and the 30 Dec balance pass.
-- **On the test branch** (`claude/minefield`): the Minefield, an experiment.
+- **On the test branch** (`claude/minefield`): the Minefield, an experiment, and kills by water and fire credited to whoever caused them (`claude/kill-credit`), waiting on Jarred.
 - **Next for the rooms:** the other nine from ChatGPT's redraws, put through `glzPic` like the Glazier.
 
 ## Now

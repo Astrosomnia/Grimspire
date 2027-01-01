@@ -64,3 +64,4 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `dec30.py`, `dec30b.py`: the balance pass (GV 239 and 240), a check for each rule: Feats, Relics, Oaths, Subvert, the Bore, the Bellwarden's second half, drops and water.
 - `maps.py [first] [last]`: first-floor maps by seed. Nothing cut out of a tower while loading, statues' feet buried, piers touching, no loose pieces in the air. Run after any change to the map generator.
 - `dec30c.py`: burn deaths, Last Stand in water, Judgement by drowning, Uphill's angle, the Abyss and Delvers, the lift's camera, the Collection's end screen.
+- `credit.py`: whose kill it is when water or fire finishes somebody on a later turn.
