@@ -29,14 +29,14 @@ const MONO_K={
   bleed:{dur:3.4,r0:70,r1:230,i:1.05},           // a death: seconds, reach at first and at full, brightness
   wash:{min:70,k:.5,fade:.32,max:.55},           // a big blast (flash radius from min) tints the frame by up to max, gone in about fade s
   reveal:.8,                 // how much of the true colour lightning gives back
-  edge:1.4,dynRim:1.6,rim:1.25,                  // lifted in grey: stone edges, the rim on troopers, the city's rim, so value does what hue did
+  edge:1.23,dynRim:1.6,rim:1.05,                  // lifted in grey: stone edges, the rim on troopers, the city's rim, so value does what hue did
   pip:[170,.5],              // a skin or title pixel keeps its colour if its brightest channel is at least this and its saturation at least this
   allGrey:['fire'],          // skin pieces that go fully grey (the Fire button only lights up when it's used)
   // levels, layer by layer (24 Dec, second pass: the stone and what stood behind it were the same grey)
-  stone:[.62,1.5,.05,.40],   // the battlefield's own curve: its darks times this, its lights times this, and the brightnesses it turns between
+  stone:[.59,1.33,.075,.46],   // the battlefield's own curve: its darks times this, its lights times this, and the brightnesses it turns between
   deep:[.3,.11],                // a trace of light on stone nothing reaches, so a big hill keeps its courses (brick) or its strata (rock) instead of going to a black hole
   fire:.5,                   // how much of its own warmth a fire's light keeps on the stone (the flames themselves keep all of it)
-  halo:.42,                  // how strongly haze gathers behind the battlefield's edges, so a dark wall never meets a dark sky
+  halo:.62,                  // how strongly haze gathers behind the battlefield's edges, so a dark wall never meets a dark sky
   glow:[1.05,1.62],          // a squad's lit parts: saturation and brightness, so the colour doesn't burn out to white
   squad:[.74,1.15]           // a trooper's own light on the world: tighter and a little stronger, a pool at their feet, not a wash
 };
@@ -182,6 +182,7 @@ function monoPatches(kind){
     ['base=vec3(.06,.085,.13)+MOONC*','base=MG(vec3(.06,.085,.13))+MOONC*'],
     // the back wall, and the Nave's far wall and glass. The glass goes to grey leading and pale panes, and takes the colour of whatever light falls near it
     ['vec3 bc=mix(bw.rgb*','vec3 bc=mix(MG(bw.rgb)*'],
+    ['c=mix(c,bc,min(1.,bw.a/', 'bc+=uMono*(.075+.055*ba)*uMH;c=mix(c,bc,min(1.,bw.a/'],
     ['vec3 nl=vec3(.26,.35,.53)','vec3 nl=MG(vec3(.26,.35,.53))'],
     ['vec3 gl=v.rgb*v.rgb*(1.7+.12*sin(uTime*.5+w.x*.013+w.y*.007));na+=v.a>.993?gl:v.a>.5?v.rgb*nl:c;',
      'vec3 gl=MN(v.rgb*v.rgb)*(1.7+.12*sin(uTime*.5+w.x*.013+w.y*.007));gl+=flt*uMono*(.3+1.8*dot(gl,vec3(.333)));na+=v.a>.993?gl:v.a>.5?MG(v.rgb)*nl:c;'],

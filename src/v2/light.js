@@ -142,6 +142,17 @@ void main(){
     c=mix(uLo,uHi,tone/4.)*(.9+.32*tone/4.)*uMoon.w;}
   float glow=r<1.?0.:uCor.x*exp(-(r-1.)*7.)+uCor.y*exp(-(r-1.)*2.3*uCx.w);float gIn=r<1.?(uCor.x+uCor.y)*dot(uHi,vec3(.333)):0.;
   float ga=(r-1.75)*6.,gb=(r-2.6)*4.5;glow+=uCor.z*(exp(-ga*ga)+.55*exp(-gb*gb));/* not pow(): of a negative it's undefined, and some phones answer with nothing at all */
+  // The same broken halo as the title. Twelve lead joints, obscured by the clouds.
+  if(r>1.04&&r<1.48){
+    float a=atan(q.y,q.x)*1.9098593;
+    float joint=abs(fract(a+.5)-.5)*.64;
+    float arc=step(abs(r-1.21)*uMoon.z,.56)*step(.044,joint);
+    float inner=step(abs(r-1.13)*uMoon.z,.43)*step(joint,.32);
+    float gem=abs(r-1.21)+joint;
+    float ray=step(joint*uMoon.z,.56)*step(1.18,r)*step(r,1.30+.14*step(.95,cos(a*1.5708)));
+    float lead=max(arc*.52,max(inner*.31,ray*.65));
+    c=mix(c,uHi,lead);c=mix(c,uHi,step(gem,.067)*(.87-.54*step(gem,.033)));
+  }
   // cloud: flat tones, bright where it's thin or turned toward the moon
   vec2 ca=cq+uP,cn=cloud(ca);float br=N(cq*vec2(.8,9.)+.3).g-.5+(N(cq*vec2(2.6,17.)+.1).r-.5)*.6;float n=cn.x+br*.024,low=uCx.z*smoothstep(.55,.0,h);
   float cov=1.-uCl.x-low;float d=clamp((n-cov*.62-.14)/.055,0.,1.),deep=clamp((n-cov*.62-.14)/.26,0.,1.);
@@ -171,7 +182,9 @@ void band(inout vec3 c,inout float open,sampler2D t,int i,vec2 w,vec2 sp){
     vec4 T=plate(t,vec2((X+jx)/B.z,row),B.w,ppt);float a=T.a;
     if(a>.004){float k=v<0.?1.:.78*exp(-v/60.)*step(.18,h1(vec2(floor(v/B.z),floor(X/B.z/9.)+floor(uT*1.7))));
       float L=T.r/a,body=min(L,.45),rim=smoothstep(.5,.95,L);
-      vec3 s=uStone[i]*K.x+(1.-K.x)*body*(uStone[i]*1.1+.22);s+=uLt*rim*uEx.x*(.17-.035*fi);
+      // A little aerial perspective even at the very tops of the nearest roofs.
+      vec3 s=uStone[i]*K.x+(1.-K.x)*body*(uStone[i]*1.1+.22);
+      s=mix(s,uMist[i],.18+.16*smoothstep(-260.,-45.,v));s+=uLt*rim*uEx.x*(.115-.026*fi);
       c=c*(1.-a*k)+s*a*k+(uWarm*T.g+uCool*T.b)*K.y*k;open*=1.-a*(v<0.?1.:0.);}}
   // mist: low on the water, its top edge torn into slow patches; a thinner haze stands above it
   float n=N(vec2(X*.0013+uT*(.0016+.0012*fi),.21+fi*.29+v*.0011)).r,n2=N(vec2(X*.0041-uT*.003,.55+fi*.2+v*.005)).g;
@@ -220,11 +233,43 @@ function v2Shader(kind,src){
   const cut=(s,a,b,x)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0){console.warn('v2 light: patch missed',kind,a.slice(0,40));return s}return s.slice(0,i)+x+s.slice(j)};
   const P={bake:[['const vec2 ML=vec2(-.409,-.913);','uniform vec2 ML;']],
   scene:[['const vec2 ML=vec2(-.409,-.913);','uniform vec2 ML;'],['const vec3 MOOND=vec3(-.39,-.87,.3);','uniform vec3 MOOND;'],['const vec3 CYA=vec3(.08,.62,.72);','uniform vec3 CYA;uniform vec3 uMoonC,uHorC,uAmb,uAmb2,uEdge,uDynA,uDynR,uWatC,uWatT,uWM,uStT;uniform vec4 uWat,uWx;\n#define uN uAtlas\nvec4 NT(vec2 p){return textureLod(uN,p,0.);}'],
+    // Vespers. Broad staggered courses on procedural land. The painted kit brings
+    // its own joints and relief. A narrow lip catches sky only on open tops.
+    ['float row=floor(w.y/7.);vec2 p=vec2(w.x+mod(row,2.)*7.,w.y);vec2 id=floor(p/vec2(14.,7.));vec2 f=p-id*vec2(14.,7.);tone=h1(id+.5);return step(.75,f.x)*step(.75,f.y);',
+     'float row=floor(w.y/13.);vec2 p=vec2(w.x+mod(row,2.)*15.,w.y);vec2 id=floor(p/vec2(30.,13.));vec2 f=p-id*vec2(30.,13.);tone=.22+.56*h1(id+.5);return .35+.65*step(1.,f.x)*step(1.,f.y);'],
+    ['c=mix(c,bc,min(1.,bw.a/mix(1.,.98,ba)))','c=mix(c,bc,min(1.,bw.a/mix(1.,.98,ba))*(1.-ba*.56))'],
+    ['gd*mix(2.6,4.,au)+ge*mix(3.4,2.05,au)+gb*.5*fw','gd*mix(1.9,2.45,au)+ge*mix(3.25,1.9,au)+gb*.34*fw'],
+    ['.82+.36*h1(floor(q/2.)+3.)','.96+.08*h1(floor(q/7.)+3.)'],
+    ['stone*=1.-.5*step(.5,h1(vec2(gp.x,7.)))','stone*=1.-.27*step(.66,h1(vec2(floor(gp.x*.33),7.)))'],
+    ['vec2 sp=(w-uCam)*uScale/uRes;\n  if(sp.x>0.',`if(P>.5 && A.a>.5){
+       // Roll off hot masonry without clipping the colour cast from a squad.
+       float peak=max(c.r,max(c.g,c.b));
+       float light=max(dot(c,vec3(.30,.59,.11)),.001);
+       float white=smoothstep(.18,.86,light);
+       c*=1.-.31*white*clamp(light/max(.001,peak),0.,1.);
+       // Keep the keyline on the stone itself. Wet coping picks up more light
+       // against a dark sky. Against bright mist the ink runs to the outside.
+       float night=1.-smoothstep(.045,.16,skyL);
+       float edgeK=1.-smoothstep(.50,.87,e);
+       float gleam=.87+.13*step(.32,h1(floor(q/8.)));
+       float lip=1.-step(.5,alb(q-vec2(0.,mix(1.,3.,night))).a);
+       if(uNave<.5){
+         float ink=edgeK*(1.-night)*(1.-smoothstep(.18,.68,peak-light));
+         c*=1.-.68*ink;
+         // Diffuse light from the water catches the broad planes inside the keyline.
+         float bounce=(1.-edgeK)*(1.-smoothstep(.05,.24,light))*smoothstep(.22,.61,lum(A.rgb));
+         c+=vec3(.028,.033,.04)*bounce;
+         c+=edgeK*night*vec3(.09,.112,.14);
+       }
+       c=max(c,lip*gleam*(uEdge*.53+vec3(.52,.55,.58))*(.4+night*.65));
+     }
+     vec2 sp=(w-uCam)*uScale/uRes;
+  if(sp.x>0.`],
     // the stone: ambient, edge and moon from the mood, and a crisp lit texel on every edge that faces the moon
     ['base=(vec3(.07,.1,.155)*(.7+.6*up)+vec3(.03,.02,.04))*(1.-.25*sh);','base=(uAmb*(.7+.6*up)+uAmb2)*(1.-.25*sh);'],
     ['base+=vec3(.05,.07,.11)*edge+vec3(.17,.19,.27)*edge*step(td,2.6);','base+=uAmb*.7*edge+uEdge*edge*step(td,2.6);base+=MOONC*uWx.x*(1.-step(.5,alb(q+ML*1.25).a))*(1.-.7*sh);'],
     ['base+=vec3(.012,.07,.085)*dn','base+=CYA*.115*dn'],
-    ['if(P>.5)c=stone*(base+lit)+add+air*.3;','if(P>.5)c=stone*uStT*(base+lit)+add+air*.3;'],
+    ['if(P>.5)c=stone*(base+lit)+add+air*.3;','float skyL=lum(c);if(P>.5)c=stone*uStT*(base+lit)+add+air*.3;'],
     ['vec3 bl=vec3(.055,.075,.115)+','vec3 bl=uAmb*.76+'],
     ['HOR=mix(vec3(.17,.25,.36),vec3(.62,.05,.06),uBleed);MOONC=mix(vec3(.58,.68,.86),vec3(1.,.2,.14),uBleed);','HOR=uHorC;MOONC=uMoonC;'],
     // troopers, shots and props: lit by the same moon, from the same side
@@ -232,7 +277,7 @@ function v2Shader(kind,src){
     ['float au=textureLod(uDyn,sp-vec2(0.,1.6/uRes.y),0.).a;dc+=mix(MOONC,vec3(.5,.6,.8),.5)*.3*step(.6,d.a)','float au=textureLod(uDyn,sp+ML*1.8/uRes,0.).a;dc+=(MOONC*.2+uDynR)*step(.6,d.a)'],
     // the water: roughness, colour, a longer and more broken fall of light under each lamp, the moon's road, rain rings
     ['(1.5+d*.05)+sin(d*.55+uTime*1.7+w.x*.035)*(.6+d*.02);','(1.5+d*.05)*uWat.x+sin(d*.55+uTime*1.7+w.x*.035)*(.6+d*.02)*min(uWat.x,1.4);'],
-    ['vec3 r=world(m)*vec3(.82,.94,1.08);','vec3 r=world(m)*uWatT;'],['c=vec3(.006,.015,.032)+r*k*brk;','c=uWatC+r*k*brk;float rw=floor(d*.42),tt=uTime*.55+h1(vec2(rw,3.))*7.,tq=floor(tt),tf=smoothstep(0.,1.,fract(tt)),bA=mix(h1(vec2(rw,tq)),h1(vec2(rw,tq+1.)),tf),bB=mix(h1(vec2(rw*1.7+9.,tq)),h1(vec2(rw*1.7+9.,tq+1.)),tf);'],
+    ['vec3 r=world(m)*vec3(.82,.94,1.08);','vec3 r=world(m)*uWatT;'],['c=vec3(.006,.015,.032)+r*k*brk;','c=uWatC+r*k*brk*(.8+.2*step(.28,h1(vec2(floor(w.x/16.),floor(d/2.)))));float rw=floor(d*.42),tt=uTime*.55+h1(vec2(rw,3.))*7.,tq=floor(tt),tf=smoothstep(0.,1.,fract(tt)),bA=mix(h1(vec2(rw,tq)),h1(vec2(rw,tq+1.)),tf),bB=mix(h1(vec2(rw*1.7+9.,tq)),h1(vec2(rw*1.7+9.,tq+1.)),tf);'],
     ['float hgt=uSump-ly;c+=','float qx=(uL[i].x-w.x+(bB-.5)*(3.+d*.07))/((8.+d*.12)*(.55+.75*bA));if(abs(qx)>2.6)continue;float hgt=uSump-ly;c+='],
     ['exp(-dx/(6.+d*.12))*exp(-d/(70.+hgt*.2))*exp(-hgt/260.)*.6*brk;','exp(-qx*qx-d/(105.+hgt*.35)-hgt/260.)*(.30+.34*bB);'],
     ['float mx_=uCam.x+.3*uRes.x/uScale;c+=MOONC*exp(-abs(w.x-mx_)/(30.+d*.7))*step(.55,','float mx_=uCam.x+uWx.y*uRes.x/uScale;float qm=(w.x-mx_+(bB-.5)*(10.+d*.22))/((12.+d*.17)*(.3+1.2*bA));c+=MOONC*uWat.y*2.6*exp(-qm*qm)*step(.3,bB)*step(-1.,'],

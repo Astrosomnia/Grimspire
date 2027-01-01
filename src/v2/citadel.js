@@ -1,7 +1,7 @@
 /* ==== THE CITADEL: the Spire on the title, and the city stacked up its sides ====
    One canvas, painted once: ten storeys of cathedral on top of each other, a crown, five lesser spires roped to it by bridges.
    Same art grid and helpers as front.js. gl = lit glass only, for the glow and the reflection. s.best (floors climbed) lights it from the bottom up. */
-const CIT={HW:216,n:10,pan:17,crown:236};// half width; storeys; seconds for the opening shot to come down it
+const CIT={HW:216,n:10,pan:9,crown:236};// half width; storeys; seconds for the opening shot to come down it
 function ftCitadel(s){const n=CIT.n,HW=CIT.HW,hs=[],ws=[];let tot=0;for(let i=0;i<n;i++){const u=i/(n-1);ws.push(Math.round(76-50*Math.pow(u,.92)));hs.push(Math.round(110-38*u));tot+=hs[i]}
   const Hh=tot+CIT.crown+40,c=mk(HW*2,Hh),g=c.getContext('2d'),gc=mk(HW*2,Hh),e=gc.getContext('2d'),cx=HW,B=Hh,rnd=ftRnd(77),E=[g,e],G=V2.C;
   const GC=[[G.cobalt,G.cyan,G.amber],[G.ruby,G.amber,G.magenta],[G.amber,G.ruby,G.opal],[G.cobalt,G.violet,G.opal],[G.magenta,G.ruby,G.amber],[G.cyan,G.cobalt,G.opal],[G.amber,G.magenta,G.opal],[G.violet,G.cobalt,G.cyan],[G.ruby,G.magenta,G.amber],[G.opal,G.cyan,G.magenta]];
