@@ -154,7 +154,7 @@ function risenFall(t){risenGhost(t);
   return true}
 function risenCenser(p){const K=RISEN.thurifer,c=GT.cens&&GT.cens.turn===S.turnN?GT.cens:GT.cens={turn:S.turnN,n:0};if(++c.n>K.cap){sparks(p.x,p.y,12);return}
   const near=troopers.filter(t=>t.alive&&t.hp>0&&t.team===GT.foe),was=near.map(t=>t.hp);{HBY='censer';try{explode(p.x,p.y,K.r,K.dmg,{shove:K.shove,col:[255,120,44],ring:[255,190,120]})}finally{HBY=''}};const n=near.filter((t,i)=>was[i]-t.hp>=8).length;
-  for(let i=0;i<K.fires;i++)fires.push({x:p.x+rnd(-K.r*.7,K.r*.7),y:p.y-rnd(2,10),vy:-rnd(40,130),air:true,life:rnd(5,8),tick:rnd(0,.5)});
+  for(let i=0;i<K.fires;i++)fires.push({x:p.x+rnd(-K.r*.7,K.r*.7),y:p.y-rnd(2,10),vy:-rnd(40,130),air:true,life:rnd(5,8),tick:rnd(0,.5),by:byNow()});
   if(n&&typeof roseEvent==='function')roseEvent('censer',{x:p.x,y:p.y,n})}// n: how many of its own it caught
 
 /* ---- arrivals: they haul themselves up ---- (looks only: nothing is carved, and the timing is GT_IN's) */

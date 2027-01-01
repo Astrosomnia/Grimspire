@@ -1946,10 +1946,11 @@ function wSettle(b,depth=0){if(b.dead)return;for(const i of b.px)if(waterM[i]===
 function wDirty(x0,y0,x1,y1){for(const b of NS.water||[])if(!b.dead&&!b.dry&&x1>=b.x0-8&&x0<=b.x1+8&&y1>=b.level-8&&y0<=b.y1+8)b.dirty=true}
 function wSettleDirty(){for(const b of NS.water||[])if(b.dirty){b.dirty=false;wSettle(b)}}
 /* in the water, by depth: feet and waist wade (slower), chest takes 5 HP a second, head under drowns after a 1 s breath */
-function wadeCheck(t,dt){const hd=wAt(t.x,t.y-22),ch=wAt(t.x,t.y-13),ft=wAt(t.x,t.y-2)||wAt(t.x,t.y-6);
+function wadeCheck(t,dt){return slowly('water',()=>wadeStep(t,dt))}
+function wadeStep(t,dt){const hd=wAt(t.x,t.y-22),ch=wAt(t.x,t.y-13),ft=wAt(t.x,t.y-2)||wAt(t.x,t.y-6);
   if(hd){t.breath=(t.breath||0)+dt;if(t.breath>=1){const b=NS.water[hd-1];t.breath=0;splash(t.x,b?b.level:t.y-22);sinkDrown(t,'drowned',b?b.level:t.y-22);return true}}else t.breath=0;
   if(ch){t.wdmg=(t.wdmg||0)+dt;if(t.wdmg>=1){t.wdmg-=1;hurt(t,5,true)}}else t.wdmg=0;
-  const any=ft||ch||hd;if(any&&!t.inW){const b=NS.water[any-1];splash(t.x,b?b.level:t.y)}t.inW=any?1:0;
+  const any=ft||ch||hd;if(any&&!t.inW){wetMark(t);const b=NS.water[any-1];splash(t.x,b?b.level:t.y)}t.inW=any?1:0;
   if(ft&&!t.air){const b=NS.water[ft-1];if(b&&b.flow){const nx=t.x+b.flow*26*dt;if(!isSolid(nx+b.flow*3,t.y-8)&&!isSolid(nx+b.flow*3,t.y-16))t.x=nx}}/* a channel's current */
   if(t.air&&t.vy>0&&(ch||hd))t.vy*=Math.pow(.12,dt);/* water slows a fall */
   return false}
@@ -4807,11 +4808,12 @@ function beginTurn(){try{if(localTurn&&localTurn()&&!isCPU()){const n=(+localSto
    Written by the sim, read only by the end screen; rides the snapshot in S.stats so both online devices agree.
    Damage and kills count for whoever's turn it is; hurting yourself or an ally counts as taken (and friendly fire), not dealt. */
 function statsReset(){S.stats={t0:time,turns:0,dealt:[0,0,0,0],taken:[0,0,0,0],kills:[0,0,0,0],shots:[0,0,0,0],hits:[0,0,0,0],drown:[0,0,0,0],fling:null,ff:[0,0,0,0],abyss:0,hit:0,tr:{},turn:0,best:null,lastN:-1}}
-function statHurt(t,d){const st=S.stats;if(!st||d<=0)return;st.taken[t.team]+=d;const a=S.active;
+function statHurt(t,d){const st=S.stats;if(!st||d<=0)return;st.taken[t.team]+=d;const a=slowKill(t)||S.active;
   if(a&&a!==t&&foe(a.team,t.team)){st.dealt[a.team]+=d;const i=troopers.indexOf(a);st.tr[i]=(st.tr[i]||0)+d;st.turn+=d;if(d>st.hit)st.hit=d}
   // (14 Nov, Jarred) own fire: any damage your own squad (or an ally) takes on your turn, the trooper who fired included
   else if(a&&!foe(a.team,t.team)){if(!Array.isArray(st.ff))st.ff=[0,0,0,0];st.ff[a.team]+=d}}
-function statKill(t,abyssal){const st=S.stats;if(!st||t.kc)return;t.kc=1;roseKill(t,abyssal);if(abyssal){st.abyss++;if(st.drown)st.drown[t.team]++}const a=S.active;if(a&&a!==t&&foe(a.team,t.team)&&roseMine(t,a.team))st.kills[a.team]++}
+function statKill(t,abyssal){const st=S.stats;if(!st||t.kc)return;const w=slowKill(t),on=S.active;t.kc=1;t.kLate=w?1:0;if(w){S.active=w;LATE=w}/* as if it were their turn, for as long as it takes to pay them */
+  try{roseKill(t,abyssal);if(abyssal){st.abyss++;if(st.drown)st.drown[t.team]++}const a=S.active;if(a&&a!==t&&foe(a.team,t.team)&&(w||roseMine(t,a.team)))st.kills[a.team]++}finally{if(w){S.active=on;LATE=null}}}
 // Longest fling: from the moment a knocked trooper leaves the ground to where it lands or hits the water
 function statFlings(){const st=S.stats;if(!st)return;for(let i=0;i<troopers.length;i++){const t=troopers[i];
   if(t.alive&&t.knocked&&t.air&&!t.wet){if(!t._fl)t._fl=[t.x,t.y,S.active?troopers.indexOf(S.active):-1];continue}
@@ -5018,7 +5020,17 @@ function launchJump(t){t.vy=-255;t.vx=rungAbove(t)?0:t.face*140;t.air=true;t.jum
 function airborne(o){o.down=0;o.rope=null;o.wire=null;o.wet=false;o.skid=false;o.air=true;o.crouch=0;o.y-=1}
 /* (30 Dec, Jarred: kills "should also only appear if you've hit them in the last turn (or 2) and the death is yours. Random sump death isn't attributable to you") who last hit, threw
    or dug the ground from under somebody, and when. It's their kill on that turn or their next one (roseMine). A rush counts for whoever is striking, so Paid back knows them */
-function gtTouch(t){const a=S.active;if(S.phase==='event'){const c=S.ev&&S.ev.k==='rush'&&S.ev.cur;if(c&&c.p&&c.p.team!==t.team){t.rushBy=c.p;t.rushT=S.turnN}return}if(!a||a===t||!foe(a.team,t.team))return;t.hbW=a.team;t.hbT=S.turnN}
+function gtTouch(t){const a=S.active;if(S.phase==='event'){const c=S.ev&&S.ev.k==='rush'&&S.ev.cur;if(c&&c.p&&c.p.team!==t.team){t.rushBy=c.p;t.rushT=S.turnN}return}if(!a||a===t||!foe(a.team,t.team))return;t.hbW=a.team;t.hbT=S.turnN;if(t.wet||t.inW)t.wetBy=troopers.indexOf(a)}
+/* (31 Dec, Jarred: "a drown or a flame tick should still count as your kill, assuming your action did it to them. So if I knock a guy into shallow water, and he ticks away and then dies during the next
+   enemy turn, I still killed him") Water and fire remember who: wetBy is whoever put them in the water (nobody, if they walked in, or the water came to them), litBy whoever lit the flames
+   they're standing in, gtBurnBy whoever set them Burning. Places in troopers, so they ride the online snapshot. SLOWK is which of the three is doing the hurting right now. It's never a touch:
+   somebody who waded in by himself isn't yours for ticking out on your turn. slowKill gives back who's paid, unless it's already the kill of whoever's turn it is */
+let SLOWK='',LATE=null;
+const byNow=()=>S.active&&S.phase!=='event'?troopers.indexOf(S.active):-1;
+function wetMark(t){const a=S.active;t.wetBy=S.phase!=='event'&&a&&a!==t&&foe(a.team,t.team)&&roseMine(t,a.team)?troopers.indexOf(a):-1}
+function slowKill(t){if(!SLOWK||t.kc&&!t.kLate)return null;const a=S.active;if(S.phase!=='event'&&a&&a!==t&&foe(a.team,t.team)&&roseMine(t,a.team))return null;
+  const i=SLOWK==='burn'?t.gtBurnBy:SLOWK==='fire'?t.litBy:t.wetBy,o=i>=0?troopers[i]:null;if(!o||o===t||!foe(o.team,t.team))return null;return o.alive&&o.hp>0?o:troopers.find(k=>k.alive&&k.hp>0&&k.team===o.team)||o}
+function slowly(k,f){const was=SLOWK;SLOWK=k;try{return f()}finally{SLOWK=was}}
 const roseMine=(t,team)=>t.hbW===team&&S.turnN-t.hbT<=Math.max(2,(S.order||[]).filter(k=>troopers.some(o=>o.alive&&o.team===k)).length);
 function shove(o,vx,vy){if(!o.alive||o.warden||pnHeld(o))return;gtTouch(o);if(cuOn('slip',o.team)){vx*=CUW.slip[0];vy*=CUW.slip[1]}if(S.cfg&&S.cfg.gaunt){if(risenStill(o))trKnock(o,Math.hypot(vx,vy));const k=gtWeight(o);vx*=k;vy*=k;if(o.load&&Math.hypot(vx,vy)>CLW.drop)clDrop(o)}
   if(o.rope||o.haul){o.rope=null;o.haul=null;o.air=true}
@@ -5028,7 +5040,7 @@ function shove(o,vx,vy){if(!o.alive||o.warden||pnHeld(o))return;gtTouch(o);if(cu
   if(o.vy<-70){o.air=true;o.skid=false;o.y-=1}
   else if(Math.abs(o.vx)>28){o.skid=true;o.vy=0;if(Math.abs(o.vx)>150){o.down=Math.max(o.down||0,.7);o.downDir=Math.sign(o.vx)}}
   else{o.vx=0;o.vy=0}}
-function hurt(t,d,soft){if(d<=0||!t.alive)return;if(HBY!=='fire')gtTouch(t);if(t.warden){t.wdHit=time;if(wardenPartHit(t,d))d=Math.max(1,Math.round(d*WARDEN.part.armour));if(t.wdRage)d=Math.round(d*WARDEN.rage.dmgK)}if(S.cfg&&S.cfg.gaunt){d=gtDmg(t,d);if(d<=0)return}d=consDmg(t,d);if(S.mir){d=mirCap(t,d);if(d<=0)return}if((NS.labTestOn||S.train==='free')&&t===troopers[0])return;/* (15 Dec, Jarred) building-lab god mode */if(t.back)d=Math.max(1,Math.round(d*GT_KNEEL.ease));d=pnSoak(t,d);if(GT_LAND&&gtSpared(t,d))d=Math.min(d,t.hp-1);if(d<=0)return;const was=t.hp;t.hp=Math.max(0,t.hp-d);if(was>0&&!t.hp)facStand(t);HITFX.set(t,time);pnHurt(t);cuHurt(t,was-t.hp);statHurt(t,was-t.hp);roseHurt(t,was-t.hp,d);if(was>0&&t.hp===0){slowmo(1.4);statKill(t)}sfx('clank');
+function hurt(t,d,soft){if(d<=0||!t.alive)return;if(HBY!=='fire'&&SLOWK!=='water'&&SLOWK!=='burn')gtTouch(t);if(t.warden){t.wdHit=time;if(wardenPartHit(t,d))d=Math.max(1,Math.round(d*WARDEN.part.armour));if(t.wdRage)d=Math.round(d*WARDEN.rage.dmgK)}if(S.cfg&&S.cfg.gaunt){d=gtDmg(t,d);if(d<=0)return}d=consDmg(t,d);if(S.mir){d=mirCap(t,d);if(d<=0)return}if((NS.labTestOn||S.train==='free')&&t===troopers[0])return;/* (15 Dec, Jarred) building-lab god mode */if(t.back)d=Math.max(1,Math.round(d*GT_KNEEL.ease));d=pnSoak(t,d);if(GT_LAND&&gtSpared(t,d))d=Math.min(d,t.hp-1);if(d<=0)return;const was=t.hp;t.hp=Math.max(0,t.hp-d);if(was>0&&!t.hp)facStand(t);HITFX.set(t,time);pnHurt(t);cuHurt(t,was-t.hp);statHurt(t,was-t.hp);roseHurt(t,was-t.hp,d);if(was>0&&t.hp===0){slowmo(1.4);statKill(t,SLOWK==='water'&&t.wet)}sfx('clank');
   if(!soft&&!S.train&&!S.esc&&t===S.active&&(S.phase==='aim'||S.phase==='retreat')){if(S.phase==='aim')texts.push({x:t.x,y:t.y-58,txt:'Turn lost',life:1.6,col:BONE,small:true});S.phase='end';S.charging=false;S.jet=null;S.wait=0}const prev=texts.find(x=>x.who===t&&x.life>.85);if(prev){prev.dmg+=d;prev.txt='-'+prev.dmg;prev.life=1.5}else texts.push({x:t.x,y:t.y-38,txt:'-'+d,life:1.5,col:TEAM[t.team].col,who:t,dmg:d})}
 function deathCam(x,y,d=1.7){S.deathCam={x:clamp(x,20,W-20),y:Math.min(y,sump-10),t:d}}
 const SEWERS_ON=!/(^#|&)nosewers\b/.test(location.hash),SEWER_CHANCE=1,SEW_ROOF=60,DEATH_HOLD=3.2,DEATH_LINGER=1.2;// the hold counts down only once the grave is up (Jarred 12 Nov: the camera left before it rose) // a killed trooper keeps the camera through their last act and the grave rising (grave at 1.75 s)
@@ -5043,7 +5055,7 @@ function gasCheck(x,y,r){for(const z of NS.gas||[])if(!z.lit&&x+r>z.x0&&x-r<z.x1
 function gasIgnite(z,x){z.lit=true;const ym=(z.y0+z.y1)/2;for(let p=z.x0+8;p<=z.x1-8;p+=18)S.gasq.push({x:p,y:ym+rnd(-5,5),t:.05+Math.abs(p-x)/240})}/* a flame front runs both ways at 240 px/s */
 function enterWater(t){if(wdSink(t))return;if(t.x<-4||t.x>W+4){abyss(t);return}
   if(!floorBelow(t.x)){splash(t.x,sump);sinkDrown(t,'lost to the sump');return}
-  t.wet=true;t.wt=0;t.wd=0;t.air=false;t.skid=false;t.knocked=false;t.rope=null;t.crouch=0;t.vy=Math.min(Math.max(t.vy,0),180)*.5;t.vx*=.3;splash(t.x,sump);
+  if(!t.inW)wetMark(t);t.wet=true;t.wt=0;t.wd=0;t.air=false;t.skid=false;t.knocked=false;t.rope=null;t.crouch=0;t.vy=Math.min(Math.max(t.vy,0),180)*.5;t.vx*=.3;splash(t.x,sump);
   texts.push({x:t.x,y:sump-34,txt:'In the sump',life:1.4,col:'#9fb4d8',small:true})}
 function swim(t,ax,dt,q){const dir=Math.sign(ax);if(!dir)return;t.face=dir;t.anim+=dt*8;t.moving=true;
   const nx=clamp(t.x+dir*30*Math.max(.5,Math.abs(ax))*dt,6,W-6);
@@ -5052,7 +5064,8 @@ function swim(t,ax,dt,q){const dir=Math.sign(ax);if(!dir)return;t.face=dir;t.ani
     else if(floorBelow(nx)){t.x=nx;q||(S.moved=true);return}else return}
   // a bank too tall to wade onto: climb it if it's short enough
   let k=0;while(isSolid(nx,t.y-k)&&k<22)k++;if(k<22&&!isSolid(nx,t.y-k-16)){t.x=nx;t.y-=k;t.wet=false;t.air=false;q||(S.moved=true)}}
-function updSwim(t,dt){
+function updSwim(t,dt){return slowly('water',()=>swimStep(t,dt))}
+function swimStep(t,dt){
   if(t.x<-4||t.x>W+4){abyss(t);return}
   t.wt=(t.wt||0)+dt;t.wd=(t.wd||0)+dt;if(t.wt>=1){t.wt-=1;if(!(t.wd<RELW.coin&&relHas('charter')&&t.team===GT.me))hurt(t,SUMP_DPS,true)}
   if(t.hp<=0){sinkDrown(t,'drowned');return}
@@ -7311,10 +7324,10 @@ function gtOathNote(){const r=gtRuin(true),pc=(r*100).toFixed(1)+'%';if(gtOath('
   if(gtOath('sanctity'))return`Oath of Sanctity · ${pc} destroyed · ${gtOathExtra()?'+1 choice':'no bonus'}`;return''}
 // oath triggers on deaths and drownings
 // a drowning is yours if it happens on your own turn, not in a between-turn event (the Tide's rise, the rush, the Toll)
-const gtYours=t=>!!(GT&&S.phase!=='event'&&S.active&&S.active.team===GT.me&&(!t||roseMine(t,GT.me)));
+const gtNow=t=>!!(GT&&S.phase!=='event'&&S.active&&S.active.team===GT.me&&(!t||roseMine(t,GT.me))),gtYours=t=>gtNow(t)||!!(GT&&t&&(slowKill(t)||{}).team===GT.me);// gtNow: and on your own turn
 function gtOathOn(ev,c){const t=c.t,o=GT.oath;if(!o||!t||t.team!==GT.foe)return;
   if(ev==='drown'&&o==='abyss'&&gtYours(t))GT.abyssN=(GT.abyssN||0)+1;
-  if(ev==='drown'&&o==='blade'&&gtYours(t)){const w=S.weapon[S.team],a=S.active;if(w==='chain'||w==='fist'){crates.push({x:a.x,y:a.y-60,vy:0,type:'med',landed:false,para:false});S.rb=(S.rb||0)+GT_OATHW.blade.retreat;texts.push({x:a.x,y:a.y-60,txt:'Oath of the Blade',life:1.8,col:'#e6d3a0',small:true})}}
+  if(ev==='drown'&&o==='blade'&&gtNow(t)){const w=S.weapon[S.team],a=S.active;if(w==='chain'||w==='fist'){crates.push({x:a.x,y:a.y-60,vy:0,type:'med',landed:false,para:false});S.rb=(S.rb||0)+GT_OATHW.blade.retreat;texts.push({x:a.x,y:a.y-60,txt:'Oath of the Blade',life:1.8,col:'#e6d3a0',small:true})}}
   const by=t.gtBy&&t.gtBy.turn===S.turnN?t.gtBy.w:null;/* (30 Dec, Jarred) knocked into the water with it is carried out too: "you'll rarely, rarely kill anyone outright with the fist" */
   if(ev==='drown'&&o==='judgement'&&GT.judged&&GT.judged.t===t&&by===GT.judged.w){GT.judgeN=(GT.judgeN||0)+1;GT.judged=null;banner('Judgement','A Forge pick when you clear the floor','#e6d3a0')}
   if(ev!=='death')return;
@@ -7324,10 +7337,10 @@ function gtJudge(){if(!gtOath('judgement'))return;if(GT.judgedOn===GT.floor)retu
   const t=c[Math.floor(Math.random()*c.length)],w=['mortar','frag','rail','chain','fist'][Math.floor(Math.random()*5)];GT.judged={t,w};GT.judgedOn=GT.floor;texts.push({x:t.x,y:t.y-62,txt:'Judged · '+WP[w].name,life:2.6,col:'#e6d3a0',small:true})}
 // statuses
 // (28 Dec, Jarred: "do we have 'burning' as a status? It's not super clear when it's on, nor what it does") one status, with a word as it starts and a flame under them for each round left. Pyre's alone
-function gtIgnite(t,d=GT_STATUS.burn.dmg,n=GT_STATUS.burn.turns){if(!(S.cfg&&S.cfg.gaunt&&GT)||!t.alive||t.team!==GT.foe||t.warden&&d<=GT_STATUS.burn.dmg&&t.gtBurn>0)return;GT.lit=1;if(!(t.gtBurn>0)){t.gtBurnD=d;texts.push({x:t.x,y:t.y-(t.bh||BH)-30,txt:'Burning',life:1.5,col:'#ff9a4a',small:true})}
+function gtIgnite(t,d=GT_STATUS.burn.dmg,n=GT_STATUS.burn.turns,by){if(!(S.cfg&&S.cfg.gaunt&&GT)||!t.alive||t.team!==GT.foe||t.warden&&d<=GT_STATUS.burn.dmg&&t.gtBurn>0)return;GT.lit=1;{/* only your squad sets things Burning, so if nobody's up it's still one of you */const a=S.active,i=a&&a.team===GT.me?troopers.indexOf(a):by!==undefined?by:troopers.findIndex(o=>o.team===GT.me&&o.alive&&o.hp>0);if(i>=0&&!(t.gtBurn>0&&!(a&&a.team===GT.me)))t.gtBurnBy=i}if(!(t.gtBurn>0)){t.gtBurnD=d;texts.push({x:t.x,y:t.y-(t.bh||BH)-30,txt:'Burning',life:1.5,col:'#ff9a4a',small:true})}
   t.gtBurnD=Math.max(t.gtBurnD||0,d);t.gtBurn=Math.max(t.gtBurn||0,n)}
 const gtBurnDmg=t=>Math.round((t.gtBurnD||GT_STATUS.burn.dmg)*(gtOath('pyre')?GT_OATHW.pyre.burnK:1)),gtBurning=()=>troopers.filter(t=>t.alive&&t.team===GT.foe&&t.gtBurn>0&&!(t.gin<1));
-function gtBurnOne(t){const a=S.active,d=gtBurnDmg(t);S.active=null;try{hurt(t,d)}finally{S.active=a}t.gtBurn--;t.gtLit=S.turnN;texts.push({x:t.x,y:t.y-50,txt:'Burning −'+d,life:1.4,col:'#ff9a4a',small:true});
+function gtBurnOne(t){const a=S.active,d=gtBurnDmg(t);S.active=null;try{slowly('burn',()=>hurt(t,d))}finally{S.active=a}t.gtBurn--;t.gtLit=S.turnN;texts.push({x:t.x,y:t.y-50,txt:'Burning −'+d,life:1.4,col:'#ff9a4a',small:true});
   for(let i=0;i<6;i++)parts.push({k:'fire',x:t.x+rnd(-6,6),y:t.y-rnd(4,22),vx:rnd(-20,20),vy:rnd(-90,-30),life:rnd(.3,.6),max:.7,s:rnd(2,4)})}
 /* (30 Dec, Jarred: "Enemies that die to burning ticks aren't shown") whoever it won't finish burns at once, as before. Whoever it will gets looked at first, one after another:
    GT_BURNW.look seconds, then the tick, then .fall before it goes down and .hold to watch it */
@@ -7872,7 +7885,7 @@ function gtShellPre(p){if(!gtMine(p.owner))return null;const id=p.w.id,st=GT_MOD
   if(gtDoc('hang')&&p.w.kind!=='grenade'&&p.age>0)g.d*=1+Math.min(GT_DOCW.hangMax,p.age*GT_DOCW.hangPerS);
   return(g.effs.length||g.split||g.implode||g.d!==1||g.r!==1||g.k!==1)?g:null}
 function gtEffectAt(st,m,x,y,R,victim){const v=gtVal(st,m);
-  if(m.id==='fire'){for(let i=0;i<GT_FLAMES[m.tier];i++)fires.push({x:x+rnd(-R*.8,R*.8),y:y-rnd(4,16),vy:-rnd(40,150),air:true,life:rnd(9,13),tick:rnd(0,.5),py:v});
+  if(m.id==='fire'){for(let i=0;i<GT_FLAMES[m.tier];i++)fires.push({x:x+rnd(-R*.8,R*.8),y:y-rnd(4,16),vy:-rnd(40,150),air:true,life:rnd(9,13),tick:rnd(0,.5),py:v,by:byNow()});
     for(const t of troopers)if(t.alive&&t.team===GT.foe&&(t===victim||Math.hypot(t.x-x,t.y-12-y)<R*1.15))gtIgnite(t,v)}
   else if(m.id==='frost'){for(const t of troopers)if(t.alive&&t.team===GT.foe&&(t===victim||Math.hypot(t.x-x,t.y-12-y)<R*1.25*v)){t.gtFrost=Math.max(t.gtFrost||0,GT_FROSTN[m.tier]);t.gtChill=GT_CHILL.walk}
     for(let i=0;i<14;i++)parts.push({k:'spark',x:x+rnd(-R,R),y:y-rnd(0,R*.8),vx:rnd(-40,40),vy:rnd(-60,10),life:rnd(.4,.8),max:.8,c:[190,235,255]})}
@@ -8523,7 +8536,7 @@ function chainHit(x,y,go){const a=S.active,L=a&&S.phase!=='event'?troopers.filte
 function blowBarrel(b){
   b.alive=false;if(time-S.lastBarrel<1.2)slowmo(.9);S.lastBarrel=time;
   chainHit(b.x,b.y,()=>explode(b.x,b.y-7,34,32,{col:[255,130,40]}));
-  for(let i=0;i<10;i++)fires.push({x:b.x+rnd(-75,75),y:b.y-rnd(4,24),vy:-rnd(40,180),air:true,life:rnd(9,13),tick:rnd(0,.5)});
+  for(let i=0;i<10;i++)fires.push({x:b.x+rnd(-75,75),y:b.y-rnd(4,24),vy:-rnd(40,180),air:true,life:rnd(9,13),tick:rnd(0,.5),by:byNow()});
 }
 function steam(x,y,n){for(let i=0;i<n;i++)parts.push({k:'smoke',x:x+rnd(-14,14),y:y-2,vx:rnd(-20,20),vy:rnd(-90,-40),life:rnd(1,2),max:2,s:rnd(4,9),c:rnd(90,130)|0})}
 // Power Claw moment: the world freezes for a beat, the camera punches in tight with letterbox bars, then lets go in slow-mo
@@ -8531,10 +8544,10 @@ function steam(x,y,n){for(let i=0;i<n;i++)parts.push({k:'smoke',x:x+rnd(-14,14),
 function clawMoment(x,y,col){S.hitstop=.17;S.punch={x,y,t:0};slowmo(1.05);shake=Math.min(30,shake+18);sfx('thud');
   flashes.push({x,y,r:80,c:col||[255,240,220],life:.25,max:.25,i:1})}
 function slowmo(d){if(reduce&&S.mode!=='online')return;if(!S.slow||S.slow.t<d)S.slow={t:d}}
-function addFire(x,y){if(fires.length>130)return;if(fires.some(f=>Math.abs(f.x-x)<9&&Math.abs(f.y-y)<9)){const f=fires.find(f=>Math.abs(f.x-x)<9&&Math.abs(f.y-y)<9);f.life=Math.max(f.life,10);return}
-  fires.push({x,y,vy:0,air:false,life:rnd(20,26),tick:rnd(0,.5)});
+function addFire(x,y,by=-1){if(fires.length>130)return;if(fires.some(f=>Math.abs(f.x-x)<9&&Math.abs(f.y-y)<9)){const f=fires.find(f=>Math.abs(f.x-x)<9&&Math.abs(f.y-y)<9);f.life=Math.max(f.life,10);if(by>=0)f.by=by;return}
+  fires.push({x,y,vy:0,air:false,life:rnd(20,26),tick:rnd(0,.5),by});
   tctx.globalCompositeOperation='source-atop';tctx.fillStyle='rgba(8,5,4,.35)';tctx.beginPath();tctx.arc(x,y+2,7,0,Math.PI*2);tctx.fill();tctx.globalCompositeOperation='source-over'}
-function burnTrooper(t,d,py,pt){if(!t.alive)return;if(py)gtIgnite(t,py,pt);if(time>(t.fcd||0)){const h=HBY;HBY=S.active&&foe(S.active.team,t.team)?h:'fire';try{hurt(t,d)}finally{HBY=h}t.fcd=time+.55}t.burn=Math.max(t.burn||0,1.3)}
+function burnTrooper(t,d,py,pt,by=-1){if(!t.alive)return;if(py)gtIgnite(t,py,pt,by<0?undefined:by);t.litBy=by;if(time>(t.fcd||0)){const h=HBY;HBY=S.active&&foe(S.active.team,t.team)?h:'fire';try{slowly('fire',()=>hurt(t,d))}finally{HBY=h}t.fcd=time+.55}t.burn=Math.max(t.burn||0,1.3)}
 /* troopers who aren't being steered step out of fire on their own. Fire herds people, ledges included */
 function flee(t,dt){
   if(!t.alive||t.air||t.rope||t.skid||t.crouch>0)return;
@@ -8741,8 +8754,8 @@ function updWard(dt){
   const hosed=new Map();
   for(let i=flames.length-1;i>=0;i--){const f=flames[i];f.age+=dt;f.life-=dt;f.vy+=260*dt;f.vx*=Math.pow(.5,dt);
     const nx=f.x+f.vx*dt,ny=f.y+f.vy*dt;let gone=f.life<=0;
-    if(!gone&&solidP(nx,ny)){if(Math.random()<MELT.flameP)carve(nx,ny+1,MELT.flameR);addFire(f.x,f.y+2);if(Math.random()<.45)addFire(f.x+Math.sign(f.vx||1)*rnd(10,30),f.y-8);gone=true}
-    if(!gone){const w=7+f.age*FLAMER.grow;for(const v of troopers)if(v.alive&&v!==f.owner&&Math.abs(v.x-nx)<w&&ny>v.y-BH-w*.4&&ny<v.y+2){burnTrooper(v,FLAMER.dmg);if(f.vx)hosed.set(v,Math.sign(f.vx))}}
+    if(!gone&&solidP(nx,ny)){if(Math.random()<MELT.flameP)carve(nx,ny+1,MELT.flameR);const by=troopers.indexOf(f.owner);addFire(f.x,f.y+2,by);if(Math.random()<.45)addFire(f.x+Math.sign(f.vx||1)*rnd(10,30),f.y-8,by);gone=true}
+    if(!gone){const w=7+f.age*FLAMER.grow;for(const v of troopers)if(v.alive&&v!==f.owner&&Math.abs(v.x-nx)<w&&ny>v.y-BH-w*.4&&ny<v.y+2){burnTrooper(v,FLAMER.dmg,0,0,troopers.indexOf(f.owner));if(f.vx)hosed.set(v,Math.sign(f.vx))}}
     if(!gone){const bb=barrelAt(nx,ny);if(bb){ignite(bb);gone=true}}
     if(!gone&&ny>sump){steam(nx,sump,1);gone=true}
     if(gone){flames.splice(i,1);continue}f.x=nx;f.y=ny}
@@ -8757,12 +8770,12 @@ function updWard(dt){
     if(Math.random()<.55)parts.push({k:'fire',x:f.x+rnd(-4,4),y:f.y-rnd(0,4),vx:rnd(-8,8),vy:rnd(-50,-20),life:rnd(.2,.45),max:.7,s:rnd(1.6,3.4)*Math.min(1,f.life/3+.3)});
     if(Math.random()<.04)parts.push({k:'ember',x:f.x,y:f.y-4,vx:rnd(-30,30),vy:rnd(-140,-60),life:rnd(.6,1.2),max:1.2});
     f.tick-=dt;if(f.tick<=0){f.tick=.5;if((f.bit||0)<MELT.groundMax&&Math.random()<MELT.groundP&&isSolid(f.x,f.y+2)){f.bit=(f.bit||0)+1;carve(f.x,f.y+2,MELT.groundR)}
-      for(const t of troopers)if(t.alive&&Math.abs(t.x-f.x)<10+(t.bw||0)&&f.y>t.y-(t.bh||BH)&&f.y<t.y+6)burnTrooper(t,3,f.py,f.pt);
+      for(const t of troopers)if(t.alive&&Math.abs(t.x-f.x)<10+(t.bw||0)&&f.y>t.y-(t.bh||BH)&&f.y<t.y+6)burnTrooper(t,3,f.py,f.pt,f.by);
       for(const b of barrels)if(b.alive&&Math.abs(b.x-f.x)<12&&Math.abs(b.y-f.y)<14)ignite(b)}}
   // burning troopers
   for(const t of troopers){if(!t.alive||!(t.burn>0))continue;t.burn-=dt;
     if(Math.random()<.6)parts.push({k:'fire',x:t.x+rnd(-4,4),y:t.y-rnd(4,20),vx:rnd(-10,10),vy:rnd(-60,-30),life:rnd(.15,.35),max:.7,s:rnd(1.5,3)});
-    if(time>(t.fcd||0)){HBY='fire';try{hurt(t,3)}finally{HBY=''}t.fcd=time+.6}}
+    if(time>(t.fcd||0)){HBY='fire';try{slowly('fire',()=>hurt(t,3))}finally{HBY=''}t.fcd=time+.6}}
   for(const t of troopers)flee(t,dt);
   // puddles drain when the ground goes
   for(let i=puddles.length-1;i>=0;i--){const p=puddles[i];if(!isSolid(p.x,p.y+2)||!isSolid(p.x-p.w/3,p.y+2)||!isSolid(p.x+p.w/3,p.y+2)||p.y>sump){puddles.splice(i,1);continue}
@@ -9662,7 +9675,7 @@ const RISE={hp:80,heal:40,R:120,end:1.5};
   ARS.push(w);WP.miracle=w}
 function roseFull(team){const R=S.rose&&S.rose[team];return!!R&&R.length>=roseNeed(team)}
 const roseOn=team=>!!(S.rose&&S.rose[team]&&!S.train&&!S.esc&&!(S.cfg&&S.cfg.gaunt&&GT&&team!==GT.me));
-function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;PLM=0;HNG=0;HBY='';V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.view=null;V2R.turn=null;V2R.pop=[];V2R.held=0;V2R.rite=null;if(V2R.pur)purReset();if(V2R.fe)V2R.fe.replaceChildren();FXL.length=0;FXM.length=0}
+function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.lateF=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;PLM=0;HNG=0;HBY='';V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.late=null;V2R.view=null;V2R.turn=null;V2R.pop=[];V2R.held=0;V2R.rite=null;if(V2R.pur)purReset();if(V2R.fe)V2R.fe.replaceChildren();FXL.length=0;FXM.length=0}
 function roseCarry(){}// (24 Dec, Jarred) no glass goes forward between floors: worth spending, not hoarding
 let HBY='';// what is doing the hurting when it isn't somebody's shot: 'fire', 'mine'
 let HNG=0;// set while a shell that was up a long time is going off
@@ -9716,6 +9729,10 @@ function roseSolid(){const a=S.active;if(!a||!S.rose||!roseOn(a.team)||pnMute(a.
 function roseShave(){const F=S.feat&&S.feat.n===S.turnN&&S.feat;if(!F||!F.shv||F.mir)return;for(const[o,x,y]of F.shv.splice(0))if(o.alive&&o.hp>0&&o.hurtN!==S.turnN)roseFeat('shave',x,y)}
 function roseKill(t,aby){try{roseKill2(t,aby)}finally{voiceKill(t,aby)}}
 function roseKill2(t,aby){if(S.dead){const i=troopers.indexOf(t);S.dead=S.dead.filter(q=>q!==i);if(!aby)S.dead.push(i)}/* the sump keeps its own: no Miracle brings back the drowned */const a=S.active;
+  /* somebody you put in the water or set alight, finished by it later: the kill, its Tessera and the Feat for a drowning. Not the ones for how many at once, or for how you shot. On its own count, so it
+     can't use up what the squad whose turn it is can earn */
+  if(LATE){if(S.rose&&roseOn(a.team))V2R.late=a.team;a.blood=(a.blood||0)|1<<t.team;a.bloodT=S.turnN;if(!S.rose||!roseOn(a.team))return;const x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12),was=S.feat;S.feat=S.lateF&&S.lateF.n===S.turnN?S.lateF:S.lateF={n:S.turnN,k:0,d:0,sol:0,g:{}};
+    try{if(!pnMute(a.team)){roseLight(a.team,1,7,x,y,roseSay('Kill',1,7,a.team));mosKill(t)}if(aby)roseFeat('drown',x,y)}finally{S.feat=was}return}
   if(S.phase==='event'){const r=t.rushBy;if(r&&r.alive&&t.rushT===S.turnN){r.blood=(r.blood||0)|1<<t.team;r.bloodT=S.turnN}return}if(!a||!S.rose||a===t)return;
   if(!foe(a.team,t.team)){if(a.team===t.team&&!HBY&&!(S.feat&&S.feat.n===S.turnN&&S.feat.mir)){t.bySin=1;if(roseOn(a.team)&&S.rose[a.team].length)roseFeat('sin',t.x,t.y-14)}return}
   if(!roseMine(t,a.team))return;a.blood=(a.blood||0)|1<<t.team;a.bloodT=S.turnN;if(!roseOn(a.team))return;const F=roseTally(),x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12);F.k++;
@@ -9885,7 +9902,8 @@ function roseNames(dt){const V=V2R,top=flowTop();V.sp=0;if(S.paused||top&&top.id
     if(f.t<FT_ROSE.hold||V.mq>0||live.some(o=>o!==f&&!o.gone&&live.indexOf(o)<live.indexOf(f)&&o.m===undefined))continue;V.mq=FT_ROSE.step;
     if(f.sh.length){f.m=0;featDust(f);f.el.classList.add('melt');V.shards.push(...f.sh)}else{f.gone=1;f.el.classList.add('fout')}}}
 /* the window belongs to one squad at a time. It waits for the last of that squad's glass, then goes dark, and the next one's lights */
-function roseTurn(dt){const V=V2R,want=roseView();if(V.view===null||S.cfg&&S.cfg.gaunt){V.view=want;V.held=0}
+function roseTurn(dt){const V=V2R;if(V.late!=null&&!(V.feats.some(f=>f.team===V.late&&!f.gone)||V.pop.some(p=>p.team===V.late)||V.shards.some(s=>s.team===V.late)))V.late=null;
+  const want=V.late!=null?V.late:roseView();/* glass for a kill that came late, on somebody else's turn: the window goes back to whoever's it is, to take it */if(V.view===null||S.cfg&&S.cfg.gaunt){V.view=want;V.held=0}
   if(want===V.view&&!V.turn){V.held=0;return want}
   if(!V.turn){V.held+=dt;if(V.held<5&&(V.feats.some(f=>f.team===V.view&&!f.gone)||V.pop.length||V.shards.some(s=>s.team===V.view)))return want;if(reduce){V.view=want;V.key=null;return want}V.turn={t:0}}
   const T=V.turn;T.t+=dt;const u=Math.min(1,T.t/FT_ROSE.turn);if(u>=.5&&V.view!==want){V.view=want;V.key=null}
@@ -10182,7 +10200,7 @@ function risenFall(t){risenGhost(t);
   return true}
 function risenCenser(p){const K=RISEN.thurifer,c=GT.cens&&GT.cens.turn===S.turnN?GT.cens:GT.cens={turn:S.turnN,n:0};if(++c.n>K.cap){sparks(p.x,p.y,12);return}
   const near=troopers.filter(t=>t.alive&&t.hp>0&&t.team===GT.foe),was=near.map(t=>t.hp);{HBY='censer';try{explode(p.x,p.y,K.r,K.dmg,{shove:K.shove,col:[255,120,44],ring:[255,190,120]})}finally{HBY=''}};const n=near.filter((t,i)=>was[i]-t.hp>=8).length;
-  for(let i=0;i<K.fires;i++)fires.push({x:p.x+rnd(-K.r*.7,K.r*.7),y:p.y-rnd(2,10),vy:-rnd(40,130),air:true,life:rnd(5,8),tick:rnd(0,.5)});
+  for(let i=0;i<K.fires;i++)fires.push({x:p.x+rnd(-K.r*.7,K.r*.7),y:p.y-rnd(2,10),vy:-rnd(40,130),air:true,life:rnd(5,8),tick:rnd(0,.5),by:byNow()});
   if(n&&typeof roseEvent==='function')roseEvent('censer',{x:p.x,y:p.y,n})}// n: how many of its own it caught
 
 /* ---- arrivals: they haul themselves up ---- (looks only: nothing is carved, and the timing is GT_IN's) */
@@ -11756,7 +11774,7 @@ function relOffer(skip){const ids=Object.keys(RELICS).filter(r=>relOpen(r)&&!(GT
 /* Candle End (30 Dec), the Votive's. Only offered to a squad that sets things alight. Whoever dies with a flame on them, or of it, hands it to whoever's nearest, once */
 const stubOk=()=>GT.oath==='pyre'||!!GT.lit||(GT.relics||[]).includes('censer')||Object.values(GT.mods||{}).some(L=>L.some(m=>m.id==='fire'));
 function runStub(t){if(!relHas('stub')||t.team!==GT.foe||!(t.gtBurn>0||t.gtLit===S.turnN))return;let o=null,d=RELW.stub;for(const q of troopers)if(q!==t&&q.alive&&q.hp>0&&q.team===GT.foe&&!(q.gin<1)&&!(q.gtBurn>0)){const e=Math.hypot(q.x-t.x,q.y-t.y);if(e<d){d=e;o=q}}
-  if(!o)return;gtIgnite(o,t.gtBurnD||GT_STATUS.burn.dmg);tracers.push({x0:t.x,y0:t.y-12,x1:o.x,y1:o.y-12,life:.5,max:.5,col:[255,150,60],w:2.2,vo:1});for(let i=0;i<8;i++)parts.push({k:'fire',x:o.x+rnd(-6,6),y:o.y-rnd(4,22),vx:rnd(-20,20),vy:rnd(-90,-30),life:rnd(.3,.6),max:.7,s:rnd(2,4)})}
+  if(!o)return;gtIgnite(o,t.gtBurnD||GT_STATUS.burn.dmg,undefined,t.gtBurnBy);tracers.push({x0:t.x,y0:t.y-12,x1:o.x,y1:o.y-12,life:.5,max:.5,col:[255,150,60],w:2.2,vo:1});for(let i=0;i<8;i++)parts.push({k:'fire',x:o.x+rnd(-6,6),y:o.y-rnd(4,22),vx:rnd(-20,20),vy:rnd(-90,-30),life:rnd(.3,.6),max:.7,s:rnd(2,4)})}
 /* Paneless (27 Dec, Jarred): the other way to play it. A white Pane is a Pane; a broken one isn't. Never dealt to a squad that's all in glass */
 const bareOf=t=>!t.clr&&!(t.pane&&t.pane.st!=='broken');
 const relBare=()=>PANEW.on&&!!(GT.roster||[]).some(t=>!(GT.clear||{})[t.name]&&!((GT.panes||{})[t.name]&&GT.panes[t.name].st!=='broken'));
@@ -11812,7 +11830,7 @@ function runDrown(t){if(t.load){const h=t.load;t.load=null;h.x=t.x;clLost(h)}if(
 /* true if the Charter pulls them out: called before a drowning or a fall out of the world is final */
 function runSave(t){const dv=pnDive(t),dg=!dv&&facIs(2)&&GT.fl&&!GT.fl.given;/* (30 Dec) the Hollow's own: on the health they had, once a floor, before the Charter's asked */if(!dv&&!dg&&(!relHas('charter')||!GT.fl||GT.fl.saved)||t.team!==GT.me||t.hp<=0||S.esc)return false;let best=null,bd=1e9;for(let q=0;q<W;q+=12){for(const s of[-1,1]){const x=clamp(t.x+s*q,14,W-14),y=stands(x,60,sump-12|0).pop();if(y===undefined)continue;const d=Math.abs(x-t.x)+Math.abs(y-sump)*.4;if(d<bd){bd=d;best=[x,y]}}if(best&&q>bd)break}
   if(!best)return false;if(dv)t.dive=0;else if(dg){GT.fl.given=1;t.hp=Math.max(t.hp,TRAITW.given);facPing(t)}else{GT.fl.saved=1;t.hp=RELW.charterHp}[t.x,t.y]=best;t.vx=t.vy=0;t.air=t.wet=t.skid=t.knocked=false;t.rope=t.haul=null;t.breath=0;bubbles(t.x,t.y,10);texts.push({x:t.x,y:t.y-44,txt:t.name+(dg?' is given back':' crawls out'),life:2.4,col:'#e6d3a0',small:true});sfx('splash');if(t===S.active&&S.phase==='aim')S.phase='end';return true}
-function runBlast(x,y){if(!relHas('censer')||!S.active||S.active.team!==GT.me)return;for(let i=0;i<RELW.censer;i++)fires.push({x:x+rnd(-26,26),y:y-rnd(4,18),vy:-rnd(20,90),air:true,life:rnd(6,9),tick:rnd(0,.5),py:GT_STATUS.burn.dmg,pt:1})}
+function runBlast(x,y){if(!relHas('censer')||!S.active||S.active.team!==GT.me)return;for(let i=0;i<RELW.censer;i++)fires.push({x:x+rnd(-26,26),y:y-rnd(4,18),vy:-rnd(20,90),air:true,life:rnd(6,9),tick:rnd(0,.5),py:GT_STATUS.burn.dmg,pt:1,by:byNow()})}
 function runCrate(t){if(!relHas('tithe')||!t||t.team!==GT.me)return;RUNX.tithe=1;try{roseLight(GT.me,RELW.tithePanes,8,t.x,t.y-14,roseSay(RELICS.tithe.n,RELW.tithePanes,8,GT.me))}finally{RUNX.tithe=0}t.hp=Math.max(t.hp,Math.min(Math.max(100,t.gtMax||0),t.hp+RELW.titheHeal));texts.push({x:t.x,y:t.y-38,txt:'+'+RELW.titheHeal,life:1.5,col:'#a0ff46'})}
 /* a brilliant turn pays: the first turn in a run that lights five panes drops a Forge crate where it happened */
 function runPanes(team,n,x,y){if(!relOn()||team!==GT.me||S.esc||n<=0||!GT.fl||RUNX.tithe)return;const F=roseTally();F.p=(F.p||0)+n;if(F.mir||F.p<RELW.forge||GT.forged)return;GT.forged=1;const cx=clamp(S.active?S.active.x+S.active.face*24:x,20,W-20);crates.push({x:cx,y:(S.active?S.active.y:y)-90,vy:0,type:'forge',landed:false,para:true});texts.push({x:cx,y:(S.active?S.active.y:y)-104,txt:'A Forge crate for that',life:2.4,col:'#ff9a62',small:true})}
@@ -13467,7 +13485,7 @@ const FACLOCK=[null,{s:'Bring down the Bellwarden.'},{s:'Drown 100 of the Risen.
 const facOpen=i=>i===0||FLOW.all||(relRec().fac||[]).includes(i);
 const facIs=i=>relOn()&&GT.me===i;
 function facEarn(i){if(GT&&GT.test||(relRec().fac||[]).includes(i))return;const o=relRec();o.fac=(o.fac||[]).concat(i);relSave(o);(GT.newFac||(GT.newFac=[])).push(i)}
-function facDrown(t){if(!relOn()||t.team!==GT.foe||!roseMine(t,GT.me))return;// yours only: hit, thrown or dug out by you this turn or your last
+function facDrown(t){if(!relOn()||t.team!==GT.foe||!(SLOWK?gtYours(t):roseMine(t,GT.me)))return;// yours only: hit, thrown or dug out by you this turn or your last, or put in the water by you whenever it was
   if(!GT.test){const o=relRec();o.drowned=(o.drowned||0)+1;relSave(o);if(o.drowned>=FACLOCK[2].at)facEarn(2)}
   if(facIs(2)&&GT.fl&&(GT.fl.deep||0)<TRAITW.deepMax){const n=Math.min(TRAITW.deep,TRAITW.deepMax-(GT.fl.deep||0));GT.fl.deep=(GT.fl.deep||0)+n;for(const o of troopers)if(o.alive&&o.hp>0&&o.team===GT.me){const h=Math.max(o.hp,Math.min(Math.max(100,o.gtMax||0),o.hp+n))-o.hp;if(h>0){o.hp+=h;facPing(o);texts.push({x:o.x,y:o.y-38,txt:'+'+h,life:1.4,col:'#a0ff46'})}}}}
 // Last Stand: called with somebody's health at nothing
@@ -14749,7 +14767,7 @@ function netCatchUp(){if(S.mode!=='online'||NET.role!=='watch')return;const behi
   if(behind>300&&!NET.skip)for(let i=0;i<Math.min(6,behind-240);i++)tick()}
 function netGameOver(){if(NET.role!=='act')clearNet()}
 function netLeave(){document.title=TITLE0;chatStop();if(NET.unC)NET.unC();if(NET.unM)NET.unM();NET.unC=NET.unM=null;NET.role=null;NET.started=false;S.mode='hot';$('#netBar').hidden=true}
-const GV=254;// bump on every release that changes the sim
+const GV=256;// bump on every release that changes the sim
 function startOnline(code,me,d){BE.update(code,{['vers.'+me]:GV,['arts.'+me]:window.GRIMSPIRE_ART_SIM||''}).catch(()=>{});NET.code=code;NET.me=me;NET.round=d.round||0;NET.snapK=-1;NET.snap=null;NET.matchAtt=d.att||'';NET.started=true;NET.leaving=false;saveNet();
   $('#net').hidden=true;if(!CHAT.un)chatStart();const cfg=Object.assign(mkCfg('online',d.seats,d.mode==='teams'),{mode:'online'});newGame('online',d.seed,cfg);S.genOK=true;
   const base=NET.round*1e5,has=d.snapK!=null&&d.snapK>=base&&d.snap;
@@ -16673,7 +16691,7 @@ RELICS.hook={n:'Belfry Hook',s:'Hook one of the Risen with the Grapnel and it ha
 RELPX.stone=['....................','.......kkkkkk.......','.....kkssssssk......','....kssssssssskk....','...ksssSsssssssk....','...kssSkkSsssssk....','..ksssSccSssssssk...','..kssssccssssssSk...','..ksssscssssssSSk...','..ksssscsssssSSSk...','..kssssssssssSSSk...','..ksssssssssSSSSk...','...kssssssSSSSSk....','...kSssssSSSSSSk....','....kSSSSSSSSSk.....','.....kkSSSSSkk......','.......kkkkk........','........c...........','........C...........','....................'];
 RELPX.hook=['.........ss.........','.........ss.........','.........ss.........','........kllk........','........kwlk........','........kllk........','.........kl.........','.........kl.........','...kk....kl....kk...','..klk....kl....klk..','..kl.....kl.....lk..','..kl.....kl.....lk..','..klk...klk....klk..','...kllkkllkkkkllk...','....kllllllllllk....','......kkkkkkkk......','....................','....................','....................','....................'];
 // Weeping Stone: the nearest dry footing to where it went under, and a crate down onto it
-function vowStone(t){if(!relHas('stone')||t.team!==GT.foe||!S.active||S.active.team!==GT.me)return;const L=tplStands(30,W-30,40,sump-14,true);if(!L.length)return;let b=L[0];for(const p of L)if(Math.abs(p[0]-t.x)<Math.abs(b[0]-t.x))b=p;
+function vowStone(t){if(!relHas('stone')||t.team!==GT.foe)return;/* runDrown has already asked whether it's yours */const L=tplStands(30,W-30,40,sump-14,true);if(!L.length)return;let b=L[0];for(const p of L)if(Math.abs(p[0]-t.x)<Math.abs(b[0]-t.x))b=p;
   crates.push({x:b[0],y:Math.max(20,b[1]-VOWW.stone.drop),vy:0,type:gtCrateFor('arms'),landed:false,para:true});texts.push({x:b[0],y:b[1]-60,txt:RELICS.stone.n,life:1.6,col:'#e6d3a0',small:true})}
 function vowDrown3(){if(!relOn()||!S.active||S.active.team!==GT.me)return;const F=GT.fl||(GT.fl={});if(F.dn!==S.turnN){F.dn=S.turnN;F.dc=0}if(++F.dc===3)deed('drown3')}
 // Belfry Hook: who the hook's head is in, if anyone

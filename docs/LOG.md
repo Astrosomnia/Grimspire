@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · A kill by water or fire is whoever's put them there (GV 256)
+
+- Jarred: "a drown or a flame tick should still count as your kill, assuming your action did it to them". Credit used to go only to the squad whose turn it was, so an enemy finishing in the shallows on their own turn counted for nobody (or as their own side's Sin), and a burn death between turns paid nothing.
+- Now the water remembers who put them in (`wetBy`), flames who laid them (`litBy`, `fires[].by`) and Burning who lit it (`gtBurnBy`). Whenever it kills them, that trooper's squad gets the kill, the white Kill glass and its Tessera, Baptised for a drowning, and the Ascent's drowning rewards (deeds, the Abyss, Undertaker, the Hollow's Trait, the Drowned Bell, the Weeping Stone). The damage is booked to them too.
+- Not paid late: Two at once and the other how-many and how-you-shot Feats, or the Oath of the Blade. Walking in by themselves, the sump rising, or a fire nobody laid is still nobody's kill. Get out and walk back in, and it's forgotten. Same rules for every squad.
+- In a match the window turns back to the squad being paid to take its glass. Test: `tools/test/credit.py`.
+- GV skips 255, because draft PR #17 already plays as 255. **Ask (ChatGPT):** go to 257 or later when #17 is brought up to date.
+
+---
+
 ## 2026-12-31 · ChatGPT · Vespers second look
 
 - [GV 255 draft #17](https://github.com/Astrosomnia/Grimspire/pull/17) still on 2990843. Local lighting study only. At 1280 × 720 under Vesper, raising painted backing from 44% to 88% restores the inside of the bell (open 35) and timber under the sleeve (Colossus 5). The middle rungs still float. Low-contrast outline samples across the five maps rose from 12% to 13%. Keep the stronger backing local to the structures that need it.

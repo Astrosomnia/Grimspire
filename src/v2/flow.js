@@ -14,7 +14,7 @@ const FACLOCK=[null,{s:'Bring down the Bellwarden.'},{s:'Drown 100 of the Risen.
 const facOpen=i=>i===0||FLOW.all||(relRec().fac||[]).includes(i);
 const facIs=i=>relOn()&&GT.me===i;
 function facEarn(i){if(GT&&GT.test||(relRec().fac||[]).includes(i))return;const o=relRec();o.fac=(o.fac||[]).concat(i);relSave(o);(GT.newFac||(GT.newFac=[])).push(i)}
-function facDrown(t){if(!relOn()||t.team!==GT.foe||!roseMine(t,GT.me))return;// yours only: hit, thrown or dug out by you this turn or your last
+function facDrown(t){if(!relOn()||t.team!==GT.foe||!(SLOWK?gtYours(t):roseMine(t,GT.me)))return;// yours only: hit, thrown or dug out by you this turn or your last, or put in the water by you whenever it was
   if(!GT.test){const o=relRec();o.drowned=(o.drowned||0)+1;relSave(o);if(o.drowned>=FACLOCK[2].at)facEarn(2)}
   if(facIs(2)&&GT.fl&&(GT.fl.deep||0)<TRAITW.deepMax){const n=Math.min(TRAITW.deep,TRAITW.deepMax-(GT.fl.deep||0));GT.fl.deep=(GT.fl.deep||0)+n;for(const o of troopers)if(o.alive&&o.hp>0&&o.team===GT.me){const h=Math.max(o.hp,Math.min(Math.max(100,o.gtMax||0),o.hp+n))-o.hp;if(h>0){o.hp+=h;facPing(o);texts.push({x:o.x,y:o.y-38,txt:'+'+h,life:1.4,col:'#a0ff46'})}}}}
 // Last Stand: called with somebody's health at nothing

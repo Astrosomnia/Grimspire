@@ -45,7 +45,7 @@ const RISE={hp:80,heal:40,R:120,end:1.5};
   ARS.push(w);WP.miracle=w}
 function roseFull(team){const R=S.rose&&S.rose[team];return!!R&&R.length>=roseNeed(team)}
 const roseOn=team=>!!(S.rose&&S.rose[team]&&!S.train&&!S.esc&&!(S.cfg&&S.cfg.gaunt&&GT&&team!==GT.me));
-function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;PLM=0;HNG=0;HBY='';V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.view=null;V2R.turn=null;V2R.pop=[];V2R.held=0;V2R.rite=null;if(V2R.pur)purReset();if(V2R.fe)V2R.fe.replaceChildren();FXL.length=0;FXM.length=0}
+function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.lateF=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;PLM=0;HNG=0;HBY='';V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.late=null;V2R.view=null;V2R.turn=null;V2R.pop=[];V2R.held=0;V2R.rite=null;if(V2R.pur)purReset();if(V2R.fe)V2R.fe.replaceChildren();FXL.length=0;FXM.length=0}
 function roseCarry(){}// (24 Dec, Jarred) no glass goes forward between floors: worth spending, not hoarding
 let HBY='';// what is doing the hurting when it isn't somebody's shot: 'fire', 'mine'
 let HNG=0;// set while a shell that was up a long time is going off
@@ -99,6 +99,10 @@ function roseSolid(){const a=S.active;if(!a||!S.rose||!roseOn(a.team)||pnMute(a.
 function roseShave(){const F=S.feat&&S.feat.n===S.turnN&&S.feat;if(!F||!F.shv||F.mir)return;for(const[o,x,y]of F.shv.splice(0))if(o.alive&&o.hp>0&&o.hurtN!==S.turnN)roseFeat('shave',x,y)}
 function roseKill(t,aby){try{roseKill2(t,aby)}finally{voiceKill(t,aby)}}
 function roseKill2(t,aby){if(S.dead){const i=troopers.indexOf(t);S.dead=S.dead.filter(q=>q!==i);if(!aby)S.dead.push(i)}/* the sump keeps its own: no Miracle brings back the drowned */const a=S.active;
+  /* somebody you put in the water or set alight, finished by it later: the kill, its Tessera and the Feat for a drowning. Not the ones for how many at once, or for how you shot. On its own count, so it
+     can't use up what the squad whose turn it is can earn */
+  if(LATE){if(S.rose&&roseOn(a.team))V2R.late=a.team;a.blood=(a.blood||0)|1<<t.team;a.bloodT=S.turnN;if(!S.rose||!roseOn(a.team))return;const x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12),was=S.feat;S.feat=S.lateF&&S.lateF.n===S.turnN?S.lateF:S.lateF={n:S.turnN,k:0,d:0,sol:0,g:{}};
+    try{if(!pnMute(a.team)){roseLight(a.team,1,7,x,y,roseSay('Kill',1,7,a.team));mosKill(t)}if(aby)roseFeat('drown',x,y)}finally{S.feat=was}return}
   if(S.phase==='event'){const r=t.rushBy;if(r&&r.alive&&t.rushT===S.turnN){r.blood=(r.blood||0)|1<<t.team;r.bloodT=S.turnN}return}if(!a||!S.rose||a===t)return;
   if(!foe(a.team,t.team)){if(a.team===t.team&&!HBY&&!(S.feat&&S.feat.n===S.turnN&&S.feat.mir)){t.bySin=1;if(roseOn(a.team)&&S.rose[a.team].length)roseFeat('sin',t.x,t.y-14)}return}
   if(!roseMine(t,a.team))return;a.blood=(a.blood||0)|1<<t.team;a.bloodT=S.turnN;if(!roseOn(a.team))return;const F=roseTally(),x=clamp(t.x,20,W-20),y=Math.min(t.y-14,sump-12);F.k++;
@@ -268,7 +272,8 @@ function roseNames(dt){const V=V2R,top=flowTop();V.sp=0;if(S.paused||top&&top.id
     if(f.t<FT_ROSE.hold||V.mq>0||live.some(o=>o!==f&&!o.gone&&live.indexOf(o)<live.indexOf(f)&&o.m===undefined))continue;V.mq=FT_ROSE.step;
     if(f.sh.length){f.m=0;featDust(f);f.el.classList.add('melt');V.shards.push(...f.sh)}else{f.gone=1;f.el.classList.add('fout')}}}
 /* the window belongs to one squad at a time. It waits for the last of that squad's glass, then goes dark, and the next one's lights */
-function roseTurn(dt){const V=V2R,want=roseView();if(V.view===null||S.cfg&&S.cfg.gaunt){V.view=want;V.held=0}
+function roseTurn(dt){const V=V2R;if(V.late!=null&&!(V.feats.some(f=>f.team===V.late&&!f.gone)||V.pop.some(p=>p.team===V.late)||V.shards.some(s=>s.team===V.late)))V.late=null;
+  const want=V.late!=null?V.late:roseView();/* glass for a kill that came late, on somebody else's turn: the window goes back to whoever's it is, to take it */if(V.view===null||S.cfg&&S.cfg.gaunt){V.view=want;V.held=0}
   if(want===V.view&&!V.turn){V.held=0;return want}
   if(!V.turn){V.held+=dt;if(V.held<5&&(V.feats.some(f=>f.team===V.view&&!f.gone)||V.pop.length||V.shards.some(s=>s.team===V.view)))return want;if(reduce){V.view=want;V.key=null;return want}V.turn={t:0}}
   const T=V.turn;T.t+=dt;const u=Math.min(1,T.t/FT_ROSE.turn);if(u>=.5&&V.view!==want){V.view=want;V.key=null}
