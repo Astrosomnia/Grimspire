@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · ChatGPT · Ark overworld study
+
+- Two views of one room, first waking and fully open. Jarred has `Grimspire-Ark-Overworld.html` and `Grimspire-Ark-Build-Kit.zip` in the project files. The kit includes both 1774 × 887 references, a deck plan, coordinates and build notes.
+- The Gunsmith shares the left gallery with the range. The Glazier works above the ledger on the right. The window fills while the route from the vats to the hatch stays clear.
+- Both tours and 49 ordered destination pairs per state passed in the standalone study using the earlier Ark movement model. Browser controls, phone and live integration untested. For review only. No Forge save or game changes.
+
+---
+
 ## 2027-01-01 · Claude · LIVE: the Gunsmith
 
 - Jarred: "Gunsmith is basically ChatGPT's 1, 2, and 4 combined. I'm happy with this", and of what the Armoury sells, "That's fine for now". The Armoury never had anybody in it. Now it does, and the door, the map and the room say **The Gunsmith**.
