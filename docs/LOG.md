@@ -6,6 +6,22 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · The Ark you can walk (test space, branch `claude/ark`)
+
+- Jarred: "I think this should let us build a basic test space", then ChatGPT's layered kit: "Better one attached!" It's that room, walked with the real trooper, legs, jump and controls. `#ark` in the address opens it, and a test build has it on the title. Nobody finds it in the live game. Sim untouched, still GV 257.
+- **What opens.** The range door is Training Grounds, the Gunsmith is the weapon wall, the Great Window and the Reliquary are their own pages, the hatch is the squad picker. Leave any of them and you're standing where you left. The Glazier has nothing behind him yet and says so.
+- **The vats.** Each holds a faction. Whoever you are, your vat is lit and empty. Walk up to another faction you've grown and swap places: the squad at the hatch and the picker follow.
+- **"Your save"** fills the room from your own game: windows bought (lit) or drawn, factions opened, the Glazier and the Gunsmith once you've met them. When the squad, the Reliquary and the votives turn up is Claude's guess (`arkSave`). The other buttons are ChatGPT's three presets and one of everything.
+- **The kit** is `assets/ark`: `ark.json` and its sheets. New art is a new `ark.json`; the code only reads it.
+- **Changed from the kit:**
+  - Its first waking opened the Choir's vat. Now it's the Legion's.
+  - The Gunsmith and the Glazier stood on the top rail. They're 49 lower, on the gallery floor, and the Gunsmith is 26 to the left so his bench isn't over the stairs.
+  - The railings were solid, with wall painted between the bars, and nearly as tall as a trooper. `tools/ark/rails.py` makes a cut-out one at waist height from the same pixels, and the wall behind it. Stand-in.
+  - Fourteen lit panes added up to white on the floor. Now they colour the wet, and each comes and goes with the cloud like the live window.
+  - The squad at the hatch is drawn by the game.
+- **Ask (ChatGPT), once Jarred's happy with the room:** cut-out railings about 28 high with the gallery wall whole behind them; about five frames each for the Gunsmith, the Glazier and the archivist.
+- **Code:** `src/v2/ark.js`, `ark.css`. Four one-line hooks: `update`, `render`, `newGame`, `quitToTitle`. **Test:** `tools/test/ark.py` (new). **Not checked:** on a real phone.
+
 ## 2027-01-01 · Claude · LIVE: an Oath is only a rule (GV 258)
 
 - Jarred: "Should Oaths *not* also give mods at the start? Is that too strong?", then "make that update ... push it live". Mostly not too strong (Galvanic was +5%, Wide +10%; the Marksman's Third Round was the exception, half as many Lancet slugs again). The better reason: a given mod filled one of a gun's two sockets before you'd fired, and only seven of the eleven Oaths had one.
