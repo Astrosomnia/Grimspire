@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · A push-in on your turn, a bigger turn arrow, and a Grapnel that lets go of walls (GV 259, branch `claude/turn-cam-grapnel`)
+
+- **Waiting on Jarred** to go on `main`.
+- **Your turn** (`turnLook`, `TURNZ`). Jarred: "when it's your turn, let's pan to the trooper slightly more zoomed in, then zoom back out to the level they were at." The view goes in by a quarter as it pans, holds, and is back by about three seconds. It's a multiplier on the way to the screen, so `S.zoom` is never touched. Moving, aiming, charging, scrolling, pinching or dragging lets go of it. It waits for the floor's card. Not on the machine's turns, in the Deluge, in the Training Grounds, or with reduced motion on.
+- **The turn arrow** is half as big again. Jarred: "Nicole kept missing it." When the trooper whose turn it is speaks, their bubble sits above it.
+- **The Grapnel** (`haulWorks`). Jarred: "maybe grabbing *too many* vertical things now. Sometimes that results in it reverting to the original Rapel line." That was the 31 Dec change, which took any edge the haul could reach. The check counted hanging from the hook as getting there, so a knob on the side of a post would do, and you were left on the old wire. Now a grab only counts if you end up standing on something. Otherwise the hook carries on back along the line, still feeling for a better one.
+- **Measured,** the same 1,728 throws on twelve maps, both hooks: 355 stood you on something before, and all 355 still do. Of 322 that left you dangling, 43 now find somewhere to stand and 279 are misses, which cost nothing. Every narrow landing looked at was the top of something. Steering while you're hauled never leaves you on the wire either. The wire is still in the code as a last resort.
+- **Test:** `turnlook.py` is new. `hook.py` fails if any throw leaves you on the wire, and its targets are lower because it used to count those as holds. dsim, dsim2, dsimart, v2det, split, ascent, netplay, floors, maps, credit, rooms, deluge, climb, reported, oaths, dec30c and panes pass. **Not checked:** by hand, or on a real phone.
+- **Ask (ChatGPT):** #17 needs GV 260 or later if this lands first.
+
+---
+
 ## 2027-01-01 · Claude · LIVE: an Oath is only a rule (GV 258)
 
 - Jarred: "Should Oaths *not* also give mods at the start? Is that too strong?", then "make that update ... push it live". Mostly not too strong (Galvanic was +5%, Wide +10%; the Marksman's Third Round was the exception, half as many Lancet slugs again). The better reason: a given mod filled one of a gun's two sockets before you'd fired, and only seven of the eleven Oaths had one.

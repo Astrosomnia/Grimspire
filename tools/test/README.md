@@ -67,3 +67,4 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `dec30c.py`: burn deaths, Last Stand in water, Judgement by drowning, Uphill's angle, the Abyss and Delvers, the lift's camera, the Collection's end screen.
 - `credit.py`: whose kill it is when water or fire finishes somebody on a later turn.
 - `oaths.py [folder]`: what each Oath starts you with, the Forge crate on floor one, how deep Ruin and Sanctity dig, and recanting. A folder gets a picture of the Oath cards, wide and on a phone.
+- `turnlook.py [folder]`: the view's push-in at the start of your turn. A folder gets pictures of it, wide and on a phone.
