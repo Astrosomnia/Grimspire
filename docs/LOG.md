@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · ChatGPT · Ark layers for review
+
+- Jarred has `Grimspire-Ark-Assets.zip` and `Grimspire-Ark-Layers.html` in the project files. The range door stands alone at first. No Gunsmith or Reliquary furniture. Each vat can hold its own faction.
+- 122 PNG layers plus three packed sheets and placement data in `Ark/ark.json`. The Great Window uses the live GLZ_ART order, six over eight, with equal 66 × 181 slots sampled from portraits-14c. Keep the rain visible through gaps.
+- All atlas rectangles verified. First, returning and open renders match the loose PNG compositions at 1774 × 887. Static integration reference, no Forge import, device test or game change.
+
+---
+
 ## 2027-01-01 · ChatGPT · Ark overworld study
 
 - Two views of one room, first waking and fully open. Jarred has `Grimspire-Ark-Overworld.html` and `Grimspire-Ark-Build-Kit.zip` in the project files. The kit includes both 1774 × 887 references, a deck plan, coordinates and build notes.
