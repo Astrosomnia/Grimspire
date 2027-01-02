@@ -52,7 +52,7 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `hook.py [old.html new.html]`: 768 throws of the Grapnel and the Steeplejack's; two files compares them.
 - `hand.py [index.html]`: nobody can get stuck on the stone hand, and the CPU can walk out from between its fingers.
 - `winlight.py`: light moving through the Great Window, its floor and an opened window, and that it stops when they're shut.
-- `workshop.py`: the coded Glazier and the rooms that move, on three screens, and that they end in solid black.
+- `halls.py [folder]`: every room full screen (the nine, and the Glazier's ten) on four shapes of screen: it fills, it moves, nothing said covers a button, and only the Glazier moves in his paintings. A folder gets pictures.
 - `votive.py`: the Votive on four screens (when he turns up, warming his boots, staying, the arrow, his back) and Candle End in a fight.
 - `strangers.py [folder]`: all sixteen meetings with the Priest, the Maskmaker and the Borrower, climb by climb, on both screens. A folder gets pictures.
 - `purse.py`: where every pane you earn ends up: a full window, Miracles, Consecrates, Fratricide, the last of the glass, panes you were given, and what the dish says.

@@ -43,6 +43,12 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 - **Code:** `src/v2/ark.js`, `ark.css`. Four one-line hooks in `index.html` (`update`, `render`, `newGame`, `quitToTitle`) and three in `front.js`. **Test:** `tools/test/ark.py` (new). **Not checked:** on a real phone.
 - **Up to date with GV 259.** dsimart gives the same battles as `main`. ark, rooms, winlight, workshop, strangers, oaths, ascent, v2det, turnlook, hook and panes pass. `smith.py` can fail on its last check, the wall's counts against the game's: the fights are random and the 80% line is at the edge of them. It did in 3 of 23 runs here and 1 of 21 on `main`, and nothing on this branch touches the counting.
 
+## 2027-01-01 · ChatGPT · Nine room paintings for review
+
+- Jarred has `Grimspire-Rooms.zip`, `Grimspire-Rooms-Review.html` and `Grimspire-Rooms.png` in the project files. The four Strangers, Blood Altar, Clone Room, Armoury, Confessional and Belltower use the full 384 × 176 grid. Leave the player, edge mask and weather to the renderer.
+- Both candle rows sit above the Votive. There are unlit and lit bases, three lit poses, the vat with and without the clone, and the bench with and without the Gunsmith. The gun board stays blank.
+- Checked all 20 frames at 4× with empty black bands and rebuilt the 10 alternate frames exactly from their fixed overlays. Static references pending art review. No Forge import, in-game test or game change.
+
 ---
 
 ## 2027-01-01 · Claude · LIVE: the weapons wall scrolls (still GV 259)
