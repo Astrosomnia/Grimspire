@@ -11,17 +11,18 @@ POSES = ('waits', 'home', 'ruby', 'diver', 'hand', 'sketch', 'sparrow', 'nap', '
 GL = "RUN({glass:60,hue:{ruby:1,cobalt:1,amber:1},heap:{ruby:14,cobalt:12,amber:9,opal:14}});{const o=relRec();o.met=1;relSave(o)}glzBench();GT.room='%s';glzOpen(()=>{window.DONE=1})"
 ROOMS = [('arms', "RUN({glass:36,had:{bolter:1,mine:1},inv:{mine:1}});OPEN('arms')"), ('altar', "RUN({});OPEN('altar')"), ('vat', "RUN({glass:30,fallen:['Sixtus']});OPEN('vat')"), ('confess', "RUN({});OPEN('confess')"), ('bell', "RUN({});OPEN('bell')"),
          *[(k, "RUN({glass:14,inv:{flamer:1}});window.DONE=0;roomOpen('odd',()=>{window.DONE=1},'%s:1')" % k) for k in ('priest', 'mask', 'lend', 'wax')], *[('glz.' + k, GL % k) for k in POSES]]
-# ---- the sheets themselves: every room's there, and nothing in the Glazier's room moves but him
+# ---- the sheets themselves: every room's there, and the Glazier holds still
 t = (ROOT / 'src/v2/sheets.js').read_text(); HALLS = json.loads(t[t.index('{'):].rstrip().rstrip(';'))
 say(sorted(HALLS) == sorted(k for k, _ in ROOMS), 'nineteen sheets, and a way into each', sorted(HALLS))
 big = {k: (ROOT / f'assets/rooms/{k}.webp').stat().st_size // 1024 for k in HALLS}; say(max(big.values()) < 330, 'none of them over 330 KB', big)
-for k in POSES[:-1]:
-    H = HALLS['glz.' + k]; im = np.asarray(Image.open(ROOT / f'assets/rooms/glz.{k}.webp').convert('RGBA')).astype(int); W, Hh = H['base']['s'][2:4]; cut = np.asarray(Image.open(ROOT / f'assets/glass/glazier/cut-{k}.webp').convert('RGB'))[..., 0].astype(int)
-    m = Image.fromarray((((cut + 4) >> 3 & 15) > 0).astype(np.uint8) * 255).resize((W, Hh)); near = np.asarray(m.resize((W // 8, Hh // 8), Image.BOX).resize((W, Hh))) > 0; near = np.asarray(Image.fromarray(near.astype(np.uint8) * 255).resize((W // 20, Hh // 20), Image.BOX).resize((W, Hh), Image.BILINEAR)) > 0
-    x, y, w, h, *_ = H['base']['s']; B = im[y:y + h, x:x + w, :3]; out = own = 0
-    for f in [q for q in H if q[0] == 'f' and q[1:].isdigit()]:
-        x, y, w, h, X, Y = H[f]['s']; p = im[y:y + h, x:x + w]; d = np.where(p[..., 3] > 0, np.abs(p[..., :3] - B[Y:Y + h, X:X + w]).max(-1), 0); M = near[Y:Y + h, X:X + w]; out += int(((d > 18) & ~M).sum()); own += int(((d > 18) & M).sum())
-    say(out == 0 and own > 800, f'{k}: he moves and the room behind him doesn\'t', [out, own])
+say(all(set(H) <= {'base', 'tint'} for k, H in HALLS.items() if k.startswith('glz.')), 'the Glazier has no poses any more')
+# ---- the Glazier and the Gunsmith hold still: only the steam off his mug and the glow in his lenses, and only the cigar's smoke (1 Jan, Jarred)
+with G(w=1774, h=888) as g:
+    g.frames(2); g.p.wait_for_timeout(300)
+    for k in ['arms', *('glz.' + q for q in POSES)]:
+        r = json.loads(g.ev("""(async()=>{const sc=hallScene('%s',{wall:[],cage:{}},{side:()=>innerWidth});document.body.append(sc.el);sc.go();await new Promise(r=>setTimeout(r,500));const P=[];for(const t of[1.1,2.7,4.4,9.3,21.8,40.2]){sc.frame(t);P.push(sc.cv.getContext('2d').getImageData(0,0,sc.cv.width,sc.cv.height).data)}
+          const V=sc.at(),M=sc.H.D.base,W=sc.cv.width,ok=(x,y)=>(M.lens||[]).some(l=>Math.abs(x-l[0])<l[2]*4+2&&Math.abs(y-l[1])<l[2]*4+2)||M.mug&&x>M.mug[0]-16&&x<M.mug[0]+24&&y<M.mug[1]+6&&y>M.mug[1]-76||M.tip&&x>M.tip[0]-16&&x<M.tip[0]+28&&y<M.tip[1]+6&&y>M.tip[1]-88;let inn=0,out=0;
+          for(let n=1;n<P.length;n++)for(let i=0;i<P[0].length;i+=4)if(P[n][i]!==P[0][i]||P[n][i+1]!==P[0][i+1]||P[n][i+2]!==P[0][i+2]){const q=i/4;if(ok(q%%W/V.n+V.x,(q/W|0)/V.n+V.y))inn++;else out++}sc.el.remove();return JSON.stringify([inn,out])})()""" % k)); say(r[0] > 20 and r[1] == 0, f'{k}: nothing moves but what should', r)
 SEE = "(()=>{const c=document.querySelector('.hall canvas'),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let h=0,clear=0;for(let i=0;i<d.length;i+=4){h=(h*31+d[i]*3+d[i+1])|0;if(d[i+3]!==255)clear++}const r=c.getBoundingClientRect();return [h,clear,Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)]})()"
 LAY = "(()=>{const R=e=>e.getBoundingClientRect(),q=document.querySelector('.hall .gsay'),a=q&&!q.hidden&&q.offsetParent!==null||q&&!q.hidden&&q.getClientRects().length?R(q):null,B=[...document.querySelectorAll('#gtPickL button')].map(R),t=R($('#gtPickH'));return {say:!a||a.left>=0&&a.right<=innerWidth&&a.top>=0&&a.bottom<=innerHeight,clear:!a||B.every(b=>b.right<=a.left||b.left>=a.right||b.bottom<=a.top||b.top>=a.bottom),title:!a||t.right<=a.left||t.bottom<=a.top,wide:B.every(b=>b.left>=0&&b.right<=innerWidth+1),b:B.length}})()"
 for w, h, ph in ((1366, 768, False), (1920, 1080, False), (390, 844, True), (844, 390, True)):

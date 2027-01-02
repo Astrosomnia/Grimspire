@@ -42,3 +42,13 @@ body.arklook :is(.arks,#arkT,#arkG){visibility:hidden;pointer-events:none}body.a
 /* five across to four down is the shape that has the Glazier's face in all seven of his pictures */
 @media(min-width:900px) and (min-height:481px){.arkm .gunpegs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-height:480px){.arkm .apanel{height:calc(100dvh - 36px)}.arkh{font-size:23px;margin-bottom:6px}}
+
+/* ---- meeting the Scholar ---- only him, with the Ark behind him at a tenth of its light */
+body #schM{display:block;z-index:8;padding:0;overflow:hidden;background:rgba(2,3,6,.9)}body #schM[hidden]{display:none}body #schM .ahead{display:contents}body:has(#schM:not([hidden])) :is(#ark,#touch){visibility:hidden}#schM canvas{position:absolute;image-rendering:auto;opacity:0}#schM.up canvas{opacity:1;animation:schup .5s steps(6)}@keyframes schup{from{opacity:0;transform:translateY(18px)}}
+body #schM h2{position:absolute;left:max(22px,env(safe-area-inset-left,0px));top:max(14px,env(safe-area-inset-top,0px));margin:0;font-size:72px;line-height:.95;text-shadow:var(--out)}body #schM .schx{position:absolute;right:max(18px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px))}
+body #schM .gsay{position:absolute;right:auto;bottom:auto;left:var(--sx,60%);top:var(--sy,30%);width:max-content;max-width:min(360px,calc(100% - var(--sx,60%) - 18px));box-sizing:border-box;margin:0;padding:11px 16px;font-size:18px;line-height:1.35}body #schM .gsay::before{display:none}
+body #schM .go{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:block;width:min(420px,calc(100% - 28px));margin:0;text-align:center}
+@media (min-width:600px) and (max-height:820px){body #schM h2{font-size:58px}}
+body #schM.tall h2{font-size:44px;left:14px}body #schM.tall .schb{position:absolute;left:14px;right:14px;bottom:max(18px,env(safe-area-inset-bottom,0px));display:grid;gap:14px}body #schM.tall :is(.gsay,.go){position:static;transform:none;width:100%;max-width:none;text-align:center}
+@media (max-height:480px) and (orientation:landscape){body #schM h2{font-size:38px}body #schM .schb{position:absolute;left:calc(var(--sx,50%) + 4px);right:18px;bottom:max(18px,env(safe-area-inset-bottom,0px));display:grid;gap:12px}body #schM .gsay{position:static;width:auto;max-width:none;font-size:15px}body #schM .go{position:static;transform:none;width:100%;font-size:24px;min-height:0;padding-block:3px 6px}}
+@media (prefers-reduced-motion:reduce){#schM.up canvas{animation:none}}

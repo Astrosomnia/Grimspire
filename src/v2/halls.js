@@ -4,7 +4,7 @@
    says where they all are. Everything that never stops (flames, smoke, rain, bubbles) is done here, over the top.
      hallScene(name,st,o)   {el,cv,talk,draw,go}. name: a key of HALLS. st: what's going on in there, read afresh every frame. o.side: () => the width that's left when there's a list down the right
      hallIn(panel,sc)       puts it behind everything in that panel
-   HALLF, one a room: fx: where to look, across.  list(st,t): the patches that are on.  mid(g,t,st,H): drawn before the light.  lit(t,st): how far up each lamp is, 0 to 1.  live(g,t,st,M,H): drawn last
+   HALLF, one a room: fx: where to look, across.  list(st,t): the patches that are on.  mid(g,t,st,H): drawn before the light.  lit(t,st): how far up each lamp is, 0 to 1.  live(g,t,st,M,H): drawn last.  still: nothing in there moves but what live draws
    All of it's in the picture's own pixels. None of it's in the sim. */
 const HALL_IM={};
 function hallLoad(k){if(HALL_IM[k])return HALL_IM[k];const L=Object.keys(HALL_IM);if(L.length>4)delete HALL_IM[L[0]];
@@ -21,15 +21,12 @@ const HALL_GUN={};function hallGun(id){if(HALL_GUN[id])return HALL_GUN[id];let q
   /* in his light, not the menu's: quieter, and a bit cold */const Q=o.data;for(let i=0;i<Q.length;i+=4)if(Q[i+3]){const l=Q[i]*.3+Q[i+1]*.55+Q[i+2]*.15;for(let k=0;k<3;k++)Q[i+k]=Math.min(255,(l+(Q[i+k]-l)*.55)*[.88,.94,1.04][k])}
   g.putImageData(o,0,0);return HALL_GUN[id]=c}
 function hallHang(g,id,x,y,k=1){const c=hallGun(id);if(!c)return;const s=HALL_GUN[id+'.s']||(HALL_GUN[id+'.s']=(()=>{const q=mk(96,64),z=q.getContext('2d');z.drawImage(c,0,0);z.globalCompositeOperation='source-in';z.fillStyle='#020306';z.fillRect(0,0,96,64);return q})());g.globalAlpha=.55;g.drawImage(s,x+3,y+4);g.globalAlpha=1;g.drawImage(c,x,y);if(k<1){g.globalAlpha=1-k;g.drawImage(s,x,y);g.globalAlpha=1}}
-const HALL_PORT=[[681.5,194],[822.5,194]];
 const HALLF={
-  // ---- he works, looks up, and wants it said again
-  arms:{fx:443,list:(st,t)=>{const T=Math.max(0,t-(st.t0||0)),u=T%15;st.f=st.hark&&T<2.8?4:u<3?(u<1.5?0:1):u<11?[2,0,3,0][(t*5|0)%4]:u<13?4:1;return[st.cage&&st.cage.sold?'gone':'',st.f?'f'+st.f:'']},
+  // ---- the Gunsmith. (1 Jan, Jarred: "let's just keep the cigar smoke")
+  arms:{fx:443,still:1,list:st=>[st.cage&&st.cage.sold?'gone':''],
     mid:(g,t,st,H)=>{(st.wall||[]).forEach((o,i)=>{const x=192,y=66+i*55;if(o.sold){g.fillStyle='rgba(6,8,12,.5)';g.fillRect(x+22,y+24,2,8);g.fillRect(x+70,y+24,2,8);return}for(const d of[22,70]){g.fillStyle='#07090e';g.fillRect(x+d-2,y+40,7,8);g.fillStyle='#77839a';g.fillRect(x+d-1,y+40,4,6);g.fillStyle='#a9b5ca';g.fillRect(x+d-2,y+46,6,2)}hallHang(g,o.id,x,y,.92)});
       const c=st.cage;if(!c||c.sold||!c.id)return;const B=H.bars||(H.bars=(()=>{const q=mk(140,160),z=q.getContext('2d'),[sx,sy]=H.D.base.s,R=(x,y,w,h)=>z.drawImage(H.im,sx+x,sy+y,w,h,x-584,y-80,w,h);for(const x of[264,273.3,282.6,291.9,301.2,310.5,319.8])R(Math.round(x*2.1+40.3)-2,81,5,150);for(const y of[51,95.5])R(586,Math.round(y*2.1),134,8);R(638,128,32,46);return q})());hallHang(g,c.id,606,118,.8);g.drawImage(B,584,80)},
-    lit:(t,st)=>({tube:Math.sin(t*.7)>.97&&(t*14|0)%2?0:.3+.05*Math.sin(t*41),fire:hallFl(t,2),cage:st.cage&&st.cage.sold?0:.5+.5*Math.sin(t*1.7)}),
-    live:(g,t,st,M)=>{const d=st.f===4?-6:0,[x,y]=M.tip;g.fillStyle=Math.sin(t*1.3)>.2?'#ffb04a':'#c8501c';g.fillRect(x+d-1,y-1,2,2);hallSmoke(g,x+d,y-4,t,{n:11,h:70,v:.15,w:9});hallSmoke(g,543,232,t,{n:6,h:26,v:.3,w:3,r:2,a:.26});
-      if(st.f===2||st.f===3)for(let i=0;i<9;i++){const q=(t*3.1+v2h(i,1))%1;g.fillStyle=q<.3?'#fff2c8':q<.6?'#ffb04a':'#b8501c';g.fillRect(M.nib[0]+2-q*(12+i*5)|0,M.nib[1]+2+q*q*26-i*q*3|0,q<.5?2:1,1)}}},
+    live:(g,t,st,M)=>hallSmoke(g,M.tip[0],M.tip[1]-4,t,{n:11,h:70,v:.15,w:9})},
   // ---- three tablets, and something that leans on the table while you decide
   altar:{fx:443,list:st=>(st.out||[]).map((v,i)=>v?'g'+i:''),lit:t=>({blood:Math.max(0,.34+.5*Math.sin(t*1.6)*Math.sin(t*1.6+.5)),fire:hallFl(t,1)}),
     live:(g,t,st,M)=>{for(const[i,L]of(M.runs||[]).entries())for(let j=0;j<3;j++){const q=(t*.2+i*.37+j/3)%1,p=L[Math.min(L.length-1,Math.floor(q*L.length))];g.fillStyle='rgba(255,190,186,.85)';g.fillRect(Math.round(p[0])-1,Math.round(p[1]),2,3)}
@@ -56,29 +53,13 @@ const HALLF={
       // what's landed on his shoulder since, and the next one
       if(st.pose==='back'&&!st.up){for(let i=0;i<Math.min(9,st.drops||0);i++){const x=434+(v2h(i,3,9)*9|0),y=193+(i>>1)*2;g.fillStyle='#8d7350';g.fillRect(x,y+2,4,2);g.fillStyle='#fff3d4';g.fillRect(x,y,4,2)}}
       if(st.dropAt){const u=t-st.dropAt,y=104+330*u*u;if(u>0){g.fillStyle='#fff6e0';if(y<192)g.fillRect(437,y|0,2,6);else if(u<.9){g.fillRect(434,191,8,2);g.fillRect(432+(u*9|0),188,1,1);g.fillRect(443-(u*5|0),187,1,1)}}}}},
-  // ---- the Glazier: all ten of his pictures. st.hue: the colour of the first Pane he's selling, which the glass takes
-  glz:{fx:400,pose:(H,t)=>{const P=HALL_GLZ[H.key.slice(4)],q=P.q;let u=t%(P.sum||(P.sum=q.reduce((a,b)=>a+b[1],0)));for(const[f,d]of q){if(u<d)return f;u-=d}return 0},
-    list:(st,t,H)=>{H.f=reduce?0:HALLF.glz.pose(H,t);return[H.f?'f'+H.f:'']},
-    lit:(t,st,H)=>{const P=HALL_GLZ[H.key.slice(4)];return{glass:(P.hot||[]).includes(H.f)?.85:.3+.14*Math.sin(t*1.7)}},
-    mid:(g,t,st,H)=>{if(!H.D.tint)return;const P=HALL_GLZ[H.key.slice(4)],c=(st.hue||'#ffc64a')+H.f;if(H.tk!==c){H.tk=c;const q=H.tc||(H.tc=mk(H.W,H.H)),z=q.getContext('2d'),T=H.D['t'+H.f],put=p=>{const[x,y,w,h,X,Y]=p.s;z.clearRect(X,Y,w,h);z.drawImage(H.im,x,y,w,h,X,Y,w,h)};z.globalCompositeOperation='source-over';z.clearRect(0,0,H.W,H.H);put(H.D.tint);if(T)put(T);z.globalCompositeOperation='source-in';const v=v2rgb(st.hue||'#ffc64a'),a=Math.min(...v),b=Math.max(...v);z.fillStyle=`rgb(${v.map(n=>Math.round((n-a)/(b-a||1)*255))})`;z.fillRect(0,0,H.W,H.H)}
-      g.globalCompositeOperation='lighter';g.globalAlpha=(P.hot||[]).includes(H.f)?1:.86+.06*Math.sin(t*1.7);g.drawImage(H.tc,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over'},
-    live:(g,t,st,M,H)=>{const P=HALL_GLZ[H.key.slice(4)],u=t%9.1,lamp=u<.1?.5:u<.2?0:u<.28?.28:.02-.02*Math.sin(t*7),z=(t+4)%(P.storm||26),flash=z<.12?.9:z<.22?.15:z<.36?.6:z<.6?.2:0,nap=P.z?.55+.45*Math.sin(t*1.45):1;
-      // rain in the portholes, and now and then the sky
-      g.save();g.beginPath();for(const[x,y]of HALL_PORT)g.ellipse(x,y,38,44,0,0,6.2832),g.closePath();g.clip();if(flash){g.globalCompositeOperation='lighter';g.fillStyle=`rgba(190,210,255,${(.55*flash).toFixed(2)})`;g.fillRect(640,140,230,110);g.globalCompositeOperation='source-over'}
-      HALL_PORT.forEach(([x,y],p)=>{for(let i=0;i<30;i++){const v=v2h(i,4+p,5),Y=(v2h(i,5,5)*100+t*(150+150*v))%104-52,X=v2h(i,6+p,5)*96-44-Y*.22,L=3+(v*6|0);g.fillStyle=v>.6?'rgba(236,243,255,.6)':'rgba(206,220,246,.3)';g.fillRect(Math.round(x+X),Math.round(y+Y),1,L)}});g.restore();
-      if(flash>.3){g.globalCompositeOperation='lighter';g.globalAlpha=.3*flash;const s=H.D.base.s;g.drawImage(H.im,s[0]+240,s[1],s[2]-240,s[3],240,0,s[2]-240,s[3]);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
-      if(lamp>.06){const q=g.createRadialGradient(222,130,20,222,130,330);q.addColorStop(0,`rgba(2,3,6,${lamp})`);q.addColorStop(1,'rgba(2,3,6,0)');g.fillStyle=q;g.fillRect(0,0,560,H.H)}
-      // his lenses, his eye, his tea, and the dust in the light
-      for(const[x,y,r]of M.lens||[]){const q=g.createRadialGradient(x,y,0,x,y,r*3.6);if(nap<1){g.fillStyle=`rgba(4,6,10,${(.75*(1-nap)).toFixed(2)})`;g.beginPath();g.arc(x,y,r,0,6.2832);g.fill()}q.addColorStop(0,`rgba(214,232,255,${(.3*nap).toFixed(3)})`);q.addColorStop(1,'rgba(214,232,255,0)');g.globalCompositeOperation='lighter';g.fillStyle=q;g.fillRect(x-r*4,y-r*4,r*8,r*8);g.globalCompositeOperation='source-over'}
-      if(M.eye&&(t%4.3<.17||t%11.7<.17)){const[X,Y,w,h]=M.eye;for(let y=0;y<h;y++){const e=Math.sqrt(Math.max(0,1-((y+.5-h/2)/(h/2))**2))*w/2,v=y>h*.62&&y<h*.62+2?26:120-y*4;g.fillStyle=`rgb(${v},${v-2},${v-8})`;g.fillRect(Math.round(X+w/2-e),Y+y,Math.round(e*2),1)}}
-      if(M.mug)hallSmoke(g,M.mug[0],M.mug[1]-3,t,{n:12,h:62,v:.2,w:8,r:3,a:.3});
-      g.fillStyle='rgba(214,206,186,.55)';for(let i=0;i<20;i++){const q=(t*.045+v2h(i,1,8))%1,x=222-78+v2h(i,2,8)*170+Math.sin(t*.5+i)*8,y=130+q*130;if(Math.abs(x-222)<24+(y-116)*.55)g.fillRect(x|0,y|0,1,1)}}}};
-/* which pose, and for how long. What each of them is, and where he blinks, came with the sheet (tools/rooms/poses.mjs) */
-const HALL_GLZ={home:{hot:[0,1],q:[[0,1.5],[1,1.5],[0,.8],[2,.25],[3,1.5],[2,.25],[0,1.6],[4,1.7],[1,1.2]]},waits:{q:[[0,1.2],[2,.3],[3,.35],[2,.3],[3,.4],[0,1.4],[1,1.5],[0,.8],[4,.18],[0,.2],[4,.18],[0,1.5],[1,1.4]]},
-  ruby:{hot:[2],q:[[0,1.2],[2,.5],[0,.3],[3,.6],[0,.3],[2,.7],[1,1.5],[0,.8],[4,1.6],[1,1.3]]},diver:{q:[[2,.25],[0,.2],[3,.25],[0,.2],[2,.25],[4,.7],[1,1.4],[0,.5],[3,.25],[2,.25],[0,.2],[3,.25],[4,1],[1,1.5],[0,1]]},
-  hand:{say:[486,92],q:[[0,.8],[2,.25],[3,.25],[2,.25],[3,.25],[0,1],[1,1.4],[0,.6],[4,.14],[5,.14],[4,.14],[5,1.5],[0,1.2],[1,1.4]]},nap:{z:1,q:[[0,.5],[1,.45],[2,1.4],[1,.45],[0,1],[1,.45],[2,1.4],[1,.45],[0,.6],[3,.9],[0,.7]]},
-  sketch:{q:[[2,.18],[3,.18],[2,.18],[3,.18],[4,.3],[0,.5],[2,.18],[4,.25],[5,1.7],[1,1.2],[0,.6],[3,.2],[2,.2],[1,1.3]]},sparrow:{q:[[0,1.1],[2,.5],[0,.2],[3,.3],[1,1.4],[0,.4],[4,.11],[0,.1],[4,.11],[2,.9],[0,.5],[5,.2],[0,.2],[5,.2],[3,.6],[1,1.3]]},
-  city:{storm:9,q:[[0,1.6],[1,1.6],[0,1.4],[1,1.6],[0,.6],[2,.22],[3,1.2],[2,.22],[0,1],[1,1.6]]},out:{q:[[0,1]]}};
+  // ---- the Glazier: all ten of his pictures. st.hue: the colour of the first Pane he's selling, which the glass takes. He holds still: (1 Jan, Jarred) "keep the steaming cup and pulsing eye"
+  glz:{fx:400,still:1,mid:(g,t,st,H)=>{if(!H.D.tint)return;if(!H.tc){const q=H.tc=mk(H.W,H.H),z=q.getContext('2d'),[x,y,w,h,X,Y]=H.D.tint.s;z.drawImage(H.im,x,y,w,h,X,Y,w,h);z.globalCompositeOperation='source-in';const v=v2rgb(st.hue||'#ffc64a'),a=Math.min(...v),b=Math.max(...v);z.fillStyle=`rgb(${v.map(n=>Math.round((n-a)/(b-a||1)*255))})`;z.fillRect(0,0,H.W,H.H)}
+      g.globalCompositeOperation='lighter';g.globalAlpha=.94;g.drawImage(H.tc,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over'},
+    live:(g,t,st,M,H)=>{const nap=H.key==='glz.nap',u=.5+.5*Math.sin(t*(nap?1.1:1.9)),a=(nap?.1:.2)+(nap?.34:.46)*u;g.globalCompositeOperation='lighter';
+      for(const[x,y,r]of M.lens||[]){const q=g.createRadialGradient(x,y,0,x,y,r*3.4);q.addColorStop(0,`rgba(214,232,255,${a.toFixed(3)})`);q.addColorStop(.3,`rgba(190,214,255,${(a*.5).toFixed(3)})`);q.addColorStop(1,'rgba(190,214,255,0)');g.fillStyle=q;g.fillRect(x-r*4,y-r*4,r*8,r*8)}g.globalCompositeOperation='source-over';
+      if(M.mug)hallSmoke(g,M.mug[0],M.mug[1]-3,t,{n:12,h:62,v:.2,w:8,r:3,a:.3})}}};
+const HALL_SAY={'glz.hand':[486,92]};// where he's talking from, if it isn't beside his face
 // how much of the width a climb leaves the room: all of it, unless the phone's on its side or the Glazier's got his Panes out
 function hallLeft(w,h,q){const e=h<=480&&w>=600?$('#gtPickL'):q&&w>=900&&h>=560?q:null,r=e&&e.isConnected&&e.getBoundingClientRect();return r&&r.width?Math.round(r.left-8):w}
 function hallScene(key,st={},o={}){const D=HALLS[key],F=HALLF[key.split('.')[0]],W=D.base.s[2],Hh=D.base.s[3],el=glzEl('div','hall'),cv=document.createElement('canvas'),say=glzEl('p','gsay'),art=mk(W,Hh),g=art.getContext('2d'),H={D,W,H:Hh,key,im:null,f:0},tiny=mk(1,1);let raf=0,last=0,born=0,V=null,fits='';
@@ -88,12 +69,12 @@ function hallScene(key,st={},o={}){const D=HALLS[key],F=HALLF[key.split('.')[0]]
   const fit=()=>{const w=el.clientWidth||innerWidth,h=el.clientHeight||innerHeight,tall=h>w*1.05,fw=tall?w:o.side?o.side():hallLeft(w,h),box=tall?Math.round(h*(o.tall||.56)):h,s=fw<w?Math.max(h/Hh,fw/W):Math.max(w/W,box/Hh),k=[w,h,fw,box,devicePixelRatio].join();if(k===fits)return;fits=k;const vw=w/s,vh=box/s,fx=D.base.face?D.base.face[0]+30:F.fx,n=Math.max(1,Math.min(4,Math.ceil(s*(devicePixelRatio||1)-.05)));
     V={s,n,w,h,fw,box,tall,x:Math.round(clamp(fx-fw/s/2,0,Math.max(0,fw<w?Math.min(W-fw/s,W-vw+(o.fill?40:1e9)):W-fw/s))),y:Math.round(Math.max(0,Hh-vh)*(Hh>444?.12:.2)),vw:Math.ceil(vw),vh:Math.ceil(vh)};cv.width=V.vw*n;cv.height=V.vh*n;cv.style.width=V.vw*s+'px';cv.style.height=V.vh*s+'px';el.style.setProperty('--hb',box+'px');el.classList.toggle('tall',tall);spot()};
   // what's said goes beside whoever's saying it, or under their chin if there isn't the room. On a tall screen it's along the bottom of the picture
-  const spot=()=>{if(!V||say.hidden||say.classList.contains('nar'))return;say.style.maxWidth=Math.min(V.tall?V.w-28:340,V.fw-24)+'px';const a=say.offsetWidth,b=say.offsetHeight,L=key.startsWith('glz.')&&HALL_GLZ[key.slice(4)].say||D.base.head||[W*.6,110];if(V.tall){say.style.left=Math.round((V.w-a)/2)+'px';say.style.top=Math.round(V.box-b-Math.max(30,V.h*.035))+'px';return}
+  const spot=()=>{if(!V||say.hidden||say.classList.contains('nar'))return;say.style.maxWidth=Math.min(V.tall?V.w-28:340,V.fw-24)+'px';const a=say.offsetWidth,b=say.offsetHeight,L=HALL_SAY[key]||D.base.head||[W*.6,110];if(V.tall){say.style.left=Math.round((V.w-a)/2)+'px';say.style.top=Math.round(V.box-b-Math.max(30,V.h*.035))+'px';return}
     if(V.h<=480){say.style.left=Math.round(Math.max(14,(V.fw-a)/2))+'px';say.style.top=V.h-b-16+'px';return}
     let x=(L[0]-V.x)*V.s+10,y=(L[1]-V.y)*V.s-b/2;if(x+a>V.fw-14){x=clamp(x-a*.8,14,Math.max(14,V.fw-14-a));y=(L[1]-V.y+44)*V.s}say.style.left=Math.round(x)+'px';say.style.top=Math.round(clamp(y,10,V.h-b-10))+'px'};
-  const show=t=>{if(!H.im)return;fit();g.globalCompositeOperation='source-over';put('base');const M=Object.assign({},D.base);for(const n of F.list?F.list(st,t,H):[])if(n&&D[n]){put(n);for(const k in D[n])if(k!=='s')M[k]=D[n][k]}if(F.mid)F.mid(g,t,st,H);
-    g.globalCompositeOperation='lighter';if(D.wet){const[x,y,w,h,X,Y]=D.wet.s;for(let j=0;j<h;j+=2){const d=reduce?0:Math.round(Math.sin(j*.55+t*1.9)*(.5+j/80)+Math.sin(j*.21-t*1.3)*.8);g.drawImage(H.im,x,y+j,w,2,X+d,Y+j,w,2)}}
-    const L=F.lit?F.lit(t,st,H):{};for(const k in L)if(L[k]>.01)put('lit.'+k,Math.min(1,L[k]));g.globalCompositeOperation='source-over';(M.flames||[]).forEach(([x,y,h],i)=>hallFlame(g,x,y,h,i,t));if(F.live)F.live(g,t,st,M,H);
+  const show=t=>{if(!H.im)return;fit();const s=F.still?2.2:t;/* in some rooms only one thing moves, and F.live has it */g.globalCompositeOperation='source-over';put('base');const M=Object.assign({},D.base);for(const n of F.list?F.list(st,t,H):[])if(n&&D[n]){put(n);for(const k in D[n])if(k!=='s')M[k]=D[n][k]}if(F.mid)F.mid(g,t,st,H);
+    g.globalCompositeOperation='lighter';if(D.wet){const[x,y,w,h,X,Y]=D.wet.s;for(let j=0;j<h;j+=2){const d=reduce?0:Math.round(Math.sin(j*.55+s*1.9)*(.5+j/80)+Math.sin(j*.21-s*1.3)*.8);g.drawImage(H.im,x,y+j,w,2,X+d,Y+j,w,2)}}
+    const L=F.lit?F.lit(t,st,H):{};for(const k in L)if(L[k]>.01)put('lit.'+k,Math.min(1,L[k]));g.globalCompositeOperation='source-over';(M.flames||[]).forEach(([x,y,h],i)=>hallFlame(g,x,y,h,i,s));if(F.live)F.live(g,t,st,M,H);
     const c=cv.getContext('2d'),u=reduce?1:(performance.now()-born)/300;c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height);if(u<1){/* it comes up out of the dark in squares, the way the Ark went */const p=[26,16,10,6,3][Math.min(4,u*5|0)],a=Math.ceil(V.vw/p),b=Math.ceil(V.vh/p);tiny.width=a;tiny.height=b;const q=tiny.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(art,V.x,V.y,a*p,b*p,0,0,a,b);c.globalAlpha=.25+.75*u;c.imageSmoothingEnabled=false;c.drawImage(tiny,0,0,a*p*V.n,b*p*V.n);return}
     c.imageSmoothingEnabled=false;c.drawImage(art,V.x,V.y,V.vw,V.vh,0,0,cv.width,cv.height)};
   const now=()=>performance.now()/1000,loop=ms=>{if(!el.isConnected){raf=0;return}raf=requestAnimationFrame(loop);if(ms-last<(ms-born<340?16:96)||!el.getClientRects().length)return;last=ms;show(now())};

@@ -52,11 +52,11 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `hook.py [old.html new.html]`: 768 throws of the Grapnel and the Steeplejack's; two files compares them.
 - `hand.py [index.html]`: nobody can get stuck on the stone hand, and the CPU can walk out from between its fingers.
 - `winlight.py`: light moving through the Great Window, its floor and an opened window, and that it stops when they're shut.
-- `halls.py [folder]`: every room full screen (the nine, and the Glazier's ten) on four shapes of screen: it fills, it moves, nothing said covers a button, and only the Glazier moves in his paintings. A folder gets pictures.
+- `halls.py [folder]`: every room full screen (the nine, and the Glazier's ten) on four shapes of screen: it fills, it moves, nothing said covers a button, and nothing moves in the Gunsmith's or the Glazier's but the smoke, the steam and his lenses. A folder gets pictures.
 - `votive.py`: the Votive on four screens (when he turns up, warming his boots, staying, the arrow, his back) and Candle End in a fight.
 - `strangers.py [folder]`: all sixteen meetings with the Priest, the Maskmaker and the Borrower, climb by climb, on both screens. A folder gets pictures.
 - `purse.py`: where every pane you earn ends up: a full window, Miracles, Consecrates, Fratricide, the last of the glass, panes you were given, and what the dish says.
-- `ark.py [folder]`: the Ark test space: every route between its stops, what each one opens, Escape, coming back to it after a battle, the vats, and the room filling from a save. A folder gets pictures.
+- `ark.py [folder]`: the Ark test space: every route between its stops, what each one opens, Escape, coming back to it after a battle, the vats, the Scholar's one meeting, and the room filling from a save. A folder gets pictures.
 - `smith.py [folder]`: the Gunsmith. What he says and when, the wall, that its counts agree with the game's own over eight machine-played fights, and the range. A folder gets pictures.
 - `rooms.py [folder]`: what the Gunsmith sells, the Bell Rope, the three strangers and the Collection, each rule played out. A folder gets pictures.
 - `climb.py [runs]`: whole climbs through the real screens, Glazier included. Skips the Deluge, which the machine can't play.

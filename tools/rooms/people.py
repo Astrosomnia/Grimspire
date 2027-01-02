@@ -91,6 +91,7 @@ def pose(c, m, steps, on=None):   # steps: (outline, move), nearest last. None f
         pc, pq, far = move(c, pm, **kw); stay = np.clip(2.4 - far, 0, 1); base = base * (1 - stay[..., None]) + c * stay[..., None]; bm = np.maximum(bm, m * stay)   # by the joint it's hardly moved, so what was there stays
         k = pq[..., None]; c = pc * k + base * (1 - k); m = np.maximum(bm, pq)
     return c, m
+BREATHS = dict(arms=100, lend=92, mask=94)   # where each of them breathes from, down the painting
 BREATH = lambda top, low: dict(piv=(192, low), dy=-1.15, ease=lambda x, y: (low - y) / (low - top))
 def poses(k):
     """every pose there is, by name. f0 is as he was painted"""
@@ -126,6 +127,16 @@ def poses(k):
             k2 = um[..., None]; yield n, uc * k2 + o * (1 - k2), np.maximum(mm, um)
 if __name__ == '__main__':
     out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+    import ink
     for k in sys.argv[2:] or ('arms', 'lend', 'priest', 'pew', 'mask', 'wax', 'giant', 'clone'):
-        for n, c, m in poses(k): np.dstack([np.clip(c[..., ::-1], 0, 255), np.clip(m, 0, 1) * 255]).astype(np.uint8).tofile(out / f'{k}.{n}.rgba')
+        still = None
+        for n, c, m in poses(k):
+            # drawn again as pixel art. A pose only redraws the piece that moved: everything else stays exactly the pixels it was, so nothing crawls. A breath is the old way of doing it: everything above the chest goes up by one
+            if k in BREATHS and n == 'f1': y = round(BREATHS[k] * Z + OY); d, i = still[0].copy(), still[1].copy(); d[:y], i[:y] = still[0][1:y + 1], still[1][1:y + 1]
+            elif k == 'clone': d, i = np.where((m > .5)[..., None], c, 0), m > .5
+            else:
+                d, i = ink.drawn(k, c, m); ink.marks(k, n, d)
+                if still and k != 'wax': far = cv2.dilate(((np.abs(c - still[2]).max(-1) > 5) & ((m > .1) | (still[3] > .1)) | (np.abs(m - still[3]) > .12)).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0; d = np.where(far[..., None], d, still[0]); i = np.where(far, i, still[1])
+            if still is None: still = (d, i, c, m)
+            np.dstack([np.clip(d[..., ::-1], 0, 255), i * 255]).astype(np.uint8).tofile(out / f'{k}.{n}.rgba')
     print(len(list(out.glob('*.rgba'))), 'poses')

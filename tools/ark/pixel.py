@@ -57,6 +57,8 @@ st = pic['stairs'][0].copy(); ring = (st[..., :3] == (7, 9, 15)).all(-1) & (st[.
 # each corner fills up in four goes, and each go is only what it adds: the game lays down as many as you've earned (ark.js, arkStage)
 for i, f in enumerate(('smith', 'glazier', 'stores', 'reliquary')):
     for n in '1234': im, e = pic[f + '.' + n]; add(f'room/{f}.{n}', im, e['x'], e['y'], 19 + i * .1 + int(n) * .01, f'{f}.{n}')
+# whoever looks after the Reliquary, by his book. He's only there once you've met him (ark.js, arkMeet). Drawn pixel for pixel in art/ark/scholar.png
+who = np.asarray(Image.open(HERE.parents[1] / 'art/ark/scholar.png').convert('RGBA')); add('room/scholar', who, 661, 394 - who.shape[0], 19.6, 'scholar')
 add('room/rails', pic['rails'][0][205:240], 0, 205, 61, 'always', 1)
 for i, f in enumerate(('door/arms0', 'door/arms1', 'door/glz0', 'door/glz1')): pass
 

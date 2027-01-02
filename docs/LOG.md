@@ -6,6 +6,19 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · Crisp people, two rooms that hold still, and the Scholar (branch `claude/ark`, test space only)
+
+- **Everybody in the rooms is drawn again as pixel art** (Jarred: "the characters are all actually really blurry now"). Enlarging the paintings had made them soft. `tools/rooms/ink.py` gives each person a handful of flat tones per material, draws the lines in, and puts a hard edge round them. Nothing on a person is blended or dithered now. All ten of the Glazier's paintings get the same.
+- **The Gunsmith is closer to black and white,** a material at a time: sleeves, straps and steel have gone grey, and the cigar, the cyan light and the glass in his goggles keep their colour. Change `INKS` and `WHO_` in `ink.py`.
+- **He and the Glazier hold still** (Jarred: "I don't want to ship anything that's not perfect"). Only the cigar smoke moves, and only the mug's steam and the glow in his lenses. `poses.mjs` is gone. The Strangers, the altar, the vat and the bell still move.
+- **The Scholar** (Jarred's idea; ChatGPT's painting). The first time you go to the Reliquary with a Relic you've earned, he comes up out of the dark, close to, with the Ark at a tenth of its light behind him, and knows what you've got. Once only. After that he stands by the book on the Ark. Code: `arkMeet` in `ark.js`, art: `tools/rooms/scholar.py` and `art/ark/scholar.png`. **His name and every line are Claude's drafts.**
+- **He's how you know what to do** (Jarred: "Maybe HE lets us know what the things we need to do to unlock things are"). On the Ark, the Relics you haven't got say "Not found yet" until you've met him, and then show their Deeds. The Risen's past lives on the Enemies page wait for him too. The live game shows both as it always has.
+- **The hatch** is struck from one pair of curves now, so the opening, three courses of stone and the studs all run alongside each other. The gallery goes in front of its point.
+- **The light from the two doors** goes down to the gallery and over its lip, instead of stopping short.
+- Sim untouched, still GV 259. **Not checked:** on a real phone.
+
+---
+
 ## 2027-01-01 · Claude · The rooms fill the screen, in our own pixels (branch `claude/ark`, test space only)
 
 - Jarred: "Pixellating and fading only to come back up over the same scene is odd." **Every room you go into is now as big as the screen**, on a climb and through the Ark's two doors: the Gunsmith, the Blood Altar, the Clone Vat, the Confessional, the Bell Rope, the four Strangers and all ten of the Glazier's. What you can do runs along the bottom, or down the right if it's a list or the phone's on its side. It comes up out of the dark in the same squares the Ark went away in.

@@ -74,14 +74,14 @@ const ROOM_IN={
             else{const p=bellPrize();got.push(p);sc.talk(got.length>=C.bad.length?ROOM_SAY.bellLast:p.name+'.');sfx('assemble');if(p.swap)bellSwap(p,draw,sc)}draw();sc.draw()})});return b}));go.textContent=got.length?'Back up':'Leave it'};
     box.append(cards);sc.talk(ROOM_SAY.bell);draw()},
   arms:(box,sc,st,no,go)=>{const C=ROOMW.arms,bar=glzEl('div','gbar vbar'),purse=glzEl('span','purse'),wall=glzEl('div','rcards garms'),mine=glzEl('div','rcards garms small'),h=glzEl('small','rhint','More for the ones you\u2019ve carried');bar.append(purse,glzEl('small','rhint','glass to spend'));
-    const hi=smithSay();st.t0=performance.now()/1000;st.hark=hi.hark;const had=Object.keys(GT.had||{}).filter(id=>WP[id]&&!WP[id].off&&!GT_WRATH.includes(id)),amt=id=>(GT_ARMS.find(a=>a[0]===id)||[0,1])[1];
+    const hi=smithSay();const had=Object.keys(GT.had||{}).filter(id=>WP[id]&&!WP[id].off&&!GT_WRATH.includes(id)),amt=id=>(GT_ARMS.find(a=>a[0]===id)||[0,1])[1];
     st.wall=gtRoll(GT_ARMS.filter(a=>!had.includes(a[0])&&a[0]!=='cutter'),C.show).map(([id,n])=>({id,n,cost:C.gun}));st.cage={id:gtRoll(GT_WRATH,1)[0],n:1,cost:C.wrath,wrath:1};
     let then=0;const talk=t=>{clearTimeout(then);sc.talk(t)};/* buy something and he forgets what he was going to say */
     const card=o=>{const w=WP[o.id],b=glzEl('button','rcard'+(o.sold?' gone':'')),pic=glzEl('span','wgun'),d=glzEl('span'),pr=glzEl('span','purse'),gap=o.cost-(GT.glass||0);b.type='button';pic.innerHTML=icon(o.id);pic.setAttribute('aria-hidden','true');
       d.append(glzEl('b','',w.name+(o.n>1?' \u00d7'+o.n:'')),glzEl('small','',o.more?`You have ${GT.inv[o.id]||0}`:w.desc||''));if(o.sold)d.append(glzEl('u','','Yours'));else{pr.append(glzEl('i'),glzEl('b','',String(o.cost)));d.append(pr)}if(o.wrath)b.classList.add('wr');b.append(pic,d);b.disabled=!!o.sold;if(gap>0&&!o.sold)b.classList.add('short');
       b.addEventListener('click',()=>{if((GT.glass||0)<o.cost){no(b);talk(SMITH.short);return}glzSpend(o.cost);gtAdd(o.id,o.n);sfx('assemble');if(!o.more){o.sold=1;GT.picks.push(w.name)}talk(o.more?SMITH.more(w.name,GT.inv[o.id]):smithLine(o.id,w.name));draw();sc.draw()});return b};
     const draw=()=>{purse.replaceChildren(glzEl('i'),glzEl('b','',String(GT.glass||0)));wall.replaceChildren(...st.wall.map(card),card(st.cage));mine.replaceChildren(...had.map(id=>card({id,n:amt(id),cost:C.ammo,more:1})))};
-    {const b=glzEl('button','gwallb','His wall');b.type='button';b.addEventListener('click',()=>gunOpen(Object.assign({},st,{hark:0})));box.append(b,bar,wall)}if(had.length)box.append(h,mine);sc.talk(hi.say[0]);draw();if(hi.say[1])then=setTimeout(()=>{if(box.isConnected)sc.talk(hi.say[1])},2800)}};
+    {const b=glzEl('button','gwallb','His wall');b.type='button';b.addEventListener('click',()=>gunOpen(Object.assign({},st)));box.append(b,bar,wall)}if(had.length)box.append(h,mine);sc.talk(hi.say[0]);draw();if(hi.say[1])then=setTimeout(()=>{if(box.isConnected)sc.talk(hi.say[1])},2800)}};
 // what the bell brings
 function bellPrize(){const C=ROOMW.bell;if(Math.random()<C.relic){const o=relOffer([]);if(o){o.go();GT.picks.push(o.name);return{tag:'Relic',name:o.name,sub:o.sub}}}
   const hurt=GT.roster.some(r=>r.hp<100),L=['glass','mod'].concat(hurt?['heal']:[],GT.oath!=='gunner'?['gun']:[]),k=L[Math.random()*L.length|0];

@@ -12,6 +12,10 @@ const SKULL=['....77777....','..777888877..','.77888888877.','.78888888887.','.7
 const HAND=['....8.8......','..8.8.8......','..8.8.8.8....','..8.8.8.8....','..8.8.8.8....','..8.8.8.8..8.','..8.8.8.8.88.','..8888888.8..','..888888888..','..88888888...','...888888....','...88888.....','...88888.....','...77777.....','..7777777....','..5555555....'];
 const CHERUB=['..................o88o..................','...............ooo8888ooo...............','.............oo9999888877oo.............','............o999998888887776............','ooo........o9999988888888776o........ooo','o887oo....o99999888888888776.o....oo788o','.o88877ooo.o9999888888887766o.ooo77888o.','.o7777766677oooooooooooooooo77666677777o','..oo666655556o7777777777776o65555666oo..','....oo5555oo.7aaa777777aaa77.oo5555oo...','......oooo..o7aaaa7777aaaa76o..oooo.....','............o7aaaa7777aaaa76o...........','............o77aa777777aa766o...........','.............o777776677776 o............','.............o677aa77aa766o.............','..............o66aaaaaa66o..............','...............oo666666oo...............','.................oooooo.................'];
 
+/* the hatch: a pointed opening and its stone, all struck from the same two curves, so every line of it runs alongside every other. (1 Jan, Jarred: "fix this doorway so that the opening follows one of the edges. And also
+   fix the rivets so they make sense alongside it") D(x,y): how far outside the opening, how far round it, and which way is out. at(d,s): the other way about, for the left-hand side */
+const HATCH=(()=>{const cx=845,top=254,a=48,rise=92,rr=(a*a+rise*rise)/(2*a),c=rr-a,sy=top+rise;return{cx,top,rr,c,D:(x,y)=>{const u=Math.abs(x+.5-cx),v=y+.5-sy,m=x+.5<cx?-1:1;if(v>=0)return[u-a,-v,m,0];const q=Math.hypot(u+c,v);return[q-rr,rr*Math.atan2(-v,u+c),m*(u+c)/q,v/q]},
+  at:(d,s)=>s<0?[a+d,sy-s]:[(rr+d)*Math.cos(s/rr)-c,sy-(rr+d)*Math.sin(s/rr)]}})();
 export function room(F,layer='all'){
   const R=raNew(W,H),flames=[],L=[],A=things(R,flames,L),of=A.of,/* how far each corner's got: 1 to 4, and a bare name is all of it (2 Jan, Jarred: "build up slowly ... just the book on the plinth. And then more goods, more candles") */LV=k=>{for(const f of F)if(f===k)return 4;else if(f.startsWith(k+'.'))return +f.slice(k.length+1);return 0},S=LV('smith'),G=LV('glazier'),T=LV('stores'),Q=LV('reliquary'),both=f=>{f(0);R.mir=W-1;f(1);R.mir=0};
   // ---- the hull: dark brick, and nothing at all high up
@@ -60,6 +64,9 @@ export function room(F,layer='all'){
     A.chest(163,SHELF,40,17,.46,{star:1});if(S>2)A.chest(168,SHELF-17,31,14,.4);
   }
   // ---- the gallery itself, both sides
+  // ---- the hatch: three courses of stone going in, a stud in the middle of every other block of the outside one. It's behind the gallery, which goes over the point of it
+  R.n++;for(let y=HATCH.top-34;y<DECK;y++)for(let x=770;x<W;x++){const[d,s,nx,ny]=HATCH.D(x,y);if(d<0||d>=19)continue;const b=d<6?0:d<12?1:2,w=b===2?7:6,v=(d-b*6)/w*2-1,j=((s+400+b*7.5)%15)<1.05;R.put(x,y,[.62,.52,.46][b]*(d-b*6<1?.42:j?.45:1)*(.92+.16*rn(x>>1,y>>1,4))*(.94+.12*rn((s+400+b*7.5)/15|0,b,9)),nx*v*.85,ny*v*.85-.1)}
+  for(let s=-37.5;s<120;s+=22.5){const[u,y]=HATCH.at(15.4,s);if(y<SHELF+19)break;for(const m of[-1,1]){const x=Math.round(HATCH.cx+m*u),Y=Math.round(y);R.n++;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++)if(Math.hypot(i,j)<3.9)R.dark(x+i,Y+j,1,1,.45);A.ball(x,Y,2.5)}}
   both(m=>{const w=202;of('iron',()=>{R.box(0,SHELF,w,3,.82,{b:1});for(let x=14;x<w;x+=21)R.put(x,SHELF,.2),R.put(x,SHELF+1,.2)});R.wall(0,SHELF+3,w-1,7,.46,{cw:21,ch:7,s:8});for(let x=8;x<w-6;x+=31)A.ball(x,SHELF+6,2.2);R.dark(0,SHELF+10,w-4,8,(i,j)=>.3+.09*j);
     of('iron',()=>{for(const x of[28,76,124,164]){R.box(x,SHELF+10,13,3,.5,{b:1});R.box(x+3,SHELF+13,7,4,.36,{b:1})}})});
 
@@ -122,12 +129,9 @@ export function room(F,layer='all'){
     if(Q>2)gloom(R,590,340,34,54,.86,30);if(Q>1)A.table(604,DECK-3,18,26);if(Q>1)A.candles(Q>2?[[605,DECK-29,6],[608,DECK-29,10,3],[612,DECK-29,13,3],[616,DECK-29,7],[619,DECK-29,5]]:[[608,DECK-29,10,3],[616,DECK-29,7]],Q>2?1.35:.95,60);if(Q>3)A.table(583,DECK-3,18,13);if(Q>3)A.candles([[584,DECK-16,5],[587,DECK-16,8,3],[591,DECK-16,12,3],[596,DECK-16,8],[599,DECK-16,6]],1.35,60);
     if(Q>1){A.post(636,300,2,60,.3);A.plank(634,330,4)}
   }
-  // ---- the hatch: a stone arch, going in
-  R.arch(797,254,96,142,.5,3,{vou:13,d:6});for(const[x,y]of[[785,300],[785,330],[785,360],[789,275],[800,255]])A.ball(x,y,2.6);
-
   // ---- holes: what's behind the glass, the hatch and the porthole
   const hole=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return;const i=y*W+x;R.id[i]=0;R.em[i]=0;R.a[i]=0};
-  R.lan(797,254,96,DECK-254,(x,y)=>hole(x,y),{rise:58,open:1});for(let y=-15;y<=15;y++)for(let x=-15;x<=15;x++)if(Math.hypot(x,y)<14.6)hole(776+x,132+y);
+  for(let y=HATCH.top-2;y<DECK;y++)for(let x=780;x<W;x++)if(HATCH.D(x,y)[0]<0)hole(x,y);for(let y=-15;y<=15;y++)for(let x=-15;x<=15;x++)if(Math.hypot(x,y)<14.6)hole(776+x,132+y);
   // ---- the window's leadwork: rounded bars, going by how far each pixel is from an opening
   {const MASK=MASK0.slice();/* under the stairs is the stores' wall, not the window's foot */if(!F.has('bare'))for(let y=SHELF;y<H;y++)for(let x=0;x<W;x++){const X=Math.min(x,W-1-x);if(X<352&&y>SHELF+(X-194)*.8896+16)MASK[y*W+x]=9}
     const open=i=>MASK[i]!==1&&MASK[i]!==9,Rm=4;for(let i=0;i<W*H;i++)if(MASK[i]!==9){R.id[i]=0;R.em[i]=0;R.a[i]=0}R.n++;const id=R.n;of('iron',()=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(MASK[i]!==1)continue;let d=9,gx=0,gy=0;for(let b=-Rm;b<=Rm;b++)for(let a=-Rm;a<=Rm;a++){const X=x+a,Y=y+b;if(X<0||Y<0||X>=W||Y>=H)continue;if(open(Y*W+X)){const q=Math.hypot(a,b);if(q<d)d=q;const k=1/(q*q*q);gx+=a*k;gy+=b*k}}const l=Math.hypot(gx,gy)||1,e=d<1.5?.85:d<2.6?.4:0,X=Math.min(x,W-1-x)+.5-577.5,Y=Math.min(0,y+.5-292),r=Math.hypot(X,Y),q=r-301;if(d>4&&q>0){/* out past the glass */const u=(q%5.6)/5.6*2-1,on=q<16.8;R.put(x,y,on?.46-.07*(q/5.6|0):.12,on?-X/r*u*(x<CX?-.9:.9)*-1:0,on?-Y/r*u*.9*-1:0);continue}R.put(x,y,d>4?.16:d<1.5?.62:d<2.6?.44:.26,gx/l*e,gy/l*e)}});

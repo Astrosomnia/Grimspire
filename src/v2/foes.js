@@ -51,7 +51,7 @@ function foeShow(){const o=foeRec(),L=$('#foeL');let open=null;
     if(!r.seen){const q=document.createElement('i');q.textContent='New';b.append(q)}
     b.setAttribute('aria-expanded','false');b.addEventListener('click',()=>{const was=open===d;if(open){open.classList.remove('open');open.firstChild.setAttribute('aria-expanded','false');open.lastChild.remove();open=null}if(was)return;
       open=d;d.classList.add('open');b.setAttribute('aria-expanded','true');const x=document.createElement('div');x.className='foex';const y=document.createElement('div'),dl=document.createElement('dl');
-      if(r.n&&F.was){const w=document.createElement('p');w.className='foewas';w.textContent=F.was;y.append(w)}
+      if(r.n&&F.was&&relTold()){const w=document.createElement('p');w.className='foewas';w.textContent=F.was;y.append(w)}
       for(const[h,v]of[['What it does',F.does],['How to beat it',F.beat]]){const a=document.createElement('h4'),p=document.createElement('p');a.textContent=h;p.textContent=v;y.append(a,p)}
       for(const[h,v]of[['Health',F.id==='mosaic'?MOSW.hp:(GT_FOES[F.id]||{}).hp],['A hit takes',F.hits&&F.hits()],['Found in',foeWhere(F.id)],['You\u2019ve downed',r.n||0]]){if(v==null||v==='')continue;const q=document.createElement('div'),a=document.createElement('dt'),e=document.createElement('dd');a.textContent=h;e.textContent=v;q.append(a,e);dl.append(q)}
       y.append(dl);x.append(foePic(F.id),y);d.append(x);d.scrollIntoView({block:'nearest'});
