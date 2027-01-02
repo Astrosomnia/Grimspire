@@ -1,6 +1,6 @@
 /* the Reliquary keeps one frame whatever tab is open: the pages scroll inside it (27 Dec, Jarred: the header jumped between tabs) */
 #relM{--z:1;overflow:hidden}#relM .apanel{display:flex;flex-direction:column;box-sizing:border-box;height:min(860px,calc((100vh - 60px)/var(--z)));height:min(860px,calc((100dvh - 60px)/var(--z)));max-height:none;overflow:visible}
-#relM .apanel>*{flex:none}#relM .apanel>:is(#winL,#relL,#foeL){flex:1 1 0;min-height:0;overflow:hidden auto;scrollbar-gutter:stable;overscroll-behavior:contain;align-content:start;padding-right:4px}
+#relM .apanel>*{flex:none}#relM .apanel>:is(#winL,#relL,#foeL,#gunL){flex:1 1 0;min-height:0;overflow:hidden auto;scrollbar-gutter:stable;overscroll-behavior:contain;align-content:start;padding-right:4px}
 @media (min-width:2000px) and (min-height:1250px){#relM{--z:1.5}}
 /* the Great Window (window.js) */
 #relM .apanel>#winL{align-content:stretch}#winL{display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:minmax(0,1fr);gap:0 22px}#winL[hidden]{display:none}

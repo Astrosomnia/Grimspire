@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · LIVE: the weapons wall scrolls (still GV 259)
+
+- The Reliquary's Weapons tab ran off the bottom of its frame and wouldn't scroll, so the last guns couldn't be reached. Jarred found it while testing, and said to push the fix. It now sits in the frame and scrolls like the other three tabs (`window.css`, `smith.css`, one line each). Looks only.
+- **Test:** `smith.py` scrolls to the last gun, desktop and phone. It fails on the version before. winlight, panes, rooms and v2det pass. **Not checked:** on a real phone.
+
+---
+
 ## 2027-01-01 · Claude · LIVE: a push-in on your turn, a bigger turn arrow, and a Grapnel that lets go of walls (GV 259)
 
 - Jarred said to push it live.
