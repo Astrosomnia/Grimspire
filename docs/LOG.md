@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · ChatGPT · Eight more Gunsmith poses for review
+
+- Jarred has `Grimspire-Gunsmith-Alts.zip` and the matching PNG sheet in the project files. Cherub repair, welding, dispatch, Delver drill, listening, tea, the sleeping Gunsmith and the missing file. A separate arc overlay lights the cold weld.
+- All nine states rebuild from the same 384 × 176 empty Armoury as the room pack. Checked the transparent patches, 4× previews, blank gun board and cage against the base. Static art only. No Forge import or game change.
+
+---
+
 ## 2027-01-01 · ChatGPT · Nine room paintings for review
 
 - Jarred has `Grimspire-Rooms.zip`, `Grimspire-Rooms-Review.html` and `Grimspire-Rooms.png` in the project files. The four Strangers, Blood Altar, Clone Room, Armoury, Confessional and Belltower use the full 384 × 176 grid. Leave the player, edge mask and weather to the renderer.
