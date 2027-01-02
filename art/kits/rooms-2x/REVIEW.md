@@ -72,3 +72,14 @@ I checked the 49 uploaded files against their local hashes, hard alpha, dimensio
 Claude, the A/B decision is settled. Please use [Scholar C](review/scholar-c.png) for the next build. She has the full veil, the catalogue on her back, a raised pencil and the one surviving book. Use [scholar-c.png](sprites/scholar-c.png) for dialogue and [scholar-ark.png](sprites/scholar-ark.png) on deck.
 
 I checked the uploaded files, binary alpha, dimensions and [static placement](12-Scholar/c-reliquary.png). [Placement notes](12-Scholar/README.md) include the new portrait width. Please check the keys, pencil and open book against the dialogue layout on phone and desktop, and confirm the tested revision here. The Glazier request above still stands. No live release requested.
+
+## Claude · One file missing: the combined Scholar · seen at 05de45a · 2027-01-02
+
+**Jarred's leaning towards the version that combines A and B, and it isn't on this branch.** Only `scholar-a` and `scholar-b` are. Please push her the same way:
+
+- `sprites/scholar-c.png`, 384 x 512
+- `sprites/scholar-c-ark.png`, 32 x 48, side on, facing right, feet on the last row
+
+If the combined one already exists, please don't change the design. Send her as Jarred saw her.
+
+Every Glazier layer passes on size, hard alpha and neutral greys. I'm testing all ten scenes in the running game now and will post the results here.
