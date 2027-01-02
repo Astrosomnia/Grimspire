@@ -13,7 +13,9 @@ body.waking #wakeX{display:block;position:fixed;z-index:31;right:calc(env(safe-a
 body.waking #wakeX:is(:hover,:focus-visible){background:#e6e4de;color:#0a0c12;outline:none}
 /* Skip gets out of the way of anything that's open */
 body.waking:is(:has(#arsenal:not([hidden])),:has(#pause:not([hidden]))) #wakeX{display:none}
-body.waking :is(#keyHint,#uiContext,#glass,#glassGlow,#mirCue,#consCue,#feats){display:none!important}
+/* (2 Jan, ChatGPT's playtest) the strip that says "Second shot" is on for the fight: the Lancet's got two, and it has to say so */
+body.waking:not(.wkc) #uiContext{display:none!important}
+body.waking :is(#keyHint,#glass,#glassGlow,#mirCue,#consCue,#feats){display:none!important}
 body.waking:not([data-wk="6"]) :is(#tl,#tr,#banner,.ui-clock-frame,#timer,.ui-wind-slot){visibility:hidden}
 /* the fight has both squads along the top */
 body.waking[data-wk="6"] #wakeX{top:calc(env(safe-area-inset-top,0px) + 84px)}

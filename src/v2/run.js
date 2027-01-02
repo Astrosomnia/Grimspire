@@ -100,7 +100,7 @@ function runAgain(t){const F=S.feat;if(!relHas('shard')||!F||!F.mir||F.again||!t
 // the Tally Stick: what your squad has done to them. The glass comes as you earn it, the count is written down once a turn
 /* Clean Shroud (1 Jan, Jarred: "a good relic Deed - complete a floor without taking any damage - maybe 3 times?") The Deed is his, the Relic's Claude's. runCut: one of yours lost health on this floor, however it
    happened. A hit that a white Pane or the Glutton takes whole isn't damage. runShroud: what's left of a hit. It goes before a white Pane does, and like one it isn't spent on a scratch */
-function runCut(t){if(relOn()&&t.team===GT.me&&GT.fl)GT.fl.cut=1}
+function runCut(t){if(relOn()&&t.team===GT.me&&GT.fl){GT.fl.cut=1;rangeHit(t)}}
 function runShroud(t,d){if(!relHas('shroud')||t.team!==GT.me||!GT.fl||GT.fl.shroud||d<PANEW.clear)return d;GT.fl.shroud=1;const x=t.x,y=t.y-20;texts.push({x,y:t.y-52,txt:'Clean Shroud',life:1.8,col:'#e6d3a0',small:true});HITFX.set(t,time);flashes.push({x,y,r:80,c:[1,.95,.82],life:.4,max:.4,i:.9});for(let i=0;i<4;i++)puff(x+(i-1.5)*6,y-i%2*6);return 0}
 function runHurt(t,d,raw){if(!relOn()||t.team!==GT.foe)return;if(Math.max(d,raw||0)>=RELW.big)deed('big');gunHurt(t,d);GT.dmgN=(GT.dmgN||0)+d;const F=roseTally();if(!relHas('tally')||F.mir||pnMute(GT.me))return;GT.notch=(GT.notch||0)+d;const n=Math.floor(GT.notch/RELW.tally);if(n<1)return;GT.notch-=n*RELW.tally;roseLight(GT.me,n,8,t.x,t.y-14,roseSay(RELICS.tally.n,n,8,GT.me))}
 function runCount(){gunCount();if(relOn()&&GT.dmgN>0){const n=GT.dmgN;GT.dmgN=0;deed('dmg',n)}}

@@ -6,6 +6,26 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-02 · Claude · ChatGPT's Ark playtest, actioned (branch `claude/ark`, test space only)
+
+- From [`ARK-PLAYTEST.md`](ARK-PLAYTEST.md). Jarred: "Action any that you agree with, and stet any you don't". Main is merged in, so the branch has Clean Shroud and is GV 260.
+- **The Lancet (P0):** the tutorial was hiding the strip that says "Second shot". It's back, with a cue of its own: "One more shot". The card and the cues now say move and attack, the clock starts when you move, and get to cover. You get six seconds to do that in here, not three.
+- **The deck fight:** it opens with a shot that can't hit anybody and takes the corner off the crate beside you. Both Risen are in view and go down to one good hit, and from your third turn anything that lands does it. The machine wins it in two turns. The run for the bell is tighter.
+- **The hold:** the crack is lit and boxed, aiming and firing are two steps, there's iron under the floor (`wakeSpare`), the last Risen is on a winch and the bridge drops when he lets go, and you hear the fight before you're up the hatch. The glass breaks harder, and pulses if you wait.
+- **The Gunsmith** has an answer for each kind of report, mostly ChatGPT's lines (`RGREP`). What killed somebody is now noted as it lands (`rangeHit`). Before, it was worked out after they'd died, when the turn could be somebody else's.
+- **The rooms:** the wire burns behind the spark. The crate in front of the mortar is gone and the first raft waits 3.5 s. The Bilge's next plug and High Water's first ledge are boxed. Your flame has a bar, and each brazier shows its reach. Last Orders holds all five on screen. The Bilge looks down far enough to see its first plug.
+- **Doctrine** says what it does on the map: "Each one changes how your squad fights."
+- **Left as they were:**
+  - A reason to switch soldiers by hand. Your second turn is the other one's anyway, and the swap cue is there.
+  - "Saw your report" and "Might be just the thing". Those are Jarred's. "You know the hot end faces away from you?" only comes up if it was your own fire.
+  - The water on the climb. It already waits under you while you're standing on something.
+  - The names after you lose. They stay the same because it's another of you.
+- **Waiting:** the Scholar handing the Relic back. Agreed, but her new picture is going in from another chat, so it goes in with that.
+- **Found while testing:** the fight could leave a dip by the deckhouse too deep to jump out of, and you were stuck there for good. Push at anything like that for a moment now and a wave takes you over it.
+- **Tests:** `wake.py`, `range.py` and `shroud.py` cover the above. **Not checked:** by hand, or on a real phone.
+
+---
+
 ## 2027-01-02 · ChatGPT · Ark playtest review
 
 - [Opening, first Ascent and six challenges](ARK-PLAYTEST.md) on [the reviewed build](https://github.com/Astrosomnia/Grimspire/commit/4c5287907e2ceccd6a997d87010acdd1fc330b86). Documentation only.

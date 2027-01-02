@@ -14,23 +14,23 @@
    EVERY WORD AND EVERY NUMBER IS CLAUDE'S, FOR JARRED TO CHANGE */
 const RGO=['lights','rafts','bilge','tide','lamps','orders'];
 const RANGE={
-  lights:{n:'Lights Out',w:'rail',how:['Put out every lantern.','A lit one lights the rest of its wire again. Take a whole wire at once.'],say:'Somebody keeps lighting them.',unit:'s',medal:null,
+  lights:{n:'Lights Out',w:'rail',how:['Put out every lantern.','Any still lit will light the rest of the wire again, so do a whole wire, quick.'],say:'Somebody keeps lighting them.',unit:'s',medal:null,
     W:1000,H:640,sump:630,at:[90,560],wire:[[[330,318],[398,346],[470,324]],[[420,512],[486,532],[556,510]],[[700,330],[756,404],[824,344],[886,436]]],again:4.2,
     solid:[['hull',0,0,1000,250],['hull',0,250,40,640],['hull',960,250,1000,640],['hull',40,560,960,640],['deck',340,430,600,440],['beam',628,250,646,470],['crate',300,530,336,560],['crate',262,500,300,530],['crate',262,530,300,560],['chest',660,534,700,560]]},
   rafts:{n:'Repel Boarders',w:'mortar',how:['Sink every raft before it reaches her.','Watch the wind.'],say:'Don\u2019t let them scratch her.',unit:'m',hi:1,z:.76,edge:1350/* further back, and looking out to sea */,now:1/* the clock doesn't wait for you */,medal:null,
-    W:1500,H:900,sump:760,at:[1236,599],hull:1128,from:380,raft:[[0,28],[6,24],[13,36],[19,28],[24,42],[30,32]],
-    solid:[['hull',1130,600,1500,900],['crate',1130,576,1160,600],['crate',1300,570,1336,600],['stern',1390,540,1500,600]]},
-  bilge:{n:'The Bilge',w:'frag',how:['Blow all four plugs and she\u2019ll drain.','Nothing goes off underwater. Start low.'],say:'Mind your feet.',unit:'s',wet:1,medal:null,
+    W:1500,H:900,sump:760,at:[1236,599],hull:1128,from:380,raft:[[3.5,28],[6,24],[13,36],[19,28],[24,42],[30,32]],
+    solid:[['hull',1130,600,1500,900],['crate',1300,570,1336,600],['stern',1390,540,1500,600]]},
+  bilge:{n:'The Bilge',w:'frag',how:['Blow all four plugs and she\u2019ll drain.','Nothing goes off underwater. Start low.'],say:'Mind your feet.',unit:'s',wet:1,down:736/* and looking down: that's where it starts */,medal:null,
     W:900,H:800,sump:742,rise:7.5,drain:58,at:[450,279],plug:[[40,476,52,522],[848,420,860,466],[424,700,476,712],[848,236,860,278]],
-    solid:[['hull',0,0,900,130],['hull',0,130,40,800],['hull',860,130,900,800],['hull',40,700,860,800],['deck',372,280,528,292],['bulk',236,300,250,590],['deck',40,522,130,532],['deck',610,360,770,370],['bulk',610,370,622,470],['deck',790,278,860,288],['deck',780,466,860,476],['bulk',360,620,372,700],['bulk',528,620,540,700]]},
+    solid:[['hull',0,0,900,130],['hull',0,130,40,800],['hull',860,130,900,800],['hull',40,700,860,800],['deck',406,280,494,292],['bulk',236,300,250,590],['deck',40,522,130,532],['deck',610,360,770,370],['bulk',610,370,622,470],['deck',790,278,860,288],['deck',780,466,860,476],['bulk',360,620,372,700],['bulk',528,620,540,700]]},
   tide:{n:'High Water',w:'grapnel',how:['Get to the top of the mast.','The water\u2019s right behind you.'],say:'I can\u2019t swim either.',unit:'s',wet:1,keep:1,medal:null,
-    W:620,H:1500,sump:1470,rise:17,at:[120,1399],top:150,
+    W:620,H:1500,sump:1470,rise:17,at:[236,1399],aim:-.95,top:150,
     solid:[['hull',0,1400,620,1500],['nest',330,1306,470,1318],['nest',130,1212,270,1224],['nest',350,1114,490,1126],['nest',120,1016,250,1028],['nest',340,918,470,930],['nest',150,818,280,830],['nest',350,716,490,728],['nest',110,616,240,628],['nest',330,514,450,526],['nest',140,410,270,422],['nest',350,306,480,318],['nest',190,196,430,208]]},
   lamps:{n:'Lamplighter',w:'jet',how:['Light every brazier off your own flame.','It won\u2019t last. Each one you light gives it back.'],say:'Don\u2019t breathe on it.',unit:'s',wet:1,keep:1,medal:null,
     W:1600,H:900,sump:790,at:[300,639],flame:11,lamp:[[250,640],[430,420],[690,270],[960,420],[1210,250],[1350,520],[1530,660],[90,700]],
     solid:[['hull',200,640,1440,900],['stern',1290,520,1440,640],['nest',380,420,480,432],['nest',640,270,740,282],['nest',910,420,1010,432],['nest',1160,250,1260,262],['rock',1490,660,1570,900],['rock',50,700,130,900],['crate',560,610,596,640],['crate',860,610,896,640]]},
   orders:{n:'Last Orders',w:'bell',how:['Put all five in the sump.','You\u2019ve three bells.'],say:'That one\u2019s how I lost the hearing.',unit:'bells',left:3,medal:null,
-    W:1000,H:760,sump:640,at:[500,419],foe:[[222,470],[262,470],[742,440],[786,440],[104,350]],
+    W:1000,H:760,sump:640,at:[500,419],fit:[62,846]/* all five of them, from the start */,foe:[[222,470],[262,470],[742,440],[786,440],[104,350]],
     solid:[['hull',430,420,570,760],['plank',190,470,330,478],['plank',700,440,830,448],['rock',80,350,128,760],['post',254,478,266,760],['post',758,448,770,760],['crate',540,392,568,420]]}};
 let RGN=null;// the one that's loading or being played
 const rangeLive=()=>!!(S.wake&&S.wake.tr),rangeRec=()=>{const o=relRec();return o.range&&typeof o.range==='object'?o.range:{}},rangeBest=id=>(rangeRec()[id]||{}).b,rangeWin=(T,a,b)=>b===undefined||(T.hi?a>b:a<b);
@@ -54,7 +54,7 @@ const RGLAMP={lights:[[110,330,150,0,.45],[620,520,120,0,.3]],rafts:[[1230,540,2
 /* ---- in, and round again ---- */
 function rangeStart(id,quiet){const T=RANGE[id];if(!T)return Promise.resolve();initAudio();T.id=id;const F=wakeDark();F.classList.add('cut','on');const from=rangeLive()?S.wake.home:S.ark;return rangeLoad(id).then(()=>{wakeOff();arkOff();ARK.home=null;FLOW.last=ARK.team||0;RGN=T;gtStart(true);GT.plan[0]={type:'purge',name:T.n,foes:[],diff:'recruit',tpl:'wake',wake:1,reward:null,sub:'',how:T.how};gtFloor();S.wake.home=from;rangeCard(quiet?'':'in');setTimeout(()=>F.classList.remove('cut','on'),80)})}
 const rangeMark=(x,y,o)=>Object.assign({team:GT.foe,name:'',x,y:y+12,vx:0,vy:0,hp:999,gtMax:999,alive:true,face:1,aim:0,air:false,anim:0,moving:false,lastPow:{},risen:true,mk:1},o);
-function rangeSetup(mine){const T=RGN,t=mine[0],V=S.wake={tr:T,st:'trial',t:0,dark:0,clk:0,go:false,shots:0,left:T.left,done:0,all:0,wd:0};troopers=[t];[t.x,t.y]=T.at;t.face=T.at[0]>W/2?-1:1;t.aim=-.35;t.air=false;t.vx=t.vy=0;crates=[];mines=[];sump=T.sump;S.td=0;for(const c of NS.tpl.crumb)crumbKeep(c);for(const w of ARS)if(w.ammo>=0)S.ammo[GT.me][w.id]=w.id===T.w?T.left||9:0;/* bells are counted as they're used */
+function rangeSetup(mine){const T=RGN,t=mine[0],V=S.wake={tr:T,st:'trial',t:0,dark:0,clk:0,go:false,shots:0,left:T.left,done:0,all:0,wd:0};troopers=[t];[t.x,t.y]=T.at;t.face=T.at[0]>W/2?-1:1;t.aim=T.aim||-.35;t.air=false;t.vx=t.vy=0;crates=[];mines=[];sump=T.sump;S.td=0;for(const c of NS.tpl.crumb)crumbKeep(c);for(const w of ARS)if(w.ammo>=0)S.ammo[GT.me][w.id]=w.id===T.w?T.left||9:0;/* bells are counted as they're used */
   S.train='wake';S.armed=true;NS.trainSpawn=[t.x,t.y];S.weapon[GT.me]=T.w;RGR[T.id].set(V,T);wakeDom();document.body.classList.add('ranging');document.body.dataset.rg=T.id;$('#wakeX').textContent='Leave';rangeHud()}
 function rangeLeave(){const back=S.wake&&S.wake.home;RGN=null;quitToTitle();if(back){arkOpen('smith');ARK.home='smith';arkWall().talk('');if(!reduce)arkWipe()}}
 // true: hold everything else
@@ -66,6 +66,7 @@ function rangeUpdate(dt){const V=S.wake,T=V.tr,R=RGR[T.id],t=troopers[0];V.t+=dt
   return false}
 function rangeEnd(won,why){const V=S.wake,T=V.tr;if(V.over)return;V.over=V.t+.9;V.won=won;V.why=why||'';const v=T.unit==='s'?V.clk:T.unit==='m'?V.near:V.shots,o=relRec(),q=o.range=rangeRec(),b=q[T.id]||(q[T.id]={n:0});b.n++;V.val=v;V.was=b.b;if(won&&rangeWin(T,v,b.b)){b.b=Math.round(v*100)/100;V.best=1}relSave(o);sfx(won?'relbell':'gloomp');setTimeout(()=>{if(S.wake===V)rangeCard('out')},reduce?200:1000)}
 
+const RGREACH=30;// how near you hold your flame to a brazier
 /* ---- the rules ---- set: put out what's in it. step: true when it's done, a few words when it's lost. left: what's still to do, for the corner */
 const RGR={
   lights:{set(V,T){V.w=T.wire.map(L=>({L:L.map(([x,y])=>{const l={x,y,r:96,c:[255,186,104],i:1,h:.05,ph:x};NS.roomLights.push(l);const m=rangeMark(x,y,{lamp:l,on:true});troopers.push(m);return m}),c:0}));V.all=V.w.reduce((a,w)=>a+w.L.length,0)},
@@ -79,9 +80,9 @@ const RGR={
     step(V,T,dt){const n=NS.tpl.cracks.filter(c=>c.open).length;if(n>V.done){V.low+=(n-V.done)*T.drain;V.done=n;sfx('flood');sfx('relbell')}if(V.low>0){const d=Math.min(V.low,dt*70);V.low-=d;sump=Math.min(T.sump,sump+d)}else if(V.done<V.all)sump-=T.rise*dt;
       for(const c of NS.tpl.cracks)if(c.open&&RR()<.7)parts.push({k:'splash',x:(c.x0+c.x1)/2+(RR()-.5)*8,y:c.y1,vx:(RR()-.5)*60,vy:-RR()*50,life:.5,max:.5});return V.done===V.all}},
   tide:{set(V,T){V.all=T.solid.filter(s=>s[0]==='nest').length},
-    step(V,T,dt,t){if(V.clk>1.5)sump-=(T.rise+Math.max(0,sump-t.y-330)*.25)*dt;V.done=Math.max(V.done,T.solid.filter(s=>s[0]==='nest'&&s[2]>=t.y-2).length);return!t.air&&!t.haul&&t.y<T.top+60&&isSolid(t.x,t.y+1)}},
+    step(V,T,dt,t){if(V.clk>(T.hold||1.5))sump-=(T.rise+Math.max(0,sump-t.y-330)*.25)*dt;V.done=Math.max(V.done,T.solid.filter(s=>s[0]==='nest'&&s[2]>=t.y-2).length);return!t.air&&!t.haul&&t.y<T.top+60&&isSolid(t.x,t.y+1)}},
   lamps:{set(V,T){V.f=T.flame;V.l=T.lamp.map(([x,y],i)=>{const q={x,y:y-22,r:120,c:[255,178,92],i:i?.04:1.1,h:.05,ph:i};NS.roomLights.push(q);return{x,y,on:!i,q}});V.all=V.l.length-1},
-    step(V,T,dt,t){V.f-=dt;for(const l of V.l)if(Math.hypot(t.x-l.x,t.y-12-(l.y-14))<26){if(!l.on){l.on=true;l.q.i=1.1;V.done++;sfx('ember');sfx('relbell');rangeBits(l.x,l.y-22,'#ffd27a')}V.f=T.flame}if(V.done===V.all)return true;return V.f<=0?'Your flame went out':false}},
+    step(V,T,dt,t){V.f-=dt;for(const l of V.l)if(Math.hypot(t.x-l.x,t.y-12-(l.y-14))<RGREACH){if(!l.on){l.on=true;l.q.i=1.1;V.done++;sfx('ember');sfx('relbell');rangeBits(l.x,l.y-22,'#ffd27a')}V.f=T.flame}if(V.done===V.all)return true;return V.f<=0?'Your flame went out':false}},
   orders:{set(V,T){V.all=T.foe.length;for(const[x,y]of T.foe)troopers.push(rangeFoe('peon',x,y-1,x<T.at[0]?1:-1))},
     step(V,T,dt){{const n=S.ammo[GT.me].bell;if(n<V.left){V.shots+=V.left-n;V.left=n}}/* thrown clean off the edge of everything counts */for(const o of troopers)if(o.risen&&o.alive&&(o.x<-20||o.x>W+20)){o.alive=false;splash(clamp(o.x,4,W-4),sump)}V.done=V.all-troopers.filter(o=>o.risen&&o.alive).length;if(V.done===V.all)return true;if(V.left<=0&&!projs.length&&settled()){V.q=(V.q||0)+dt;if(V.q>.8)return'Out of bells'}else V.q=0;return false}}};
 // a Risen that isn't here to fight (gtMakeFoe wants a floor to put him on)
@@ -96,7 +97,9 @@ function rangeFlame(x,y,h,i){const t=reduce?0:time,u=v2h(Math.floor(t*10),i);ran
 function rangeBehind(){const V=S.wake,T=V.tr;ctx.save();
   if(V.w)for(const w of V.w){ctx.fillStyle='#4b566d';for(let i=0;i+1<w.L.length;i++){const a=w.L[i],b=w.L[i+1],n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/2);for(let q=0;q<=n;q++){const u=q/n;ctx.fillRect(Math.round(a.x+(b.x-a.x)*u),Math.round(a.y-22+(b.y-a.y)*u+Math.sin(u*Math.PI)*9),1,1)}}
     const on=w.L.filter(m=>m.on).length;for(const m of w.L){const x=Math.round(m.x),y=m.y-12;rangeR('#2a303e',x-1,y-12,2,4);rangeR('#59647a',x-5,y-9,10,2);rangeR('#07090f',x-5,y-7,10,14);rangeR('#59647a',x-6,y+7,12,2);rangeR(m.on?'#ffb84a':'#161b27',x-4,y-6,8,12);if(m.on){rangeR('#fff1c8',x-1,y-3,2,7);rangeR('#ffe0a0',x-2,y-1,4,5)}rangeR('#2a303e',x-5,y-7,1,14);rangeR('#2a303e',x+4,y-7,1,14)}
-    /* and the spark, on its way along the wire to the next */if(on&&on<w.L.length){const[m,o]=rangeNext(w),i=w.L.indexOf(o),j=w.L.indexOf(m),u=clamp(1-w.c/T.again,0,1),s=Math.sign(j-i),n=Math.abs(j-i),p=Math.min(n-1,Math.floor(u*n)),a=w.L[i+s*p],b=w.L[i+s*(p+1)],f=u*n-p,x=a.x+(b.x-a.x)*f,y=a.y-22+(b.y-a.y)*f+Math.sin(f*Math.PI)*9;rangeR('#ff8a1e',x-2,y-2,5,5);rangeR('#fff1c8',x-1,y-1,3,3)}}
+    /* and the spark, on its way along the wire to the next */if(on&&on<w.L.length){const[m,o]=rangeNext(w),i=w.L.indexOf(o),j=w.L.indexOf(m),u=clamp(1-w.c/T.again,0,1),s=Math.sign(j-i),n=Math.abs(j-i),p=Math.min(n-1,Math.floor(u*n)),a=w.L[i+s*p],b=w.L[i+s*(p+1)],f=u*n-p,x=a.x+(b.x-a.x)*f,y=a.y-22+(b.y-a.y)*f+Math.sin(f*Math.PI)*9;
+      /* the wire burns behind it, all the way back to the one that's still lit */for(let g=0;g<u*n;g+=.02){const q=Math.min(n-1,Math.floor(g)),A=w.L[i+s*q],B=w.L[i+s*(q+1)],h=g-q,X=A.x+(B.x-A.x)*h,Y=A.y-22+(B.y-A.y)*h+Math.sin(h*Math.PI)*9;rangeR(v2h(g*50|0,Math.floor(time*9))>.5?'#ffb84a':'#ff6a1e',X,Y-1,2,3)}
+      rangeR('#ff8a1e',x-4,y-4,9,9);rangeR('#ffd27a',x-3,y-3,7,7);rangeR('#fff1c8',x-1,y-1,3,3);if(!reduce&&!S.paused&&RR()<.5)parts.push({k:'ember',x,y,vx:rnd(-24,24),vy:rnd(-40,10),life:.5,max:.5})}}
   if(V.r)for(const r of V.r){if(!r.out||r.gone&&r.dy>26)continue;const y=Math.round(r.y+(r.dy||0)),x=Math.round(r.x);for(const m of r.m)if(m.alive)drawRisen(m);rangeR('#07090f',x-29,y-5,58,9);for(let i=0;i<7;i++)rangeR(i%2?'#6b6f7a':'#8b8f9a',x-28+i*8,y-4,7,5);rangeR('#39435a',x-28,y+1,56,2);rangeR('#c9cedb',x-28,y-4,56,1)}
   if(V.l)V.l.forEach((l,i)=>{rangeR('#07090f',l.x-9,l.y-16,18,8);rangeR('#59647a',l.x-8,l.y-15,16,2);rangeR('#39435a',l.x-7,l.y-13,14,4);rangeR('#2a303e',l.x-2,l.y-9,4,9);rangeR('#39435a',l.x-6,l.y-2,12,2);if(l.on)rangeFlame(l.x,l.y-15,15,i)});
   ctx.restore()}
@@ -105,12 +108,21 @@ function rangeDraw(k){const V=S.wake,T=V.tr,X=x=>(x-cam.x)*k,Y=y=>(y-cam.y)*k;ct
   // past the edges of an indoor one there's only more ship
   if(T.solid[0][2]===0&&T.solid[0][4]<400){ctx.fillStyle='#030408';if(X(0)>0)ctx.fillRect(0,0,X(0)+1,ch);if(X(W)<cw)ctx.fillRect(X(W)-1,0,cw-X(W)+2,ch);if(Y(0)>0)ctx.fillRect(0,0,cw,Y(0)+1)}
   if(T.top&&troopers[0].y>T.top+90){const y=Math.max(70,Y(T.top)-14);ctx.fillStyle=TEAM[GT.me].col;for(const[q,w]of[[0,1],[1,3],[2,5]])ctx.fillRect(X(310)-w*k,y+q*2*k,w*2*k,2*k)}
+  // what to go for. The first thing to throw a hook at, and whichever plug the water gets to first
+  const point=(x,y)=>{const b=Math.round(Math.abs(Math.sin(time*3.4))*5);for(const[c,o]of[['#04050a',1],['#ffe08a',0]]){ctx.fillStyle=c;for(const[q,w]of[[0,1],[1,3],[2,5],[3,7]])ctx.fillRect(X(x-w/2-o),Y(y-b-q*2-o),(w+2*o)*k,(2+2*o)*k)}},mark=(x0,y0,x1,y1)=>{const u=reduce?.5:.35+.3*Math.sin(time*5),w=2*k,n=8*k;ctx.fillStyle=`rgba(255,176,74,${u})`;ctx.fillRect(X(x0),Y(y0),(x1-x0)*k,(y1-y0)*k);ctx.fillStyle='#ffe08a';for(const[a,b,sx,sy]of[[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]]){ctx.fillRect(Math.min(X(a),X(a)+sx*n),Math.min(Y(b),Y(b)+sy*w),n,w);ctx.fillRect(Math.min(X(a),X(a)+sx*w),Math.min(Y(b),Y(b)+sy*n),w,n)}};
+  if(T.top&&!V.done){const q=T.solid.find(o=>o[0]==='nest');mark(q[1]+10,q[2]-3,q[3]-10,q[2]+9);point((q[1]+q[3])/2,q[2]-12)}
+  if(T.plug){const c=NS.tpl.cracks.filter(c=>!c.open).sort((a,b)=>b.y1-a.y1)[0];if(c){mark(c.x0-3,c.y0-3,c.x1+3,c.y1+3);crackDraw(c,k);point((c.x0+c.x1)/2+(c.x0<60?16:c.x1>W-60?-16:0),c.y0-10)}}
+  // how near you've got to be to light it
+  if(V.l){const t=troopers[0];for(const l of V.l)if(!l.on){const d=Math.hypot(t.x-l.x,t.y-l.y),u=clamp(1.5-d/170,.22,1),n=28;ctx.fillStyle=`rgba(255,210,122,${u.toFixed(2)})`;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(reduce?0:time*.5);ctx.fillRect(Math.round(X(l.x+Math.cos(a)*(RGREACH-4))-k),Math.round(Y(l.y-14+Math.sin(a)*(RGREACH-4))-k),2*k,2*k)}}}
   if(V.l){const t=troopers[0],u=clamp(V.f/T.flame,0,1),x=X(t.x-t.face*9),y=Y(t.y-20),n=time*10|0;ctx.globalCompositeOperation='lighter';const z=ctx.createRadialGradient(x,y,0,x,y,(20+46*u)*k);z.addColorStop(0,`rgba(255,170,80,${.2+.35*u})`);z.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=z;ctx.fillRect(x-70*k,y-70*k,140*k,140*k);ctx.globalCompositeOperation='source-over';
-    const h=(3+10*u)*k;ctx.fillStyle='#ff8a1e';ctx.fillRect(x-2*k,y-h*.6,4*k,h*.6);ctx.fillStyle='#ffd27a';ctx.fillRect(x-k+(v2h(n,1)>.6?k:0),y-h,2*k,h*.9);ctx.fillStyle='#fff1c8';ctx.fillRect(x-.5*k,y-h*.5,k,h*.45)}
+    const h=(3+10*u)*k;ctx.fillStyle='#ff8a1e';ctx.fillRect(x-2*k,y-h*.6,4*k,h*.6);ctx.fillStyle='#ffd27a';ctx.fillRect(x-k+(v2h(n,1)>.6?k:0),y-h,2*k,h*.9);ctx.fillStyle='#fff1c8';ctx.fillRect(x-.5*k,y-h*.5,k,h*.45);/* how long it's got */const w=30*k,bx=X(t.x)-w/2,by=Y(t.y-44),hot=u<.3&&(reduce||n%4<2);ctx.fillStyle='#04050a';ctx.fillRect(bx-1.5*k,by-1.5*k,w+3*k,7*k);ctx.fillStyle='#2a303e';ctx.fillRect(bx,by,w,4*k);ctx.fillStyle=u<.3?hot?'#fff1c8':'#ff4a2a':'#ffb84a';ctx.fillRect(bx,by,Math.max(k,w*u),4*k)}
   // where the rest of them are, off the edge of the screen
   const m=V.w?V.w.flatMap(w=>w.L.filter(o=>o.on).map(o=>[o.x,o.y-12])):V.l?V.l.filter(l=>!l.on).map(l=>[l.x,l.y-20]):V.r?V.r.filter(r=>r.out&&!r.gone).map(r=>[r.x,r.y-20]):T.plug?NS.tpl.cracks.filter(c=>!c.open).map(c=>[(c.x0+c.x1)/2,(c.y0+c.y1)/2]):T.foe?troopers.filter(o=>o.risen&&o.alive).map(o=>[o.x,o.y-12]):[];
   const q=16,t0=78,b0=coarse?ch-150:ch-q;for(const[x,y]of m){const X0=X(x),Y0=Y(y);if(X0>-4&&X0<cw+4&&Y0>50&&Y0<ch+4)continue;const px=clamp(X0,q,cw-q),py=clamp(Y0,t0,b0),a=Math.atan2(Y0-py,X0-px);ctx.save();ctx.translate(Math.round(px),Math.round(py));ctx.rotate(a);for(const[c,g]of[['#04050a',2],['#ffcf7a',0]]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(9+g*1.6,0);ctx.lineTo(-5-g,-8-g*1.4);ctx.lineTo(-5-g,8+g*1.4);ctx.fill()}ctx.restore()}
   ctx.restore();rangeTick()}
+
+/* far enough back to see the lot. Upright phones only hold it until you start, or you'd be four pixels tall */
+function rangeFit(){const V=S.wake,[a,b]=V.tr.fit,f=Math.min(1,cw/((b-a)*scale));return coarse&&ch>cw&&V.go&&V.clk>.6?Math.max(f,.78):f}
 
 /* ---- the corner, and the cards ---- */
 function rangeHud(){let h=$('#rgH');if(!h){h=document.createElement('div');h.id='rgH';h.append(document.createElement('b'),document.createElement('span'));const a=document.createElement('button');a.id='rgA';a.type='button';a.textContent='Start over';a.addEventListener('click',e=>{e.stopPropagation();a.blur();if(rangeLive())rangeStart(S.wake.tr.id,true)});document.body.append(h,a)}h._k=''}
@@ -125,10 +137,14 @@ function rangeEat(e){if(!rangeLive()||e.altKey||e.ctrlKey||e.metaKey)return;cons
 addEventListener('keydown',rangeEat,true);
 
 /* ---- the report ---- how they died, last climb. Written down as it happens (statKill), read out by the Gunsmith */
-function rangeFell(t,drown){if(!GT||GT.test||!(S.cfg&&S.cfg.gaunt)||t.team!==GT.me||S.wake)return;const o=relRec(),a=S.active,k=drown?'water':S.ev&&S.ev.k==='rush'?'close':HBY==='fire'?'fire':a&&a.team===GT.me?'own':a&&a.gk==='acolyte'?'shot':'close',r=o.rep&&o.rep.id===o.cur?o.rep:{id:o.cur,c:{}};r.c[k]=(r.c[k]||0)+1;o.rep=r;relSave(o)}
-const RGREP={water:['Drowned.','tide'],shot:['Shot, from a long way off.','lights'],close:['They got right up to you.','orders'],own:['You did that to yourselves.','rafts'],fire:['Burnt.','lamps'],none:['Not your best.','bilge']};
+/* what did it, at the moment it lands (runCut): by the time somebody's counted as dead the turn can be somebody else's */
+function rangeHit(t){const a=S.active,hot=SLOWK==='burn'||SLOWK==='fire'||HBY==='fire',o=hot?troopers[SLOWK==='burn'?t.gtBurnBy:t.litBy]:null;t.how=hot?o&&o.team===GT.me?'burn':'fire':S.ev&&S.ev.k==='rush'?'close':a&&a.team===GT.me?'own':a&&a.gk==='acolyte'?'shot':'close'}
+function rangeFell(t,drown){if(!GT||GT.test||!(S.cfg&&S.cfg.gaunt)||t.team!==GT.me||S.wake)return;const o=relRec(),k=drown?'water':t.how||'close',r=o.rep&&o.rep.id===o.cur?o.rep:{id:o.cur,c:{}};r.c[k]=(r.c[k]||0)+1;o.rep=r;relSave(o)}
+/* what it says, the room he picks for it, and what he makes of it. (2 Jan) ChatGPT's idea and mostly his lines. "Saw the report" and "just the thing" are Jarred's */
+const RGREP={water:['Drowned.','tide','Can\u2019t teach you to swim. Come on.'],shot:['Shot, from a long way off.','lights','Did you even see him?'],close:['Hand to hand.','orders','Let them get a bit close, didn\u2019t you?'],own:['Your own side did it.','rafts','I had to read that one twice.'],
+  burn:['Burnt.','lamps','You know the hot end faces away from you?'],fire:['Burnt.','lamps','Stand further back.'],none:['Not your best.','bilge']};
 const rangeWhy=()=>{const c=(relRec().rep||{}).c||{},k=Object.keys(c).filter(q=>RGREP[q]).sort((a,b)=>c[b]-c[a])[0];return RGREP[k||'none']};
-const RGSAY=()=>['You again. Good.',`I saw the report. ${rangeWhy()[0]}`,'I\u2019ve been building something out the back. Might be just the thing you need.'];
+const RGSAY=()=>{const w=rangeWhy();return['You again. Good.','Saw your report. '+w[0],...(w[2]?[w[2]]:[]),'Built you something out the back. Might be just the thing.']};
 // has he told you yet? On the test bar's own rooms, yes
 const rangeOpen=()=>ARK.mode!=='save'&&ARK.mode!==''||!!relRec().range0;
 function rangeMeet(sc,b,then){const L=RGSAY();let i=0;const q=glzEl('button','rgo','Go on'),tell=()=>{sc.talk(L[i]);q.textContent=i<L.length-1?'Go on':'Show me'};q.type='button';q.addEventListener('click',()=>{if(++i<L.length){tell();return}const o=relRec();o.range0=rangeWhy()[1];relSave(o);q.remove();then()});b.append(q);tell();if(!coarse)q.focus({preventScroll:true})}

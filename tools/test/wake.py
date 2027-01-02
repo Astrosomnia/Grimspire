@@ -50,11 +50,13 @@ with G(1366,768,hash='#test') as g:
         if at()[0]>1150:break
     k('',20);say('somebody the other side of the water',st()=='guns' and ev("troopers.some(t=>t.risen)"),at())
     say('no holes but yours',ev("(()=>{let n=0;for(let x=335;x<1600;x++)if(!isSolid(x,604))n++;return n})()")<=WKH,)
+    say('aim low and there is still a floor',ev("(()=>{const x=1060;for(let i=0;i<4;i++)carve(x+i*12,768,34);for(let q=x-30;q<x+70;q++)if(!isSolid(q,780))return false;return !isSolid(x,772)})()"))
     ev("openArsenal();1");k('',4);say('the arsenal opens',st()=='pick',st());ev("selectWeapon('rail');closeArsenal();1");k('',4);say('the rifle',st()=='shot',st())
     hp=ev("S.wake.risen.hp")
     for i in range(6):
         ev("S.active.face=1;S.active.aim=0;1");k('fire',2,'fire');k('',110)
         if st()!='shot':break
+    k('',90)
     say('down he goes, and the bridge with him',st()=='cross' and ev("S.wake.drop.done"),f'{i+1} shots');k('',60);say('and he\'s gone',ev("!troopers.some(t=>t.risen&&t.alive)"))
     # fall in on purpose first: it puts you back
     ev("S.active.x=1290;S.active.y=800;S.active.air=true;1");k('',200);say('out of the water by yourself',at()[1]<772 and ev("!S.active.wet"),at())
@@ -74,6 +76,14 @@ with G(1366,768,hash='#test') as g:
         k('',20)
         if ev("S.team===GT.me&&S.phase==='aim'"):break
     say('you go first',ev("GT.myTurns===1&&S.team===GT.me"));g.p.evaluate("()=>0");say('with the card up',ev("!$('#gtIntro').hidden"));ev("$('#gtIntro').hidden=true;1")
+    say('the shot before it hit nobody',ev("troopers.every(t=>t.hp===(t.gk?30:100))&&!isSolid(1409,573)"),ev("troopers.map(t=>t.hp).join()"))
+    say('the clock waits, and says so',ev("wakeSayNow()")=='mine');ev("selectWeapon('rail');S.active.face=-1;S.active.aim=-1.2;1");k('fire',3,'fire');k('',50);g.frames(3)
+    say('the Lancet tells you it has another',ev("S.second&&wakeSayNow()==='more'&&getComputedStyle($('#uiContext')).display!=='none'&&$('#turn').textContent"),ev("[S.phase,S.second,wakeSayNow(),$('#turn').textContent].join()"))
+    k('fire',3,'fire');k('',50)
+    for i in range(30):
+        if ev("S.phase")=='retreat':break
+        k('',6)
+    say('and then time to get to cover',ev("S.phase==='retreat'&&S.retreat>4&&wakeSayNow()==='hide'"),ev("[S.phase,S.retreat,wakeSayNow()].join()"))
     turns=0;lost=0
     ev("S.ctl[GT.me]='c';1")   # the game's own machine plays your side, no better than a beginner
     tn=0
@@ -85,6 +95,7 @@ with G(1366,768,hash='#test') as g:
     say('the deck is yours',st()=='climb',f'{turns} turns, {lost} goes lost')
     say('no swapping to the one at the top',not ev('canSwitch()'))
     say('one of them runs, and somebody stays',ev("!!S.wake.run&&!!S.wake.pal&&troopers.length===2&&!troopers.includes(S.wake.run)"));s0=ev('sump');k('',60);say('no water until he gets there',ev('sump')==s0 and ev('!S.wake.bell'))
+    ev("carve(1204,606,15);for(let x=1190;x<1219;x++)for(let y=612;y<620;y++)solid[y*W+x]=1;1")   # a dip at the foot of the deckhouse, deeper than a jump can get out of
     secs=0;dr=0;was=0
     lead=[];bell=None;lid=None
     for i in range(1100):
