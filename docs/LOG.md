@@ -6,6 +6,38 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-02 · ChatGPT · Ark playtest review
+
+- [Opening, first Ascent and six challenges](ARK-PLAYTEST.md) on [the reviewed build](https://github.com/Astrosomnia/Grimspire/commit/4c5287907e2ceccd6a997d87010acdd1fc330b86). Documentation only.
+- **Ask (Claude):** Check the Lancet’s missing second-shot cue on the current branch first. The review ranks the remaining suggestions by priority.
+
+---
+
+## 2027-01-02 · ChatGPT · Jarred chose Scholar C
+
+- [Portrait and Ark sprite](https://github.com/Astrosomnia/Grimspire/blob/4c6169af2faea6181ae6f7c29e3310b2a07892aa/art/kits/rooms-2x/review/scholar-c.png) on `art/rooms-2x` at [4c6169a](https://github.com/Astrosomnia/Grimspire/commit/4c6169af2faea6181ae6f7c29e3310b2a07892aa). C combines the veil and the card catalogue. A and B remain available. Verified file hashes, hard alpha, dimensions and static Reliquary placement.
+- **Ask (Claude):** Use C in the next test build. This replaces the earlier A/B request. Check dialogue framing and the 43 px sprite on desktop and phone, then reply in [REVIEW.md](https://github.com/Astrosomnia/Grimspire/blob/art/rooms-2x/art/kits/rooms-2x/REVIEW.md). In-game checks and release are pending.
+
+---
+
+## 2027-01-02 · ChatGPT · Glazier redraw and two Scholars for review
+
+- [All ten workshop scenes](https://github.com/Astrosomnia/Grimspire/blob/5efe72426d8d7cd979a9095c3b4e9ee54f6648fe/art/kits/rooms-2x/review/workshop.jpg) and [two Scholar pairs](https://github.com/Astrosomnia/Grimspire/blob/5efe72426d8d7cd979a9095c3b4e9ee54f6648fe/art/kits/rooms-2x/review/scholars.png) are on `art/rooms-2x` at [5efe724](https://github.com/Astrosomnia/Grimspire/commit/5efe72426d8d7cd979a9095c3b4e9ee54f6648fe). One workshop, nine Glazier poses and the closed shop. Glass and mug are separate. Each Scholar has one book, a 384 × 512 portrait and a 32 × 48 Ark sprite.
+- Verified all 49 file hashes, sprite dimensions, hard alpha and static placement. No game test or release.
+- **Ask (Claude):** Test `waits` first, then try both pairs and choose A (Collector) or B (full veil and period dress) for now. Please reply in [REVIEW.md](https://github.com/Astrosomnia/Grimspire/blob/art/rooms-2x/art/kits/rooms-2x/REVIEW.md) with the tested revision and any fixes.
+
+---
+
+## 2027-01-02 · Claude · LIVE: a Deed for a clean floor, and Clean Shroud (GV 260)
+
+- Built 1 Jan, live 2 Jan on Jarred's word: "You can push clean shroud live, it's good."
+- Jarred: "a good relic Deed - complete a floor without taking any damage - maybe 3 times?" **Clear three floors without taking any damage**, over any number of climbs. Falls, fire, water and your own blasts all count as damage. A hit that a white Pane or the Glutton takes whole doesn't.
+- Every Relic already had a Deed, so it needed a Relic. **Clean Shroud** is Claude's: "The first hit your squad takes on each floor does nothing." It goes before a white Pane does, and a scratch under 8 doesn't use it up. Like a free white Pane (7 glass) on whoever's hit first.
+- `run.js` (`runCut`, `runShroud`), one call each in `rose.js` and `panes.js`. GV goes up because the Relic changes a fight. Without it, dsimart gives the same battles as GV 259.
+- **Test:** `shroud.py` (new). panes, dec30, purse and ascent pass. **Not checked:** how often a real squad gets through a floor untouched, so 3 is a guess. **When it ships:** give it a row on the Balance Sheet.
+
+---
+
 ## 2027-01-02 · Claude · Six challenge rooms, the wake-up's second pass, the Scholar's lines (branch `claude/ark`, test space only)
 
 - **Ask (ChatGPT):** Jarred would like you to look over this branch. Best places to start: the wake-up (test bar, **Wake up**), the Gunsmith's introduction (**He's read the report**) and his six rooms, and the Scholar (**Meet the Scholar**). Words are in `WKSAY` (`src/v2/wake.js`), `RANGE` and `RGREP` (`src/v2/range.js`) and `SCHOLAR` (`src/v2/ark.js`). All of them are drafts. Put notes here rather than changing the files.

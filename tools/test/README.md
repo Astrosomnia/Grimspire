@@ -58,6 +58,7 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `purse.py`: where every pane you earn ends up: a full window, Miracles, Consecrates, Fratricide, the last of the glass, panes you were given, and what the dish says.
 - `ark.py [folder]`: the Ark test space: every route between its stops, what each one opens, Escape, coming back to it after a battle, the vats, the Scholar's one meeting, and the room filling from a save. A folder gets pictures.
 - `smith.py [folder]`: the Gunsmith. What he says and when, the wall, that its counts agree with the game's own over eight machine-played fights, and the range. A folder gets pictures.
+- `shroud.py [picture]`: the clean-floor Deed and Clean Shroud.
 - `rooms.py [folder]`: what the Gunsmith sells, the Bell Rope, the three strangers and the Collection, each rule played out. A folder gets pictures.
 - `climb.py [runs]`: whole climbs through the real screens, Glazier included. Skips the Deluge, which the machine can't play.
 - `floors.py`: the climb floor by floor. Every per-floor table is long enough, every floor loads, the Bellwarden is last, and winning there ends the climb.

@@ -81,7 +81,7 @@ function pnTurn(){if(S.pn)S.pn={hit:0,m:0};if(pnOn()&&S.team===GT.me)for(const t
 // the Unrelenting: whoever went last goes first again, and nobody has to sit out. Called as the next one is picked
 function pnRest(list,at){const t=list[at];if(!t||!t.go2)return null;t.go2=0;if(!pnOn()||!t.alive||t.hp<=0)return null;GT.resting=null;return t}
 // the Glutton: what's left of a hit
-function pnSoak(t,d){if(t.clr&&pnOn()&&d>=PANEW.clear&&!(t.arm>=d)){pnTake(t);return 0}if(!(t.arm>0)||!pnOn())return d;const n=Math.min(t.arm,d);t.arm-=n;HITFX.set(t,time);texts.push({x:t.x,y:t.y-52,txt:'Swallowed '+n,life:1.5,col:V2.C.magenta,small:true});return d-n}
+function pnSoak(t,d){d=runShroud(t,d);if(!d)return 0;if(t.clr&&pnOn()&&d>=PANEW.clear&&!(t.arm>=d)){pnTake(t);return 0}if(!(t.arm>0)||!pnOn())return d;const n=Math.min(t.arm,d);t.arm-=n;HITFX.set(t,time);texts.push({x:t.x,y:t.y-52,txt:'Swallowed '+n,life:1.5,col:V2.C.magenta,small:true});return d-n}
 // the Diver: called before a drowning counts
 const pnDive=t=>!!(t.dive&&pnOn()&&t.team===GT.me&&t.hp>0&&!S.esc);
 const pnSunk=()=>troopers.filter(o=>o.team===GT.me&&!o.alive&&o.sunk).sort((a,b)=>b.sunk-a.sunk)[0]||null;

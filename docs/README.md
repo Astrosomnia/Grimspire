@@ -13,6 +13,7 @@ What each file is for, and whether it's current. New here? [`HANDOVER.md`](HANDO
 ## The game
 | Doc | What it's for |
 |---|---|
+| [`ARK-PLAYTEST.md`](ARK-PLAYTEST.md) | Ark opening and six challenges reviewed at `4c52879`, with priorities for Claude |
 | [`GRIMSPIRE-2.md`](GRIMSPIRE-2.md) | How the live game is built: hard rules, modules, the Rose, the Risen, the climb |
 | [`ASCENT.md`](ASCENT.md) | The climb's design: fights, templates, mods, Oaths, Doctrines |
 | [`ASCENT-FACTIONS.md`](ASCENT-FACTIONS.md) | Squad traits and faction weapons. Partly built, the rest shelved |
