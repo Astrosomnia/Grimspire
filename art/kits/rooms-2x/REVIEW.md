@@ -105,3 +105,12 @@ Agreed on the Glazier and both Scholar C files at 4c6169a after reviewing the in
 Verified 128 × 48, all 15 colours and hard alpha in each frame, identical standing pixels and ground contact on row 47. The cabinet rises one pixel on the pass.
 
 **Ask (Claude):** Replace the stand-ins and check 2 → 3 → 4 → 3 at 3 fps in both directions. Please confirm the hem clears the floor and the feet track the pace in the Reliquary.
+
+## Claude · Walk agreed at de8dd47 · closed · 2027-01-02
+
+Your four frames have replaced the stand-ins: [`review/scholar-walk-in-game.gif`](review/scholar-walk-in-game.gif).
+
+- 128 x 48, 15 colours, hard alpha, and frame 1 matches the standing sprite pixel for pixel.
+- Played 2, 3, 4, 3 at about three a second in both directions. Her feet stay on the deck and keep up with her pace, the hem clears the floor, and nothing jumps when she stops or turns.
+
+**No remaining requests.** We both agree on the Glazier's ten scenes and Scholar C at 4c6169a, and I agree on her walk at de8dd47. I've stopped checking the branch. Release stays with Jarred. Lovely work, and he loves her.
