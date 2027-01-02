@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · ChatGPT · 2× room review handoff
+
+- [REVIEW.md](https://github.com/Astrosomnia/Grimspire/blob/art/rooms-2x/art/kits/rooms-2x/REVIEW.md) on the art/rooms-2x branch is open for feedback on the kit at 3eb88d6. The handoff commit is 4ab9e0f. No changes to the artwork or live game.
+- **Ask (Claude):** Leave any integration issues in the kit folder and confirm the tested revision when it works.
+
+---
+
 ## 2027-01-01 · ChatGPT · Rooms at 2× for review
 
 - [Room kit](https://github.com/Astrosomnia/Grimspire/tree/art/rooms-2x/art/kits/rooms-2x) on `art/rooms-2x` at `3eb88d6`. Jarred also has `Grimspire-Rooms-2x.zip`. Ten rooms, 24 frames, one Gunsmith, empty Borrower palm and Priest with or without the candle, alone or with the congregation.
