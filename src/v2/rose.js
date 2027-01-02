@@ -44,7 +44,7 @@ const RISE={hp:80,heal:40,R:120,end:1.5};
 {const w={id:'miracle',cat:'Wrath',ammo:0,get name(){return MIR[S.team||0].name},get short(){return MIR[S.team||0].name},get kind(){return MIR[S.team||0].kind},get desc(){return MIR[S.team||0].desc}};
   ARS.push(w);WP.miracle=w}
 function roseFull(team){const R=S.rose&&S.rose[team];return!!R&&R.length>=roseNeed(team)}
-const roseOn=team=>!!(S.rose&&S.rose[team]&&!S.train&&!S.esc&&!(S.cfg&&S.cfg.gaunt&&GT&&team!==GT.me));
+const roseOn=team=>!!(S.rose&&S.rose[team]&&!S.train&&!S.esc&&!S.wake&&!(S.cfg&&S.cfg.gaunt&&GT&&team!==GT.me));
 function roseReset(){S.rose=[[],[],[],[]];S.feat=null;S.lateF=null;S.mir=null;S.cons=0;S.dead=[];AMK=0;PLM=0;HNG=0;HBY='';V2R.shards=[];V2R.feats=[];V2R.brk=[];V2R.late=null;V2R.view=null;V2R.turn=null;V2R.pop=[];V2R.held=0;V2R.rite=null;if(V2R.pur)purReset();if(V2R.fe)V2R.fe.replaceChildren();FXL.length=0;FXM.length=0}
 function roseCarry(){}// (24 Dec, Jarred) no glass goes forward between floors: worth spending, not hoarding
 let HBY='';// what is doing the hurting when it isn't somebody's shot: 'fire', 'mine'

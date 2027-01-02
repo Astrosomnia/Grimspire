@@ -406,7 +406,7 @@ function rzFrame(kind,p){const k=kind+JSON.stringify(p);let f=RZF.get(k);if(!f)R
 
 /* ==== 5. drawing ==== */
 const RZV=new WeakMap(),RZT=new Map();let RZG=[],RZGLOW=null;
-function risenOn(t){return !S.train&&!!t.risen&&!t.warden&&!!RZA[t.gk]}
+function risenOn(t){return (!S.train||!!S.wake)&&!!t.risen&&!t.warden&&!!RZA[t.gk]}
 const RZTOP={pontifex:29,peon:23,acolyte:31,pavise:36,thurifer:33,prior:46,mosaic:43,tessera:34,penitent:23,chorister:47};// how tall each one looks, in world px, for the tags
 function rzGlow(){if(RZGLOW)return RZGLOW;const c=RZGLOW=mk(33,33),g=c.getContext('2d'),q=g.createRadialGradient(16.5,16.5,0,16.5,16.5,16);q.addColorStop(0,'rgba(255,120,50,.42)');q.addColorStop(.3,'rgba(255,92,30,.15)');q.addColorStop(1,'rgba(255,70,20,0)');g.fillStyle=q;g.fillRect(0,0,33,33);return c}
 // a rim mask in the colour of the light that catches it (colours are rounded so few are ever needed)
@@ -487,7 +487,7 @@ function risenLight(L,t){if(!risenOn(t))return false;if(t.gin<=0)return true;con
   return true}
 // in the Ascent the side you fight wears the ember, not some faction's colour
 let RZTEAM=null;
-function risenSkin(starting){const f=S.cfg&&S.cfg.gaunt&&GT&&(starting||S.phase!=='title')&&!S.train&&!gtRival()?GT.foe:-1;if(RZTEAM&&RZTEAM.f!==f){Object.assign(TEAM[RZTEAM.f],{col:RZTEAM.col,rgb:RZTEAM.rgb});RZTEAM=null}
+function risenSkin(starting){const f=S.cfg&&S.cfg.gaunt&&GT&&(starting||S.phase!=='title')&&(!S.train||S.wake)&&!gtRival()?GT.foe:-1;if(RZTEAM&&RZTEAM.f!==f){Object.assign(TEAM[RZTEAM.f],{col:RZTEAM.col,rgb:RZTEAM.rgb});RZTEAM=null}
   if(f>=0&&!RZTEAM){RZTEAM={f,col:TEAM[f].col,rgb:TEAM[f].rgb};Object.assign(TEAM[f],{col:RISEN.col,rgb:RISEN.rgb})}}
 // the ember down the hole lights the stone round it, so you can find it from across the map
 function omenLights(L){if(!GT||!GT.shimmer||GT.hush||!(S.cfg&&S.cfg.gaunt))return;for(const o of GT.pend)if(risenOn(o))L.push({x:o.x,y:o.y-10,r:92+Math.sin(time*5+o.x)*10,c:RISEN.rgb,i:.5+.14*Math.sin(time*5+o.x),h:.05})}

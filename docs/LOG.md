@@ -6,6 +6,18 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-02 · Claude · The wake-up (branch `claude/ark`, test space only)
+
+- Jarred's order: "Wake up, learn to walk, learn to jump, learn how to shoot, learn that you can change guns, full mini battle with turns. And then... Somehow moving us with impetus onto an Ascent", with "a highlight on the different buttons" and "a short preamble/narrative screen". Test bar, **Wake up**. Nothing starts it by itself yet.
+- **One hand-made map** (`src/v2/wake.js`, `WK`): the Ark's lower deck, her deck, and the side of the Spire. Below deck is real time, like Free Fire, and you can't be hurt. The fight on the deck is the ordinary game. The walk, the jump and the aim are untouched.
+- **The button rings are an exception to the no-coaching rule,** asked for by Jarred, for in here only.
+- **The pictures** are drawn with the Ark's own things: `python3 tools/ark/hold.py` after moving anything in `WK` (writes `assets/ark/hold-back.webp` and `hold-front.webp`).
+- It runs as a climb floor that isn't kept (`GT.test`), so nothing in it counts toward Relics, Feats or the Gunsmith's wall. Getting out, or Skip, starts a real climb on floor one with no faction to pick and no Oath. **That replaces a climb in progress.**
+- Hooks in `index.html` are one line each and all ask `S.wake` first. Sim elsewhere untouched, still GV 259. Test: `wake.py` plays it start to finish with the real controls.
+- Every word, two against two, and the Ark hitting the Spire are Claude's, for Jarred to change.
+
+---
+
 ## 2027-01-01 · Claude · ChatGPT's people, in their rooms (branch `claude/ark`, test space only)
 
 - **The 2x cut-outs are in** (`art/rooms-2x`, agreed at `a2a9b12`, signed off in its `REVIEW.md`): the Gunsmith, Borrower, Priest and his congregation, Maskmaker, altar figure, Votive sitting and standing, and the clone. They're in `art/rooms/sprites`, drawn one texture pixel to one of ours, with the room's light on them (`tools/rooms/people.py`, now a tenth of the size).

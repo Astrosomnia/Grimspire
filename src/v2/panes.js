@@ -65,7 +65,7 @@ function pnTake(t){pnWhite(t);const x=t.x,y=t.y-20;texts.push({x:t.x,y:t.y-52,tx
 var PNC={ruby:['#d40c14','#ff9c90','#52100f',[245,36,34]],cobalt:['#1248ff','#b0ccff','#152a63',[60,110,255]],gold:['#ffe838','#fffbd0','#5c5518',[255,232,96]],magenta:['#ff62c6','#ffdcf2','#5e2650',[255,120,210]],
   viridian:['#14c878','#b4ffd8','#0f4a30',[50,220,140]],cyan:['#22e6f0','#d4ffff','#145058',[80,235,245]],violet:['#8a4cff','#dcc8ff','#33205e',[150,95,255]],amber:['#ff7410','#ffd0a4','#5e2c0c',[255,128,36]]};
 var PN={safe:null,show:new Map(),th:[],sure:0,key:''};// safe: who the blast going off can't touch. The rest is drawing
-const pnOn=()=>!!(PANEW.on&&S.cfg&&S.cfg.gaunt&&GT);
+const pnOn=()=>!!(PANEW.on&&!S.wake&&S.cfg&&S.cfg.gaunt&&GT);
 const pnMine=t=>!!(pnOn()&&t&&t.pane&&t.team===GT.me);
 function pnSet(t,st){if(!t.pane)return;t.pane.st=st;if(GT.panes)GT.panes[t.name]={id:t.pane.id,st}}
 // a floor starts: whoever carried a Pane still does, in the state they left it. A test build (#test) hands out the first four

@@ -20,7 +20,7 @@ function dressRipple(x,y,k=1){if(DR.rip.length>24)DR.rip.shift();const r={x,y,t:
   for(const d of[2,1,0,-3,-8,-14,-22]){const id=wAt(x,y+d);if(id){r.b=NS.water[id-1];break}}if(r.b)r.k=k*clamp((r.b.y1-r.b.level)/20,.4,1)}
 /* where a pool's surface runs to on either side of x */
 function ripEdge(r){const b=r.b;if(r.v===b.ver)return;r.v=b.ver;const y=b.level+1,on=x=>wAt(x,y)===b.id;let a=r.x|0,c=a;while(a>r.x-60&&on(a-1))a--;while(c<r.x+60&&on(c+1))c++;r.a=a;r.c=c+1}
-function dressDraw(dt){dressPlan();const A=dressArt();dressTower();
+function dressDraw(dt){dressPlan();const A=dressArt();dressTower();if(S.wake)wakeBehind();
   for(const s of DR.stands){if(!s.on)continue;if(!isSolid(s.x,s.y+1)||isSolid(s.x,s.y-3)){s.on=0;sparks(s.x,s.y-10,5);for(let i=0;i<6;i++)parts.push({k:'ember',x:s.x+(RR()-.5)*12,y:s.y-12,vx:(RR()-.5)*70,vy:-30-RR()*60,life:.4+RR()*.5,max:.9});continue}
     if(s.y>sump-1){if(s.wet!==1){s.wet=1}}ctx.save();ctx.translate(s.x-8.5,s.y-17);ctx.scale(.5,.5);ctx.imageSmoothingEnabled=false;ctx.drawImage(A.stand,0,0);if(!s.wet){const F=(NAVE.spr||naveSprites()).fl;A.wicks.forEach(([x,h],i)=>{const n=v2h(i,s.s,3)<.15;if(!n)ctx.drawImage(F[(Math.floor(time*7+i*1.7)+i)%3],x-3,11-h-13)})}ctx.restore()}
   for(const r of DR.rip)r.t+=dt;DR.rip=DR.rip.filter(r=>r.t<1.5);for(const r of DR.rip){const b=r.b;if(b){if(b.dead||b.dry)continue;ripEdge(r)}const y=Math.round(b?b.level:r.y<sump-1?r.y:sump),y1=b?b.y1:1e9;
