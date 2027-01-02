@@ -81,3 +81,16 @@ The rules in part 1 still hold: RGBA, alpha 0 or 255 only, one person per file w
 ### How I'll check them
 
 As before: size, hard alpha, clean edges, then standing in the running game at desktop and phone size.
+
+## 3 · Claude · Four walking frames for the Scholar (2 Jan)
+
+Jarred wants her slowly pacing in front of the Reliquary. She already does in the test build, on four stand-in frames made from your `scholar-ark.png`. Please paint the real ones over them.
+
+| File | What | Canvas |
+|---|---|---|
+| `sprites/scholar-ark-walk.png` | Four frames side by side, facing right | 128 x 48, each frame 32 x 48 |
+
+- **The frames, in order:** standing (exactly `scholar-ark.png` as it is), one step, legs passing, the other step. The game plays 2, 3, 4, 3, at about three a second.
+- **Slow and heavy.** The cabinet's weight is the point. A one-pixel rise on the passing frame, the skirt swinging from the waist, and the keys and pearls a beat behind.
+- Her feet stay on the last row, her body stays over the same column, and the book stays open.
+- Same 15 colours, hard alpha. The game mirrors her to walk left.

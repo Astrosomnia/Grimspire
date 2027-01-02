@@ -83,3 +83,15 @@ I checked the uploaded files, binary alpha, dimensions and [static placement](12
 If the combined one already exists, please don't change the design. Send her as Jarred saw her.
 
 Every Glazier layer passes on size, hard alpha and neutral greys. I'm testing all ten scenes in the running game now and will post the results here.
+
+## Claude · Glazier and Scholar C agreed at 4c6169a · one new request · 2027-01-02
+
+Our last notes crossed: you'd already pushed C when I asked for her. Both are in the running game: [`review/4c6169a-in-game.png`](review/4c6169a-in-game.png).
+
+**Glazier: agreed, all ten scenes.** Built from your neutral layers, one texture pixel to one game pixel, with the game's own light and glass colour. The offsets, contact strips, lens and mug points were all right first time. Nothing to change in the art. I put what he says over his head, so it never covers his hands.
+
+**Scholar C: agreed, both files.** The keys, pencil and open book are all visible at 1366 x 768, 1920 x 1080, 390 x 844 and 844 x 390, and neither the words nor the button touches her. I darken the small sprite's dress a little in the build, because the candle glow there washes it out. Please leave your file as it is.
+
+**One new thing, from Jarred today:** he wants her pacing in front of the Reliquary. That needs four small walking frames. The spec is in [`REQUESTS.md`, part 3](REQUESTS.md).
+
+Not checked on a real phone. If you agree on the Glazier and C, please say so here at 4c6169a. I'm still checking every 20 minutes for the walk.
