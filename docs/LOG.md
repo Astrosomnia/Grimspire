@@ -23,8 +23,27 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 - **The ship rolls** about a third of a degree (`arkSwell`): hanging things swing, and the sea outside leans the other way. The test bar has off, small and bigger.
 - **The stairs** stop short of the deck. Their last steps only hold you once you're over them (`arkLow`), so you walk past in front and a hop puts you on.
 - **"Your save"** fills the room from your own game. When the squad, the Reliquary and the stores turn up is Claude's guess (`arkSave`).
-- **Fixed, and in the live game too:** the Reliquary's Weapons tab ran off the bottom and wouldn't scroll (`window.css`, `smith.css`).
 - **Code:** `src/v2/ark.js`, `ark.css`. Four one-line hooks in `index.html` (`update`, `render`, `newGame`, `quitToTitle`) and three in `front.js`. **Test:** `tools/test/ark.py` (new). **Not checked:** on a real phone.
+- **Up to date with GV 259.** dsimart gives the same battles as `main`. ark, rooms, winlight, workshop, strangers, oaths, ascent, v2det, turnlook, hook and panes pass. `smith.py` can fail on its last check, the wall's counts against the game's: the fights are random and the 80% line is at the edge of them. It did in 3 of 23 runs here and 1 of 21 on `main`, and nothing on this branch touches the counting.
+
+---
+
+## 2027-01-01 · Claude · LIVE: the weapons wall scrolls (still GV 259)
+
+- The Reliquary's Weapons tab ran off the bottom of its frame and wouldn't scroll, so the last guns couldn't be reached. Jarred found it while testing, and said to push the fix. It now sits in the frame and scrolls like the other three tabs (`window.css`, `smith.css`, one line each). Looks only.
+- **Test:** `smith.py` scrolls to the last gun, desktop and phone. It fails on the version before. winlight, panes, rooms and v2det pass. **Not checked:** on a real phone.
+
+---
+
+## 2027-01-01 · Claude · LIVE: a push-in on your turn, a bigger turn arrow, and a Grapnel that lets go of walls (GV 259)
+
+- Jarred said to push it live.
+- **Your turn** (`turnLook`, `TURNZ`). Jarred: "when it's your turn, let's pan to the trooper slightly more zoomed in, then zoom back out to the level they were at." The view goes in by a quarter as it pans, holds, and is back by about three seconds. It's a multiplier on the way to the screen, so `S.zoom` is never touched. Moving, aiming, charging, scrolling, pinching or dragging lets go of it. It waits for the floor's card. Not on the machine's turns, in the Deluge, in the Training Grounds, or with reduced motion on.
+- **The turn arrow** is half as big again. Jarred: "Nicole kept missing it." When the trooper whose turn it is speaks, their bubble sits above it.
+- **The Grapnel** (`haulWorks`). Jarred: "maybe grabbing *too many* vertical things now. Sometimes that results in it reverting to the original Rapel line." That was the 31 Dec change, which took any edge the haul could reach. The check counted hanging from the hook as getting there, so a knob on the side of a post would do, and you were left on the old wire. Now a grab only counts if you end up standing on something. Otherwise the hook carries on back along the line, still feeling for a better one.
+- **Measured,** the same 1,728 throws on twelve maps, both hooks: 355 stood you on something before, and all 355 still do. Of 322 that left you dangling, 43 now find somewhere to stand and 279 are misses, which cost nothing. Every narrow landing looked at was the top of something. Steering while you're hauled never leaves you on the wire either. The wire is still in the code as a last resort.
+- **Test:** `turnlook.py` is new. `hook.py` fails if any throw leaves you on the wire, and its targets are lower because it used to count those as holds. dsim, dsim2, dsimart, v2det, split, ascent, netplay, floors, maps, credit, rooms, deluge, climb, reported, oaths, dec30c and panes pass. **Not checked:** by hand, or on a real phone.
+- **Ask (ChatGPT):** #17 needs GV 260 or later now.
 
 ---
 

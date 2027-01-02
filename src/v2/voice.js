@@ -82,7 +82,7 @@ function voiceDraw(s){if(S.phase==='aim'&&!S.armed&&!isCPU()&&S.active){VOX.idle
     const n=Math.min(v.s.length,Math.ceil(u*VOICE.cps)),f=Math.min(1,(VOICE.hold+v.s.length/VOICE.cps-u)*3);ctx.font=`600 ${14*s}px "Chakra Petch",monospace`;const w=ctx.measureText(v.s).width+18*s,h=24*s,q=2*s,tx=v.t.x+(v.t.face||1)*1.5,head=v.t.y-(v.t.bh?v.t.bh+4:27);if(tx<cam.x-20||tx>cam.x+cw*s+20||head<cam.y||head>cam.y+ch*s)continue;
     // straight over their head, above the name. It goes with them. Only at the edge of the screen does the box lean in, and the tail still finds them;
     // too close to the top, it sits beside the head instead
-    let x=clamp(tx,cam.x+w/2+8*s,Math.max(cam.x+w/2+8*s,cam.x+cw*s-w/2-8*s)),y=head-27*s,side=0;if(y-h<cam.y+(coarse?150:128)*s){side=tx+w+26*s<cam.x+cw*s?1:-1;x=tx+side*(w/2+16*s);y=head+h*.7}
+    let x=clamp(tx,cam.x+w/2+8*s,Math.max(cam.x+w/2+8*s,cam.x+cw*s-w/2-8*s)),y=head-(v.t===S.active&&(S.phase==='aim'||S.phase==='retreat')?45:27)*s/* clear of the turn arrow */,side=0;if(y-h<cam.y+(coarse?150:128)*s){side=tx+w+26*s<cam.x+cw*s?1:-1;x=tx+side*(w/2+16*s);y=head+h*.7}
     ctx.globalAlpha=f;const bx=x-w/2,by=y-h,B=(c,o)=>{ctx.fillStyle=c;ctx.fillRect(bx-o+q,by-o,w+o*2-q*2,h+o*2);ctx.fillRect(bx-o,by-o+q,w+o*2,h+o*2-q*2)};B('#07090f',q);
     const tq=clamp(tx,bx+10*s,bx+w-10*s),tail=(c,o)=>{ctx.fillStyle=c;if(side)for(let i=0;i<4;i++)ctx.fillRect((side>0?bx-(i+1)*q:bx+w+i*q),y-h/2-(4-i)*q/2-o,q,(4-i)*q+o*2);else for(let i=0;i<4;i++)ctx.fillRect(tq-(4-i)*q-o,y+i*q,(4-i)*2*q+o*2,q+o)};tail('#07090f',q);B('#e9e5da',0);tail('#e9e5da',0);
     ctx.fillStyle=TEAM[v.t.team].col;ctx.fillRect(bx+q,by+h-q*1.5,w-q*2,q*.75);

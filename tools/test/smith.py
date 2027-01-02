@@ -33,6 +33,12 @@ for w, h, ph in ((1366, 768, False), (390, 844, True)):
         g.ev("$('#relM').hidden=true;SET(o=>{o.runs=3});gtAdd('moth',1);relShow()"); r = js("return [!!TAB('relT3').querySelector('i')]"); g.ev("relShow('guns')")
         r += js("const b=[...document.querySelectorAll('.gunpeg')].find(b=>/Grave Moth/.test(b.textContent)),a=!!b.querySelector('i');b.click();return [a,!!b.querySelector('i'),document.querySelector('.guncard').textContent,gunNews(),[...document.querySelectorAll('#gunL .gunpeg,.reltabs button')].every(b=>{const q=b.getBoundingClientRect();return q.left>=0&&q.right<=innerWidth&&b.scrollWidth<=b.clientWidth+1})]"); shot('wall')
         say(r[:3] == [True, True, False] and 'Climb 4, floor 1' in r[3] and r[4:] == [False, True], t + 'a new one is marked until you look at it, and says where you found it', r)
+        # a real wheel, or a real finger's worth of scroll on a phone: the last gun on the wall comes into sight, inside the frame (1 Jan: it ran off the bottom and stayed there)
+        q = js("const L=$('#gunL').getBoundingClientRect(),P=document.querySelector('#relM .apanel').getBoundingClientRect();return [L.left+L.width/2,L.top+L.height/2,L.bottom<=P.bottom+1&&L.bottom<=innerHeight]")
+        if ph: g.ev("$('#gunL').scrollBy(0,9999);1")
+        else: g.p.mouse.move(q[0], min(q[1], h - 40)); g.p.mouse.wheel(0, 4000)
+        g.p.wait_for_timeout(500); r = js("const b=[...document.querySelectorAll('#gunL .gunpeg')].pop().getBoundingClientRect(),L=$('#gunL').getBoundingClientRect(),c=document.querySelector('.guncard');return [b.bottom<=L.bottom+1,b.top>=L.top-1,$('#gunL').scrollTop>0]")
+        say(q[2] and all(r), t + 'the wall stays in the frame and scrolls to the last gun', [q, r]); g.ev("$('#gunL').scrollTop=0;1")
         # ---- the range
         g.ev("$('#relM').hidden=true;S.phase='title';relShow('guns');[...document.querySelectorAll('.gunpeg')].find(b=>/Grave Moth/.test(b.textContent)).click();document.querySelector('.guncard button').click()"); g.frames(3)
         r = js("return [S.train,curW().id,$('#relM').hidden,S.phase]"); say(r == ['free', 'moth', True, 'aim'], t + 'try it on the range: Free Fire with it in your hands', r)
