@@ -57,6 +57,7 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `strangers.py [folder]`: all sixteen meetings with the Priest, the Maskmaker and the Borrower, climb by climb, on both screens. A folder gets pictures.
 - `purse.py`: where every pane you earn ends up: a full window, Miracles, Consecrates, Fratricide, the last of the glass, panes you were given, and what the dish says.
 - `smith.py [folder]`: the Gunsmith. What he says and when, the wall, that its counts agree with the game's own over eight machine-played fights, and the range. A folder gets pictures.
+- `shroud.py [picture]`: the clean-floor Deed and Clean Shroud.
 - `rooms.py [folder]`: what the Gunsmith sells, the Bell Rope, the three strangers and the Collection, each rule played out. A folder gets pictures.
 - `climb.py [runs]`: whole climbs through the real screens, Glazier included. Skips the Deluge, which the machine can't play.
 - `floors.py`: the climb floor by floor. Every per-floor table is long enough, every floor loads, the Bellwarden is last, and winning there ends the climb.

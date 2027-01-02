@@ -84,7 +84,7 @@ const roseSteep=p=>!!(p.shot&&p.w.kind==='shell'&&!p.w.bore&&!p.gl&&!p.gd&&p.vy>
    settled as the shot leaves, so blowing somebody into the air doesn't make it one */
 function roseMark(){const a=S.active;if(a)for(const t of troopers)if(t!==a&&t.alive&&foe(a.team,t.team)){t.hpS=t.hp;t.hpT=S.turnN;t.upT=a.y-t.y>=RW.high&&a.y-t.y>=Math.abs(t.x-a.x)*RW.highA?S.turnN:0}}
 const roseFar=(a,t)=>Math.abs(t.x-a.x)>=RW.long&&!RW.own.includes(curW().id);
-function roseHurt(t,d,raw){if(d>0)t.hurtN=S.turnN;voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;mosHit(t,d,raw);if(GT&&GT.oath==='gunner'&&curW().id==='mortar')facRail(t);const F=roseTally();F.d+=d;runHurt(t,d);
+function roseHurt(t,d,raw){if(d>0){t.hurtN=S.turnN;runCut(t)}voiceHurt(t,d);const a=S.active;if(!a||a===t||!S.rose||S.phase==='event'||!foe(a.team,t.team)||!roseOn(a.team))return;mosHit(t,d,raw);if(GT&&GT.oath==='gunner'&&curW().id==='mortar')facRail(t);const F=roseTally();F.d+=d;runHurt(t,d);
   const hit=Math.max(d,t.mosRaw||0);// on whole glass, what you landed
   if(hit>=10&&roseFar(a,t)&&!F.mir)roseFeat('long',t.x,t.y-14);
   if(AMK&&hit>=8){const n=F.g.amen||0;roseFeat('amen',t.x,t.y-14)}

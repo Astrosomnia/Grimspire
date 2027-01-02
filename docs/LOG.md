@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · A Deed for a clean floor, and Clean Shroud (GV 260, branch `claude/clean-shroud`, not live)
+
+- Jarred: "a good relic Deed - complete a floor without taking any damage - maybe 3 times?" **Clear three floors without taking any damage**, over any number of climbs. Falls, fire, water and your own blasts all count as damage. A hit that a white Pane or the Glutton takes whole doesn't.
+- Every Relic already had a Deed, so it needed a Relic. **Clean Shroud** is Claude's: "The first hit your squad takes on each floor does nothing." It goes before a white Pane does, and a scratch under 8 doesn't use it up. Like a free white Pane (7 glass) on whoever's hit first.
+- `run.js` (`runCut`, `runShroud`), one call each in `rose.js` and `panes.js`. GV goes up because the Relic changes a fight. Without it, dsimart gives the same battles as GV 259.
+- **Test:** `shroud.py` (new). panes, dec30, purse and ascent pass. **Not checked:** how often a real squad gets through a floor untouched, so 3 is a guess. **When it ships:** give it a row on the Balance Sheet.
+
 ## 2027-01-01 · ChatGPT · Nine room paintings for review
 
 - Jarred has `Grimspire-Rooms.zip`, `Grimspire-Rooms-Review.html` and `Grimspire-Rooms.png` in the project files. The four Strangers, Blood Altar, Clone Room, Armoury, Confessional and Belltower use the full 384 × 176 grid. Leave the player, edge mask and weather to the renderer.
