@@ -49,14 +49,20 @@ with G(hash='#ark') as g:
     g.p.wait_for_timeout(300);g.frames(4);g.p.click('.arkw[data-id=diver]');a=g.ev("$('#arkCt b').textContent");g.p.keyboard.press('ArrowRight');b=g.ev("$('#arkCt b').textContent");ok(a=='The Diver' and b!=a,f'pressing a light says who it is, and the arrows go along ({a}, {b})')
     g.ev("arkPane('anchor')");ok(g.ev("/hooks/.test($('#arkCt').textContent)"),"somebody the Glazier's still working on says so, and isn't in the window");ok(g.ev("!ARK.D.layers.some(l=>/drawn/.test(l.path))&&ARK.hung.map(o=>o.id).join()==='redhand,martyr,anchor'"),'their frames are on his hooks instead')
     g.p.keyboard.press('Escape');g.p.wait_for_timeout(300);g.frames(20);ok(g.ev('!ARK.look&&ARK.see===0&&S.ark'),'Escape steps back from it')
-    g.ev("arkEnter(ARKS.find(s=>s.id==='window'))");g.p.wait_for_timeout(500);g.frames(9);ok(g.ev("ARK.look&&!$('#winBig')"),"and coming back doesn't open anybody's picture by itself");g.p.keyboard.press('Escape');g.p.wait_for_timeout(500);g.frames(9)
+    g.ev("arkEnter(ARKS.find(s=>s.id==='window'))");g.p.wait_for_timeout(500);g.frames(9);ok(g.ev("(()=>{const d=ctx.getImageData(Math.round(cv.width*.02),Math.round(cv.height*.5),1,1).data;return d[0]<8&&d[1]<8&&d[2]<14})()"),"up close there's nothing of the ship");g.p.wait_for_timeout(50);g.frames(9);ok(g.ev("ARK.look&&!$('#winBig')"),"and coming back doesn't open anybody's picture by itself");g.p.keyboard.press('Escape');g.p.wait_for_timeout(500);g.frames(9)
     # from across the room: point at somebody and it says who, and who found them. Your own save says so itself
     g.ev("localStorage.setItem('gs2-run',JSON.stringify({runs:4,best:3,met:1,win:['diver'],panes:['diver','ghost'],who:{diver:'Hadrin'},whoN:{diver:4}}));arkMode('save');arkOpen('vat0')");g.frames(9);g.p.wait_for_timeout(300);g.frames(3);g.p.hover('.arkw[data-id=diver]');g.frames(2)
     ok(g.ev("ARK.pn==='diver'&&$('.arkw[data-id=diver]>span').innerText.replace(/\\s+/g,' ')")=='The Diver First carried by Hadrin on the fourth ascent','pointing at a light says who it is, who found them and when')
     ok(g.ev("$('.arkw[data-id=ghost]>span').textContent")=='The Ghost'+"On the Glazier\u2019s hooks" or 'hooks' in g.ev("$('.arkw[data-id=ghost]>span').textContent"),"and an empty one says it's on his hooks");g.p.mouse.move(5,700);g.ev("localStorage.removeItem('gs2-run');arkMode('open')")
     # nothing outside shows through the leading, and the roll stays small
-    ok(g.ev("(()=>{const l=ARK.D.layers.find(l=>l.path==='02-window/leadwork.png'),c=mk(l.w,l.h),x=c.getContext('2d');x.drawImage(ARK.im[l.atlas],l.sx,l.sy,l.w,l.h,0,0,l.w,l.h);const d=x.getImageData(0,0,l.w,l.h).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>60&&d[i]<250)n++;return n/(l.w*l.h)})()")<.01,'the black in the window is solid')
+    ok(g.ev("(()=>{arkMode('first');const d=ARK.room.getContext('2d').getImageData(0,0,ARKW,ARKH).data,a=(x,y)=>d[(y*ARKW+x)*4+3];return[[741,252],[816,252],[741,446],[640,300],[1130,300],[887,60],[887,150],[700,330],[700,660]].map(p=>a(...p))})()")==[255]*7+[0,255],'the black in the window is solid, and only the panes are open')
+    g.ev("arkMode('open')")
     r=g.ev("(()=>{const t0=time;let a=0,b=0;for(let i=0;i<900;i++){time+=.1;arkSwell();a=Math.max(a,Math.abs(ARK.rl));b=Math.max(b,Math.abs(ARK.rs))}ARK.sway=0;arkSwell();const z=ARK.rl===0&&ARK.rs===0||Math.abs(ARK.rl)+Math.abs(ARK.rs)===0;ARK.sway=1;time=t0;return[a*57.3,b*57.3,z]})()");ok(.2<r[0]<.4 and r[1]<1.5 and r[2],f'the ship rolls a third of a degree at most, and not at all when it is off ({r})')
+    # each of the three answers, and says which it is
+    g.ev("$('#arkT .arkp').hidden=false");l=[]
+    for n in('Bigger','Off','Small'):
+        b=g.p.locator(f"#arkT .arkseg button:text-is('{n}')").bounding_box();g.p.mouse.click(b['x']+b['width']/2,b['y']+b['height']/2);l.append(g.ev("[ARK.sway,document.querySelector('.arkseg [aria-pressed=true]').textContent]"))
+    ok(l==[[2,'Bigger'],[0,'Off'],[1,'Small']],f'Roll: bigger, off and small ({l})')
     g.ev('relShow()');ok(g.ev("$('#relT2').hidden&&$('#relT3').hidden&&!$('#relL').hidden"),'the Reliquary is Relics and Enemies');g.ev("$('#relM').hidden=true")
     # off his wall, onto the range, and back to his door
     g.ev("arkOpen('smith');arkEnter(ARKS.find(s=>s.id==='smith'))");g.p.wait_for_timeout(600);ok(g.ev("(()=>{const e=$('#gunM .arkb');e.scrollTop=1e5;const b=[...e.querySelectorAll('.gunpeg')].pop().getBoundingClientRect(),r=e.getBoundingClientRect();return b.bottom<=r.bottom+2&&r.bottom<innerHeight})()"),'every weapon on the wall can be scrolled to')
@@ -72,8 +78,17 @@ with G(hash='#ark') as g:
         g.ev("ARK.lines=ARK.names=true;ARK.team=1;arkBuild();arkOpen('smith')");g.frames(8);g.shot(f'{out}/ark-lines.png');g.ev("ARK.lines=ARK.names=false;arkOpen('ascent')");g.frames(90);g.shot(f'{out}/ark-hatch.png')
     ok(not g.err,f'no errors {g.err[:3]}')
 with G(hash='') as g:
-    ok(g.ev("!document.querySelector('#goArk')&&!S.ark"),'nobody finds it in the live game');g.ev('gtStart()');g.p.wait_for_timeout(1400);ok(g.ev("$('#gtPickH').textContent")=='Choose your squad','and the title still asks you to choose');g.ev('flowOut()');g.ev("relShow('guns')");ok(g.ev("!$('#relT2').hidden&&!$('#relT3').hidden&&!$('#gunL').hidden"),'where the window and the weapons are still in the Reliquary')
+    g.frames(6);g.p.wait_for_timeout(600);g.frames(6);ok(g.ev("!document.querySelector('#goArk')&&!S.ark&&!!FT.S&&!FT.S.L.ark&&!arkBoard()"),'nobody finds it in the live game, and she isn\'t on the title');g.ev('gtStart()');g.p.wait_for_timeout(1400);ok(g.ev("$('#gtPickH').textContent")=='Choose your squad','and the title still asks you to choose');g.ev('flowOut()');g.ev("relShow('guns')");ok(g.ev("!$('#relT2').hidden&&!$('#relT3').hidden&&!$('#gunL').hidden"),'where the window and the weapons are still in the Reliquary')
     ok(g.ev("(()=>{const e=$('#gunL');e.scrollTop=1e5;const b=[...e.querySelectorAll('.gunpeg')].pop().getBoundingClientRect();return b.bottom<=$('#relM .apanel').getBoundingClientRect().bottom+2})()"),'and the weapons scroll there too')
+# from the title, when it's the Ark's own build: she's on the water, and the Ascent takes you aboard
+for w,h,ph in((1366,768,False),(390,844,True),(844,390,True)):
+    with G(w,h,phone=ph,hash='') as g:
+        g.frames(4);g.p.wait_for_timeout(700);g.ev("window.GS_ARK=1;arkFront();FT.stale=true;FT.skip=true");g.frames(70);r=g.ev("[FT.S.ax,FT.S.ax+ARK.ship.w,FT.S.W]");ok(r[0]>0 and r[1]<=r[2]+2,f'{w}x{h}: she is on the title ({r})')
+        g.p.click('#goAscent')
+        for _ in range(40):
+            g.p.wait_for_timeout(100);g.frames(1)
+            if g.ev('S.ark&&!ARK.boarding'):break
+        g.p.wait_for_timeout(400);g.frames(4);ok(g.ev("S.ark&&$('#ov').hidden&&!ARK.wipe&&+$('#arkF').style.opacity===0")and not g.err,'and the Ascent takes you aboard')
 with G(390,844,phone=True,hash='') as g:g.ev("relShow('guns')");ok(g.ev("(()=>{const c=$('#gunL .guncard');return c.scrollHeight<=c.clientHeight+1&&c.getBoundingClientRect().bottom<=c.nextElementSibling.getBoundingClientRect().top})()"),'on a phone as well, with the card whole')
 if out:
     for n,w,h in(('tall',390,844),('wide',844,390)):

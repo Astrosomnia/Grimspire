@@ -150,5 +150,5 @@ function climbGet(){try{const d=JSON.parse(localStorage.getItem(CLIMB_KEY)||'nul
   for(const k in g.panes||{})if(!PANES[g.panes[k].id])return null;return d}catch(e){return null}}
 function climbGo(){const d=climbGet();if(!d)return false;const g=d.gt;try{initAudio();clearTimeout(gtPickTO);GT=g;GT.relics=[...new Set((GT.relics||[]).map(r=>r==='coin'?'charter':r))];GT.t0=time-(g.runT||0);delete GT.runT;GT.test=false;GT.lift=null;
   $('#trainM').hidden=true;$('#gtPick').hidden=true;$('#end').hidden=true;gtFloor();return true}catch(e){console.error('continue',e);climbClear();return false}}
-function climbBtn(){const s=document.querySelector('#goAscent span');if(!s)return;const d=climbGet();s.textContent=d?'Continue from floor '+d.gt.floor:'Five floors, one squad'}
+function climbBtn(){const s=document.querySelector('#goAscent span');if(!s)return;const d=climbGet();s.textContent=arkAsked()?'Board the Ark':d?'Continue from floor '+d.gt.floor:'Five floors, one squad'}
 setTimeout(climbBtn,0);

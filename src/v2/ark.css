@@ -1,6 +1,8 @@
 /* the Ark test space */
 #ark{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}#ark[hidden]{display:none}
 #arkF{position:fixed;inset:0;z-index:60;background:#020306;opacity:0;pointer-events:none}body.arkwipe :is(#arkIn,#arkT,#arkG){visibility:hidden}body.arkwipe :is(.arks,.arkw){visibility:hidden}
+#arkF.slow{transition:opacity .46s steps(7)}
+/* boarding her from the title */#ov.board{pointer-events:none}#ov.board #ftCv{transform:scale(11);transition:transform 1.05s cubic-bezier(.62,.02,.86,.42);will-change:transform}#ov.board>:not(#ftCv){opacity:0;transition:opacity .25s}
 #arkIn{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 /* (1 Jan, Jarred: "make that like 15% stronger so you can't miss it") the light on whatever you're pointing at or standing by: was .17 */
 .arks{position:absolute;padding:0;border:0;background:radial-gradient(closest-side,rgba(210,224,255,.32),rgba(205,220,255,.13) 62%,transparent);opacity:0;cursor:pointer;pointer-events:auto;transition:opacity .16s;outline:none}
@@ -12,7 +14,7 @@
 #arkT{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:max(10px,env(safe-area-inset-top,0px));display:flex;gap:6px;align-items:flex-start;pointer-events:auto}
 #arkT button{min-height:32px;padding:0 10px;border:1px solid #333a49;background:#0a0d14e8;color:#c9d0dd;font:600 12px/1 'Chakra Petch',monospace;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 #arkT button:hover,#arkT button:focus-visible{border-color:#8a93a6;outline:none}#arkT button[aria-pressed=true]{background:#e6e1d4;color:#0b0d13;border-color:#e6e1d4}
-.arkp{display:flex;flex-wrap:wrap;gap:6px 14px}.arkp[hidden]{display:none}.arkp>div{display:flex;flex-wrap:wrap;gap:4px}
+.arkp{display:flex;flex-wrap:wrap;gap:6px 14px}.arkp[hidden]{display:none}.arkseg{display:inline-flex;align-items:center}.arkseg i{padding:0 8px 0 4px;font:600 12px/1 'Chakra Petch',monospace;color:#c9d0dd}.arkseg button+button{margin-left:-1px}.arkp>div{display:flex;flex-wrap:wrap;gap:4px}
 body.ark.coarse #touch{display:block!important}body.ark #touch>:not(#sWalk):not(#bJump){display:none!important}body.ark #copy{display:none}
 #arkG{width:80px;height:80px;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 22px);pointer-events:auto;background-image:var(--v2-fire);color:#1c0c02;font:400 27px/1 var(--gs);padding-bottom:4px}#arkG[hidden]{display:none}
 /* at the window: the names and the test bar step back, the panes can be pressed, and a card says who */

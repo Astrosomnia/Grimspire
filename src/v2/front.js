@@ -211,7 +211,7 @@ function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz
   L.ship=v2px(['........aaaaaaa.........','.....aaabbbbbbbaaa......','..aaabbbbbbbbbbbbbaaaa..','aabbbccbbccbbccbbbbbbbaa','.aaabbbbbbbbbbbbbbbbaaa.','...aa.aaaaaaaaaaaa.aa...','..r....aaa....aaa....r..'],{a:'#05070d',b:'#151b2c',c:'#ffb21e',r:'#ff2e88'});
   {const c=L.beam=mk(60,150),q=c.getContext('2d');for(let y=0;y<150;y++){const w=3+y*.3;ftR(q,'rgba(150,220,235,.07)',30-w-y*.08,y,w*2,1);ftR(q,'rgba(170,235,245,.09)',30-w*.5-y*.08,y,w,1)}}
   L.boat=v2px(['......l.....','......a.....','.....aa..h..','.....a..aa..','.....a..aa..','rrrrrrrrrrrr','.aaaaaaaaaa.'],{a:'#04060c',r:'#4f7f9a',l:'#ffe2a0',h:'#04060c'});
-  S.M=M;S.mx=mx-mr;S.my=my-mr;S.port=port;S.bx=port?W*.7:scx+W*.07;S.by=hz+(port?20:15);S.rm=o.still;S.fl=0;S.nf=0;S.sh=-1;S.ns=0;return S}
+  S.M=M;S.mx=mx-mr;S.my=my-mr;S.port=port;S.bx=port?W*.7:scx+W*.07;S.by=hz+(port?20:15);S.rm=o.still;S.fl=0;S.nf=0;S.sh=-1;S.ns=0;arkMoor(S);return S}
 
 /* one frame. t in seconds, cam: how far the view is tilted up (art px), px: pointer drift -1..1 */
 function ftDraw(g,S,t,cam=0,px=0){const{W,H,hz,M,L}=S,wrap=(im,x,y)=>{const w=im.width;x=((x%w)+w)%w;g.drawImage(im,x-w|0,y|0);if(x<W)g.drawImage(im,x|0,y|0)};
@@ -237,7 +237,7 @@ function ftDraw(g,S,t,cam=0,px=0){const{W,H,hz,M,L}=S,wrap=(im,x,y)=>{const w=im
   wrap(L.cB,t*1.8+dx(1.1)+W*.4,-14-L.cB.height/3+dy(1.05));
   const wy=hz+dy(1),f=S.rm?0:(t*5|0)%S.water.length;g.drawImage(S.water[f],0,wy);if(wy+S.wh<H)ftR(g,'#04060d',0,wy+S.wh,W,H-wy-S.wh);
   wrap(L.mist,-t*1.6+dx(1),wy-19);
-  const bx=S.bx+Math.sin(t*.05)*10+dx(1.05)|0,by=S.by+dy(1.02)+(Math.sin(t*.9)>.2?1:0)|0;g.drawImage(L.boat,bx,by-7);for(let k=0;k<5;k++)ftR(g,k%2?'#8a5a1e':'#ffb21e',bx+5+((t*2+k)%2|0),by+1+k*2,k<2?3:2,1);
+  const bx=S.bx+Math.sin(t*.05)*10+dx(1.05)|0,by=S.by+dy(1.02)+(Math.sin(t*.9)>.2?1:0)|0;g.drawImage(L.boat,bx,by-7);for(let k=0;k<5;k++)ftR(g,k%2?'#8a5a1e':'#ffb21e',bx+5+((t*2+k)%2|0),by+1+k*2,k<2?3:2,1);if(L.ark)arkAfloat(g,S,t,dx(1.08),dy(1.05));
   if(L.head){const hx=S.hx+dx(1.15),hy=S.hy+dy(1.12);g.drawImage(L.head,0,0,L.head.width,S.hc,hx,hy,L.head.width,S.hc);for(let k=0;k<9;k++){const u=(k*.37+.05)%1,w=10+k*5%17;ftR(g,k%3?'#1d3a4e':'#4f93a8',hx+4+u*(L.head.width-26)+Math.sin(t*.8+k)*2,hy+S.hc-1+(k%4),w,1)}}
   const gx=dx(1.4),gy=dy(1.35);g.drawImage(L.shore,gx-M*2,S.shY+gy);
   for(const e of S.graves){if(!e.n)continue;const x=e.x+gx+[4,6,8][e.z],y=e.y+gy,k=(t*3+e.x*1.7)%4|0;ftR(g,'rgba(255,150,40,.10)',x-4,y-7,9,8);ftR(g,'rgba(255,170,60,.16)',x-2,y-5,5,5);ftR(g,'#c9c2b4',x,y-2,1,3);ftR(g,'#ffb21e',x,y-4-(k===1),1,2);if(e.z)ftR(g,'#ffe9b0',x,y-3,1,1)}
@@ -445,7 +445,7 @@ const ftItems=()=>[...document.querySelectorAll('#ftMenu button')].filter(b=>!b.
 function ftSel(b){for(const x of document.querySelectorAll('#ftMenu button'))x.classList.toggle('sel',x===b)}
 function ftModal(){return[...document.querySelectorAll('.modal')].some(m=>m.id!=='ov'&&!m.hidden)}
 function v2Front(){v2Skin();const ov=$('#ov'),menu=$('#ftMenu');
-  $('#goAscent').addEventListener('click',()=>{if(climbGo())return;$('#tgAsc').click()});// (27 Dec) a saved climb carries on (run.js)
+  $('#goAscent').addEventListener('click',()=>{if(arkBoard()||climbGo())return;$('#tgAsc').click()});// (27 Dec) a saved climb carries on (run.js)
   ov.addEventListener('pointermove',e=>{FT.tx=e.pointerType==='touch'?0:e.clientX/innerWidth*2-1;ftTip(e.target.closest('button,a')?null:ftGraveAt(e.clientX,e.clientY))});
   ov.addEventListener('pointerdown',e=>{FT.skip=true;ftTip(e.target.closest('button,a')?null:ftGraveAt(e.clientX,e.clientY))});
   menu.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&e.pointerType!=='touch')ftSel(b)});

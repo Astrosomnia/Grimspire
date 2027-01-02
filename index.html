@@ -1325,6 +1325,8 @@ body #gtPickL .rcard.picked{pointer-events:none;border-image-source:var(--v2-chi
 /* the Ark test space */
 #ark{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}#ark[hidden]{display:none}
 #arkF{position:fixed;inset:0;z-index:60;background:#020306;opacity:0;pointer-events:none}body.arkwipe :is(#arkIn,#arkT,#arkG){visibility:hidden}body.arkwipe :is(.arks,.arkw){visibility:hidden}
+#arkF.slow{transition:opacity .46s steps(7)}
+/* boarding her from the title */#ov.board{pointer-events:none}#ov.board #ftCv{transform:scale(11);transition:transform 1.05s cubic-bezier(.62,.02,.86,.42);will-change:transform}#ov.board>:not(#ftCv){opacity:0;transition:opacity .25s}
 #arkIn{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 /* (1 Jan, Jarred: "make that like 15% stronger so you can't miss it") the light on whatever you're pointing at or standing by: was .17 */
 .arks{position:absolute;padding:0;border:0;background:radial-gradient(closest-side,rgba(210,224,255,.32),rgba(205,220,255,.13) 62%,transparent);opacity:0;cursor:pointer;pointer-events:auto;transition:opacity .16s;outline:none}
@@ -1336,7 +1338,7 @@ body #gtPickL .rcard.picked{pointer-events:none;border-image-source:var(--v2-chi
 #arkT{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:max(10px,env(safe-area-inset-top,0px));display:flex;gap:6px;align-items:flex-start;pointer-events:auto}
 #arkT button{min-height:32px;padding:0 10px;border:1px solid #333a49;background:#0a0d14e8;color:#c9d0dd;font:600 12px/1 'Chakra Petch',monospace;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 #arkT button:hover,#arkT button:focus-visible{border-color:#8a93a6;outline:none}#arkT button[aria-pressed=true]{background:#e6e1d4;color:#0b0d13;border-color:#e6e1d4}
-.arkp{display:flex;flex-wrap:wrap;gap:6px 14px}.arkp[hidden]{display:none}.arkp>div{display:flex;flex-wrap:wrap;gap:4px}
+.arkp{display:flex;flex-wrap:wrap;gap:6px 14px}.arkp[hidden]{display:none}.arkseg{display:inline-flex;align-items:center}.arkseg i{padding:0 8px 0 4px;font:600 12px/1 'Chakra Petch',monospace;color:#c9d0dd}.arkseg button+button{margin-left:-1px}.arkp>div{display:flex;flex-wrap:wrap;gap:4px}
 body.ark.coarse #touch{display:block!important}body.ark #touch>:not(#sWalk):not(#bJump){display:none!important}body.ark #copy{display:none}
 #arkG{width:80px;height:80px;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 22px);pointer-events:auto;background-image:var(--v2-fire);color:#1c0c02;font:400 27px/1 var(--gs);padding-bottom:4px}#arkG[hidden]{display:none}
 /* at the window: the names and the test bar step back, the panes can be pressed, and a card says who */
@@ -11555,7 +11557,7 @@ function ftScene(W,H,o){const M=8,WW=W+M*2,port=o.port,hz=port?Math.round(H*o.hz
   L.ship=v2px(['........aaaaaaa.........','.....aaabbbbbbbaaa......','..aaabbbbbbbbbbbbbaaaa..','aabbbccbbccbbccbbbbbbbaa','.aaabbbbbbbbbbbbbbbbaaa.','...aa.aaaaaaaaaaaa.aa...','..r....aaa....aaa....r..'],{a:'#05070d',b:'#151b2c',c:'#ffb21e',r:'#ff2e88'});
   {const c=L.beam=mk(60,150),q=c.getContext('2d');for(let y=0;y<150;y++){const w=3+y*.3;ftR(q,'rgba(150,220,235,.07)',30-w-y*.08,y,w*2,1);ftR(q,'rgba(170,235,245,.09)',30-w*.5-y*.08,y,w,1)}}
   L.boat=v2px(['......l.....','......a.....','.....aa..h..','.....a..aa..','.....a..aa..','rrrrrrrrrrrr','.aaaaaaaaaa.'],{a:'#04060c',r:'#4f7f9a',l:'#ffe2a0',h:'#04060c'});
-  S.M=M;S.mx=mx-mr;S.my=my-mr;S.port=port;S.bx=port?W*.7:scx+W*.07;S.by=hz+(port?20:15);S.rm=o.still;S.fl=0;S.nf=0;S.sh=-1;S.ns=0;return S}
+  S.M=M;S.mx=mx-mr;S.my=my-mr;S.port=port;S.bx=port?W*.7:scx+W*.07;S.by=hz+(port?20:15);S.rm=o.still;S.fl=0;S.nf=0;S.sh=-1;S.ns=0;arkMoor(S);return S}
 
 /* one frame. t in seconds, cam: how far the view is tilted up (art px), px: pointer drift -1..1 */
 function ftDraw(g,S,t,cam=0,px=0){const{W,H,hz,M,L}=S,wrap=(im,x,y)=>{const w=im.width;x=((x%w)+w)%w;g.drawImage(im,x-w|0,y|0);if(x<W)g.drawImage(im,x|0,y|0)};
@@ -11581,7 +11583,7 @@ function ftDraw(g,S,t,cam=0,px=0){const{W,H,hz,M,L}=S,wrap=(im,x,y)=>{const w=im
   wrap(L.cB,t*1.8+dx(1.1)+W*.4,-14-L.cB.height/3+dy(1.05));
   const wy=hz+dy(1),f=S.rm?0:(t*5|0)%S.water.length;g.drawImage(S.water[f],0,wy);if(wy+S.wh<H)ftR(g,'#04060d',0,wy+S.wh,W,H-wy-S.wh);
   wrap(L.mist,-t*1.6+dx(1),wy-19);
-  const bx=S.bx+Math.sin(t*.05)*10+dx(1.05)|0,by=S.by+dy(1.02)+(Math.sin(t*.9)>.2?1:0)|0;g.drawImage(L.boat,bx,by-7);for(let k=0;k<5;k++)ftR(g,k%2?'#8a5a1e':'#ffb21e',bx+5+((t*2+k)%2|0),by+1+k*2,k<2?3:2,1);
+  const bx=S.bx+Math.sin(t*.05)*10+dx(1.05)|0,by=S.by+dy(1.02)+(Math.sin(t*.9)>.2?1:0)|0;g.drawImage(L.boat,bx,by-7);for(let k=0;k<5;k++)ftR(g,k%2?'#8a5a1e':'#ffb21e',bx+5+((t*2+k)%2|0),by+1+k*2,k<2?3:2,1);if(L.ark)arkAfloat(g,S,t,dx(1.08),dy(1.05));
   if(L.head){const hx=S.hx+dx(1.15),hy=S.hy+dy(1.12);g.drawImage(L.head,0,0,L.head.width,S.hc,hx,hy,L.head.width,S.hc);for(let k=0;k<9;k++){const u=(k*.37+.05)%1,w=10+k*5%17;ftR(g,k%3?'#1d3a4e':'#4f93a8',hx+4+u*(L.head.width-26)+Math.sin(t*.8+k)*2,hy+S.hc-1+(k%4),w,1)}}
   const gx=dx(1.4),gy=dy(1.35);g.drawImage(L.shore,gx-M*2,S.shY+gy);
   for(const e of S.graves){if(!e.n)continue;const x=e.x+gx+[4,6,8][e.z],y=e.y+gy,k=(t*3+e.x*1.7)%4|0;ftR(g,'rgba(255,150,40,.10)',x-4,y-7,9,8);ftR(g,'rgba(255,170,60,.16)',x-2,y-5,5,5);ftR(g,'#c9c2b4',x,y-2,1,3);ftR(g,'#ffb21e',x,y-4-(k===1),1,2);if(e.z)ftR(g,'#ffe9b0',x,y-3,1,1)}
@@ -11789,7 +11791,7 @@ const ftItems=()=>[...document.querySelectorAll('#ftMenu button')].filter(b=>!b.
 function ftSel(b){for(const x of document.querySelectorAll('#ftMenu button'))x.classList.toggle('sel',x===b)}
 function ftModal(){return[...document.querySelectorAll('.modal')].some(m=>m.id!=='ov'&&!m.hidden)}
 function v2Front(){v2Skin();const ov=$('#ov'),menu=$('#ftMenu');
-  $('#goAscent').addEventListener('click',()=>{if(climbGo())return;$('#tgAsc').click()});// (27 Dec) a saved climb carries on (run.js)
+  $('#goAscent').addEventListener('click',()=>{if(arkBoard()||climbGo())return;$('#tgAsc').click()});// (27 Dec) a saved climb carries on (run.js)
   ov.addEventListener('pointermove',e=>{FT.tx=e.pointerType==='touch'?0:e.clientX/innerWidth*2-1;ftTip(e.target.closest('button,a')?null:ftGraveAt(e.clientX,e.clientY))});
   ov.addEventListener('pointerdown',e=>{FT.skip=true;ftTip(e.target.closest('button,a')?null:ftGraveAt(e.clientX,e.clientY))});
   menu.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&e.pointerType!=='touch')ftSel(b)});
@@ -11960,7 +11962,7 @@ function climbGet(){try{const d=JSON.parse(localStorage.getItem(CLIMB_KEY)||'nul
   for(const k in g.panes||{})if(!PANES[g.panes[k].id])return null;return d}catch(e){return null}}
 function climbGo(){const d=climbGet();if(!d)return false;const g=d.gt;try{initAudio();clearTimeout(gtPickTO);GT=g;GT.relics=[...new Set((GT.relics||[]).map(r=>r==='coin'?'charter':r))];GT.t0=time-(g.runT||0);delete GT.runT;GT.test=false;GT.lift=null;
   $('#trainM').hidden=true;$('#gtPick').hidden=true;$('#end').hidden=true;gtFloor();return true}catch(e){console.error('continue',e);climbClear();return false}}
-function climbBtn(){const s=document.querySelector('#goAscent span');if(!s)return;const d=climbGet();s.textContent=d?'Continue from floor '+d.gt.floor:'Five floors, one squad'}
+function climbBtn(){const s=document.querySelector('#goAscent span');if(!s)return;const d=climbGet();s.textContent=arkAsked()?'Board the Ark':d?'Continue from floor '+d.gt.floor:'Five floors, one squad'}
 setTimeout(climbBtn,0);
 // END V2:run
 
@@ -16586,7 +16588,8 @@ RA_ROOM.arms=st=>{const R=raNew(RAW,RAH),cx=RAW/2,Q=st.hark?[4,1,2,3,0]:[0,1,2,3
 // BEGIN V2:ark
 /* ==== THE ARK ==== (1 Jan 2027, Jarred: "this should let us build a basic test space")
    The room you come home to, walked with the game's own trooper, legs and jump. A TEST SPACE: it only opens from #ark in the address, or from the title in a test build.
-   The picture is ChatGPT's layered kit, dressed by tools/ark/dress.py: assets/ark/ark.json says where each piece goes, what it's in front of and what has to be true for it to be there
+   The picture is drawn by tools/ark (room.mjs is the room, with the same kit as the rooms between floors) at 887 x 444: one of its pixels is two of the picture's.
+   assets/ark/ark.json says where each piece goes, what it's in front of and what has to be true for it to be there
    ("vat.1.occupied", "saint.lit", "smith"), and lists every candle flame. Everything that moves is drawn here: rain, sea, candles, whoever's in the vats, the frames over the Glazier, the two doors.
    Everything below is in the picture's own pixels (1774 x 887). ARK.k is how many of ours one of theirs is. A third (Jarred: "we should go bigger trooper") makes each corner somebody's own place.
    S.ark is on while you're in here. S.phase stays 'title' (nothing of a battle runs, and every menu behaves as it does on the title) except inside arkAs, which lends the trooper an
@@ -16628,30 +16631,35 @@ function arkFloor(){const k=ARK.k,R=v=>Math.round(v*k);setMapSize(R(ARKW),R(ARKH
 function arkLow(t){const on=t.y+1<=Math.round(ARKF.sill*ARK.k)||t.air&&t.vy>0&&t.y+1<Math.round(ARKF.deck*ARK.k)-9;if(on===ARK.lowOn)return;ARK.lowOn=on;for(const[a,b]of ARK.low)solid.fill(on?1:0,a,b)}
 
 /* ---- the picture ---- put together whenever something changes, in lots: the weather outside, the room, the glass of the vats (over whoever's in them), the light, and what goes over the trooper */
-const arkLay=(g,l,a=l.opacity)=>{g.globalAlpha=a;g.drawImage(ARK.im[l.atlas],l.sx,l.sy,l.w,l.h,l.x,l.y,l.w,l.h)};
+const arkLay=(g,l,a=l.opacity)=>{const k=l.k||1;g.globalAlpha=a;g.drawImage(ARK.im[l.atlas],l.sx,l.sy,l.w,l.h,l.x,l.y,l.w*k,l.h*k)};
+// a piece four times up with hard edges, for anything that's drawn leaning or moving: brought back down it keeps its pixels
+const ARK_UP={},arkUp=(k,a,sx,sy,w,h)=>{let c=ARK_UP[k];if(!c){c=ARK_UP[k]=mk(w*4,h*4);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(ARK.im[a],sx,sy,w,h,0,0,w*4,h*4)}return c};
 const arkIs=(l,p)=>l.path.startsWith(p);
 function arkBuild(){const F=arkNow(),L=ARK.D.layers.filter(l=>l.when==='always'||F.has(l.when)),set=(k,w,h)=>{const c=ARK[k]||(ARK[k]=mk(w,h)),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,h);g.imageSmoothingEnabled=false;return g};
   const g=set('room',ARKW,ARKH),f=set('front',ARKW,60),v=set('glass',380,200);f.setTransform(1,0,0,1,0,-420);v.setTransform(1,0,0,1,0,-590);
-  for(const l of L)if(!arkIs(l,'00-')&&l.blend!=='lighter')arkLay(l.over?f:/\/(glazing|indicator)\.png$/.test(l.path)?v:g,l);
-  ARK.win=ARK.D.panes.filter(p=>F.has(p.id+'.lit'));arkWet(g,L);
-  g.globalAlpha=1;ARK.lit=L.filter(l=>l.blend==='lighter'&&l.when!=='squad');ARK.hang=ARK.D.swing.filter(q=>q.when==='always'||F.has(q.when));ARK.sky=L.filter(l=>arkIs(l,'00-'));ARK.wet=[0,1,2,3].filter(i=>F.has(`vat.${i}.active`));ARK.body=[0,1,2,3].filter(i=>F.has(`vat.${i}.occupied`));ARK.fire=ARK.D.flames.filter(q=>F.has(q[3]));ARK.glowT=-1;
+  for(const l of L)if(!arkIs(l,'00-'))arkLay(l.over?f:/^vat\/.\/(glass|led)/.test(l.path)?v:g,l);
+  /* the window by itself, for up close */{const q=set('alone',ARKW,ARKH);for(const l of ARK.D.layers)if(l.when==='look'||arkIs(l,'02-window/')&&(l.when==='always'||F.has(l.when)))arkLay(q,l)}
+  ARK.win=ARK.D.panes.filter(p=>F.has(p.id+'.lit'));ARK.wetR=arkWet(ARK_WET,ARK.room,true);ARK.wetL=arkWet(ARK_POOL,arkPool(),false);
+  g.globalAlpha=1;ARK.hang=ARK.D.swing.filter(q=>q.when==='always'||F.has(q.when));ARK.sky=L.filter(l=>arkIs(l,'00-'));ARK.wet=[0,1,2,3].filter(i=>F.has(`vat.${i}.active`));ARK.body=[0,1,2,3].filter(i=>F.has(`vat.${i}.occupied`));ARK.fire=ARK.D.flames.filter(q=>F.has(q[3]));ARK.glowT=-1;
   // what he's working on: found, and not bought. Four on the front hooks, any more behind them
   ARK.hung=F.has('glazier')?GLZ_ART.filter(id=>F.has(id+'.drawn')&&!F.has(id+'.lit')).slice(0,7).map((id,i)=>({id,x:i<4?1290+71*i:1326+71*(i-4),y:i<4?[178,196,182,204][i]:166,back:i>3})):[];
   ARK.crew=F.has('squad')?[1548,1592,1640].map((x,i)=>({team:ARK.team,name:'',x:x*ARK.k,y:ARKF.deck*ARK.k-1,vx:0,vy:0,hp:100,alive:true,face:i===1?-1:1,aim:.62,air:false,anim:0,moving:false,lastPow:{}})):[];arkLights(F);arkPlates()}
 /* the light, at half size, redrawn eight times a second like the rooms. Cloud goes past behind the window, so each pane's light comes and goes in its turn */
 let ARK_GLO=null;const arkGlo=()=>{if(!ARK_GLO){ARK_GLO=mk(64,64);const g=ARK_GLO.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,170,82,.55)');q.addColorStop(.35,'rgba(255,140,52,.2)');q.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}return ARK_GLO};
-const ARK_LAMPS=[[381,612],[551,712],[1221,712],[1504,612]];
+const ARK_LAMPS=[[382,628],[558,712],[592,744],[1216,712],[1182,744],[1466,704]],ARK_OVER=[[630,226],[768,142],[1006,142],[1144,226]];
 function arkGlow(){const t=time,n=Math.floor(t*8);if(ARK.glowT===n)return;ARK.glowT=n;const c=ARK.glow||(ARK.glow=mk(ARKW/2,Math.ceil(ARKH/2))),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,c.width,c.height);g.setTransform(.5,0,0,.5,0,0);g.globalCompositeOperation='lighter';
-  const q=reduce?0:t,sky=(x,y)=>winSky((x-550)/75,y>400?2.7:0,q);
-  // round each light, its colour on the stone, and a shaft leaning out from the middle: the same as the window at the end of a climb (winScene)
-  for(const p of ARK.win){const C=PNC[PANES[p.id].c][3].join(),mx=p.x+33,my=p.y+90,r=172,z=g.createRadialGradient(mx,my,20,mx,my,r),a=sky(p.x,p.y),e=(mx-887)*.12,v=g.createLinearGradient(0,my,0,770);z.addColorStop(0,`rgba(${C},${.17*a})`);z.addColorStop(1,`rgba(${C},0)`);g.globalAlpha=1;g.fillStyle=z;g.fillRect(mx-r,my-r,r*2,r*2);
-    v.addColorStop(0,`rgba(${C},${.07*a})`);v.addColorStop(1,`rgba(${C},.02)`);g.fillStyle=v;g.beginPath();g.moveTo(mx-30,my);g.lineTo(mx+30,my);g.lineTo(mx+36+e,770);g.lineTo(mx-36+e,770);g.fill()}
-  // the glass keeps its blacks: what a pane gets is its own colour coming up, and the leaded glass round it the same
-  if(ARK.win.length){g.globalCompositeOperation='destination-out';g.globalAlpha=.94;{const c=arkRing().cut;for(const p of ARK.D.panes)g.drawImage(c,p.x-12,p.y-12)}g.globalCompositeOperation='lighter';for(const l of ARK.D.layers)if(arkIs(l,'02-window/lit/')||arkIs(l,'02-window/ornament/')){const p=ARK.win.find(o=>o.id+'.lit'===l.when);if(p)arkLay(g,l,clamp((sky(p.x,p.y)-.75)*.5,0,.5))}}
-  for(const l of ARK.lit)arkLay(g,l,Math.min(1,l.opacity*(arkIs(l,'09-light/ledger')?.8+.2*v2h(n>>1,5):arkIs(l,'09-light/power')?.9+.1*Math.sin(q*1.6+l.x):1)));
-  /* whoever's in a vat is between you and its lamp */g.globalCompositeOperation='destination-out';g.globalAlpha=.86;for(const i of ARK.body)g.fillRect(48+86*i,642,48,92);g.globalCompositeOperation='lighter';
-  const G=arkGlo(),sp=(x,y,r,a)=>{g.globalAlpha=Math.min(1,a);g.drawImage(G,x-r,y-r,r*2,r*2)};ARK.fire.forEach(([x,y,h],i)=>sp(x,y-h,26+h*3,.34+.3*(reduce?.5:v2h(n+i*3,i,2))));ARK_LAMPS.forEach(([x,y],i)=>sp(x,y,52,.3+.2*(reduce?.5:v2h(n>>1,i,9))));
+  const q=reduce?0:t;arkBloom(g,q);
+  // the four lamps in front of the window, and the one over the range
+  for(const[x,y,r]of[...ARK_OVER,[254,216,.7]]){const k=r||1,v=g.createLinearGradient(0,y,0,y+210*k);v.addColorStop(0,'rgba(206,220,255,.2)');v.addColorStop(1,'rgba(206,220,255,0)');g.globalAlpha=1;g.fillStyle=v;g.beginPath();g.moveTo(x-28,y);g.lineTo(x+28,y);g.lineTo(x+92*k,y+210*k);g.lineTo(x-92*k,y+210*k);g.fill()}
+  for(const i of ARK.wet){const x=72+86*i,C=ARK.body.includes(i)?TEAM[i].rgb:[190,214,255],z=g.createRadialGradient(x,690,10,x,690,118),a=.26+.03*Math.sin(q*1.6+i*2);z.addColorStop(0,`rgba(${C},${a})`);z.addColorStop(1,`rgba(${C},0)`);g.fillStyle=z;g.fillRect(x-118,572,236,236)}
+  /* whoever's in a vat is between you and its lamp */g.globalCompositeOperation='destination-out';g.globalAlpha=.86;for(const i of ARK.body)g.fillRect(46+86*i,640,52,94);g.globalCompositeOperation='lighter';
+  const G=arkGlo(),sp=(x,y,r,a)=>{g.globalAlpha=Math.min(1,a);g.drawImage(G,x-r,y-r,r*2,r*2)};ARK.fire.forEach(([x,y,h],i)=>sp(x,y-h,22+h*3,.16+.3*(reduce?.5:v2h(n+i*3,i,2))));sp(382,628,56,.3+.2*(reduce?.5:v2h(n>>1,1,9)));if(ARK.has.has('reliquary'))sp(1436,568,56,.3+.2*(reduce?.5:v2h(n>>1,2,9)));
   for(const s of ARKS)if(s.door&&arkHere(s)){const on=arkAjar(s),C=s.door==='arms'?[90,184,255]:[255,198,74],y=ARKF.shelf-26,r=on?156:88,w=s.door==='arms'?.55+.45*v2h(n,7):.85+.15*v2h(n>>1,8),z=g.createRadialGradient(s.x,y,0,s.x,y,r);z.addColorStop(0,`rgba(${C},${(on?.34:.2)*w})`);z.addColorStop(1,`rgba(${C},0)`);g.globalAlpha=1;g.fillStyle=z;g.fillRect(s.x-r,y-r,r*2,r+20)}}
+/* round each light in the window, its colour on the stone, and a shaft leaning out from the middle: the same as the window at the end of a climb (winScene). The glass keeps its blacks: what a pane gets is
+   its own colour coming up, and the leaded glass round it the same */
+function arkBloom(g,q){const sky=(x,y)=>winSky((x-550)/75,y>400?2.7:0,q);for(const p of ARK.win){const C=PNC[PANES[p.id].c][3].join(),mx=p.x+33,my=p.y+90,r=172,z=g.createRadialGradient(mx,my,20,mx,my,r),a=sky(p.x,p.y),e=(mx-887)*.12,v=g.createLinearGradient(0,my,0,770);z.addColorStop(0,`rgba(${C},${.17*a})`);z.addColorStop(1,`rgba(${C},0)`);g.globalAlpha=1;g.fillStyle=z;g.fillRect(mx-r,my-r,r*2,r*2);
+    v.addColorStop(0,`rgba(${C},${.07*a})`);v.addColorStop(1,`rgba(${C},.02)`);g.fillStyle=v;g.beginPath();g.moveTo(mx-30,my);g.lineTo(mx+30,my);g.lineTo(mx+36+e,770);g.lineTo(mx-36+e,770);g.fill()}
+  if(ARK.win.length){g.globalCompositeOperation='destination-out';g.globalAlpha=.94;{const c=arkRing().cut;for(const p of ARK.D.panes)g.drawImage(c,p.x-12,p.y-12)}g.globalCompositeOperation='lighter';for(const l of ARK.D.layers)if(arkIs(l,'02-window/lit/')||arkIs(l,'02-window/ornament/')){const p=ARK.win.find(o=>o.id+'.lit'===l.when);if(p)arkLay(g,l,clamp((sky(p.x,p.y)-.75)*.5,0,.5))}}}
 /* what light there is, for the trooper's edges */
 function arkLights(F){const k=ARK.k,C=[184,206,242],A=[255,178,96],L=[[254,240,190,C,.6],...ARK_LAMPS.map(([x,y])=>[x,y,84,A,.5]),[1690,640,240,C,.6],[887,480,420,C,.35]],on=(c,...l)=>{if(c)L.push(l)};
   on(F.has('smith'),270,430,140,[90,184,255],.7);on(F.has('glazier'),1592,430,140,[255,198,74],.7);on(F.has('reliquary'),1424,720,130,A,.6);on(F.has('reliquary'),1184,740,110,A,.6);on(F.has('stores'),590,740,110,A,.6);for(let i=0;i<4;i++)on(F.has(`vat.${i}.active`),72+86*i,680,110,F.has(`vat.${i}.occupied`)?TEAM[i].rgb:[170,214,255],.6);
@@ -16704,19 +16712,23 @@ const arkAjar=s=>ARK.knock===s||ARK.near===s||ARK.over===s.id;
    hangs hangs straight, so it swings; and the sea outside leans the other way. It settles while you're up close, and there's none for anyone who's asked for less motion.
    rl, rv: the room's lean and lift. rs: what hangs. ro, oh: the view outside */
 const ARK_SWAY=[0,1,2.2],ARK_LEAN=.0056;
-function arkSwell(){const A=reduce?0:ARK_SWAY[ARK.sway],t=time,a=u=>Math.sin(u*.61)*.62+Math.sin(u*.41+1.7)*.38,c=1-ARK.see*ARK.see*(3-2*ARK.see);ARK.rl=a(t)*ARK_LEAN*A*c;ARK.rv=(Math.sin(t*.73+.6)*.6+Math.sin(t*.37)*.4)*1.1*A*c;
+function arkSwell(){const A=reduce?0:ARK_SWAY[ARK.sway],t=time,a=u=>Math.sin(u*.61)*.62+Math.sin(u*.41+1.7)*.38,c=ARK.see?0:1;ARK.rl=a(t)*ARK_LEAN*A*c;ARK.rv=(Math.sin(t*.73+.6)*.6+Math.sin(t*.37)*.4)*1.1*A*c;
   ARK.rs=-a(t-.55)*ARK_LEAN*A*3.6;ARK.ro=-a(t)*ARK_LEAN*A*2.6;ARK.oh=(Math.sin(t*.52+2)*.65+Math.sin(t*.83)*.35)*7*A}
 function arkFit(){const pad=coarse?(ch>cw?118:34):0,A=reduce?0:ARK_SWAY[ARK.sway],z=Math.max(cw/W,(ch-pad)/H,coarse?.65/ARK.k:0),mx=ch/z/2*ARK_LEAN*A+.4,my=cw/z/2*ARK_LEAN*A+1.2*A;scale=Math.max(cw/(W-2*mx),(ch-pad)/(H-2*my),coarse?.65/ARK.k:0);return[cw/scale,ch/scale,pad/scale,mx,my]}
-// up close, the window takes whatever room the card leaves it, and never shows over the top of the room
-// (with the floor in it, where there's the height: the light lying on it is half of it)
-const ARK_SEE=()=>ch<520?[572,74,634,562]:[572,72,634,722];
-function arkSee(){const tall=ch>cw,c=$('#arkC'),w=cw-(tall?0:c.offsetWidth+14),h=ch-(tall?c.offsetHeight+8:0)-20,[x,y,a,b]=ARK_SEE(),s=Math.min(w/a,h/b);return[s/ARK.k,(x+a/2-w/2/s)*ARK.k,Math.max(0,y+b/2-(h/2+10)/s)*ARK.k]}
+// up close it's the window and the light it throws, and nothing of the ship (Jarred: "an abstracted version without any of the rest of the ship"). It takes whatever room the card leaves it
+const ARK_SEE=()=>ch<520?[566,40,642,672]:[546,24,682,838];
+function arkSee(){const tall=ch>cw,c=$('#arkC'),w=cw-(tall?0:c.offsetWidth+14),h=ch-(tall?c.offsetHeight+8:0)-20,[x,y,a,b]=ARK_SEE(),s=Math.min(w/a,h/b);return[s/ARK.k,(x+a/2-w/2/s)*ARK.k,(y+b/2-(h/2+10)/s)*ARK.k]}
+function arkAlone(pic){pic();ctx.save();/* the city, inside the arch */ctx.beginPath();ctx.moveTo(548,620);ctx.lineTo(548,584);ctx.arc(1155,584,607,Math.PI,Math.PI+1.118);ctx.lineTo(887,40);ctx.arc(619,584,607,-1.118,0);ctx.lineTo(1226,620);ctx.closePath();ctx.clip();const l=ARK.sky[0],x=l.x+l.w,y=l.y+l.h;ctx.translate(x,y+ARK.oh*.6);ctx.rotate(ARK.ro);ctx.translate(-x,-y);ctx.drawImage(arkUp(l.path,l.atlas,l.sx,l.sy,l.w,l.h),l.x,l.y,l.w*2,l.h*2);ctx.restore();ctx.save();ctx.beginPath();ctx.rect(548,20,678,604);ctx.clip();arkRain();ctx.restore();ctx.globalAlpha=1;
+  /* the rain's only behind glass */ctx.fillStyle='#020306';ctx.beginPath();ctx.rect(300,-400,1174,1024);ctx.moveTo(548,624);ctx.lineTo(548,584);ctx.arc(1155,584,607,Math.PI,Math.PI+1.118);ctx.lineTo(887,40);ctx.arc(619,584,607,-1.118,0);ctx.lineTo(1226,624);ctx.closePath();ctx.fill('evenodd');
+  ctx.drawImage(ARK.alone,0,0);arkShine(ARK.wetL);const n=Math.floor((reduce?0:time)*8);if(ARK.bloomT!==n){ARK.bloomT=n;const c=ARK.bloom||(ARK.bloom=mk(ARKW/2,500)),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,c.width,c.height);g.setTransform(.5,0,0,.5,0,0);g.globalCompositeOperation='lighter';arkBloom(g,n/8)}
+  ctx.globalCompositeOperation='lighter';ctx.drawImage(ARK.bloom,0,0,ARKW,1000);ctx.globalCompositeOperation='source-over';arkMark()}
 function arkDraw(dt){arkSwell();const t=ARK.t,[vw,vh,pad,mx,my]=arkFit(),in_=(v,a,b)=>a>b?(a+b)/2:clamp(v,a,b),tx=in_(t.x-vw/2+t.face*Math.min(18,vw*.05),mx,W-mx-vw),ty=in_(t.y-vh*.66,my,H+pad-my-vh),k=ARK.snap?1:1-Math.exp(-dt*4),c=ARK.cam||(ARK.cam={x:tx,y:ty});c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;ARK.snap=false;cam.x=c.x;cam.y=c.y;
   if(ARK.see>0){const e=ARK.see*ARK.see*(3-2*ARK.see),[s,x,y]=arkSee(),z=1/(1/scale+(1/s-1/scale)*e);cam.x+=(x-cam.x)*e;cam.y+=(y-cam.y)*e;scale=z}
   const z=DPR*scale,q=z*ARK.k,cs=Math.cos(ARK.rl),sn=Math.sin(ARK.rl),CX=cv.width/2,CY=cv.height/2,lean=(v,dx=0,dy=0)=>{const ex=-cam.x*z-CX+dx,ey=(ARK.rv-cam.y)*z-CY+dy;ctx.setTransform(v*cs,v*sn,-v*sn,v*cs,CX+ex*cs-ey*sn,CY+ex*sn+ey*cs)},pic=()=>{lean(q);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'},room=()=>lean(z);
   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowColor='transparent';ctx.fillStyle='#030407';ctx.fillRect(0,0,cv.width,cv.height);
-  pic();for(const l of ARK.sky)if(l.z<1){const x=l.x+l.w/2,y=l.y+l.h/2,sea=l.x>1400;ctx.save();ctx.translate(x,y+ARK.oh*(sea?1:.6));ctx.rotate(ARK.ro);ctx.translate(-x,-y);arkLay(ctx,l);if(sea)arkSea();ctx.restore()}arkRain();arkSpray();ctx.globalAlpha=1;for(const l of ARK.sky)if(l.z>=1)arkLay(ctx,l);
-  ctx.drawImage(ARK.room,0,0);arkShine();arkMark();arkPort();arkKettle();arkBodies();arkHang();arkSwing();arkDoors();
+  if(ARK.see>0){arkAlone(pic);arkBreak();arkPlace();return}
+  pic();for(const l of ARK.sky){const x=l.x+l.w,y=l.y+l.h,sea=l.path==='00-vistas/flood';ctx.save();if(l.path!=='00-vistas/porthole'){ctx.translate(x,y+ARK.oh*(sea?1:.6));ctx.rotate(ARK.ro);ctx.translate(-x,-y)}ctx.globalAlpha=1;ctx.drawImage(arkUp(l.path,l.atlas,l.sx,l.sy,l.w,l.h),l.x,l.y,l.w*2,l.h*2);if(sea)arkSea();ctx.restore()}arkRain();arkSpray();ctx.globalAlpha=1;
+  ctx.drawImage(ARK.room,0,0);arkShine(ARK.wetR);arkMark();arkPort();arkKettle();arkBodies();arkHang();arkSwing();arkDoors();
   // a little light behind anyone, so a dark trooper stands off a dark room, and a shadow under their feet
   room();FRAME_L=ARK.L;FRAME_DT=dt;const one=o=>{const g=ctx.createRadialGradient(o.x,o.y-13,0,o.x,o.y-13,30);g.addColorStop(0,'rgba(196,214,250,.2)');g.addColorStop(1,'rgba(196,214,250,0)');ctx.fillStyle=g;ctx.fillRect(o.x-30,o.y-43,60,60);if(!o.air){ctx.fillStyle='rgba(2,3,8,.6)';ctx.fillRect(o.x-7,o.y,14,1.5)}arkAs(()=>drawTrooper(o))};
   for(const o of ARK.crew)one(o);
@@ -16726,9 +16738,10 @@ function arkDraw(dt){arkSwell();const t=ARK.t,[vw,vh,pad,mx,my]=arkFit(),in_=(v,
   if(ARK.lines){room();ctx.fillStyle='rgba(96,232,255,.9)';for(let x=0;x<W;x++)for(let y=1;y<H;y++)if(solid[y*W+x]&&!solid[(y-1)*W+x])ctx.fillRect(x,y,1,1)}
   arkBreak();arkPlace()}
 /* the rain is outside: it goes down behind the room, so the lead and the hull cut it out for themselves */
-function arkRain(){const t=reduce?0:time;for(let b=0;b<4;b++){ctx.beginPath();for(let i=b;i<480;i+=4){const sea=i<140,w=sea?250:780,z=(b+v2h(i,22))/4,h=sea?340:760,y=(v2h(i,7)*h+(240+340*z)*t)%h+(sea?480:-30),x=(sea?1560:500)+((v2h(i,97)*w-y*.42)%w+w)%w,n=6+z*15;ctx.moveTo(x,y);ctx.lineTo(x-n*.42,y+n)}ctx.strokeStyle=`rgba(221,232,254,${.12+.09*b})`;ctx.lineWidth=b>2?1.9:1.3;ctx.stroke()}}
+const arkDrop=(x,y,n)=>{/* a slanting run of its pixels */for(let r=0;r<n;r+=2)ctx.rect(Math.round((x-r*.84)/2)*2,Math.round(y/2)*2+r*2,2,4)};
+function arkRain(){const t=reduce?0:time;for(let b=0;b<4;b++){ctx.beginPath();for(let i=b;i<480;i+=4){const sea=i<140,w=sea?250:780,z=(b+v2h(i,22))/4,h=sea?340:760,y=(v2h(i,7)*h+(240+340*z)*t)%h+(sea?480:-30),x=(sea?1560:500)+((v2h(i,97)*w-y*.42)%w+w)%w;arkDrop(x,y,3+z*7|0)}ctx.fillStyle=`rgba(221,232,254,${.13+.1*b})`;ctx.fill()}}
 // and down the porthole, which is painted shut
-function arkPort(){const t=reduce?0:time;ctx.save();ctx.beginPath();ctx.arc(1552.5,264.5,28,0,6.2832);ctx.clip();ctx.beginPath();for(let i=0;i<26;i++){const z=v2h(i,5,3),y=(v2h(i,6,3)*80+(200+160*z)*t)%80+226,x=1524+((v2h(i,7,3)*64-y*.42)%64+64)%64,n=7+z*9;ctx.moveTo(x,y);ctx.lineTo(x-n*.42,y+n)}ctx.strokeStyle='rgba(221,232,254,.34)';ctx.lineWidth=1.4;ctx.stroke();ctx.restore()}
+function arkPort(){const t=reduce?0:time;ctx.save();ctx.beginPath();ctx.arc(1553,265,28,0,6.2832);ctx.clip();ctx.beginPath();for(let i=0;i<22;i++){const z=v2h(i,5,3),y=(v2h(i,6,3)*80+(200+160*z)*t)%80+222,x=1524+((v2h(i,7,3)*64-y*.42)%64+64)%64;arkDrop(x,y,3+z*4|0)}ctx.fillStyle='rgba(221,232,254,.36)';ctx.fill();ctx.restore()}
 /* the sea past the hatch. (Jarred: "needs to change a bit more. It's currently just moving laterally") Ridges of water that come AT the ship: each one starts out in the mist, grows as it gets here,
    heaps up, whitens along the top, has the wind take the top off it, and goes down under the rail. Every ridge has a shape of its own and keeps changing it. Laid from the far one to the near one. In its
    own pixels, two of the picture's to one, ten times a second, in the painting's colours */
@@ -16748,38 +16761,43 @@ function arkSea(){const w=108,h=80,t=reduce?4:time,n=Math.floor(t*10);if(ARK.sea
 // now and then one hits the hull, and comes up over the rail
 function arkSpray(){if(reduce)return;const T=time+4,n=Math.floor(T/7.6),u=T-n*7.6;if(u>1.9||v2h(n,5,40)<.25)return;const cx=1630+v2h(n,1,40)*100;ctx.save();ctx.beginPath();ctx.rect(1590,500,184,288);ctx.clip();for(let i=0;i<46;i++){const a=v2h(i,n,41),b=v2h(i,n,42),t=u-b*.22;if(t<0)continue;const x=cx+(a-.5)*(30+150*t)-14*t,y=792-(150+150*v2h(i,n,43))*t+205*t*t;if(y>790)continue;ctx.fillStyle=`rgba(224,234,250,${Math.max(0,(.85-t*.5)*(.4+.6*b))})`;const s=b>.7?3:2;ctx.fillRect(Math.round(x/2)*2,Math.round(y/2)*2,s,s)}ctx.restore()}
 /* the candles. Each flame's a few pixels leaning on a draught that goes round the room, and now and then one nearly goes out */
-function arkFlames(){const n=Math.floor((reduce?0:time)*9);ARK.fire.forEach(([x,y,h],i)=>{const a=v2h(n,i,1),low=v2h(n>>4,i,6)>.94,H2=Math.max(3,Math.round(h*(low?.55:.82+.5*a))),lean=Math.round((v2h(n>>1,i>>2,3)-.5)*2.4);ctx.globalAlpha=1;
-    for(let j=0;j<H2;j++){const u=j/H2,w=u<.2?2:u<.62?(h>5?4:3):u<.86?2:1,X=x-w/2+lean*u*u*1.2;ctx.fillStyle=u<.16?'#c8501a':u>.8?'#ffb02e':'#ffd25a';ctx.fillRect(X,y-j-1,w,1);if(u>.14&&u<.6&&w>2){ctx.fillStyle='#fffbe0';ctx.fillRect(X+1,y-j-1,w-2,1)}}});ctx.globalAlpha=1}
+function arkFlames(){const t=reduce?0:time;ARK.fire.forEach(([x,y,h],i)=>{const T=(Math.floor(t*9)+v2h(i,3,6)*9),u=Math.sin(T*1.3+i)+Math.sin(T*2.1+i*.6)*.6,X=Math.round(x/2)*2-2,Y=y,big=h>6,H=(big?5:4)+(u>.4?1:0)-(v2h(Math.floor(t*9)>>4,i,6)>.95?2:0),l=u>.9?2:u<-.9?-2:0,F=(c,a,b,w,q)=>{ctx.fillStyle=c;ctx.fillRect(X+a*2,Y-b*2,w*2,q*2)};ctx.globalAlpha=1;F('#ff8a1e',0,2,2,2);F('#ffd27a',0,H-1,2,H-2);if(big)F('#ff8a1e',-1,3,1,2),F('#ffd27a',2,2,1,1);F('#fff6dc',u>0?1:0,big?3:2,1,2);ctx.fillStyle='#ff8a1e';ctx.fillRect(X+(u>0?2:0)+l,Y-H*2,2,2)})}
 /* ---- in the vats ---- (Jarred: "dark, obscured humanoid shapes very gently bobbing, not the sprites") a shape hanging in the murk on its line. Drawn small and stretched, so there's never an edge to it */
 const ARK_BOD=[];function arkBod(i){if(ARK_BOD[i])return ARK_BOD[i];const w=32,h=52,c=mk(w,h),g=c.getContext('2d'),f=i%2?-1:1,L=(...p)=>{for(const[x0,y0,r0,x1,y1,r1]of p)for(let u=0;u<=1;u+=.04){g.beginPath();g.arc(16+f*(x0+(x1-x0)*u),y0+(y1-y0)*u,r0+(r1-r0)*u,0,6.2832);g.fill()}};g.fillStyle='#070a11';const q=[0,1.2,-1,.6][i];
   L([1,6.4,3.1,2.4,8,2.7],[.8,10,1.7,0,13,2.2],[-4.3,14.5,2.5,4.3,14.5,2.5],[0,15,4.9,-.3,22,4],[-.3,22,4,0,27,4.1]);// head bowed, neck, shoulders, chest, hips
   L([-5.6,15,2.2,-7.4,22,1.8],[-7.4,22,1.8,-6.2+q,29,1.4],[-6.2+q,29,1.5,-5.8+q,31.5,1.1],[5.6,15,2.2,7.6,21.5,1.8],[7.6,21.5,1.8,8+q*.6,28.5,1.4],[8+q*.6,28.5,1.5,8.2+q*.6,31,1.1]);// arms, floating off the sides
   L([-2.2,27,2.9,-3.2+q*.4,35.5,2.2],[-3.2+q*.4,35.5,2.2,-2.4,43.5,1.6],[-2.4,43.5,1.5,-1.6,47,1.1],[2.2,27,2.9,3.8,34.5,2.2],[3.8,34.5,2.2,2.6-q*.5,42,1.6],[2.6-q*.5,42,1.5,3.2-q*.5,45.5,1.1]);// legs, toes down
   return ARK_BOD[i]=c}
-function arkBodies(){const t=reduce?0:time;for(const i of ARK.body){const x=72+86*i,c=arkBod(i),[R,G,B]=TEAM[i].rgb,y=691+4*Math.sin(t*.62+i*1.9)+1.5*Math.sin(t*.27+i);ctx.save();ctx.beginPath();ctx.rect(x-27,637,54,99);ctx.clip();
+const ARK_VT=[];function arkBodies(){const t=reduce?0:time;for(const i of ARK.body){const S=ctx,v=ARK_VT[i]||(ARK_VT[i]=mk(28,50)),n=Math.floor(t*10);if(v._n!==n){v._n=n;const g=v.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.fillStyle='rgba(0,0,0,0)';g.fillRect(0,0,28,50);g.globalCompositeOperation='source-over';g.setTransform(.5,0,0,.5,-(44+86*i)/2,-318);arkBody(g,i,n/10)}ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.drawImage(v,44+86*i,636,56,100);ctx.imageSmoothingEnabled=true}
+  arkMotes();ctx.globalAlpha=1;ctx.drawImage(ARK.glass,0,590)}
+function arkBody(ctx,i,t){{const x=72+86*i,c=arkBod(i),[R,G,B]=TEAM[i].rgb,y=691+4*Math.sin(t*.62+i*1.9)+1.5*Math.sin(t*.27+i);ctx.save();ctx.beginPath();ctx.rect(x-27,637,54,99);ctx.clip();
     ctx.translate(x+1.6*Math.sin(t*.33+i*1.3),y);ctx.rotate([-.07,.05,-.04,.08][i]+.035*Math.sin(t*.41+i*2.3));ctx.imageSmoothingEnabled=true;ctx.globalAlpha=.4;ctx.drawImage(c,-29,-47,58,94);ctx.globalAlpha=.95;ctx.drawImage(c,-25,-42,50,83);ctx.restore();
     // and the murk it's in, which thickens towards the bottom
     const m=ctx.createLinearGradient(0,650,0,736),C=[R,G,B].map(v=>v*.3+62|0);m.addColorStop(0,`rgba(${C},0)`);m.addColorStop(1,`rgba(${C},.5)`);ctx.globalAlpha=1;ctx.fillStyle=m;ctx.fillRect(x-27,637,54,99)}
-  arkMotes();ctx.globalAlpha=1;ctx.drawImage(ARK.glass,0,590)}
+}
 // what's rising through the vats that are on
-function arkMotes(){const t=reduce?3:time;for(const i of ARK.wet)for(let j=0;j<13;j++){const a=i*20+j,z=v2h(a,4),y=730-(v2h(a,2)*84+t*(7+z*21))%84;ctx.fillStyle=`rgba(240,247,255,${.15+.45*z})`;ctx.fillRect(Math.round(72+86*i+(v2h(a,29)-.5)*44+Math.sin(t*1.7+a)*2),Math.round(y),z>.7?2:1,2)}}
+function arkMotes(){const t=reduce?3:time;for(const i of ARK.wet)for(let j=0;j<13;j++){const a=i*20+j,z=v2h(a,4),y=730-(v2h(a,2)*84+t*(7+z*21))%84;ctx.fillStyle=`rgba(240,247,255,${.15+.45*z})`;ctx.fillRect(Math.round((72+86*i+(v2h(a,29)-.5)*44+Math.sin(t*1.7+a)*2)/2)*2,Math.round(y/2)*2,2,z>.7?4:2)}}
 /* ---- over the Glazier ---- (Jarred: "sketched ones hanging above him ... Not sketches, either ... The empty frames") the leading of whoever he's working on, with a few bits of their glass in */
 function arkHang(){const t=reduce?0:time,L=ARK.hung;for(const back of[true,false])L.forEach((o,i)=>{if(o.back!==back)return;const[a,sx,sy,w,h]=ARK.D.frames[o.id],on=ARK.over===o.id;ctx.save();ctx.globalAlpha=back?.55:1;ctx.translate(o.x,164);ctx.rotate(ARK.rs*(.8+.1*(i%3))+.006*Math.sin(t*.7+i*1.4));ctx.fillStyle='#4b566d';for(let y=0;y<o.y-164;y+=5)ctx.fillRect(-1,y,2,3);
-    ctx.translate(0,o.y-168);ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(120,140,180,.07)';ctx.fillRect(-30,24,60,158);ctx.drawImage(ARK.im[a],sx,sy,w,h,-33,4,66,180);if(on){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55;ctx.drawImage(ARK.im[a],sx,sy,w,h,-33,4,66,180)}ctx.restore()})}
+    ctx.translate(0,o.y-168);ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(120,140,180,.07)';ctx.fillRect(-30,24,60,158);ctx.imageSmoothingEnabled=true;const fr=arkUp('f/'+o.id,a,sx,sy,w,h);ctx.drawImage(fr,-33,4,66,180);if(on){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55;ctx.drawImage(fr,-33,4,66,180)}ctx.restore()})}
 // lamps, lanterns and the cherub, each on its own chain
-function arkSwing(){ARK.hang.forEach((q,i)=>{ctx.save();ctx.translate(q.px,q.py);ctx.rotate(ARK.rs*q.amp*(1+.12*Math.sin(time*.9+i*2)));ctx.drawImage(ARK.im[q.atlas],q.sx,q.sy,q.w,q.h,q.x-q.px,q.y-q.py,q.w,q.h);ctx.restore()})}
+function arkSwing(){ARK.hang.forEach((q,i)=>{ctx.save();ctx.translate(q.px,q.py);ctx.rotate(ARK.rs*q.amp*(1+.12*Math.sin(time*.9+i*2)));ctx.drawImage(arkUp('s/'+q.id,q.atlas,q.sx,q.sy,q.w,q.h),q.x-q.px,q.y-q.py,q.w*2,q.h*2);ctx.restore()})}
 // the Gunsmith's kettle
-function arkKettle(){if(!ARK.has.has('smith'))return;const t=reduce?2:time;for(let i=0;i<8;i++){const u=((t*.34+i/8)%1+1)%1,r=2.5+u*7,x=491+Math.sin(u*4+i*1.7+t*.5)*3*u+u*7,y=376-u*50;ctx.fillStyle=`rgba(196,204,220,${.34*Math.sin(Math.min(1,u*1.15)*Math.PI)})`;ctx.fillRect(Math.round(x-r/2),Math.round(y-r/2),Math.round(r),Math.round(r));ctx.fillRect(Math.round(x-r/2+1),Math.round(y-r/2-1),Math.max(1,Math.round(r-2)),Math.round(r+2))}}
+function arkKettle(){if(!ARK.has.has('smith'))return;const t=reduce?2:time;for(let i=0;i<8;i++){const u=((t*.34+i/8)%1+1)%1,r=2.5+u*7,x=496+Math.sin(u*4+i*1.7+t*.5)*3*u+u*7,y=372-u*50,G=v=>Math.round(v/2)*2;ctx.fillStyle=`rgba(196,204,220,${.34*Math.sin(Math.min(1,u*1.15)*Math.PI)})`;ctx.fillRect(G(x-r/2),G(y-r/2),G(r)||2,G(r)||2);if(r>5)ctx.fillRect(G(x-r/2)+2,G(y-r/2)-2,G(r)-4||2,G(r)+4)}}
 /* ---- their light, lying down ---- (Jarred, of the window at the end of a climb: "I actually also preferred your glow on the ground in that one") the same strips, laid down the wall under the window
    and out over the wet: one to each person, ragged, a couple of pixels deep, coming and going with the cloud like their glass. arkWet keeps the stone as painted; arkShine lights it */
-const ARK_WET={x:580,y:712,w:307,h:38};
-function arkWet(g,L){const{x,y,w,h}=ARK_WET,c=mk(w,h),q=c.getContext('2d',{willReadFrequently:true}),m=mk(w,h),e=m.getContext('2d',{willReadFrequently:true});ARK.wetB=null;ARK.wetT=-1;if(!ARK.win.length)return;q.drawImage(ARK.room,x,y,w*2,h*2,0,0,w,h);e.setTransform(.5,0,0,.5,-x/2,-y/2);for(const l of L)if(arkIs(l,'08-walkways/'))arkLay(e,l);
-  try{const B=q.getImageData(0,0,w,h).data,A=e.getImageData(0,0,w,h).data,S=new Float32Array(w*h*3),n=ARK.win.length;
+const ARK_WET={x:580,y:712,w:307,h:38},ARK_POOL={x:460,y:714,w:427,h:72};
+// the floor up close: flags running away from you into nothing
+function arkPool(){const{w,h}=ARK_POOL;if(!ARK.pool){const R=raNew(w,h);R.floor(0,0,w,h,.5,w/2,{});raLight(R,[{x:w/2,y:-26,z:30,r:150,c:[.72,.82,1.05],i:.75}]);ARK.pool=raShow(R,mk(w,h),[1])}return ARK.pool}
+function arkWet(Z,src,room){const{x,y,w,h}=Z,c=mk(w,h),q=c.getContext('2d',{willReadFrequently:true});if(room){if(!ARK.win.length)return null;q.drawImage(src,x,y,w*2,h*2,0,0,w,h)}else q.drawImage(src,0,0);
+  try{const B=q.getImageData(0,0,w,h).data,A=new Uint8Array(w*h),S=new Float32Array(w*h*3);
+    if(room){/* not on the stairs, which are nearer */for(let r=0;r<h;r++)for(let v=0;v<w;v++){const X=Math.min(x+v*2,ARKW-1-x-v*2),Y=y+r*2;if(Y<476+(X-388)*.8896+44&&X<704||X>692&&X<784&&Y>748&&Y<766)A[r*w+v]=1}}
+    else for(let r=0;r<h;r++)for(let v=0;v<w;v++){/* it gives out at the sides and towards you */const u=Math.abs(v-w/2)/(w/2),k=Math.max(0,1-Math.pow(u,3))*Math.max(0,1-Math.pow(r/h,2.2)),j=(r*w+v)*4;for(let o=0;o<3;o++)B[j+o]*=k}
     /* two people one over the other get half the width each, side by side: on top of each other they only made white */
-    ARK.win.forEach((p,i)=>{const C=PNC[PANES[p.id].c][3],two=ARK.win.some(o=>o!==p&&Math.abs(o.x-p.x)<20),mx=p.x+33+(two?p.y<400?-18:18:0),lean=(mx-887)*.1,wd=two?.62:1;for(let r=0;r<h;r++){const u=r/h,wet=r>28,j=(v2h(r,i+3)-.5)*(wet?9:3+u*4),W2=Math.round(wd*(wet?30:24+u*3)*(wet?.62+.62*v2h(r,i,3):.84+.28*v2h(r,i,3))),x0=Math.round((mx+lean*u-x)/2-W2/2+j/2),a=wet?.62:.3+.26*u;for(let v=Math.max(0,x0);v<Math.min(w,x0+W2);v++){const k=(r*w+v)*3;for(let o=0;o<3;o++)S[k+o]+=Math.max(0,C[o]*1.34-Math.min(...C)*.5-24)*a}}});
-    ARK.wetB={B:B.slice(),A,S,c,q,I:q.createImageData(w,h)}}catch(_){}}
-function arkShine(){const R=ARK.wetB;if(!R)return;const{x,y,w,h}=ARK_WET,n=Math.floor((reduce?0:time)*8);if(ARK.wetT!==n){ARK.wetT=n;const{B,A,S}=R,D=R.I.data,f=new Float32Array(w),t=n/8;for(let v=0;v<w;v++)f[v]=Math.max(.3,1+(winSky((x+v*2-550)/75,3.6,t)*1.12-1.1)*1.5);
-    for(let r=0;r<h;r++)for(let v=0;v<w;v++){const i=r*w+v,j=i*4,k=i*3;if(A[j+3]>96){D[j+3]=0;continue}const sh=.42+(B[j]+B[j+1]+B[j+2])/3/74,th=(RABAY[(r&3)*4+(v&3)]+.5)/16,e=f[v]*Math.min(1.5,sh);let any=0;for(let o=0;o<3;o++){const l=S[k+o]*e;any+=l;D[j+o]=Math.min(255,Math.floor(Math.min(1,(B[j+o]+l)/255)*17+th*.9)*15)}D[j+3]=any>5?255:0}R.q.putImageData(R.I,0,0)}
+    ARK.win.forEach((p,i)=>{const C=PNC[PANES[p.id].c][3],two=ARK.win.some(o=>o!==p&&Math.abs(o.x-p.x)<20),mx=p.x+33+(two?p.y<400?-18:18:0),lean=(mx-887)*(room?.1:.42),wd=two?.62:1;for(let r=0;r<h;r++){const u=r/h,wet=!room||r>28,j=(v2h(r,i+3)-.5)*(wet?room?9:3+u*13:3+u*4),W2=Math.round(wd*(wet?30+(room?0:u*18):24+u*3)*(wet?.62+.62*v2h(r,i,3):.84+.28*v2h(r,i,3))),x0=Math.round((mx+lean*u-x)/2-W2/2+j/2),a=room?wet?.62:.3+.26*u:.58*(1-Math.pow(u,1.5));for(let v=Math.max(0,x0);v<Math.min(w,x0+W2);v++){const k=(r*w+v)*3;for(let o=0;o<3;o++)S[k+o]+=Math.max(0,C[o]*1.34-Math.min(...C)*.5-24)*a}}});
+    return{Z,B:B.slice(),A,S,c,q,I:q.createImageData(w,h),T:-1,all:!room}}catch(_){return null}}
+function arkShine(R){if(!R)return;const{x,y,w,h}=R.Z,n=Math.floor((reduce?0:time)*8);if(R.T!==n){R.T=n;const{B,A,S}=R,D=R.I.data,f=new Float32Array(w),t=n/8;for(let v=0;v<w;v++)f[v]=Math.max(.3,1+(winSky((x+v*2-550)/75,3.6,t)*1.12-1.1)*1.5);
+    for(let r=0;r<h;r++)for(let v=0;v<w;v++){const i=r*w+v,j=i*4,k=i*3;if(A[i]){D[j+3]=0;continue}const sh=.5+(B[j]+B[j+1]+B[j+2])/3/110,th=(RABAY[(r&3)*4+(v&3)]+.5)/16,e=f[v]*Math.min(1.4,sh);let any=0;for(let o=0;o<3;o++){const l=S[k+o]*e;any+=l;D[j+o]=Math.min(255,Math.floor(Math.min(1,(B[j+o]*(R.all?1:.8)+l)/255)*17+th*.9)*15)}D[j+3]=(R.all?D[j]+D[j+1]+D[j+2]>0:any>5)?255:0}R.q.putImageData(R.I,0,0)}
   ctx.imageSmoothingEnabled=false;ctx.drawImage(R.c,x,y,w*2,h*2);ctx.imageSmoothingEnabled=true}
 /* whichever light you're pointing at, or have picked: a line of cream round the arch and their colour round that, as on the page at the end of a climb */
 let ARK_RING=null;function arkRing(){if(ARK_RING)return ARK_RING;const l=ARK.D.layers.find(q=>arkIs(q,'02-window/lit/')),w=l.w+24,h=l.h+24,cut=mk(w,h),g=cut.getContext('2d');g.drawImage(ARK.im[l.atlas],l.sx,l.sy,l.w,l.h,12,12,l.w,l.h);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,w,h);
@@ -16787,11 +16805,8 @@ let ARK_RING=null;function arkRing(){if(ARK_RING)return ARK_RING;const l=ARK.D.l
 function arkMark(){for(const id of new Set([ARK.look?ARK.pane:'',ARK.pn])){const p=id&&ARK.D.panes.find(q=>q.id===id);if(!p)continue;const R=arkRing(),lit=ARK.has.has(id+'.lit'),on=ARK.look&&ARK.pane===id,ink=(c,col,a)=>{const g=R.t.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,R.t.width,R.t.height);ctx.globalAlpha=a;ctx.drawImage(R.t,p.x-12,p.y-12)};
     if(lit)for(const c of R.halo)ink(c,V2.C[PANES[id].c],.2);ink(R.line,on?'#f4e3b4':'#c9d3e6',on?1:.9);
     if(ARK.pn===id){const l=lit&&ARK.D.layers.find(q=>q.path===`02-window/lit/${id}.png`);if(l){ctx.globalCompositeOperation='lighter';arkLay(ctx,l,.24);ctx.globalCompositeOperation='source-over'}else ink(R.cut,'#c9d6f0',.14)}ctx.globalAlpha=1}}
-/* ---- two doors ---- (Jarred: "Should gunsmith and glazier actually be through doors?") the ones from between floors (raDoor), cut out of their own wall, and a third bigger (Jarred). Ajar when you're by them */
-const ARK_DOOR={},ARK_DK=4/3;function arkDoors(){const n=Math.floor((reduce?0:time)*9);for(const s of ARKS){if(!s.door||!arkHere(s))continue;const o=arkAjar(s)?1:0,key=s.door+o,d=ARK_DOOR[key]||(ARK_DOOR[key]={R:raDoor(s.door,o),c:mk(112,156),n:-1});
-    if(d.n!==n){d.n=n;const f=s.door==='arms'?.7+.45*v2h(n,7):.92+.12*v2h(n>>1,8);raShow(d.R,d.c,d.R.L.map((_,i)=>i<2?f:i<4?.85+.3*v2h(n,i,4):1));const g=d.c.getContext('2d');g.globalCompositeOperation='destination-in';g.beginPath();[[56,7],[72,16],[86,31],[95,49],[98,66],[98,141],[15,141],[15,66],[18,49],[26,31],[40,16]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.fill();g.globalCompositeOperation='source-over';
-      /* four times up with hard edges, and then down to size: a third bigger without fat pixels and thin ones */const b=d.b||(d.b=mk(448,624)),e=b.getContext('2d');e.imageSmoothingEnabled=false;e.globalCompositeOperation='copy';e.drawImage(d.c,0,0,448,624)}
-    ctx.drawImage(d.b,s.x-56*ARK_DK,ARKF.shelf+1-141*ARK_DK,112*ARK_DK,156*ARK_DK)}}
+/* ---- two doors ---- (Jarred: "Should gunsmith and glazier actually be through doors?") drawn with the room. Ajar when you're by them, with what's behind them coming and going */
+function arkDoors(){const n=Math.floor((reduce?0:time)*9);for(const s of ARKS){if(!s.door||!arkHere(s))continue;const o=arkAjar(s)?1:0,a=ARK.D.doors[s.door+o],c=arkUp('d/'+s.door+o,...a),f=s.door==='arms'?.1+.3*v2h(n,7):.05+.12*v2h(n>>1,8);ctx.globalAlpha=1;ctx.drawImage(c,s.x-58,ARKF.shelf+2-172,116,180);if(o&&!reduce){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=f*.5;ctx.drawImage(c,s.x-58,ARKF.shelf+2-172,116,180);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}}
 
 /* ---- the window, up close ---- (Jarred: "It's right there on the ark") it isn't a screen: the room comes nearer, each light is something you can press, and a card says who */
 function arkLook(on,id){if(ARK.look===!!on)return;ARK.look=!!on;document.body.classList.toggle('arklook',ARK.look);const c=$('#arkC');if(!c)return;c.hidden=!on;c.dataset.id='';if(on){ARK.goal=null;arkPane(id&&PANES[id]?id:ARK.pane||GLZ_ART.find(q=>ARK.has.has(q+'.lit'))||GLZ_ART[0])}}
@@ -16810,7 +16825,7 @@ function gunOpen(){if(arkTest())arkWall();else relShow('guns')}
 function arkSmith(){const o=relRec(),st={t0:performance.now()/1000,wall:['rail','mortar','frag'].map(id=>({id})),cage:{}},up=gunWall().flatMap(q=>q[1]).filter(id=>gunUp(o,id)&&!GT_WRATH.includes(id)&&!['chain','fist'].includes(id)).reverse().slice(0,3);if(up.length===3)st.wall=up.map(id=>({id}));
   const sc=roomScene('arms',st);sc.el.classList.add('arkpic');arkWall(sc.el);sc.go();sc.talk(arkSay('smith',SMITH.any))}
 function arkGlazier(){const R=['home','waits','hand','city','nap','sparrow','ruby'],k=arkSay('room',R),pic=glzEl('div','gpic own arkpic'),L=GLZ_ART.filter(id=>ARK.has.has(id+'.drawn')&&!ARK.has.has(id+'.lit')),say=glzEl('p','gsay',arkSay('g'+k,GLZ_ROOM[k].say));pic.dataset.room=k;pic.style.setProperty('--gi',`url(${glzRoomSrc(k)})`);pic.style.setProperty('--gm',raMask());pic.append(glzPic(k,L[0]?V2.C[PANES[L[0]].c]:'',()=>pic.classList.remove('own')),say);pic.classList.toggle('l',!!GLZ_ROOM[k].l);
-  const b=arkRoom('glzM','The Glazier',pic);b.append(glzEl('h3','arkh',L.length?'On his hooks':'Nothing on his hooks'));const g=glzEl('div','arkf');for(const id of L){const Q=PANES[id],e=glzEl('div','arkfr'),c=mk(66,180),[a,sx,sy,w,h]=ARK.D.frames[id],d=glzEl('div');c.getContext('2d').drawImage(ARK.im[a],sx,sy,w,h,0,0,w,h);e.style.setProperty('--pc',V2.C[Q.c]);d.append(glzEl('b','',Q.n),glzEl('u','',FEATS[Q.feat].n),glzEl('p','',Q.lit+'.'));e.append(c,d);g.append(e)}
+  const b=arkRoom('glzM','The Glazier',pic);b.append(glzEl('h3','arkh',L.length?'On his hooks':'Nothing on his hooks'));const g=glzEl('div','arkf');for(const id of L){const Q=PANES[id],e=glzEl('div','arkfr'),c=mk(66,180),[a,sx,sy,w,h]=ARK.D.frames[id],d=glzEl('div');c.getContext('2d').drawImage(arkUp('f/'+id,a,sx,sy,w,h),0,0,66,180);e.style.setProperty('--pc',V2.C[Q.c]);d.append(glzEl('b','',Q.n),glzEl('u','',FEATS[Q.feat].n),glzEl('p','',Q.lit+'.'));e.append(c,d);g.append(e)}
   b.append(g,glzEl('p','arkn',L.length?'He finishes them on the climb, for glass.':'He makes a frame when you\u2019ve done what somebody\u2019s remembered for.'))}
 
 /* ---- names, and the test bar ---- */
@@ -16827,7 +16842,7 @@ function arkDom(){if($('#ark'))return;const E=(t,c,x)=>{const e=document.createE
   {const b=B('',did(()=>{const L=GLZ_ART.filter(q=>!ARK.has.has(q+'.lit')),id=L.slice().reverse().find(q=>!ARK.has.has(q+'.drawn'));if(!id||L.filter(q=>ARK.has.has(q+'.drawn')).length>6)for(const q of L)ARK.has.delete(q+'.drawn');else ARK.has.add(id+'.drawn').add('glazier')}));b.dataset.c='hung';r2.append(b)}
   {const b=B('',did(()=>{const i=[0,1,2,3].find(q=>!arkGrown(q));if(i===undefined)arkBe(0);for(let q=0;q<4;q++)if(i===undefined)for(const w of['.active','.occupied'])ARK.has.delete('vat.'+q+w);if(i!==undefined)for(const w of['.active','.occupied'])ARK.has.add('vat.'+i+w)}));b.dataset.c='vat';r2.append(b)}
   for(const[n,k]of[['Gunsmith','smith'],['Glazier','glazier'],['Reliquary','reliquary'],['Stores','stores'],['Squad','squad']]){const b=B(n,did(()=>flip(k)));b.dataset.k=k;r2.append(b)}
-  for(const[k,n]of[['names','All names'],['lines','Floor lines']]){const b=B(n,()=>{ARK[k]=!ARK[k];arkPlates()});b.dataset.t=k;r3.append(b)}{const b=B('',()=>{ARK.sway=(ARK.sway+1)%3;ARK.snap=true;arkPlates()});b.dataset.c='sway';r3.append(b)}r3.append(B('Back to title',arkQuit));P.append(r1,r2,r3);
+  for(const[k,n]of[['names','All names'],['lines','Floor lines']]){const b=B(n,()=>{ARK[k]=!ARK[k];arkPlates()});b.dataset.t=k;r3.append(b)}{const w=E('div','arkseg');w.append(E('i','','Roll'));['Off','Small','Bigger'].forEach((n,i)=>{const b=E('button','',n);b.type='button';b.dataset.r=i;const go=()=>{ARK.sway=i;ARK.snap=true;arkPlates()};b.addEventListener('pointerdown',go);b.addEventListener('click',go);w.append(b)});r3.append(w)}r3.append(B('Back to title',arkQuit));P.append(r1,r2,r3);
   const G=E('button','rbtn','Open');G.type='button';G.id='arkG';G.hidden=true;G.addEventListener('click',()=>{if(ARK.near)arkEnter(ARK.near)});A.append(I,T,G,C);document.body.insertBefore(A,$('#hud'));const Fd=E('div');Fd.id='arkF';document.body.append(Fd);
   // anywhere else you press, you walk to
   cv.addEventListener('pointerdown',e=>{if(!S.ark)return;e.stopImmediatePropagation();initAudio();if(ARK.look){arkLeave();return}const x=clamp((e.clientX/scale+cam.x)/ARK.k,16,ARKW-16),y=(e.clientY/scale+cam.y)/ARK.k,q=Math.min(x,ARKW-x),F=ARKF;/* above the stairs, or on a gallery, means up */ARK.goal={x,up:q<F.end?y<F.shelf+16:q<F.foot&&y<F.shelf+(q-F.end)*.89+28}},true);
@@ -16843,13 +16858,47 @@ function arkPlates(){const A=$('#ark');if(!A)return;const key=coarse?'':'Up or R
     b.hidden=!arkHere(s);b.classList.toggle('on',near||ARK.names&&(v===undefined||me));b.classList.toggle('near',near);b.setAttribute('aria-label',who?s.n+', '+who:s.n);
     b.querySelector('b').textContent=who&&(me||arkGrown(v))?who:s.n;b.querySelector('small').textContent=who?me?'Your vat':!arkGrown(v)?'Nobody in this one yet':near&&key?key+'swap places':'Clone Vats':near&&key?key+(s.door?'go in':s.id==='window'?'look closer':'open'):''}
   for(const b of A.querySelectorAll('.arkw')){const id=b.dataset.id,l=ARK.has.has(id+'.lit'),d=ARK.has.has(id+'.drawn'),o=arkBy(id),n=l||d?PANES[id].n:'Somebody\u2019s missing',x=l?o.by?'First carried by '+o.by:FEATS[PANES[id].feat].n:d?'On the Glazier\u2019s hooks':o.met?glzDeed(id):'';b.querySelector('span>b').textContent=n;b.querySelector('span>small').textContent=x;b.setAttribute('aria-label',x?n+'. '+x:n)}
-  const lit=GLZ_ART.filter(q=>ARK.has.has(q+'.lit')).length;A.querySelector('[data-c=win]').textContent=`Window ${lit} of ${GLZ_ART.length}`;A.querySelector('[data-c=sway]').textContent='Roll: '+['off','small','bigger'][ARK.sway];A.querySelector('[data-c=hung]').textContent=`On his hooks ${ARK.hung.length}`;A.querySelector('[data-c=vat]').textContent=`Factions ${[0,1,2,3].filter(arkGrown).length} of 4`;
-  const press=(q,f)=>{for(const b of A.querySelectorAll(q))b.setAttribute('aria-pressed',String(!!f(b.dataset)))};press('[data-k]',d=>ARK.has.has(d.k));press('[data-t]',d=>ARK[d.t]);press('[data-m]',d=>ARK.mode===d.m);
+  const lit=GLZ_ART.filter(q=>ARK.has.has(q+'.lit')).length;A.querySelector('[data-c=win]').textContent=`Window ${lit} of ${GLZ_ART.length}`;A.querySelector('[data-c=hung]').textContent=`On his hooks ${ARK.hung.length}`;A.querySelector('[data-c=vat]').textContent=`Factions ${[0,1,2,3].filter(arkGrown).length} of 4`;
+  const press=(q,f)=>{for(const b of A.querySelectorAll(q))b.setAttribute('aria-pressed',String(!!f(b.dataset)))};press('[data-k]',d=>ARK.has.has(d.k));press('[data-t]',d=>ARK[d.t]);press('[data-m]',d=>ARK.mode===d.m);press('[data-r]',d=>+d.r===ARK.sway);
   const n=ARK.near;$('#arkG').hidden=!coarse||!n||n.vat!==undefined&&(n.vat===ARK.team||!arkGrown(n.vat));$('#arkG').textContent=n&&n.vat!==undefined?'Swap':n&&n.id==='window'?'Look':'Open'}
 // the names ride with the room. Right up close, the panes are the real portraits instead of the room's small ones
 function arkPlace(){const I=$('#arkIn'),k=[scale.toFixed(4),W].join();if(ARK.lay!==k){ARK.lay=k;I.style.width=W*scale+'px';I.style.height=H*scale+'px'}I.style.transform=`translate(${(-cam.x*scale).toFixed(1)}px,${((ARK.rv-cam.y)*scale).toFixed(1)}px)`;
   const set=ARK.see===1?GLZ_ART.filter(q=>ARK.has.has(q+'.lit')).join():'';if(set!==ARK.seeK){ARK.seeK=set;for(const b of I.querySelectorAll('.arkw')){const p=b.querySelector('.port');if(p)p.remove();if(set&&ARK.has.has(b.dataset.id+'.lit'))b.prepend(glzPort(b.dataset.id,true))}}}
-function arkFront(){if(!arkTest())return;const b=document.createElement('button');b.type='button';b.id='goArk';b.innerHTML='The Ark<span>Test space</span>';b.addEventListener('click',()=>{initAudio();arkOpen()});$('#ftMenu').append(b);if(arkAsked())arkOpen()}
+function arkFront(){if(!arkTest())return;if(/(^#|&)ark\b/.test(location.hash)){arkOpen();return}if(arkAsked()){climbBtn();arkLoad().catch(()=>{ARK.wait=null});return}const b=document.createElement('button');b.type='button';b.id='goArk';b.innerHTML='The Ark<span>Test space</span>';b.addEventListener('click',()=>arkBoard(true));$('#ftMenu').append(b)}
+
+/* ---- on the title ---- (Jarred: "have an Ark somewhere somehow in the Main Title, so when you click Ascent/Continue it zooms down to it and fades to black so it feels like you've entered that area")
+   A cathedral of a ship, riding at anchor on the black water under the Spire. Its big window has whoever you've found in it. u: how big. In the title's own colours */
+function arkShip(u){const w=Math.round(150*u),h=Math.round(104*u),c=mk(w,h+4),g=c.getContext('2d'),P={o:'#050506',a:'#0c0c0e',b:'#16161a',c:'#212126',d:'#2e2e34',e:'#4e4e57',r:'#a3a3b0'}/* the title's stone, which is grey */,e=mk(w,h+4),q=e.getContext('2d'),R=(k,x,y,a=1,b=1)=>ftR(g,k,Math.round(x*u),Math.round(y*u),Math.max(1,Math.round(a*u)),Math.max(1,Math.round(b*u))),lit=(k,x,y,a=1,b=1)=>{R(k,x,y,a,b);ftR(q,k,Math.round(x*u),Math.round(y*u),Math.max(1,Math.round(a*u)),Math.max(1,Math.round(b*u)))},top=x=>/* the sheer of her: high at both ends */72-Math.pow(Math.abs(x-70)/70,2.6)*(x>70?17:12),lean=y=>Math.max(0,(y-58)/46);
+  // the hull: black iron plates, a pale edge where the moon gets it
+  for(let X=0;X<w;X++){const x=X/u,y0=top(x);for(let Y=Math.round(y0*u);Y<h;Y++){const y=Y/u,a=5+lean(y)*13,b=145-Math.pow(lean(y),1.4)*27;if(x<a||x>b)continue;const row=Math.floor((y-y0)/6),e_=x<a+1.6/u,seam=(y-y0)%6<1/u||(Math.floor(x)+row*9)%18<1;ftR(g,Y===Math.round(y0*u)?P.r||P.e:e_?P.e:seam?P.o:row<1?P.c:y>92?P.a:P.b,X,Y)}}
+  R(P.o,8,71,2,1);for(const x of[18,30,42,98,110,122])R(P.a,x,74,3,22),R(P.d,x,74,1,20);/* ribs */
+  for(const[x,y]of[[24,82],[36,83],[48,84],[92,84],[104,83],[116,82],[128,80]]){R(P.o,x-1,y-1,5,5);lit((x*7)%3?'#ffb21e':'#8a5a1e',x,y,3,3)}
+  // her house: a nave amidships, lower aisles, buttresses stepping down to the rail
+  const block=(x,y,a,b,k)=>{R(P.o,x-1,y-1,a+2,b+1);R(k||P.b,x,y,a,b);R(P.e,x,y,1,b);R(P.e,x,y,a,1);R(P.a,x+a-2,y+1,2,b-1)},spike=(x,y,a,b)=>{for(let i=0;i<b*u;i++){const v=i/(b*u),W2=Math.max(1,a*u*v);ftR(g,P.b,Math.round(x*u-W2/2),Math.round((y-b)*u)+i,W2,1);ftR(g,P.e,Math.round(x*u-W2/2),Math.round((y-b)*u)+i,1,1)}R(P.e,x-.5,y-b-3,1,4)};
+  block(22,56,98,18);block(34,46,74,28);for(let x=24;x<118;x+=9)if(x<46||x>94)lit(x%2?'#ffb21e':'#cfe0ff',x+2,61,2,6);
+  for(const[x,y]of[[22,56],[33,46],[108,46],[119,56]]){block(x-2,y-4,5,20,P.c);spike(x+.5,y-4,6,11)}
+  // the gable over the window, and two towers
+  for(let i=0;i<30*u;i++){const v=i/(30*u),W2=Math.round(46*u*v);ftR(g,P.o,Math.round(71*u-W2/2)-1,Math.round(17*u)+i,W2+2,1);ftR(g,P.b,Math.round(71*u-W2/2),Math.round(17*u)+i,W2,1);ftR(g,P.e,Math.round(71*u-W2/2),Math.round(17*u)+i,1,1);ftR(g,P.c,Math.round(71*u+W2/2)-1,Math.round(17*u)+i,1,1)}R(P.b,48,46,46,26);
+  block(40,26,8,46,P.b);block(94,26,8,46,P.b);spike(44,26,10,20);spike(98,26,10,20);lit('#ffb21e',43,34,2,5);lit('#ffb21e',97,34,2,5);R(P.e,70.5,6,1,12);R(P.e,68.5,9,5,1);
+  // the Great Window, in little
+  {const X=Math.round(53*u),Y=Math.round(26*u),W2=Math.round(36*u),H2=Math.round(45*u);ftLan(g,P.o,X-2,Y-2,W2+4,H2+3);ftLan(g,P.e,X-1,Y-1,W2+2,H2+1);ftLan(g,'#0a0d16',X,Y,W2,H2);const m=GLZ_ART.map(id=>glzBought(id)),n=m.filter(Boolean).length,rn=(a,b)=>v2h(a,b,17);
+    const pane=(k,x,y,a,b,i)=>{ftLan(g,k,x,y,a,b);if(!m[i])return;ftLan(q,k,x,y,a,b);if(a>2)ftR(g,ftMix(k,'#ffffff',.45),x+(a>>1),y+Math.max(1,a>>1),1,Math.max(1,b>>2))},cw=(W2-2)/8,cold=i=>['#323a4c','#2a3142','#3b4458'][i%3];/* nobody in it yet: the night through plain glass */
+    GLZ_ART.forEach((id,i)=>{const r=i<6?0:1,j=r?i-6:i,x=X+1+Math.round((r?j:j+1)*cw),a=Math.max(1,Math.round(cw)-1),b=Math.round(13*u);pane(m[i]?PNC[PANES[id].c][0]:cold(i),x,Y+Math.round((r?28:13)*u),a,b,i)});
+    for(const f of[g,q]){const cx=X+W2/2,cy=Y+Math.round(8*u),r=Math.max(1,3.6*u);for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)if(Math.hypot(a,b)<=r){const i=Math.floor(((Math.atan2(a,-b)/6.2832+1)%1)*14);if(f===q&&!m[i])continue;ftR(f,Math.hypot(a,b)<r*.34?'#fff6dc':m[i]?PNC[PANES[GLZ_ART[i]].c][0]:cold(i),cx+a,cy+b)}}}
+  // the hatch, a lantern at each end, chains
+  {const x=Math.round(128*u),y=Math.round(64*u);ftLan(g,P.o,x-1,y-1,Math.round(9*u)+2,Math.round(14*u)+1);ftLan(g,'#ffcf7a',x,y,Math.round(9*u),Math.round(13*u));ftLan(q,'#ffcf7a',x,y,Math.round(9*u),Math.round(13*u))}
+  R(P.c,8,50,1,14);R(P.c,8,50,5,1);lit('#ffb21e',11,52,3,4);R(P.c,140,44,1,16);R(P.c,140,44,4,1);lit('#ffb21e',142,46,3,4);for(let i=0;i<9;i++)R(P.c,10+i*1.3-(i*i)*.06,86+i*2,1,1);
+  const k=Math.max(2,Math.round(5*u)),sm=mk(Math.ceil(w/k),Math.ceil(h/k)),s=sm.getContext('2d');s.drawImage(e,0,0,sm.width,sm.height);const gl=mk(w,h+4),z=gl.getContext('2d');z.drawImage(sm,0,0,w,h);return{c,gl,w,h,u,wx:71*u,wy:48*u}}
+function arkMoor(S){if(!arkTest())return;const u=S.port?.6:S.W/S.H>2?.84:1,k=[u,GLZ_ART.map(i=>glzBought(i)?1:0).join('')].join();if(ARK.shipK!==k){ARK.ship=arkShip(u);ARK.shipK=k}const A=ARK.ship;S.L.ark=A;S.ax=Math.round(S.port?S.W*.72-A.w/2:S.W*.315-A.w/2);S.ay=S.hz+(S.port?10:22)-A.h}
+function arkAfloat(g,S,t,dx,dy){const A=S.L.ark,b=ftCalm()?0:Math.sin(t*.8)*1.3+Math.sin(t*.47+1)*.8,x=S.ax+dx,y=Math.round(S.ay+dy+b),wl=Math.round(y+A.h-3*A.u-b*.6);
+  // herself in the water: upside down, in broken strokes
+  for(let r=0;r<A.h*.62;r++){const sy=Math.round(A.h-4-r*1.35);if(sy<0)break;if(v2h(r,(t*3|0),21)<.16+r/A.h*.5)continue;const o=Math.round(Math.sin(r*.9+t*1.9)*(.6+r*.07));g.globalAlpha=.5*(1-r/(A.h*.72));g.drawImage(A.c,0,sy,A.w,1,x+o,wl+r,A.w,1);g.globalAlpha=.7*(1-r/(A.h*.72));g.drawImage(A.gl,0,sy,A.w,1,x+o,wl+r,A.w,1)}
+  g.globalAlpha=1;g.drawImage(A.c,0,0,A.w,wl-y,x,y,A.w,wl-y);g.globalCompositeOperation='lighter';g.globalAlpha=.5+.08*Math.sin(t*1.3);g.drawImage(A.gl,0,0,A.w,wl-y,x,y,A.w,wl-y);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  for(let i=0;i<11*A.u;i++){const u=(i*.37+.1)%1,w=(6+i*7%15)*A.u;ftR(g,i%3?'#303036':'#8a8a98',x+10*A.u+u*(A.w-28*A.u)+Math.sin(t*.9+i)*2,wl-1+(i%3),w,1)}}
+/* from the title: the menu goes, the view drops to her window and through it, and it's dark by the time you're there */
+function arkBoard(now){if(S.ark||!(now||arkAsked()))return false;if(ARK.boarding)return true;initAudio();const ov=$('#ov'),cv=$('#ftCv'),f=$('#arkF')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'arkF'})),end=()=>{ov.classList.remove('board');cv.style.transformOrigin='';f.classList.remove('slow');f.style.opacity=0;ARK.boarding=false};
+  const go=()=>arkLoad().then(()=>{arkOpen();end();if(!reduce)arkWipe()}).catch(e=>{ARK.wait=null;console.error(e);end()});if(reduce||ftCalm()||!FT.S||!FT.S.L.ark){ARK.boarding=true;go();return true}
+  ARK.boarding=true;FT.skip=true;arkLoad().catch(()=>{});const t0=performance.now(),wait=()=>{if(FT.cam>.01&&performance.now()-t0<1500){setTimeout(wait,40);return}const A=FT.S.L.ark;cv.style.transformOrigin=`${(FT.S.ax+A.wx)*FT.k}px ${(FT.S.ay+A.wy)*FT.k}px`;ov.classList.add('board');sfx('assemble');setTimeout(()=>{f.classList.add('slow');f.style.opacity=1},520);setTimeout(go,1060)};wait();return true}
 // END V2:ark
 // BEGIN V2:tale
 /* ==== THE TALE ==== (26 Dec, Jarred: "rather than this just popping up apropos of nothing... couple of lines that fade in, over a dark background")
