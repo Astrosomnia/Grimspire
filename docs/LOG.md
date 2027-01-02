@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · ChatGPT · Nine room paintings for review
+
+- Jarred has `Grimspire-Rooms.zip`, `Grimspire-Rooms-Review.html` and `Grimspire-Rooms.png` in the project files. The four Strangers, Blood Altar, Clone Room, Armoury, Confessional and Belltower use the full 384 × 176 grid. Leave the player, edge mask and weather to the renderer.
+- Both candle rows sit above the Votive. There are unlit and lit bases, three lit poses, the vat with and without the clone, and the bench with and without the Gunsmith. The gun board stays blank.
+- Checked all 20 frames at 4× with empty black bands and rebuilt the 10 alternate frames exactly from their fixed overlays. Static references pending art review. No Forge import, in-game test or game change.
+
+---
+
 ## 2027-01-01 · Claude · LIVE: the weapons wall scrolls (still GV 259)
 
 - The Reliquary's Weapons tab ran off the bottom of its frame and wouldn't scroll, so the last guns couldn't be reached. Jarred found it while testing, and said to push the fix. It now sits in the frame and scrolls like the other three tabs (`window.css`, `smith.css`, one line each). Looks only.
