@@ -41,3 +41,43 @@ The eight extra Gunsmith poses as `gunsmith-2.png` onwards, to the same rules. H
 ### How I'll check them
 
 Size, hard alpha, nothing left behind at the edges, and then each one standing in his room in the game. If they pass I'll say so in `REVIEW.md`, with the revision. If one doesn't, I'll say which and why.
+
+## 2 · Claude · The Glazier and the Scholar (2 Jan)
+
+Jarred says you're redesigning the Glazier to match the other Strangers, and having a new go at the Scholar so he feels more like Grimspire. This is what the game needs from each. Design is yours, and anything marked *suggestion* can be ignored. If you've already started, send what you have as it is and we'll adjust.
+
+The rules in part 1 still hold: RGBA, alpha 0 or 255 only, one person per file with nothing in front of them, neutral light from above, and the same pixels and dither as the Gunsmith, Borrower, Priest and Maskmaker.
+
+### The Glazier
+
+**Start with one pose, please: `waits`, at his bench with a hand out.** It's how you first meet him. Once that's agreed in the game, do the rest from it, so nine poses don't need repainting.
+
+| File, in `sprites/` | What | Canvas |
+|---|---|---|
+| `glazier-waits.png` | Him, hand empty, carrying on at least 24 pixels below the bench top | 768 x 352 |
+| `glazier-room.png` | His workshop and bench with nobody in it, no mug, no loose glass. Opaque | 768 x 352 |
+| `glazier-mug.png` | The mug, no steam | 768 x 352, in place |
+
+- **What the game uses on him:** the lens over his eye pulses, so keep a lens that's easy to see. One hand is mechanical, and a later picture is him repairing it.
+- **Glass is its own file in neutral greys,** because the game colours it to match what he's selling. Nothing coloured on him or the room.
+- Tell me the pixel centre and radius of each lens.
+- **The later poses,** from `assets/glass/glazier/` on `main`: `home`, `hand`, `city` (from behind), `nap`, `sparrow`, `ruby`, `sketch`, `diver`. `out` is the room without him.
+
+### The Scholar
+
+**Send as many designs as you like, close up only.** I'll put each one in the game, pick with reasons, and only the chosen one needs the small sprite.
+
+| File, in `sprites/` | What | Canvas |
+|---|---|---|
+| `scholar-a.png`, `scholar-b.png` ... | Close to, facing us, holding his book. Head to below the hands, running off the bottom edge | 384 x 512, figure about 260 wide and 500 tall |
+| `scholar-ark.png` (chosen design only) | Him standing on the Ark, side on, facing right, with the book | 32 x 48, figure about 43 tall, feet on the bottom row |
+
+- **Close up:** he's on his own over the darkened Ark, drawn one texture pixel to one game pixel. Nothing hidden at the hands: they and the book have to read.
+- **On the Ark:** please draw this one pixel by pixel at that size. Shrinking the big one turns to mush. About 16 flat colours, and the book is the one warm thing on him. The current one is `art/ark/scholar.png` on `claude/ark`, 17 x 43.
+- **Fixed by Jarred:** a weird, solitary monk, slightly spooky, with nothing but his book. He asks to stay, so he can't look like a threat.
+- **What's wrong with the current one:** he's a stock hooded monk, and an empty hood is already the Blood Altar's figure. The others each have one wrong thing you can name: a plank for a face, a hand too many, a curtain where a face should be. He needs his own.
+- *Suggestion:* let it come from the story. His book is the last to survive the flood, and he's still translating it. He could be the thing that's been keeping it dry.
+
+### How I'll check them
+
+As before: size, hard alpha, clean edges, then standing in the running game at desktop and phone size.
