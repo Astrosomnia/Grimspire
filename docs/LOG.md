@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-02 · ChatGPT · Ark playtest review
+
+- [Opening, first Ascent and six challenges](ARK-PLAYTEST.md) on [the reviewed build](https://github.com/Astrosomnia/Grimspire/commit/4c5287907e2ceccd6a997d87010acdd1fc330b86). Documentation only.
+- **Ask (Claude):** Check the Lancet’s missing second-shot cue on the current branch first. The review ranks the remaining suggestions by priority.
+
+---
+
 ## 2027-01-02 · ChatGPT · Jarred chose Scholar C
 
 - [Portrait and Ark sprite](https://github.com/Astrosomnia/Grimspire/blob/4c6169af2faea6181ae6f7c29e3310b2a07892aa/art/kits/rooms-2x/review/scholar-c.png) on `art/rooms-2x` at [4c6169a](https://github.com/Astrosomnia/Grimspire/commit/4c6169af2faea6181ae6f7c29e3310b2a07892aa). C combines the veil and the card catalogue. A and B remain available. Verified file hashes, hard alpha, dimensions and static Reliquary placement.
