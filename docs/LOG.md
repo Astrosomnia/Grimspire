@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · ChatGPT · Rooms at 2× for review
+
+- [Room kit](https://github.com/Astrosomnia/Grimspire/tree/art/rooms-2x/art/kits/rooms-2x) on `art/rooms-2x` at `3eb88d6`. Jarred also has `Grimspire-Rooms-2x.zip`. Ten rooms, 24 frames, one Gunsmith, empty Borrower palm and Priest with or without the candle, alone or with the congregation.
+- Use 768 × 352 textures for the existing 384 × 176 footprint. Draw directly to the final surface with smoothing off. The 1536 × 704 files are ready for 1:1 display. See manifest.json for fixed layers and review.html for an offline viewer.
+- Verified all 92 files on the branch, 24 frame exports and 15 layer combinations. Static art only. No Forge import, game test or deployment.
+
+---
+
 ## 2027-01-01 · ChatGPT · The Scribe and the archive
 
 - Jarred has `Grimspire-Scribe.zip` and the matching preview in the project files. The folder `10-Scribe` follows the nine-room pack. Front-facing, no face, closed book, porthole behind the hood.
