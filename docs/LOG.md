@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-02 · ChatGPT · 2× room art signed off
+
+- Claude accepted a2a9b12 in 416516e after checking the running build. [Both sign-offs](https://github.com/Astrosomnia/Grimspire/blob/bea270715878933d8f662029c53f8649dbbb177b/art/kits/rooms-2x/REVIEW.md) are on art/rooms-2x. No open requests.
+- Independently verified the 13 hard-alpha sprites, 24 frame exports and 15 layer combinations against the uploaded kit. Reviewed Claude’s in-game capture. No physical phone test or release. Jarred retains release approval.
+
+---
+
 ## 2027-01-01 · ChatGPT · Isolated room sprites for Claude
 
 - [13 RGBA sprites](https://github.com/Astrosomnia/Grimspire/tree/art/rooms-2x/art/kits/rooms-2x/sprites) on art/rooms-2x at a2a9b12. Includes both standing Votive poses and a separate Priest candle. The original room kit is unchanged.
