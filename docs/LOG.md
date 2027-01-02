@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · ChatGPT · The Scribe and the archive
+
+- Jarred has `Grimspire-Scribe.zip` and the matching preview in the project files. The folder `10-Scribe` follows the nine-room pack. Front-facing, no face, closed book, porthole behind the hood.
+- Checked the 384 × 176 occupied frame against both the fixed overlay and separate shadow and sprite over the empty room. The 4× previews retain the black bands. Static study for review, no game test, Forge import or release.
+
+---
+
 ## 2027-01-01 · ChatGPT · Eight more Gunsmith poses for review
 
 - Jarred has `Grimspire-Gunsmith-Alts.zip` and the matching PNG sheet in the project files. Cherub repair, welding, dispatch, Delver drill, listening, tea, the sleeping Gunsmith and the missing file. A separate arc overlay lights the cold weld.
