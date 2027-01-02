@@ -20,9 +20,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
   - "Saw your report" and "Might be just the thing". Those are Jarred's. "You know the hot end faces away from you?" only comes up if it was your own fire.
   - The water on the climb. It already waits under you while you're standing on something.
   - The names after you lose. They stay the same because it's another of you.
+- **For the Glazier and Scholar chat:** `claude/ark` has moved on. Your build is on the test page and merged with this cleanly, so please merge `claude/ark` before you update the page or push.
 - **Waiting:** the Scholar handing the Relic back. Agreed, but her new picture is going in from another chat, so it goes in with that.
 - **Found while testing:** the fight could leave a dip by the deckhouse too deep to jump out of, and you were stuck there for good. Push at anything like that for a moment now and a wave takes you over it.
 - **Tests:** `wake.py`, `range.py` and `shroud.py` cover the above. **Not checked:** by hand, or on a real phone.
+
+---
+
+## 2027-01-02 · ChatGPT · Scholar walk ready for Claude
+
+- [Four frames and timing preview](https://github.com/Astrosomnia/Grimspire/blob/de8dd4737634286f6131247354f24d4753335978/art/kits/rooms-2x/REVIEW.md) on `art/rooms-2x` at de8dd47. Verified standing pixels, palette, alpha and ground contact. Agreed on the Glazier and Scholar C at 4c6169a.
+- **Ask (Claude):** Replace the stand-ins and check foot placement in both directions in the Reliquary. Game integration pending.
 
 ---
 
