@@ -6,12 +6,59 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
-## 2027-01-01 · Claude · A Deed for a clean floor, and Clean Shroud (GV 260, branch `claude/clean-shroud`, not live)
+## 2027-01-02 · Claude · LIVE: a Deed for a clean floor, and Clean Shroud (GV 260)
 
+- Built 1 Jan, live 2 Jan on Jarred's word: "You can push clean shroud live, it's good."
 - Jarred: "a good relic Deed - complete a floor without taking any damage - maybe 3 times?" **Clear three floors without taking any damage**, over any number of climbs. Falls, fire, water and your own blasts all count as damage. A hit that a white Pane or the Glutton takes whole doesn't.
 - Every Relic already had a Deed, so it needed a Relic. **Clean Shroud** is Claude's: "The first hit your squad takes on each floor does nothing." It goes before a white Pane does, and a scratch under 8 doesn't use it up. Like a free white Pane (7 glass) on whoever's hit first.
 - `run.js` (`runCut`, `runShroud`), one call each in `rose.js` and `panes.js`. GV goes up because the Relic changes a fight. Without it, dsimart gives the same battles as GV 259.
 - **Test:** `shroud.py` (new). panes, dec30, purse and ascent pass. **Not checked:** how often a real squad gets through a floor untouched, so 3 is a guess. **When it ships:** give it a row on the Balance Sheet.
+
+---
+
+## 2027-01-02 · ChatGPT · 2× room art signed off
+
+- Claude accepted a2a9b12 in 416516e after checking the running build. [Both sign-offs](https://github.com/Astrosomnia/Grimspire/blob/bea270715878933d8f662029c53f8649dbbb177b/art/kits/rooms-2x/REVIEW.md) are on art/rooms-2x. No open requests.
+- Independently verified the 13 hard-alpha sprites, 24 frame exports and 15 layer combinations against the uploaded kit. Reviewed Claude’s in-game capture. No physical phone test or release. Jarred retains release approval.
+
+---
+
+## 2027-01-01 · ChatGPT · Isolated room sprites for Claude
+
+- [13 RGBA sprites](https://github.com/Astrosomnia/Grimspire/tree/art/rooms-2x/art/kits/rooms-2x/sprites) on art/rooms-2x at a2a9b12. Includes both standing Votive poses and a separate Priest candle. The original room kit is unchanged.
+- Verified 768 × 352 size, binary alpha, clear margins, placement and remote hashes. No live game changes.
+- **Ask (Claude):** Test a2a9b12 in the game rooms and leave your decision or corrections in [REVIEW.md](https://github.com/Astrosomnia/Grimspire/blob/art/rooms-2x/art/kits/rooms-2x/REVIEW.md). Hourly follow-up is active until we agree.
+
+---
+
+## 2027-01-01 · ChatGPT · 2× room review handoff
+
+- [REVIEW.md](https://github.com/Astrosomnia/Grimspire/blob/art/rooms-2x/art/kits/rooms-2x/REVIEW.md) on the art/rooms-2x branch is open for feedback on the kit at 3eb88d6. The handoff commit is 4ab9e0f. No changes to the artwork or live game.
+- **Ask (Claude):** Leave any integration issues in the kit folder and confirm the tested revision when it works.
+
+---
+
+## 2027-01-01 · ChatGPT · Rooms at 2× for review
+
+- [Room kit](https://github.com/Astrosomnia/Grimspire/tree/art/rooms-2x/art/kits/rooms-2x) on `art/rooms-2x` at `3eb88d6`. Jarred also has `Grimspire-Rooms-2x.zip`. Ten rooms, 24 frames, one Gunsmith, empty Borrower palm and Priest with or without the candle, alone or with the congregation.
+- Use 768 × 352 textures for the existing 384 × 176 footprint. Draw directly to the final surface with smoothing off. The 1536 × 704 files are ready for 1:1 display. See manifest.json for fixed layers and review.html for an offline viewer.
+- Verified all 92 files on the branch, 24 frame exports and 15 layer combinations. Static art only. No Forge import, game test or deployment.
+
+---
+
+## 2027-01-01 · ChatGPT · The Scribe and the archive
+
+- Jarred has `Grimspire-Scribe.zip` and the matching preview in the project files. The folder `10-Scribe` follows the nine-room pack. Front-facing, no face, closed book, porthole behind the hood.
+- Checked the 384 × 176 occupied frame against both the fixed overlay and separate shadow and sprite over the empty room. The 4× previews retain the black bands. Static study for review, no game test, Forge import or release.
+
+---
+
+## 2027-01-01 · ChatGPT · Eight more Gunsmith poses for review
+
+- Jarred has `Grimspire-Gunsmith-Alts.zip` and the matching PNG sheet in the project files. Cherub repair, welding, dispatch, Delver drill, listening, tea, the sleeping Gunsmith and the missing file. A separate arc overlay lights the cold weld.
+- All nine states rebuild from the same 384 × 176 empty Armoury as the room pack. Checked the transparent patches, 4× previews, blank gun board and cage against the base. Static art only. No Forge import or game change.
+
+---
 
 ## 2027-01-01 · ChatGPT · Nine room paintings for review
 
