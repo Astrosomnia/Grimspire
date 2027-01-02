@@ -52,7 +52,11 @@ T = tempfile.mkdtemp(); (pathlib.Path(T) / 'mask').write_bytes(MASK.tobytes()); 
 J = json.load(open(T + '/out.json')); raw = np.fromfile(T + '/out.bin', np.uint8); pic = {e['name']: (raw[e['at']:e['at'] + e['w'] * e['h'] * 4].reshape(e['h'], e['w'], 4), e) for e in J['list']}
 add('room/base', pic['base'][0], 0, 0, 2)
 only = pic['bare'][0].copy(); only[(MASK == 9) | (rad >= 320) | (Yy >= 353)] = 0; only[352:357, 254:633] = np.array([(150, 166, 204, 255), (96, 109, 142, 255), (70, 80, 106, 255), (52, 60, 82, 255), (20, 24, 36, 255)], np.uint8)[:, None]; add('look/window', only[8:358, 258:629], 258, 8, 3, 'look')
-for i, f in enumerate(('smith', 'glazier', 'stores', 'reliquary')): im, e = pic[f]; add('room/' + f, im, e['x'], e['y'], 19 + i * .1, f)
+# the stairs, over the glass and the waves. Their dark edge only shows where there's glass behind it
+st = pic['stairs'][0].copy(); ring = (st[..., :3] == (7, 9, 15)).all(-1) & (st[..., 3] > 0); st[ring & (MASK != 3) & (MASK != 2)] = 0; ys, xs = np.nonzero(st[..., 3]); add('room/stairs', st[ys.min():ys.max() + 1, xs.min():xs.max() + 1], xs.min(), ys.min(), 12)
+# each corner fills up in four goes, and each go is only what it adds: the game lays down as many as you've earned (ark.js, arkStage)
+for i, f in enumerate(('smith', 'glazier', 'stores', 'reliquary')):
+    for n in '1234': im, e = pic[f + '.' + n]; add(f'room/{f}.{n}', im, e['x'], e['y'], 19 + i * .1 + int(n) * .01, f'{f}.{n}')
 add('room/rails', pic['rails'][0][205:240], 0, 205, 61, 'always', 1)
 for i, f in enumerate(('door/arms0', 'door/arms1', 'door/glz0', 'door/glz1')): pass
 
@@ -111,11 +115,18 @@ def spire(im, lit, cx, base, h, w, tone, sd, lamps=0):   # a tower in flat steps
             x, yy = int(cx + r.uniform(-.7, .7) * q), int(r.uniform(y0 + 4, y1 - 3)); im[yy:yy + 2, x:x + 1] = lit
     pin(cx, base - h * .8, h * .2, max(3, W2 * .5)); box(cx, cx + 1, base - h * 1.06, base - h, tone)
 Hn, Wn = 372, 376; yy, xx = np.mgrid[0:Hn, 0:Wn] / np.array([Hn, Wn])[:, None, None]; cl = noise((Hn, Wn), 62, 17, 3) * .55 + noise((Hn, Wn), 27, 8, 4) * .3 + noise((Hn, Wn), 11, 4, 5) * .15; sky = tones(.3 + .46 * yy ** 1.4 + (cl - .5) * .5); AM = (255, 196, 120)
+clear = sky.copy()
 for i, (x, h, w, tn, b) in enumerate([(62, 66, 17, 3.6, 322), (88, 104, 26, 2.9, 322), (122, 58, 15, 3.7, 322), (163, 92, 22, 3, 322), (196, 60, 15, 3.6, 322), (238, 128, 32, 2.4, 324), (272, 70, 17, 3.4, 322), (308, 98, 23, 2.9, 322), (334, 62, 16, 3.5, 322)]): k = int(tn); t = RAMP[k] * (1 - tn + k) + RAMP[k + 1] * (tn - k); spire(sky, AM, x, b, h, w, t, i, 2)
 for x in range(0, Wn, 7): h = 10 + int(22 * noise((1, Wn), 23, 1, 8)[0, x] + 8 * np.random.RandomState(x).rand()); sky[318 - h:330, x:x + 8] = RAMP[2] * .5 + RAMP[3] * .5
+city = (sky != clear).any(-1)
 mist = np.clip((np.arange(Hn) - 276) / 52, 0, 1)[:, None] * (.3 + .6 * noise((Hn, Wn), 40, 7, 9)); m_ = mist + (BAY[np.ix_(np.arange(Hn) % 4, np.arange(Wn) % 4)] - .5) * .34; sky[m_ > .46] = sky[m_ > .46] * .5 + RAMP[6] * .5; sky[m_ > .74] = RAMP[6]; sky[m_ > 1.0] = RAMP[7] * .5 + RAMP[6] * .5
+# the same view when there's lightning: the cloud lit from inside, and the city black against it. The game draws the bolt (ark.js, arkStorm)
+def lit_sky(cl, city, mist, name, x, y):
+    h, w = cl.shape; v = np.clip(.5 + (cl - .5) * 2.1, 0, 1); k = np.floor(v * 6 + BAY[np.ix_(np.arange(h) % 4, np.arange(w) % 4)]) / 6; c = np.array([112, 128, 162]) * (1 - k[..., None]) + np.array([238, 244, 255]) * k[..., None]
+    im = np.dstack([np.clip(c, 0, 255), np.full((h, w), 255)]); im[city] = (6, 8, 14, 205); im[mist] = (150, 166, 198, 200); add('flash/' + name, im.astype(np.uint8), x, y, 1, 'flash')
+lit_sky(cl, city, m_ > .46, 'nave', 255, -3)
 add('00-vistas/nave', np.dstack([sky, np.full((Hn, Wn), 255)]).astype(np.uint8), 255, -3, 0)
-Hf, Wf = 156, 112; yy, xx = np.mgrid[0:Hf, 0:Wf] / np.array([Hf, Wf])[:, None, None]; cl = noise((Hf, Wf), 44, 12, 13) * .6 + noise((Hf, Wf), 17, 5, 14) * .4; glow = np.exp(-(((xx - .62) * 1.6) ** 2 + ((yy - .42) * 1.5) ** 2) * 3); sky = tones(.36 + .2 * yy + (cl - .5) * .5 + glow * .24); spire(sky, AM, 20, 94, 46, 15, RAMP[3], 5, 2); spire(sky, AM, 34, 94, 30, 11, RAMP[4], 9, 1); spire(sky, AM, 101, 94, 54, 15, RAMP[3], 6, 2); back = sky.copy()
+Hf, Wf = 156, 112; yy, xx = np.mgrid[0:Hf, 0:Wf] / np.array([Hf, Wf])[:, None, None]; cl = noise((Hf, Wf), 44, 12, 13) * .6 + noise((Hf, Wf), 17, 5, 14) * .4; glow = np.exp(-(((xx - .62) * 1.6) ** 2 + ((yy - .42) * 1.5) ** 2) * 3); sky = tones(.36 + .2 * yy + (cl - .5) * .5 + glow * .24); clear = sky.copy(); spire(sky, AM, 20, 94, 46, 15, RAMP[3], 5, 2); spire(sky, AM, 34, 94, 30, 11, RAMP[4], 9, 1); spire(sky, AM, 101, 94, 54, 15, RAMP[3], 6, 2); back = sky.copy()
 SP, SD, SH = RAMP[1], RAMP[0], RAMP[3]; cx = 69   # the Spire: the title's, seen from the water. Needle, lantern stage, belfry, and shoulders stepping out on buttresses
 def bx(x0, x1, y0, y1, c): sky[y0:y1, x0:x1] = c
 for y in range(18, 47): q = (y - 18) / 29 * 3.4; bx(int(cx - q), int(cx + q + 1), y, y + 1, SP); sky[y, int(cx - q)] = SH
@@ -127,8 +138,9 @@ for q, y0, y1 in ((4, 46, 58), (6, 57, 70), (9, 69, 84), (13, 83, 100)):
     for x in range(cx - q + 3, cx + q - 1, 3): bx(x, x + 1, y0 + 4, y1 - 3, SD)
 for x, y in ((cx, 49), (cx, 53), (cx - 2, 61), (cx + 2, 61), (cx - 2, 65), (cx + 2, 65)): bx(x, x + 1, y, y + 3, (226, 236, 255))
 bx(cx, cx + 1, 73, 79, (255, 176, 96)); sky[6:46, cx] = np.linspace((120, 60, 110), (214, 226, 250), 40)
-dd = np.hypot(np.mgrid[0:Hf, 0:Wf][1] - cx, np.mgrid[0:Hf, 0:Wf][0] - 33); hz = np.exp(-((dd - 7) / 3.2) ** 2)[..., None]; sky = sky + (np.array([255, 74, 158]) - sky) * hz * .34; sky[(dd > 6.4) & (dd < 7.5)] = (255, 92, 168)
-mist = np.clip((np.arange(Hf) - 78) / 22, 0, 1)[:, None] * (.4 + .6 * noise((Hf, Wf), 26, 5, 19)); m_ = mist + (BAY[np.ix_(np.arange(Hf) % 4, np.arange(Wf) % 4)] - .5) * .34; sky[m_ > .42] = sky[m_ > .42] * .45 + RAMP[6] * .55; sky[m_ > .72] = RAMP[6] * .5 + RAMP[7] * .5; add('00-vistas/flood', np.dstack([sky, np.full((Hf, Wf), 255)]).astype(np.uint8), 786, 246, 0)
+city = (sky != clear).any(-1); keep_ = (sky.max(-1) > 200); dd = np.hypot(np.mgrid[0:Hf, 0:Wf][1] - cx, np.mgrid[0:Hf, 0:Wf][0] - 33); hz = np.exp(-((dd - 7) / 3.2) ** 2)[..., None]; sky = sky + (np.array([255, 74, 158]) - sky) * hz * .34; sky[(dd > 6.4) & (dd < 7.5)] = (255, 92, 168)
+mist = np.clip((np.arange(Hf) - 78) / 22, 0, 1)[:, None] * (.4 + .6 * noise((Hf, Wf), 26, 5, 19)); m_ = mist + (BAY[np.ix_(np.arange(Hf) % 4, np.arange(Wf) % 4)] - .5) * .34; sky[m_ > .42] = sky[m_ > .42] * .45 + RAMP[6] * .55; sky[m_ > .72] = RAMP[6] * .5 + RAMP[7] * .5; lit_sky(cl, city, (m_ > .42) | (np.mgrid[0:Hf, 0:Wf][0] > 100), 'flood', 786, 246)
+add('00-vistas/flood', np.dstack([sky, np.full((Hf, Wf), 255)]).astype(np.uint8), 786, 246, 0)
 pv = tones(.42 + (noise((34, 34), 15, 6, 21) - .5) * .5 + np.mgrid[0:34, 0:34][0] / 34 * .16); add('00-vistas/porthole', np.dstack([pv, np.full((34, 34), 255)]).astype(np.uint8), 759, 115, 0)
 
 # ---- the frames over the Glazier: each portrait's leading with the glass gone, but for a few bits of its own colour (Jarred: "not sketches ... the empty frames I mean")
@@ -142,7 +154,7 @@ for i, q in enumerate(D['panes']):
         if len(pick) < 5 and all(np.hypot(*(c - e)) > 7 for _, e in pick): pick.append((k, c))
     f = np.zeros((90, 33, 4), np.uint8); g_ = np.isin(lb, [k for k, _ in pick]); f[g_, :3] = np.clip(steps(col * 1.15)[g_], 0, 255); f[g_, 3] = 255; up = np.zeros_like(lead_); up[1:] = lead_[:-1]; f[lead_] = (88, 102, 130, 255); f[lead_ & ~up] = (146, 162, 194, 255); f[rim] = (112, 128, 160, 255); f[rim & ~up] = (176, 192, 222, 255); frames[q['id']] = f; new.append(('frame/' + q['id'], f, 0, 0, 0, '', 0, 1, ''))
 swing = []; 
-for k, pic_, x, y, px, py, when, amp in (('cherub', 'cherub', 197, 46, 218, 46, 'smith', 1), ('lantern', 'lantern', 186, 248, 191, 248, 'always', 1), ('oil', 'oil', 713, 248, 718, 248, 'reliquary', 1), ('lamp-range', 'lamp-range', 111, 0, 127, -20, 'always', .5), ('lampA', 'lampA', 297, 0, 315, -30, 'always', .5), ('lampB', 'lampB', 366, 0, 384, -30, 'always', .5), ('lampC', 'lampB', 484, 0, 502, -30, 'always', .5), ('lampD', 'lampA', 553, 0, 571, -30, 'always', .5)):
+for k, pic_, x, y, px, py, when, amp in (('cherub', 'cherub', 197, 46, 218, 46, 'smith.3', 1), ('lantern', 'lantern', 186, 248, 191, 248, 'always', 1), ('oil', 'oil', 713, 248, 718, 248, 'reliquary.2', 1), ('lamp-range', 'lamp-range', 111, 0, 127, -20, 'always', .5), ('lampA', 'lampA', 297, 0, 315, -30, 'always', .5), ('lampB', 'lampB', 366, 0, 384, -30, 'always', .5), ('lampC', 'lampB', 484, 0, 502, -30, 'always', .5), ('lampD', 'lampA', 553, 0, 571, -30, 'always', .5)):
     swing.append(dict(id=k, x=x * 2, y=y * 2, px=px * 2, py=py * 2, when=when, amp=amp, pic=pic_))
 for k in {q['pic'] for q in swing}: new.append(('swing/' + k, pic['bit/' + k][0], 0, 0, 0, '', 0, 1, ''))
 for k in ('door/arms0', 'door/arms1', 'door/glz0', 'door/glz1'): new.append((k, pic['bit/' + k][0], 0, 0, 0, '', 0, 1, ''))
@@ -172,7 +184,7 @@ for f in OUT.glob('ark-*.webp'): f.unlink()
 sheet.save(OUT / 'ark-0.webp', lossless=True, quality=100, method=6); print(len(layers), 'layers,', len(J['flames']), 'flames, sheet', sheet.size, (OUT / 'ark-0.webp').stat().st_size // 1024, 'KB')
 if len(sys.argv) > 2:
     c = Image.new('RGBA', (1774, 888), (0, 0, 0, 255)); big = lambda im, k: im.resize((im.width * k, im.height * k), 0); cut = lambda q: sheet.crop((q['sx'], q['sy'], q['sx'] + q['w'], q['sy'] + q['h']))
-    LIT = [q + '.lit' for q in ('butcher', 'martyr', 'ghost', 'diver', 'mason', 'banner', 'glutton')] + ['always', 'smith', 'glazier', 'stores', 'reliquary', 'vat.0.active', 'vat.1.active', 'vat.1.occupied', 'vat.2.active']
+    LIT = [q + '.lit' for q in ('butcher', 'martyr', 'ghost', 'diver', 'mason', 'banner', 'glutton')] + ['always', *(f'{f}.{n}' for f in ('smith', 'glazier', 'stores', 'reliquary') for n in sys.argv[3:4] and range(1, int(sys.argv[3]) + 1) or range(1, 5)), 'vat.0.active', 'vat.1.active', 'vat.1.occupied', 'vat.2.active']
     put = lambda im, x, y: c.alpha_composite(im.crop((max(0, -x), max(0, -y), im.width, im.height)), (max(0, x), max(0, y)))
     for l in layers:
         if l['when'] in LIT: put(big(cut(l), l.get('k', 1)), l['x'], l['y'])
