@@ -1,7 +1,7 @@
-/* the Borrower's drain. fr: 0 as he was painted, 1 a breath, 2 and 3 his hand asking, 4 leaning in. lid: 1 or 2, an eye shut. got: your glass is in his hand. mean isn't a thing with him */
+/* the Borrower's drain. got: your glass is in his hand. mean isn't a thing with him */
 import{stage,X,Y,s,rn,clamp,strands}from'./kit.mjs';
 const COLD=[.74,.88,1],MINT=[.6,1,.84],WARM=[1,.7,.38];
-export function draw(st={}){const E=stage(),{R,A,of,box,cyl,ball,relief,band,tube,curve,flesh,dark,shade,lamp,px,chain,glow,fill}=E,fr=st.fr||0;
+export function draw(st={}){const E=stage(),{R,A,of,box,cyl,ball,relief,band,tube,curve,flesh,dark,shade,lamp,px,chain,glow,fill}=E;
   E.wall(.4,{s:19});
   // a big round-headed drain, and nothing in it but him
   const arch=(g,top)=>{const P=[[52-g,140],[52-g,48]];for(let i=1;i<40;i++){const a=i/40*Math.PI;P.push([192-(140+g)*Math.cos(a),48-(45+g)*Math.pow(Math.sin(a),.86)])}P.push([332+g,48],[332+g,140]);return P};
@@ -16,9 +16,8 @@ export function draw(st={}){const E=stage(),{R,A,of,box,cyl,ball,relief,band,tub
   E.candle(305.6,96.6,21,4);E.candle(310.8,96.6,16,4);
   const cage=(x,y)=>{chain([x,-4],[x,y-3],0,{k:.42});of('iron',()=>{R.n++;const a=Math.round(X(x)),b=Math.round(Y(y));for(let j=0;j<40;j++)for(let i=-17;i<=17;i++){const w=j<15?Math.sqrt(1-Math.pow((15-j)/15,2))*17:17,u=Math.abs(i);if(u>w+.6)continue;if(u>w-1.2||j>37||j===16||j===17||(i+17)%8.5<1.1||Math.abs(i)<.6)R.put(a+i,b+j,.66,i/18*.8,j>37?-.4:0)}ball(x,y-1.6,1.4,1.4,.7)});of('bone',()=>{R.skull(Math.round(X(x)),Math.round(Y(y+13.4)),.6,2)})};cage(297.4,41.4);cage(314.6,49.6);
   // ---- him
-  shade(217,151,34,6,.8);E.person('lend.f'+fr);const[gx,gy]=[[0,0],[0,0],[1.6,2.2],[-.8,-1.4],[0,0]][fr];
+  shade(217,151,34,6,.8);E.person('lend.f0');const gx=4,gy=1.8;
   if(st.got){for(let i=0;i<9;i++){const x=130+gx+i*1.7,C=[[.5,.95,1],[1,.35,.3],[1,.68,.3],[.4,.55,1],[.4,.95,.6]][i%5],h=5+rn(i,1,9)*6;R.n++;relief([[x-1,103.4+gy],[x-.4,103+gy-h],[x+1.2,104+gy-h*.8],[x+1.6,103.6+gy]],{k:.9,b:2});glow(x-.2,104+gy-h*.8,.9,h*.6,C)}}
-  if(st.lid){const[a,b,r]=st.lid===1?[158.2,60.8,3.5]:[170,57,4];ball(a,b,r,r*.94,.5,{m:'ghoul'});R.n++;for(let q=-r*2;q<=r*2;q++)R.put(Math.round(X(a)+q),Math.round(Y(b+1)+(1-q*q/(r*r*4))*2),.05)}
   // ---- light
   lamp(124,92,{z:30,r:215,c:MINT,i:1.35,air:.03,fl:'mint'});lamp(140,66,{z:26,r:80,c:[.8,1,.92],i:.55,fl:'mint'});lamp(308,88,{z:22,r:150,c:WARM,i:1.25,air:.035,fl:'fire'});lamp(200,-20,{z:90,r:330,c:COLD,i:.95});lamp(150,160,{z:34,r:190,c:MINT,i:.7,fl:'mint'});lamp(38,70,{z:50,r:170,c:COLD,i:.5});lamp(346,80,{z:40,r:120,c:WARM,i:.4,fl:'fire'});lamp(262,30,{z:44,r:150,c:COLD,i:.45});
   E.head=[X(178),Y(70)];return E}

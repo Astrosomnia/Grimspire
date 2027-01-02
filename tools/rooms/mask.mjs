@@ -1,7 +1,7 @@
-/* the Maskmaker's. fr: 0 stopped, 1 a breath, 2 and 3 carving, 4 his head a little on one side. He never looks down. mean: one's been smashed, and he knows which */
+/* the Maskmaker's. He never looks down. mean: one's been smashed, and he knows which */
 import{stage,X,Y,s,rn,clamp}from'./kit.mjs';
 const COLD=[.77,.87,1.05],LAMP=[1,.9,.72],WARM=[1,.68,.36];
-export function draw(st={}){const E=stage(),{R,A,of,box,cyl,ball,relief,band,tube,curve,flesh,dark,shade,lamp,px,glow,fill,wood}=E,fr=st.fr||0;
+export function draw(st={}){const E=stage(),{R,A,of,box,cyl,ball,relief,band,tube,curve,flesh,dark,shade,lamp,px,glow,fill,wood}=E;
   E.wall(.36,{s:17});
   // a big round-headed recess, boarded and dark
   const arch=g=>{const P=[[65-g,142],[65-g,44]];for(let i=1;i<40;i++){const a=i/40*Math.PI;P.push([192-(127+g)*Math.cos(a),44-(42+g)*Math.pow(Math.sin(a),.84)])}P.push([319+g,44],[319+g,142]);return P};
@@ -17,7 +17,7 @@ export function draw(st={}){const E=stage(),{R,A,of,box,cyl,ball,relief,band,tub
   const SH=[23.4,50.4,78.4,105];for(const y of SH){wood(69,y,247,2.6,.42,y);dark(69,y+2.6,247,3,(i,j)=>.35+.09*j);of('iron',()=>{for(const x of[92,152,232,292])box(x,y+2.4,1.4,2.6,.5)})}
   SH.slice(0,3).forEach((y,r)=>{for(let c=0;c<12;c++){const x=83+c*19.9,n=r*12+c;of('iron',()=>box(x-.4,y+2.4,.9,2.2,.7,{b:0}));if(r===1&&c===10||st.mean&&(n===3||n===24)){of('iron',()=>{R.n++;const a=Math.round(X(x)),b=Math.round(Y(y+4));for(let j=0;j<8;j++)R.put(a,b+j,.8,-.3,0);for(let q=0;q<=Math.PI;q+=.2)R.put(a+3-Math.round(Math.cos(q)*3),b+8+Math.round(Math.sin(q)*3),.85,0,.4);R.put(a+6,b+7,.8)});continue}if(Math.abs(x-192)<[14,44,74][r]&&r)continue;face(x,y+4,1,.52+.2*rn(c,r,3),{sd:n})}});
   // ---- him. There's a lot of him, and it's all behind the bench
-  shade(192,94,100,56,.5);E.person('mask.f'+fr);{const T=fr===4?-.105:0,c=Math.cos(T),z=Math.sin(T);R.n++;E.eyes=[-1,1].map(m=>{const u=m*7.3+.3,v=-27.4,q=[Math.round(X(192.6+u*c-v*z)),Math.round(Y(92+u*z+v*c+(fr===4?.3:0)))];if(st.mean)R.glow(q[0],q[1],2,2,[1.1,.24,.15]);else{R.glow(q[0],q[1],2,1,[1.05,.95,.72]);R.glow(q[0],q[1]+1,1,1,[.5,.44,.3])}return q})}
+  shade(192,94,100,56,.5);E.person('mask.f0');R.n++;E.eyes=[423,459].map(x=>{if(st.mean)R.glow(x-1,142,2,2,[1.1,.24,.15]);else{R.glow(x-1,142,2,1,[1.05,.95,.72]);R.glow(x-1,143,1,1,[.5,.44,.3])}return[x,142]})
   // ---- the bench
   shade(192,154,110,12,.7);wood(104,134,177,18.6,.26,1);for(let i=0;i<9;i++)dark(104+i*20.8,135,.8,17,.3);dark(104,134,177,3.4,(i,j)=>.3+.09*j);wood(104,151,177,4,.36,7);for(const x of[93,280])wood(x,133,11.4,25,.44,x);wood(88.6,125.8,207,7.6,.6,4);for(let i=0;i<50;i++)R.dark(X(92)+rn(i,1,6)*420|0,Y(127.4)+rn(i,2,6)*10|0,5+rn(i,3,6)*17|0,1,.52);dark(89,133.4,206,1.6,.4);
   // what he's taken off so far

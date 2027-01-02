@@ -2,9 +2,9 @@
    base: the room with nothing lying in the wet of its floor    wet: what does, for the game to ripple    lit.<lamp>: what that lamp adds when it flares, for the game to flicker
    and a patch for each thing that can change: only the pixels that do */
 import fs from'node:fs';import{raLight,expose,dither,W,H}from'./kit.mjs';
-const[,,OUT,...only]=process.argv,F=(n,o={})=>Object.fromEntries(Array.from({length:n},(_,i)=>['f'+(i+1),Object.assign({fr:i+1},o)]));
-const VIEWS={arms:{lit:[],v:{gone:{gone:1}}},lend:{lit:['mint','fire'],v:{...F(4),lid1:{lid:1},lid2:{lid:2},got:{got:1}}},priest:{lit:['fire','low'],v:{...F(3),mean:{mean:1},taken:{taken:1}}},mask:{lit:['lamp','fire'],v:{...F(4),mean:{mean:1}}},
-  wax:{lit:['fire'],v:{brow:{pose:'brow'},left:{pose:'left'},right:{pose:'right'},frontUp:{pose:'frontUp'},sideL:{pose:'sideL'},sideR:{pose:'sideR'},backUp:{pose:'backUp'},back:{pose:'back'},seam:{seam:1},arrow:{arrow:1}}},
+const[,,OUT,...only]=process.argv;
+const VIEWS={arms:{lit:[],v:{gone:{gone:1}}},lend:{lit:['mint','fire'],v:{got:{got:1}}},priest:{lit:['fire','low'],v:{mean:{mean:1},taken:{taken:1}}},mask:{lit:['lamp','fire'],v:{mean:{mean:1}}},
+  wax:{lit:['fire'],v:{left:{pose:'left'},right:{pose:'right'},frontUp:{pose:'frontUp'},sideL:{pose:'sideL'},sideR:{pose:'sideR'},backUp:{pose:'backUp'},back:{pose:'back'},seam:{seam:1},arrow:{arrow:1}}},
   altar:{lit:['blood','fire'],v:{g0:{gone:'100'},g1:{gone:'010'},g2:{gone:'001'}}},vat:{lit:['tank'],v:{empty:{body:0}}},confess:{lit:['booth','fire'],v:{done:{done:1}}},bell:{lit:['fire'],v:{ph1:{ph:1},ph2:{ph:2},ph3:{ph:3},snap:{snap:1}}}};
 fs.mkdirSync(OUT,{recursive:true});
 for(const k of only.length?only:Object.keys(VIEWS)){const t0=Date.now(),m=await import('./'+k+'.mjs'),V=VIEWS[k],out=[],list=[];let at=0;

@@ -2,7 +2,7 @@
 """Builds assets/rooms: the rooms you go into, at the Ark's pixel size.   python3 tools/rooms/build.py [room ...]   (glz does all ten of the Glazier's, glz.nap just the one)
 
   the rooms     tools/rooms/<room>.mjs, drawn with kit.mjs. To move a shelf or change a lamp, edit that and run this
-  the people    tools/rooms/people.py, cut and posed from ChatGPT's paintings in art/rooms
+  the people    tools/rooms/people.py, ChatGPT's cut-outs (art/rooms/sprites) lit by the room
   the Glazier   tools/rooms/glazier.py, from his own paintings in assets/glass/glazier
 One sheet a room (assets/rooms/<room>.webp), fetched the first time you open its door. Where everything is on it goes into src/v2/sheets.js, which src/v2/halls.js reads"""
 import sys, os, json, subprocess, tempfile, pathlib, numpy as np

@@ -30,7 +30,7 @@ const HALLF={
   // ---- three tablets, and something that leans on the table while you decide
   altar:{fx:443,list:st=>(st.out||[]).map((v,i)=>v?'g'+i:''),lit:t=>({blood:Math.max(0,.34+.5*Math.sin(t*1.6)*Math.sin(t*1.6+.5)),fire:hallFl(t,1)}),
     live:(g,t,st,M)=>{for(const[i,L]of(M.runs||[]).entries())for(let j=0;j<3;j++){const q=(t*.2+i*.37+j/3)%1,p=L[Math.min(L.length-1,Math.floor(q*L.length))];g.fillStyle='rgba(255,190,186,.85)';g.fillRect(Math.round(p[0])-1,Math.round(p[1]),2,3)}
-      const e=Math.max(.2+.2*Math.sin(t*1.1),1-(t-(st.woke||-9))/1.6);g.globalCompositeOperation='lighter';for(const x of[435,450]){const z=g.createRadialGradient(x+1,82,0,x+1,82,13);z.addColorStop(0,`rgba(255,40,44,${(.8*Math.min(1,e)).toFixed(3)})`);z.addColorStop(1,'rgba(255,20,30,0)');g.fillStyle=z;g.fillRect(x-14,68,30,28)}g.globalCompositeOperation='source-over'}},
+      const e=Math.max(.2+.2*Math.sin(t*1.1),1-(t-(st.woke||-9))/1.6);g.globalCompositeOperation='lighter';for(const x of[436,450]){const z=g.createRadialGradient(x+1,89,0,x+1,89,13);z.addColorStop(0,`rgba(255,40,44,${(.8*Math.min(1,e)).toFixed(3)})`);z.addColorStop(1,'rgba(255,20,30,0)');g.fillStyle=z;g.fillRect(x-14,75,30,28)}g.globalCompositeOperation='source-over'}},
   // ---- whoever it is drifts a pixel or two behind the straps
   vat:{fx:443,nar:1,list:st=>[st.body?'':'empty'],lit:t=>({tank:Math.sin(t*.9)>.985?0:.34+.24*Math.sin(t*2.2)}),
     mid:(g,t,st,H)=>{const d=reduce||!st.body?0:Math.round(Math.sin(t*.8)*2.2);if(!d)return;const E=H.D.empty,[,,,,X,Y]=E.s,B=H.bod||(H.bod=hallCut(H.im,E,(q,all)=>{all();q.globalCompositeOperation='source-in';const s=H.D.base.s;q.drawImage(H.im,s[0]+X,s[1]+Y,E.s[2],E.s[3],0,0,E.s[2],E.s[3])})),S=H.strap||(H.strap=(()=>{const c=mk(H.W,120),z=c.getContext('2d'),s=H.D.base.s;for(const y of[57,94]){const a=370,b=517,y0=y*2.1+1;for(let x=a;x<b;x++){const u=(x-a)/(b-a)*2-1,Y2=Math.round(y0+(1-u*u)*11);z.drawImage(H.im,s[0]+x,s[1]+Y2,1,7,x,Y2-110,1,7)}}return c})());H.put('empty');g.drawImage(B,X,Y+d);g.drawImage(S,0,110)},
@@ -43,11 +43,11 @@ const HALLF={
   lend:{fx:420,list:st=>[st.done&&!st.mean?'got':''],lit:t=>({mint:.36+.24*Math.sin(t*1.1),fire:hallFl(t,5)})},
   // ---- the Priest
   priest:{fx:430,list:st=>[st.done&&st.took?'taken':st.mean?'mean':''],lit:(t,st)=>({fire:st.done&&st.took?0:hallFl(t,1),low:hallFl(t,4)}),
-    live:(g,t,st,M)=>{if(st.done&&st.took){hallSmoke(g,622,M.fx[1]+2,t,{n:8,h:44,v:.22,w:5,r:2});return}for(let i=0;i<5;i++){const q=(t*.5+i/5)%1;if(q<.6)continue;g.fillStyle=`rgba(255,200,120,${((1-q)*.9).toFixed(2)})`;g.fillRect(Math.round(M.fx[0]+Math.sin(q*9+i*2)*3),Math.round(M.fx[1]-6-q*26),1,1)}}},
+    live:(g,t,st,M)=>{if(st.done&&st.took){hallSmoke(g,M.fx[0],M.fx[1]+2,t,{n:8,h:44,v:.22,w:5,r:2});return}for(let i=0;i<5;i++){const q=(t*.5+i/5)%1;if(q<.6)continue;g.fillStyle=`rgba(255,200,120,${((1-q)*.9).toFixed(2)})`;g.fillRect(Math.round(M.fx[0]+Math.sin(q*9+i*2)*3),Math.round(M.fx[1]-6-q*26),1,1)}}},
   // ---- the Maskmaker
   mask:{fx:443,list:st=>[st.mean?'mean':''],lit:t=>{const u=t%7.3;return{lamp:u<.12?0:u<.24?.9:u<.33?.1:.32,fire:hallFl(t,2)}}},
   // ---- the Votive. He has the rain
-  wax:{fx:470,nar:1,list:st=>{const p=st.pose||'front',a=p==='side'?st.tilt>0?'sideR':'sideL':p==='back'?st.up?'backUp':'back':st.up?'frontUp':st.tilt<0?'left':st.tilt>0?'right':st.brow?'brow':'';return[a,st.seam&&!st.up&&p==='front'?'seam':'',st.arrow?'arrow':'']},lit:t=>({fire:hallFl(t,0)}),
+  wax:{fx:470,nar:1,list:st=>{const p=st.pose||'front',a=p==='side'?st.tilt>0?'sideR':'sideL':p==='back'?st.up?'backUp':'back':st.up?'frontUp':st.tilt<0?'left':st.tilt>0?'right':'';return[a,st.seam&&!st.up&&p==='front'?'seam':'',st.arrow?'arrow':'']},lit:t=>({fire:hallFl(t,0)}),
     live:(g,t,st)=>{const X=636.7,w=69,top=32,sp=161,base=237;for(let i=0;i<70;i++){const z=v2h(i,2,61),x=Math.round(X-w+v2h(i,1,61)*w*2),y=Math.round((t*(190+150*z)+v2h(i,3,61)*400)%(base-top+16))+top-8,L=5+(z*7|0),h=y>=sp?w:w*Math.sqrt(Math.max(0,1-((sp-y)/(sp-top))**1.55));if(Math.abs(x-X)>h-3||y<top+2||y+L>base)continue;g.fillStyle=i%3?'rgba(176,196,232,.3)':'rgba(226,236,255,.55)';g.fillRect(x,y,1,L)}
       // what's landed on his shoulder since, and the next one
       if(st.pose==='back'&&!st.up){for(let i=0;i<Math.min(9,st.drops||0);i++){const x=434+(v2h(i,3,9)*9|0),y=193+(i>>1)*2;g.fillStyle='#8d7350';g.fillRect(x,y+2,4,2);g.fillStyle='#fff3d4';g.fillRect(x,y,4,2)}}

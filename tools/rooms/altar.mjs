@@ -7,7 +7,7 @@ export function draw(st={}){const E=stage(),{R,A,of,box,cyl,ball,relief,band,tub
   // the apse, toothed round the edge, and the one who takes it
   {const p=ogive(191.6,128,-2,78,140);fill(p,(x,y,e)=>R.put(x,y,.075*Math.min(1,.25+e/40)*(.85+.3*rn(x>>4,y>>3,2)),0,0));band(ogive(191.6,134,-7,78,140),s(11),{k:.56,vou:27,id:4,pr:[[-1,.2],[-.88,.95],[-.66,.9],[-.54,.4],[-.3,.55],[-.14,1],[.1,.95],[.24,.45],[.46,.55],[.6,.95],[.84,.9],[1,.1]]});
     const q=ogive(191.6,121,3,78,140,34);for(let i=3;i<q.length-3;i+=2){const[a,b]=q[i],[c,d]=q[i+1],mx=(a+c)/2,my=(b+d)/2,nx=191.6-mx,ny=66-my,l=Math.hypot(nx,ny);if(my<100)relief([[a,b],[c,d],[mx+nx/l*4.6,my+ny/l*4.6]],{k:.42,b:3})}}
-  E.floor(150,.48,{wet:.9});E.person('giant.f0');R.n++;for(const x of[187.2,194.4])glow(x,38,2.2,2,[1.1,.34,.34]);
+  E.floor(150,.48,{wet:.9});E.person('giant.f0');R.n++;for(const x of[188.3,195])glow(x,41.1,2,1.6,[1.1,.34,.34]);
   for(const x of[80,304])E.pier(x,{w:11,top:17,cap:37,base:130,k:.56});
   // ---- steps up to it
   for(const[y,w,h,k]of[[136,84,6,.42],[141,92,6,.44],[145.6,112,7,.46]]){const a=192-w,b=w*2;E.box(a,y,b,1.4,k*1.5,{b:0});R.wall(Math.round(X(a)),Math.round(Y(y+1)),Math.round(s(b)),Math.round(s(h-1)),k,{cw:46,ch:20,s:y|0});dark(a,y+1.2,b,1.6,.5)}

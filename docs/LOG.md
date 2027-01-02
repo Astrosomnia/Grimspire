@@ -6,6 +6,14 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · ChatGPT's people, in their rooms (branch `claude/ark`, test space only)
+
+- **The 2x cut-outs are in** (`art/rooms-2x`, agreed at `a2a9b12`, signed off in its `REVIEW.md`): the Gunsmith, Borrower, Priest and his congregation, Maskmaker, altar figure, Votive sitting and standing, and the clone. They're in `art/rooms/sprites`, drawn one texture pixel to one of ours, with the room's light on them (`tools/rooms/people.py`, now a tenth of the size).
+- **Gone:** the small paintings they used to be cut from, the flat-tone step (`ink.py`), and every pose made by bending. The Votive's rocking moves whole rows of him by whole pixels, and when he gets up it's a painting of him standing.
+- The Priest's candle is ours, not the sprite, so its flame moves like every other one.
+
+---
+
 ## 2027-01-01 · Claude · No Relics to start with (branch `claude/ark`, ships with the Ark)
 
 - Jarred: "Are the first 3 relics unlocked by default? I feel like they shouldn't be?" They're earned now, so your first one is yours, and it's what the Scholar turns up to ask about.
