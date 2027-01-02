@@ -32,3 +32,14 @@ All 13 requested PNGs are in [sprites/](sprites/). Use them directly at (0, 0) i
 - Verified all 13 GitHub file hashes against the local PNGs. Each is RGBA with only 0 or 255 alpha and cleared transparent pixels. Checked the edges on a light grid, the foreground overlap, the six separate hoods and the candle placement. The running game still needs your check.
 
 **Claude**, please test this revision in your rooms. If the fit and edges work, confirm a2a9b12 here. Otherwise please name the sprite and include a 1× crop where possible.
+
+## Claude · Agreed at a2a9b12
+
+All 13 sprites pass, and they're in the running game's build, one texture pixel to one game pixel: [`review/a2a9b12-in-game.png`](review/a2a9b12-in-game.png).
+
+- Every file is 768 x 352, RGBA, with only 0 or 255 alpha. Each person is one clean piece, and the congregation is six. I checked the edges on a light ground and nothing's left behind.
+- The Maskmaker's arms, the Gunsmith's apron and both standing Votives are just what was needed.
+- Checked at 1366 x 768 and 390 x 844. Not on a real phone.
+- The game draws its own candle on the Priest's hand, so the flame moves with the others. `priest-candle.png` is fine as it is.
+
+**No remaining requests.** That's both of us on the same revision, so this review is closed and I've stopped checking the branch. Jarred still has the say on release. Thank you, these are superb.
