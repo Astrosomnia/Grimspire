@@ -1581,6 +1581,37 @@ html.mono #rose .rptr{border-color:#e6e4de}
 /* the punched plates (punch.js) are iron already, and what's punched through them is the weapon's own colour: they only lose the blue */
 html.mono.punched .ag2 .tile[aria-pressed="true"]{border-color:#e6e4de}
 /* END V2CSS:mono */
+/* BEGIN V2CSS:range */
+/* the Gunsmith's challenge rooms: the corner, the cards, and the list on his wall */
+#rgH,#rgA{display:none}
+body.ranging #rgH{display:flex;align-items:baseline;gap:14px;position:fixed;z-index:8;left:calc(env(safe-area-inset-left,0px) + 18px);top:calc(env(safe-area-inset-top,0px) + 16px);color:#f3efe2;font:700 30px/1 "Chakra Petch",monospace;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #04050a,0 0 6px #04050a;pointer-events:none}
+#rgH span{font-size:17px;color:#c9cedb}
+body.ranging #rgA{display:block;position:fixed;z-index:31;right:calc(env(safe-area-inset-right,0px) + 92px);top:calc(env(safe-area-inset-top,0px) + 14px);min-height:44px;padding:8px 16px;background:rgba(4,5,10,.8);border:1px solid #47526b;color:#d8d5ca;font:600 15px/1 "Chakra Petch",monospace;cursor:pointer}
+body.ranging #rgA:is(:hover,:focus-visible){background:#e6e4de;color:#0a0c12;outline:none}
+body.ranging #wakeX{z-index:31}
+body.ranging :is(#dArs,#bArs,#bSwap){visibility:hidden}
+body.ranging[data-rg="rafts"] .ui-wind-slot{visibility:visible!important}
+#rgC{display:none}
+body.ranging #rgC:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:8px;position:fixed;z-index:30;left:0;right:0;top:24%;padding:26px 20px 28px;background:rgba(4,5,10,.93);border-block:2px solid #39435a;color:#f3efe2;text-align:center;font:500 18px/1.4 "Chakra Petch",monospace}
+#rgC h2{margin:0;font:400 44px/1.05 "New Rocker",serif;color:#f3efe2}
+#rgC u{text-decoration:none;color:#ffcf7a;font-weight:600;font-size:16px;margin-bottom:6px}
+#rgC p{margin:0;max-width:560px;text-wrap:balance}
+#rgC small{color:#a7aebf;font-size:15px;margin-top:4px}
+#rgC .rgb{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+#rgC button,.rgo{min-height:46px;padding:10px 24px;background:#12161f;border:1px solid #59647a;color:#f3efe2;font:600 17px/1.1 "Chakra Petch",monospace;cursor:pointer}
+#rgC button.go,.rgo{background:#e6e4de;border-color:#e6e4de;color:#0a0c12}
+#rgC button:is(:hover,:focus-visible),.rgo:is(:hover,:focus-visible){outline:2px solid #ffd76a;outline-offset:2px}
+.rgo{align-self:flex-start;margin:4px 0 10px}
+.rgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-bottom:18px}
+.rgq{display:grid;grid-template-columns:38px 1fr;align-items:center;gap:2px 12px;min-height:60px;padding:9px 12px;background:#0d1119;border:1px solid #39435a;color:#f3efe2;text-align:left;font:500 15px/1.25 "Chakra Petch",monospace;cursor:pointer}
+.rgq:is(:hover,:focus-visible){border-color:#e6d3a0;background:#151b27;outline:none}
+.rgq :is(img,svg,canvas,.ic){width:38px;height:38px;grid-row:1/3}
+.rgq b{display:block;font-size:17px}.rgq u{text-decoration:none;color:#a7aebf}
+.rgq small{grid-column:2;color:#ffcf7a;font-size:15px}.rgq small:empty{display:none}
+@media (min-width:901px){.rgo{margin-top:12vh}}
+@media (max-width:600px){body.ranging #rgH{font-size:24px;top:calc(env(safe-area-inset-top,0px) + 66px)}#rgC h2{font-size:36px}body.ranging #rgC:not([hidden]){font-size:17px}}
+@media (max-height:480px){body.ranging #rgC:not([hidden]){top:8%;padding:14px 16px 16px;font-size:16px;gap:5px}#rgC h2{font-size:30px}#rgC .rgb{margin-top:8px}}
+/* END V2CSS:range */
 /* BEGIN V2CSS:wake */
 /* the wake-up: what it says, the ring round the button it means, and the opening */
 #wakeP,#wakeR,#wakeX{display:none}
@@ -1614,6 +1645,8 @@ body.waking[data-wk="1"] :is(#bJump,#sAim,#bFire),body.waking[data-wk="2"] :is(#
 #wakeN small{color:#767d8f;font:500 14px/1 "Chakra Petch",monospace}
 @keyframes wakeN{from{opacity:0;transform:translateY(6px)}}
 #wakeF{position:fixed;inset:0;z-index:32;background:#030408;opacity:0;pointer-events:none;transition:opacity .8s}
+#wakeF.cut{transition:none}
+body.waking.ark :is(#arkT,#arkG,.arkw){display:none!important}
 #wakeF.on{opacity:1;pointer-events:auto}
 @media (max-width:600px){body.waking #wakeP.low{bottom:46%}#wakeN p{font-size:20px}body.waking #wakeP{font-size:17px;top:15%}}
 @media (max-height:480px){body.waking #wakeP.low{bottom:10%}body.waking #wakeP{top:12%;font-size:16px;padding:8px 14px}#wakeN div{min-height:170px;gap:10px}#wakeN p{font-size:18px}#wakeN{gap:16px}}
@@ -2179,7 +2212,7 @@ const foe=(a,b)=>S.ally?S.ally[a]!==S.ally[b]:a!==b;
 const windAcc=()=>Math.sign(S.wind)*WINDF[Math.min(10,Math.round(Math.abs(S.wind)*10))];
 const aimVec=t=>[Math.cos(t.aim)*t.face,Math.sin(t.aim)];
 const curW=()=>WP[S.weapon[S.team]];
-const ammoOf=(team,w)=>{if(cuLocked(team,w)||pnLocked(team,w)||gtGunLock(team,w)||w.cat!=='Tools'&&team===S.team&&hgOn())return 0;if(w.id==='miracle')return roseFull(team)?1:0;if(S.esc&&!ESC_KIT.has(w.id))return 0;const k=S.cfg&&S.cfg.gaunt&&gtKit(team);if(k)return k.includes(w.id)?Infinity:0;return w.ammo<0?Infinity:(S.ammo[team][w.id]||0)};
+const ammoOf=(team,w)=>{if(S.wake&&!S.wake.tr&&!S.wake.gear)return 0;if(S.wake&&S.wake.tr)return w.id!==S.wake.tr.w?0:S.wake.left===undefined?Infinity:Math.max(0,S.wake.left);if(cuLocked(team,w)||pnLocked(team,w)||gtGunLock(team,w)||w.cat!=='Tools'&&team===S.team&&hgOn())return 0;if(w.id==='miracle')return roseFull(team)?1:0;if(S.esc&&!ESC_KIT.has(w.id))return 0;const k=S.cfg&&S.cfg.gaunt&&gtKit(team);if(k)return k.includes(w.id)?Infinity:0;return w.ammo<0?Infinity:(S.ammo[team][w.id]||0)};
 const hasAmmo=w=>ammoOf(S.team,w)>0||(w.kind==='votive'&&!!votiveOf(S.team));
 const votiveOf=team=>votives.find(v=>v.team===team);
 const useAmmo=w=>{if(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me)gunFire(w);if(w.ammo>=0){S.ammo[S.team][w.id]--;if(S.cfg&&S.cfg.gaunt&&GT&&S.team===GT.me)gtHad(w.id)}};
@@ -4863,7 +4896,7 @@ function mkCfg(mode,facs,teams,cpuFrom){const n=facs.length,ally=[0,1,2,3],ctl=[
   return{order:facs.slice(),ally,ctl,squad:n<=2?5:4,/* (13 Nov, Jarred) a fifth trooper each; 3-4 squads get four */teams:!!(teams&&n===4)}}
 function newGame(mode,seed,cfg){arkOff();if(seed===undefined)seed=(RR()*2147483647)|0;S.seed=seed;SR.seed(seed);
   {const c0=cfg||S.cfg&&S.cfg.mode===mode&&S.cfg,s0=S.mode;S.mode=mode;var colG=GEN_TPL==='colossus'||!GEN_TPL&&!!c0&&(()=>{const o=S.cfg;S.cfg=c0;try{return!naveWant()&&mapTpl()==='colossus'}finally{S.cfg=o}})();S.mode=s0}
-  if(GEN_TPL==='shaft')setMapSize(DELUGE.w,DELUGE.h);else if(GEN_TPL==='wake')setMapSize(WK.w,WK.h);else if(colG){const k=COLS[colKind()];setMapSize(k.w,k.h)}else setMapW(mode==='online'?rollMapW(seed):(DBG.mapW??urlMapW??rollMapW(seed)));
+  if(GEN_TPL==='shaft')setMapSize(DELUGE.w,DELUGE.h);else if(GEN_TPL==='wake')setMapSize(RGN?RGN.W:WK.w,RGN?RGN.H:WK.h);else if(colG){const k=COLS[colKind()];setMapSize(k.w,k.h)}else setMapW(mode==='online'?rollMapW(seed):(DBG.mapW??urlMapW??rollMapW(seed)));
   S.cfg=cfg||S.cfg&&S.cfg.mode===mode&&S.cfg||Object.assign(mkCfg(mode,[0,1]),{mode});S.cfg.mode=mode;
   S.order=S.cfg.order.slice();S.ally=S.cfg.ally.slice();S.ctl=S.cfg.ctl.slice();S.squad=S.cfg.squad;S.gone=[];
   inSim(()=>newGameInner(mode));buildHud()}
@@ -4965,7 +4998,7 @@ function statHurt(t,d){const st=S.stats;if(!st||d<=0)return;st.taken[t.team]+=d;
   if(a&&a!==t&&foe(a.team,t.team)){st.dealt[a.team]+=d;const i=troopers.indexOf(a);st.tr[i]=(st.tr[i]||0)+d;st.turn+=d;if(d>st.hit)st.hit=d}
   // (14 Nov, Jarred) own fire: any damage your own squad (or an ally) takes on your turn, the trooper who fired included
   else if(a&&!foe(a.team,t.team)){if(!Array.isArray(st.ff))st.ff=[0,0,0,0];st.ff[a.team]+=d}}
-function statKill(t,abyssal){const st=S.stats;if(!st||t.kc)return;const w=slowKill(t),on=S.active;t.kc=1;t.kLate=w?1:0;if(w){S.active=w;LATE=w}/* as if it were their turn, for as long as it takes to pay them */
+function statKill(t,abyssal){const st=S.stats;if(!st||t.kc)return;rangeFell(t,abyssal);const w=slowKill(t),on=S.active;t.kc=1;t.kLate=w?1:0;if(w){S.active=w;LATE=w}/* as if it were their turn, for as long as it takes to pay them */
   try{roseKill(t,abyssal);if(abyssal){st.abyss++;if(st.drown)st.drown[t.team]++}const a=S.active;if(a&&a!==t&&foe(a.team,t.team)&&(w||roseMine(t,a.team))){st.kills[a.team]++;gunKill(t)}}finally{if(w){S.active=on;LATE=null}}}
 // Longest fling: from the moment a knocked trooper leaves the ground to where it lands or hits the water
 function statFlings(){const st=S.stats;if(!st)return;for(let i=0;i<troopers.length;i++){const t=troopers[i];
@@ -6003,7 +6036,7 @@ function puff(x,y){for(let i=0;i<5;i++)parts.push({k:'smoke',x:x+rnd(-4,4),y:y-2
    brushing lips on a rough wall slides past them instead of standing on them */
 function footing(x,y,s){return isSolid(x+3*s,y)&&!isSolid(x+3*s,y-8)&&!isSolid(x+5*s,y-8)}
 function updTrooper(t,dt){
-  if(!t.alive)return;if(t.rapt)return;/* held in the light by updRapt */if(t.wdAir||t.gtClimb&&!t.knocked){t.air=false;t.vx=t.vy=0;return}/* the Bellwarden's leap is scripted */
+  if(!t.alive||t.mk)return;if(t.rapt)return;/* held in the light by updRapt */if(t.wdAir||t.gtClimb&&!t.knocked){t.air=false;t.vx=t.vy=0;return}/* the Bellwarden's leap is scripted */
   if(t.sq)t.sq=Math.max(0,t.sq-dt*3);
   const tt=t.down>0?-(t.downDir||1)*1.45:(t.knocked&&(t.air||t.skid))?clamp(-t.vx/320,-.75,.75):0;
   t.tilt=(t.tilt||0)+(tt-(t.tilt||0))*Math.min(1,dt*(t.down>0?12:6));
@@ -8736,7 +8769,7 @@ function radFlee(t,dt){const z=zones.find(z=>inZone(t,z));if(!z){t.radDir=0;retu
   if(k>=40||t.y+k>sump-4){return}
   const bx=t.x;t.face=d;walk(t,d,dt,1);if(t.x===bx&&!t.air&&!(t.clA>CLIMB.burst)){const nd=escBlocked(t,d);if(nd)t.radDir=nd}}
 const CRATE={forge:{col:'#ff7a3d',rgb:[255,122,61]},arms:{col:'#8fb3dc',rgb:[143,179,220]},heavy:{col:'#ffb21e',rgb:[255,178,30]},med:{col:'#a0ff46',rgb:[160,255,70]},tool:{col:'#3ff3ff',rgb:[63,243,255]}};
-function collect(c,t){
+function collect(c,t){if(S.wake){wakeGear(c,t);return}
   if(S.cfg&&S.cfg.gaunt&&GT&&t.team===GT.me){gtCrate(c,t);return}
   let txt;
   if(c.type==='med'){t.hp+=35;txt='+35 health'}
@@ -9582,6 +9615,7 @@ function render(dt){if(LIT.v2&&LIT.v2.rsz){LIT.v2.rsz=false;resize()}if(S.ark){a
     ctx.shadowBlur=10;ctx.fillStyle='#bffcff';ctx.fillRect(r.x-2.5,r.y-3,5,4);ctx.fillStyle='#2a2d34';ctx.fillRect(r.x-1,r.y-6,2,3);ctx.restore();
     if(Math.random()<.25){const f=Math.random();parts.push({k:'spark',x:r.x+(hx-r.x)*f,y:r.y+(hy-r.y)*f,vx:rnd(-50,50),vy:rnd(-60,10),life:rnd(.1,.25),max:.25,col:'#9ffbff'});sfx('zap')}}
   for(const t of troopers)if(t.alive&&!t.podded){if(t.warden){if(t.gin===undefined||t.gin>0){ctx.save();if(t.gin<1)ctx.globalAlpha*=t.gin;drawWarden(t);ctx.restore()}continue}if(!t.risen){if(t.gtLift>.02)continue;if(t.back){ctx.save();ctx.globalAlpha*=.5+.12*Math.sin(time*3);drawTrooper(t);ctx.restore()}else drawTrooper(t);if(GT&&GT.mask)oddMask(t);continue}
+    if(t.mk)continue;/* drawn with the room it's in (range.js) */
     if(t.gin!==undefined&&t.gin<1){if(t.gin>0&&risenOn(t))drawRisen(t);else if(t.gin>0){ctx.save();ctx.globalAlpha*=t.gin;drawRisen(t);ctx.restore()}continue}
     drawRisen(t)}
   risenFallen();trDraw();drawLanternMoth();if(WD.fall.length)drawWardenFall();
@@ -16370,13 +16404,13 @@ const ARKS=[
   {id:'window',thru:1,n:'The Great Window',x:887,f:1,d:110,r:[566,78,642,556],go:()=>arkLook(true)},
   {id:'glazier',thru:1,n:'The Glazier',when:'glazier',door:'glz',x:1592,up:1,f:1,d:90,r:[1500,292,274,184],go:()=>arkGlazier()},
   {id:'relics',n:'Reliquary',when:'reliquary',x:1400,f:1,d:110,r:[1244,494,274,294],go:()=>arkMeet()||relShow('rel')},
-  {id:'ascent',thru:1,n:'The Ascent',x:1706,f:1,d:80,r:[1524,490,250,298],go:()=>$('#goAscent').click()}];
-const arkHere=s=>!s.when||ARK.has.has(s.when);
+  {id:'ascent',thru:1,n:'The Ascent',x:1706,f:1,d:80,r:[1524,490,250,298],go:()=>ARK.wk?wakeHold():$('#goAscent').click()}];
+const arkHere=s=>ARK.wk?s.id==='ascent':!s.when||ARK.has.has(s.when);
 const arkAsked=()=>!!window.GS_ARK||/(^#|&)ark\b/.test(location.hash),arkTest=()=>DBG.on||!!window.GS_TEST||arkAsked()||/(^#|&)test\b/.test(location.hash);
 
 /* ---- who's here ---- */
 // your own game: who you've grown, whose window you've bought, who you've met. When the squad, the stores and the Reliquary turn up are Claude's guesses
-function arkSave(){const o=relRec(),F=new Set(),on=(c,...k)=>{if(c)k.forEach(q=>F.add(q))};for(let i=0;i<4;i++)on(facOpen(i),`vat.${i}.active`,`vat.${i}.occupied`);
+function arkSave(){if(ARK.wk)return new Set(['vat.0.active']);/* the first time you ever see it (wake.js) */const o=relRec(),F=new Set(),on=(c,...k)=>{if(c)k.forEach(q=>F.add(q))};for(let i=0;i<4;i++)on(facOpen(i),`vat.${i}.active`,`vat.${i}.occupied`);
   for(const id of GLZ_ART)on(glzBought(id)||glzMet()&&glzDrawn(id),id+(glzBought(id)?'.lit':'.drawn'));on(o.runs>0,'squad');on(o.scholar,'scholar');
   for(const k in ARK_GROW)arkGrow(k,arkStage(k,o),F);return F}
 /* ---- the corners fill up ---- (2 Jan, Jarred: "build up slowly as well. So the shelves and a candle and some of the goods to start. Or just the book on the plinth. And then more goods, more candles etc. as
@@ -16390,7 +16424,7 @@ const arkPreset=m=>{if(m==='save')return arkSave();const F=new Set(ARK.D.presets
 const arkGrown=i=>i===ARK.team||ARK.has.has(`vat.${i}.occupied`);
 // whoever you are, your vat's lit and standing open. All fourteen lit: the rose has its heart
 function arkNow(){const F=new Set(ARK.has);F.add(`vat.${ARK.team}.active`);F.delete(`vat.${ARK.team}.occupied`);if(GLZ_ART.every(id=>F.has(id+'.lit')))F.add('complete');return F}
-function arkMode(m){ARK.mode=m;ARK.has=arkPreset(m);if(!ARK.has.has(`vat.${ARK.team}.occupied`))arkBe(0);arkBuild()}
+function arkMode(m){ARK.mode=m;ARK.mend=m==='save'?!!relRec().woke:/return|full|open/i.test(m);ARK.has=arkPreset(m);if(!ARK.has.has(`vat.${ARK.team}.occupied`))arkBe(0);arkBuild()}
 function arkBe(i){ARK.team=i;if(ARK.t){ARK.t.team=i;S.team=i}}
 // somebody else steps out, and you go back in
 function arkWake(i){if(i===ARK.team||!arkGrown(i))return;ARK.has.add(`vat.${ARK.team}.active`).add(`vat.${ARK.team}.occupied`);ARK.team=i;FLOW.last=i;arkBuild();arkOpen('vat'+i);const t=ARK.t;warpFx(t.x,t.y-12,TEAM[i].col);sfx('lance')}
@@ -16449,14 +16483,14 @@ function arkOpen(id){if(!ARK.D){arkLoad().then(()=>arkOpen(id)).catch(e=>{ARK.wa
   troopers=[t];projs=[];parts=[];texts=[];corpses=[];LH.clear();LP.clear();LS.x=LS.y=0;shake=0;if(!S.ark){ARK.snap=true;ARK.look=false;ARK.see=0}ARK.t=t;ARK.goal=ARK.home=ARK.near=ARK.knock=null;ARK.lay='';S.ark=true;
   $('#ov').hidden=true;document.body.classList.add('ark','intitle');$('#ark').hidden=false;arkPlates()}
 // a battle's starting (it may have been started from in here), or you're going back to the title
-function arkOff(){if(!S.ark)return;S.ark=false;ARK.was=false;arkUnwipe();ARK.goal=null;arkLook(false);document.body.classList.remove('ark');$('#ark').hidden=true}
+function arkOff(){if(!S.ark)return;if(ARK.wk)wakeOff();S.ark=false;ARK.was=false;arkUnwipe();ARK.goal=null;arkLook(false);document.body.classList.remove('ark');$('#ark').hidden=true}
 function arkQuit(){ARK.home=null;arkOff();$('#ov').hidden=false}
 // back from whatever you left the room to do: you're standing where you left it
 function arkHome(){const id=ARK.home;if(id)arkOpen(id)}
 
 /* ---- walking ---- */
 const arkAs=fn=>{const p=S.phase;S.phase='aim';try{return fn()}finally{S.phase=p}};
-function arkUpdate(dt){const t=ARK.t;updParts(dt);t.moving=false;ARK.see=ARK.look?1:0;/* through a door and back out of it: the room comes back the way it went */{const m=flowTop(),w=!!m&&/^(gunM|glzM)$/.test(m.id);if(ARK.was&&!m)arkWipe();ARK.was=w}if(flowTop()){ARK.goal=null;LH.clear();LP.clear();arkAs(()=>updTrooper(t,dt));return}
+function arkUpdate(dt){if(ARK.wk&&wakeAboard(dt))return;const t=ARK.t;updParts(dt);t.moving=false;ARK.see=ARK.look?1:0;/* through a door and back out of it: the room comes back the way it went */{const m=flowTop(),w=!!m&&/^(gunM|glzM)$/.test(m.id);if(ARK.was&&!m)arkWipe();ARK.was=w}if(flowTop()){ARK.goal=null;LH.clear();LP.clear();arkAs(()=>updTrooper(t,dt));return}
   arkLow(t);let ax=axX(),jmp=pressed('jump');if(ARK.knock||ARK.wipe&&ARK.wipe.mid)ax=0,jmp=false;if(ax||jmp){ARK.goal=null;if(ARK.look){arkLeave();ax=0;jmp=false}}const free=!t.air&&!t.skid&&!(t.down>0)&&!(t.crouch>0)&&!(t.recover>0);
   if(ARK.goal&&free)[ax,jmp]=arkSteer(t,ARK.goal);
   arkAs(()=>{if(free){if(ax){t.face=Math.sign(ax);walk(t,Math.sign(ax),dt,Math.max(.45,Math.abs(ax)))}if(jmp)jump(t)}updTrooper(t,dt)});if(ARK.t!==t)return;/* somebody else has stepped out */
@@ -16497,13 +16531,22 @@ function arkAlone(pic){pic();ctx.save();/* the city, inside the arch */ctx.begin
   /* the rain's only behind glass */ctx.fillStyle='#020306';ctx.beginPath();ctx.rect(300,-400,1174,1024);ctx.moveTo(548,624);ctx.lineTo(548,584);ctx.arc(1155,584,607,Math.PI,Math.PI+1.118);ctx.lineTo(887,40);ctx.arc(619,584,607,-1.118,0);ctx.lineTo(1226,624);ctx.closePath();ctx.fill('evenodd');
   ctx.drawImage(ARK.alone,0,0);arkFlashIn(1);arkShine(ARK.wetL);const n=Math.floor((reduce?0:time)*8);if(ARK.bloomT!==n){ARK.bloomT=n;const c=ARK.bloom||(ARK.bloom=mk(ARKW/2,500)),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,c.width,c.height);g.setTransform(.5,0,0,.5,0,0);g.globalCompositeOperation='lighter';arkBloom(g,n/8)}
   ctx.globalCompositeOperation='lighter';ctx.drawImage(ARK.bloom,0,0,ARKW,1000);ctx.globalCompositeOperation='source-over';arkMark()}
+/* "We'll patch her!" (wake.js). Somebody did: boards nailed over where they got in, and one of them still weeps. [x, y, boards, how wide] in the room's own pixels */
+const ARKM=[[1322,628,3,58],[522,656,2,40],[1508,612,1,40]];
+function arkMend(){if(!ARK.mend||ARK.wk)return;const c=ARK.mendC||(ARK.mendC=(()=>{const o=mk(ARKW/2,500),g=o.getContext('2d'),R=(f,x,y,w,h)=>{g.fillStyle=f;g.fillRect(x,y,w,h)};for(const[x0,y0,n,w0]of ARKM){const X=x0>>1,Y=y0>>1;
+    // the crack
+    g.fillStyle='#05060a';let y=Y-7,x=X+(w0>>2);for(let i=0;i<n*9+16;i++){const w=1+Math.round(Math.sin(i/(n*9+16)*Math.PI)*4);g.fillRect(x-(w>>1),y+i,w,1);if(v2h(i,x0)>.55)x+=v2h(i,y0)>.5?1:-1}
+    for(let j=0;j<n;j++){const d=Math.round((v2h(j,x0,2)-.5)*8),w=(w0>>1)+Math.round(v2h(j,x0,3)*6),bx=X+d-3,by=Y+j*9,s=v2h(j,x0,5)>.5?1:-1;for(let i=0;i<w;i++){const q=Math.round(i/w*3)*s;R('#07080c',bx+i,by+q-1,1,9);R('#4d463f',bx+i,by+q,1,1);R(v2h(i>>2,j,x0)>.78?'#26221f':'#332e2a',bx+i,by+q+1,1,5);R('#1a1715',bx+i,by+q+6,1,1);if(v2h(i>>3,j,7)>.5)R('#1f1b19',bx+i,by+q+3,1,1)}
+      for(const u of[2,w-4]){const q=Math.round(u/w*3)*s;R('#8f98ab',bx+u,by+q+2,1,1);R('#4b5264',bx+u+1,by+q+3,1,1);R('#8f98ab',bx+u,by+q+5,1,1)}}}return o})());
+  const im=ctx.imageSmoothingEnabled;ctx.drawImage(c,0,0,ARKW,1000);ctx.imageSmoothingEnabled=im;
+  if(!reduce){const[x,y,n]=ARKM[0],u=(time*.42)%1,h=u*u*(ARKF.deck-y-n*18);ctx.fillStyle='rgba(176,204,232,.75)';if(u>.12)ctx.fillRect(x+16,Math.round((y+n*18+h)/2)*2,2,4)}}
 function arkDraw(dt){if(ARK.was&&!ARK.wipe)return;/* somebody's room is over the top of all of it */arkSwell();const t=ARK.t,[vw,vh,pad,mx,my]=arkFit(),in_=(v,a,b)=>a>b?(a+b)/2:clamp(v,a,b),tx=in_(t.x-vw/2+t.face*Math.min(18,vw*.05),mx,W-mx-vw),ty=in_(t.y-vh*.66,my,H+pad-my-vh),k=ARK.snap?1:1-Math.exp(-dt*4),c=ARK.cam||(ARK.cam={x:tx,y:ty});c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;ARK.snap=false;cam.x=c.x;cam.y=c.y;
   if(ARK.see>0){const e=ARK.see*ARK.see*(3-2*ARK.see),[s,x,y]=arkSee(),z=1/(1/scale+(1/s-1/scale)*e);cam.x+=(x-cam.x)*e;cam.y+=(y-cam.y)*e;scale=z}
   const z=DPR*scale,q=z*ARK.k,cs=Math.cos(ARK.rl),sn=Math.sin(ARK.rl),CX=cv.width/2,CY=cv.height/2,lean=(v,dx=0,dy=0)=>{const ex=-cam.x*z-CX+dx,ey=(ARK.rv-cam.y)*z-CY+dy;ctx.setTransform(v*cs,v*sn,-v*sn,v*cs,CX+ex*cs-ey*sn,CY+ex*sn+ey*cs)},pic=()=>{lean(q);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'},room=()=>lean(z);
   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowColor='transparent';ctx.fillStyle='#030407';ctx.fillRect(0,0,cv.width,cv.height);
   if(ARK.see>0){arkAlone(pic);arkBreak();arkPlace();return}
   pic();for(const l of ARK.sky){const x=l.x+l.w,y=l.y+l.h,sea=l.path==='00-vistas/flood';ctx.save();if(l.path!=='00-vistas/porthole'){ctx.translate(x,y+ARK.oh*(sea?1:.6));ctx.rotate(ARK.ro);ctx.translate(-x,-y)}ctx.globalAlpha=1;ctx.drawImage(arkUp(l.path,l.atlas,l.sx,l.sy,l.w,l.h),l.x,l.y,l.w*2,l.h*2);arkStorm(l);if(sea)arkSea();ctx.restore()}arkRain();arkSpray();ctx.globalAlpha=1;
-  ctx.drawImage(ARK.room,0,0);arkFlashIn();arkShine(ARK.wetR);arkMark();arkPort();arkKettle();arkBodies();arkHang();arkSwing();arkDoors();arkGlow();ctx.globalCompositeOperation='lighter';ctx.drawImage(ARK.glowB,0,0,ARKW,ARK.glowB.height*2);ctx.globalCompositeOperation='source-over';arkFlames();
+  ctx.drawImage(ARK.room,0,0);arkMend();arkFlashIn();arkShine(ARK.wetR);arkMark();arkPort();arkKettle();arkBodies();arkHang();arkSwing();arkDoors();arkGlow();ctx.globalCompositeOperation='lighter';ctx.drawImage(ARK.glowB,0,0,ARKW,ARK.glowB.height*2);ctx.globalCompositeOperation='source-over';arkFlames();
   // a little light behind anyone, so a dark trooper stands off a dark room, and a shadow under their feet
   room();FRAME_L=ARK.L;FRAME_DT=dt;const one=o=>{const g=ctx.createRadialGradient(o.x,o.y-13,0,o.x,o.y-13,30);g.addColorStop(0,'rgba(196,214,250,.2)');g.addColorStop(1,'rgba(196,214,250,0)');ctx.fillStyle=g;ctx.fillRect(o.x-30,o.y-43,60,60);if(!o.air){ctx.fillStyle='rgba(2,3,8,.6)';ctx.fillRect(o.x-7,o.y,14,1.5)}arkAs(()=>drawTrooper(o))};
   for(const o of ARK.crew)one(o);
@@ -16511,7 +16554,7 @@ function arkDraw(dt){if(ARK.was&&!ARK.wipe)return;/* somebody's room is over the
   one(t);for(const p of parts)if(p.k==='mote'){ctx.globalAlpha=Math.max(0,Math.min(1,p.life/p.max*1.4));ctx.fillStyle=p.col;ctx.fillRect(p.x-.7,p.y-.7,1.4,1.4)}ctx.globalAlpha=1;
   pic();ctx.globalCompositeOperation='lighter';ctx.drawImage(ARK.glow,0,0,ARKW,ARK.glow.height*2);ctx.globalCompositeOperation='source-over';ctx.drawImage(ARK.front,0,420);
   if(ARK.lines){room();ctx.fillStyle='rgba(96,232,255,.9)';for(let x=0;x<W;x++)for(let y=1;y<H;y++)if(solid[y*W+x]&&!solid[(y-1)*W+x])ctx.fillRect(x,y,1,1)}
-  arkBreak();arkPlace()}
+  if(ARK.wk){pic();wakeGlass()}arkBreak();arkPlace()}
 /* ---- lightning ---- (2 Jan, Jarred: "When there's lightning out the Great Window while some panes are empty, you should still see the lightning through those, over the city. Likewise, through the uncoloured
    glass") the same strikes that already came up in the coloured lights (winSky). The cloud goes pale with the city black against it, a bolt comes down behind the towers, and every bit of plain glass lights up.
    arkBoltT: how long since this one struck, and which it is */
@@ -16613,9 +16656,10 @@ function arkRoom(id,title,sc){const E=glzEl;let P=$('#'+id);if(!P){P=E('div','mo
 const arkSide=id=>()=>{const b=document.querySelector('#'+id+' .arkb'),r=b&&b.getBoundingClientRect();return r&&r.left>60?Math.round(r.left-30):innerWidth};
 const arkSaid={};const arkSay=(k,L)=>{const i=((arkSaid[k]===undefined?Math.random()*L.length|0:arkSaid[k]+1))%L.length;arkSaid[k]=i;return L[i]};
 // his wall, in the Armoury on a climb (rooms.js) or behind his door
-function arkWall(st){const o=relRec(),up=gunWall().flatMap(q=>q[1]).filter(id=>gunUp(o,id)&&!GT_WRATH.includes(id)&&!['chain','fist'].includes(id)).reverse().slice(0,3),sc=hallScene('arms',st||{t0:performance.now()/1000,wall:(up.length===3?up:['rail','mortar','frag']).map(id=>({id})),cage:{}},{side:arkSide('gunM'),tall:.515}),b=arkRoom('gunM','The Gunsmith',sc);b.append(glzEl('h3','arkh','His wall'),$('#gunL')||ARK.gunL);ARK.gunL=$('#gunL');ARK.gunL.hidden=false;gunShow();return sc}
+function arkWall(st){const o=relRec(),up=gunWall().flatMap(q=>q[1]).filter(id=>gunUp(o,id)&&!GT_WRATH.includes(id)&&!['chain','fist'].includes(id)).reverse().slice(0,3),sc=hallScene('arms',st||{t0:performance.now()/1000,wall:(up.length===3?up:['rail','mortar','frag']).map(id=>({id})),cage:{}},{side:arkSide('gunM'),tall:.515}),b=arkRoom('gunM','The Gunsmith',sc);if(!st&&rangeOpen())b.append(glzEl('h3','arkh','Out the back'),rangeList(sc));b.append(glzEl('h3','arkh','His wall'),$('#gunL')||ARK.gunL);ARK.gunL=$('#gunL');ARK.gunL.hidden=false;gunShow();return sc}
 function gunOpen(st){if(arkTest())arkWall(st);else relShow('guns')}
-function arkSmith(){arkWall().talk(arkSay('smith',SMITH.any))}
+/* the second time you meet him, he's read the report (2 Jan, Jarred). After that the rooms are on his wall */
+function arkSmith(){if(rangeOpen()){arkWall().talk(arkSay('smith',SMITH.any));return}const sc=arkWall(),b=$('#gunM .arkb'),had=[...b.children];for(const q of had)q.hidden=true;rangeMeet(sc,b,()=>{const d=rangeList(sc);b.prepend(glzEl('h3','arkh','Out the back'),d);for(const q of had)q.hidden=false;sc.talk(RANGE[relRec().range0].say)})}
 function arkGlazier(){const R=['home','waits','hand','city','nap','sparrow','ruby'],k=arkSay('room',R),L=GLZ_ART.filter(id=>ARK.has.has(id+'.drawn')&&!ARK.has.has(id+'.lit')),sc=hallScene('glz.'+k,{hue:L[0]?V2.C[PANES[L[0]].c]:''},{side:arkSide('glzM'),tall:.515});
   const b=arkRoom('glzM','The Glazier',sc);sc.talk(arkSay('g'+k,GLZ_ROOM[k].say));b.append(glzEl('h3','arkh',L.length?'On his hooks':'Nothing on his hooks'));const g=glzEl('div','arkf');for(const id of L){const Q=PANES[id],e=glzEl('div','arkfr'),c=mk(66,180),[a,sx,sy,w,h]=ARK.D.frames[id],d=glzEl('div');c.getContext('2d').drawImage(arkUp('f/'+id,a,sx,sy,w,h),0,0,66,180);e.style.setProperty('--pc',V2.C[Q.c]);d.append(glzEl('b','',Q.n),glzEl('u','',FEATS[Q.feat].n),glzEl('p','',Q.lit+'.'));e.append(c,d);g.append(e)}
   b.append(g,glzEl('p','arkn',L.length?'He finishes them on the climb, for glass.':'He makes a frame when you\u2019ve done what somebody\u2019s remembered for.'))}
@@ -16626,16 +16670,19 @@ function arkGlazier(){const R=['home','waits','hand','city','nap','sparrow','rub
    The first time you go to the Reliquary with a Relic you've found yourself, he's there, and he knows what it is. After that he's stood by the book, and the shelves say how to find the rest, and who the Risen were
    (relTold: run.js, foes.js). Until then they don't. o.scholar: the climb you met him after. He's one picture, assets/rooms/scholar.webp (tools/rooms/scholar.py), and he doesn't move.
    EVERY WORD HE SAYS IS CLAUDE'S DRAFT, FOR JARRED TO CHANGE, but not his name: Jarred picked Scholar over Scribe */
-const SCHOLAR={n:'The Scholar',call:{paneless:'an empty window',first:'First Blood'},read:['rope','tooth','charter','censer','shard'],// the ones he'll read you out of the book. The first you haven't got
-  say:(it,R)=>['My, you\u2019ve been busy.',`Is that ${it}? I\u2019ve been looking for that for a very long time.`,'This book is all I have. It\u2019s the history of that city. Everything they kept, and everyone who kept it.',
-    ...(R?[`It\u2019s quite clear about where the rest went. \u201c${R.deed}.\u201d That\u2019s the ${R.n}.`]:[]),'The ones who try to stop you are in here as well. They had names, once. Most of them had jobs.','I\u2019d be most interested in any more you can find. I don\u2019t take up much room.'],on:'Go on',end:'He can stay'};
+const SCHOLAR={n:'The Scholar',call:{paneless:'an empty window',first:'First Blood'},read:['stub','lantern','tooth','charter','vane'],// the ones he'll read you out of the book. The first you haven't got
+  /* each thing he says is why he says the next (2 Jan, Jarred: "it wasn't necessarily tighter I needed, just how the ideas jumped from one to the other"). He sees it, it's as the book says, so this is the book,
+     which he's translating (Jarred: "maybe he's translating it? ... our actions might help him understand it better"), so here's a line that makes sense now, so bring him more, so can he stay.
+     "I've only ever read about it. May I see it?", "Just as the text says", "the last to survive the waters" and all of the last one are Jarred's */
+  say:(it,R)=>['My, you\u2019ve been busy.',`Is that ${it}? I\u2019ve only ever read about it. May I see it?`,'Just as the text says.','This book is the last to survive the waters. Everything they kept is in it, and everyone who kept it.','I\u2019m still translating. Half of it means nothing until I\u2019ve held the thing it\u2019s talking about.',
+    ...(R?[`This line, now. \u201c${R.deed}.\u201d I was sure I\u2019d got that wrong. I think it\u2019s how you\u2019d find the ${R.n}.`]:[]),'I\u2019d be most interested in anything else you may find. May I stay? I don\u2019t take up much room.'],hand:'Hand it over',on:'Go on',end:'He can stay'};
 const arkMet=()=>ARK.has.has('scholar'),relFound=()=>(relRec().relics||[]).filter(id=>RELICS[id]),relTold=()=>!arkTest()&&!S.ark||(S.ark?arkMet():!!relRec().scholar);
 function arkMeet(){const F=relFound();if(arkMet()||ARK.mode==='save'&&!F.length)return false;const E=glzEl,id=F[F.length-1]||'bell',L=SCHOLAR.say(SCHOLAR.call[id]||'the '+RELICS[id].n,RELICS[SCHOLAR.read.find(q=>q!==id&&!relOpen(q))]);let P=$('#schM'),i=0;if(!P){P=E('div','modal');P.id='schM';document.body.append(P)}
   const cv=document.createElement('canvas'),say=E('p','gsay'),go=E('button','go'),x=E('button','schx','Close'),im=new Image(),box=E('div','schb'),hd=E('div','ahead');P.setAttribute('role','dialog');P.setAttribute('aria-label',SCHOLAR.n);say.setAttribute('aria-live','polite');go.type=x.type='button';box.append(say,go);hd.append(E('h2','',SCHOLAR.n),x);P.replaceChildren(cv,hd,box);
   /* as big as the rooms are (halls.js), with his hands just over the button. On a phone on its side he's over to the left, and what he says is beside him */
   const fit=()=>{if(!P.isConnected||P.hidden){removeEventListener('resize',fit);return}if(!im.width)return;const w=P.clientWidth,h=P.clientHeight,tall=h>w*1.05,s=tall?Math.min(w/250,h*.72/400):Math.max(w/1100,h/436),n=Math.max(1,Math.min(4,Math.ceil(s*(devicePixelRatio||1)-.05)));cv.width=im.width*n;cv.height=im.height*n;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,cv.width,cv.height);
     const X=Math.round((h<=480&&!tall?w*.3:w/2)-im.width*s/2),Y=Math.round(tall?h*.055:h*.012);cv.style.cssText=`width:${im.width*s}px;height:${im.height*s}px;left:${X}px;top:${Y}px`;P.style.setProperty('--sx',Math.round(X+im.width*s*.8)+'px');P.style.setProperty('--sy',Math.round(Y+96*s)+'px');P.classList.toggle('tall',tall)};
-  const tell=()=>{say.textContent=L[i];say.classList.remove('in');void say.offsetWidth;say.classList.add('in');go.textContent=i<L.length-1?SCHOLAR.on:SCHOLAR.end};
+  const tell=()=>{say.textContent=L[i];say.classList.remove('in');void say.offsetWidth;say.classList.add('in');go.textContent=i===1?SCHOLAR.hand:i<L.length-1?SCHOLAR.on:SCHOLAR.end};
   const out=on=>{if(P.hidden)return;ARK.has.add('scholar');if(ARK.mode==='save'){const o=relRec();o.scholar=Math.max(1,o.runs|0);relSave(o)}P.hidden=true;P.replaceChildren();arkBuild();/* you get a moment to see he's still there */if(on)setTimeout(()=>{if(S.ark&&!flowTop())relShow('rel')},reduce?0:700)},next=()=>{if(++i<L.length)tell();else out(true)};
   go.addEventListener('click',next);x.addEventListener('click',()=>out());P.onclick=e=>{if(e.target===P||e.target===cv)next()};im.onload=()=>{fit();P.classList.add('up')};im.src='assets/rooms/scholar.webp';P.classList.remove('up');P.hidden=false;addEventListener('resize',fit);tell();if(!coarse)go.focus({preventScroll:true});return true}
 
@@ -16652,7 +16699,7 @@ function arkDom(){if($('#ark'))return;const E=(t,c,x)=>{const e=document.createE
   {const b=B('',did(()=>{const id=GLZ_ART.find(q=>!ARK.has.has(q+'.lit'));for(const q of GLZ_ART)if(!id)ARK.has.delete(q+'.lit');if(id){ARK.has.delete(id+'.drawn');ARK.has.add(id+'.lit')}}));b.dataset.c='win';r2.append(b)}
   {const b=B('',did(()=>{const L=GLZ_ART.filter(q=>!ARK.has.has(q+'.lit')),id=L.slice().reverse().find(q=>!ARK.has.has(q+'.drawn'));if(!id||L.filter(q=>ARK.has.has(q+'.drawn')).length>6)for(const q of L)ARK.has.delete(q+'.drawn');else{ARK.has.add(id+'.drawn');if(!arkAt('glazier'))arkGrow('glazier',1)}}));b.dataset.c='hung';r2.append(b)}
   {const b=B('',did(()=>{const i=[0,1,2,3].find(q=>!arkGrown(q));if(i===undefined)arkBe(0);for(let q=0;q<4;q++)if(i===undefined)for(const w of['.active','.occupied'])ARK.has.delete('vat.'+q+w);if(i!==undefined)for(const w of['.active','.occupied'])ARK.has.add('vat.'+i+w)}));b.dataset.c='vat';r2.append(b)}
-  /* one more go each press, and round to nothing */for(const[n,k]of[['Gunsmith','smith'],['Glazier','glazier'],['Reliquary','reliquary'],['Stores','stores']]){const b=B(n,did(()=>arkGrow(k,(arkAt(k)+1)%5)));b.dataset.k=k;b.dataset.n=n;r2.append(b)}{const b=B('Squad',did(()=>flip('squad')));b.dataset.k='squad';r2.append(b)}r2.append(B('Wake up',()=>wakeStart()));r2.append(B('Meet the Scholar',did(()=>{ARK.has.delete('scholar');if(!arkAt('reliquary'))arkGrow('reliquary',1);arkMeet()})));
+  /* one more go each press, and round to nothing */for(const[n,k]of[['Gunsmith','smith'],['Glazier','glazier'],['Reliquary','reliquary'],['Stores','stores']]){const b=B(n,did(()=>arkGrow(k,(arkAt(k)+1)%5)));b.dataset.k=k;b.dataset.n=n;r2.append(b)}{const b=B('Squad',did(()=>flip('squad')));b.dataset.k='squad';r2.append(b)}r2.append(B('Wake up',()=>wakeStart()));r2.append(B('He\u2019s read the report',did(()=>{const o=relRec();delete o.range0;relSave(o);ARK.mode='save';if(!arkAt('smith'))arkGrow('smith',1);arkSmith()})));r2.append(B('Meet the Scholar',did(()=>{ARK.has.delete('scholar');if(!arkAt('reliquary'))arkGrow('reliquary',1);arkMeet()})));
   for(const[k,n]of[['names','All names'],['lines','Floor lines']]){const b=B(n,()=>{ARK[k]=!ARK[k];arkPlates()});b.dataset.t=k;r3.append(b)}{const w=E('div','arkseg');w.append(E('i','','Roll'));['Off','Small','Bigger'].forEach((n,i)=>{const b=E('button','',n);b.type='button';b.dataset.r=i;const go=()=>{ARK.sway=i;ARK.snap=true;arkPlates()};b.addEventListener('pointerdown',go);b.addEventListener('click',go);w.append(b)});r3.append(w)}{const s=E('select','arkrm'),o=E('option','','Rooms on the climb');o.value='';s.append(o,...[...$('#gtDevRoom').children].filter(q=>q.value!==''&&q.value!=='collect').map(q=>q.cloneNode(true)));s.setAttribute('aria-label','Rooms on the climb');s.addEventListener('change',()=>{const r=s.value;s.value='';s.blur();if(r)arkVisit(r)});r3.append(s)}r3.append(B('Back to title',arkQuit));P.append(r1,r2,r3);
   const G=E('button','rbtn','Open');G.type='button';G.id='arkG';G.hidden=true;G.addEventListener('click',()=>{if(ARK.near)arkEnter(ARK.near)});A.append(I,T,G,C);document.body.insertBefore(A,$('#hud'));const Fd=E('div');Fd.id='arkF';document.body.append(Fd);
   // anywhere else you press, you walk to
@@ -16667,7 +16714,7 @@ function arkDom(){if($('#ark'))return;const E=(t,c,x)=>{const e=document.createE
 function arkPlates(){const A=$('#ark');if(!A)return;const key=coarse?'':'Up or R to ';{const k=ARK.hung.map(o=>o.id+o.x).join();if(ARK.hungK!==k){ARK.hungK=k;ARK.setHung()}}
   for(const b of A.querySelectorAll('.arks[data-id]')){const s=ARKS.find(q=>q.id===b.dataset.id),near=ARK.near===s,v=s.vat,who=v===undefined?'':TEAM[v].name,me=v===ARK.team;
     b.hidden=!arkHere(s);b.classList.toggle('on',near||ARK.names&&(v===undefined||me));b.classList.toggle('near',near);b.setAttribute('aria-label',who?s.n+', '+who:s.n);
-    b.querySelector('b').textContent=who&&(me||arkGrown(v))?who:s.n;b.querySelector('small').textContent=who?me?'Your vat':!arkGrown(v)?'Nobody in this one yet':near&&key?key+'swap places':'Clone Vats':near&&key?key+(s.door?'go in':s.id==='window'?'look closer':'open'):''}
+    b.querySelector('b').textContent=ARK.wk?'The hatch':who&&(me||arkGrown(v))?who:s.n;b.querySelector('small').textContent=who?me?'Your vat':!arkGrown(v)?'Nobody in this one yet':near&&key?key+'swap places':'Clone Vats':near&&key?key+(s.door?'go in':s.id==='window'?'look closer':'open'):''}
   for(const b of A.querySelectorAll('.arkw')){const id=b.dataset.id,l=ARK.has.has(id+'.lit'),d=ARK.has.has(id+'.drawn'),o=arkBy(id),n=l||d?PANES[id].n:'Somebody\u2019s missing',x=l?o.by?'First carried by '+o.by:FEATS[PANES[id].feat].n:d?'On the Glazier\u2019s hooks':o.met?glzDeed(id):'';b.querySelector('span>b').textContent=n;b.querySelector('span>small').textContent=x;b.setAttribute('aria-label',x?n+'. '+x:n)}
   const lit=GLZ_ART.filter(q=>ARK.has.has(q+'.lit')).length;A.querySelector('[data-c=win]').textContent=`Window ${lit} of ${GLZ_ART.length}`;A.querySelector('[data-c=hung]').textContent=`On his hooks ${ARK.hung.length}`;A.querySelector('[data-c=vat]').textContent=`Factions ${[0,1,2,3].filter(arkGrown).length} of 4`;
   const press=(q,f)=>{for(const b of A.querySelectorAll(q))b.setAttribute('aria-pressed',String(!!f(b.dataset)))};press('[data-k]',d=>ARK.has.has(d.k));for(const b of A.querySelectorAll('[data-n]'))b.textContent=`${b.dataset.n} ${arkAt(b.dataset.k)} of 4`;press('[data-t]',d=>ARK[d.t]);press('[data-m]',d=>ARK.mode===d.m);press('[data-r]',d=>+d.r===ARK.sway);
@@ -16711,40 +16758,185 @@ function arkBoard(now){if(S.ark||!(now||arkAsked()))return false;if(ARK.boarding
   const go=()=>arkLoad().then(()=>{arkOpen();end();if(!reduce)arkWipe()}).catch(e=>{ARK.wait=null;console.error(e);end()});if(reduce||ftCalm()||!FT.S||!FT.S.L.ark){ARK.boarding=true;go();return true}
   ARK.boarding=true;FT.skip=true;arkLoad().catch(()=>{});const t0=performance.now(),wait=()=>{if(FT.cam>.01&&performance.now()-t0<1500){setTimeout(wait,40);return}const A=FT.S.L.ark;cv.style.transformOrigin=`${(FT.S.ax+A.wx)*FT.k}px ${(FT.S.ay+A.wy)*FT.k}px`;ov.classList.add('board');sfx('assemble');setTimeout(()=>{f.classList.add('slow');f.style.opacity=1},520);setTimeout(go,1060)};wait();return true}
 // END V2:ark
+// BEGIN V2:range
+/* ==== THE RANGE ==== (2 Jan 2027, Jarred: "Can you jump on an initial pass ... a simple 6 challenges to begin as a foundation and proof of concept ... Eventually I think we'll do Bronze, Silver, Gold ones", then:
+   "we don't have to copy worms' Challenges sequential target structure ... I still want our own take")
+   The Gunsmith's challenge rooms. One weapon or tool each, in real time, all of them on or under the Ark, and each with a rule of its own made out of what the game's made of: light, water and the bell.
+     lights   Lancet Rifle    lanterns on a wire, and a lit one lights its neighbours again
+     rafts    Pyre Mortar     boarders on the tide, in a wind that won't sit still. None of them touches her
+     bilge    Frag Charge     she's filling up, and the plugs are all round corners. The lowest goes under first
+     tide     Grapnel         up the mast with the water behind you
+     lamps    Seraph Pack     carry a flame to every brazier before it dies. Each one you light gives it back
+     orders   Tolling Bell    everybody in the sump, with three bells
+   HOW THEY START (Jarred): you've met him on a climb, and the second time, back on the Ark, he's read the report on the last one: "looked like this might be just the thing you need". He picks one to go with how your people died (o.rep,
+   rangeFell). After that they're all on his wall. TO ADD ONE: an entry in RANGE and a rule in RGR, then python3 tools/ark/range.py for its pictures.
+   A room's a climb floor that isn't kept, like the wake-up, and runs on its hooks (wake.js, S.wake.tr): nothing in it counts toward a Relic, a Feat or the wall. Walking, jumping, aiming and the weapons are the game's own.
+   best is kept in the run record, o.range[id]={b,n}. medal: [bronze, silver, gold] for each, all null until Jarred's played them. hi: more is better.
+   EVERY WORD AND EVERY NUMBER IS CLAUDE'S, FOR JARRED TO CHANGE */
+const RGO=['lights','rafts','bilge','tide','lamps','orders'];
+const RANGE={
+  lights:{n:'Lights Out',w:'rail',how:['Put out every lantern.','A lit one lights the rest of its wire again. Take a whole wire at once.'],say:'Somebody keeps lighting them.',unit:'s',medal:null,
+    W:1000,H:640,sump:630,at:[90,560],wire:[[[330,318],[398,346],[470,324]],[[420,512],[486,532],[556,510]],[[700,330],[756,404],[824,344],[886,436]]],again:4.2,
+    solid:[['hull',0,0,1000,250],['hull',0,250,40,640],['hull',960,250,1000,640],['hull',40,560,960,640],['deck',340,430,600,440],['beam',628,250,646,470],['crate',300,530,336,560],['crate',262,500,300,530],['crate',262,530,300,560],['chest',660,534,700,560]]},
+  rafts:{n:'Repel Boarders',w:'mortar',how:['Sink every raft before it reaches her.','Watch the wind.'],say:'Don\u2019t let them scratch her.',unit:'m',hi:1,z:.76,edge:1350/* further back, and looking out to sea */,now:1/* the clock doesn't wait for you */,medal:null,
+    W:1500,H:900,sump:760,at:[1236,599],hull:1128,from:380,raft:[[0,28],[6,24],[13,36],[19,28],[24,42],[30,32]],
+    solid:[['hull',1130,600,1500,900],['crate',1130,576,1160,600],['crate',1300,570,1336,600],['stern',1390,540,1500,600]]},
+  bilge:{n:'The Bilge',w:'frag',how:['Blow all four plugs and she\u2019ll drain.','Nothing goes off underwater. Start low.'],say:'Mind your feet.',unit:'s',wet:1,medal:null,
+    W:900,H:800,sump:742,rise:7.5,drain:58,at:[450,279],plug:[[40,476,52,522],[848,420,860,466],[424,700,476,712],[848,236,860,278]],
+    solid:[['hull',0,0,900,130],['hull',0,130,40,800],['hull',860,130,900,800],['hull',40,700,860,800],['deck',372,280,528,292],['bulk',236,300,250,590],['deck',40,522,130,532],['deck',610,360,770,370],['bulk',610,370,622,470],['deck',790,278,860,288],['deck',780,466,860,476],['bulk',360,620,372,700],['bulk',528,620,540,700]]},
+  tide:{n:'High Water',w:'grapnel',how:['Get to the top of the mast.','The water\u2019s right behind you.'],say:'I can\u2019t swim either.',unit:'s',wet:1,keep:1,medal:null,
+    W:620,H:1500,sump:1470,rise:17,at:[120,1399],top:150,
+    solid:[['hull',0,1400,620,1500],['nest',330,1306,470,1318],['nest',130,1212,270,1224],['nest',350,1114,490,1126],['nest',120,1016,250,1028],['nest',340,918,470,930],['nest',150,818,280,830],['nest',350,716,490,728],['nest',110,616,240,628],['nest',330,514,450,526],['nest',140,410,270,422],['nest',350,306,480,318],['nest',190,196,430,208]]},
+  lamps:{n:'Lamplighter',w:'jet',how:['Light every brazier off your own flame.','It won\u2019t last. Each one you light gives it back.'],say:'Don\u2019t breathe on it.',unit:'s',wet:1,keep:1,medal:null,
+    W:1600,H:900,sump:790,at:[300,639],flame:11,lamp:[[250,640],[430,420],[690,270],[960,420],[1210,250],[1350,520],[1530,660],[90,700]],
+    solid:[['hull',200,640,1440,900],['stern',1290,520,1440,640],['nest',380,420,480,432],['nest',640,270,740,282],['nest',910,420,1010,432],['nest',1160,250,1260,262],['rock',1490,660,1570,900],['rock',50,700,130,900],['crate',560,610,596,640],['crate',860,610,896,640]]},
+  orders:{n:'Last Orders',w:'bell',how:['Put all five in the sump.','You\u2019ve three bells.'],say:'That one\u2019s how I lost the hearing.',unit:'bells',left:3,medal:null,
+    W:1000,H:760,sump:640,at:[500,419],foe:[[222,470],[262,470],[742,440],[786,440],[104,350]],
+    solid:[['hull',430,420,570,760],['plank',190,470,330,478],['plank',700,440,830,448],['rock',80,350,128,760],['post',254,478,266,760],['post',758,448,770,760],['crate',540,392,568,420]]}};
+let RGN=null;// the one that's loading or being played
+const rangeLive=()=>!!(S.wake&&S.wake.tr),rangeRec=()=>{const o=relRec();return o.range&&typeof o.range==='object'?o.range:{}},rangeBest=id=>(rangeRec()[id]||{}).b,rangeWin=(T,a,b)=>b===undefined||(T.hi?a>b:a<b);
+const rangeNum=(T,v)=>T.unit==='s'?`${Math.floor(v/60)}:${(v%60).toFixed(1).padStart(4,'0')}`:T.unit==='m'?`${Math.max(0,Math.round(v))} m`:`${v} ${v===1?'bell':'bells'}`;
+const RGART={};
+function rangeLoad(id){const A=RGART[id]||(RGART[id]={});return A.wait||(A.wait=Promise.all(['back','front'].map(k=>new Promise(ok=>{const i=new Image();i.onload=()=>{A[k]=i;ok()};i.onerror=()=>ok();i.src=`assets/range/${id}-${k}.webp`}))))}
+
+/* ---- the map ---- */
+function rangeGen(D){const{g,both}=D,T=RGN,A=RGART[T.id]||{};g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);sctx.clearRect(0,0,W,H);hollow.getContext('2d').clearRect(0,0,W,H);
+  const M={kind:'wake',cracks:[],crumb:[],x0:0,x1:W};for(const[k,x0,y0,x1,y1]of T.solid){both(c=>c.fillRect(x0,y0,x1-x0,y1-y0));if(T.keep&&k==='nest')M.crumb.push({x0,x1,y:y0,h:y1-y0,t:-1})}
+  for(const[x0,y0,x1,y1]of T.plug||[]){both(c=>c.fillRect(x0,y0,x1-x0,y1-y0));M.cracks.push({x0,y0,x1,y1,open:false})}
+  const d=g.getImageData(0,0,W,H).data;for(let i=0;i<W*H;i++)solid[i]=d[i*4+3]>127?1:0;
+  NS.falls=[];NS.sewers=[];NS.pools=[];NS.water=[];NS.gas=[];NS.sewerFit=0;S.gasq=[];rungM.fill(0);gratM.fill(0);waterM.fill(0);fixtures=[];barrels=[];puddles=[];NS.tpl=M;
+  for(const[x,y,r,c,i]of RGLAMP[T.id]||[])NS.roomLights.push({x,y,r,c:c?[255,178,100]:[170,200,255],i,h:.05,ph:NS.roomLights.length});
+  paintTerrain();if(A.front){tctx.globalCompositeOperation='source-atop';tctx.drawImage(A.front,0,0);tctx.globalCompositeOperation='source-over'}
+  if(A.back){baCtx.drawImage(A.back,0,0);NS.backArt=true}carvRelief();struct.width=1;struct.height=1;carv.width=1;carv.height=1;rimDirty=true}
+// x, y, how far, warm, how strong
+const RGLAMP={lights:[[110,330,150,0,.45],[620,520,120,0,.3]],rafts:[[1230,540,220,0,.5],[1440,500,110,1,.7],[1000,640,260,0,.3]],bilge:[[450,210,190,1,.75],[140,300,170,0,.5],[740,210,150,0,.5],[450,620,180,0,.55],[140,470,120,1,.5],[800,410,120,1,.5]],
+  tide:[1400,1306,1212,1114,1016,918,818,716,616,514,410,306,196].map((y,i)=>[i%2?400:190,y-34,150,i%3===0?1:0,.6]),lamps:[[330,560,240,0,.5],[800,560,260,0,.5],[1200,560,240,0,.45],[700,220,140,0,.4],[1210,200,140,0,.4],[430,370,130,0,.35],[960,370,130,0,.35]],orders:[[500,350,200,0,.65],[250,420,150,0,.55],[770,390,150,0,.55],[104,310,110,1,.6]]};
+
+/* ---- in, and round again ---- */
+function rangeStart(id,quiet){const T=RANGE[id];if(!T)return Promise.resolve();initAudio();T.id=id;const F=wakeDark();F.classList.add('cut','on');const from=rangeLive()?S.wake.home:S.ark;return rangeLoad(id).then(()=>{wakeOff();arkOff();ARK.home=null;FLOW.last=ARK.team||0;RGN=T;gtStart(true);GT.plan[0]={type:'purge',name:T.n,foes:[],diff:'recruit',tpl:'wake',wake:1,reward:null,sub:'',how:T.how};gtFloor();S.wake.home=from;rangeCard(quiet?'':'in');setTimeout(()=>F.classList.remove('cut','on'),80)})}
+const rangeMark=(x,y,o)=>Object.assign({team:GT.foe,name:'',x,y:y+12,vx:0,vy:0,hp:999,gtMax:999,alive:true,face:1,aim:0,air:false,anim:0,moving:false,lastPow:{},risen:true,mk:1},o);
+function rangeSetup(mine){const T=RGN,t=mine[0],V=S.wake={tr:T,st:'trial',t:0,dark:0,clk:0,go:false,shots:0,left:T.left,done:0,all:0,wd:0};troopers=[t];[t.x,t.y]=T.at;t.face=T.at[0]>W/2?-1:1;t.aim=-.35;t.air=false;t.vx=t.vy=0;crates=[];mines=[];sump=T.sump;S.td=0;for(const c of NS.tpl.crumb)crumbKeep(c);for(const w of ARS)if(w.ammo>=0)S.ammo[GT.me][w.id]=w.id===T.w?T.left||9:0;/* bells are counted as they're used */
+  S.train='wake';S.armed=true;NS.trainSpawn=[t.x,t.y];S.weapon[GT.me]=T.w;RGR[T.id].set(V,T);wakeDom();document.body.classList.add('ranging');document.body.dataset.rg=T.id;$('#wakeX').textContent='Leave';rangeHud()}
+function rangeLeave(){const back=S.wake&&S.wake.home;RGN=null;quitToTitle();if(back){arkOpen('smith');ARK.home='smith';arkWall().talk('');if(!reduce)arkWipe()}}
+// true: hold everything else
+function rangeUpdate(dt){const V=S.wake,T=V.tr,R=RGR[T.id],t=troopers[0];V.t+=dt;if(V.wait||V.over&&V.t>V.over){updParts(dt);return true}
+  wakeKeep(dt);S.deathCam=null;/* (it'd take the controls off you while it looks) */S.wind=V.wd;if(T.left===undefined)S.ammo[GT.me][T.w]=9;/* and nothing else ever ends up in your hands */if(S.weapon[GT.me]!==T.w&&!S.jet){S.weapon[GT.me]=T.w;S.shots=curW().shots||1;updWeapUI()}
+  /* on your feet, the pack's full again */if(T.w==='jet'&&S.usedJet&&!t.air&&(!S.jet||S.jet.parked)){S.jet=null;S.usedJet=false}
+  if(!V.go&&(T.now||Math.abs(t.x-T.at[0])>3||S.charging||S.jet||S.hook||projs.length||S.fired||t.air&&V.t>.5))V.go=true;
+  if(!V.over&&V.go){V.clk+=dt;const r=R.step(V,T,dt,t);if(S.td>0){S.td=0;if(T.wet){rangeEnd(false,'Drowned');return false}}if(r)rangeEnd(r===true,r===true?'':r)}
+  return false}
+function rangeEnd(won,why){const V=S.wake,T=V.tr;if(V.over)return;V.over=V.t+.9;V.won=won;V.why=why||'';const v=T.unit==='s'?V.clk:T.unit==='m'?V.near:V.shots,o=relRec(),q=o.range=rangeRec(),b=q[T.id]||(q[T.id]={n:0});b.n++;V.val=v;V.was=b.b;if(won&&rangeWin(T,v,b.b)){b.b=Math.round(v*100)/100;V.best=1}relSave(o);sfx(won?'relbell':'gloomp');setTimeout(()=>{if(S.wake===V)rangeCard('out')},reduce?200:1000)}
+
+/* ---- the rules ---- set: put out what's in it. step: true when it's done, a few words when it's lost. left: what's still to do, for the corner */
+const RGR={
+  lights:{set(V,T){V.w=T.wire.map(L=>({L:L.map(([x,y])=>{const l={x,y,r:96,c:[255,186,104],i:1,h:.05,ph:x};NS.roomLights.push(l);const m=rangeMark(x,y,{lamp:l,on:true});troopers.push(m);return m}),c:0}));V.all=V.w.reduce((a,w)=>a+w.L.length,0)},
+    step(V,T,dt){let dark=0;for(const w of V.w){for(const m of w.L)if(m.on&&m.hp<999){m.on=m.alive=false;m.lamp.i=.05;w.c=T.again;rangeBits(m.x,m.y-12,'#ffcf7a');sfx('clink')}const on=w.L.filter(m=>m.on).length;dark+=w.L.length-on;if(on&&on<w.L.length){w.c-=dt;if(w.c<=0){const[m]=rangeNext(w);m.on=m.alive=true;m.hp=999;m.lamp.i=1;w.c=T.again;sfx('ember')}}}V.done=dark;return dark===V.all}},
+  rafts:{set(V,T){V.r=T.raft.map(([at,v])=>({at,v,x:T.from,up:2,m:[],out:false}));V.all=V.r.length;V.near=(T.hull-T.from-28)/13;V.wt=0;V.wd=.3},
+    step(V,T,dt){V.wt-=dt;if(V.wt<=0){V.wt=6.5;V.wi=(V.wi||0)+1;V.wd=[.3,-.5,.7,-.2,.9,-.8][V.wi%6]}let up=0;for(const r of V.r){if(r.gone){r.dy=(r.dy||0)+dt*26;continue}if(!r.out){if(V.clk<r.at)continue;r.out=true;for(const d of[-13,12]){const m=rangeMark(r.x+d,T.sump-20,{gk:'peon',hp:34,gtMax:34,ride:d});troopers.push(m);r.m.push(m)}}
+        r.x+=r.v*dt;const y=T.sump-5+Math.sin(V.clk*1.7+r.at)*2;r.y=y;for(const m of r.m){if(m.alive&&m.hp<=0){m.alive=false;foeDown(m);rangeBits(m.x,m.y-12,'#ff5a6a')}m.x=r.x+m.ride;m.y=y-4;m.face=1}
+        /* a shell goes off on the boards, not only on whoever's stood on them */for(let i=projs.length-1;i>=0;i--){const p=projs[i];if(Math.abs(p.x-r.x)<31&&p.y>y-9&&p.y<y+14){p.y=y-9;projs.splice(i,1);detonate(p)}}
+        V.near=Math.min(V.near,(T.hull-r.x-28)/13);if(!r.m.some(m=>m.alive)){r.gone=true;V.done++;splash(r.x,T.sump);sfx('gloomp')}else if(r.x+28>=T.hull)return'They\u2019re aboard'}return V.done===V.all}},
+  bilge:{set(V,T){V.all=T.plug.length;V.low=0},
+    step(V,T,dt){const n=NS.tpl.cracks.filter(c=>c.open).length;if(n>V.done){V.low+=(n-V.done)*T.drain;V.done=n;sfx('flood');sfx('relbell')}if(V.low>0){const d=Math.min(V.low,dt*70);V.low-=d;sump=Math.min(T.sump,sump+d)}else if(V.done<V.all)sump-=T.rise*dt;
+      for(const c of NS.tpl.cracks)if(c.open&&RR()<.7)parts.push({k:'splash',x:(c.x0+c.x1)/2+(RR()-.5)*8,y:c.y1,vx:(RR()-.5)*60,vy:-RR()*50,life:.5,max:.5});return V.done===V.all}},
+  tide:{set(V,T){V.all=T.solid.filter(s=>s[0]==='nest').length},
+    step(V,T,dt,t){if(V.clk>1.5)sump-=(T.rise+Math.max(0,sump-t.y-330)*.25)*dt;V.done=Math.max(V.done,T.solid.filter(s=>s[0]==='nest'&&s[2]>=t.y-2).length);return!t.air&&!t.haul&&t.y<T.top+60&&isSolid(t.x,t.y+1)}},
+  lamps:{set(V,T){V.f=T.flame;V.l=T.lamp.map(([x,y],i)=>{const q={x,y:y-22,r:120,c:[255,178,92],i:i?.04:1.1,h:.05,ph:i};NS.roomLights.push(q);return{x,y,on:!i,q}});V.all=V.l.length-1},
+    step(V,T,dt,t){V.f-=dt;for(const l of V.l)if(Math.hypot(t.x-l.x,t.y-12-(l.y-14))<26){if(!l.on){l.on=true;l.q.i=1.1;V.done++;sfx('ember');sfx('relbell');rangeBits(l.x,l.y-22,'#ffd27a')}V.f=T.flame}if(V.done===V.all)return true;return V.f<=0?'Your flame went out':false}},
+  orders:{set(V,T){V.all=T.foe.length;for(const[x,y]of T.foe)troopers.push(rangeFoe('peon',x,y-1,x<T.at[0]?1:-1))},
+    step(V,T,dt){{const n=S.ammo[GT.me].bell;if(n<V.left){V.shots+=V.left-n;V.left=n}}/* thrown clean off the edge of everything counts */for(const o of troopers)if(o.risen&&o.alive&&(o.x<-20||o.x>W+20)){o.alive=false;splash(clamp(o.x,4,W-4),sump)}V.done=V.all-troopers.filter(o=>o.risen&&o.alive).length;if(V.done===V.all)return true;if(V.left<=0&&!projs.length&&settled()){V.q=(V.q||0)+dt;if(V.q>.8)return'Out of bells'}else V.q=0;return false}}};
+// a Risen that isn't here to fight (gtMakeFoe wants a floor to put him on)
+function rangeFoe(k,x,y,face){const K=GT_FOES[k];return{team:GT.foe,gtMax:K.hp,name:K.name,x,y,vx:0,vy:0,hp:K.hp,alive:true,face,aim:-.45,air:false,anim:0,moving:false,lastPow:{},risen:true,gk:k,kit:K.kit,dmgK:K.dmgK,light:K.light||0,heavy:K.heavy||0,boss:false,prior:false,gin:1}}
+// the next one to catch, and who it catches off
+function rangeNext(w){let b=null;for(const m of w.L)if(!m.on)for(const o of w.L)if(o.on){const d=Math.hypot(m.x-o.x,m.y-o.y);if(!b||d<b[2])b=[m,o,d]}return b}
+function rangeBits(x,y,c){for(let i=0;i<18;i++)parts.push({k:'debris',x:x+rnd(-5,5),y:y+rnd(-6,6),vx:rnd(-90,90),vy:rnd(-110,20),life:rnd(.4,.9),max:.9,s:rnd(1,2.2),col:i%3?c:'#8b93a6'})}
+
+/* ---- drawing ---- behind you, in the map's own pixels */
+const rangeR=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
+function rangeFlame(x,y,h,i){const t=reduce?0:time,u=v2h(Math.floor(t*10),i);rangeR('#ff8a1e',x-2,y-h*.6,5,h*.6);rangeR('#ffb84a',x-1+(u>.7?1:0),y-h*(.72+.2*u),3,h*.7);rangeR('#fff1c8',x,y-h*.45,1,h*.4);if(u>.4)rangeR('#ff8a1e',x+(u>.7?2:-1),y-h*(1+.2*u),1,2)}
+function rangeBehind(){const V=S.wake,T=V.tr;ctx.save();
+  if(V.w)for(const w of V.w){ctx.fillStyle='#4b566d';for(let i=0;i+1<w.L.length;i++){const a=w.L[i],b=w.L[i+1],n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/2);for(let q=0;q<=n;q++){const u=q/n;ctx.fillRect(Math.round(a.x+(b.x-a.x)*u),Math.round(a.y-22+(b.y-a.y)*u+Math.sin(u*Math.PI)*9),1,1)}}
+    const on=w.L.filter(m=>m.on).length;for(const m of w.L){const x=Math.round(m.x),y=m.y-12;rangeR('#2a303e',x-1,y-12,2,4);rangeR('#59647a',x-5,y-9,10,2);rangeR('#07090f',x-5,y-7,10,14);rangeR('#59647a',x-6,y+7,12,2);rangeR(m.on?'#ffb84a':'#161b27',x-4,y-6,8,12);if(m.on){rangeR('#fff1c8',x-1,y-3,2,7);rangeR('#ffe0a0',x-2,y-1,4,5)}rangeR('#2a303e',x-5,y-7,1,14);rangeR('#2a303e',x+4,y-7,1,14)}
+    /* and the spark, on its way along the wire to the next */if(on&&on<w.L.length){const[m,o]=rangeNext(w),i=w.L.indexOf(o),j=w.L.indexOf(m),u=clamp(1-w.c/T.again,0,1),s=Math.sign(j-i),n=Math.abs(j-i),p=Math.min(n-1,Math.floor(u*n)),a=w.L[i+s*p],b=w.L[i+s*(p+1)],f=u*n-p,x=a.x+(b.x-a.x)*f,y=a.y-22+(b.y-a.y)*f+Math.sin(f*Math.PI)*9;rangeR('#ff8a1e',x-2,y-2,5,5);rangeR('#fff1c8',x-1,y-1,3,3)}}
+  if(V.r)for(const r of V.r){if(!r.out||r.gone&&r.dy>26)continue;const y=Math.round(r.y+(r.dy||0)),x=Math.round(r.x);for(const m of r.m)if(m.alive)drawRisen(m);rangeR('#07090f',x-29,y-5,58,9);for(let i=0;i<7;i++)rangeR(i%2?'#6b6f7a':'#8b8f9a',x-28+i*8,y-4,7,5);rangeR('#39435a',x-28,y+1,56,2);rangeR('#c9cedb',x-28,y-4,56,1)}
+  if(V.l)V.l.forEach((l,i)=>{rangeR('#07090f',l.x-9,l.y-16,18,8);rangeR('#59647a',l.x-8,l.y-15,16,2);rangeR('#39435a',l.x-7,l.y-13,14,4);rangeR('#2a303e',l.x-2,l.y-9,4,9);rangeR('#39435a',l.x-6,l.y-2,12,2);if(l.on)rangeFlame(l.x,l.y-15,15,i)});
+  ctx.restore()}
+// over everything. k is the scale
+function rangeDraw(k){const V=S.wake,T=V.tr,X=x=>(x-cam.x)*k,Y=y=>(y-cam.y)*k;ctx.save();for(const c of NS.tpl.cracks)if(!c.open)crackDraw(c,k);
+  // past the edges of an indoor one there's only more ship
+  if(T.solid[0][2]===0&&T.solid[0][4]<400){ctx.fillStyle='#030408';if(X(0)>0)ctx.fillRect(0,0,X(0)+1,ch);if(X(W)<cw)ctx.fillRect(X(W)-1,0,cw-X(W)+2,ch);if(Y(0)>0)ctx.fillRect(0,0,cw,Y(0)+1)}
+  if(T.top&&troopers[0].y>T.top+90){const y=Math.max(70,Y(T.top)-14);ctx.fillStyle=TEAM[GT.me].col;for(const[q,w]of[[0,1],[1,3],[2,5]])ctx.fillRect(X(310)-w*k,y+q*2*k,w*2*k,2*k)}
+  if(V.l){const t=troopers[0],u=clamp(V.f/T.flame,0,1),x=X(t.x-t.face*9),y=Y(t.y-20),n=time*10|0;ctx.globalCompositeOperation='lighter';const z=ctx.createRadialGradient(x,y,0,x,y,(20+46*u)*k);z.addColorStop(0,`rgba(255,170,80,${.2+.35*u})`);z.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=z;ctx.fillRect(x-70*k,y-70*k,140*k,140*k);ctx.globalCompositeOperation='source-over';
+    const h=(3+10*u)*k;ctx.fillStyle='#ff8a1e';ctx.fillRect(x-2*k,y-h*.6,4*k,h*.6);ctx.fillStyle='#ffd27a';ctx.fillRect(x-k+(v2h(n,1)>.6?k:0),y-h,2*k,h*.9);ctx.fillStyle='#fff1c8';ctx.fillRect(x-.5*k,y-h*.5,k,h*.45)}
+  // where the rest of them are, off the edge of the screen
+  const m=V.w?V.w.flatMap(w=>w.L.filter(o=>o.on).map(o=>[o.x,o.y-12])):V.l?V.l.filter(l=>!l.on).map(l=>[l.x,l.y-20]):V.r?V.r.filter(r=>r.out&&!r.gone).map(r=>[r.x,r.y-20]):T.plug?NS.tpl.cracks.filter(c=>!c.open).map(c=>[(c.x0+c.x1)/2,(c.y0+c.y1)/2]):T.foe?troopers.filter(o=>o.risen&&o.alive).map(o=>[o.x,o.y-12]):[];
+  const q=16,t0=78,b0=coarse?ch-150:ch-q;for(const[x,y]of m){const X0=X(x),Y0=Y(y);if(X0>-4&&X0<cw+4&&Y0>50&&Y0<ch+4)continue;const px=clamp(X0,q,cw-q),py=clamp(Y0,t0,b0),a=Math.atan2(Y0-py,X0-px);ctx.save();ctx.translate(Math.round(px),Math.round(py));ctx.rotate(a);for(const[c,g]of[['#04050a',2],['#ffcf7a',0]]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(9+g*1.6,0);ctx.lineTo(-5-g,-8-g*1.4);ctx.lineTo(-5-g,8+g*1.4);ctx.fill()}ctx.restore()}
+  ctx.restore();rangeTick()}
+
+/* ---- the corner, and the cards ---- */
+function rangeHud(){let h=$('#rgH');if(!h){h=document.createElement('div');h.id='rgH';h.append(document.createElement('b'),document.createElement('span'));const a=document.createElement('button');a.id='rgA';a.type='button';a.textContent='Start over';a.addEventListener('click',e=>{e.stopPropagation();a.blur();if(rangeLive())rangeStart(S.wake.tr.id,true)});document.body.append(h,a)}h._k=''}
+function rangeTick(){const V=S.wake,T=V.tr,h=$('#rgH'),a=T.unit==='bells'?`${Math.max(0,V.left)} ${V.left===1?'bell':'bells'} left`:rangeNum({unit:'s'},V.clk),b=T.id==='tide'?`${V.done} of ${V.all} up`:`${V.done} of ${V.all}${T.unit==='m'?' sunk':''}`,k=a+b;document.body.dataset.wk=5;if(h._k!==k){h._k=k;h.children[0].textContent=a;h.children[1].textContent=b}}
+// what: 'in' before, 'out' after, '' none
+function rangeCard(what){let C=$('#rgC');if(!C){C=document.createElement('div');C.id='rgC';C.setAttribute('role','dialog');document.body.append(C)}C.replaceChildren();C.hidden=!what;const V=S.wake;if(V)V.wait=what==='in'||what==='out';if(!what)return;const T=V.tr,E=glzEl,b=rangeBest(T.id),B=(n,f,c)=>{const q=E('button',c||'',n);q.type='button';q.addEventListener('click',e=>{e.stopPropagation();f()});return q},row=E('div','rgb');C.setAttribute('aria-label',T.n);
+  if(what==='in'){C.append(E('h2','',T.n),E('u','',WP[T.w].name),...T.how.map(x=>E('p','',x)));if(b!==undefined)C.append(E('small','','Your best: '+rangeNum(T,b)));row.append(B('Start',()=>{rangeCard('');S.armed=true;press.clear();LP.clear()},'go'))}
+  else{C.append(E('h2','',V.won?rangeNum(T,V.val):V.why),E('u','',T.n),E('p','',V.won?V.best?V.was===undefined?'That\u2019s one done.':'Your best yet. It was '+rangeNum(T,V.was)+'.':'Your best is '+rangeNum(T,V.was)+'.':`${V.done} of ${V.all}.`));
+    row.append(B('Again',()=>rangeStart(T.id,true),'go'),B(V.home?'Back to the Gunsmith':'Leave',rangeLeave))}C.append(row);const q=row.firstChild;if(!coarse)q.focus({preventScroll:true})}
+function rangeEat(e){if(!rangeLive()||e.altKey||e.ctrlKey||e.metaKey)return;const C=$('#rgC'),up=C&&!C.hidden;if(up){if(e.type==='keydown'&&!e.repeat&&/^(Enter|Space|KeyR)$/.test(e.code)){e.preventDefault();e.stopImmediatePropagation();const f=document.activeElement;(f&&C.contains(f)&&f.tagName==='BUTTON'?f:C.querySelector('.go')).click()}return}
+  /* R is round again, whenever you like */if(e.code==='KeyR'&&!e.repeat&&!S.paused){e.preventDefault();e.stopImmediatePropagation();rangeStart(S.wake.tr.id,true)}}
+addEventListener('keydown',rangeEat,true);
+
+/* ---- the report ---- how they died, last climb. Written down as it happens (statKill), read out by the Gunsmith */
+function rangeFell(t,drown){if(!GT||GT.test||!(S.cfg&&S.cfg.gaunt)||t.team!==GT.me||S.wake)return;const o=relRec(),a=S.active,k=drown?'water':S.ev&&S.ev.k==='rush'?'close':HBY==='fire'?'fire':a&&a.team===GT.me?'own':a&&a.gk==='acolyte'?'shot':'close',r=o.rep&&o.rep.id===o.cur?o.rep:{id:o.cur,c:{}};r.c[k]=(r.c[k]||0)+1;o.rep=r;relSave(o)}
+const RGREP={water:['Drowned.','tide'],shot:['Shot, from a long way off.','lights'],close:['They got right up to you.','orders'],own:['You did that to yourselves.','rafts'],fire:['Burnt.','lamps'],none:['Not your best.','bilge']};
+const rangeWhy=()=>{const c=(relRec().rep||{}).c||{},k=Object.keys(c).filter(q=>RGREP[q]).sort((a,b)=>c[b]-c[a])[0];return RGREP[k||'none']};
+const RGSAY=()=>['You again. Good.',`I saw the report. ${rangeWhy()[0]}`,'I\u2019ve been building something out the back. Might be just the thing you need.'];
+// has he told you yet? On the test bar's own rooms, yes
+const rangeOpen=()=>ARK.mode!=='save'&&ARK.mode!==''||!!relRec().range0;
+function rangeMeet(sc,b,then){const L=RGSAY();let i=0;const q=glzEl('button','rgo','Go on'),tell=()=>{sc.talk(L[i]);q.textContent=i<L.length-1?'Go on':'Show me'};q.type='button';q.addEventListener('click',()=>{if(++i<L.length){tell();return}const o=relRec();o.range0=rangeWhy()[1];relSave(o);q.remove();then()});b.append(q);tell();if(!coarse)q.focus({preventScroll:true})}
+// the list, on his wall. The one he picked for you is first
+function rangeList(sc){const E=glzEl,d=E('div','rgl'),pick=relRec().range0,ids=RGO.slice().sort((a,b)=>(b===pick)-(a===pick));for(const id of ids){const T=RANGE[id],b=rangeBest(id),q=E('button','rgq'),n=E('div');q.type='button';q.dataset.id=id;q.insertAdjacentHTML('afterbegin',icon(T.w));n.append(E('b','',T.n),E('u','',WP[T.w].name));q.append(n,E('small','',b!==undefined?rangeNum(T,b):id===pick?'He built this one for you':''));q.addEventListener('pointerenter',()=>sc.talk(T.say));q.addEventListener('click',()=>{const P=$('#gunM');if(P){P.hidden=true;P.replaceChildren()}rangeStart(id)});d.append(q)}return d}
+// END V2:range
 // BEGIN V2:wake
 /* ==== WAKE UP ==== (2 Jan 2027, Jarred: "Wake up, learn to walk, learn to jump, learn how to shoot, learn that you can change guns, full mini battle with turns. And then... Somehow moving us with
    impetus onto an Ascent", "a highlight on the different buttons and stuff that you're meant to open as you learn. Classic tutorial vibes", "The wake up could even begin with a short preamble/narrative screen")
-   One hand-made map: the Ark's lower deck (the vats, the hold, the flooded hold), the deck over it, and the side of the Spire she's run into.
+   You wake in the Ark itself, the same room you'll come home to, with nothing in it yet (2 Jan, Jarred: "It really needs to be the same space that we see, empty"). ARK.wk is on for that part, and it's walked the way the Ark is.
+   WHY YOU CLIMB, AND WHY SHE STILL FLOATS: it's a tide, and the bell brings it in (docs/LORE-DRAFT.md, the tide). One of them will be too high for her, so somebody has to stop the bell. The last of the boarders runs to ring it, you go
+   after him, and whoever's left behind shuts the hatch ("Go! We'll patch her!", Jarred). When you come home the tide's out. Nobody says how many have gone before you (Jarred: "I like not knowing how long it's been").
+   Then one hand-made map: the Ark's hold (the vats, the hold, the flooded hold), the deck over it, and the side of the Spire she's run into.
    Everything below the deck is real time, the way Free Fire is (S.train='wake'): no turns, no clock, nobody shooting back, and you can't be hurt. The fight on the deck is the ordinary game, turns and all.
    Walking, jumping, aiming and firing are the game's own throughout: the rooms do the asking, and a room that's too hard is the room's fault.
+   You've nothing in your hands until the Arms Chest on the pile (2 Jan, Jarred: "a pile of equipment with an arms chest a little walk away after the basic locomotion training, and that gives you your starting guns ...
+   That way they learn about chests, too"). V.gear: you've opened it.
    It's a floor of a climb that isn't kept (GT.test), so nothing in here counts toward a Relic, a Feat or the Gunsmith's wall.
-   S.wake.st is where you're up to: say, glass, walk, jump, aim, fire, guns, pick, shot, cross, up, fight, climb, gone.
+   ARK.wk.st, then S.wake.st, is where you're up to: say, glass, walk, hatch; then walk, jump, gear, aim, fire, guns, pick, shot, cross, up, fight, climb, gone.
    The pictures are tools/ark/hold.mjs (python3 tools/ark/hold.py), which reads WK below, so the art and the stone can't disagree. EVERY LINE HERE IS CLAUDE'S DRAFT */
 const WK={w:1800,h:900,deck:600,floor:770,sump:812,flood:642/* and where it's got to by the fight, so a hole in the deck is a hole in the deck */,spire:330,
   // stone, iron and timber you can stand on: [what it is, x0, y0, x1, y1]
   solid:[['hull',330,600,346,900],['hull',330,770,1200,900],['hull',1200,880,1380,900],['hull',1380,770,1800,900],['hull',1560,614,1800,900],['deck',330,600,1600,614],['stern',1600,560,1800,614],
     ['bulk',700,614,714,724],['bulk',1100,614,1114,724],['beam',1188,614,1404,690],
     ['foot',388,760,432,770],['foot',448,760,492,770],['foot',508,760,552,770],['foot',568,760,612,770],
-    ['crate',800,740,836,770],['crate',892,732,936,770],['crate',936,732,984,770],['chest',938,696,982,732],
+    ['crate',800,740,836,770],['crate',892,732,936,770],['crate',936,732,984,770],
     ['crate',1404,570,1440,600],['house',1060,558,1190,600],['crate',820,572,852,600],['chest',852,580,884,600],['crate',590,570,624,600],['crate',624,570,660,600],['crate',606,542,640,570]],
-  vats:[410,470,530,590],crack:[1101,724,1113,770],grate:{x0:1194,x1:1386,y:770,h:7,up:694},hatch:[1504,1546],rungs:[727,685,643],
+  in:364,vats:[410,470,530,590],crack:[1101,724,1113,770],grate:{x0:1194,x1:1386,y:770,h:7,up:694},hatch:[1504,1546],rungs:[727,685,643],
   // the way up inside the Spire: a ledge either side, a standing jump apart
   ledge:[[60,168,558],[192,300,516],[60,168,474],[192,300,432],[60,168,390],[192,300,348],[60,168,306],[192,300,264]],out:[246,264],
-  foe:1446,mate:1584,fight:[['peon',1222],['acolyte',950]]};
+  chest:[950,731],foe:1446,mate:1584,fight:[['peon',1222],['acolyte',950]]};
 /* the words. k: which control to ring, and whose keys to show. t: on a keyboard, h: on a phone (if it's different) */
-const WKSAY={open:['The sump rises. It always has.','The Ark rides on top of it, with your squad asleep in the glass.','Tonight she hit the Spire, and somewhere up there a bell rang.','Something has come aboard.'],
-  glass:{t:'Wake up',h:'Tap to wake up',any:1},walk:{t:'Walk',k:['left','right'],b:['#sWalk']},jump:{t:'Jump',k:['jump'],b:['#bJump']},
+const WKSAY={open:['Every time the bell rings, the water comes up.','One of these nights it\u2019ll come up over the Ark.','So somebody goes up the Spire to stop it. Somebody always has.','Wake up. It\u2019s your turn.'],
+  run:['It\u2019s going for the bell!','Go! We\u2019ll patch her!'],
+  glass:{t:'Wake up',h:'Tap to wake up',any:1},walk:{t:'Walk',k:['left','right'],b:['#sWalk']},hatch:{t:'Something\u2019s aboard. Out through the hatch'},jump:{t:'Jump',k:['jump'],b:['#bJump']},
+  gear:{t:'Your gear. Walk into a chest to open it'},
   aim:{t:'Aim',k:['up','down'],b:['#sAim']},fire:{t:'Hold to throw further, then let go',h:'Hold Fire to throw further, then let go',k:['fire'],b:['#bFire']},
   guns:{t:'The roof\u2019s too low to lob it. Change guns',k:['arsenal'],b:['#bArs','#dArs']},pick:{t:'The Lancet Rifle shoots straight',tile:'rail'},shot:{t:'Shoot him',k:['up','down','fire'],b:['#sAim','#bFire']},
   up:{t:'Jump up through the rungs',k:['jump'],b:['#bJump']},
   mine:{t:'Your turn. Move, then take your shot'},hide:{t:'That\u2019s your shot. Get behind something'},theirs:{t:'Their turn'},swap:{t:'Two of you. Swap before you move',k:['swap'],b:['#bSwap']},
-  again:{t:'There\u2019s another of you in the glass'},climb:{t:'She\u2019s going under. Get into the Spire'},high:{t:'Up'}};
+  again:{t:'There\u2019s another of you in the glass'},climb:{t:'After it!'},bell:{t:'Here comes the water. Get into the Spire'},high:{t:'Up'}};
 const WKART={back:null,front:null,wait:null};
 function wakeLoad(){return WKART.wait||(WKART.wait=Promise.all(['back','front'].map(k=>new Promise(ok=>{const i=new Image();i.onload=()=>{WKART[k]=i;ok()};i.onerror=()=>ok();/* no picture, then it's plain stone */i.src='assets/ark/hold-'+k+'.webp'}))))}
 const wakeOn=()=>!!S.wake,wakeMe=()=>S.active&&S.active.team===GT.me?S.active:troopers[0];
 
 /* ---- the map ---- called by genTerrain in place of the generator, like the Deluge's tower */
-function wakeGen(D){const{g,both,backWall}=D;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);sctx.clearRect(0,0,W,H);hollow.getContext('2d').clearRect(0,0,W,H);
+function wakeGen(D){if(RGN){rangeGen(D);return}const{g,both,backWall}=D;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);sctx.clearRect(0,0,W,H);hollow.getContext('2d').clearRect(0,0,W,H);
   const box=(x0,y0,x1,y1)=>both(c=>c.fillRect(x0,y0,x1-x0,y1-y0)),cut=(x0,y0,x1,y1)=>both(c=>{c.globalCompositeOperation='destination-out';c.fillRect(x0,y0,x1-x0,y1-y0);c.globalCompositeOperation='source-over'}),rung=(x0,x1,y)=>{box(x0,y,x1,y+3);NS.labRungs.push([x0,y,x1-x0])};
   const T={kind:'wake',cracks:[],crumb:[],x0:0,x1:W};
   // the Spire, with the hole she's put in it
@@ -16757,38 +16949,50 @@ function wakeGen(D){const{g,both,backWall}=D;g.globalCompositeOperation='source-
   const d=g.getImageData(0,0,W,H).data;for(let i=0;i<W*H;i++)solid[i]=d[i*4+3]>127?1:0;
   NS.falls=[];NS.sewers=[];NS.pools=[];NS.water=[];NS.gas=[];NS.sewerFit=0;S.gasq=[];rungM.fill(0);gratM.fill(0);waterM.fill(0);for(const[x,y,w]of NS.labRungs)for(let j=y;j<y+3;j++)for(let i=x;i<x+w;i++)rungM[j*W+i]=1;
   fixtures=[];barrels=[];puddles=[];NS.tpl=T;const lamp=(x,y,r,c,i,h=.04)=>NS.roomLights.push({x,y,r,c,i,h,ph:NS.roomLights.length});
-  const cold=[170,200,255],warm=[255,178,100],teal=[120,235,215];lamp(410,734,110,teal,.95);for(const x of[470,530,590])lamp(x,736,62,teal,.42);lamp(655,650,130,cold,.6);
-  for(const x of[770,1040])lamp(x,650,150,warm,.72);lamp(905,640,120,cold,.4);lamp(1150,650,120,warm,.7);lamp(1290,740,130,[120,190,240],.5);lamp(1446,660,130,warm,.75);lamp(1525,690,110,cold,.62);
+  const cold=[170,200,255],warm=[255,178,100],teal=[120,235,215];for(const x of WK.vats)lamp(x,736,62,teal,.42);lamp(655,650,130,cold,.6);
+  for(const x of[770,1040])lamp(x,650,150,warm,.72);lamp(950,664,120,warm,.7);lamp(1150,650,120,warm,.7);lamp(1290,740,130,[120,190,240],.5);lamp(1446,660,130,warm,.75);lamp(1525,690,110,cold,.62);
   for(const x of[480,760,1020,1300,1560])lamp(x,540,230,cold,.5);lamp(1125,536,90,warm,.6);for(const[i,y]of[[0,560],[1,470],[0,380],[1,300]])lamp(i?250:110,y-26,120,warm,.6);lamp(WK.out[0],WK.out[1]-24,130,[255,214,150],1);
   paintTerrain();if(WKART.front){tctx.globalCompositeOperation='source-atop';tctx.drawImage(WKART.front,0,0);tctx.globalCompositeOperation='source-over'}
   if(WKART.back){baCtx.drawImage(WKART.back,0,0);NS.backArt=true}carvRelief();struct.width=1;struct.height=1;carv.width=1;carv.height=1;rimDirty=true}
 
 /* ---- getting in ---- */
-function wakeStart(){initAudio();arkOff();return wakeLoad().then(()=>{gtStart(true);GT.plan[0]={type:'purge',name:'Boarders',foes:[],diff:'recruit',tpl:'wake',wake:1,reward:null,sub:'',how:['You go, then they go.','Move, then take one shot.','The clock waits until you move.']};gtFloor();wakeSay()})}
+function wakeStart(){initAudio();return Promise.all([wakeLoad(),arkLoad()]).then(()=>{RGN=null;ARK.home=null;if(S.phase!=='title')quitToTitle();ARK.wk={st:'say',t:0,knock:0,said:''};arkMode('save');arkOpen('vat0');const t=ARK.t;t.y=Math.round(WKV.y1*ARK.k)-2;t.face=1;arkPlates();wakeDom();wakeSay()})}
+// through the hatch, and down into the hold
+function wakeHold(){const V=ARK.wk;if(!V)return;const F=wakeDark();F.classList.add('cut','on');ARK.wk=null;ARK.home=null;arkOff();FLOW.last=0;gtStart(true);GT.plan[0]={type:'purge',name:'Boarders',foes:[],diff:'recruit',tpl:'wake',wake:1,reward:null,sub:'',how:['You go, then they go.','Move, then take one shot.','The clock waits until you move.']};gtFloor();setTimeout(()=>{F.classList.remove('cut');F.classList.remove('on')},80)}
+const wakeDark=()=>{let F=$('#wakeF');if(!F){F=document.createElement('div');F.id='wakeF';document.body.append(F)}return F};
+/* ---- aboard ---- in the Ark's own pixels (ark.js). WKV: the glass of your vat. true: hold everything else */
+const WKV={x:72,x0:45,x1:99,y0:636,y1:736};
+function wakeAboard(dt){const V=ARK.wk,t=ARK.t,x=t.x/ARK.k;V.t+=dt;if(V.st==='say'||V.st==='gone'||V.st==='glass'){updParts(dt);return true}if(V.st==='walk'&&x>WKV.x+150)wakeGo('hatch');if(x>1688&&!t.air&&!ARK.knock&&!(ARK.wipe&&ARK.wipe.mid))arkEnter(ARKS.find(s=>s.id==='ascent'));return false}
+function wakeGlass(){const V=ARK.wk,t=reduce?0:time,z=WKV;if(V.st==='say'||V.st==='glass'){ctx.fillStyle='rgba(96,220,200,.36)';ctx.fillRect(z.x0,z.y0,z.x1-z.x0,z.y1-z.y0);ctx.fillStyle='rgba(220,255,248,.5)';ctx.fillRect(z.x0+4,z.y0+8,2,82);ctx.fillRect(z.x0+8,z.y0+14,2,40);
+    for(let i=0;i<14;i++){const u=((t*.22+v2h(i,3))%1+1)%1,s=i%3?2:4;ctx.fillRect(Math.round((z.x0+6+v2h(i,5)*42+Math.sin(t*2+i)*2)/2)*2,Math.round((z.y1-4-u*92)/2)*2,s,s)}
+    ctx.fillStyle='#f2fffc';WKGL.slice(0,V.knock*3).forEach(([a,b,c,d])=>{for(let u=0;u<1;u+=.03)ctx.fillRect(Math.round((z.x+(a+(c-a)*u)*2.1)/2)*2,Math.round((z.y1-4+(b+(d-b)*u)*2.3)/2)*2,2,2)})}
+  if(V.st==='hatch')wakeArrow(1690,640+Math.round(Math.abs(Math.sin(time*3.4))*-6)*2,2);wakeTell()}
+// 3 px wide to 1, whatever a pixel is here
+function wakeArrow(x,y,p){for(const[c,o]of[['#04050a',1],[TEAM[0].col,0]])for(const[r,n]of[[3,7],[2,5],[1,3],[0,1]]){ctx.fillStyle=c;ctx.fillRect(x-(n/2+o)*p,y-(r*2+o)*p,(n+o*2)*p,(2+o*2)*p)}}
 // inside gtSetup, in place of everything a floor puts out
-function wakeSetup(mine){const t=mine[0],m=mine[1];S.wake={st:'say',t:0,knock:0,lim:708,dark:1,mate:m,two:[t.name,m.name],shots:0,turns:0,drop:null,said:'',ring:'',ck:{x:WK.vats[0],y:WK.floor-11},deckT:0,left:0};
-  troopers=[t];t.x=WK.vats[0];t.y=WK.floor-11;t.face=1;t.aim=-.35;t.air=false;t.vx=t.vy=0;crates=[];mines=[];sump=WK.sump;for(const c of NS.tpl.crumb)crumbKeep(c);for(const w of ARS)if(w.ammo>=0)S.ammo[GT.me][w.id]=0;S.train='wake';NS.trainSpawn=[t.x,t.y];wakeDom()}
+function wakeSetup(mine){if(RGN){rangeSetup(mine);return}const t=mine[0],m=mine[1];S.wake={st:'walk',t:0,lim:708,dark:1,mate:m,two:[t.name,m.name],shots:0,turns:0,drop:null,said:'',ring:'',ck:{x:WK.in,y:WK.floor-1},deckT:0,left:0};
+  S.armed=true;troopers=[t];t.x=WK.in;t.y=WK.floor-1;t.face=1;t.aim=-.35;t.air=false;t.vx=t.vy=0;crates=[{x:WK.chest[0],y:WK.chest[1],vy:0,type:'arms',landed:true,para:false}];mines=[];sump=WK.sump;for(const c of NS.tpl.crumb)crumbKeep(c);for(const w of ARS)if(w.ammo>=0)S.ammo[GT.me][w.id]=0;S.train='wake';NS.trainSpawn=[t.x,t.y];wakeDom()}
 // inside nextTurn, until the fight
-function wakeTurn(){S.turnN++;S.team=GT.me;S.active=troopers[0];S.phase='aim';S.armed=false;S.charging=S.fired=S.ars=S.locked=S.second=S.mobile=false;S.charge=0;S.wait=0;S.timer=TURN_SECS;S.wind=0;S.events=[];S.ev=null;S.camSnap=true;S.weapon[S.team]='mortar';S.shots=1;updWeapUI()}
+function wakeTurn(){S.turnN++;S.team=GT.me;S.active=troopers[0];S.phase='aim';S.armed=false;S.charging=S.fired=S.ars=S.locked=S.second=S.mobile=false;S.charge=0;S.wait=0;S.timer=TURN_SECS;S.wind=0;S.events=[];S.ev=null;S.camSnap=true;S.weapon[S.team]=S.wake.tr?S.wake.tr.w:S.wake.gear?'mortar':'jet'/* empty hands: nothing's drawn in them */;S.shots=curW().shots||1;updWeapUI()}
 const wakeLive=()=>S.wake&&S.wake.st!=='fight';
-function wakeGo(st){const V=S.wake;if(V.st===st)return;V.st=st;V.t=0;V.n=0}
+function wakeGo(st){const V=S.wake||ARK.wk;if(V.st===st)return;V.st=st;V.t=0;V.n=0}
 function wakeMate(){const V=S.wake,t=V.mate;t.x=WK.mate;t.y=WK.deck-1;t.hp=100;t.alive=true;t.face=-1;t.air=false;t.vx=t.vy=0;return t}
-function wakeFight(again){const V=S.wake,me=GT.me;wakeGo('fight');V.turns=0;V.was=null;S.train=null;S.cd={};projs=[];if(again){const t=troopers.find(o=>o===V.me)||V.me;Object.assign(t,{x:WK.hatch[0]-26,y:WK.deck-1,hp:100,alive:true,face:-1,air:false,vx:0,vy:0,wet:false,down:0,knocked:false,skid:false});troopers=[t];corpses=[];graves=[]}
+function wakeFight(again){const V=S.wake,me=GT.me;wakeGo('fight');V.gear=1;V.turns=0;V.was=null;S.train=null;S.cd={};projs=[];if(again){const t=troopers.find(o=>o===V.me)||V.me;Object.assign(t,{x:WK.hatch[0]-26,y:WK.deck-1,hp:100,alive:true,face:-1,air:false,vx:0,vy:0,wet:false,down:0,knocked:false,skid:false});troopers=[t];corpses=[];graves=[]}
   else V.me=troopers[0];V.me.face=-1;V.me.hp=100;troopers=[V.me,wakeMate()];for(const t of troopers){t.kc=0;t.gtMax=100}
   const s0=sump;sump=WK.sump;/* gtMakeFoe looks for somewhere dry first, and there's nowhere once she's flooded */GT.n={};for(const[k,x]of WK.fight){const n=troopers.length;gtMakeFoe(k);const o=troopers[n];if(!o)continue;let y=WK.deck-90;while(y<WK.deck+40&&!isSolid(x,y+1))y++;o.x=x;o.y=y;o.face=1;o.air=false;o.gtMax=o.hp}
   sump=s0;GT.myTurns=0;GT.pend=[];GT.resting=null;S.ptr=[-1,-1,-1,-1];S.team=GT.foe;S.rnd=0;S.active=null;S.weapon[me]='mortar';S.lastAtk[me]='mortar';S.armed=false;nextTurn();if(again)V.redo=3.2}
 // gameOver comes here. Lose, and there's another of you in the glass
 function wakeOver(w){const V=S.wake;if(V.st!=='fight')return;if(w!==S.ally[GT.me]){wakeFight(true);return}
   const t=troopers.find(o=>o.alive&&o.team===GT.me&&o===S.active)||troopers.find(o=>o.alive&&o.team===GT.me),o=troopers.find(q=>q.alive&&q.team===GT.me&&q!==t);S.train='wake';S.wind=0;S.cine=0;S.slow=null;S.deathCam=null;S.events=[];S.ev=null;S.team=GT.me;S.active=t;t.hp=Math.max(t.hp,1);
-  troopers=[t];if(o){/* the other one's quicker than you: they're already at the top with a light */o.x=WK.out[0]+30;o.y=WK.out[1]-1;o.face=-1;o.air=false;o.vx=o.vy=0;troopers.push(o)}
+  // somebody stays with her: whoever's left, or whoever's next
+  troopers=[t];const m=o||(t===V.me?V.mate:V.me),p=wakeWash(1590)||[1640,559];Object.assign(m,{x:p[0],y:p[1],hp:Math.max(m.hp,40),alive:true,face:-1,air:false,wet:false,knocked:false,skid:false,down:0,vx:0,vy:0});troopers.push(m);V.pal=m;
   // whoever's ended up down a hole starts on top of it
   if(t.y>WK.deck+16){for(let d=0;d<700;d+=4){const q=[t.x-d,t.x+d].find(X=>X>350&&X<1590&&isSolid(X,WK.deck+1)&&!isSolid(X,WK.deck-1)&&bodyClear(X,WK.deck-1));if(q!==undefined){t.x=q;t.y=WK.deck-1;t.air=t.wet=t.knocked=t.skid=false;t.vx=t.vy=0;t.down=0;warpFx(t.x,t.y-12,TEAM[t.team].col);break}}}
-  GT.n={};V.ck={x:t.x,y:t.y};wakeGo('climb');V.bell=0;trainRearm();S.camSnap=true}
+  GT.n={};V.ck={x:t.x,y:t.y};wakeGo('climb');V.bell=0;/* and one of them runs for it */{const n=troopers.length,s0=sump;sump=WK.sump;gtMakeFoe('peon');sump=s0;const r=troopers[n];if(r){troopers.length=n;r.x=clamp(t.x-210,352,WK.mate-60);r.y=WK.deck-1;r.face=-1;r.up=0;V.run=r;warpFx(r.x,r.y-12,'#ff2b3d')}}trainRearm();S.camSnap=true}
 
 /* ---- every step ---- true: hold the rest of the world this step */
-function wakeUpdate(dt){const V=S.wake;V.t+=dt;if(V.redo>0)V.redo-=dt;const t=wakeMe(),T=NS.tpl;
-  if(V.st==='say'||V.st==='gone'){updParts(dt);return true}
-  if(V.st==='glass'){updParts(dt);if(press.size)wakeKnock();return true}
+function wakeUpdate(dt){const V=S.wake;if(V.tr)return rangeUpdate(dt);V.t+=dt;if(V.redo>0)V.redo-=dt;const t=wakeMe(),T=NS.tpl;
+  if(V.st==='gone'){updParts(dt);return true}
   wakeKeep(dt);
   if(V.st==='fight'||V.st==='climb')V.dark=Math.max(0,V.dark-dt*1.6);
   if(V.st==='fight'){if(sump>WK.flood)sump=Math.max(WK.flood,sump-dt*58);wakeTurns();return false}
@@ -16801,7 +17005,7 @@ function wakeUpdate(dt){const V=S.wake;V.t+=dt;if(V.redo>0)V.redo-=dt;const t=wa
   if(V.st==='climb'&&!on&&x>350&&t.y>WK.deck-4){const q=wakeWash(x-8);if(q){V.ck={x:q[0],y:q[1]};NS.trainSpawn=q}}
   const lim=x>1085||c.open?x>1112?1580:1186:x>676?1107:708;V.lim+=(Math.max(V.lim,lim)-V.lim)*Math.min(1,dt*3.2);
   if(V.st==='walk'){if(x>722)wakeGo('jump')}
-  else if(V.st==='jump'){if(x>988||x>940&&on&&t.y<700)wakeGo('aim')}
+  else if(V.st==='jump'){if(x>988||x>880&&on&&t.y<745)wakeGo('gear')}
   else if(V.st==='aim'){if(V.a0===undefined)V.a0=t.aim;if(Math.abs(t.aim-V.a0)>.14||S.charging||c.open)wakeGo('fire')}
   if((V.st==='aim'||V.st==='fire'||V.st==='jump')&&c.open&&x>1116){wakeGo('guns');wakeFoe()}
   else if(V.st==='guns'){if(S.ars||!$('#arsenal').hidden)wakeGo('pick');else if(curW().id==='rail')wakeGo('shot')}
@@ -16814,14 +17018,26 @@ function wakeUpdate(dt){const V=S.wake;V.t+=dt;if(V.redo>0)V.redo-=dt;const t=wa
   if(t.y<WK.deck+70&&V.st!=='climb')V.dark=Math.max(0,V.dark-dt*1.6);
   if(V.st==='climb')wakeWater(dt,t,on);
   return false}
+// what the chest's got in it: everything you start a climb with
+function wakeGear(c,t){const V=S.wake;if(V.tr||V.gear)return;V.gear=1;let i=0;for(const w of ARS)if(w.ammo<0&&!w.off)texts.push({x:c.x,y:c.y-26-i++*13,txt:w.name,life:2.6+i*.15,col:CRATE.arms.col,small:true});sparks(c.x,c.y-8,16);sfx('pickup');flashes.push({x:c.x,y:c.y-10,r:80,c:CRATE.arms.rgb,life:.35,max:.35,i:.9});selectWeapon('mortar');updWeapUI();wakeGo('aim')}
 // he was holding the bridge up
 function wakeFoe(){const V=S.wake;if(V.risen)return;const n=troopers.length;gtMakeFoe('peon');const o=troopers[n];if(!o)return;o.x=WK.foe;o.y=WK.floor-1;o.face=-1;o.hp=34;o.gtMax=34;o.air=false;V.risen=o}
 function wakeBridge(){const{x0,x1,y,h}=WK.grate,c={x0,x1,y,h,t:-1};for(const q of[tctx,mctx])wakeGrate(q,x0,y);for(let j=y;j<y+h;j++)for(let i=x0;i<x1;i++)solid[j*W+i]=1;NS.tpl.crumb.push(c);crumbKeep(c);rimDirty=true;toplMark(x0-6,x1+6);litDirty(x0-20,y-20,x1+20,y+h+20)}
 function wakeGrate(g,x,y){const w=WK.grate.x1-WK.grate.x0,h=WK.grate.h;g.fillStyle='#5d6880';g.fillRect(x,y,w,h);g.fillStyle='#98a5bd';g.fillRect(x,y,w,2);g.fillStyle='#2b3242';for(let i=4;i<w-3;i+=8)g.fillRect(x+i,y+3,5,h-4)}
 // what you need to get on is never gone for long, whatever you've done to it
 function wakeKeep(dt){const V=S.wake,t=wakeMe();for(const c of NS.tpl.crumb){if(c.t===-2){c.back-=dt;if(c.back<=0&&c.y<sump-8&&!troopers.some(o=>o.alive&&o.x>c.x0-10&&o.x<c.x1+10&&o.y>c.y-2&&o.y-BH<c.y+c.h+4))crumbBack(c)}else if((c.chk=(c.chk||0)-dt)<0){c.chk=.5;if(crumbLeft(c)<.75){c.t=-2;c.back=1.6}}}}
-/* the bell goes again, and the sump comes up over the deck after you. It's right behind you however quick you are, and it never catches you while you're standing on something */
-function wakeWater(dt,t,on){const V=S.wake;if(V.t<.9)return;if(!V.bell){V.bell=1;sfx('relbell');sfx('rise');shake=Math.min(16,shake+10)}
+/* the last of them, running for the bell. Nothing touches him and you never quite catch him: he hangs back when you do, and once he's in the Spire he's up it like a rat. At the top, he rings it */
+function wakeRun(dt,t){const V=S.wake,r=V.run;if(!r||r.gone)return;r.moving=true;r.anim+=dt*9;r.gin=1;
+  if(r.up){r.up+=dt/.3;const P=[[314,WK.deck-1],...WK.ledge.map(l=>[(l[0]+l[1])/2,l[2]-1]),[WK.out[0],WK.out[1]-1]],i=Math.floor(r.up-1),u=r.up-1-i;if(i>=P.length-1){r.gone=1;return}const a=P[i],b=P[i+1];r.face=Math.sign(b[0]-a[0])||r.face;r.x=a[0]+(b[0]-a[0])*u;r.y=a[1]+(b[1]-a[1])*u-Math.sin(u*Math.PI)*16;r.air=true;return}
+  const gap=t.x-r.x,v=gap<150?155:gap>330?34:84;r.face=-1;r.x-=v*dt;const g=wakeWash(r.x),y=g&&g[0]>r.x-26?g[1]:WK.deck-10;r.y+=clamp(y-r.y,-190*dt,230*dt);r.air=Math.abs(y-r.y)>3;if(r.x<=WK.spire-14)r.up=1}
+/* whoever stays. He says it, then he's down the hatch and it's shut */
+function wakePal(dt){const V=S.wake,m=V.pal;if(!m||m.gone)return;if(!V.s1&&V.t>.5){V.s1=1;wakeCall(m,0)}if(!V.s2&&V.t>3){V.s2=1;wakeCall(m,1)}if(V.t<5.4&&wakeMe().x>1180)return;if(V.t<3.4)return;
+  const x=(WK.hatch[0]+WK.hatch[1])/2,d=x-m.x;if(Math.abs(d)>3){m.face=Math.sign(d);m.x+=m.face*62*dt;m.moving=true;m.anim+=dt*8;const g=wakeWash(m.x+2);if(g&&Math.abs(g[0]-m.x)<5)m.y=g[1];return}
+  m.gone=1;troopers=troopers.filter(o=>o!==m);VOX.now=[];wakeLid();sfx('clank');sfx('thud')}
+const wakeCall=(t,i)=>{VOX.now=[{t,s:WKSAY.run[i],at:time,k:'wake'}];VOX.last=time};
+function wakeLid(){const[a,b]=WK.hatch,y=WK.deck;NS.tpl.crumb=NS.tpl.crumb.filter(c=>c.x0!==a-1);for(const q of[tctx,mctx]){q.fillStyle='#4a4f5c';q.fillRect(a-3,y,b-a+6,6);q.fillStyle='#8b93a6';q.fillRect(a-3,y,b-a+6,1);q.fillStyle='#22262f';for(let x=a+5;x<b;x+=9)q.fillRect(x,y+1,1,5);q.fillStyle='#aab2c4';for(const x of[a+1,b-3])q.fillRect(x,y+2,2,2)}for(let j=y;j<y+6;j++)for(let i=a-3;i<b+3;i++)solid[j*W+i]=1;rimDirty=true;toplMark(a-8,b+8);litDirty(a-20,y-20,b+20,y+20)}
+/* the bell goes, and the tide comes up over the deck after you. It's right behind you however quick you are, and it never catches you while you're standing on something */
+function wakeWater(dt,t,on){const V=S.wake;wakeRun(dt,t);wakePal(dt);if(V.run&&!V.run.gone)return;if(!V.bell){V.bell=1;V.bt=V.t;sfx('relbell');sfx('rise');shake=Math.min(16,shake+10)}if(V.t<V.bt+.5)return;
   const deck=sump>WK.deck+6,v=deck?44:17+Math.max(0,sump-t.y-130)*.5,low=t.x>WK.spire-20?WK.deck+5:t.y+30;V.v=(V.v||0)+(v-(V.v||0))*Math.min(1,dt*1.5);const to=Math.max(low,sump-V.v*dt);if(to<sump)sump=to;shake=Math.max(shake,deck?2.4:1.1);
   if(RR()<.6){const x=cam.x+RR()*cw/scale;if(!isSolid(x,sump-2))parts.push({k:'splash',x,y:sump,vx:(RR()-.5)*60,vy:-20-RR()*60,life:.5,max:.5})}
   if(t.x<WK.spire&&!V.in){V.in=1}
@@ -16829,29 +17045,26 @@ function wakeWater(dt,t,on){const V=S.wake;if(V.t<.9)return;if(!V.bell){V.bell=1
 function wakeWash(x){for(;x>344;x-=3)for(let y=WK.deck-62;y<WK.deck+2;y++)if(isSolid(x,y+1)&&!isSolid(x,y)&&bodyClear(x,y))return[x,y];return null}
 /* the fight: one line the first time each thing happens, and then it leaves you alone */
 function wakeTurns(){const V=S.wake,mine=S.team===GT.me,k=(mine?'m':'t')+GT.myTurns+(S.phase==='retreat'?'r':'');if(V.was!==k){V.was=k;V.t=0}}
-function wakeKnock(){const V=S.wake;if(V.t<.18)return;V.t=0;V.knock++;const x=WK.vats[0],y=WK.floor-34;shake=Math.min(10,shake+3+V.knock);sfx(V.knock<3?'clink':'rosebreak');
-  if(V.knock<3)return;for(let i=0;i<46;i++)parts.push({k:'debris',x:x+rnd(-12,12),y:y+rnd(-20,20),vx:rnd(-60,120),vy:rnd(-130,20),life:rnd(.6,1.3),max:1.3,s:rnd(1,2.6),col:['#bff5ea','#6fcfc0','#e9fffb'][i%3]});for(let i=0;i<40;i++)parts.push({k:'splash',x:x+rnd(-12,16),y:WK.floor-4-rnd(0,36),vx:rnd(-50,90),vy:rnd(-60,10),life:.7,max:.7});sfx('splash');wakeGo('walk');S.armed=true;press.clear();LH.clear();LP.clear()}
+function wakeKnock(){const V=ARK.wk;if(!V||V.t<.18)return;V.t=0;V.knock++;const k=ARK.k,x=WKV.x*k,y=(WKV.y0+50)*k;ARK.rl+=.002;sfx(V.knock<3?'clink':'rosebreak');
+  if(V.knock<3)return;for(let i=0;i<60;i++)parts.push({k:'mote',x:x+rnd(-9,9),y:y+rnd(-15,15),vx:rnd(-40,110),vy:rnd(-110,20),g:1,life:rnd(.5,1.2),max:1.2,col:['#bff5ea','#6fcfc0','#e9fffb'][i%3]});sfx('splash');const t=ARK.t;t.air=true;t.vy=10;wakeGo('walk');LP.clear();LH.clear();press.clear()}
 
 /* ---- drawing ---- behind the troopers, in the map's own pixels */
-function wakeBehind(){const V=S.wake;if(!V||!NS.tpl||NS.tpl.kind!=='wake')return;const G=WK.grate,t=reduce?0:time;ctx.save();ctx.imageSmoothingEnabled=false;
-  // the three who didn't wake
-  if(sump>WK.floor-56)WK.vats.forEach((x,i)=>{if(!i)return;const c=arkBod(i),y=WK.floor-51+Math.round(Math.sin(t*.6+i*1.9)*1.6);ctx.fillStyle='rgba(84,214,190,.42)';ctx.fillRect(x-13,WK.floor-54,26,44);ctx.fillStyle='rgba(150,255,236,.16)';ctx.fillRect(x-9,WK.floor-54,18,44);ctx.globalAlpha=.86;ctx.drawImage(c,x-11,y,22,36);ctx.globalAlpha=1;ctx.fillStyle='rgba(226,255,250,.6)';ctx.fillRect(x-11,WK.floor-51,1,38);for(let j=0;j<5;j++){const u=((t*(.1+.05*v2h(i,j))+v2h(j,i,4))%1+1)%1;ctx.fillRect(Math.round(x-9+v2h(j,i)*18),Math.round(WK.floor-12-u*40),1,j%2?2:1)}});
+function wakeBehind(){const V=S.wake;if(!V||!NS.tpl||NS.tpl.kind!=='wake')return;if(V.tr){rangeBehind();return}const G=WK.grate,t=reduce?0:time;ctx.save();ctx.imageSmoothingEnabled=false;
+  // whoever's next
+  if(sump>WK.floor-56)WK.vats.forEach((x,i)=>{const c=arkBod(i),y=WK.floor-51+Math.round(Math.sin(t*.6+i*1.9)*1.6);ctx.fillStyle='rgba(84,214,190,.42)';ctx.fillRect(x-13,WK.floor-54,26,44);ctx.fillStyle='rgba(150,255,236,.16)';ctx.fillRect(x-9,WK.floor-54,18,44);ctx.globalAlpha=.86;ctx.drawImage(c,x-11,y,22,36);ctx.globalAlpha=1;ctx.fillStyle='rgba(226,255,250,.6)';ctx.fillRect(x-11,WK.floor-51,1,38);for(let j=0;j<5;j++){const u=((t*(.1+.05*v2h(i,j))+v2h(j,i,4))%1+1)%1;ctx.fillRect(Math.round(x-9+v2h(j,i)*18),Math.round(WK.floor-12-u*40),1,j%2?2:1)}});
   // a candle on every ledge
   WK.ledge.forEach(([a,b,y],i)=>{if(y>sump)return;const x=(a<100?a+12:b-14),Y=y-(a<100?8:7),u=v2h(Math.floor(t*9),i);ctx.fillStyle='#ff8a1e';ctx.fillRect(x,Y-3,2,3);ctx.fillStyle='#ffd27a';ctx.fillRect(x+(u>.8?1:0),Y-(u>.4?5:4),1,3);ctx.fillStyle='rgba(255,160,60,.14)';ctx.fillRect(x-4,Y-8,10,11)});
+  if(V.run&&!V.run.gone&&V.st==='climb')drawRisen(V.run);
   // the bridge on its chains
   if(!V.drop||!V.drop.done){const y=V.drop?V.drop.y:G.up;ctx.fillStyle='#39435a';for(const x of[G.x0+14,G.x1-16])for(let q=690;q<y;q+=5){ctx.fillRect(x,q,2,3)}wakeGrate(ctx,G.x0,y|0)}
   ctx.restore()}
 const WKGL=[[-2,-38,5,-27],[5,-27,-3,-17],[5,-27,12,-31],[-3,-17,7,-7],[-3,-17,-12,-21],[7,-7,12,-2],[-12,-21,-9,-36]];
 // over them, in the screen's. k is the scale
-function wakeDraw(k){const V=S.wake;if(!V||!NS.tpl||NS.tpl.kind!=='wake')return;const X=x=>(x-cam.x)*k,Y=y=>(y-cam.y)*k,t=reduce?0:time;ctx.save();
+function wakeDraw(k){const V=S.wake;if(!V||!NS.tpl||NS.tpl.kind!=='wake')return;if(V.tr){rangeDraw(k);return}const X=x=>(x-cam.x)*k,Y=y=>(y-cam.y)*k,t=reduce?0:time;ctx.save();
   // the Spire goes on up, and on back, past where the map stops
   ctx.fillStyle='#07080c';if(Y(0)>0)ctx.fillRect(0,0,Math.max(0,X(WK.spire)),Y(0)+1);if(X(0)>0)ctx.fillRect(0,0,X(0)+1,ch);
   for(const c of NS.tpl.cracks)if(!c.open)crackDraw(c,k);
   ctx.fillStyle='rgba(150,190,215,.55)';for(const[x,y,w]of NS.labRungs)for(let q=x;q<x+w-2;q+=6)if(isSolid(q+1,y+1))ctx.fillRect(X(q),Y(y),4*k,1.1*k);
-  // the glass you're in
-  if(V.st==='say'||V.st==='glass'){const x=WK.vats[0]-13,y=WK.floor-54;ctx.fillStyle='rgba(96,220,200,.34)';ctx.fillRect(X(x),Y(y),26*k,44*k);ctx.fillStyle='rgba(220,255,248,.5)';ctx.fillRect(X(x+2),Y(y+3),1*k,37*k);ctx.fillRect(X(x+4),Y(y+6),1*k,18*k);
-    for(let i=0;i<9;i++){const u=((t*.22+v2h(i,3))%1+1)%1;ctx.fillRect(X(x+4+v2h(i,5)*18+Math.sin(t*2+i)),Y(y+42-u*40),(i%3?1:2)*k,(i%3?1:2)*k)}
-    ctx.fillStyle='#f2fffc';WKGL.slice(0,V.knock*3).forEach(([a,b,c,d])=>{for(let u=0;u<1;u+=.06)ctx.fillRect(X(Math.round(WK.vats[0]+a+(c-a)*u)),Y(Math.round(WK.floor-10+b+(d-b)*u)),k,k)})}
   // which way
   const a=wakeAt();if(a&&!S.ars){const[x,y]=a,b=Math.round(Math.abs(Math.sin(time*3.4))*5),c=TEAM[GT.me].col;for(const[q,w]of[[0,1],[1,3],[2,5],[3,7]]){ctx.fillStyle='#04050a';ctx.fillRect(X(x-w/2-1),Y(y-b-q*2-1),(w+2)*k,3.6*k)}for(const[q,w]of[[0,1],[1,3],[2,5],[3,7]]){ctx.fillStyle=c;ctx.fillRect(X(x-w/2),Y(y-b-q*2),w*k,2*k)}}
   // the rest of the ship stays dark until you're in it
@@ -16860,38 +17073,38 @@ function wakeDraw(k){const V=S.wake;if(!V||!NS.tpl||NS.tpl.kind!=='wake')return;
     // and the sea's on the other side of her: you only see water where it's got in
     for(const[a,b]of[[330,1200],[1380,1800]])for(let i=0;i<4;i++){ctx.fillStyle=`rgba(3,4,8,${([.3,.45,.7,1][i]*V.dark).toFixed(3)})`;ctx.fillRect(X(a),Y(WK.floor+14+i*8),(b-a)*k,i===3?ch:8*k+1)}}
   ctx.restore();wakeTell()}
-function wakeAt(){const V=S.wake,c=NS.tpl.cracks[0];if(V.st==='fire'||V.st==='aim')return c.open?null:[1096,712];if((V.st==='shot'||V.st==='guns')&&V.risen&&V.risen.alive)return[V.risen.x,V.risen.y-46];if(V.st==='up')return[1525,WK.rungs[0]-8];if(V.st==='climb'){const t=wakeMe();if(!t)return null;if(t.x>WK.spire-20&&t.y>540)return[314,488];const n=WK.ledge.find(l=>l[2]<t.y-20);return n?[(n[0]+n[1])/2,n[2]-20]:[WK.out[0],WK.out[1]-52]}return null}
+function wakeAt(){const V=S.wake,c=NS.tpl.cracks[0];if(V.st==='gear'||V.st==='jump')return[WK.chest[0],WK.chest[1]-32];if(V.st==='fire'||V.st==='aim')return c.open?null:[1096,712];if((V.st==='shot'||V.st==='guns')&&V.risen&&V.risen.alive)return[V.risen.x,V.risen.y-46];if(V.st==='up')return[1525,WK.rungs[0]-8];if(V.st==='climb'){const t=wakeMe();if(!t)return null;if(t.x>WK.spire-20&&t.y>540)return[314,488];const n=WK.ledge.find(l=>l[2]<t.y-20);return n?[(n[0]+n[1])/2,n[2]-20]:[WK.out[0],WK.out[1]-52]}return null}
 // no aim to look at until you've been shown how
-const wakeBlind=()=>['say','glass','walk','jump','gone','climb'].includes(S.wake.st)&&!S.charging;
+const wakeBlind=()=>['walk','jump','gear','gone','climb'].includes(S.wake.st)&&!S.charging;
 /* below deck the view keeps to the ship: no acres of black past her side, and the room in the middle of the screen */
-function wakeCam(vw,vh){const V=S.wake,u=V.dark;if(u<=0||V.st==='climb')return;const a=x=>x+(cam.x-x)*(1-u),lo=330-Math.min(40,vw*.05);if(cam.x<lo)cam.x=a(lo);const tall=coarse&&ch>cw,y=tall?WK.floor-vh*.56:Math.min(WK.deck+(WK.floor+44-WK.deck)/2-vh*.47,WK.deck+4);if(V.st!=='up'||wakeMe().y>WK.floor-50)cam.y+=(y-cam.y)*u}
+function wakeCam(vw,vh){const V=S.wake,u=V.dark;if(V.tr){const m=V.tr.edge;if(m&&wakeMe().x<m-20){cam.x=Math.min(cam.x,m-vw);cam.y=Math.max(cam.y,Math.min(V.tr.sump+(coarse&&ch>cw?190:26)-vh,wakeMe().y-90))}return}if(u<=0||V.st==='climb')return;const a=x=>x+(cam.x-x)*(1-u),lo=330-Math.min(40,vw*.05);if(cam.x<lo)cam.x=a(lo);const tall=coarse&&ch>cw,y=tall?WK.floor-vh*.56:Math.min(WK.deck+(WK.floor+44-WK.deck)/2-vh*.47,WK.deck+4);if(V.st!=='up'||wakeMe().y>WK.floor-50)cam.y+=(y-cam.y)*u}
 // the camera's closer below deck. 1 on it
-function wakeZoom(){const V=S.wake;if(!V)return 1;const to=V.dark>0&&V.st!=='fight'?(coarse&&ch>cw?1.18:1.35):V.st==='climb'&&!(coarse&&ch>cw)?1.1:1;V.z=V.z===undefined?to:V.z+(to-V.z)*Math.min(1,(FRAME_DT||.016)*2);return V.z}
+function wakeZoom(){const V=S.wake;if(!V)return 1;const to=V.tr?V.tr.z||1:V.dark>0&&V.st!=='fight'?(coarse&&ch>cw?1.18:1.35):V.st==='climb'&&!(coarse&&ch>cw)?1.1:1;V.z=V.z===undefined?to:V.z+(to-V.z)*Math.min(1,(FRAME_DT||.016)*2);return V.z}
 
 /* ---- the words and the rings ---- */
-function wakeSayNow(){const V=S.wake;if(V.st==='fight'){if(V.redo>0)return'again';if(!$('#gtIntro').hidden||S.phase==='event')return'';const mine=S.team===GT.me;if(!mine)return GT.myTurns===1?'theirs':'';if(S.phase==='retreat')return GT.myTurns===1?'hide':'';if(S.phase!=='aim'||S.fired)return'';if(GT.myTurns===1)return S.charging?'':'mine';return GT.myTurns===2&&!S.moved&&canSwitch()?'swap':''}
-  if(V.st==='climb')return V.t<.9?'':wakeMe().x<WK.spire-24?V.t<30?'high':'':'climb';if(V.st==='cross'||V.st==='fire'&&NS.tpl.cracks[0].open)return'';if(V.st==='walk'&&troopers[0].x>WK.vats[0]+110)return'';return WKSAY[V.st]?V.st:''}
-function wakeDom(){let P=$('#wakeP');if(!P){P=document.createElement('div');P.id='wakeP';P.setAttribute('role','status');const R=document.createElement('div');R.id='wakeR';R.append(document.createElement('i'),document.createElement('i'));const X=document.createElement('button');X.id='wakeX';X.type='button';X.textContent='Skip';X.addEventListener('click',e=>{e.stopPropagation();wakeEnd()});document.body.append(P,R,X)}
-  document.body.classList.add('waking')}
-const WKSEE={walk:1,jump:2,aim:3,fire:4,guns:5,pick:5,shot:5,cross:5,up:5,fight:6,climb:5};
-function wakeTell(){const V=S.wake,P=$('#wakeP'),k=S.paused||S.ars&&V.st!=='pick'?'':wakeSayNow(),Q=WKSAY[k],key=k+(coarse?'t':'')+KEYS.jump+KEYS.fire;
-  document.body.dataset.wk=WKSEE[V.st]||0;P.classList.toggle('low',V.st==='pick');
+function wakeSayNow(){const V=S.wake||ARK.wk;if(V.st==='fight'){if(V.redo>0)return'again';if(!$('#gtIntro').hidden||S.phase==='event')return'';const mine=S.team===GT.me;if(!mine)return GT.myTurns===1?'theirs':'';if(S.phase==='retreat')return GT.myTurns===1?'hide':'';if(S.phase!=='aim'||S.fired)return'';if(GT.myTurns===1)return S.charging?'':'mine';return GT.myTurns===2&&!S.moved&&canSwitch()?'swap':''}
+  if(V.st==='climb')return V.t<1.4?'':!V.bell?'climb':wakeMe().x<WK.spire-24?V.t<V.bt+12?'high':'':'bell';if(V===ARK.wk)return V.st==='glass'||V.st==='hatch'&&V.t<6||V.st==='walk'&&V.t>.5?V.st:'';if(V.st==='cross'||V.st==='fire'&&NS.tpl.cracks[0].open)return'';if(V.st==='walk')return'';return WKSAY[V.st]?V.st:''}
+function wakeDom(){let P=$('#wakeP');if(!P){P=document.createElement('div');P.id='wakeP';P.setAttribute('role','status');const R=document.createElement('div');R.id='wakeR';R.append(document.createElement('i'),document.createElement('i'));const X=document.createElement('button');X.id='wakeX';X.type='button';X.textContent='Skip';X.addEventListener('click',e=>{e.stopPropagation();if(rangeLive())rangeLeave();else wakeEnd()});document.body.append(P,R,X)}
+  P.classList.remove('on');for(const q of $('#wakeR').children)q.classList.remove('on');$('#wakeX').textContent='Skip';document.body.classList.remove('ranging');document.body.classList.add('waking')}
+const WKSEE={walk:1,hatch:2,jump:2,gear:2,aim:3,fire:4,guns:5,pick:5,shot:5,cross:5,up:5,fight:6,climb:5};
+function wakeTell(){const V=S.wake||ARK.wk,P=$('#wakeP'),k=S.paused||S.ars&&V.st!=='pick'?'':wakeSayNow(),Q=WKSAY[k],key=k+(coarse?'t':'')+KEYS.jump+KEYS.fire;
+  document.body.dataset.wk=V===S.wake&&V.st==='walk'?2:WKSEE[V.st]||0;P.classList.toggle('low',V.st==='pick');
   if(V.said!==key){V.said=key;P.replaceChildren();P.classList.remove('on');if(Q){const s=document.createElement('span');s.textContent=coarse&&Q.h||Q.t;if(!coarse&&Q.k)for(const a of Q.k){const b=document.createElement('kbd');b.textContent=keyName(a==='left'||a==='right'||a==='up'||a==='down'?KEYS[a][1]||KEYS[a][0]:KEYS[a][0]);P.append(b)}P.append(s);void P.offsetWidth;P.classList.add('on')}}
   // the ring goes round whatever's being asked for, wherever it is on this screen
   const L=!Q?[]:Q.tile?arsPeek===Q.tile&&coarse?['#aArm']:[`#agrid .tile[data-w="${Q.tile}"]`]:Q.b||[],R=$('#wakeR'),I=R.children;for(let i=0;i<2;i++){const e=L[i]&&document.querySelector(L[i]),r=e&&e.getClientRects().length?e.getBoundingClientRect():null,on=!!r&&r.width>0;I[i].classList.toggle('on',on);if(on){const d=5,q=[r.left-d,r.top-d,r.width+d*2,r.height+d*2].map(Math.round).join();if(I[i]._q!==q){I[i]._q=q;const[x,y,w,h]=q.split(',');I[i].style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`}}}}
 /* the opening: one line at a time on black. A tap or a key hurries it on, and the last one opens your eyes */
-function wakeSay(){const V=S.wake;let N=$('#wakeN');if(!N){N=document.createElement('div');N.id='wakeN';N.className='modal';document.body.append(N)}N.replaceChildren();N.hidden=false;N.classList.remove('out');let i=-1,to=0;const B=document.createElement('div'),F=document.createElement('small');F.textContent=coarse?'Tap to go on':'Any key to go on';N.append(B,F);
-  const next=()=>{clearTimeout(to);if(S.wake!==V||V.st!=='say'){N.hidden=true;return}i++;if(i>=WKSAY.open.length){N.classList.add('out');wakeGo('glass');setTimeout(()=>{N.hidden=true},reduce?0:900);return}const p=document.createElement('p');p.textContent=WKSAY.open[i];for(const q of B.children)q.classList.add('was');B.append(p);if(i===2)sfx('relbell');to=setTimeout(next,i===WKSAY.open.length-1?3600:3100)};
+function wakeSay(){const V=ARK.wk;let N=$('#wakeN');if(!N){N=document.createElement('div');N.id='wakeN';N.className='modal';document.body.append(N)}N.replaceChildren();N.hidden=false;N.classList.remove('out');let i=-1,to=0;const B=document.createElement('div'),F=document.createElement('small');F.textContent=coarse?'Tap to go on':'Any key to go on';N.append(B,F);
+  const next=()=>{clearTimeout(to);if(ARK.wk!==V||V.st!=='say'){N.hidden=true;return}i++;if(i>=WKSAY.open.length){N.classList.add('out');wakeGo('glass');setTimeout(()=>{N.hidden=true},reduce?0:900);return}const p=document.createElement('p');p.textContent=WKSAY.open[i];for(const q of B.children)q.classList.add('was');B.append(p);if(i===0)sfx('relbell');to=setTimeout(next,i===WKSAY.open.length-1?3600:3100)};
   V.next=next;to=setTimeout(next,500)}
-function wakeEat(e){const V=S.wake;if(!V||S.paused)return;if(e.target&&e.target.closest&&e.target.closest('#wakeX,#pauseBtn'))return;
-  if(V.st==='say'){if(e.type==='keydown'&&(e.code==='Escape'||e.ctrlKey||e.metaKey||e.altKey))return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)V.next()}else if(V.st==='glass'&&e.type==='pointerdown')wakeKnock()
+function wakeEat(e){const V=ARK.wk;if(!V)return;if(e.target&&e.target.closest&&e.target.closest('#wakeX,#pauseBtn'))return;
+  if(V.st==='say'){if(e.type==='keydown'&&(e.code==='Escape'||e.ctrlKey||e.metaKey||e.altKey))return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)V.next()}else if(V.st==='glass'&&e.type==='pointerdown'){e.preventDefault();e.stopImmediatePropagation();wakeKnock()}
   else if(V.st==='glass'&&!e.repeat&&!/^(Escape|KeyP|F\d+|Tab)$/.test(e.code)&&!(e.ctrlKey||e.metaKey||e.altKey)){e.preventDefault();e.stopImmediatePropagation();wakeKnock()}}
 addEventListener('keydown',wakeEat,true);addEventListener('pointerdown',wakeEat,true);
 
 /* ---- and out ---- straight onto floor one: no faction to pick, no Oath. They're for when you know what they are */
-function wakeEnd(){const V=S.wake;if(!V||V.st==='gone')return;wakeGo('gone');V.said='-';$('#wakeP').classList.remove('on');for(const q of $('#wakeR').children)q.classList.remove('on');let F=$('#wakeF');if(!F){F=document.createElement('div');F.id='wakeF';document.body.append(F)}F.classList.add('on');sfx('relbell');
-  setTimeout(()=>{if(S.wake!==V)return;wakeOff();const o=relRec();o.woke=1;relSave(o);ARK.home=null;$('#gtIntro').hidden=true;gtStart(true);GT.test=false;gtFloor();setTimeout(()=>F.classList.remove('on'),60)},reduce?60:900)}
-function wakeOff(){if(!S.wake)return;S.wake=null;S.train=null;document.body.classList.remove('waking');delete document.body.dataset.wk;for(const q of['#wakeP','#wakeR>i:first-child','#wakeR>i:last-child','#wakeF']){const e=$(q);if(e)e.classList.remove('on')}const N=$('#wakeN');if(N)N.hidden=true}
+function wakeEnd(){const V=S.wake||ARK.wk;if(!V||V.st==='gone')return;wakeGo('gone');V.said='-';$('#wakeP').classList.remove('on');for(const q of $('#wakeR').children)q.classList.remove('on');const F=wakeDark();F.classList.remove('cut');F.classList.add('on');sfx('relbell');
+  setTimeout(()=>{if((S.wake||ARK.wk)!==V)return;wakeOff();arkOff();const o=relRec();o.woke=1;relSave(o);ARK.home=null;$('#gtIntro').hidden=true;FLOW.last=0;gtStart(true);GT.test=false;gtFloor();setTimeout(()=>F.classList.remove('on'),60)},reduce?60:900)}
+function wakeOff(){if(!S.wake&&!ARK.wk)return;ARK.wk=null;if(S.wake)S.train=null;S.wake=null;document.body.classList.remove('waking','ranging');{const C=$('#rgC');if(C)C.hidden=true}delete document.body.dataset.wk;for(const q of['#wakeP','#wakeR>i:first-child','#wakeR>i:last-child','#wakeF']){const e=$(q);if(e)e.classList.remove('on')}const N=$('#wakeN');if(N)N.hidden=true}
 // END V2:wake
 // BEGIN V2:tale
 /* ==== THE TALE ==== (26 Dec, Jarred: "rather than this just popping up apropos of nothing... couple of lines that fade in, over a dark background")

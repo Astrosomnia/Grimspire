@@ -16,13 +16,13 @@ const ARKS=[
   {id:'window',thru:1,n:'The Great Window',x:887,f:1,d:110,r:[566,78,642,556],go:()=>arkLook(true)},
   {id:'glazier',thru:1,n:'The Glazier',when:'glazier',door:'glz',x:1592,up:1,f:1,d:90,r:[1500,292,274,184],go:()=>arkGlazier()},
   {id:'relics',n:'Reliquary',when:'reliquary',x:1400,f:1,d:110,r:[1244,494,274,294],go:()=>arkMeet()||relShow('rel')},
-  {id:'ascent',thru:1,n:'The Ascent',x:1706,f:1,d:80,r:[1524,490,250,298],go:()=>$('#goAscent').click()}];
-const arkHere=s=>!s.when||ARK.has.has(s.when);
+  {id:'ascent',thru:1,n:'The Ascent',x:1706,f:1,d:80,r:[1524,490,250,298],go:()=>ARK.wk?wakeHold():$('#goAscent').click()}];
+const arkHere=s=>ARK.wk?s.id==='ascent':!s.when||ARK.has.has(s.when);
 const arkAsked=()=>!!window.GS_ARK||/(^#|&)ark\b/.test(location.hash),arkTest=()=>DBG.on||!!window.GS_TEST||arkAsked()||/(^#|&)test\b/.test(location.hash);
 
 /* ---- who's here ---- */
 // your own game: who you've grown, whose window you've bought, who you've met. When the squad, the stores and the Reliquary turn up are Claude's guesses
-function arkSave(){const o=relRec(),F=new Set(),on=(c,...k)=>{if(c)k.forEach(q=>F.add(q))};for(let i=0;i<4;i++)on(facOpen(i),`vat.${i}.active`,`vat.${i}.occupied`);
+function arkSave(){if(ARK.wk)return new Set(['vat.0.active']);/* the first time you ever see it (wake.js) */const o=relRec(),F=new Set(),on=(c,...k)=>{if(c)k.forEach(q=>F.add(q))};for(let i=0;i<4;i++)on(facOpen(i),`vat.${i}.active`,`vat.${i}.occupied`);
   for(const id of GLZ_ART)on(glzBought(id)||glzMet()&&glzDrawn(id),id+(glzBought(id)?'.lit':'.drawn'));on(o.runs>0,'squad');on(o.scholar,'scholar');
   for(const k in ARK_GROW)arkGrow(k,arkStage(k,o),F);return F}
 /* ---- the corners fill up ---- (2 Jan, Jarred: "build up slowly as well. So the shelves and a candle and some of the goods to start. Or just the book on the plinth. And then more goods, more candles etc. as
@@ -36,7 +36,7 @@ const arkPreset=m=>{if(m==='save')return arkSave();const F=new Set(ARK.D.presets
 const arkGrown=i=>i===ARK.team||ARK.has.has(`vat.${i}.occupied`);
 // whoever you are, your vat's lit and standing open. All fourteen lit: the rose has its heart
 function arkNow(){const F=new Set(ARK.has);F.add(`vat.${ARK.team}.active`);F.delete(`vat.${ARK.team}.occupied`);if(GLZ_ART.every(id=>F.has(id+'.lit')))F.add('complete');return F}
-function arkMode(m){ARK.mode=m;ARK.has=arkPreset(m);if(!ARK.has.has(`vat.${ARK.team}.occupied`))arkBe(0);arkBuild()}
+function arkMode(m){ARK.mode=m;ARK.mend=m==='save'?!!relRec().woke:/return|full|open/i.test(m);ARK.has=arkPreset(m);if(!ARK.has.has(`vat.${ARK.team}.occupied`))arkBe(0);arkBuild()}
 function arkBe(i){ARK.team=i;if(ARK.t){ARK.t.team=i;S.team=i}}
 // somebody else steps out, and you go back in
 function arkWake(i){if(i===ARK.team||!arkGrown(i))return;ARK.has.add(`vat.${ARK.team}.active`).add(`vat.${ARK.team}.occupied`);ARK.team=i;FLOW.last=i;arkBuild();arkOpen('vat'+i);const t=ARK.t;warpFx(t.x,t.y-12,TEAM[i].col);sfx('lance')}
@@ -95,14 +95,14 @@ function arkOpen(id){if(!ARK.D){arkLoad().then(()=>arkOpen(id)).catch(e=>{ARK.wa
   troopers=[t];projs=[];parts=[];texts=[];corpses=[];LH.clear();LP.clear();LS.x=LS.y=0;shake=0;if(!S.ark){ARK.snap=true;ARK.look=false;ARK.see=0}ARK.t=t;ARK.goal=ARK.home=ARK.near=ARK.knock=null;ARK.lay='';S.ark=true;
   $('#ov').hidden=true;document.body.classList.add('ark','intitle');$('#ark').hidden=false;arkPlates()}
 // a battle's starting (it may have been started from in here), or you're going back to the title
-function arkOff(){if(!S.ark)return;S.ark=false;ARK.was=false;arkUnwipe();ARK.goal=null;arkLook(false);document.body.classList.remove('ark');$('#ark').hidden=true}
+function arkOff(){if(!S.ark)return;if(ARK.wk)wakeOff();S.ark=false;ARK.was=false;arkUnwipe();ARK.goal=null;arkLook(false);document.body.classList.remove('ark');$('#ark').hidden=true}
 function arkQuit(){ARK.home=null;arkOff();$('#ov').hidden=false}
 // back from whatever you left the room to do: you're standing where you left it
 function arkHome(){const id=ARK.home;if(id)arkOpen(id)}
 
 /* ---- walking ---- */
 const arkAs=fn=>{const p=S.phase;S.phase='aim';try{return fn()}finally{S.phase=p}};
-function arkUpdate(dt){const t=ARK.t;updParts(dt);t.moving=false;ARK.see=ARK.look?1:0;/* through a door and back out of it: the room comes back the way it went */{const m=flowTop(),w=!!m&&/^(gunM|glzM)$/.test(m.id);if(ARK.was&&!m)arkWipe();ARK.was=w}if(flowTop()){ARK.goal=null;LH.clear();LP.clear();arkAs(()=>updTrooper(t,dt));return}
+function arkUpdate(dt){if(ARK.wk&&wakeAboard(dt))return;const t=ARK.t;updParts(dt);t.moving=false;ARK.see=ARK.look?1:0;/* through a door and back out of it: the room comes back the way it went */{const m=flowTop(),w=!!m&&/^(gunM|glzM)$/.test(m.id);if(ARK.was&&!m)arkWipe();ARK.was=w}if(flowTop()){ARK.goal=null;LH.clear();LP.clear();arkAs(()=>updTrooper(t,dt));return}
   arkLow(t);let ax=axX(),jmp=pressed('jump');if(ARK.knock||ARK.wipe&&ARK.wipe.mid)ax=0,jmp=false;if(ax||jmp){ARK.goal=null;if(ARK.look){arkLeave();ax=0;jmp=false}}const free=!t.air&&!t.skid&&!(t.down>0)&&!(t.crouch>0)&&!(t.recover>0);
   if(ARK.goal&&free)[ax,jmp]=arkSteer(t,ARK.goal);
   arkAs(()=>{if(free){if(ax){t.face=Math.sign(ax);walk(t,Math.sign(ax),dt,Math.max(.45,Math.abs(ax)))}if(jmp)jump(t)}updTrooper(t,dt)});if(ARK.t!==t)return;/* somebody else has stepped out */
@@ -143,13 +143,22 @@ function arkAlone(pic){pic();ctx.save();/* the city, inside the arch */ctx.begin
   /* the rain's only behind glass */ctx.fillStyle='#020306';ctx.beginPath();ctx.rect(300,-400,1174,1024);ctx.moveTo(548,624);ctx.lineTo(548,584);ctx.arc(1155,584,607,Math.PI,Math.PI+1.118);ctx.lineTo(887,40);ctx.arc(619,584,607,-1.118,0);ctx.lineTo(1226,624);ctx.closePath();ctx.fill('evenodd');
   ctx.drawImage(ARK.alone,0,0);arkFlashIn(1);arkShine(ARK.wetL);const n=Math.floor((reduce?0:time)*8);if(ARK.bloomT!==n){ARK.bloomT=n;const c=ARK.bloom||(ARK.bloom=mk(ARKW/2,500)),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,c.width,c.height);g.setTransform(.5,0,0,.5,0,0);g.globalCompositeOperation='lighter';arkBloom(g,n/8)}
   ctx.globalCompositeOperation='lighter';ctx.drawImage(ARK.bloom,0,0,ARKW,1000);ctx.globalCompositeOperation='source-over';arkMark()}
+/* "We'll patch her!" (wake.js). Somebody did: boards nailed over where they got in, and one of them still weeps. [x, y, boards, how wide] in the room's own pixels */
+const ARKM=[[1322,628,3,58],[522,656,2,40],[1508,612,1,40]];
+function arkMend(){if(!ARK.mend||ARK.wk)return;const c=ARK.mendC||(ARK.mendC=(()=>{const o=mk(ARKW/2,500),g=o.getContext('2d'),R=(f,x,y,w,h)=>{g.fillStyle=f;g.fillRect(x,y,w,h)};for(const[x0,y0,n,w0]of ARKM){const X=x0>>1,Y=y0>>1;
+    // the crack
+    g.fillStyle='#05060a';let y=Y-7,x=X+(w0>>2);for(let i=0;i<n*9+16;i++){const w=1+Math.round(Math.sin(i/(n*9+16)*Math.PI)*4);g.fillRect(x-(w>>1),y+i,w,1);if(v2h(i,x0)>.55)x+=v2h(i,y0)>.5?1:-1}
+    for(let j=0;j<n;j++){const d=Math.round((v2h(j,x0,2)-.5)*8),w=(w0>>1)+Math.round(v2h(j,x0,3)*6),bx=X+d-3,by=Y+j*9,s=v2h(j,x0,5)>.5?1:-1;for(let i=0;i<w;i++){const q=Math.round(i/w*3)*s;R('#07080c',bx+i,by+q-1,1,9);R('#4d463f',bx+i,by+q,1,1);R(v2h(i>>2,j,x0)>.78?'#26221f':'#332e2a',bx+i,by+q+1,1,5);R('#1a1715',bx+i,by+q+6,1,1);if(v2h(i>>3,j,7)>.5)R('#1f1b19',bx+i,by+q+3,1,1)}
+      for(const u of[2,w-4]){const q=Math.round(u/w*3)*s;R('#8f98ab',bx+u,by+q+2,1,1);R('#4b5264',bx+u+1,by+q+3,1,1);R('#8f98ab',bx+u,by+q+5,1,1)}}}return o})());
+  const im=ctx.imageSmoothingEnabled;ctx.drawImage(c,0,0,ARKW,1000);ctx.imageSmoothingEnabled=im;
+  if(!reduce){const[x,y,n]=ARKM[0],u=(time*.42)%1,h=u*u*(ARKF.deck-y-n*18);ctx.fillStyle='rgba(176,204,232,.75)';if(u>.12)ctx.fillRect(x+16,Math.round((y+n*18+h)/2)*2,2,4)}}
 function arkDraw(dt){if(ARK.was&&!ARK.wipe)return;/* somebody's room is over the top of all of it */arkSwell();const t=ARK.t,[vw,vh,pad,mx,my]=arkFit(),in_=(v,a,b)=>a>b?(a+b)/2:clamp(v,a,b),tx=in_(t.x-vw/2+t.face*Math.min(18,vw*.05),mx,W-mx-vw),ty=in_(t.y-vh*.66,my,H+pad-my-vh),k=ARK.snap?1:1-Math.exp(-dt*4),c=ARK.cam||(ARK.cam={x:tx,y:ty});c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;ARK.snap=false;cam.x=c.x;cam.y=c.y;
   if(ARK.see>0){const e=ARK.see*ARK.see*(3-2*ARK.see),[s,x,y]=arkSee(),z=1/(1/scale+(1/s-1/scale)*e);cam.x+=(x-cam.x)*e;cam.y+=(y-cam.y)*e;scale=z}
   const z=DPR*scale,q=z*ARK.k,cs=Math.cos(ARK.rl),sn=Math.sin(ARK.rl),CX=cv.width/2,CY=cv.height/2,lean=(v,dx=0,dy=0)=>{const ex=-cam.x*z-CX+dx,ey=(ARK.rv-cam.y)*z-CY+dy;ctx.setTransform(v*cs,v*sn,-v*sn,v*cs,CX+ex*cs-ey*sn,CY+ex*sn+ey*cs)},pic=()=>{lean(q);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'},room=()=>lean(z);
   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowColor='transparent';ctx.fillStyle='#030407';ctx.fillRect(0,0,cv.width,cv.height);
   if(ARK.see>0){arkAlone(pic);arkBreak();arkPlace();return}
   pic();for(const l of ARK.sky){const x=l.x+l.w,y=l.y+l.h,sea=l.path==='00-vistas/flood';ctx.save();if(l.path!=='00-vistas/porthole'){ctx.translate(x,y+ARK.oh*(sea?1:.6));ctx.rotate(ARK.ro);ctx.translate(-x,-y)}ctx.globalAlpha=1;ctx.drawImage(arkUp(l.path,l.atlas,l.sx,l.sy,l.w,l.h),l.x,l.y,l.w*2,l.h*2);arkStorm(l);if(sea)arkSea();ctx.restore()}arkRain();arkSpray();ctx.globalAlpha=1;
-  ctx.drawImage(ARK.room,0,0);arkFlashIn();arkShine(ARK.wetR);arkMark();arkPort();arkKettle();arkBodies();arkHang();arkSwing();arkDoors();arkGlow();ctx.globalCompositeOperation='lighter';ctx.drawImage(ARK.glowB,0,0,ARKW,ARK.glowB.height*2);ctx.globalCompositeOperation='source-over';arkFlames();
+  ctx.drawImage(ARK.room,0,0);arkMend();arkFlashIn();arkShine(ARK.wetR);arkMark();arkPort();arkKettle();arkBodies();arkHang();arkSwing();arkDoors();arkGlow();ctx.globalCompositeOperation='lighter';ctx.drawImage(ARK.glowB,0,0,ARKW,ARK.glowB.height*2);ctx.globalCompositeOperation='source-over';arkFlames();
   // a little light behind anyone, so a dark trooper stands off a dark room, and a shadow under their feet
   room();FRAME_L=ARK.L;FRAME_DT=dt;const one=o=>{const g=ctx.createRadialGradient(o.x,o.y-13,0,o.x,o.y-13,30);g.addColorStop(0,'rgba(196,214,250,.2)');g.addColorStop(1,'rgba(196,214,250,0)');ctx.fillStyle=g;ctx.fillRect(o.x-30,o.y-43,60,60);if(!o.air){ctx.fillStyle='rgba(2,3,8,.6)';ctx.fillRect(o.x-7,o.y,14,1.5)}arkAs(()=>drawTrooper(o))};
   for(const o of ARK.crew)one(o);
@@ -157,7 +166,7 @@ function arkDraw(dt){if(ARK.was&&!ARK.wipe)return;/* somebody's room is over the
   one(t);for(const p of parts)if(p.k==='mote'){ctx.globalAlpha=Math.max(0,Math.min(1,p.life/p.max*1.4));ctx.fillStyle=p.col;ctx.fillRect(p.x-.7,p.y-.7,1.4,1.4)}ctx.globalAlpha=1;
   pic();ctx.globalCompositeOperation='lighter';ctx.drawImage(ARK.glow,0,0,ARKW,ARK.glow.height*2);ctx.globalCompositeOperation='source-over';ctx.drawImage(ARK.front,0,420);
   if(ARK.lines){room();ctx.fillStyle='rgba(96,232,255,.9)';for(let x=0;x<W;x++)for(let y=1;y<H;y++)if(solid[y*W+x]&&!solid[(y-1)*W+x])ctx.fillRect(x,y,1,1)}
-  arkBreak();arkPlace()}
+  if(ARK.wk){pic();wakeGlass()}arkBreak();arkPlace()}
 /* ---- lightning ---- (2 Jan, Jarred: "When there's lightning out the Great Window while some panes are empty, you should still see the lightning through those, over the city. Likewise, through the uncoloured
    glass") the same strikes that already came up in the coloured lights (winSky). The cloud goes pale with the city black against it, a bolt comes down behind the towers, and every bit of plain glass lights up.
    arkBoltT: how long since this one struck, and which it is */
@@ -259,9 +268,10 @@ function arkRoom(id,title,sc){const E=glzEl;let P=$('#'+id);if(!P){P=E('div','mo
 const arkSide=id=>()=>{const b=document.querySelector('#'+id+' .arkb'),r=b&&b.getBoundingClientRect();return r&&r.left>60?Math.round(r.left-30):innerWidth};
 const arkSaid={};const arkSay=(k,L)=>{const i=((arkSaid[k]===undefined?Math.random()*L.length|0:arkSaid[k]+1))%L.length;arkSaid[k]=i;return L[i]};
 // his wall, in the Armoury on a climb (rooms.js) or behind his door
-function arkWall(st){const o=relRec(),up=gunWall().flatMap(q=>q[1]).filter(id=>gunUp(o,id)&&!GT_WRATH.includes(id)&&!['chain','fist'].includes(id)).reverse().slice(0,3),sc=hallScene('arms',st||{t0:performance.now()/1000,wall:(up.length===3?up:['rail','mortar','frag']).map(id=>({id})),cage:{}},{side:arkSide('gunM'),tall:.515}),b=arkRoom('gunM','The Gunsmith',sc);b.append(glzEl('h3','arkh','His wall'),$('#gunL')||ARK.gunL);ARK.gunL=$('#gunL');ARK.gunL.hidden=false;gunShow();return sc}
+function arkWall(st){const o=relRec(),up=gunWall().flatMap(q=>q[1]).filter(id=>gunUp(o,id)&&!GT_WRATH.includes(id)&&!['chain','fist'].includes(id)).reverse().slice(0,3),sc=hallScene('arms',st||{t0:performance.now()/1000,wall:(up.length===3?up:['rail','mortar','frag']).map(id=>({id})),cage:{}},{side:arkSide('gunM'),tall:.515}),b=arkRoom('gunM','The Gunsmith',sc);if(!st&&rangeOpen())b.append(glzEl('h3','arkh','Out the back'),rangeList(sc));b.append(glzEl('h3','arkh','His wall'),$('#gunL')||ARK.gunL);ARK.gunL=$('#gunL');ARK.gunL.hidden=false;gunShow();return sc}
 function gunOpen(st){if(arkTest())arkWall(st);else relShow('guns')}
-function arkSmith(){arkWall().talk(arkSay('smith',SMITH.any))}
+/* the second time you meet him, he's read the report (2 Jan, Jarred). After that the rooms are on his wall */
+function arkSmith(){if(rangeOpen()){arkWall().talk(arkSay('smith',SMITH.any));return}const sc=arkWall(),b=$('#gunM .arkb'),had=[...b.children];for(const q of had)q.hidden=true;rangeMeet(sc,b,()=>{const d=rangeList(sc);b.prepend(glzEl('h3','arkh','Out the back'),d);for(const q of had)q.hidden=false;sc.talk(RANGE[relRec().range0].say)})}
 function arkGlazier(){const R=['home','waits','hand','city','nap','sparrow','ruby'],k=arkSay('room',R),L=GLZ_ART.filter(id=>ARK.has.has(id+'.drawn')&&!ARK.has.has(id+'.lit')),sc=hallScene('glz.'+k,{hue:L[0]?V2.C[PANES[L[0]].c]:''},{side:arkSide('glzM'),tall:.515});
   const b=arkRoom('glzM','The Glazier',sc);sc.talk(arkSay('g'+k,GLZ_ROOM[k].say));b.append(glzEl('h3','arkh',L.length?'On his hooks':'Nothing on his hooks'));const g=glzEl('div','arkf');for(const id of L){const Q=PANES[id],e=glzEl('div','arkfr'),c=mk(66,180),[a,sx,sy,w,h]=ARK.D.frames[id],d=glzEl('div');c.getContext('2d').drawImage(arkUp('f/'+id,a,sx,sy,w,h),0,0,66,180);e.style.setProperty('--pc',V2.C[Q.c]);d.append(glzEl('b','',Q.n),glzEl('u','',FEATS[Q.feat].n),glzEl('p','',Q.lit+'.'));e.append(c,d);g.append(e)}
   b.append(g,glzEl('p','arkn',L.length?'He finishes them on the climb, for glass.':'He makes a frame when you\u2019ve done what somebody\u2019s remembered for.'))}
@@ -272,16 +282,19 @@ function arkGlazier(){const R=['home','waits','hand','city','nap','sparrow','rub
    The first time you go to the Reliquary with a Relic you've found yourself, he's there, and he knows what it is. After that he's stood by the book, and the shelves say how to find the rest, and who the Risen were
    (relTold: run.js, foes.js). Until then they don't. o.scholar: the climb you met him after. He's one picture, assets/rooms/scholar.webp (tools/rooms/scholar.py), and he doesn't move.
    EVERY WORD HE SAYS IS CLAUDE'S DRAFT, FOR JARRED TO CHANGE, but not his name: Jarred picked Scholar over Scribe */
-const SCHOLAR={n:'The Scholar',call:{paneless:'an empty window',first:'First Blood'},read:['rope','tooth','charter','censer','shard'],// the ones he'll read you out of the book. The first you haven't got
-  say:(it,R)=>['My, you\u2019ve been busy.',`Is that ${it}? I\u2019ve been looking for that for a very long time.`,'This book is all I have. It\u2019s the history of that city. Everything they kept, and everyone who kept it.',
-    ...(R?[`It\u2019s quite clear about where the rest went. \u201c${R.deed}.\u201d That\u2019s the ${R.n}.`]:[]),'The ones who try to stop you are in here as well. They had names, once. Most of them had jobs.','I\u2019d be most interested in any more you can find. I don\u2019t take up much room.'],on:'Go on',end:'He can stay'};
+const SCHOLAR={n:'The Scholar',call:{paneless:'an empty window',first:'First Blood'},read:['stub','lantern','tooth','charter','vane'],// the ones he'll read you out of the book. The first you haven't got
+  /* each thing he says is why he says the next (2 Jan, Jarred: "it wasn't necessarily tighter I needed, just how the ideas jumped from one to the other"). He sees it, it's as the book says, so this is the book,
+     which he's translating (Jarred: "maybe he's translating it? ... our actions might help him understand it better"), so here's a line that makes sense now, so bring him more, so can he stay.
+     "I've only ever read about it. May I see it?", "Just as the text says", "the last to survive the waters" and all of the last one are Jarred's */
+  say:(it,R)=>['My, you\u2019ve been busy.',`Is that ${it}? I\u2019ve only ever read about it. May I see it?`,'Just as the text says.','This book is the last to survive the waters. Everything they kept is in it, and everyone who kept it.','I\u2019m still translating. Half of it means nothing until I\u2019ve held the thing it\u2019s talking about.',
+    ...(R?[`This line, now. \u201c${R.deed}.\u201d I was sure I\u2019d got that wrong. I think it\u2019s how you\u2019d find the ${R.n}.`]:[]),'I\u2019d be most interested in anything else you may find. May I stay? I don\u2019t take up much room.'],hand:'Hand it over',on:'Go on',end:'He can stay'};
 const arkMet=()=>ARK.has.has('scholar'),relFound=()=>(relRec().relics||[]).filter(id=>RELICS[id]),relTold=()=>!arkTest()&&!S.ark||(S.ark?arkMet():!!relRec().scholar);
 function arkMeet(){const F=relFound();if(arkMet()||ARK.mode==='save'&&!F.length)return false;const E=glzEl,id=F[F.length-1]||'bell',L=SCHOLAR.say(SCHOLAR.call[id]||'the '+RELICS[id].n,RELICS[SCHOLAR.read.find(q=>q!==id&&!relOpen(q))]);let P=$('#schM'),i=0;if(!P){P=E('div','modal');P.id='schM';document.body.append(P)}
   const cv=document.createElement('canvas'),say=E('p','gsay'),go=E('button','go'),x=E('button','schx','Close'),im=new Image(),box=E('div','schb'),hd=E('div','ahead');P.setAttribute('role','dialog');P.setAttribute('aria-label',SCHOLAR.n);say.setAttribute('aria-live','polite');go.type=x.type='button';box.append(say,go);hd.append(E('h2','',SCHOLAR.n),x);P.replaceChildren(cv,hd,box);
   /* as big as the rooms are (halls.js), with his hands just over the button. On a phone on its side he's over to the left, and what he says is beside him */
   const fit=()=>{if(!P.isConnected||P.hidden){removeEventListener('resize',fit);return}if(!im.width)return;const w=P.clientWidth,h=P.clientHeight,tall=h>w*1.05,s=tall?Math.min(w/250,h*.72/400):Math.max(w/1100,h/436),n=Math.max(1,Math.min(4,Math.ceil(s*(devicePixelRatio||1)-.05)));cv.width=im.width*n;cv.height=im.height*n;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,cv.width,cv.height);
     const X=Math.round((h<=480&&!tall?w*.3:w/2)-im.width*s/2),Y=Math.round(tall?h*.055:h*.012);cv.style.cssText=`width:${im.width*s}px;height:${im.height*s}px;left:${X}px;top:${Y}px`;P.style.setProperty('--sx',Math.round(X+im.width*s*.8)+'px');P.style.setProperty('--sy',Math.round(Y+96*s)+'px');P.classList.toggle('tall',tall)};
-  const tell=()=>{say.textContent=L[i];say.classList.remove('in');void say.offsetWidth;say.classList.add('in');go.textContent=i<L.length-1?SCHOLAR.on:SCHOLAR.end};
+  const tell=()=>{say.textContent=L[i];say.classList.remove('in');void say.offsetWidth;say.classList.add('in');go.textContent=i===1?SCHOLAR.hand:i<L.length-1?SCHOLAR.on:SCHOLAR.end};
   const out=on=>{if(P.hidden)return;ARK.has.add('scholar');if(ARK.mode==='save'){const o=relRec();o.scholar=Math.max(1,o.runs|0);relSave(o)}P.hidden=true;P.replaceChildren();arkBuild();/* you get a moment to see he's still there */if(on)setTimeout(()=>{if(S.ark&&!flowTop())relShow('rel')},reduce?0:700)},next=()=>{if(++i<L.length)tell();else out(true)};
   go.addEventListener('click',next);x.addEventListener('click',()=>out());P.onclick=e=>{if(e.target===P||e.target===cv)next()};im.onload=()=>{fit();P.classList.add('up')};im.src='assets/rooms/scholar.webp';P.classList.remove('up');P.hidden=false;addEventListener('resize',fit);tell();if(!coarse)go.focus({preventScroll:true});return true}
 
@@ -298,7 +311,7 @@ function arkDom(){if($('#ark'))return;const E=(t,c,x)=>{const e=document.createE
   {const b=B('',did(()=>{const id=GLZ_ART.find(q=>!ARK.has.has(q+'.lit'));for(const q of GLZ_ART)if(!id)ARK.has.delete(q+'.lit');if(id){ARK.has.delete(id+'.drawn');ARK.has.add(id+'.lit')}}));b.dataset.c='win';r2.append(b)}
   {const b=B('',did(()=>{const L=GLZ_ART.filter(q=>!ARK.has.has(q+'.lit')),id=L.slice().reverse().find(q=>!ARK.has.has(q+'.drawn'));if(!id||L.filter(q=>ARK.has.has(q+'.drawn')).length>6)for(const q of L)ARK.has.delete(q+'.drawn');else{ARK.has.add(id+'.drawn');if(!arkAt('glazier'))arkGrow('glazier',1)}}));b.dataset.c='hung';r2.append(b)}
   {const b=B('',did(()=>{const i=[0,1,2,3].find(q=>!arkGrown(q));if(i===undefined)arkBe(0);for(let q=0;q<4;q++)if(i===undefined)for(const w of['.active','.occupied'])ARK.has.delete('vat.'+q+w);if(i!==undefined)for(const w of['.active','.occupied'])ARK.has.add('vat.'+i+w)}));b.dataset.c='vat';r2.append(b)}
-  /* one more go each press, and round to nothing */for(const[n,k]of[['Gunsmith','smith'],['Glazier','glazier'],['Reliquary','reliquary'],['Stores','stores']]){const b=B(n,did(()=>arkGrow(k,(arkAt(k)+1)%5)));b.dataset.k=k;b.dataset.n=n;r2.append(b)}{const b=B('Squad',did(()=>flip('squad')));b.dataset.k='squad';r2.append(b)}r2.append(B('Wake up',()=>wakeStart()));r2.append(B('Meet the Scholar',did(()=>{ARK.has.delete('scholar');if(!arkAt('reliquary'))arkGrow('reliquary',1);arkMeet()})));
+  /* one more go each press, and round to nothing */for(const[n,k]of[['Gunsmith','smith'],['Glazier','glazier'],['Reliquary','reliquary'],['Stores','stores']]){const b=B(n,did(()=>arkGrow(k,(arkAt(k)+1)%5)));b.dataset.k=k;b.dataset.n=n;r2.append(b)}{const b=B('Squad',did(()=>flip('squad')));b.dataset.k='squad';r2.append(b)}r2.append(B('Wake up',()=>wakeStart()));r2.append(B('He\u2019s read the report',did(()=>{const o=relRec();delete o.range0;relSave(o);ARK.mode='save';if(!arkAt('smith'))arkGrow('smith',1);arkSmith()})));r2.append(B('Meet the Scholar',did(()=>{ARK.has.delete('scholar');if(!arkAt('reliquary'))arkGrow('reliquary',1);arkMeet()})));
   for(const[k,n]of[['names','All names'],['lines','Floor lines']]){const b=B(n,()=>{ARK[k]=!ARK[k];arkPlates()});b.dataset.t=k;r3.append(b)}{const w=E('div','arkseg');w.append(E('i','','Roll'));['Off','Small','Bigger'].forEach((n,i)=>{const b=E('button','',n);b.type='button';b.dataset.r=i;const go=()=>{ARK.sway=i;ARK.snap=true;arkPlates()};b.addEventListener('pointerdown',go);b.addEventListener('click',go);w.append(b)});r3.append(w)}{const s=E('select','arkrm'),o=E('option','','Rooms on the climb');o.value='';s.append(o,...[...$('#gtDevRoom').children].filter(q=>q.value!==''&&q.value!=='collect').map(q=>q.cloneNode(true)));s.setAttribute('aria-label','Rooms on the climb');s.addEventListener('change',()=>{const r=s.value;s.value='';s.blur();if(r)arkVisit(r)});r3.append(s)}r3.append(B('Back to title',arkQuit));P.append(r1,r2,r3);
   const G=E('button','rbtn','Open');G.type='button';G.id='arkG';G.hidden=true;G.addEventListener('click',()=>{if(ARK.near)arkEnter(ARK.near)});A.append(I,T,G,C);document.body.insertBefore(A,$('#hud'));const Fd=E('div');Fd.id='arkF';document.body.append(Fd);
   // anywhere else you press, you walk to
@@ -313,7 +326,7 @@ function arkDom(){if($('#ark'))return;const E=(t,c,x)=>{const e=document.createE
 function arkPlates(){const A=$('#ark');if(!A)return;const key=coarse?'':'Up or R to ';{const k=ARK.hung.map(o=>o.id+o.x).join();if(ARK.hungK!==k){ARK.hungK=k;ARK.setHung()}}
   for(const b of A.querySelectorAll('.arks[data-id]')){const s=ARKS.find(q=>q.id===b.dataset.id),near=ARK.near===s,v=s.vat,who=v===undefined?'':TEAM[v].name,me=v===ARK.team;
     b.hidden=!arkHere(s);b.classList.toggle('on',near||ARK.names&&(v===undefined||me));b.classList.toggle('near',near);b.setAttribute('aria-label',who?s.n+', '+who:s.n);
-    b.querySelector('b').textContent=who&&(me||arkGrown(v))?who:s.n;b.querySelector('small').textContent=who?me?'Your vat':!arkGrown(v)?'Nobody in this one yet':near&&key?key+'swap places':'Clone Vats':near&&key?key+(s.door?'go in':s.id==='window'?'look closer':'open'):''}
+    b.querySelector('b').textContent=ARK.wk?'The hatch':who&&(me||arkGrown(v))?who:s.n;b.querySelector('small').textContent=who?me?'Your vat':!arkGrown(v)?'Nobody in this one yet':near&&key?key+'swap places':'Clone Vats':near&&key?key+(s.door?'go in':s.id==='window'?'look closer':'open'):''}
   for(const b of A.querySelectorAll('.arkw')){const id=b.dataset.id,l=ARK.has.has(id+'.lit'),d=ARK.has.has(id+'.drawn'),o=arkBy(id),n=l||d?PANES[id].n:'Somebody\u2019s missing',x=l?o.by?'First carried by '+o.by:FEATS[PANES[id].feat].n:d?'On the Glazier\u2019s hooks':o.met?glzDeed(id):'';b.querySelector('span>b').textContent=n;b.querySelector('span>small').textContent=x;b.setAttribute('aria-label',x?n+'. '+x:n)}
   const lit=GLZ_ART.filter(q=>ARK.has.has(q+'.lit')).length;A.querySelector('[data-c=win]').textContent=`Window ${lit} of ${GLZ_ART.length}`;A.querySelector('[data-c=hung]').textContent=`On his hooks ${ARK.hung.length}`;A.querySelector('[data-c=vat]').textContent=`Factions ${[0,1,2,3].filter(arkGrown).length} of 4`;
   const press=(q,f)=>{for(const b of A.querySelectorAll(q))b.setAttribute('aria-pressed',String(!!f(b.dataset)))};press('[data-k]',d=>ARK.has.has(d.k));for(const b of A.querySelectorAll('[data-n]'))b.textContent=`${b.dataset.n} ${arkAt(b.dataset.k)} of 4`;press('[data-t]',d=>ARK[d.t]);press('[data-m]',d=>ARK.mode===d.m);press('[data-r]',d=>+d.r===ARK.sway);

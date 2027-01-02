@@ -1,4 +1,4 @@
-"""The wake-up, played start to finish with the real controls: walk, jump, aim, fire, change guns, up the rungs, the fight on the deck, the climb, and onto floor one.
+"""The wake-up, played start to finish with the real controls: out of the glass and across the Ark, jump, aim, fire, change guns, up the rungs, the fight on the deck, the climb, and onto floor one.
 Steps the sim without drawing it, so it's quick.   python3 tools/test/wake.py"""
 import sys;from gs import *
 ok=True;WKH=46
@@ -11,11 +11,19 @@ with G(1366,768,hash='#test') as g:
     at=lambda:ev("[S.active.x,S.active.y]")
     before=ev("localStorage.getItem('gs2-run')||''")
     g.p.evaluate("()=>new Promise(r=>{window.__ev('wakeStart()').then(()=>r(1))})")
-    say('its own map',ev("NS.tpl.kind==='wake'&&W===WK.w&&H===WK.h"));say('the pictures loaded',ev("!!WKART.back&&!!WKART.front"));say('opens on the words',st()=='say')
-    for i in range(6):ev("S.wake.st==='say'&&S.wake.next()")
-    k('',30);say('held still in the glass',st()=='glass')
-    for i in range(3):k('',14);k('',2,'jump')
-    k('',16);k('',1,'jump') if st()=='glass' else 0;say('three knocks and out',st()=='walk',st());k('',30)
+    ws=lambda:ev('ARK.wk&&ARK.wk.st');ak=lambda keys,n,p='':k(keys,n,p)
+    say('it opens in the Ark, on the words',ws()=='say' and ev("S.ark&&!S.wake"));say('with nothing in it yet',ev("[...ARK.has].join()==='vat.0.active'&&!ARK.hung.length&&!ARK.crew.length"))
+    for i in range(6):ev("ARK.wk&&ARK.wk.st==='say'&&ARK.wk.next()")
+    x0=ev('ARK.t.x');ak('right',30);say('held still in the glass',ws()=='glass' and ev('ARK.t.x')==x0)
+    for i in range(3):ak('',14);ev('wakeKnock()')
+    say('three knocks and out',ws()=='walk',ws());ak('',30);say('on your feet',not ev('ARK.t.air'),ev('ARK.t.y'))
+    for i in range(70):
+        ak('right',20)
+        if not ev('!!ARK.wk'):break
+        g.p.wait_for_timeout(30)
+        if ev('!!ARK.knock'):g.p.wait_for_timeout(500);break
+    say('across the Ark and through the hatch',ev("!S.ark&&!!S.wake&&!ARK.wk"),f'{i*20/60:.0f} s')
+    say('into the hold',ev("NS.tpl.kind==='wake'&&W===WK.w&&H===WK.h"));say('the pictures loaded',ev("!!WKART.back&&!!WKART.front"));say('where it starts',st()=='walk',st());k('',20)
     for i in range(60):
         k('right',10)
         if at()[0]>724:break
@@ -23,10 +31,18 @@ with G(1366,768,hash='#test') as g:
     for i in range(60):
         k('right',4,'jump');k('right',26)
         if st()!='jump':break
-    k('',40);say('jump, over the crates',st()=='aim',at())
+    k('',40);say('jump, onto the pile',st()=='gear',at())
+    say('nothing in your hands',ev("!S.wake.gear&&ARS.every(w=>ammoOf(GT.me,w)===0)"));k('fire',20,'fire');k('',60);say('and nothing to fire',not ev('projs.length') and st()=='gear')
+    for i in range(40):
+        k('right',4)
+        if st()!='gear':break
+    k('',20);say('the chest gives you your guns',st()=='aim' and ev("!crates.length&&curW().id==='mortar'&&ARS.filter(w=>ammoOf(GT.me,w)>0).map(w=>w.id).join()"),ev("ARS.filter(w=>ammoOf(GT.me,w)>0).map(w=>w.id).join()"))
     k('up',8);k('',2);say('aim',st()=='fire',st())
-    for i in range(5):
-        k('fire',30,'fire');k('',150)
+    for i in range(40):
+        if at()[0]>1000:break
+        k('right',6)
+    for i in range(8):
+        ev(f'S.active.face=1;S.active.aim={-.1-.06*(i%4)};1');k('fire',14+6*(i%3),'fire');k('',150)
         if ev("NS.tpl.cracks[0].open"):break
     say('the boards go',ev("NS.tpl.cracks[0].open"),f'{i+1} shots')
     for i in range(60):
@@ -68,9 +84,14 @@ with G(1366,768,hash='#test') as g:
     turns=tn;ev("S.ctl[GT.me]='h';1")
     say('the deck is yours',st()=='climb',f'{turns} turns, {lost} goes lost')
     say('no swapping to the one at the top',not ev('canSwitch()'))
-    k('',60);s0=ev('sump');k('',60);say('and the water comes',ev('sump')<s0,(round(s0),round(ev('sump'))));secs=0;dr=0;was=0
-    for i in range(900):
+    say('one of them runs, and somebody stays',ev("!!S.wake.run&&!!S.wake.pal&&troopers.length===2&&!troopers.includes(S.wake.run)"));s0=ev('sump');k('',60);say('no water until he gets there',ev('sump')==s0 and ev('!S.wake.bell'))
+    secs=0;dr=0;was=0
+    lead=[];bell=None;lid=None
+    for i in range(1100):
         if st()!='climb':break
+        if ev('!!S.wake.run&&!S.wake.run.gone&&!S.wake.run.up'):lead.append(round(ev('S.active.x-S.wake.run.x')))
+        if bell is None and ev('!!S.wake.bell'):bell=round(at()[0])
+        if lid is None and ev('!!S.wake.pal.gone'):lid=secs
         x,y=at();a,w=ev("[S.active.air,S.active.wet]");n=ev("WK.ledge.find(l=>l[2]<S.active.y-20)||null");h=[192,300] if not n else n
         if w:dr+=1
         if w and x>332:k('left',4,'jump' if abs(x-was)<.2 else '');secs+=4;was=x;continue
@@ -79,12 +100,13 @@ with G(1366,768,hash='#test') as g:
         if x>332 and not a and abs(x-was)<1:k('left',4,'jump');k('left',24);secs+=28;was=0;continue   # something on the deck to get over
         was=x
         k('right' if (n and x<(n[0]+n[1])/2 or not n and x<246) else 'left',4,'jump' if n and not a and abs(x-edge)<44 else '');secs+=4
+    say('he keeps ahead of you',lead and min(lead)>60,(min(lead or [0]),max(lead or [0])));say('the bell goes',bell is not None,f'you were at x {bell}');say('and the hatch is shut',lid is not None and ev('isSolid(1525,603)'),lid and f'{lid/60:.1f} s')
     say('up the Spire',st()=='gone',f'{secs/60:.0f} s, {dr} steps wet');g.p.wait_for_timeout(1500)
     say('onto floor one of a real climb',ev("!S.wake&&!GT.test&&GT.floor===1&&NS.tpl?.kind!=='wake'&&!S.train&&troopers.filter(t=>t.team===GT.me).length===4"),ev("[GT.floor,gtL().type,W].join()"))
     say('everything put away',ev("!document.body.classList.contains('waking')&&relRec().woke===1&&!relRec().tot"))
     # skipping, leaving, and losing
-    g.p.evaluate("()=>new Promise(r=>{window.__ev('quitToTitle(),wakeStart()').then(()=>r(1))})");ev("$('#wakeX').click();1");g.p.wait_for_timeout(1500);say('Skip goes straight there',ev("!S.wake&&GT.floor===1&&!GT.test"))
-    g.p.evaluate("()=>new Promise(r=>{window.__ev('quitToTitle(),wakeStart()').then(()=>r(1))})");ev("quitToTitle();1");say('and you can leave',ev("!S.wake&&S.phase==='title'&&!document.body.classList.contains('waking')"))
-    g.p.evaluate("()=>new Promise(r=>{window.__ev('wakeStart()').then(()=>r(1))})");ev("S.wake.st='up';troopers[0].x=1500;troopers[0].y=599;wakeFight();1");k('',200);ev("gameOver(S.ally[GT.foe]);1");say('lose and there\'s another of you',ev("S.wake.st==='fight'&&troopers.filter(t=>!t.gk&&t.alive&&t.hp===100).length===2&&troopers.filter(t=>t.gk).length===2"))
+    g.p.evaluate("()=>new Promise(r=>{window.__ev('quitToTitle(),wakeStart()').then(()=>r(1))})");ev("$('#wakeX').click();1");g.p.wait_for_timeout(1500);say('Skip goes straight there',ev("!S.wake&&!ARK.wk&&!S.ark&&GT.floor===1&&!GT.test"))
+    g.p.evaluate("()=>new Promise(r=>{window.__ev('quitToTitle(),wakeStart()').then(()=>r(1))})");ev("quitToTitle();1");say('and you can leave',ev("!S.wake&&!ARK.wk&&S.phase==='title'&&!document.body.classList.contains('waking')"))
+    g.p.evaluate("()=>new Promise(r=>{window.__ev('wakeStart()').then(()=>r(1))})");ev("wakeHold();S.wake.st='up';troopers[0].x=1500;troopers[0].y=599;wakeFight();1");k('',200);ev("gameOver(S.ally[GT.foe]);1");say('lose and there\'s another of you',ev("S.wake.st==='fight'&&troopers.filter(t=>!t.gk&&t.alive&&t.hp===100).length===2&&troopers.filter(t=>t.gk).length===2"))
     say('no errors',not g.err,g.err[:3])
 print('ALL OK' if ok else 'SOMETHING FAILED');sys.exit(not ok)

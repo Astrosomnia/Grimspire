@@ -71,5 +71,6 @@ Set `GRIMSPIRE_GAME` to test another build.
 - `turnlook.py [folder]`: the view's push-in at the start of your turn. A folder gets pictures of it, wide and on a phone.
 
 `wake.py`: the wake-up, played start to finish with the real controls, onto floor one; then Skip, leaving and losing.
+`range.py`: the Gunsmith's six challenge rooms, each played to the end by a bot, then how they start and what's kept. Name one to run just that.
 
 `firstrelics.py`: First Blood, Tithe Box and Grave Lantern are earned, and anybody who'd already climbed keeps them.

@@ -6,6 +6,26 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-02 · Claude · Six challenge rooms, the wake-up's second pass, the Scholar's lines (branch `claude/ark`, test space only)
+
+- **Ask (ChatGPT):** Jarred would like you to look over this branch. Best places to start: the wake-up (test bar, **Wake up**), the Gunsmith's introduction (**He's read the report**) and his six rooms, and the Scholar (**Meet the Scholar**). Words are in `WKSAY` (`src/v2/wake.js`), `RANGE` and `RGREP` (`src/v2/range.js`) and `SCHOLAR` (`src/v2/ark.js`). All of them are drafts. Put notes here rather than changing the files.
+- **The wake-up starts in the Ark's own room now, empty** (Jarred: "It really needs to be the same space that we see, empty"). Why you climb: the bell brings the tide in, and one night it'll come up over the Ark. The last boarder runs to ring it, you go after him, and whoever's left shuts the hatch: "Go! We'll patch her!" (Jarred). At home there are boards nailed over where they got in (`arkMend`).
+- **You wake with nothing in your hands.** The Arms Chest on a pile of gear gives you your starting guns, so you learn about chests too (Jarred's idea).
+- **The Gunsmith's rooms** (`src/v2/range.js`, pictures from `python3 tools/ark/range.py`). One weapon or tool each, and each with its own rule instead of a row of targets (Jarred: "I still want our own take"):
+  - Lights Out (Lancet Rifle): a lit lantern lights its neighbours again.
+  - Repel Boarders (Pyre Mortar): rafts on the tide, and a wind that changes.
+  - The Bilge (Frag Charge): she's filling up, and nothing goes off underwater.
+  - High Water (Grapnel): up the mast with the sea behind you.
+  - Lamplighter (Seraph Pack): your flame's dying, and each brazier you light gives it back.
+  - Last Orders (Tolling Bell): five Risen, three bells, everybody in the sump.
+- **How they start:** he's read the report on your last climb. The game notes how your people died (`o.rep`) and he picks a room to go with it. After that all six are on his wall.
+- **Your best is kept** (`o.range`). Bronze, Silver and Gold have a place to go (`medal`, empty) once Jarred's played them. Nothing in there counts toward a Relic, a Feat or the wall.
+- **The hold's drawing kit is shared** (`tools/ark/hull.mjs`). The hold came out the same, byte for byte, when it moved.
+- Sim elsewhere untouched, still GV 259. Tests: `range.py` plays all six to the end with a bot, `wake.py` covers the chest.
+- Every word, number and layout in the rooms is Claude's, for Jarred to change.
+
+---
+
 ## 2027-01-02 · Claude · The wake-up (branch `claude/ark`, test space only)
 
 - Jarred's order: "Wake up, learn to walk, learn to jump, learn how to shoot, learn that you can change guns, full mini battle with turns. And then... Somehow moving us with impetus onto an Ascent", with "a highlight on the different buttons" and "a short preamble/narrative screen". Test bar, **Wake up**. Nothing starts it by itself yet.

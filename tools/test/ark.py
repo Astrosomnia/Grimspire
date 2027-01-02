@@ -68,7 +68,7 @@ with G(hash='#ark') as g:
     g.ev("relOut();{const o=relRec();o.relics=['bell'];relSave(o)}arkMode('save');ARKS.find(s=>s.id==='relics').go()");g.p.wait_for_timeout(700);ok(g.ev("!$('#schM').hidden&&$('#relM').hidden&&$('#schM canvas').width>200&&!arkMet()"),'with one in hand, somebody\'s there')
     n=0
     while g.ev("!$('#schM').hidden")and n<9:L=g.ev("$('#schM .gsay').textContent");n+=1;ok('undefined'not in L and(n!=2 or'the Drowned Bell'in L),f'he says: {L}');g.ev("$('#schM .go').click()")
-    g.p.wait_for_timeout(900);ok(n==6 and g.ev("arkMet()&&!!relRec().scholar&&!$('#relM').hidden&&/Scholar/.test($('#relL').textContent)&&document.querySelectorAll('#relL .niche.shut p')[0].textContent.length>5"),'he stays, and the shelves say how to find the rest')
+    g.p.wait_for_timeout(900);ok(n==7 and g.ev("arkMet()&&!!relRec().scholar&&!$('#relM').hidden&&/Scholar/.test($('#relL').textContent)&&document.querySelectorAll('#relL .niche.shut p')[0].textContent.length>5"),'he stays, and the shelves say how to find the rest')
     g.ev("relOut();ARKS.find(s=>s.id==='relics').go()");ok(g.ev("!$('#relM').hidden&&$('#schM').hidden&&ARK.D.layers.some(l=>l.when==='scholar')"),'he only does it once');g.ev("relOut();relSave(R0);arkMode('open')")
     g.ev('relShow()');ok(g.ev("$('#relT2').hidden&&$('#relT3').hidden&&!$('#relL').hidden"),'the Reliquary is Relics and Enemies');g.ev("$('#relM').hidden=true")
     # off his wall, onto the range, and back to his door

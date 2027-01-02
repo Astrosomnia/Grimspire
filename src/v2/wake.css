@@ -30,6 +30,8 @@ body.waking[data-wk="1"] :is(#bJump,#sAim,#bFire),body.waking[data-wk="2"] :is(#
 #wakeN small{color:#767d8f;font:500 14px/1 "Chakra Petch",monospace}
 @keyframes wakeN{from{opacity:0;transform:translateY(6px)}}
 #wakeF{position:fixed;inset:0;z-index:32;background:#030408;opacity:0;pointer-events:none;transition:opacity .8s}
+#wakeF.cut{transition:none}
+body.waking.ark :is(#arkT,#arkG,.arkw){display:none!important}
 #wakeF.on{opacity:1;pointer-events:auto}
 @media (max-width:600px){body.waking #wakeP.low{bottom:46%}#wakeN p{font-size:20px}body.waking #wakeP{font-size:17px;top:15%}}
 @media (max-height:480px){body.waking #wakeP.low{bottom:10%}body.waking #wakeP{top:12%;font-size:16px;padding:8px 14px}#wakeN div{min-height:170px;gap:10px}#wakeN p{font-size:18px}#wakeN{gap:16px}}

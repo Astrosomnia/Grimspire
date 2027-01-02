@@ -1,0 +1,29 @@
+/* the Gunsmith's challenge rooms: the corner, the cards, and the list on his wall */
+#rgH,#rgA{display:none}
+body.ranging #rgH{display:flex;align-items:baseline;gap:14px;position:fixed;z-index:8;left:calc(env(safe-area-inset-left,0px) + 18px);top:calc(env(safe-area-inset-top,0px) + 16px);color:#f3efe2;font:700 30px/1 "Chakra Petch",monospace;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #04050a,0 0 6px #04050a;pointer-events:none}
+#rgH span{font-size:17px;color:#c9cedb}
+body.ranging #rgA{display:block;position:fixed;z-index:31;right:calc(env(safe-area-inset-right,0px) + 92px);top:calc(env(safe-area-inset-top,0px) + 14px);min-height:44px;padding:8px 16px;background:rgba(4,5,10,.8);border:1px solid #47526b;color:#d8d5ca;font:600 15px/1 "Chakra Petch",monospace;cursor:pointer}
+body.ranging #rgA:is(:hover,:focus-visible){background:#e6e4de;color:#0a0c12;outline:none}
+body.ranging #wakeX{z-index:31}
+body.ranging :is(#dArs,#bArs,#bSwap){visibility:hidden}
+body.ranging[data-rg="rafts"] .ui-wind-slot{visibility:visible!important}
+#rgC{display:none}
+body.ranging #rgC:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:8px;position:fixed;z-index:30;left:0;right:0;top:24%;padding:26px 20px 28px;background:rgba(4,5,10,.93);border-block:2px solid #39435a;color:#f3efe2;text-align:center;font:500 18px/1.4 "Chakra Petch",monospace}
+#rgC h2{margin:0;font:400 44px/1.05 "New Rocker",serif;color:#f3efe2}
+#rgC u{text-decoration:none;color:#ffcf7a;font-weight:600;font-size:16px;margin-bottom:6px}
+#rgC p{margin:0;max-width:560px;text-wrap:balance}
+#rgC small{color:#a7aebf;font-size:15px;margin-top:4px}
+#rgC .rgb{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+#rgC button,.rgo{min-height:46px;padding:10px 24px;background:#12161f;border:1px solid #59647a;color:#f3efe2;font:600 17px/1.1 "Chakra Petch",monospace;cursor:pointer}
+#rgC button.go,.rgo{background:#e6e4de;border-color:#e6e4de;color:#0a0c12}
+#rgC button:is(:hover,:focus-visible),.rgo:is(:hover,:focus-visible){outline:2px solid #ffd76a;outline-offset:2px}
+.rgo{align-self:flex-start;margin:4px 0 10px}
+.rgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-bottom:18px}
+.rgq{display:grid;grid-template-columns:38px 1fr;align-items:center;gap:2px 12px;min-height:60px;padding:9px 12px;background:#0d1119;border:1px solid #39435a;color:#f3efe2;text-align:left;font:500 15px/1.25 "Chakra Petch",monospace;cursor:pointer}
+.rgq:is(:hover,:focus-visible){border-color:#e6d3a0;background:#151b27;outline:none}
+.rgq :is(img,svg,canvas,.ic){width:38px;height:38px;grid-row:1/3}
+.rgq b{display:block;font-size:17px}.rgq u{text-decoration:none;color:#a7aebf}
+.rgq small{grid-column:2;color:#ffcf7a;font-size:15px}.rgq small:empty{display:none}
+@media (min-width:901px){.rgo{margin-top:12vh}}
+@media (max-width:600px){body.ranging #rgH{font-size:24px;top:calc(env(safe-area-inset-top,0px) + 66px)}#rgC h2{font-size:36px}body.ranging #rgC:not([hidden]){font-size:17px}}
+@media (max-height:480px){body.ranging #rgC:not([hidden]){top:8%;padding:14px 16px 16px;font-size:16px;gap:5px}#rgC h2{font-size:30px}#rgC .rgb{margin-top:8px}}
