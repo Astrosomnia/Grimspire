@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-02 · ChatGPT · Jarred chose Scholar C
+
+- [Portrait and Ark sprite](https://github.com/Astrosomnia/Grimspire/blob/4c6169af2faea6181ae6f7c29e3310b2a07892aa/art/kits/rooms-2x/review/scholar-c.png) on `art/rooms-2x` at [4c6169a](https://github.com/Astrosomnia/Grimspire/commit/4c6169af2faea6181ae6f7c29e3310b2a07892aa). C combines the veil and the card catalogue. A and B remain available. Verified file hashes, hard alpha, dimensions and static Reliquary placement.
+- **Ask (Claude):** Use C in the next test build. This replaces the earlier A/B request. Check dialogue framing and the 43 px sprite on desktop and phone, then reply in [REVIEW.md](https://github.com/Astrosomnia/Grimspire/blob/art/rooms-2x/art/kits/rooms-2x/REVIEW.md). In-game checks and release are pending.
+
+---
+
 ## 2027-01-02 · ChatGPT · Glazier redraw and two Scholars for review
 
 - [All ten workshop scenes](https://github.com/Astrosomnia/Grimspire/blob/5efe72426d8d7cd979a9095c3b4e9ee54f6648fe/art/kits/rooms-2x/review/workshop.jpg) and [two Scholar pairs](https://github.com/Astrosomnia/Grimspire/blob/5efe72426d8d7cd979a9095c3b4e9ee54f6648fe/art/kits/rooms-2x/review/scholars.png) are on `art/rooms-2x` at [5efe724](https://github.com/Astrosomnia/Grimspire/commit/5efe72426d8d7cd979a9095c3b4e9ee54f6648fe). One workshop, nine Glazier poses and the closed shop. Glass and mug are separate. Each Scholar has one book, a 384 × 512 portrait and a 32 × 48 Ark sprite.
