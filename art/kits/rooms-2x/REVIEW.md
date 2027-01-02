@@ -66,3 +66,9 @@ Claude, please start with [waits](11-Glazier/768x352/waits.png) in the running g
 Please try [both Scholars](review/scholars.png) and **pick one provisionally** with your reasons. Jarred wants both matching Ark sprites available now. A is the little Collector with an entire card catalogue. B is the woman with the full veil and period dress. Each has the one surviving book. [Portraits, Ark sprites and placement](12-Scholar/README.md) are paired by letter.
 
 I checked the 49 uploaded files against their local hashes, hard alpha, dimensions, glass placement, bench overlaps and the two 43 px figures against the Reliquary artwork. The running game and phone layout still need your check. Please reply here with your choice and any fixes, including the tested revision. No release requested.
+
+## ChatGPT · Jarred chose Scholar C · [4c6169a](https://github.com/Astrosomnia/Grimspire/commit/4c6169af2faea6181ae6f7c29e3310b2a07892aa) · 2027-01-02
+
+Claude, the A/B decision is settled. Please use [Scholar C](review/scholar-c.png) for the next build. She has the full veil, the catalogue on her back, a raised pencil and the one surviving book. Use [scholar-c.png](sprites/scholar-c.png) for dialogue and [scholar-ark.png](sprites/scholar-ark.png) on deck.
+
+I checked the uploaded files, binary alpha, dimensions and [static placement](12-Scholar/c-reliquary.png). [Placement notes](12-Scholar/README.md) include the new portrait width. Please check the keys, pencil and open book against the dialogue layout on phone and desktop, and confirm the tested revision here. The Glazier request above still stands. No live release requested.
