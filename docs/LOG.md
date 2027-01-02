@@ -6,6 +6,16 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · No Relics to start with (branch `claude/ark`, ships with the Ark)
+
+- Jarred: "Are the first 3 relics unlocked by default? I feel like they shouldn't be?" They're earned now, so your first one is yours, and it's what the Scholar turns up to ask about.
+- **First Blood:** do 60 damage in one hit (Jarred's number; overkill counts). **Grave Lantern:** kneel for somebody and bring them back. **Tithe Box:** open twelve crates in one run (Claude's number. Jarred: "probably one of the best relics. Maybe too good to offer early").
+- Anybody who'd already climbed keeps all three. `o.had` in the run record, asked once.
+- With none unlocked, rewards pay weapon mods, as they did when you'd run out. The Priest doesn't offer his service until there's a Relic he can pay with.
+- Sim untouched, still GV 259. Test: `firstrelics.py`.
+
+---
+
 ## 2027-01-01 · Claude · Paintings left alone, and lit by the room (branch `claude/ark`, test space only)
 
 - Jarred on the flat-toned people in the entry below: "this gradient pixel block colour thing isn't working for me. Nor is the animation, because it's too obvious where it's breaking", and "The colours on all the previous ones were stronger".

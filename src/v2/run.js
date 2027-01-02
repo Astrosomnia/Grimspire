@@ -1,12 +1,12 @@
 /* ==== THE RUN: relics, deeds, the Reliquary ====
-   A Relic bends a rule for the rest of the run (three at most). Three are known from the start; a Deed puts each of the
-   others in the pool for good. EVERY NUMBER IS IN RELW. State: GT.relics (ids, carried and restored with the run), GT.tally
+   A Relic bends a rule for the rest of the run (three at most). None are known from the start (1 Jan 2027, Jarred: "I feel like they shouldn't be");
+   a Deed puts each of them in the pool for good. was: the three that used to be, which anybody who'd already played keeps. EVERY NUMBER IS IN RELW. State: GT.relics (ids, carried and restored with the run), GT.tally
    (this run's counts, for Deeds), GT.fl (this floor). What's unlocked lives in the browser with the run record. */
-const RELW={max:3,tollR:300,firstK:2,firstMax:50,firstMin:20,lantern:60,psalter:1.75,halo:4,tithePanes:1,titheHeal:15,charterHp:15,nail:.25,censer:3,forge:5,coin:5,clear:8,tooth:30,toothFall:25,ropes:2,bare:1/3,bareAt:4,tally:200,stub:280};
+const RELW={max:3,tollR:300,firstK:2,firstMax:50,firstMin:20,lantern:60,psalter:1.75,halo:4,tithePanes:1,titheHeal:15,charterHp:15,nail:.25,censer:3,forge:5,coin:5,clear:8,tooth:30,toothFall:25,ropes:2,bare:1/3,bareAt:4,tally:200,stub:280,big:60};
 const RELICS={
-  first:{n:'First Blood',s:'Your first hit of 20 or more on each floor does double, up to 50 extra.',open:1},
-  tithe:{n:'Tithe Box',s:'Every crate lights a pane and heals whoever opens it for 15.',open:1},
-  lantern:{n:'Grave Lantern',s:'Anyone you kneel for comes back on 60 health.',open:1},
+  first:{n:'First Blood',s:'Your first hit of 20 or more on each floor does double, up to 50 extra.',deed:'Do 60 damage in one hit',k:'big',at:1,was:1},
+  tithe:{n:'Tithe Box',s:'Every crate lights a pane and heals whoever opens it for 15.',deed:'Open twelve crates in one run',k:'crate',at:12,was:1},
+  lantern:{n:'Grave Lantern',s:'Anyone you kneel for comes back on 60 health.',deed:'Kneel for somebody and bring them back',k:'kneel',at:1,was:1},
   bell:{n:'Drowned Bell',s:'Drown one of the Risen and it tolls. Every other one nearby is Staggered.',deed:'Drown ten in one run',k:'drown',at:10},
   psalter:{n:'Iron Psalter',s:'You get much longer to say Amen.',deed:'Say Amen eight times in one run',k:'amen',at:8},
   halo:{n:'Broken Halo',s:'Every floor starts with four panes lit. The Glazier won\u2019t take those.',deed:'Break the window for a Miracle four times in one run',k:'smash',at:4},
@@ -26,7 +26,9 @@ const relOn=()=>!!(S.cfg&&S.cfg.gaunt&&GT);
 const relHas=id=>relOn()&&!!GT.relics&&GT.relics.includes(id);
 function relRec(){try{return typeof v2Run==='function'?v2Run():JSON.parse(localStorage.getItem('gs2-run')||'{}')||{}}catch(e){return{}}}
 function relSave(o){try{if(typeof v2RunSave==='function')v2RunSave(o);else localStorage.setItem('gs2-run',JSON.stringify(o))}catch(e){}}
-const relOpen=id=>!!RELICS[id].open||id==='charter'&&(relRec().relics||[]).includes('coin')/* the Ferryman's Coin went into the Charter (30 Dec) */||(relRec().relics||[]).includes(id)||(GT&&GT.newRel||[]).includes(id);
+/* had you climbed before they stopped being given away? Asked once, the first time the game's opened since, and written down */
+function relHad(){const o=relRec();if(o.had===undefined){o.had=o.runs>0||(o.relics||[]).length?1:0;relSave(o)}return o.had}
+const relOpen=id=>!!RELICS[id].was&&!!relHad()||id==='charter'&&(relRec().relics||[]).includes('coin')/* the Ferryman's Coin went into the Charter (30 Dec) */||(relRec().relics||[]).includes(id)||(GT&&GT.newRel||[]).includes(id);
 function relOffer(skip){const ids=Object.keys(RELICS).filter(r=>relOpen(r)&&!(GT.relics||[]).includes(r)&&!skip.includes('rel'+r)&&(r!=='paneless'||relBare())&&(r!=='rope'||GT.oath!=='gunner')&&(r!=='lantern'||GT.me!==3)&&(r!=='stub'||stubOk()));/* the Halo Guard already kneel for nearly as much */if(!ids.length||(GT.relics||[]).length>=RELW.max)return null;const r=ids[Math.floor(Math.random()*ids.length)],R=RELICS[r];
   return{id:'rel'+r,kind:'relic',relic:r,tag:'Relic',col:'#e6d3a0',name:R.n,sub:R.s,go:()=>{(GT.relics||(GT.relics=[])).push(r)}}}
 /* Candle End (30 Dec), the Votive's. Only offered to a squad that sets things alight. Whoever dies with a flame on them, or of it, hands it to whoever's nearest, once */
@@ -89,13 +91,13 @@ function runDrown(t){if(t.load){const h=t.load;t.load=null;h.x=t.x;clLost(h)}if(
 function runSave(t){const dv=pnDive(t),dg=!dv&&facIs(2)&&GT.fl&&!GT.fl.given;/* (30 Dec) the Hollow's own: on the health they had, once a floor, before the Charter's asked */if(!dv&&!dg&&(!relHas('charter')||!GT.fl||GT.fl.saved)||t.team!==GT.me||t.hp<=0||S.esc)return false;let best=null,bd=1e9;for(let q=0;q<W;q+=12){for(const s of[-1,1]){const x=clamp(t.x+s*q,14,W-14),y=stands(x,60,sump-12|0).pop();if(y===undefined)continue;const d=Math.abs(x-t.x)+Math.abs(y-sump)*.4;if(d<bd){bd=d;best=[x,y]}}if(best&&q>bd)break}
   if(!best)return false;if(dv)t.dive=0;else if(dg){GT.fl.given=1;t.hp=Math.max(t.hp,TRAITW.given);facPing(t)}else{GT.fl.saved=1;t.hp=RELW.charterHp}[t.x,t.y]=best;t.vx=t.vy=0;t.air=t.wet=t.skid=t.knocked=false;t.rope=t.haul=null;t.breath=0;bubbles(t.x,t.y,10);texts.push({x:t.x,y:t.y-44,txt:t.name+(dg?' is given back':' crawls out'),life:2.4,col:'#e6d3a0',small:true});sfx('splash');if(t===S.active&&S.phase==='aim')S.phase='end';return true}
 function runBlast(x,y){if(!relHas('censer')||!S.active||S.active.team!==GT.me)return;for(let i=0;i<RELW.censer;i++)fires.push({x:x+rnd(-26,26),y:y-rnd(4,18),vy:-rnd(20,90),air:true,life:rnd(6,9),tick:rnd(0,.5),py:GT_STATUS.burn.dmg,pt:1,by:byNow()})}
-function runCrate(t){if(!relHas('tithe')||!t||t.team!==GT.me)return;RUNX.tithe=1;try{roseLight(GT.me,RELW.tithePanes,8,t.x,t.y-14,roseSay(RELICS.tithe.n,RELW.tithePanes,8,GT.me))}finally{RUNX.tithe=0}t.hp=Math.max(t.hp,Math.min(Math.max(100,t.gtMax||0),t.hp+RELW.titheHeal));texts.push({x:t.x,y:t.y-38,txt:'+'+RELW.titheHeal,life:1.5,col:'#a0ff46'})}
+function runCrate(t){if(t&&GT&&t.team===GT.me)deed('crate');if(!relHas('tithe')||!t||t.team!==GT.me)return;RUNX.tithe=1;try{roseLight(GT.me,RELW.tithePanes,8,t.x,t.y-14,roseSay(RELICS.tithe.n,RELW.tithePanes,8,GT.me))}finally{RUNX.tithe=0}t.hp=Math.max(t.hp,Math.min(Math.max(100,t.gtMax||0),t.hp+RELW.titheHeal));texts.push({x:t.x,y:t.y-38,txt:'+'+RELW.titheHeal,life:1.5,col:'#a0ff46'})}
 /* a brilliant turn pays: the first turn in a run that lights five panes drops a Forge crate where it happened */
 function runPanes(team,n,x,y){if(!relOn()||team!==GT.me||S.esc||n<=0||!GT.fl||RUNX.tithe)return;const F=roseTally();F.p=(F.p||0)+n;if(F.mir||F.p<RELW.forge||GT.forged)return;GT.forged=1;const cx=clamp(S.active?S.active.x+S.active.face*24:x,20,W-20);crates.push({x:cx,y:(S.active?S.active.y:y)-90,vy:0,type:'forge',landed:false,para:true});texts.push({x:cx,y:(S.active?S.active.y:y)-104,txt:'A Forge crate for that',life:2.4,col:'#ff9a62',small:true})}
 /* Shard of the Rose: the turn carries on after a Miracle */
 function runAgain(t){const F=S.feat;if(!relHas('shard')||!F||!F.mir||F.again||!t||!t.alive||t.wet||t.team!==GT.me||!troopers.some(o=>o.alive&&o.team===GT.foe))return false;F.again=1;S.phase='aim';S.fired=false;S.locked=false;S.second=false;S.mobile=false;S.shots=gtShots(curW());S.timer=Math.max(S.timer,15);S.armed=true;S.camSnap=true;S.camFree=false;updWeapUI();return true}
 // the Tally Stick: what your squad has done to them. The glass comes as you earn it, the count is written down once a turn
-function runHurt(t,d){if(!relOn()||t.team!==GT.foe)return;gunHurt(t,d);GT.dmgN=(GT.dmgN||0)+d;const F=roseTally();if(!relHas('tally')||F.mir||pnMute(GT.me))return;GT.notch=(GT.notch||0)+d;const n=Math.floor(GT.notch/RELW.tally);if(n<1)return;GT.notch-=n*RELW.tally;roseLight(GT.me,n,8,t.x,t.y-14,roseSay(RELICS.tally.n,n,8,GT.me))}
+function runHurt(t,d,raw){if(!relOn()||t.team!==GT.foe)return;if(Math.max(d,raw||0)>=RELW.big)deed('big');gunHurt(t,d);GT.dmgN=(GT.dmgN||0)+d;const F=roseTally();if(!relHas('tally')||F.mir||pnMute(GT.me))return;GT.notch=(GT.notch||0)+d;const n=Math.floor(GT.notch/RELW.tally);if(n<1)return;GT.notch-=n*RELW.tally;roseLight(GT.me,n,8,t.x,t.y-14,roseSay(RELICS.tally.n,n,8,GT.me))}
 function runCount(){gunCount();if(relOn()&&GT.dmgN>0){const n=GT.dmgN;GT.dmgN=0;deed('dmg',n)}}
 function runOver(won){if(!relOn())return;runCount();if(won&&GT.myTurns<=4&&gtL().type!=='boss'&&gtL().type!=='escape')deed('quick');if(troopers.filter(t=>t.team===GT.me&&t.alive).length===1&&won)deed('lone');if(won&&PANEW.on&&GT.floor>=RELW.bareAt&&GT.fl&&GT.fl.bare)deed('bare')}
 
@@ -153,3 +155,4 @@ function climbGo(){const d=climbGet();if(!d)return false;const g=d.gt;try{initAu
   $('#trainM').hidden=true;$('#gtPick').hidden=true;$('#end').hidden=true;gtFloor();return true}catch(e){console.error('continue',e);climbClear();return false}}
 function climbBtn(){const s=document.querySelector('#goAscent span');if(!s)return;const d=climbGet();s.textContent=arkAsked()?'Board the Ark':d?'Continue from floor '+d.gt.floor:'Five floors, one squad'}
 setTimeout(climbBtn,0);
+setTimeout(relHad,0);
