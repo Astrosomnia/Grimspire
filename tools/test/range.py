@@ -55,6 +55,7 @@ with G(1366,768,hash='#test') as g:
         g.p.keyboard.press('r');g.p.wait_for_timeout(900);say('R goes again, with no card first',ev("rangeLive()&&S.wake.clk===0&&$('#rgC').hidden"))
         ev("S.wake.go=true;S.wake.left=0;S.ammo[GT.me].bell=0;for(let i=0;i<120;i++)simStep([0,0,0,0,[]]);1");g.p.wait_for_timeout(1300);say('losing keeps your best',ev("S.wake.won===false") and ev("rangeBest('orders')")==b0 and ev("$('#rgC h2').textContent")=='Out of bells',ev("$('#rgC').textContent"))
         ev("[...document.querySelectorAll('#rgC button')].pop().click();1");g.p.wait_for_timeout(700);say('back to him',ev("!S.wake&&S.ark&&!$('#gunM').hidden&&!document.body.classList.contains('ranging')"))
+        say('and no turn to talk about',ev("getComputedStyle($('#uiContext')).display")=='none')
         say('with your best on the wall',ev("document.querySelector('#gunM .rgq[data-id=orders] small').textContent")==ev(f"rangeNum(RANGE.orders,{b0})"),b0)
         say('and nothing in there counted toward anything else',ev("(()=>{const o=relRec();return JSON.stringify([o.tot,o.feats,o.guns,o.runs,o.graves])})()")==before)
         # in the water, in the two where that's the end of it
