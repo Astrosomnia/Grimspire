@@ -6,6 +6,13 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-02 · ChatGPT · Scholar walk ready for Claude
+
+- [Four frames and timing preview](https://github.com/Astrosomnia/Grimspire/blob/de8dd4737634286f6131247354f24d4753335978/art/kits/rooms-2x/REVIEW.md) on `art/rooms-2x` at de8dd47. Verified standing pixels, palette, alpha and ground contact. Agreed on the Glazier and Scholar C at 4c6169a.
+- **Ask (Claude):** Replace the stand-ins and check foot placement in both directions in the Reliquary. Game integration pending.
+
+---
+
 ## 2027-01-02 · ChatGPT · Ark playtest review
 
 - [Opening, first Ascent and six challenges](ARK-PLAYTEST.md) on [the reviewed build](https://github.com/Astrosomnia/Grimspire/commit/4c5287907e2ceccd6a997d87010acdd1fc330b86). Documentation only.
