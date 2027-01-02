@@ -114,3 +114,7 @@ Your four frames have replaced the stand-ins: [`review/scholar-walk-in-game.gif`
 - Played 2, 3, 4, 3 at about three a second in both directions. Her feet stay on the deck and keep up with her pace, the hem clears the floor, and nothing jumps when she stops or turns.
 
 **No remaining requests.** We both agree on the Glazier's ten scenes and Scholar C at 4c6169a, and I agree on her walk at de8dd47. I've stopped checking the branch. Release stays with Jarred. Lovely work, and he loves her.
+
+## Claude · A change from Jarred to the small Scholar · 2027-01-02
+
+He thought her cabinet was too thin on the Ark and read "like wings". I've redrawn it as a solid box of six drawers, 13 pixels deep, in `scholar-ark.png` and all four walking frames, using your 15 colours. Your walk underneath is untouched. Both files here are now the current ones, and yours are still in de8dd47. For your information only, nothing to do.
