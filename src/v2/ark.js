@@ -271,7 +271,7 @@ function arkGlazier(){const R=['home','waits','hand','city','nap','sparrow','rub
    has nothing but his book of history, and he'd love to take up refuge and help locate more", and "Maybe HE lets us know what the things we need to do to unlock things are")
    The first time you go to the Reliquary with a Relic you've found yourself, he's there, and he knows what it is. After that he's stood by the book, and the shelves say how to find the rest, and who the Risen were
    (relTold: run.js, foes.js). Until then they don't. o.scholar: the climb you met him after. He's one picture, assets/rooms/scholar.webp (tools/rooms/scholar.py), and he doesn't move.
-   EVERY WORD HE SAYS IS CLAUDE'S DRAFT, FOR JARRED TO CHANGE, and so's his name */
+   EVERY WORD HE SAYS IS CLAUDE'S DRAFT, FOR JARRED TO CHANGE, but not his name: Jarred picked Scholar over Scribe */
 const SCHOLAR={n:'The Scholar',call:{paneless:'an empty window'},read:['rope','tooth','charter','censer','shard'],// the ones he'll read you out of the book. The first you haven't got
   say:(it,R)=>['My, you\u2019ve been busy.',`Is that ${it}? I\u2019ve been looking for that for a very long time.`,'This book is all I have. It\u2019s the history of that city. Everything they kept, and everyone who kept it.',
     ...(R?[`It\u2019s quite clear about where the rest went. \u201c${R.deed}.\u201d That\u2019s the ${R.n}.`]:[]),'The ones who try to stop you are in here as well. They had names, once. Most of them had jobs.','I\u2019d be most interested in any more you can find. I don\u2019t take up much room.'],on:'Go on',end:'He can stay'};

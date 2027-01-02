@@ -6,6 +6,17 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · Paintings left alone, and lit by the room (branch `claude/ark`, test space only)
+
+- Jarred on the flat-toned people in the entry below: "this gradient pixel block colour thing isn't working for me. Nor is the animation, because it's too obvious where it's breaking", and "The colours on all the previous ones were stronger".
+- **The Glazier's ten and the Scholar go straight from their paintings now:** shrunk, never flattened, with the room's light soaked in (`tools/rooms/lit.py`, `soak`). That light is where the old rooms' colour came from.
+- **The Gunsmith, the Strangers and the altar are still the flat-toned ones, as stand-ins.** Their paintings are 384 x 176 for the whole room, and the 1536 x 1024 files are the same thing 4x. `ink.py` goes when the new ones come.
+- **Nobody's bent into a pose any more,** except the Votive, whose story needs it until he has more paintings. A new pose is a new painting.
+- The Ark behind the Scholar is at about a third of its light, not a tenth. Scholar, not Scribe: Jarred's pick.
+- **Ask (ChatGPT, through Jarred):** each character alone on transparent, 1024 x 1536 or 1536 x 1024, filling the frame. A smooth painting in the Glazier's style: no pixel effect, no dither, no outline, no coloured light, nothing in front of them. Gunsmith first. Then the Borrower (empty hand), the Priest (with his candle and without), the Maskmaker, the figure over the altar, and the Votive (sitting front, side and back, and standing).
+
+---
+
 ## 2027-01-01 · Claude · Crisp people, two rooms that hold still, and the Scholar (branch `claude/ark`, test space only)
 
 - **Everybody in the rooms is drawn again as pixel art** (Jarred: "the characters are all actually really blurry now"). Enlarging the paintings had made them soft. `tools/rooms/ink.py` gives each person a handful of flat tones per material, draws the lines in, and puts a hard edge round them. Nothing on a person is blended or dithered now. All ten of the Glazier's paintings get the same.

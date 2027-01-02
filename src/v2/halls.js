@@ -39,14 +39,13 @@ const HALLF={
   confess:{fx:443,list:st=>[st.done?'done':''],lit:(t,st)=>({booth:st.done?0:.34+.26*Math.sin(t*3.1)*Math.sin(t*1.7),fire:hallFl(t,3)}),live:(g,t,st)=>{if(!st.done&&(t%5.2<.18||t%13<.16)){g.fillStyle='#1b1207';g.fillRect(434,181,20,6)}}},
   // ---- dust coming down off it
   bell:{fx:443,nar:1,list:st=>[st.snap?'snap':st.ph?'ph'+st.ph:''],lit:t=>({fire:hallFl(t,4)}),live:(g,t,st)=>{for(let i=0;i<34;i++){const q=(t*(.02+v2h(i,3)*.03)+v2h(i,1))%1,s=i%2?1:-1,x=443+s*(70+v2h(i,2)*150)-s*q*50+Math.sin(t*.7+i)*4,y=60+q*230;g.fillStyle=st.snap?`rgba(255,130,110,${.2+.4*v2h(i,4)})`:`rgba(220,230,255,${.14+.34*v2h(i,4)})`;g.fillRect(x|0,y|0,1,1)}}},
-  // ---- the Borrower blinks one eye at a time
-  lend:{fx:420,list:(st,t)=>{const got=st.done&&!st.mean,b=t%6.1,u=(t+2)%9,f=b<.5?0:u<3?(u<1.5?0:1):u<5.4?[2,0,3,0][((u-3)*3.4|0)%4]:u<6?0:4;return[got?f===4?'f4':'':f?'f'+f:'',b<.5?b<.25?'lid1':'lid2':'',got?'got':'']},lit:t=>({mint:.36+.24*Math.sin(t*1.1),fire:hallFl(t,5)})},
-  // ---- the Priest's hands never quite stop
-  priest:{fx:430,list:(st,t)=>st.done&&st.took?['taken']:[st.mean?'mean':'',(t*.9|0)%4?'f'+(t*.9|0)%4:''],lit:(t,st)=>({fire:st.done&&st.took?0:hallFl(t,1),low:hallFl(t,4)}),
+  // ---- nobody here moves, until there's a second painting of them to go to. Bending the one there is always showed (1 Jan, Jarred: "it's too obvious where it's breaking"). The Borrower
+  lend:{fx:420,list:st=>[st.done&&!st.mean?'got':''],lit:t=>({mint:.36+.24*Math.sin(t*1.1),fire:hallFl(t,5)})},
+  // ---- the Priest
+  priest:{fx:430,list:st=>[st.done&&st.took?'taken':st.mean?'mean':''],lit:(t,st)=>({fire:st.done&&st.took?0:hallFl(t,1),low:hallFl(t,4)}),
     live:(g,t,st,M)=>{if(st.done&&st.took){hallSmoke(g,622,M.fx[1]+2,t,{n:8,h:44,v:.22,w:5,r:2});return}for(let i=0;i<5;i++){const q=(t*.5+i/5)%1;if(q<.6)continue;g.fillStyle=`rgba(255,200,120,${((1-q)*.9).toFixed(2)})`;g.fillRect(Math.round(M.fx[0]+Math.sin(q*9+i*2)*3),Math.round(M.fx[1]-6-q*26),1,1)}}},
-  // ---- the Maskmaker carves. Once you've smashed one he stops
-  mask:{fx:443,list:(st,t)=>{const u=(t+3)%13,f=st.mean?u%3.4<1.7?0:1:u<8.6?[2,0,3,0][(t*4.5|0)%4]:u<10?1:u<12.2?4:0;return[f?'f'+f:'',st.mean?'mean':'']},lit:t=>{const u=t%7.3;return{lamp:u<.12?0:u<.24?.9:u<.33?.1:.32,fire:hallFl(t,2)}},
-    live:(g,t,st,M)=>{if(t%5.5<.16&&!st.mean){g.fillStyle='#15120e';for(const[x,y]of M.eyes)g.fillRect(x-2,y-2,6,6)}}},
+  // ---- the Maskmaker
+  mask:{fx:443,list:st=>[st.mean?'mean':''],lit:t=>{const u=t%7.3;return{lamp:u<.12?0:u<.24?.9:u<.33?.1:.32,fire:hallFl(t,2)}}},
   // ---- the Votive. He has the rain
   wax:{fx:470,nar:1,list:st=>{const p=st.pose||'front',a=p==='side'?st.tilt>0?'sideR':'sideL':p==='back'?st.up?'backUp':'back':st.up?'frontUp':st.tilt<0?'left':st.tilt>0?'right':st.brow?'brow':'';return[a,st.seam&&!st.up&&p==='front'?'seam':'',st.arrow?'arrow':'']},lit:t=>({fire:hallFl(t,0)}),
     live:(g,t,st)=>{const X=636.7,w=69,top=32,sp=161,base=237;for(let i=0;i<70;i++){const z=v2h(i,2,61),x=Math.round(X-w+v2h(i,1,61)*w*2),y=Math.round((t*(190+150*z)+v2h(i,3,61)*400)%(base-top+16))+top-8,L=5+(z*7|0),h=y>=sp?w:w*Math.sqrt(Math.max(0,1-((sp-y)/(sp-top))**1.55));if(Math.abs(x-X)>h-3||y<top+2||y+L>base)continue;g.fillStyle=i%3?'rgba(176,196,232,.3)':'rgba(226,236,255,.55)';g.fillRect(x,y,1,L)}

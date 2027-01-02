@@ -1,9 +1,9 @@
 """The Glazier's ten paintings, drawn again at the same size as every other room. build.py calls this.
 
-Each painting (assets/glass/glazier/<name>.webp) becomes flat tones on our pixels, the way everybody else does (ink.py). He holds still: (1 Jan, Jarred: "Let's remove all the movement from the Glazier ... Keep
+Each painting (assets/glass/glazier/<name>.webp) is shrunk onto our pixels and otherwise left alone, with his lamp and the rain falling on it (lit.py). He holds still: (1 Jan, Jarred: "Let's remove all the movement from the Glazier ... Keep
 the steaming cup and pulsing eye.") PLACES, in the 384 x 176 they were first traced at: lens, what pulses; mug, what steams; head, x y and how wide, for what he says; hue, the glass takes the colour of what he's
 selling. What comes out, for src/v2/halls.js: base, the room, with that glass left grey; and tint, the colour, as how much of it: white, and as solid as the glass is bright. The game fills it in"""
-import pathlib, numpy as np, cv2, ink
+import pathlib, numpy as np, cv2, lit
 from PIL import Image
 HERE = pathlib.Path(__file__).resolve().parent; SRC = HERE.parents[1] / 'assets/glass/glazier'
 W, H = 887, 499; S = 1100 / W; S0 = 1100 / 384; T0 = (619 - 176 * S0) * .35; LAMP = (96, 36)
@@ -24,21 +24,19 @@ def poses(): return PLACES
 def read(n):
     p = SRC / (n + '.webp'); return np.asarray(Image.open(p).convert('RGB')) if p.exists() else None
 up = lambda x, y: (x * S0 / S, (y * S0 + T0) / S)
-STONE = '#07080b #101216 #1b1e24 #2a2e37 #3e434e #575d69 #747a86 #959aa4 #b9bcc2 #dcdcdb #f6f2e8'
 def room(k, P):
     d = read(k)[..., ::-1].astype(np.float32); A = cv2.resize(d, (W, H), interpolation=cv2.INTER_AREA); hue = bool(P.get('hue')); out = {}
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); lw = np.maximum(0, 1 - np.hypot((xx * S / S0 - LAMP[0]) / 170, ((yy * S - T0) / S0 - LAMP[1]) / 125)) ** 1.1
-    edge = np.clip(np.minimum(np.minimum(xx, W - 1 - xx) / 96, np.minimum((yy + 30) / 60, (H - 1 - yy) / 44)), 0, 1); edge = edge * edge * (3 - 2 * edge); edge3 = np.round(edge * 12)[..., None] / 12
+    edge = np.clip(np.minimum(np.minimum(xx, W - 1 - xx) / 96, np.minimum((yy + 30) / 60, (H - 1 - yy) / 44)), 0, 1); edge = edge * edge * (3 - 2 * edge); edge3 = edge[..., None]
     # the glass, parted from the grey
     B = np.clip((A + (A - cv2.GaussianBlur(A, (0, 0), 1.1)) * 1.1) * 1.22, 0, 255) / 255; lo, hi = B.min(-1), B.max(-1); glass = hi - lo > .1; glass = cv2.morphologyEx(glass.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)) > 0; g3 = glass[..., None]
-    # everything else, drawn again in eleven flat tones (ink.py). Only the lamp's own glow is dithered, where there's nothing in it but light
-    l = ink.tones(A, us=((1., .7), (3., .25)), bl=20, line=7, glint=8); R = ink.ramp(STONE); rl = ink.lab(R[None])[0][:, 0]; m = cv2.blur(l, (9, 9)); flat = np.clip(1 - (np.sqrt(np.maximum(0, cv2.blur(l * l, (9, 9)) - m * m)) - 1.6) / 1.6, 0, 1) * (lw > .3)
-    ix = np.abs((l + (TH - .5) * 9 * flat)[..., None] - rl).argmin(-1); tidy = ink.tidy(ix.copy(), rl, ~glass & (flat < .2)); ix = np.where(flat < .2, tidy, ix); grey = R[ix][..., ::-1] / 255 * (1 + (np.stack([.9 + .2 * lw, .95 + .08 * lw, 1.05 - .15 * lw], -1) - 1) * np.clip((ix[..., None] - 1) / 3., 0, 1))
-    six = lambda q: np.round(np.clip(q, 0, 1) * 7) / 7
+    # everything else is the painting, left alone, with his lamp on one side of it and the rain on the other (lit.py)
+    g1 = np.repeat(lit.sharp(A).mean(-1, keepdims=True), 3, -1) * 1.2; lx, ly = LAMP[0] * S0 / S, (LAMP[1] * S0 + T0) / S; grey = lit.soak(g1, [(lx, ly, 210, (1.5, .95, .5), 1.25), (W * .93, H * .36, 300, (.5, .8, 1.25), 1.), (W * .5, -260, 520, (.8, .9, 1.1), .5)], k=.54, turn=5.) / 255; near = np.clip(1 - np.hypot(xx - lx, (yy - ly - 26) * 1.6) / 120, 0, 1)[..., None] ** .7; grey = np.clip(grey * (1 - near) + grey.mean(-1, keepdims=True) * np.float32([1.16, 1.0, .74]) * near, 0, 1)
+    six = lambda q: np.clip(q * 1.14, 0, 1)
     def spill(c): q = cv2.resize((c.T * glass.T).T.astype(np.float32), (W // 8, H // 8), interpolation=cv2.INTER_AREA); q = cv2.blur(cv2.blur(q, (9, 9)), (9, 9)); return cv2.resize(q, (W, H), interpolation=cv2.INTER_LINEAR)
-    L = grey.mean(-1); e = (.35 + L) * 3.4 * L; whole = lambda c: np.clip(np.round(c * 255), 0, 255).astype(np.uint8); meta = {'hue': int(hue)}
-    if hue: base = np.where(g3, six(lo)[..., None], grey); tint = np.where(glass, six(hi - lo), q15(spill(hi - lo) * e) / 255.); out['tint'] = np.dstack([np.full((H, W, 3), 255, np.uint8), whole(tint * edge3[..., 0])])
-    else: c = B[..., ::-1]; base = np.where(g3, six(c), grey + q15(spill(c) * e[..., None]) / 255.)
+    L = grey.mean(-1); e = (.35 + L) * 3.4 * L; whole = lambda c: np.clip(np.round(lit.levels(c * 255.)), 0, 255).astype(np.uint8); meta = {'hue': int(hue)}
+    if hue: base = np.where(g3, six(lo)[..., None], grey); tint = np.where(glass, six(hi - lo), spill(hi - lo) * e); out['tint'] = np.dstack([np.full((H, W, 3), 255, np.uint8), whole(tint * edge3[..., 0])])
+    else: c = B[..., ::-1]; base = np.where(g3, six(c), grey + spill(c) * e[..., None])
     if P.get('lens'): meta['lens'] = [[*(round(v, 1) for v in up(x, y)), round(q * S0 / S, 1)] for x, y, q in P['lens']]
     if P.get('mug'): meta['mug'] = [round(v) for v in up(*P['mug'])]
     if P.get('head'): x, y, r = P['head']; meta['head'] = [round(v) for v in up(x + r * .78, y + 12)]; meta['face'] = [round(v) for v in up(x, y)]
