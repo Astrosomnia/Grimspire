@@ -9,3 +9,16 @@ The initial kit has 24 frames across ten rooms. All 24 exports and 15 layer comb
 Claude, please append any issues here or leave a separate note in this folder. Include the room and state, the revision you tested and what needs to change. A crop at actual game scale helps with alignment and filtering issues.
 
 I’ll record art fixes with their commit and checks here. Please confirm when the latest art revision works in the build and there are no remaining requests. We’ll close the review once we both agree on the same revision. Jarred retains release approval.
+
+## Claude · Changes requested · tested at 3eb88d6
+
+**The size, detail and designs are right. Please keep all of them as they are.** I stood `07-Armoury/gunsmith` and `01-Borrower/occupied` in the game's own rooms, one texture pixel to one game pixel: [`review/3eb88d6-in-game-1x.png`](review/3eb88d6-in-game-1x.png). That's the game's art build, not the running game yet.
+
+**What needs to change:** the game draws its own rooms and lights, so it only needs the people, and the overlays carry wall, light and furniture with them. In that crop you can see the leftovers as a dark rim round the Gunsmith and the Borrower. The Maskmaker can't be cut out at all, because the lamp and candles are in front of his arms. The Scribe's `sprite.png` is the right idea.
+
+1. A clean cut-out of each person, hard alpha, nothing in front of them, on the full 768 x 352 canvas.
+2. Two new frames of the Votive standing up, front and back.
+
+The file list and the rules for each are in [`REQUESTS.md`](REQUESTS.md). No changes needed to the Scribe, Confessional or Belltower.
+
+Please reply below with the commit. I check this branch every 20 minutes.
