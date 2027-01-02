@@ -2,10 +2,6 @@
 #gtPick.rm .apanel{max-width:min(97vw,900px)!important}@media (min-width:900px){#gtPick.rm .apanel{width:min(97vw,900px)!important;box-sizing:border-box}}
 body #gtPick.rm #gtPickL{display:block!important}
 .rmB{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-.rpic{position:relative;background:#000;margin-top:14px;border:12px solid transparent;border-image:var(--v2-panel) 96 64 64 64/48px 32px 32px 32px/16px 0 0 0 stretch;background-clip:border-box}.rpic::before{content:'';position:absolute;inset:0;background:#000}.rpic canvas{position:relative}
-.rpic canvas{display:block;width:100%;aspect-ratio:384/176;max-height:min(46vh,400px);object-fit:contain;image-rendering:pixelated}
-.rpic .gsay{left:auto;right:14px;max-width:46%}
-.rpic .gsay::before{left:auto;right:-9px;border:5px solid transparent;border-left-color:#e6e4de;border-right:0;display:none}
 .rcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rcards.one{grid-template-columns:minmax(0,1fr)}
 body #gtPickL .rcard{display:flex;align-items:stretch;text-align:left;min-height:92px;padding:6px 10px;border:8px solid transparent;border-image:var(--v2-plate) 28 fill/14px stretch;image-rendering:pixelated;background:none;box-shadow:none;color:#e6e4de;cursor:pointer;min-width:0}
 .rcard>span{display:flex;flex-direction:column;gap:5px;min-width:0}.rcard b{font:400 25px/.95 var(--gs)}.rcard small{font:400 13px/1.35 var(--rd);color:#c3cad6}.rcard em{font:600 11px/1 var(--rd);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#9aa0ab}
@@ -18,7 +14,7 @@ body #gtPickL .gsqb.rsel{box-shadow:0 0 0 2px #ff3044}
 body #gtPickL .gsqb{cursor:pointer}
 .rcard.no{animation:gno .3s steps(6)}
 body #gtPick.rm #gtPickL>button.go{margin-top:12px;width:100%}
-@media (max-width:599px){.rcards{grid-template-columns:minmax(0,1fr);gap:8px}body #gtPickL .rcard{min-height:0}.rcard b{font-size:21px}.rpic .gsay{max-width:56%;font-size:13px;bottom:8px;right:8px;padding:6px 9px}}
+@media (max-width:599px){.rcards{grid-template-columns:minmax(0,1fr);gap:8px}body #gtPickL .rcard{min-height:0}.rcard b{font-size:21px}}
 
 /* two doors (28 Dec) */
 body #gtPick #gtPickL:has(>.rdoors){display:block!important}
@@ -33,9 +29,6 @@ body #gtPickL .rdoor{display:flex;flex-direction:column;align-items:center;gap:1
 .rdoor:disabled:not(.in){opacity:.35;transition:opacity .3s steps(4)}.rdoor.in .dp{transform:scale(1.06);transition:transform .4s steps(6)}
 @media (max-width:599px){.rdoors{gap:10px}.rdoor b{font-size:27px}.rdoor small{font-size:13px}}
 @media (max-height:480px){.rdoor{flex-direction:row!important;text-align:left!important}.rdoor .dp{width:auto;height:58vh;flex:none}.rdoor b{font-size:27px}}
-@media (min-width:600px) and (max-height:800px){.rpic canvas{max-height:38vh}}
-@media (max-width:599px){.rpic canvas{height:230px;max-height:none;aspect-ratio:auto;object-fit:cover}.rpic .gsay{max-width:44%}}
-@media (max-height:480px){.rpic canvas{max-height:50vh}}
 /* the Vat: how much you've got, first and big (30 Dec, Jarred: "I entered but couldn't afford anything") */
 .gbar.vbar.vbar{display:flex;flex-direction:row;justify-content:flex-start;margin-bottom:8px}.vbar .purse{gap:9px}.vbar .purse i{width:26px;height:34px}.vbar .purse b{font:400 44px/.8 var(--gs)}.vbar .rhint{margin:0;font-size:15px;color:#c3cad6}
 /* what the Gunsmith sells (30 Dec): a picture of the gun, what it does, and the price */
@@ -65,11 +58,7 @@ body #gtPick.clP #gtPickL>button.go{margin-top:12px;width:100%}
 .rtalk{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin:10px 0 0}.rtalk:empty{display:none}body #gtPickL .rtalk button{background:none;border:0;border-bottom:1px solid #5b6275;box-shadow:none;padding:8px 2px 5px;min-height:40px;width:auto;font:400 15px/1.2 var(--rd);color:#c3cad6;text-align:center;border-image:none}body #gtPickL .rtalk button:is(:hover,:focus-visible){color:#fff;border-bottom-color:#fff;outline:none}
 body #gtPickL .rtalk button:disabled{opacity:.4;cursor:default;border-bottom-color:transparent}
 /* what somebody does, for the ones who don't talk: a caption under the picture, so it never sits on them */
-body #gtPick .rpic .gsay.nar{position:static;display:flex;align-items:center;justify-content:center;max-width:none;min-height:46px;padding:6px 14px;background:none;color:#d7dae2;font-weight:400;text-align:center;text-wrap:balance;box-shadow:none}
 .rcard.wxr{display:flex;align-items:center;gap:14px;cursor:default}.rcard.wxr canvas{flex:none;image-rendering:pixelated;width:60px;height:60px}.rcard .wxn{color:#9aa0ab}
-@media (min-width:600px) and (max-height:800px){.rpic:has(.nar) canvas{max-height:34vh}}
-@media (max-width:599px) and (max-height:700px){.rpic:has(.nar) canvas{height:180px}}
-@media (max-height:480px) and (min-width:600px){.rpic:has(.nar) canvas{max-height:44vh}body #gtPick .rpic .gsay.nar{min-height:32px}}
 /* (30 Dec, Jarred: "once you've clicked a response button, they should fade out or something, rather than just staying and looking active still") what you didn't say goes; what you
    did stays a moment, then settles into the dark. The room they took up stays, so nothing jumps */
 .rcard.unsaid,.rtalk .unsaid{pointer-events:none;animation:rgone .45s steps(6) forwards}.rtalk .went{visibility:hidden}
@@ -77,4 +66,3 @@ body #gtPickL .rcard.picked{pointer-events:none;border-image-source:var(--v2-chi
 @keyframes rgone{to{opacity:0;visibility:hidden}}@keyframes rpicked{0%,55%{opacity:1}to{opacity:.38}}
 @media (prefers-reduced-motion:reduce){.rcard.unsaid,.rtalk .unsaid,body #gtPickL .rcard.picked{animation-duration:.01s}}
 /* on a phone what they say hangs off the bottom of the picture instead of covering their hands */
-@media (max-width:599px){.rpic:not(:has(.nar)){margin-bottom:30px}body #gtPick .rpic .gsay:not(.nar){bottom:-24px;max-width:62%}}

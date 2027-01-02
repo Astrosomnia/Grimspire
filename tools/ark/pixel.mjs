@@ -4,7 +4,7 @@
      node tools/ark/pixel.mjs MASK OUT      MASK: the window's leadwork, one byte a pixel (0 open, 1 lead, 2 a gap with glass in, 3 a wave, 9 nothing)
    room(F) draws the room with whatever is in F there ("smith", "stores"...). Each of those is drawn with its own candles lit and kept as the pixels that changed, so its light falls on the wall behind it */
 import fs from 'node:fs';import vm from 'node:vm';import path from 'node:path';import{fileURLToPath}from'node:url';
-const HERE=path.dirname(fileURLToPath(import.meta.url)),[,,MASKF,OUT]=process.argv,src=f=>fs.readFileSync(path.join(HERE,'../../src/v2',f),'utf8');
+const HERE=path.dirname(fileURLToPath(import.meta.url)),[,,MASKF,OUT]=/room\.mjs$/.test(process.argv[1])?process.argv:[]/* tools/rooms uses these things too */,src=f=>fs.readFileSync(path.join(HERE,'../../src/v2',f),'utf8');
 let kit=src('roomart.js');kit=kit.slice(0,kit.indexOf('/* ---- the three rooms'));const core=src('core.js'),fn=n=>core.split('\n').find(l=>l.startsWith('function '+n+'('));
 const swap=(a,b)=>{if(kit.split(a).length!==2)throw new Error('roomart.js has moved on: '+a);kit=kit.replace(a,b)};
 // two things the Ark needs that the rooms don't: drawing the other way round, and a little colour in what a thing's made of
@@ -13,7 +13,7 @@ swap("const X=x+i|0,Y=y+j|0;if(X<0||Y<0||X>=w||Y>=h)continue;const I=Y*w+X;","le
 swap("for(let i=Math.max(0,x|0);i<Math.min(w,x+W);i++)R.a[j*w+i]*=typeof f==='function'?f(i-x,j-y):f;return R}","for(let i=x|0;i<x+W;i++){const I=R.mir?R.mir-i:i;if(I>=0&&I<w)R.a[j*w+I]*=typeof f==='function'?f(i-x,j-y):f}return R}");
 swap("wet:new Float32Array(n),n:1}","wet:new Float32Array(n),tn:new Uint8Array(n),tc:0,mir:0,n:1}");
 const box={console,Math,Float32Array,Uint8Array,Uint16Array,Int16Array,Object};vm.createContext(box);vm.runInContext(fn('v2h')+'\n'+fn('v2rgb')+'\n'+kit+'\nglobalThis.K={raNew,raLight,v2h,v2rgb,RABAY}',box);const{raNew,raLight,v2h,v2rgb,RABAY}=box.K;
-const W=887,H=444,MASK=fs.readFileSync(MASKF),DECK=394,SHELF=238,CX=443;
+const W=887,H=444,MASK=MASKF&&fs.readFileSync(MASKF),DECK=394,SHELF=238,CX=443;
 /* what things are made of: stone, iron, wood, dark wood, paper, leather, drab, brass, wax, bone, cloth */
 const TINT=[[.95,.985,1.07],[.93,.98,1.1],[1.1,.97,.82],[1.04,.94,.84],[1.1,1.04,.9],[1.14,.88,.76],[.95,1.03,.88],[1.2,1.02,.66],[1.12,1.04,.88],[1.08,1.03,.92],[1.02,.98,.95]],M={stone:0,iron:1,wood:2,oak:3,paper:4,hide:5,drab:6,brass:7,wax:8,bone:9,cloth:10};
 

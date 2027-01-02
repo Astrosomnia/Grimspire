@@ -1,17 +1,10 @@
 /* ==== LIT PIXEL ART ==== (28 Dec, Jarred: "you're capable of great pixel art now, so let's ramp them up", "Let's have Doors look like doors", "Take Relics out of windows")
-   The rooms between floors, the doors to them and the plinth a Relic stands on. A picture here isn't painted, it's built and then lit: every pixel has a grey, a way it faces
+   The doors between floors and the plinth a Relic stands on. (The rooms behind the doors are their own sheets now: halls.js.) A picture here isn't painted, it's built and then lit: every pixel has a grey, a way it faces
    and what it belongs to, and the lamps do the rest. So one flame flickering moves every shadow in the room, and it all looks like the same place.
    raNew(w,h) gives a sheet with these to draw on it, back to front (k: how pale the stone is, 0 to 1):
      box a slab with worn edges   cyl a column   ball   poly a flat shape   wall coursed blocks   floor flagstones running away from you   lan a pointed opening
      px one pixel   glow a pixel that is its own light   dark deepens what's there
    raLight(R,lamps) works out each lamp once. raShow(R,cv,power) mixes them (power: how strong each is this frame) in flat, dithered steps. Looks only: nothing here is in the sim */
-/* How a room ends. (31 Dec, Jarred: "Can you also bleed out the edges of the rooms? ... I'd love an uneven edge on ours", then "It should still be contained in black ... the contents of the frame should bleed out") The light gives out before the wall
-   does: courses of stone run on to different lengths, go dark, then break up into solid black, so it's a room you're peering into. Nothing shows behind it. raEdge says how far inside that edge each pixel is; raShow dims the last of it and thins it to
-   nothing on the same grid the shading uses. vis: how much of the picture's width can be seen (a phone crops it, and the edge has to come in with it) */
-const raEdge=(w,H,vis,floor,s=1,t0=0,h=H)=>{const D=new Float32Array(w*H),hw=Math.min(w,vis)/2,k=hw/192,tj=x=>v2h(x>>4,3,s)*7+v2h(x>>2,5,s)*2;floor-=t0;D.fill(-1);for(let y=0;y<h;y++){const r=y<floor?Math.floor(y/9):90+Math.floor((y-floor)/5),J=[0,1].map(q=>v2h(r,q+1,s)*17+v2h(r>>1,q+4,s)*8+v2h(y>>1,q+7,s)*2);
-    const c=(y<78?Math.pow((78-y)/78,2)*88*k:0)+(y>h-26?Math.pow((y-h+26)/26,1.8)*34*k:0);for(let x=0;x<w;x++){const u=x+.5-w/2,a=hw-2-c-J[u<0?0:1]-Math.abs(u),b=y-1-tj(x),d=(h-1-y)-v2h(x>>3,9,s)*3+5;D[(y+t0)*w+x]=Math.min(a,b*1.4,d*1.6)}}return D};
-/* the same edge for a picture that isn't one of ours (the Glazier's), as a mask to lay over it */
-let RA_MASK='';const raMask=()=>{if(RA_MASK)return RA_MASK;const w=200,h=112,D=raEdge(w,h,w,h-14,5),c=mk(w,h),g=c.getContext('2d'),im=g.createImageData(w,h);for(let i=0;i<w*h;i++){const x=i%w,y=i/w|0,q=Math.max(0,Math.min(1,D[i]/11));im.data[i*4+3]=q>(RABAY[(y&3)*4+(x&3)]+.5)/16?255:0}g.putImageData(im,0,0);return RA_MASK=`url(${c.toDataURL()})`};
 const RABAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 function raNew(w,h){const n=w*h,R={w,h,a:new Float32Array(n),x:new Float32Array(n),y:new Float32Array(n),id:new Uint16Array(n),e:new Float32Array(n*3),em:new Uint8Array(n),wet:new Float32Array(n),n:1},rn=(i,j,s=0)=>v2h(i|0,j|0,s);
   const put=(x,y,k,nx=0,ny=0)=>{x|=0;y|=0;if(x<0||y<0||x>=w||y>=h)return;const i=y*w+x;R.a[i]=k;R.x[i]=nx;R.y[i]=ny;R.id[i]=R.n;R.em[i]=0;R.wet[i]=0};R.put=put;
@@ -62,124 +55,6 @@ function raShow(R,cv,power,extra){const{w,h}=R;if(cv.width!==w||cv.height!==h){c
   g.putImageData(im,0,0);if(extra)extra(g);
   // flames last: three flat colours, leaning
   for(const[x,y,s]of R.flames||[]){if(E&&(E[y*w+x]||0)<14)continue;const T=(R.t||0)*9+s,u=Math.sin(T)+Math.sin(T*1.7+s)*.6,H=u>.4?5:4,l=u>.9?1:u<-.9?-1:0,F=(c,X,Y,W,Q)=>{g.fillStyle=c;g.fillRect(X,Y,W,Q)};F('#ff8a1e',x,y-3,2,3);F('#ffd27a',x,y-H+1,2,H-2);F('#fff6dc',x+(u>0?1:0),y-2,1,2);F('#ff8a1e',x+(l>0?1:0),y-H,1,1)}return cv}
-/* somebody seen from behind, the same figure that stands under the Great Window, for size */
-function raTrooper(R,x,fy,z=1,o={}){const M=['....kkkk.....','...kkkkkk....','...kkkkkk....','...kkkkkk....','....kkkk.....','..kkkkkkkk...','.kkkdddkkkk..','.kkkdddkkkk..','.kkkdddkkkkg.','.kkkdddkkkkg.','.kkkkkkkkkkg.','.kkkkkkkkkkg.','..kkkkkkkk.g.','..kkkkkkkk.gg','..kkkkkkkk..g','..kkkkkkkk..g','.kkkkkkkkkk.g','.kkkkkkkkkk..','.kkkkkkkkkk..','.kkkkkkkkkkk.','...kkk.kkk...','...kkk.kkk...','..kkkk.kkkk..'];
-  const K=['....kkkk.....','...kkkkkk....','...kkkkkk....','....kkkk.....','..kkkkkkkk...','.kkkdddkkkk..','.kkkdddkkkk..','.kkkdddkkkk..','.kkkkkkkkkk..','.kkkkkkkkkkk.','.kkkkkkkkkkk.','.kkkkkkkkkkkk','kkkkkkkkkkkkk','kkkkkkkkkkkkk'],P=o.kneel?K:M;R.n++;
-  P.forEach((r,j)=>{for(let i=0;i<r.length;i++){const c=r[i];if(c==='.')continue;const L=!r[i-1]||r[i-1]==='.',Q=!r[i+1]||r[i+1]==='.',U=!P[j-1]||!P[j-1][i]||P[j-1][i]==='.';/* the light's in front of them: dark, with an edge */for(let a=0;a<z;a++)for(let b=0;b<z;b++){const e=L&&a===0||Q&&a===z-1||U&&b===0;R.put(x+(i-6)*z+a,fy-(P.length-j)*z+b,e?.95:c==='g'?.12:c==='d'?.03:.07,L?-.5:Q?.5:0,U?-.6:0)}}});return R}
-
-/* ---- the three rooms ---- 384 x 176. What can change while you're in one is in st, and redrawn when it does */
-const RAW=384,RAH=176,RAF=138;// size, and where the floor meets the back wall
-function raChamber(R,o={}){const cx=RAW/2;// a vaulted cell cut out of the dark: back wall, ribs, floor
-  R.lan(38,4,308,RAH,(X,Y,e)=>{},{});
-  R.wall(0,0,RAW,RAF,.44,{s:o.s||1});R.floor(0,RAF,RAW,RAH-RAF,.5,cx,{wet:o.wet===undefined?.7:o.wet});R.wetY=RAF;
-  // three bays of blind arches along the wall
-  for(const[x,w,y]of o.bays||[[60,52,34],[272,52,34]]){R.arch(x,y,w,RAF-y,.5,2,{vou:7});R.n++;R.lan(x,y,w,RAF-y,(X,Y,e,u)=>R.put(X,Y,.15+.05*v2h(X>>2,Y>>2,4),Math.sign(u)*(e<3?-.6:0),0),{rise:w*.95,open:1})}
-  // ribs: two clustered shafts, and the vault springing from them
-  for(const s of[-1,1]){const x=cx+s*(o.pier||104);R.cyl(x-9,20,18,RAF-20,.6,{fl:3});R.box(x-12,RAF-10,24,10,.62);R.box(x-14,RAF-4,28,5,.68);R.box(x-12,44,24,5,.66);R.box(x-14,40,28,4,.72)}
-  R.n++;for(let r=0;r<3;r++)for(let t=0;t<=1;t+=.004){for(const s of[-1,1]){const x=cx+s*((o.pier||104)*(1-t)+(r-1)*4),y=40-Math.sin(t*Math.PI/2)*36+(r===1?-1:1);for(let q=0;q<3;q++)R.put(x+q-1,y,.58-.12*r,s*(q-1)*.6,.4)}}
-  // the cell's own edge: everything outside it is black
-  for(let y=0;y<RAH;y++)for(let x=0;x<RAW;x++){const u=Math.abs(x+.5-cx),lim=y<70?186-Math.pow((70-y)/70,2.1)*96:186,j=(v2h(x>>2,y>>2,31)-.5)*5;const i=y*RAW+x;if(u>lim+j){R.id[i]=0;R.em[i]=0}else if(u>lim-26)R.a[i]*=Math.max(.3,(lim-u)/26)}
-  return R}
-const RA_ROOM={
-  altar(st){const R=raNew(RAW,RAH),cx=RAW/2,G='#ff2a38';raChamber(R,{s:3,wet:.9});
-    // the apse, and the one who takes it: a hooded giant of stone with its hands out over the slab
-    R.arch(cx-58,14,116,RAF-14,.56,3,{vou:9,d:4});R.n++;R.lan(cx-58,14,116,RAF-14,(X,Y,e,u)=>R.put(X,Y,.13+.04*v2h(X>>3,Y>>2,2),-Math.sign(u)*(e<6?.7:.1),0),{rise:110,open:1});
-    for(let i=0;i<13;i++){const a=(i/12-.5)*2.5,x=cx+Math.sin(a)*30,y=44-Math.cos(a)*23;R.poly([[x-1.5,y+1],[cx+Math.sin(a)*34,44-Math.cos(a)*(i%2?26:30)],[x+1.5,y-1]],.62,Math.sin(a)*.5,-.4)}
-    R.poly([[cx-16,46],[cx+16,46],[cx+40,70],[cx+48,RAF],[cx-48,RAF],[cx-40,70]],.56,0,0,{rnd:.8,fold:.55});
-    R.poly([[cx-13,60],[cx+13,60],[cx+19,RAF],[cx-19,RAF]],.44,0,0,{rnd:.4,fold:.9});
-    R.poly([[cx,20],[cx+15,30],[cx+20,48],[cx+15,62],[cx-15,62],[cx-20,48],[cx-15,30]],.62,0,-.1,{rnd:.9});R.n++;for(let y=30;y<58;y++)for(let x=-11;x<=11;x++){const v=(y-44)/14,u=x/11;if(u*u+v*v<1)R.put(cx+x,y,.05,u*.4,.2)}
-    R.n++;R.glow(cx-5,43,3,2,G);R.glow(cx+3,43,3,2,G);
-    for(const s of[-1,1]){R.poly([[cx+s*30,66],[cx+s*40,76],[cx+s*50,92],[cx+s*36,98],[cx+s*26,82]],.58,s*.3,0,{rnd:.5,fold:.7});for(let f=0;f<4;f++)R.poly([[cx+s*(36+f*4),96],[cx+s*(39+f*4),96],[cx+s*(37+f*4.4),107+(f%3)*2],[cx+s*(36+f*4.4),107+(f%3)*2]],.66,s*.2,.2)}
-    // the slab: a worn table on a carved chest, dished in the middle, with runnels cut for what's poured on it
-    const X=cx-62,W=124,Y=112;R.box(X+8,Y+8,W-16,RAF-Y+4,.52,{b:2});for(let i=0;i<5;i++){const x=X+15+i*20;R.arch(x,Y+15,12,20,.6,1,{d:2});R.n++;R.lan(x,Y+15,12,20,(a,b)=>R.put(a,b,.1),{rise:9,open:1});R.skull(x+6,Y+26,.6,1)}
-    R.box(X-2,Y+4,W+4,5,.7,{b:1});R.box(X-6,Y-3,W+12,8,.8,{b:2});R.dark(X-2,Y-1,W+4,2,.75);
-    R.box(X-14,RAF+3,W+28,6,.6,{b:1});R.box(X-26,RAF+9,W+52,7,.55,{b:1});
-    // blood: along the lip, down the runnels, over the steps, and into the floor
-    R.n++;R.glow(X-4,Y+4,W+8,1,'#8c0f1c');for(const[d,l]of[[9,14],[29,25],[49,19],[61,30],[74,22],[95,27],[113,12]]){for(let j=0;j<l;j++){const c=j>l-3?G:'#a01020';R.glow(X+d,Y+5+j,j<l*.6?2:1,1,c)}}
-    R.n++;for(const[a,q,n]of[[-3,3,38],[-24,1.4,17],[21,1.6,24],[38,1,13]])for(let y=0;y<n;y++){const X=cx+a+Math.sin(y*.35+a)*(2+y*.12)+a*y*.012,W2=q*(y>n-6?1.9:1);for(let x=-W2;x<=W2;x++)R.glow(X+x,RAF+y,1,1,Math.abs(x)<W2*.35?'#e02030':'#6a0a14')}for(let y=-5;y<=5;y++){const w=34*Math.sqrt(1-y*y/30);for(let x=-w;x<w;x++)R.glow(cx-2+x,RAH-9+y,1,1,y<-3?'#a01424':v2h(x>>3,y,6)>.86?'#d02434':'#4c0710')}
-    // what's on offer: tablets lying face down, one gone for each you've turned
-    const n=ROOMW.altar.cards,left=st.left==null?n:st.left;for(let i=0;i<n;i++){const x=cx-34+i*25;if(i<n-left){R.dark(x,Y-2,18,2,.5);continue}R.poly([[x+2,Y-15],[x+17,Y-15],[x+19,Y-1],[x,Y-1]],.86,0,-.35);R.poly([[x+4,Y-13],[x+15,Y-13],[x+16,Y-3],[x+3,Y-3]],.4,0,-.35);R.n++;R.glow(x+9,Y-12,1,8,G);R.glow(x+7,Y-10,5,1,G)}
-    for(const s of[-1,1]){R.chain(cx+s*76,0,58);R.ball(cx+s*76,64,7,6,.6);R.box(cx+s*76-6,58,13,2,.7);R.n++;R.glow(cx+s*76-3,64,2,2,'#ff7a30');R.glow(cx+s*76+1,63,2,3,'#ffb060');
-      for(const[d,h,b]of[[-88,16,5],[-83,11,3],[-78,20,6],[-93,8,2],[-99,13,1]])R.candle(cx+s*d+(s>0?178-178:0),RAF+4+b,h);for(const[d,b]of[[112,6],[122,9],[117,1],[131,4]])R.skull(cx+s*d,RAF+b,.62,1)}
-    if(st.who)raTrooper(R,cx-112,RAH-6,2,{kneel:1});else raTrooper(R,cx-112,RAH-4,2);
-    R.S=[{x:cx,y:RAF+14,z:26,r:120,c:[1,.07,.12],i:1.7,air:.10},{x:cx,y:50,z:14,r:46,c:[1,.07,.12],i:.8,air:.08},{x:cx-84,y:118,z:22,r:92,c:[1,.86,.7],i:.95,air:.03},{x:cx+84,y:118,z:22,r:92,c:[1,.86,.7],i:.95,air:.03},{x:cx-20,y:-30,z:60,r:190,c:[.78,.86,1],i:.95,sq:.8}];
-    R.fl=(t)=>{const f=n=>1+.1*Math.sin(t*9.1+n)+.08*Math.sin(t*13.7+n*2.3);return[.85+.18*Math.sin(t*1.6),.8+.3*Math.sin(t*1.6),f(1),f(4),1]};
-    R.live=(g,t)=>{for(const[d,q]of[[29,.0],[61,.37],[95,.7]]){const u=(t*.45+q)%1;if(u<.5)continue;const y=Y+30+(u-.5)*2*(u-.5)*2*18;g.fillStyle='#ff3a48';g.fillRect(X+d,y|0,1,2)}};return R},
-  vat(st){const R=raNew(RAW,RAH),cx=RAW/2,G='#7dff52';raChamber(R,{s:5,wet:1,bays:[[42,40,40],[302,40,40]],pier:122});
-    // pipes along the wall, down from a manifold
-    for(const[x,w]of[[118,7],[128,4],[250,5],[259,8]]){R.cyl(x,10,w,RAF-26,.55,{band:23});for(const y of[34,74])R.box(x-2,y,w+4,4,.68)}R.n++;for(const[y,h]of[[20,6],[29,3]])for(let x=112;x<272;x++)for(let j=0;j<h;j++){const v=(j+.5)/h*2-1;R.put(x,y+j,.56*(x%31===0?.6:1),0,v*.95)}
-    // two more tanks behind: one dry and broken, one gone dark with somebody still in it
-    const tank=(x,y,w,h,o)=>{R.n++;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=(i+.5)/w*2-1;R.put(x+i,y+j,o.k*(1-.4*Math.abs(u)),u*.95,0)}if(o.body)raClone(R,x+w/2,y+h*.2,.8,.09);if(o.crack){R.n++;R.poly([[x+4,y+14],[x+w*.6,y+8],[x+w-5,y+26],[x+w*.55,y+38],[x+w-8,y+54],[x+w*.4,y+48],[x+6,y+40],[x+w*.35,y+28]],.03);for(let i=0;i<8;i++)R.put(x+3+i*3,y+h+6+i%3,.9,-.4,-.4)}
-      R.n++;for(let j=4;j<h-4;j++){R.put(x+2,y+j,.95,-.6,0);if(j%3)R.put(x+3,y+j,.5,-.5,0);R.put(x+w-3,y+j,.5,.6,0)}R.box(x-4,y-7,w+8,8,.62,{b:2});R.box(x-6,y+h,w+12,8,.62,{b:2});R.box(x-9,y+h+7,w+18,5,.55)};
-    tank(cx-100,58,34,66,{k:.22,crack:1});tank(cx+66,58,34,66,{k:.13,body:1});
-    // the tank: brass and iron round lit water
-    const x=cx-29,w=58,y=26,h=100;R.box(x-8,0,w+16,12,.5,{b:2});R.cyl(cx-12,0,24,16,.62,{band:5});R.box(x-6,12,w+12,14,.72,{b:3});for(let i=0;i<7;i++)R.ball(x-1+i*10,19,1.6,1.6,.95);
-    R.n++;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=(i+.5)/w*2-1,v=j/h,e=1-Math.pow(Math.abs(u),3)*.75,q=(j<7?.12:.3+.42*(1-Math.abs(v-.45)*1.1))*e*(.94+.08*Math.sin(j*.33+u*3)),l=j===7||j===8&&i%5<3?.9:0;R.glow(x+i,y+j,1,1,[q*.42+l*.5,q+l*.6,q*.34+l*.4])}
-    if(st.body){R.n++;raClone(R,cx,y+22,1.02,0,1)}
-    R.n++;for(let j=3;j<h-3;j++){R.glow(x+4,y+j,2,1,[.75,1,.7]);if(j>20&&j<70)R.glow(x+8,y+j,1,1,[.45,.8,.4]);R.glow(x+w-4,y+j,1,1,[.35,.62,.3])}
-    for(const Y of[y+34,y+72]){R.n++;for(let i=-3;i<w+3;i++){const u=(i+.5)/w*2-1;for(let j=0;j<4;j++)R.put(x+i,Y+j+Math.round((1-u*u)*3),.6,u*.95,j<1?-.6:j>2?.6:0)}}
-    R.box(x-8,y+h,w+16,9,.72,{b:3});R.box(x-14,y+h+8,w+28,9,.62,{b:2});for(let i=0;i<8;i++)R.ball(x-3+i*9,y+h+5,1.5,1.5,.95);
-    // cables looping off the top, and the desk
-    for(const[a,b,s]of[[x-6,cx-83,26],[x+w+6,cx+83,30],[x-6,120,40],[x+w+6,262,44]]){R.n++;for(let t=0;t<=1;t+=.01){const X=a+(b-a)*t,Y=18+Math.sin(t*Math.PI)*s+t*28;R.put(X,Y,.4,0,-.5);R.put(X,Y+1,.22,0,.5)}}
-    R.poly([[cx+44,118],[cx+66,118],[cx+70,128],[cx+42,128]],.7,0,-.7);R.box(cx+43,128,26,RAF-122,.5,{b:2});R.n++;for(let i=0;i<4;i++)R.glow(cx+47+i*5,121,2,2,i===2?'#ffb040':G);R.glow(cx+48,131,9,5,'#1c4a14');R.glow(cx+49,133,3,1,G);R.glow(cx+53,132,2,1,G);
-    R.box(cx-70,124,20,RAF-116,.45,{b:2});R.ball(cx-60,124,7,7,.75);R.n++;for(let i=-4;i<5;i++)R.put(cx-60+i,124,.1);R.put(cx-60,120,.95);R.put(cx-58,122,.95);
-    raTrooper(R,cx-122,RAH-4,2);
-    R.S=[{x:cx,y:76,z:30,r:150,c:[.42,1,.32],i:1.35,air:.09},{x:cx,y:RAF+10,z:18,r:80,c:[.42,1,.32],i:.7,air:.03},{x:cx+30,y:-40,z:60,r:200,c:[.8,.88,1],i:.9,sq:.8},{x:cx-150,y:60,z:40,r:80,c:[.8,.88,1],i:.55},{x:cx+150,y:60,z:40,r:80,c:[.8,.88,1],i:.45}];
-    R.fl=t=>{const b=st.body?1:.55;return[b*(.93+.07*Math.sin(t*2.2)+(Math.sin(t*.9)>.985?-.35:0)),b,1,1,1]};
-    R.live=(g,t)=>{for(let i=0;i<15;i++){const q=(t*(.16+v2h(i,3)*.16)+v2h(i,1))%1,X=x+8+v2h(i,2)*(w-17)+Math.sin(t*2+i)*1.5,Y=y+h-6-q*(h-16);g.fillStyle=i%3?'#a8f58c':'#e4ffd8';g.fillRect(X|0,Y|0,i%4?1:2,i%4?1:2)}const b=(t*1.4|0)%2;g.fillStyle=b?G:'#1c4a14';g.fillRect(cx+47,121,2,2)};return R},
-  confess(st){const R=raNew(RAW,RAH),cx=RAW/2,G='#ffb43a';raChamber(R,{s:7,wet:.45,bays:[[44,46,28],[294,46,28]],pier:128});
-    // the booth: three bays of black oak under a roof of spires
-    const X=cx-84,W=168,Y=50,H=RAF-Y+4;R.box(X,Y,W,H,.3,{b:2});for(let i=0;i<W;i+=7)R.dark(X+i,Y+2,1,H-4,.5);
-    for(const[x,w,h]of[[X-4,56,40],[cx-30,60,58],[X+W-52,56,40]]){const m=x+w/2;R.poly([[x-3,Y+3],[m,Y+3-h],[x+w+3,Y+3]],.42,0,-.2);R.n++;for(let t=0;t<=1;t+=.012)for(const s of[-1,1]){const a=m+s*(w/2+4)*(1-t),b=Y+3-h*t;for(let q=0;q<4;q++)R.put(a-s*q*.4,b+q,.72-.1*q,s*.5,q<1?-.8:.2);if(Math.round(t*80)%13===0){R.ball(a+s*2,b-2,2,2,.75)}}
-      R.n++;R.lan(m-7,Y-h*.42,14,h*.42-2,(a,b,e)=>e<1.5?R.put(a,b,.7,0,-.3):R.put(a,b,.07),{rise:11});R.box(m-1,Y-h-9,3,12,.75);R.box(m-4,Y-h-5,9,2,.75)}
-    for(const x of[X-6,cx-36,cx+30,X+W-2]){R.cyl(x,Y-6,8,H+6,.55,{fl:2});R.box(x-2,Y-8,12,4,.7);R.poly([[x-1,Y-8],[x+4,Y-28],[x+9,Y-8]],.62,0,-.1,{rnd:.8});R.ball(x+4,Y-29,2,2,.85);R.box(x-2,RAF-4,12,8,.6)}
-    // left: where you kneel, and the lattice. Right: a curtain, not quite shut
-    const lat=(x,y,w,h,on)=>{R.box(x-3,y-3,w+6,h+6,.62,{b:2});R.n++;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const bar=(i+j)%6===0||(i-j+600)%6===0;if(bar)R.put(x+i,y+j,.34,0,0);else{const q=on?.55+.45*(1-Math.hypot(i-w/2,(j-h*.55)*.8)/(w*.8)):.04;R.glow(x+i,y+j,1,1,[q,q*.66,q*.2])}}};
-    R.arch(X+8,Y+14,36,H-14,.5,1,{d:3});R.n++;R.lan(X+8,Y+14,36,H-14,(a,b,e,u)=>R.put(a,b,.12,-Math.sign(u)*(e<4?.7:0),0),{rise:30,open:1});lat(X+16,Y+30,20,20,!st.done);R.box(X+12,RAF-16,28,5,.6,{b:1});R.box(X+15,RAF-11,22,11,.35);
-    R.arch(X+W-44,Y+14,36,H-14,.5,1,{d:3});R.n++;R.lan(X+W-44,Y+14,36,H-14,(a,b,e,u)=>R.put(a,b,.12,-Math.sign(u)*(e<4?.7:0),0),{rise:30,open:1});lat(X+W-36,Y+30,20,20,!st.done);R.box(X+W-40,RAF-16,28,5,.6,{b:1});R.box(X+W-37,RAF-11,22,11,.35);
-    // the middle door, and whoever sits behind it
-    R.arch(cx-20,Y+2,40,H-2,.55,1,{d:4});R.n++;R.lan(cx-20,Y+2,40,H-2,(a,b,e,u)=>{const v=(b-Y)/H,q=st.done?.05:.5*(1-Math.abs(u)/26)*(1-v*.5);R.glow(a,b,1,1,[q,q*.6,q*.17])},{rise:34,open:1});
-    if(!st.done){R.poly([[cx,Y+19],[cx+7,Y+26],[cx+8,Y+36],[cx+15,Y+44],[cx+17,Y+H],[cx-17,Y+H],[cx-15,Y+44],[cx-8,Y+36],[cx-7,Y+26]],.06,0,0,{rnd:.5});R.n++;R.glow(cx-3,Y+30,2,1,'#fff0c0');R.glow(cx+2,Y+30,2,1,'#fff0c0')}
-    for(const s of[-1,1])R.poly([[cx+s*21,Y+14],[cx+s*(st.done?1:9),Y+18],[cx+s*(st.done?1:13),Y+50],[cx+s*(st.done?1:7),Y+H],[cx+s*21,Y+H]],.5,0,0,{fold:1.15});
-    R.box(X-10,RAF+3,W+20,6,.5,{b:1});
-    // a rack of candles, one out for everyone who's been
-    const rk=(x,s)=>{for(let r=0;r<3;r++){R.box(x+r*2,RAF-22+r*9+4,36-r*4+r*4,2,.6);for(let i=0;i<6;i++)if(v2h(i,r,s)>.24)R.candle(x+3+r*2+i*6,RAF-22+r*9+3,3+v2h(i,r,s+1)*5|0)}R.box(x+1,RAF-18,2,26,.5);R.box(x+36,RAF-18,2,26,.5)};rk(cx-142,3);rk(cx+106,8);
-    raTrooper(R,cx-62,RAH-8,2,{kneel:1});
-    const on=st.done?.15:1;R.S=[{x:cx,y:Y+36,z:24,r:80,c:[1,.66,.22],i:1.2*on,air:.08*on},{x:cx,y:RAF+12,z:20,r:84,c:[1,.66,.22],i:.7*on,air:.02},{x:cx-122,y:108,z:24,r:86,c:[1,.8,.52],i:1.15,air:.05},{x:cx+126,y:108,z:24,r:86,c:[1,.8,.52],i:1.15,air:.05},{x:cx+20,y:-50,z:70,r:210,c:[.78,.86,1],i:1.05,sq:.8}];
-    R.fl=t=>{const f=n=>1+.08*Math.sin(t*8.3+n)+.07*Math.sin(t*12.9+n*2.1);return[.96+.05*Math.sin(t*3.1),1,f(1),f(5),1]};R.live=()=>{};return R},
-  bell(st){const R=raNew(RAW,RAH),cx=RAW/2,ph=st.ph||0,tilt=[0,-3,2,5][ph],dy=[0,9,4,0][ph],red=st.snap;raChamber(R,{s:11,wet:.35,bays:[],pier:150});
-    // louvres either side, with the night behind them
-    for(const s of[-1,1]){const w=46,x=cx+s*96-w/2,y=34,h=78;R.arch(x,y,w,h,.52,2,{vou:8});R.n++;R.lan(x,y,w,h,(a,b,e)=>{const q=(b-y)%9;if(e<2)R.put(a,b,.3);else if(q<5)R.put(a,b,.42-.05*q,0,-.7+q*.25);else{const v=.34*(1-Math.abs(b-y-34)/90);R.glow(a,b,1,1,red?[v*1.1,v*.22,v*.2]:[v*.72,v*.86,v*1.15])}},{rise:w*.95,open:1});R.box(x-5,y+h,w+10,6,.62,{b:2})}
-    // the frame it swings in, and the wheel the rope goes over
-    R.box(cx-86,2,172,9,.36,{b:2});for(let i=0;i<172;i+=13)R.dark(cx-86+i,4,1,5,.5);for(const s of[-1,1]){R.poly([[cx+s*76,11],[cx+s*84,11],[cx+s*60,52],[cx+s*54,52]],.3,s*.3,0);R.box(cx+s*70-4,9,9,6,.7,{b:1})}
-    // the bell: far too big for the room, its mouth green with age and its lip chipped
-    const by=9,bh=78;for(let y=0;y<112;y++)for(let x=-74;x<=74;x++){const q=Math.hypot(x/74,(y-46)/66);if(q<1)R.dark(cx+x,y,1,1,.42+.58*q)}R.n++;for(let j=0;j<bh;j++){const u=j/bh,hw=u<.1?13+u*60:u<.72?19+(u-.1)*20:32+Math.pow((u-.72)/.28,1.6)*17,X=cx+tilt*u*1.6;for(let i=-Math.round(hw);i<=hw;i++){const v=i/hw,band=j===12||j===13||j===50||j===52||j===68,let_=j>24&&j<40&&((i+400)%9<6)&&v2h((i+400)/9|0,j>>1,3)>.45;if(j>bh-5&&v2h((i+90)>>2,2,7)>.86)continue;R.put(X+i,by+j,(band?.36:let_?.5:.78)*(.92+.16*v2h(i>>2,j>>3,5))*(v2h(i>>1,j>>4,8)>.8&&u>.4?.72:1),v*.97,u<.12?-.6:u>.74?.35:.05)}}
-    R.box(cx-10+tilt*.2,2,20,10,.7,{b:2});R.n++;for(let i=-45;i<=45;i++){const q=1-(i*i)/(46*46),X=cx+tilt*1.6+i;for(let j=0;j<q*6;j++)R.put(X,by+bh+j-1,.05)}
-    if(red){R.n++;let X=cx+tilt+11,Y=by+30;for(let i=0;i<48;i++){R.glow(X,Y,1,1,i%7<5?'#ff3a2c':'#8c1a14');X+=v2h(i,3)<.5?0:v2h(i,9)<.45?1:-1;Y++}}
-    R.ball(cx-tilt*.7,by+bh+5,6,7,.55);
-    // the rope: hemp, with a striped grip where everybody's hands went
-    const rx=cx-tilt*.7|0,y0=by+bh+11,y1=red?y0+7:128+dy;R.n++;for(let y=y0;y<y1;y++){const s=(y>>1)%2,x=rx+Math.round(Math.sin(y*.05+ph)*(ph?1.5:.4));R.put(x-1,y,.62-.2*s,-.6,0);R.put(x,y,.8-.25*s,0,0);R.put(x+1,y,.45+.1*s,.6,0)}
-    if(!red){R.n++;for(let y=96+dy;y<122+dy;y++){const b=((y-96-dy)/5|0)%2;for(let i=-3;i<=3;i++)R.put(rx+i,y,(b?.95:.38)*(.85+.3*v2h(i,y,2)),i/3.4,0)}R.ball(rx,y1+1,4,4,.72);R.box(rx-1,y1+4,3,5,.6,{b:0})}
-    else{R.n++;for(let a=0;a<21;a+=.05){const q=8+a*.75;R.put(rx+26+Math.cos(a)*q,RAF+18+Math.sin(a)*q*.32,.5+.2*(a*9%2|0),0,-.6)}for(let i=0;i<24;i++)for(let j=0;j<5;j++)R.put(rx-24+i,RAF+13+j+(i>>3),((i/5|0)%2?.95:.38),0,j/3-.7)}
-    // little bells on a rail nobody's polished, and a stair that goes up into the dark
-    for(let i=0;i<5;i++){const x=cx-150+i*11,h=6+i%3*2;R.box(x-1,112,2,6,.4,{b:0});R.poly([[x-1,118],[x+1,118],[x+3+(i%2),118+h],[x-3-(i%2),118+h]],.62,0,0,{rnd:.9})}R.box(cx-156,110,58,3,.45,{b:1});
-    for(let i=0;i<7;i++){R.box(cx+104+i*7,RAF-2-i*11,30,4,.55,{b:1});R.box(cx+107+i*7,RAF+2-i*11,24,7,.25,{b:0})}
-    for(const[d,h,b]of[[-60,9,8],[-55,14,5],[-66,5,10],[64,12,7],[69,6,9]])R.candle(cx+d,RAF+4+b,h);
-    raTrooper(R,cx-30,RAH-4,2);
-    const c=red?[1,.22,.16]:[.72,.82,1];R.S=[{x:cx-96,y:66,z:20,r:104,c,i:1.25,air:.07},{x:cx+96,y:66,z:20,r:104,c,i:1.25,air:.07},{x:cx,y:RAF+6,z:30,r:120,c:[1,.84,.6],i:1.05,air:.03},{x:cx,y:-40,z:70,r:200,c:[.8,.88,1],i:.95,sq:.8},{x:cx+14,y:62,z:16,r:44,c:[1,.2,.14],i:red?1.5:0,air:red?.12:0}];
-    R.fl=t=>{const f=1+.07*Math.sin(t*8.3)+.06*Math.sin(t*12.9+2);return[.95+.05*Math.sin(t*.8),.95+.05*Math.sin(t*.8+1),f,1,.85+.2*Math.sin(t*2.6)]};
-    R.live=(g,t)=>{for(let i=0;i<10;i++){const q=(t*(.03+v2h(i,3)*.03)+v2h(i,1))%1,s=i%2?1:-1;g.fillStyle=red?'rgba(255,120,100,.5)':'rgba(220,230,255,.45)';g.fillRect(cx+s*(60+v2h(i,2)*50)-s*q*30|0,50+q*70|0,1,1)}};return R}};
-// a real gun on a wall: the arsenal's own picture of it, turned into metal and lit like the rest
-function raHang(R,id,x,y){let i=null;try{i=v2IconC(id)}catch(e){}if(!i)return;const d=i.c.getContext('2d').getImageData(0,0,48,32).data,A=(a,b)=>a>=0&&b>=0&&a<48&&b<32&&d[(b*48+a)*4+3]>120;
-  R.n++;for(let b=0;b<32;b++)for(let a=0;a<48;a++)if(A(a,b)&&!A(a-1,b-2)===false)R.put(x+a+1,y+b+2,.05);// its shadow on the boards
-  R.n++;for(let b=0;b<32;b++)for(let a=0;a<48;a++){if(!A(a,b))continue;const q=(b*48+a)*4,m=(d[q]*.3+d[q+1]*.59+d[q+2]*.11)/255,s=Math.max(d[q],d[q+1],d[q+2])-Math.min(d[q],d[q+1],d[q+2]);if(s>110&&m>.3)R.glow(x+a,y+b,1,1,[d[q]/255,d[q+1]/255,d[q+2]/255]);else R.put(x+a,y+b,.2+m*1.15,!A(a-1,b)?-.6:!A(a+1,b)?.6:0,!A(a,b-1)?-.7:!A(a,b+1)?.7:0)}}
-// somebody not finished yet, curled in the water. lit: drawn against light, as a dark shape
-function raClone(R,x,y,z,k,lit){const P=q=>R.poly(q.map(([a,b])=>[x+a*z,y+b*z]),lit?.02:k,0,0,{rnd:.4,same:1});R.n++;
-  P([[-2,-6],[2,-6],[5,-2],[5,3],[2,7],[2,11],[-2,11],[-2,7],[-5,3],[-5,-2]]);P([[-4,9],[4,9],[10,12],[8,20],[6,28],[7,37],[-7,37],[-6,28],[-8,20],[-10,12]]);
-  P([[-9,11],[-6,17],[-10,26],[-13,35],[-15,41],[-17,40],[-16,33],[-13,22]]);P([[9,11],[6,17],[9,27],[10,36],[9,43],[12,43],[14,35],[12,22]]);
-  P([[-7,35],[0,37],[-2,50],[-3,60],[-2,66],[-6,65],[-7,52]]);P([[0,37],[7,35],[7,48],[4,58],[5,64],[1,64],[1,52]]);
-  R.n++;for(let i=0;i<20;i++){const Y=y-4*z-i;if(lit)R.glow(x+Math.sin(i*.5)*1.5,Y,1,1,[.1,.2,.08]);else R.put(x+Math.sin(i*.5)*1.5,Y,.2)}}
-
 /* ---- the doors ---- 112 x 156: a stone arch in the dark, a leaf of oak and iron, and light round the edges of it in the room's own colour. open: 0 shut, 1 ajar */
 function raDoor(k,open){const W=112,H=156,R=raNew(W,H),cx=56,fy=136,gl={glz:'#ffc64a',altar:'#ff2a38',vat:'#7dff52',confess:'#ffb43a',arms:'#5ab8ff',bell:'#dfe6ff',odd:'#b9a4ff'}[k],G=v2rgb(gl).map(v=>v/255),x=24,w=64,y=26,h=fy-y;
   R.wall(0,0,W,fy,.4,{s:k.length,cw:17,ch:8});R.floor(0,fy,W,H-fy,.5,cx,{wet:.8});R.wetY=fy;R.arch(x,y,w,h,.62,3,{vou:8,d:4});

@@ -6,6 +6,23 @@ One shared log for everyone: Jarred, Claude, ChatGPT and the Forge. Whatever you
 
 ---
 
+## 2027-01-01 · Claude · The rooms fill the screen, in our own pixels (branch `claude/ark`, test space only)
+
+- Jarred: "Pixellating and fading only to come back up over the same scene is odd." **Every room you go into is now as big as the screen**, on a climb and through the Ark's two doors: the Gunsmith, the Blood Altar, the Clone Vat, the Confessional, the Bell Rope, the four Strangers and all ten of the Glazier's. What you can do runs along the bottom, or down the right if it's a list or the phone's on its side. It comes up out of the dark in the same squares the Ark went away in.
+- **ChatGPT's nine rooms were used as concepts, the way the Ark was** (Jarred: "recreate them in pixel-style, the same scale"). The rooms, the lamps and everything on the shelves are redrawn in code at 887 x 444. **The people aren't.** They're cut out of ChatGPT's paintings, put through the same pixels and moved a piece at a time, because building them from shapes "makes them look bulbous and strange".
+- **Where it lives:**
+  - `tools/rooms/<room>.mjs`, one a room, drawn with `kit.mjs`. `people.py` cuts and poses the people from `art/rooms/`. `glazier.py` does the Glazier from his own paintings, moved by `poses.mjs`.
+  - `python3 tools/rooms/build.py [room ...]` makes `assets/rooms/<room>.webp` (one sheet a room, 140 to 290 KB, fetched when its door opens) and `src/v2/sheets.js`.
+  - `src/v2/halls.js` shows them: flames, smoke, rain, bubbles, blinking, the wet floor, and every pose. `halls.css` lays them out.
+  - Gone: `workshop.js`, and the old inset rooms in `roomart.js`, `smith.js`, `odd.js` and `wax.js`. The doors and the Relic plinths are still `roomart.js`.
+- **What changes in them:** tablets leave the altar as you turn them, and its eyes flare. The bell swings, and goes red when it snaps. The Priest's candle goes out when you carry it off. Your glass sits in the Borrower's hand. The Votive rocks, gets up and turns round. The guns on the Gunsmith's board are the ones he's selling.
+- **The Ark's four corners fill up in four goes** (Jarred: "build up slowly as well"): by guns found, people brought home, climbs and Relics. Numbers are Claude's, in `ARK_GROW`. The square shadow behind them is gone.
+- **Lightning** comes through the empty panes and the uncoloured glass. Candles are behind whoever's standing there, and the right-hand stair is in front of the glass.
+- **Test bar:** "Rooms on the climb" goes straight into any of them, with a made-up squad, and back to the Ark after.
+- None of it is in the sim. Still GV 259. **Tests:** `halls.py` (new, in place of `workshop.py`): all nineteen on four shapes of screen. **Not checked:** on a real phone.
+
+---
+
 ## 2027-01-01 · Claude · The Ark you can walk, drawn in our own pixels (test space, branch `claude/ark`)
 
 - The Ark as a room you walk around with the real trooper, legs, jump and controls. `#ark` in the address opens it, and a test build has it on the title. Nobody finds it in the live game. Sim untouched.

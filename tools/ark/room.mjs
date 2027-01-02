@@ -1,5 +1,7 @@
 /* the Ark's room, built with pixel.mjs's things. Back to front. Numbers are in its own pixels (two of the picture's) */
 import{fs,raNew,raLight,v2h,v2rgb,RABAY,W,H,MASK as MASK0,DECK,SHELF,CX,TINT,M,things,OUT}from'./pixel.mjs';
+/* shadow behind a full corner, with no edge to it. (1 Jan, Jarred: "a square shadow from the first stage until the last ... like a cel in animation") k: how dark in the middle; it gives out over f */
+const gloom=(R,x,y,w,h,k,f=44)=>R.dark(x-f,y-f,w+2*f,h+2*f,(i,j)=>{const d=Math.hypot(Math.max(0,f-i,i-(w+f)),Math.max(0,f-j,j-(h+f)))/f,u=Math.max(0,1-d),q=u*u*(3-2*u);return 1-(1-k)*q});
 const COLD=[.74,.84,1.06],WARM=[1,.66,.34],PALE=[1,.95,.86],rn=(a,b=0,c=0)=>v2h(a|0,b|0,c|0);
 const GUN=[['.................777.................7....','.wwww...ooo.8888888888888.wwwww.......7...','WWWWWWWW55557777777777777WWWWWWW8888888888','wwwwwwww66666666666666666555555555555555..','wwwwww..55o555555.55...444................','www......o44.o44....444...................','..........4....44....44...................'],
   ['..............66666666666666666..........7','.......ooo.7777777777777777777777777777777','...66666666666666666666666555555555555555.','.5555555555555555555.4444444444...........','5555555..55o55............................','4444......5..5............................'],
@@ -25,7 +27,7 @@ export function room(F,layer='all'){
   both(()=>{/* chains either side of the window */A.chain(245,196,DECK-196-120,.4);of('iron',()=>{R.box(238,192,15,13,.5,{b:2});A.rivet(244,197)})});
 
   // ---- the range
-  R.n++;R.dark(0,140,212,98,.5);
+  R.n++;gloom(R,-60,158,222,80,.5,50);
   of('oak',()=>{R.box(0,147,54,91,.3,{b:1});R.n++;for(let x=6;x<52;x+=7)for(let y=149;y<238;y++)R.put(x,y,.06)});
   R.n++;for(let y=-17;y<=17;y++)for(let x=-17;x<=17;x++){const d=Math.hypot(x,y);if(d<16.5&&d>11.5||d<7.5&&d>3){if(rn(x+40,y+40,2)>.07)R.put(29+x,175+y,(x+40)%7===0?.3:.86,0,0)}}
   of('iron',()=>{R.box(47,198,3,18,.6,{b:1});A.rivet(48,195);A.rivet(48,217);R.box(0,229,54,9,.34,{b:1});for(let x=5;x<52;x+=12)A.rivet(x,233)});
@@ -48,7 +50,7 @@ export function room(F,layer='all'){
     if(S>1){A.plank(16,128,18);A.candles(S>2?[[18,128,7],[21,128,10],[25,128,7],[29,128,5]]:[[21,128,10],[25,128,7]],S>2?1.1:.8,46)}if(S>3)A.candles([[38,124,6],[42,124,9,3]],.6,36);
     A.plank(206,105,52);if(S>1)A.books(209,105,18,11);if(S>2)A.jar(230,105,6,9);A.candles(S>2?[[243,105,6],[247,105,10,3],[252,105,8]]:[[247,105,10,3]],S>2?1.1:.95,46);
     // the rack: a case on the wall, with his rifles on its shelves
-    const x=170,y=149,w=72,h=58;R.dark(x-3,y-2,w+6,h+8,.3);of('wood',()=>{R.box(x,y,w,h,.2,{b:1});R.n++;for(let j=3;j<h-3;j+=4)for(let i=4;i<w-4;i+=4)R.put(x+i+(j&4?2:0),y+j,.07)});GUN.forEach((g,i)=>{if(S>[1,0,2][i])A.spr(x+4,y+[6,20,34][i]-(i===2?1:0),g,'iron',WOODY);A.plank(x+2,y+[14,28,43][i],50,.6)});
+    const x=170,y=149,w=72,h=58;R.dark(x-1,y+2,w+4,h+2,.3);of('wood',()=>{R.box(x,y,w,h,.2,{b:1});R.n++;for(let j=3;j<h-3;j+=4)for(let i=4;i<w-4;i+=4)R.put(x+i+(j&4?2:0),y+j,.07)});GUN.forEach((g,i)=>{if(S>[1,0,2][i])A.spr(x+4,y+[6,20,34][i]-(i===2?1:0),g,'iron',WOODY);A.plank(x+2,y+[14,28,43][i],50,.6)});
     SPAN.forEach((_,i)=>0);if(S>1)for(const[d,t]of[[56,0],[62,0]])A.spr(x+d,y+6,SPAN,'iron');if(S>2)of('iron',()=>{R.box(x+56,y+31,11,4,.6,{b:1});R.box(x+60,y+35,3,10,.4,{b:1})});
     of('drab',()=>{for(const[d,q,k]of[[5,8,.5],[14,8,.44],[24,5,.6],[30,5,.56],[38,11,.4]].slice(0,S+1))R.box(x+d,y+h-9,q,7,k,{b:1})});of('drab',()=>R.box(x+56,y+h-10,11,8,.46,{b:1}));
     of('iron',()=>{for(const[a,b,c,d]of[[x-2,y-2,w+4,4],[x-2,y+h-2,w+4,4],[x-2,y-2,4,h+4],[x+w-2,y-2,4,h+4],[x+52,y,3,h]])R.box(a,b,c,d,.5,{b:1});for(const a of[x-1,x+52,x+w-1])for(const b of[y-1,y+h-1])A.rivet(a,b)});
@@ -87,7 +89,7 @@ export function room(F,layer='all'){
 
   // ---- under the stairs on the left: stores
   if(T){
-    R.dark(198,262,80,132,.55);A.post(201,300,3,94);A.post(232,300,3,94);A.post(262,330,3,64);
+    gloom(R,216,304,50,92,[1,.92,.78,.66,.58][T],34);A.post(201,300,3,94);A.post(232,300,3,94);A.post(262,330,3,64);
     if(T>3)A.curve(t=>[200+22*t,278+Math.sin(t*Math.PI)*8],2,.4,'paper');A.plank(200,298,40,.4);
     A.plank(199,317,64);if(T>1)A.crate(203,317,14,10,.44,{x:0});if(T>2)A.crate(206,307,9,8,.4,{x:0});A.candles(T>1?[[219,317,11,3],[223,317,7],[226,317,5]]:[[219,317,11,3]],.95,44);if(T>1)A.crate(231,317,18,9,.48);if(T>2)A.trunk(233,308,15,10,.4);if(T>3)A.crate(251,317,11,8,.38,{x:0});
     A.plank(202,346,31);for(const[x,h,k]of[[211,15,.36],[221,16,.28],[206,11,.3],[227,12,.34],[216,12,.5]].slice(0,[0,1,3,4,5][T]))A.bottle(x,346,h,k);
@@ -99,7 +101,7 @@ export function room(F,layer='all'){
   }
   // ---- and on the right: the Reliquary
   if(Q){
-    R.dark(566,262,190,132,Q>1?.5:.72);if(Q>1){for(const[x,y]of[[640,312],[668,284],[752,312]])A.post(x,y,3,DECK-y);A.post(706,284,3,60,.36)}
+    gloom(R,606,306,118,96,[1,1,.74,.62,.54][Q]);if(Q>1){for(const[x,y]of[[640,312],[668,284],[752,312]])A.post(x,y,3,DECK-y);A.post(706,284,3,60,.36)}
     if(Q>1)A.plank(668,291,60);if(Q>1)of('iron',()=>{/* an urn */R.poly([[674,291],[684,291],[682,287],[676,287]],.6,0,-.2);R.ball(679,282,6,5,.62);R.box(674,277,11,2,.72,{b:1});R.box(677,271,5,6,.5,{b:1});R.box(678,266,3,5,.7,{b:0});R.box(676,268,7,2,.7,{b:0})});
     if(Q>2)of('brass',()=>{R.n++;R.lan(690,271,20,20,(a,b,e,u)=>{if(e<1.6||Math.abs(Math.abs(u)-4.5)<.7&&b>276)R.put(a,b,.85,u/12,-.3)},{open:1});R.box(688,289,24,2,.7,{b:0})});if(Q>1)A.candles(Q>2?[[686,291,5],[713,291,7],[717,291,5]]:[[713,291,7]],Q>2?.85:.7,40);
     if(Q>1)A.plank(645,317,109);if(Q>3)A.spr(657,302,['..7.....7....','.777...777...','.7777o7777...','..7777777....','...77777.....','.7.66666.7...','.776666677...','..7766677....','...66666.....','..666.666....','..66...66....','.5555.5555...','.55.....55...'],'stone');if(Q>1)A.spr(688,304,SKULL,'bone');if(Q>2){A.jar(677,317,9,15,.24);A.spr(708,301,HAND,'bone')}if(Q>3){A.jar(727,317,10,14,.24);R.n++;for(let j=0;j<5;j++)R.put(731,305-j,.8);A.crate(740,317,11,9,.4)}
@@ -117,7 +119,7 @@ export function room(F,layer='all'){
     if(Q>3)A.crate(641,DECK-2,26,17,.4);if(Q>3)A.drape([[640,376],[657,375],[668,376],[669,392],[661,387],[656,391],[649,386],[643,391]],.7,.85);if(Q>2)A.crate(668,DECK-2,10,12,.36,{x:0});if(Q>3)A.crate(668,DECK-14,9,7,.4,{x:0});
     if(Q>3)for(const[x,h,s]of[[745,26,-.1],[751,31,0],[756,23,.16]])of('paper',()=>{R.poly([[x+h*s,DECK-2-h],[x+5+h*s,DECK-2-h],[x+5,DECK-2],[x,DECK-2]],.66,0,0,{rnd:.9})});
     if(Q>3)A.curve(t=>[712+46*t,258+Math.sin(t*Math.PI)*9],3,.5,'cloth');if(Q>3)of('cloth',()=>{R.n++;for(let j=0;j<60;j++)for(let i=0;i<20;i++){const v=i<2||i>17,e=46+(10-Math.abs(i-9.5))*.5+rn(i>>1,4)*12-Math.abs(i-9.5)*.5;if(j>e)continue;R.put(733+i,262+j,(v||j>38+Math.abs(i-9.5)*-.8+4?.5:.3)*(.9+.16*Math.sin(i*.8)),Math.cos(i*.8)*.4,0)}R.n++;for(let d=-6;d<=6;d++){R.put(743+d,283,.95);R.put(743,283+d,.95)}for(const[a,b]of[[2,2],[-2,2],[2,-2],[-2,-2]])R.put(743+a,283+b,.7)});
-    R.dark(568,300,70,94,.8);if(Q>1)A.table(604,DECK-3,18,26);if(Q>1)A.candles(Q>2?[[605,DECK-29,6],[608,DECK-29,10,3],[612,DECK-29,13,3],[616,DECK-29,7],[619,DECK-29,5]]:[[608,DECK-29,10,3],[616,DECK-29,7]],Q>2?1.35:.95,60);if(Q>3)A.table(583,DECK-3,18,13);if(Q>3)A.candles([[584,DECK-16,5],[587,DECK-16,8,3],[591,DECK-16,12,3],[596,DECK-16,8],[599,DECK-16,6]],1.35,60);
+    if(Q>2)gloom(R,590,340,34,54,.86,30);if(Q>1)A.table(604,DECK-3,18,26);if(Q>1)A.candles(Q>2?[[605,DECK-29,6],[608,DECK-29,10,3],[612,DECK-29,13,3],[616,DECK-29,7],[619,DECK-29,5]]:[[608,DECK-29,10,3],[616,DECK-29,7]],Q>2?1.35:.95,60);if(Q>3)A.table(583,DECK-3,18,13);if(Q>3)A.candles([[584,DECK-16,5],[587,DECK-16,8,3],[591,DECK-16,12,3],[596,DECK-16,8],[599,DECK-16,6]],1.35,60);
     if(Q>1){A.post(636,300,2,60,.3);A.plank(634,330,4)}
   }
   // ---- the hatch: a stone arch, going in

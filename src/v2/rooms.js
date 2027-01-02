@@ -10,7 +10,7 @@
                   road you take next carries an omen that pays nothing (GT.knell, omens.js). Not before the Bellwarden's floor, which carries none
    The very first time you meet the Glazier there's no fork, so his first visit stays as it is. Not built yet: blowing up the altar for a free card
    and an omen on the next floor (there are no omens yet).
-   Each room is a pixel set piece in a lit chamber with black all round it, in grey with one glow of its own (roomart.js).
+   (1 Jan) Each one fills the screen now (halls.js): the picture behind, what you can do along the bottom. The doors to them are still roomart.js.
    Everything here happens between floors, so none of it is in the sim. EVERY NUMBER IS IN ROOMW. #rooms in the address offers the fork even before you've met the Glazier,
    and logs which room it rolled. */
 var ROOMW={altar:{hp:[35,45,55],cards:3,relic:[.35,.45,.55],mod:.4,w:3},vat:{glass:24,hp:50,w:4},confess:{w:1},bell:{bad:[1/3,1/2,2/3],heal:20,glass:8,relic:.15,w:3},arms:{gun:7,ammo:5,wrath:17,show:3,w:4},squad:4};
@@ -36,28 +36,19 @@ function roomFork(then){$('#gtPick').classList.remove('rm');const owed=glzMet()?
   const P=$('#gtPick');$('#gtPickH').textContent=`Floor ${GT.floor} cleared`;$('#gtPickTxt').hidden=false;$('#gtPickTxt').textContent=owed+'Two doors. Go through one, and the other stays shut.';P.classList.remove('crate');
   L_.append(door('glz','The Glazier',short?'You haven\u2019t broken enough glass to buy anything':`Spend the ${GT.glass} glass you broke on Panes`,'#ffc64a'),door(k,R.n,roomTxt(R.sub),R.glow));$('#gtPickL').replaceChildren(L_);P.hidden=false;flowScreen(1);flowBuild();if(!coarse)L_.firstChild.focus({preventScroll:true})}
 
-/* ---- the chamber ---- drawn and lit in roomart.js (28 Dec). Rebuilt only when something in it changes; the lamps move about nine times a second */
-function roomScene(k,st,top=0){const wrap=glzEl('div','rpic'),cv=document.createElement('canvas'),say=glzEl('p','gsay');cv.width=RAW;cv.height=RAH;say.setAttribute('aria-live','polite');wrap.append(cv,say);
-  let raf=0,last=0,A=[],job=0,vis=RAW,E=null;
-  // a room can have a few frames (R.frames, and R.frame(t) says which). The first is drawn at once and the rest behind it, one at a time, so opening the door never waits for them
-  const build=i=>{const R=(A[i]=RA_ROOM[k](Object.assign({},st,{fr:i})));raLight(R,R.S);R.edge=E;return R},make=()=>{clearTimeout(job);A=[];const n=build(0).frames||1;let i=1;const more=()=>{if(i>=n||!cv.isConnected&&i>1)return;build(i++);job=setTimeout(more,30)};if(n>1&&!reduce)job=setTimeout(more,160)},
-    fit=()=>{const w=cv.clientWidth,h=cv.clientHeight,v=w&&h?Math.round(RAH*w/h):RAW;if(E&&Math.abs(v-vis)<3)return;vis=v;/* wider than the picture: it's the top and bottom that are cropped, more off the bottom if top says so */const H=v>RAW&&top?Math.round(RAH*RAW/v):RAH;E=raEdge(RAW,RAH,Math.min(RAW,vis),RAF,7,Math.round((RAH-H)*top),H);for(const R of A)if(R)R.edge=E},
-    show=t=>{fit();const R=A[A[0].frame&&!reduce?A[0].frame(t):0]||A[0];R.t=t;raShow(R,cv,R.fl(t));R.live(cv.getContext('2d'),t)},loop=now=>{if(!cv.isConnected){cancelAnimationFrame(raf);return}if(now-last>110){last=now;show(now/1000)}raf=requestAnimationFrame(loop)};
-  const talk=t=>{say.hidden=!t;say.textContent=t;say.classList.remove('in');void say.offsetWidth;say.classList.add('in')};return{el:wrap,cv,talk,draw:()=>{make();show(performance.now()/1000)},go:()=>{make();show(0);if(!reduce)raf=requestAnimationFrame(loop)}}}
-
 /* ---- inside ---- */
-function roomOpen(k,then,who){glzShardUrl();const P=$('#gtPick'),L=$('#gtPickL'),st={},sc=roomScene(k,st),box=glzEl('div','rmB'),go=glzEl('button','go','Back up');go.type='button';
-  if(k==='odd'){const[a,b]=(who||oddPick()||'priest').split(':');st.who=a;st.again=b}$('#gtPickH').textContent=ROOMS[k].n;$('#gtPickTxt').hidden=true;P.classList.remove('crate');box.append(sc.el);
-  const leave=()=>{P.classList.remove('rm');P.hidden=true;if(st.free){st.free=0;GT.door='';gtL().went='';roomFork(then)}else then()};/* somebody who only talked to you hasn't cost you a door */
+function roomOpen(k,then,who){glzShardUrl();const P=$('#gtPick'),L=$('#gtPickL'),st={},box=glzEl('div','rmB'),go=glzEl('button','go','Back up');go.type='button';
+  if(k==='odd'){const[a,b]=(who||oddPick()||'priest').split(':');st.who=a;st.again=b}const sc=hallScene(st.who||k,st);if(sc.cap)box.append(sc.cap);$('#gtPickH').textContent=ROOMS[k].n;$('#gtPickTxt').hidden=true;P.classList.remove('crate');
+  const leave=()=>{P.classList.remove('rm');P.hidden=true;hallOut(P);if(st.free&&!then.end){st.free=0;GT.door='';gtL().went='';roomFork(then)}else then()};/* somebody who only talked to you hasn't cost you a door */
   const no=b=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('clink')};
-  ROOM_IN[k](box,sc,st,no,go,leave);go.addEventListener('click',leave);L.replaceChildren(box,go);P.hidden=false;flowScreen(1);P.classList.add('rm');sc.go();if(!coarse){const f=box.querySelector('button:not(:disabled)')||go;f.focus({preventScroll:true})}}
+  ROOM_IN[k](box,sc,st,no,go,leave);go.addEventListener('click',leave);L.replaceChildren(box,go);P.hidden=false;flowScreen(1);P.classList.add('rm');hallIn(P,sc);sc.go();if(!coarse){const f=box.querySelector('button:not(:disabled)')||go;f.focus({preventScroll:true})}}
 const roomSquad=(sel,pick,sub)=>{const row=glzEl('div','gsq');row.replaceChildren(...GT.roster.map(r=>{const b=glzEl('button','gsqb none'+(sel===r.name?' rsel':''));b.type='button';const d=glzEl('span');d.append(glzEl('b','',r.name),glzEl('small','',sub(r)));b.append(glzEl('i'),d);b.addEventListener('click',()=>pick(r,b));return b}));return row};
 const ROOM_IN={
   altar:(box,sc,st,no,go)=>{const P=$('#gtPick');const C=ROOMW.altar;st.left=C.cards;const cost=()=>C.hp[Math.min(C.cards-st.left,C.hp.length-1)];let fresh=-1;let who=GT.roster.slice().sort((a,b)=>b.hp-a.hp)[0].name;const cards=glzEl('div','rcards'),sq=glzEl('div');const got=[];
     const draw=()=>{const q=GT.roster.find(r=>r.name===who);sq.replaceChildren(glzEl('small','rhint','Whose blood'),roomSquad(who,(r,b)=>{if(r.hp<=cost()){no(b);sc.talk(r.name+' can\u2019t spare it.');return}who=r.name;draw()},r=>r.hp+' health'));
       cards.replaceChildren(...Array.from({length:C.cards},(_,i)=>{const o=got[i],b=glzEl('button','rcard'+(o?' up'+(i===fresh?' new':''):''));b.type='button';const d=glzEl('span');
         if(o){d.append(glzEl('em','',o.tag),glzEl('b','',o.name),glzEl('small','',o.sub||''));b.disabled=true}else d.append(glzEl('b','','Turn it'),glzEl('small','','Costs '+(q?q.name:'someone')+' '+cost()+' health'));
-        b.append(d);if(!o)b.addEventListener('click',()=>{const r=GT.roster.find(x=>x.name===who);if(!r||r.hp<=cost()){no(b);sc.talk(GT.roster.some(x=>x.hp>cost())?(r?r.name:'Nobody')+' can\u2019t spare it.':ROOM_SAY.altarNone);return}r.hp-=cost();const g=got[i]=roomAltarCard(C.cards-st.left);st.left--;fresh=i;sfx(g.tag==='Nothing'?'clink':'assemble');sc.talk(g.tag==='Nothing'?ROOM_SAY.nothing:g.name+'.');if(r.hp<=cost()){const n=GT.roster.filter(x=>x.hp>cost()).sort((a,b)=>b.hp-a.hp)[0];if(n)who=n.name}draw();sc.draw();fresh=-1;
+        b.append(d);if(!o)b.addEventListener('click',()=>{const r=GT.roster.find(x=>x.name===who);if(!r||r.hp<=cost()){no(b);sc.talk(GT.roster.some(x=>x.hp>cost())?(r?r.name:'Nobody')+' can\u2019t spare it.':ROOM_SAY.altarNone);return}r.hp-=cost();const g=got[i]=roomAltarCard(C.cards-st.left);st.left--;(st.out||(st.out=[]))[i]=1;st.woke=performance.now()/1000;fresh=i;sfx(g.tag==='Nothing'?'clink':'assemble');sc.talk(g.tag==='Nothing'?ROOM_SAY.nothing:g.name+'.');if(r.hp<=cost()){const n=GT.roster.filter(x=>x.hp>cost()).sort((a,b)=>b.hp-a.hp)[0];if(n)who=n.name}draw();sc.draw();fresh=-1;
           // sockets full: it used to take the blood and pay nothing. Now you choose what goes, as at a Forge
           if(g.swap)setTimeout(()=>{if(!P.isConnected||P.hidden)return;const L=$('#gtPickL'),kids=[...L.children];P.classList.remove('rm');gtSwap(g.swap,took=>{if(took)GT.picks.push(g.name);else g.sub='Left on the stone';L.replaceChildren(...kids);$('#gtPickH').textContent=ROOMS.altar.n;$('#gtPickTxt').hidden=true;flowScreen(1);P.classList.add('rm');draw();sc.go()});flowScreen(1)},reduce?0:900)});return b}));go.textContent=got.some(Boolean)?'Back up':'Leave it'};
     box.append(cards,sq);sc.talk(ROOM_SAY.altar);draw()},
@@ -90,7 +81,7 @@ const ROOM_IN={
       d.append(glzEl('b','',w.name+(o.n>1?' \u00d7'+o.n:'')),glzEl('small','',o.more?`You have ${GT.inv[o.id]||0}`:w.desc||''));if(o.sold)d.append(glzEl('u','','Yours'));else{pr.append(glzEl('i'),glzEl('b','',String(o.cost)));d.append(pr)}if(o.wrath)b.classList.add('wr');b.append(pic,d);b.disabled=!!o.sold;if(gap>0&&!o.sold)b.classList.add('short');
       b.addEventListener('click',()=>{if((GT.glass||0)<o.cost){no(b);talk(SMITH.short);return}glzSpend(o.cost);gtAdd(o.id,o.n);sfx('assemble');if(!o.more){o.sold=1;GT.picks.push(w.name)}talk(o.more?SMITH.more(w.name,GT.inv[o.id]):smithLine(o.id,w.name));draw();sc.draw()});return b};
     const draw=()=>{purse.replaceChildren(glzEl('i'),glzEl('b','',String(GT.glass||0)));wall.replaceChildren(...st.wall.map(card),card(st.cage));mine.replaceChildren(...had.map(id=>card({id,n:amt(id),cost:C.ammo,more:1})))};
-    box.append(bar,wall);if(had.length)box.append(h,mine);{const b=glzEl('button','gwallb','His wall');b.type='button';b.addEventListener('click',()=>gunOpen());box.append(b)}sc.talk(hi.say[0]);draw();if(hi.say[1])then=setTimeout(()=>{if(box.isConnected)sc.talk(hi.say[1])},2800)}};
+    {const b=glzEl('button','gwallb','His wall');b.type='button';b.addEventListener('click',()=>gunOpen(Object.assign({},st,{hark:0})));box.append(b,bar,wall)}if(had.length)box.append(h,mine);sc.talk(hi.say[0]);draw();if(hi.say[1])then=setTimeout(()=>{if(box.isConnected)sc.talk(hi.say[1])},2800)}};
 // what the bell brings
 function bellPrize(){const C=ROOMW.bell;if(Math.random()<C.relic){const o=relOffer([]);if(o){o.go();GT.picks.push(o.name);return{tag:'Relic',name:o.name,sub:o.sub}}}
   const hurt=GT.roster.some(r=>r.hp<100),L=['glass','mod'].concat(hurt?['heal']:[],GT.oath!=='gunner'?['gun']:[]),k=L[Math.random()*L.length|0];

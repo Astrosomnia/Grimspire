@@ -65,7 +65,7 @@ with G(hash='#ark') as g:
     ok(l==[[2,'Bigger'],[0,'Off'],[1,'Small']],f'Roll: bigger, off and small ({l})')
     g.ev('relShow()');ok(g.ev("$('#relT2').hidden&&$('#relT3').hidden&&!$('#relL').hidden"),'the Reliquary is Relics and Enemies');g.ev("$('#relM').hidden=true")
     # off his wall, onto the range, and back to his door
-    g.ev("arkOpen('smith');arkEnter(ARKS.find(s=>s.id==='smith'))");g.p.wait_for_timeout(600);ok(g.ev("(()=>{const e=$('#gunM .arkb');e.scrollTop=1e5;const b=[...e.querySelectorAll('.gunpeg')].pop().getBoundingClientRect(),r=e.getBoundingClientRect();return b.bottom<=r.bottom+2&&r.bottom<innerHeight})()"),'every weapon on the wall can be scrolled to')
+    g.ev("arkOpen('smith');arkEnter(ARKS.find(s=>s.id==='smith'))");g.p.wait_for_timeout(600);ok(g.ev("(()=>{const e=$('#gunM .arkb');e.scrollTop=1e5;const b=[...e.querySelectorAll('.gunpeg')].pop().getBoundingClientRect(),r=e.getBoundingClientRect();return b.bottom<=r.bottom+2&&r.bottom<=innerHeight})()"),'every weapon on the wall can be scrolled to')
     g.ev("[...document.querySelectorAll('#gunM button')].find(b=>/range/.test(b.textContent)).click()");ok(g.ev("S.train==='free'&&!S.ark&&$('#gunM').hidden"),'a gun off the wall starts the range');g.ev('quitToTitle()');ok(g.ev("S.ark&&(ARK.near||ARKS[1]).id==='smith'"),'and you come back to his door')
     g.ev("arkOpen('range');arkEnter(ARKS[0]);goTrain('free')");g.ev("for(let i=0;i<20;i++)simStep([0,0,0,0,[]])")
     ok(g.ev("!S.ark&&S.train==='free'&&W>900&&document.querySelector('#ark').hidden"),'the range starts a real one')

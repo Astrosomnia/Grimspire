@@ -25,7 +25,7 @@ for w, h, ph in ((1366, 768, False), (390, 844, True)):
         say(r[0].startswith('There were more') and 'Litany Gun' in r[1] and r[2].startswith('Who let you'), t + 'somebody missing, a gun run dry, and a Wrath weapon', r)
         r = js("NEXT({glass:60});OPEN('arms');const c=CARDS('.garms:not(.small) .rcard'),I=b=>Object.keys(WP).find(k=>WP[k].name===b.querySelector('b').textContent.split(' ×')[0]),q=c.find(b=>gunSort(I(b))),id=I(q);q.click();const a=LINE()===SMITH.sell[id];const m=CARDS('.garms.small .rcard');return [a,relRec().guns[id].c>0,GT.inv[id]>0,GT_ARMS.concat(GT_WRATH.map(x=>[x])).every(x=>SMITH.sell[x[0]]||x[0]==='cutter')]")
         say(r == [True, True, True, True], t + 'each gun gets its own line as he hands it over, and it is on the wall', r)
-        r = js("const q=document.querySelector('.gsay').getBoundingClientRect(),p=document.querySelector('.rpic').getBoundingClientRect();return [q.left>=p.left-2,q.right<=innerWidth,document.documentElement.scrollWidth<=innerWidth]")
+        r = js("const q=document.querySelector('.gsay').getBoundingClientRect(),B=[...document.querySelectorAll('#gtPickL button')].map(b=>b.getBoundingClientRect());return [q.left>=0&&B.every(b=>b.right<=q.left||b.left>=q.right||b.bottom<=q.top||b.top>=q.bottom),q.right<=innerWidth,document.documentElement.scrollWidth<=innerWidth]")
         say(all(r), t + 'and it fits', r)
         # ---- the wall
         r = js("localStorage.clear();NEXT();$('#gtPick').hidden=true;relShow('guns');return [$('#relN').textContent,document.querySelectorAll('.gunpeg').length,document.querySelectorAll('.gunpeg.shut').length,document.querySelectorAll('.guncard button').length]")

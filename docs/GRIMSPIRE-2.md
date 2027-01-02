@@ -90,7 +90,8 @@ A rendered frame costs about a second here (software GL), and several people sha
 | `glazier`, `window`, `tale` | The Glazier's bench, the Great Window, and the lines when you first meet him |
 | `panes` | The fourteen Panes and White Panes |
 | `rooms`, `roomart` | Blood Altar, Clone Vat, Confessional, and the lit pixel art for rooms and doors |
-| `smith` | The Gunsmith: his workshop, what he says, and the wall of weapons (the Reliquary's Weapons tab). What he sells is in `rooms` |
+| `halls`, `sheets` | The rooms, full screen: what moves in them and how they're laid out. `sheets` is written by `tools/rooms/build.py` |
+| `smith` | The Gunsmith: what he says, and the wall of weapons (the Reliquary's Weapons tab). What he sells is in `rooms` |
 | `way` | The way up: one window you touch |
 | `omens` | Curses a road can carry for a whole floor |
 | `rivals` | Floors against another squad |
